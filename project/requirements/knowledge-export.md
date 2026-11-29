@@ -1,10 +1,10 @@
 # Requirements: the knowledge export for isvara.io
 
-What Agent E2 publishes for isvara.io to build its articles from, and how it is tested. The export is contract C4, knowledge content for isvara.io; its shape and its check are in the workspace's [knowledge-export.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/knowledge-export.md). Every requirement here belongs to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+What Agent E2 publishes for isvara.io's search, citations, quiz, exam and tools, and how it is tested. The Book on isvara.io is the author's Word book, not built from the export (DESIGN-3). The export is contract C4, knowledge content for isvara.io; its shape and its check are in the workspace's [knowledge-export.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/knowledge-export.md). Every requirement here belongs to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
-### R-E2-027 The export holds every knowledge file, with what an article needs
+### R-E2-027 The export holds every knowledge file, with what isvara.io needs
 
-Why: isvara.io builds every article from the export, so a field the export lacks is missing from every page.
+Why: isvara.io's search, its citations to knowledge files, its quiz and exam and its tools read the export, so a field the export lacks is missing from all of them.
 
 Source: Q-WS-41 (the recommendation of one record per published file; the author asked to review the change first, in the [before and after](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/isvara-before-and-after.md)); [DESIGN-3](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); [SCOPE-9](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md).
 
