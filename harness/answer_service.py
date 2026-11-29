@@ -37,6 +37,9 @@ section Agent E2 in PCM). The answer is the shipped pipeline, `answer_modes.conv
     40 MB), 429, 502 (the model cannot be reached: no detail is given). No reply holds a key, a secret or the gateway address.
     The secret: with the environment variable AGENT_E2_SECRET set, every call but GET /v1/health needs the header
     `Authorization: Bearer <secret>`, else 401; without it, every call is accepted (the lab VM listens on the loopback only).
+    Each caller has a secret of its own (R-E2-032): AGENT_E2_SECRET is isvara.io's, AGENT_E2_SECRET_PCM_DEMO the public PCM
+    demo's. Either one is accepted; removing one stops that caller only. An answer's `usage` and its trace carry `caller`:
+    "isvara" or "pcm-demo" (absent from usage and null in the trace when no secret is set).
     shape and page_values: what the question asks, read by the model (answer_shape.decide). page_values false: a question
     on how a score works in general; the page is named, its values and the opening are not used.
     topic: whether the question continued the topic of `history` (topic_decision.py); when it did not, `history` was not
@@ -595,10 +598,12 @@ class Service:
         sources = [{'id': file_id(self.docs[i]), 'title': self.docs[i].title} for i in out['files_read'] if i in self.docs]
         read = next((s['output'].get('images') for s in trace if s.get('action') == 'understand' and isinstance(s.get('output'), dict)), None)
         trace_id = self.traces.new_id()
+        if body.get('_caller'):  # with no secret set, usage is unchanged
+            report['usage'] = {**report['usage'], 'caller': body['_caller']}
         out.update(report, sources=sources, trace_id=trace_id,
                    attachments_read=(read or []) if any(a.kind == 'image' for a in attachments) else [])
         self.traces.save(trace_id, {'question': (body.get('question') or '')[:2000], 'role': body.get('role'), 'page': body.get('page'),
-                                    'model': self.model, 'knowledge_commit': self.commit, 'type': out['type'],
+                                    'model': self.model, 'knowledge_commit': self.commit, 'type': out['type'], 'caller': body.get('_caller'),
                                     'files_read': out['files_read'], 'missing_facts': out['missing_facts'],
                                     'attachments': [a.info() for a in attachments], 'steps': trace, **report})
         return out
@@ -706,9 +711,11 @@ def _shown(line):
     return screen_time(line)
 
 
-def handler_for(service, secret=None, max_body=41943040):
-    """The HTTP handler. secret: the caller's secret (AGENT_E2_SECRET); with one set, every call except GET /v1/health
-    needs the header `Authorization: Bearer <secret>` (R-E2-024). max_body: the largest request body in bytes (R-E2-014)."""
+def handler_for(service, secret=None, max_body=41943040, secrets=None):
+    """The HTTP handler. secret: isvara.io's secret (AGENT_E2_SECRET); secrets: more callers' secrets, {caller: secret}
+    (R-E2-032). With any set, every call except GET /v1/health needs the header `Authorization: Bearer <secret>` of one of
+    them (R-E2-024), and the answer records which caller asked. max_body: the largest request body in bytes (R-E2-014)."""
+    callers = {name: s for name, s in {'isvara': secret, **(secrets or {})}.items() if s}
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -723,11 +730,19 @@ def handler_for(service, secret=None, max_body=41943040):
             self.end_headers()
             self.wfile.write(body)
 
+        def caller(self):
+            """The caller whose secret the call carries: its name; None when no secret is set; False when none matches."""
+            if not callers:
+                return None
+            given = (self.headers.get('Authorization') or '').encode()
+            found = False
+            for name, s in callers.items():  # every secret is compared, in constant time, so the time names no caller
+                if hmac.compare_digest(given, f'Bearer {s}'.encode()):
+                    found = found or name
+            return found
+
         def allowed(self):
-            if not secret:
-                return True
-            given = self.headers.get('Authorization') or ''
-            return hmac.compare_digest(given.encode(), f'Bearer {secret}'.encode())
+            return self.caller() is not False
 
         def do_GET(self):
             if self.path == '/v1/health':
@@ -760,6 +775,10 @@ def handler_for(service, secret=None, max_body=41943040):
                 return self.send(413, {'error': f'the request is above {max_body // (1024 * 1024)} MB'}, {'Connection': 'close'})
             try:
                 body = json.loads(self.rfile.read(size) or b'{}')
+                if isinstance(body, dict):
+                    body.pop('_caller', None)  # set here only: a caller cannot name itself
+                    if self.caller():
+                        body['_caller'] = self.caller()
                 if self.path == '/v1/answer' and isinstance(body, dict) and body.get('async') is True:
                     service.check_request(body)
                     try:
@@ -789,9 +808,10 @@ def main():
         cfg = {**cfg, 'trace_dir': os.environ['AGENT_E2_TRACE_DIR']}
     service = Service(cfg, MockClient() if a.mock else None)
     secret = os.environ.get('AGENT_E2_SECRET') or None
+    secrets = {'pcm-demo': os.environ.get('AGENT_E2_SECRET_PCM_DEMO') or None}
     print(f'Agent E2 service on http://{a.host}:{a.port}/v1/answer, model {service.model}, {len(service.docs)} files'
-          + (', caller secret required' if secret else ''))
-    ThreadingHTTPServer((a.host, a.port), handler_for(service, secret, cfg.get('max_body_bytes', 41943040))).serve_forever()
+          + (', caller secret required' if secret or any(secrets.values()) else ''))
+    ThreadingHTTPServer((a.host, a.port), handler_for(service, secret, cfg.get('max_body_bytes', 41943040), secrets)).serve_forever()
 
 
 if __name__ == '__main__':

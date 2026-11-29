@@ -1928,6 +1928,14 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return f'http://127.0.0.1:{server.server_address[1]}'
 
+    def serve_with(self, svc, secret, secrets):
+        import threading
+        from http.server import ThreadingHTTPServer
+        server = ThreadingHTTPServer(('127.0.0.1', 0), answer_service.handler_for(svc, secret, secrets=secrets))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        return f'http://127.0.0.1:{server.server_address[1]}'
+
     @staticmethod
     def call(url, path, body=None, headers=None, raw=None):
         import urllib.error
@@ -2170,6 +2178,32 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertEqual(model.log, [])
         self.assertEqual(self.call(guarded, '/v1/answer', body, {'Authorization': 'Bearer sesame'})[0], 200)
         self.assertEqual(self.call(open_, '/v1/answer', body)[0], 200)
+
+    # R-E2-032
+    def test_each_caller_has_its_own_secret(self):  # T-E2-032a
+        model = ServiceWithModel()
+        svc = self.service(model)
+        both = self.serve_with(svc, 'isvara-secret', {'pcm-demo': 'demo-secret'})
+        only_isvara = self.serve_with(svc, 'isvara-secret', {})
+        body = {'question': 'Why is CPU Ready high?'}
+        for secret, caller in (('isvara-secret', 'isvara'), ('demo-secret', 'pcm-demo')):
+            code, out, _ = self.call(both, '/v1/answer', body, {'Authorization': f'Bearer {secret}'})
+            self.assertEqual(code, 200)
+            self.assertEqual(out['usage']['caller'], caller)
+            self.assertEqual(svc.traces.get(out['trace_id'])['caller'], caller)
+        calls = len(model.log)
+        self.assertEqual(self.call(both, '/v1/answer', body, {'Authorization': 'Bearer third'})[0], 401)
+        self.assertEqual(self.call(both, '/v1/answer', body)[0], 401)
+        self.assertEqual(len(model.log), calls)
+        # the demo's secret removed: it stops, isvara.io's goes on
+        self.assertEqual(self.call(only_isvara, '/v1/answer', body, {'Authorization': 'Bearer demo-secret'})[0], 401)
+        self.assertEqual(self.call(only_isvara, '/v1/answer', body, {'Authorization': 'Bearer isvara-secret'})[0], 200)
+        # a caller cannot name itself in the body
+        code, out, _ = self.call(both, '/v1/answer', {**body, '_caller': 'isvara'}, {'Authorization': 'Bearer demo-secret'})
+        self.assertEqual(out['usage']['caller'], 'pcm-demo')
+        # no secret set: every call accepted, caller null
+        code, out, _ = self.call(self.serve(svc), '/v1/answer', {**body, '_caller': 'isvara'})
+        self.assertEqual((code, 'caller' in out['usage']), (200, False))
 
     # R-E2-025
     def test_a_value_in_the_question_or_a_screenshot_gets_its_band_from_the_catalog(self):  # T-E2-025a, T-E2-025b

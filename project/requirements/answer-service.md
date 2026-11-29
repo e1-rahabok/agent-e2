@@ -388,7 +388,7 @@ Milestone: M3.5.
 - And on the lab VM, with no secret set, every call is still accepted on the loopback
 
 Test scenarios:
-- T-E2-032a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): with both secrets set, a call with each returns 200 and its trace names its caller; a call with a third value returns 401 and the mock records no call; with the demo's secret removed, a call with it returns 401 and one with isvara.io's returns 200.
+- T-E2-032a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): with both secrets set, a call with each returns 200 and its trace names its caller; a call with a third value returns 401 and the mock records no call; with the demo's secret removed, a call with it returns 401 and one with isvara.io's returns 200.
 
 ## Facts PCM sends
 
