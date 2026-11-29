@@ -372,6 +372,24 @@ Test scenarios:
 - T-E2-024a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): with the variable set, a call without the header and a call with a wrong one both return 401 and the mock records no call; a call with the right header returns 200.
 - T-E2-024b (anywhere, the same test): without the variable, a call without the header returns 200.
 
+### R-E2-032 The public service also answers the public PCM demo, each caller with its own secret
+
+Why: the public PCM demo asks Agent E2 live questions, and a secret shared with isvara.io would let a leak or a flood on one caller stop or bill the other.
+
+Source: the author, 2026-11-28 and 2026-11-29 (visitors of the public demo ask Agent E2 live, "as Ask does on isvara.io today"; the public demo comes before isvara.io's rebuild); DESIGN-32 and DESIGN-16 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md).
+
+Milestone: M3.5.
+
+- Given the public service started with one secret for each caller, isvara.io and the public PCM demo
+- When a call carries either caller's secret in `Authorization: Bearer <secret>`
+- Then the service answers it, and records which caller asked in the trace and the use of each answer
+- And a call with neither secret gets HTTP 401 and calls no model, as in R-E2-024
+- And removing one caller's secret stops that caller only
+- And on the lab VM, with no secret set, every call is still accepted on the loopback
+
+Test scenarios:
+- T-E2-032a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): with both secrets set, a call with each returns 200 and its trace names its caller; a call with a third value returns 401 and the mock records no call; with the demo's secret removed, a call with it returns 401 and one with isvara.io's returns 200.
+
 ## Facts PCM sends
 
 ### R-E2-018 A missing fact is said, never guessed
