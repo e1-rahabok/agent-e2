@@ -2203,7 +2203,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertEqual(out['usage']['caller'], 'pcm-demo')
         # no secret set: every call accepted, caller null
         code, out, _ = self.call(self.serve(svc), '/v1/answer', {**body, '_caller': 'isvara'})
-        self.assertEqual((code, out['usage']['caller']), (200, None))
+        self.assertEqual((code, 'caller' in out['usage']), (200, False))
 
     # R-E2-025
     def test_a_value_in_the_question_or_a_screenshot_gets_its_band_from_the_catalog(self):  # T-E2-025a, T-E2-025b

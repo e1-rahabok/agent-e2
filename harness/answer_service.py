@@ -39,7 +39,7 @@ section Agent E2 in PCM). The answer is the shipped pipeline, `answer_modes.conv
     `Authorization: Bearer <secret>`, else 401; without it, every call is accepted (the lab VM listens on the loopback only).
     Each caller has a secret of its own (R-E2-032): AGENT_E2_SECRET is isvara.io's, AGENT_E2_SECRET_PCM_DEMO the public PCM
     demo's. Either one is accepted; removing one stops that caller only. An answer's `usage` and its trace carry `caller`:
-    "isvara", "pcm-demo", or null when no secret is set.
+    "isvara" or "pcm-demo" (absent from usage and null in the trace when no secret is set).
     shape and page_values: what the question asks, read by the model (answer_shape.decide). page_values false: a question
     on how a score works in general; the page is named, its values and the opening are not used.
     topic: whether the question continued the topic of `history` (topic_decision.py); when it did not, `history` was not
@@ -598,7 +598,8 @@ class Service:
         sources = [{'id': file_id(self.docs[i]), 'title': self.docs[i].title} for i in out['files_read'] if i in self.docs]
         read = next((s['output'].get('images') for s in trace if s.get('action') == 'understand' and isinstance(s.get('output'), dict)), None)
         trace_id = self.traces.new_id()
-        report['usage'] = {**report['usage'], 'caller': body.get('_caller')}
+        if body.get('_caller'):  # with no secret set, usage is unchanged
+            report['usage'] = {**report['usage'], 'caller': body['_caller']}
         out.update(report, sources=sources, trace_id=trace_id,
                    attachments_read=(read or []) if any(a.kind == 'image' for a in attachments) else [])
         self.traces.save(trace_id, {'question': (body.get('question') or '')[:2000], 'role': body.get('role'), 'page': body.get('page'),
