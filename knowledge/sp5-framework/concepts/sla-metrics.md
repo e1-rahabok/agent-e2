@@ -5,7 +5,8 @@
 - The SLA section holds the metrics and their numbers. A financial penalty makes the provider accountable; certifications and architecture claims do not.
 - The SLA (what is delivered) comes before the process and architecture (how it is delivered).
 - An SLA is always between two parties. Internal objects (management cluster, vCenter, NSX Edge) have no SLA.
-- Operations do not run on the SLA. Performance monitoring and troubleshooting use the KPI only: no performance SLA, no SLI, no SLO ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md)). Availability is monitored with KAI, security with KSI.
+- Operations do not run on the SLA. Performance monitoring and troubleshooting use the KPI ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md)). Availability is monitored with KAI, security with KSI.
+- A private cloud has a Performance SLA and an SLI. It has no SLO: the SLO is Google's name for the metrics of the SLA section, a goal that only looks like a peer of the SLA. The SLI is not a peer of the SLA either. The Performance SLA is theory in the book; PCM-Adapter does not implement it.
 
 ## Customer claims of an SLA
 - Common: VMware customers say they have an SLA. Probed for the metrics that define it, they state a wrong metric, or they have none.
@@ -25,7 +26,14 @@
 | Security (compliance) | Is it secure? | Unsecured time |
 | Service | Is the human and portal service delivered? | Response, provisioning, support |
 
-- Performance has no SLA: fast is defined by the KPI ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md), section KPI only).
+- Performance SLA: measures "slow time", the time a VM is slow. It defines what "fast" is, so it answers complaint-based operations; it is worth more than the Availability SLA.
+  - There is no scheduled slow time: infrastructure work is no excuse, so the margin sits elsewhere.
+  - Slow is a spectrum, not binary, and the threshold sits above 0.
+  - Measured per VM, not per vCPU or vDisk, as the average of 5-minute (300-second) values; a 1-minute average is too tight. Disk is the average of read and write.
+  - Four metrics: CPU, memory, disk and network. Examples: CPU Ready 2.5%, disk latency 10 ms. CPU Contention and CPU Co-Stop are left out; so are Received Packet Dropped (false positives), CPU Overlap, CPU Other Wait and vMotion (too granular; the KPI tracks them).
+  - Every 5 minutes the VM scores the average of the four metrics: 100, 75, 50, 25 or 0%. The Performance SLA is the average of these scores over the calendar month.
+  - Keep the industry thresholds: raising CPU Ready from 2.5% to 5% needs a higher number of nines, and common values allow comparison with peers.
+  - Not implemented in PCM-Adapter.
 - Availability is largely a given: whatever the agreed number, a down VM is restored at once.
 - Customers and providers assume a Security SLA of 100%; promising 100% without a contract number leads to disappointment.
 
@@ -136,8 +144,9 @@ Operational Availability (%) = (minutes in month - downtime minutes counted by t
 ## Misconceptions
 - "Our SLA is Cluster Availability 99.95%" → wrong object. The application team cares about its own VMs and pods; a cluster can be up while their VM is down. Measure the consumer's object.
 - "Our Kubernetes SLA is node availability" → the node is often the SRE team's object; developers own the pod.
-- "We have a performance SLA" → ask for the metric, object, target and window. Usually there is none, or the metric is wrong. Operations use the KPI.
-- "Track an SLI or SLO for performance" → neither is used. The KPI covers performance; the SLA is the contract.
+- "We have a performance SLA" → possible. Ask for the metric, object, target and window. Often there is none, or the metric is wrong.
+- "A private cloud needs an SLO" → no. The SLO is Google's name for the SLA's metrics; the SLA with its SLI is enough.
+- "The SLI is a peer of the SLA" → no. The SLI is not a peer of the SLA.
 - "Alert on the SLA" → alerts are based on the KPI. The SLA is monthly and lagging.
 - "Write 100% compliance into the contract" → the SLA is 99.95%; 100% is the internal KSI.
 - "Our availability SLA is 99.999%, so users had 5 minutes of downtime a year" → the SLA excludes scheduled and customer-caused downtime. Actual Availability counts everything and is lower.

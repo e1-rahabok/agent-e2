@@ -40,7 +40,7 @@
 
 ## Misconceptions
 - "Peak 15x the average is the maximum gap" → it is the maximum for one series only. A peak taken across vCPUs or virtual disks, read against the VM-level average, can be far larger: about 40x in the disk latency example.
-- "Use the peak for a performance SLA" → performance is managed by the KPI, which reads the 20-second peak; the 5-minute average is for trends and capacity.
+- "Use the peak for a performance SLA" → operations use the KPI, which reads the 20-second peak; the 5-minute average is for trends and capacity.
 - "The 5-minute value is below the threshold, so there is no problem" → a threshold holds only for its object, its level within the object and its sample interval. A 5-minute average hides 20-second peaks: read the Peak ... within collection cycle metric of the same object (VM CPU Ready: Peak vCPU Ready within collection cycle) against the levels set for 20 seconds.
 
 ## Metadata
