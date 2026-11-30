@@ -1,22 +1,25 @@
 # Requirements: the knowledge export for isvara.io
 
-What Agent E2 publishes for isvara.io's search, citations, quiz, exam and tools, and how it is tested. The Book on isvara.io is the author's Word book, not built from the export (DESIGN-3). The export is contract C4, knowledge content for isvara.io; its shape and its check are in the workspace's [knowledge-export.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/knowledge-export.md). Every requirement here belongs to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+What Agent E2 publishes for isvara.io's search, citations, quiz, exam and tools, and how it is tested. The Book on isvara.io is the author's Word book; the export gives it only the author's technical notes, copied as they are (DESIGN-3). The export is contract C4, knowledge content for isvara.io; its shape and its check are in the workspace's [knowledge-export.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/knowledge-export.md). Every requirement here belongs to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
-### R-E2-027 The export holds every knowledge file, with what isvara.io needs
+### R-E2-027 The export holds every knowledge file and the notes for isvara.io's Book
 
-Why: isvara.io's search, its citations to knowledge files, its quiz and exam and its tools read the export, so a field the export lacks is missing from all of them.
+Why: isvara.io's search, its citations to knowledge files, its quiz and exam and its tools read the export, so a field the export lacks is missing from all of them. The author's notes that join isvara.io's Book travel in the same export, so isvara.io reads agent-e2 through one checked path and at one commit.
 
-Source: Q-WS-41 (the recommendation of one record per published file; the author asked to review the change first, in the [before and after](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/isvara-before-and-after.md)); [DESIGN-3](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); [SCOPE-9](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md).
+Source: Q-WS-41 (the recommendation of one record per published file; the author asked to review the change first, in the [before and after](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/isvara-before-and-after.md)); [DESIGN-3](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); [SCOPE-9](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md); the author, 2026-11-30 ("include files from https://github.com/e1-rahabok/agent-e2/tree/main/project/sources/include-for-isvara as you deem necessary"); [CONSTRAINT-11](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md).
 
 - Given agent-e2 at one commit
 - When the export tool runs
 - Then it writes one record per knowledge file under `knowledge/`: its ID, title, sections with their text, misconceptions, the tags `retriever_guide`, `technology`, `pillar`, `product`, `object`, `layer` and `metric_class`, its `related` and `internal_derive` files, its images with their tags, its `source.path`, the catalog rows it cites, a fingerprint of its text and the date it last changed
 - And it writes the catalog, the glossary and the `user-terms` rows
+- And it copies every file of [`project/sources/include-for-isvara/`](../sources/include-for-isvara) byte for byte, with each `evidence/` file a copied note names, and writes one record per copied file: its name, a fingerprint of its content and the date it last changed
+- And it copies no other file of [`project/sources/`](../sources): none of `exclude-from-isvara/`, none of `future/`
 - And it records the commit it was written from
 
 Test scenarios:
 - T-E2-027a (anywhere, automated by a unit test of the export tool, to write): every Markdown file under `knowledge/` has one record with every field; a fixture file changed by one word gets a new fingerprint.
 - T-E2-027b (anywhere, the same test): every `related`, `internal_derive` and image path of every record resolves to a record or an image file of the export.
+- T-E2-027c (anywhere, the same test): every file of [`project/sources/include-for-isvara/`](../sources/include-for-isvara) is in the export with the same bytes and one record; a fixture note changed by one word gets a new fingerprint; a fixture file placed in `exclude-from-isvara/` or `future/` is absent from the export.
 
 ### R-E2-028 KNOWLEDGE-ENGINEERING.md holds the knowledge model
 
