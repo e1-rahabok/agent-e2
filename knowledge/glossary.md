@@ -154,8 +154,8 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
 - **KAI**: Key availability indicator: the internal availability indicator, the availability counterpart of the KPI. Provider objects carry a KPI and a KAI, never an SLA.
   - Also called: availability KPI, uptime KPI
   - File: [`sp5-framework/performance/performance-kpi-design`](sp5-framework/performance/performance-kpi-design.md)
-- **KPI**: Key performance indicator: an internal baseline for performance only, the P in KPI. Performance monitoring and troubleshooting use the KPI only: no performance SLA, SLI or SLO. One 0-100% score per object: VM, Guest OS, ESXi and Cluster Performance. Availability has KAI; security has KSI.
-  - Also called: Key Performance Indicator, performance SLA, SLI, SLO, service level (for performance)
+- **KPI**: Key performance indicator: an internal baseline for performance only, the P in KPI. Performance monitoring and troubleshooting use the KPI. A Performance SLA and an SLI exist as theory; there is no SLO. One 0-100% score per object: VM, Guest OS, ESXi and Cluster Performance. Availability has KAI; security has KSI.
+  - Also called: Key Performance Indicator, service level (for performance)
   - Not to confuse with SLA: the KPI is for operations, covers performance, says how bad, is read daily, per object; the SLA is a business contract between two parties, on the consumer's object (VM, pod), read monthly. When a user cites an SLA, ask its metric, object, target and window.
   - File: [`sp5-framework/performance/kpi-vs-sla`](sp5-framework/performance/kpi-vs-sla.md)
 - **KSI**: Key security indicator: the internal security and compliance indicator, 100% where the contract (SLA) says 99.95%.

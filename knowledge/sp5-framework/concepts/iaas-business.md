@@ -49,7 +49,7 @@ The variants differ in what is sold, how it is priced, and which SLA is offered.
 | Capacity | Time Remaining (days) | Days until projected utilization reaches usable capacity |
 | Security | Benchmark compliance (%) | One metric per benchmark, such as PCI-DSS |
 
-- Performance has no SLA and no SLI: the KPI is enough ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md)).
+- Performance has an SLA and an SLI, as theory (not implemented in PCM-Adapter), and no SLO. Operations run on the KPI ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md)).
 - Definitions, formulas and the time window of each SLA: [`sp5-framework/concepts/sla-metrics`](sla-metrics.md). Numbers per class: [`sp5-framework/concepts/class-of-service`](class-of-service.md).
 - Usable capacity: [`sp5-framework/capacity/supply`](../capacity/supply.md).
 

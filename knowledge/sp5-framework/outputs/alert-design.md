@@ -40,7 +40,7 @@
 | Bronze | 120 ms | 10 minutes |
 
 - The table is an example of the step between classes (each 2x the one above), not values of the recommended set. The recommended set is one policy for every VM; a site with classes makes one VCF Operations policy per class and sets each class's values.
-- An alert threshold per class is allowed: an alert colour is urgency plus importance, and a Gold VM is more important. The KPI has no class, and there is no performance SLA ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md)).
+- An alert threshold per class is allowed: an alert colour is urgency plus importance, and a Gold VM is more important. The KPI has no class, and the Performance SLA is monthly, so alerts do not use it ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md)).
 
 - Classes of service: [`sp5-framework/concepts/class-of-service`](../concepts/class-of-service.md).
 

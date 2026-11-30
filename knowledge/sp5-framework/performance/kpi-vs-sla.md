@@ -1,16 +1,17 @@
 # KPI vs SLA
 
 ## KPI only
-- Performance monitoring and troubleshooting use the KPI only. No performance SLA, no SLI, no SLO.
+- Performance monitoring and troubleshooting use the KPI. A Performance SLA and an SLI exist as theory in the book (VM level, 5-minute averages, such as CPU Ready 2.5% and disk latency 10 ms); PCM-Adapter does not implement them. There is no SLO.
 - The SLA is a business contract between two parties ([`sp5-framework/concepts/sla-metrics`](../concepts/sla-metrics.md)). It is not an operations metric.
 - A contract counts pass or fail against one agreed line, monthly. Operations need to know how bad, now, and on which object. The KPI gives both: a 0-100 score per object, at 20-second resolution, read daily.
-- A performance SLA is rarely defined with a number. How to probe a customer's claim of one: [`sp5-framework/concepts/sla-metrics`](../concepts/sla-metrics.md), section Customer claims of an SLA.
+- A Performance SLA is often missing or has no number. How to probe a customer's claim of one: [`sp5-framework/concepts/sla-metrics`](../concepts/sla-metrics.md), section Customer claims of an SLA.
 
-## Two steps of maturity
+## Three steps of maturity
 | Step | How it works |
 |---|---|
 | Complaint | Reactive, alert-driven, tickets passed between teams, blame between teams |
 | KPI | Modelled, measured, agreed; one policy for all; SOPs from insight; an RCA closes with an alert set up |
+| SLA | A formal agreement per class of service, with a penalty; the Performance SLA defines what "fast" is |
 
 - The KPI step:
   - uses both the 20-second and the 5-minute average;
@@ -50,8 +51,8 @@
 - NSX KPI: many-to-many with vSphere clusters, so not tied to one cluster.
 
 ## Misconceptions
-- "Our performance SLA is met, so there is no performance problem" → ask which metric, object, target and window. Usually there is none, or it is on the wrong object. Read the KPI.
-- "Track an SLI or SLO as the leading indicator" → the KPI is the leading indicator: 20-second accuracy, colour levels, alerts on it.
+- "Our performance SLA is met, so there is no performance problem" → ask which metric, object, target and window. The SLA is a monthly average of 5-minute values, so it lags; read the KPI.
+- "Track an SLO as the leading indicator" → there is no SLO. The KPI is the leading indicator: 20-second accuracy, colour levels, alerts on it.
 - "Cluster performance KPI includes host utilization" → it includes only the contention of the running VMs.
 
 ## Metadata
