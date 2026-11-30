@@ -61,6 +61,7 @@ ESXi CPU Ready (%) = ESXi CPU Ready (ms) / (sample length in ms × vCPUs of runn
 - Breadth by threshold (share of members above it) requires a threshold per metric. Breadth by percentile works for any metric; use the 90th percentile.
 - Pattern of a cluster that cannot cope: maximum more than 10x the average, average flat, while one or two VMs at a time are not served. With equal treatment, VMs take turns to be hit; the worst VM line can be 60x the average.
 - Applied: Cluster Performance (%) uses worst VM for depth and 90th percentile for breadth ([`vsphere/object-types/cluster/cluster-performance`](../../vsphere/object-types/cluster/cluster-performance.md)).
+- Estate level: to summarise the clusters of all vCenters, take the bad end of the cluster scores, not the average. The average hides a bad cluster among many good ones. Bad end: the low end for a higher-is-better score (Cluster Performance), the high end for a higher-is-worse score (Cluster Risk, Cluster Consumption). With fewer than 10 clusters, the 10th percentile and the 90th percentile equal the worst cluster.
 
 ## Disparity
 - Members meant to share load should be balanced: vCPUs of one VM, hosts in a cluster, RDS hosts in a farm, Horizon Connection Servers in a pod, disks in a vSAN disk group, web servers in a farm.
