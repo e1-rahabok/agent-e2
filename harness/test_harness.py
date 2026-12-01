@@ -1,5 +1,7 @@
 """Tests for the harness tools. Run: python3 -m unittest harness/test_harness.py (from the repository root)."""
+import ipaddress
 import os
+import socket
 import sys
 import json
 import time
@@ -955,9 +957,19 @@ class WebTest(unittest.TestCase):
                         '{"url": "https://blog.example.com/x", "title": "blog", "content": "x"}]}', 'application/json')
             return self.PAGE, 'text/html'
         public_web_lookup._get = fake
+        self._gai = socket.getaddrinfo
+
+        def resolve(host, *a, **k):  # offline: a name resolves to a public address; an IP literal stays itself
+            try:
+                ipaddress.ip_address(host)
+                return self._gai(host, *a, **k)
+            except ValueError:
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('93.184.216.34', 0))]
+        socket.getaddrinfo = resolve
 
     def tearDown(self):
         self.web._get = self._get
+        socket.getaddrinfo = self._gai
 
     def test_fetch_reads_text_and_drops_scripts_and_menus(self):
         p = self.web.fetch('https://techdocs.broadcom.com/x.html', 'VM contention dashboard', {})
@@ -970,6 +982,53 @@ class WebTest(unittest.TestCase):
         for u in ('http://127.0.0.1/x', 'http://10.20.0.5/x', 'file:///etc/passwd'):
             self.assertIn('error', self.web.fetch(u, 'q', {}))
         self.assertEqual(self.calls, [])
+
+    def test_unresolvable_host_refused(self):
+        socket.getaddrinfo = lambda *a, **k: (_ for _ in ()).throw(socket.gaierror('no such host'))
+        self.assertIn('error', self.web.fetch('https://nowhere.invalid/x', 'q', {}))
+        self.assertEqual(self.calls, [])
+
+    def test_redirect_to_a_local_address_is_refused(self):
+        """T-WS-037b, SEC-8: a public page that redirects to 127.0.0.1 is refused and the local server is never asked."""
+        import http.server
+        import threading
+        import unittest.mock
+        hits = []
+
+        class Secret(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'internal secret')
+
+            def log_message(self, *a):
+                pass
+        secret = http.server.HTTPServer(('127.0.0.1', 0), Secret)
+        target = f'http://127.0.0.1:{secret.server_port}/secret'
+
+        class Redirect(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302)
+                self.send_header('Location', target)
+                self.end_headers()
+
+            def log_message(self, *a):
+                pass
+        front = http.server.HTTPServer(('127.0.0.1', 0), Redirect)
+        for srv in (secret, front):
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            self.addCleanup(srv.server_close)
+            self.addCleanup(srv.shutdown)
+        real = self.web._checked_addresses
+        # the first host stands for a public page that the test reaches on this machine; every other host is checked for real
+        with unittest.mock.patch.object(self.web, '_checked_addresses', lambda h: ['127.0.0.1'] if h == 'start.test' else real(h)), \
+                unittest.mock.patch('urllib.request.getproxies', lambda: {}):
+            self.web._get = self._get
+            r = self.web.fetch(f'http://start.test:{front.server_port}/', 'q', {})
+        self.assertIn('error', r)
+        self.assertIn('not a public address', r['error'])
+        self.assertEqual(hits, [])
 
     def test_allow_list(self):
         self.assertIn('error', self.web.fetch('https://blog.example.com/x', 'q', {'allow_hosts': ['broadcom.com']}))

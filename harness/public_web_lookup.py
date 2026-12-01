@@ -15,10 +15,12 @@ max_bytes, page_tokens, search_results.
 """
 import datetime
 import html.parser
+import http.client
 import ipaddress
 import json
 import re
 import socket
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -103,16 +105,23 @@ def needs_search(question):
     return bool(CURRENT_FACTS.search(question or ''))
 
 
-def _public(host):
+def _checked_addresses(host):
+    """The addresses of host when every one of them is public, else None. An unresolvable host is refused (SEC-8)."""
     try:
         infos = socket.getaddrinfo(host, None)
     except OSError:
-        return True  # unresolvable here: behind a proxy, the proxy resolves it; it cannot be a local address we know
+        return None
+    ips = []
     for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-            return False
-    return True
+        ip = ipaddress.ip_address(info[4][0].split('%')[0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+            return None
+        ips.append(str(ip))
+    return ips or None
+
+
+def _public(host):
+    return _checked_addresses(host) is not None
 
 
 def _allowed(url, cfg):
@@ -127,11 +136,65 @@ def _allowed(url, cfg):
     return None
 
 
+MAX_REDIRECTS = 5
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def _pinned(base):
+    """A connection class that resolves the host once, refuses a non-public address, and connects to the address checked."""
+    class Pinned(base):
+        def connect(self):
+            ips = _checked_addresses(self.host)
+            if not ips:
+                raise OSError(f'host {self.host} is not a public address')
+            sock = socket.create_connection((ips[0], self.port), self.timeout)
+            if base is http.client.HTTPSConnection:
+                sock = self._context.wrap_socket(sock, server_hostname=self.host)
+            self.sock = sock
+    return Pinned
+
+
+class _PinnedHTTP(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_pinned(http.client.HTTPConnection), req)
+
+
+class _PinnedHTTPS(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_pinned(http.client.HTTPSConnection), req, context=self._context)
+
+
+def _opener():
+    """No automatic redirects. Without a proxy, each connection goes to the address that was checked."""
+    handlers = [_NoRedirect()]
+    if not urllib.request.getproxies():
+        handlers += [_PinnedHTTP(), _PinnedHTTPS()]
+    return urllib.request.build_opener(*handlers)
+
+
 def _get(url, timeout, max_bytes):
-    """HTTP GET through the environment's proxy (HTTPS_PROXY). Replaced in tests."""
-    req = urllib.request.Request(url, headers={'User-Agent': AGENT, 'Accept': 'text/html,application/json,text/plain'})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(max_bytes).decode(r.headers.get_content_charset() or 'utf-8', 'replace'), r.headers.get_content_type()
+    """HTTP GET through the environment's proxy (HTTPS_PROXY). Redirects are followed by hand and each address
+    is checked like the first one (SEC-8). Replaced in tests."""
+    opener = _opener()
+    for _ in range(MAX_REDIRECTS + 1):
+        why = _allowed(url, {})
+        if why:
+            raise OSError(why)
+        req = urllib.request.Request(url, headers={'User-Agent': AGENT, 'Accept': 'text/html,application/json,text/plain'})
+        try:
+            r = opener.open(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            if e.code in (301, 302, 303, 307, 308) and e.headers.get('Location'):
+                url = urllib.parse.urljoin(url, e.headers['Location'])
+                continue
+            raise
+        with r:
+            return r.read(max_bytes).decode(r.headers.get_content_charset() or 'utf-8', 'replace'), r.headers.get_content_type()
+    raise OSError('too many redirects')
 
 
 def trim(text, question, tokens=2000, chunk_words=120):
