@@ -303,7 +303,7 @@ def main():
     # Links the reading plan follows (harness/AGENT.md, section 6): same_name is symmetric, and every metric file
     # names the mechanism files it follows from (internal_derive), so the mechanism tier can reach them.
     for d in pdocs.values():
-        p = os.path.join('knowledge', d.id + '.md')
+        p = os.path.join(KB, d.id + '.md')
         for t in d.meta.get('same_name') or []:
             if t in pdocs and d.id not in (pdocs[t].meta.get('same_name') or []):
                 bad(p, f'same_name "{t}" does not link back: same_name is symmetric')
