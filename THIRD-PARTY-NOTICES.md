@@ -1,6 +1,6 @@
 # Third-party notices
 
-What this repository holds or ships that is not the author's, with its owner, its licence and where it is used (R-WS-032 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). The repository has no licence file of its own until the author answers Q-WS-147.
+What this repository holds or ships that is not the author's, with its owner, its licence and where it is used (R-WS-032 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). The repository has no licence file of its own, by the author's decision (Q-WS-147, 2026-12-01).
 
 ## Code that ships
 
@@ -27,7 +27,7 @@ The export that isvara.io reads never includes the vendor PDFs ([`project/source
 
 ## Screenshots and diagrams
 
-- The images under `ai-knowledge/*/*/images/` and [`project/sources/evidence/`](project/sources/evidence) are screenshots of VCF Operations and vSphere. The products' interfaces belong to Broadcom. The author took them in the author's own labs (the author, 2026-12-01: "My labs.").
+- The images under `ai-knowledge/*/*/images/` and [`project/sources/evidence/`](project/sources/evidence) are screenshots of VCF Operations and vSphere. The products' interfaces belong to Broadcom. They come from the author's own labs, as the author stated on 2026-12-01 ("My labs.").
 - The diagrams of the root documents (`images/`) are drawn by the author's scripts in [`project/tools/`](project/tools).
 
 ## Written material
