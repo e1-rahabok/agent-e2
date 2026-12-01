@@ -432,3 +432,21 @@ Test scenarios:
 ## Questions for round two
 
 The questions on this file, with their decisions, are in the [interview, round 2](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-2.md): Q-WS-90 to Q-WS-99 (and Q-WS-57, Q-WS-61, Q-WS-62). None is open.
+
+### R-E2-034 The web lookup follows no redirect to a non-public address
+
+Why: a public page that redirects to the cloud metadata address or to a private address would make the service read an internal system for the visitor (server-side request forgery), so every address the lookup reaches must be public, not only the first.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-8); R-WS-037; DESIGN-24; ASVS V12.6.
+
+Milestone: M4.
+
+- Given a URL that the lookup is asked to fetch
+- When the lookup fetches it
+- Then it follows each redirect itself, checks each address it would reach with the same public-address test as the first, and connects to the address it checked
+- And a host that does not resolve counts as refused, not as public
+- And a redirect to a loopback, link-local, private or metadata address stops the fetch and returns the refusal the first address would have returned
+
+Test scenarios:
+- T-E2-034a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to write): a local server answers with a redirect to `127.0.0.1`; the lookup is refused and the local server's second address receives no request. A lookup that checked only the first address would fetch the second, so this fails when the reason on the Why line is not met.
+- T-E2-034b (anywhere, same test file, to write): a host that does not resolve is refused; a public address with no redirect is fetched.
