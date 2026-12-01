@@ -22,7 +22,7 @@ Not indexed. Related reading: [ARCHITECTURE.md](ARCHITECTURE.md) explains how th
 
 | Lever | What it is | What we change | Where |
 |---|---|---|---|
-| Knowledge base | Level 400 facts, mechanisms, misconceptions, flows, exact data | Content, structure, links, catalog | `knowledge/` |
+| Knowledge base | Level 400 facts, mechanisms, misconceptions, flows, exact data | Content, structure, links, catalog | `ai-knowledge/` |
 | Harness | The software around the model: retrieval, tools, verifier, rules, budgets | Code, tool design, retrieval settings | `harness/` |
 | Agent | The expert's procedure as code: it reads the question into a case, plans what to read from the knowledge base's map, computes, decides whether to ask, calls the model, and checks the answer | The stages, the reading plan, the rules, the prompts | `harness/` (`AGENT.md`) |
 | Model choice | Which frozen model we ship | Swap in a better open model when one appears | [benchmark/models.md](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/models.md) |

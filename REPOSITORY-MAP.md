@@ -17,61 +17,61 @@ Where each thing lives. For people; not indexed. How the parts work together: [A
 ## Product: deployed to the site
 | Folder | Holds |
 |---|---|
-| `knowledge/` | What Agent E2 reads. The only indexed folder. Placement rules: [project/knowledge-rules/placement.md](project/knowledge-rules/placement.md) |
+| `ai-knowledge/` | What Agent E2 reads. The only indexed folder. Placement rules: [project/knowledge-rules/placement.md](project/knowledge-rules/placement.md) |
 | [`human-knowledge/`](human-knowledge/README.md) | The author's own text, shown on isvara.io. Never indexed |
-| [`knowledge/catalog/`](knowledge/catalog) | Exact data in YAML, read by code: vCenter counters, esxtop fields, object model, thresholds (performance KPI, capacity models and decisions, alerts), user terms |
-| [`knowledge/sp5-framework/`](knowledge/sp5-framework) | The method: how to operate VCF, the SP5 Framework (source: Private Cloud Management by Iwan Rahabok). `concepts/`: across pillars (overview, health check, health-risk-efficiency, class of service, modelling). `observability/`: how to read telemetry. `outputs/`: alerts, dashboards, reports, NOC live screen. `performance/`, `capacity/`: one pillar each |
-| [`knowledge/vsphere/architecture/`](knowledge/vsphere/architecture) | vSphere design every metric follows from: provider and consumer, VM vs Guest OS realms, overhead, resource controls |
-| [`knowledge/vsphere/technology/`](knowledge/vsphere/technology) | One technology at a time (`cpu`, `memory`, `storage`, `network`, `gpu`): how it works, metrics per object, what to set, troubleshooting and decision trees within that technology |
-| [`knowledge/vsphere/object-types/`](knowledge/vsphere/object-types) | One folder per object type (`vm`, `esxi`, `cluster`, `resource-pool`, `datastore`, `datastore-cluster`, `distributed-switch`, `distributed-port-group`): what combines technologies, KPIs, models, the object's alerts (`<object>-alerts`), its health check (`<object>-health-check`), troubleshooting and decision trees on that object |
-| [`knowledge/vsphere/tools/`](knowledge/vsphere/tools) | How esxtop and the vSphere Client show the counters |
-| [`knowledge/vcf-operations/`](knowledge/vcf-operations) | The product VCF Operations: its role, `features/`, `dashboards/` and the report suite as built in it, and how an alert definition works (`alert-definitions`). How to design them is method (`sp5-framework/outputs/`); metrics it computes about vSphere objects live with those objects |
-| [`knowledge/guest-os/`](knowledge/guest-os) | Windows and Linux: a separate realm from the VM; the hypervisor neither sees nor controls it. The Guest OS alerts: `guest-os-alerts` |
-| [`knowledge/glossary.md`](knowledge/glossary.md) | The agent's vocabulary |
+| [`ai-knowledge/catalog/`](ai-knowledge/catalog) | Exact data in YAML, read by code: vCenter counters, esxtop fields, object model, thresholds (performance KPI, capacity models and decisions, alerts), user terms |
+| [`ai-knowledge/sp5-framework/`](ai-knowledge/sp5-framework) | The method: how to operate VCF, the SP5 Framework (source: Private Cloud Management by Iwan Rahabok). `concepts/`: across pillars (overview, health check, health-risk-efficiency, class of service, modelling). `observability/`: how to read telemetry. `outputs/`: alerts, dashboards, reports, NOC live screen. `performance/`, `capacity/`: one pillar each |
+| [`ai-knowledge/vsphere/architecture/`](ai-knowledge/vsphere/architecture) | vSphere design every metric follows from: provider and consumer, VM vs Guest OS realms, overhead, resource controls |
+| [`ai-knowledge/vsphere/technology/`](ai-knowledge/vsphere/technology) | One technology at a time (`cpu`, `memory`, `storage`, `network`, `gpu`): how it works, metrics per object, what to set, troubleshooting and decision trees within that technology |
+| [`ai-knowledge/vsphere/object-types/`](ai-knowledge/vsphere/object-types) | One folder per object type (`vm`, `esxi`, `cluster`, `resource-pool`, `datastore`, `datastore-cluster`, `distributed-switch`, `distributed-port-group`): what combines technologies, KPIs, models, the object's alerts (`<object>-alerts`), its health check (`<object>-health-check`), troubleshooting and decision trees on that object |
+| [`ai-knowledge/vsphere/tools/`](ai-knowledge/vsphere/tools) | How esxtop and the vSphere Client show the counters |
+| [`ai-knowledge/vcf-operations/`](ai-knowledge/vcf-operations) | The product VCF Operations: its role, `features/`, `dashboards/` and the report suite as built in it, and how an alert definition works (`alert-definitions`). How to design them is method (`sp5-framework/outputs/`); metrics it computes about vSphere objects live with those objects |
+| [`ai-knowledge/guest-os/`](ai-knowledge/guest-os) | Windows and Linux: a separate realm from the VM; the hypervisor neither sees nor controls it. The Guest OS alerts: `guest-os-alerts` |
+| [`ai-knowledge/glossary.md`](ai-knowledge/glossary.md) | The agent's vocabulary |
 | `harness/` | The agent (six stages: case, reading plan, compute, ask, answer, check) and its tools: retrieval, catalog, calculator, verifier, web; the planning calculator and the flow executor are built but not yet called by the agent. [README](harness/README.md), [AGENT.md](harness/AGENT.md) |
 
 ## Flows
-A flow is an expert's order of checks. Three kinds, named by `retriever_guide` (health-check, troubleshooting, decision-tree); the agent finds them by that metadata, wherever the file sits: the reading plan puts the best flow of the question's kind first (tier 1, [harness/AGENT.md](harness/AGENT.md), section 4.2), and the model follows its numbered steps. Code taking the branches is to build (Q-E2-166). Lint ([`project/tools/rules_check.py`](project/tools/rules_check.py)) fails when a flow file is missing from the tables below, and the map of hand-offs at the end is generated. What each kind is: [Health check](knowledge/sp5-framework/concepts/health-check.md); the word: [glossary](knowledge/glossary.md), entry Flow. Placement: a flow sits at its entry point, the object and layer where the symptom or question is stated, and hands off to another flow at an object or realm boundary ([placement.md](project/knowledge-rules/placement.md), Flows). Lint checks that these tables list every flow and that the map of hand-offs below is current.
+A flow is an expert's order of checks. Three kinds, named by `retriever_guide` (health-check, troubleshooting, decision-tree); the agent finds them by that metadata, wherever the file sits: the reading plan puts the best flow of the question's kind first (tier 1, [harness/AGENT.md](harness/AGENT.md), section 4.2), and the model follows its numbered steps. Code taking the branches is to build (Q-E2-166). Lint ([`project/tools/rules_check.py`](project/tools/rules_check.py)) fails when a flow file is missing from the tables below, and the map of hand-offs at the end is generated. What each kind is: [Health check](ai-knowledge/sp5-framework/concepts/health-check.md); the word: [glossary](ai-knowledge/glossary.md), entry Flow. Placement: a flow sits at its entry point, the object and layer where the symptom or question is stated, and hands off to another flow at an object or realm boundary ([placement.md](project/knowledge-rules/placement.md), Flows). Lint checks that these tables list every flow and that the map of hand-offs below is current.
 
 ### Health checks: is this object healthy?
 Started by a schedule or a request, never by a problem. Always on one object type, never on a technology or a pillar; every pillar in order: availability, performance, security, capacity. The parent includes its children, except across a realm (the Guest OS is not part of the VM or host check). A failed step opens a troubleshooting flow.
 
 | Object | File |
 |---|---|
-| VM | [`vsphere/object-types/vm/vm-health-check`](knowledge/vsphere/object-types/vm/vm-health-check.md) |
-| ESXi host | [`vsphere/object-types/esxi/esxi-health-check`](knowledge/vsphere/object-types/esxi/esxi-health-check.md) |
-| vSphere cluster | [`vsphere/object-types/cluster/cluster-health-check`](knowledge/vsphere/object-types/cluster/cluster-health-check.md) |
+| VM | [`vsphere/object-types/vm/vm-health-check`](ai-knowledge/vsphere/object-types/vm/vm-health-check.md) |
+| ESXi host | [`vsphere/object-types/esxi/esxi-health-check`](ai-knowledge/vsphere/object-types/esxi/esxi-health-check.md) |
+| vSphere cluster | [`vsphere/object-types/cluster/cluster-health-check`](ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md) |
 
 ### Troubleshooting: why is it down or slow?
 Started by a known problem: a complaint, an alert, or a failed health check step. Start a performance complaint at the VM slow flow.
 
 | Symptom | File |
 |---|---|
-| Users say the VM is slow | [`vsphere/object-types/vm/troubleshooting/vm-slow`](knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md) |
-| Windows is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/ms-windows-slow`](knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) |
-| Linux is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/linux-os-slow`](knowledge/guest-os/system/troubleshooting/linux-os-slow.md) |
-| VM CPU Contention or Latency is high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) |
-| VM CPU Other Wait is high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
-| VM CPU Run and Used differ | [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md) |
-| VM memory latency (contention) is high | [`vsphere/technology/memory/vm-memory-latency-high`](knowledge/vsphere/technology/memory/vm-memory-latency-high.md) |
-| VM storage performance: what to check | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
-| ESXi storage latency is high | [`vsphere/technology/storage/troubleshooting/host-storage-latency`](knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md) |
-| vNIC receive drops | [`vsphere/technology/network/vnic-rx-drops`](knowledge/vsphere/technology/network/vnic-rx-drops.md) |
-| VMs in a cluster face contention | [`vsphere/object-types/cluster/cluster-vm-contention`](knowledge/vsphere/object-types/cluster/cluster-vm-contention.md) |
-| VM starved of resources in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
+| Users say the VM is slow | [`vsphere/object-types/vm/troubleshooting/vm-slow`](ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md) |
+| Windows is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/ms-windows-slow`](ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) |
+| Linux is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/linux-os-slow`](ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md) |
+| VM CPU Contention or Latency is high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) |
+| VM CPU Other Wait is high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
+| VM CPU Run and Used differ | [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md) |
+| VM memory latency (contention) is high | [`vsphere/technology/memory/vm-memory-latency-high`](ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md) |
+| VM storage performance: what to check | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
+| ESXi storage latency is high | [`vsphere/technology/storage/troubleshooting/host-storage-latency`](ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md) |
+| vNIC receive drops | [`vsphere/technology/network/vnic-rx-drops`](ai-knowledge/vsphere/technology/network/vnic-rx-drops.md) |
+| VMs in a cluster face contention | [`vsphere/object-types/cluster/cluster-vm-contention`](ai-knowledge/vsphere/object-types/cluster/cluster-vm-contention.md) |
+| VM starved of resources in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
 
 ### Decision trees: can it, should it, how much?
 Started by one operational question; ends in a choice to act, with its reason. Not a health check, even when a health check step reads its result.
 
 | Question | File |
 |---|---|
-| Can this cluster take more VMs? | [`vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms`](knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md) |
-| Does this ESXi host have CPU headroom? | [`vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom`](knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md) |
-| Should this large, idle VM be downsized? | [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md) |
-| Is memory overcommit affecting this VM? | [`vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm`](knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md) |
-| Can this cluster take a host out? | [`vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out`](knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md) |
-| Is memory tiering slowing this host? | [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md) |
-| Will this datastore run out of space? | [`vsphere/technology/storage/datastore-space-headroom`](knowledge/vsphere/technology/storage/datastore-space-headroom.md) |
+| Can this cluster take more VMs? | [`vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms`](ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md) |
+| Does this ESXi host have CPU headroom? | [`vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom`](ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md) |
+| Should this large, idle VM be downsized? | [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md) |
+| Is memory overcommit affecting this VM? | [`vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm`](ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md) |
+| Can this cluster take a host out? | [`vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out`](ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md) |
+| Is memory tiering slowing this host? | [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md) |
+| Will this datastore run out of space? | [`vsphere/technology/storage/datastore-space-headroom`](ai-knowledge/vsphere/technology/storage/datastore-space-headroom.md) |
 
 ### Map of hand-offs
 Generated by [`project/tools/flow_map_diagram.py`](project/tools/flow_map_diagram.py) from the steps of each flow; do not edit by hand. A box is a flow file; click it to open the file. An arrow is a step that opens or hands off to another flow ([placement.md](project/knowledge-rules/placement.md), Flows).
@@ -135,28 +135,28 @@ flowchart LR
   F12 --> F13
   F17 --> F15
   F21 --> F20
-  click F0 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
-  click F1 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
-  click F2 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank
-  click F3 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/cluster-vm-contention.md" "VMs in a cluster face contention" _blank
-  click F4 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md" "Can this cluster take a host out?" _blank
-  click F5 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
-  click F6 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/esxi/esxi-health-check.md" "ESXi: health check" _blank
-  click F7 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
-  click F8 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
-  click F9 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/vm/vm-health-check.md" "VM: health check" _blank
-  click F10 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
-  click F11 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
-  click F12 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
-  click F13 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
-  click F14 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
-  click F15 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
-  click F16 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md" "Is memory overcommit affecting this VM?" _blank
-  click F17 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
-  click F18 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
-  click F19 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/storage/datastore-space-headroom.md" "Will this datastore run out of space?" _blank
-  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
-  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md" "VM disk latency is high" _blank
+  click F0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
+  click F1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
+  click F2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank
+  click F3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-vm-contention.md" "VMs in a cluster face contention" _blank
+  click F4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md" "Can this cluster take a host out?" _blank
+  click F5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
+  click F6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-health-check.md" "ESXi: health check" _blank
+  click F7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
+  click F8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click F9 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-health-check.md" "VM: health check" _blank
+  click F10 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
+  click F11 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
+  click F12 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
+  click F13 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
+  click F14 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
+  click F15 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
+  click F16 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md" "Is memory overcommit affecting this VM?" _blank
+  click F17 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
+  click F18 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  click F19 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/datastore-space-headroom.md" "Will this datastore run out of space?" _blank
+  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
+  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md" "VM disk latency is high" _blank
 ```
 
 ## Proof: not deployed

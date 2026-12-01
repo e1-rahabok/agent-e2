@@ -20,7 +20,7 @@ section Agent E2 in PCM). The answer is the shipped pipeline, `answer_modes.conv
             "sources": [{"id": "<knowledge file id>", "title": "..."}, ...], "attachments_read": [...], "missing_facts": [...],
             "trace_id": "...", "elapsed_s": n, "stage_seconds": {"<stage>": n, ...},
             "usage": {"model_calls": n, "prompt_tokens": n, "completion_tokens": n}}
-    sources: the knowledge files the answer used, each opening at `knowledge/<id>.md`; the text holds no file ID.
+    sources: the knowledge files the answer used, each opening at `ai-knowledge/<id>.md`; the text holds no file ID.
     attachments_read: per image, what was read from it. missing_facts: the facts a feature needed and the call lacked (the
     table below), and each value that reads "No data"; the answer says what the page did not supply and gives no value for it.
     trace_id: GET /v1/traces/<trace_id> returns, for 30 days, what Agent E2 read, computed and checked (attachments by name,
@@ -189,8 +189,8 @@ TREND_LINE = re.compile(r'across the window \(\d+ points\)')
 PART_LINE = re.compile(r'sub-metrics', re.I)
 MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 ISO_TIME = re.compile(r'\b(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)?')
-# A knowledge path: a top folder of knowledge/ and one or more parts, optional knowledge/ prefix and .md suffix; not inside a URL.
-KB_PATH = r'(?<![\w/.:-])(?:knowledge/)?(?:{tops})(?:/[\w.-]*\w)+?(?:\.md)?(?![\w/-])'
+# A knowledge path: a top folder of ai-knowledge/ and one or more parts, optional ai-knowledge/ prefix and .md suffix; not inside a URL.
+KB_PATH = r'(?<![\w/.:-])(?:ai-knowledge/)?(?:{tops})(?:/[\w.-]*\w)+?(?:\.md)?(?![\w/-])'
 # Wrappers a model puts around a path: `x`, **x**, [x], [x, y], (x), (see `x`) and harness notes [file.py: ...].
 HARNESS_NOTE = re.compile(r'[ \t]*\[[\w-]+\.(?:py|js|ya?ml|json)\b[^\[\]\n]*\]')
 # A question on whether the cluster can take more VMs (or is open or closed): the close-for-business opening answers it.
@@ -389,7 +389,7 @@ def no_file_refs(text, docs):
     text = re.sub(rf'[ \t]*[(\[]\s*{many}\s*[)\]]', '', text, flags=re.I)
 
     def title(m):
-        key = re.sub(r'^knowledge/|\.md$', '', m.group('p'))
+        key = re.sub(r'^ai-knowledge/|\.md$', '', m.group('p'))
         d = docs.get(key)
         if d is not None and getattr(d, 'title', None):
             return d.title
@@ -550,7 +550,7 @@ class Service:
                                      (self.cfg.get('provider_order') or {}).get(self.model))
 
     def doc_for(self, file):
-        """The document of a file ID as `sources` gives it (the path under knowledge/ without .md), or of the ID the document
+        """The document of a file ID as `sources` gives it (the path under ai-knowledge/ without .md), or of the ID the document
         names itself, or None."""
         return next((d for d in self.docs.values() if file_id(d) == file), self.docs.get(file))
 
@@ -694,8 +694,8 @@ class Service:
 
 
 def file_id(doc):
-    """A knowledge file's ID for the caller: its path under knowledge/ without .md, so `knowledge/<id>.md` opens it."""
-    return os.path.relpath(doc.path, os.path.join(knowledge_loader.ROOT, 'knowledge'))[:-3]
+    """A knowledge file's ID for the caller: its path under ai-knowledge/ without .md, so `ai-knowledge/<id>.md` opens it."""
+    return os.path.relpath(doc.path, os.path.join(knowledge_loader.ROOT, knowledge_loader.KNOWLEDGE_DIR))[:-3]
 
 
 def _stage(name):

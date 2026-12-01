@@ -121,7 +121,7 @@ python3 benchmark/runner/screen_answer_check.py --out /tmp/answers.json
 - The runner reads the files on disk but records the commit SHA. Commit all knowledge changes before a benchmark, or the recorded version is wrong.
 
 ### Hybrid retrieval
-- Retrieval searches only the `knowledge/` files. With `web.enabled` (on), Agent E2 reads the links in the question, and searches vendor sites when the question asks for current facts (ARCHITECTURE.md, section 5).
+- Retrieval searches only the `ai-knowledge/` files. With `web.enabled` (on), Agent E2 reads the links in the question, and searches vendor sites when the question asks for current facts (ARCHITECTURE.md, section 5).
 - In the benchmark the models and the embedding model run in the cloud through Vercel AI Gateway, to compare candidates cheaply. In production the chosen model runs locally; the knowledge base lookup is the same.
 - Retrieval = finding the knowledge-base sections to give the model. Used by Agent E2's reading plan.
 - The knowledge files are cut into chunks, one per `##` heading.
@@ -153,12 +153,12 @@ python3 benchmark/runner/screen_answer_check.py --out /tmp/answers.json
 - In a Claude Code cloud session start every long run with `--max-minutes 110`: the 2-hour limit kills a command in the middle of an answer; this stops it clean, a few minutes earlier.
 - `--resume <folder>` needs no other flag: models, modes, runs, temperature, questions and primer are read from the folder's `config.json`, so a resume cannot change what the run measures (a resume without `--models` once ran every model of `runner_config.yaml` into the folder). A flag you pass still overrides. Saved answers are kept; answers that failed are retried. `config.json` keeps the original `started` time and lists each resume in `resumed`.
 - Cannot be done inside the process: a command cannot extend the 2-hour limit of the session that started it. The relaunch is a new command: when a run exits with code 3 (or its process is gone and the folder has fewer answers than the matrix), start `python3 benchmark/runner/run_executor.py --resume <folder> --max-minutes 110` again. The 15-minute progress check does this on its own: it counts the rows of `answers.csv` by `model` and relaunches a dead run.
-- `index_version` in `config.json` is the commit at the last resume; each row of `answers.csv` keeps the commit of its own answer. A resume after a change to the knowledge base mixes two versions in one run: stop edits to `knowledge/` during a run.
+- `index_version` in `config.json` is the commit at the last resume; each row of `answers.csv` keeps the commit of its own answer. A resume after a change to the knowledge base mixes two versions in one run: stop edits to `ai-knowledge/` during a run.
 
 ### Reused answers
 - [answer_reuse.py](answer_reuse.py) hashes the inputs of each answer into the column `inputs_hash` of `answers.csv` (R-E2-029 in [test-spending.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/test-spending.md)). Before it asks anything, `run_executor.py` reads the `answers.csv` of every other folder in [benchmark/results](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/results) (not the `-invalid-` ones) and copies each answer with the same hash and no error: no model is called, the column `reused_from` names the folder, and the answer is scored again against the current `## Answers`.
-- The inputs: the mode, the model, its request settings, the run number, the track, the question as the model sees it in that run (stem, options in the run's order, tables) and its images. Baseline adds the code and prompts that build its request; web adds its tools, the `web` settings and [public_web_lookup.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/public_web_lookup.py); Agent E2 adds every file of `knowledge/` and `harness/` except the tests, the keys of `runner_config.yaml` that reach an answer (every key except those in `SCHEDULE_KEYS`) and the search method.
-- Why the whole of `knowledge/` and `harness/` for Agent E2: a change to a file the answer did not read can still change what search finds (DESIGN-31, rejected option b).
+- The inputs: the mode, the model, its request settings, the run number, the track, the question as the model sees it in that run (stem, options in the run's order, tables) and its images. Baseline adds the code and prompts that build its request; web adds its tools, the `web` settings and [public_web_lookup.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/public_web_lookup.py); Agent E2 adds every file of `ai-knowledge/` and `harness/` except the tests, the keys of `runner_config.yaml` that reach an answer (every key except those in `SCHEDULE_KEYS`) and the search method.
+- Why the whole of `ai-knowledge/` and `harness/` for Agent E2: a change to a file the answer did not read can still change what search finds (DESIGN-31, rejected option b).
 - `--no-reuse` asks every answer. The cost of a run counts only the answers it asked.
 
 ### Spending stop
@@ -169,7 +169,7 @@ python3 benchmark/runner/screen_answer_check.py --out /tmp/answers.json
 - [answer_grader.py](answer_grader.py) runs the answer set of release 1.0 (R-E2-004 to R-E2-006 in [answer-service.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/answer-service.md)): one YAML file per question in [benchmark/answer-set](https://github.com/e1-rahabok/agent-e2/tree/main/benchmark/answer-set), each with its key points, its likely wrong answer and its knowledge files.
 - `python3 benchmark/runner/answer_grader.py --check` tests the set with no model call: the count of each kind, the fields, the knowledge files, no run of 12 words shared with a multiple-choice question, and a row of `key-check.md` for each question.
 - Without `--check` it answers each question 3 times through the service, has Claude Haiku 5.5 at low effort grade each answer 0 to 3 by the [rubric](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/free-text-rubric.md), and writes `benchmark/results/answer-set-<date>/report.md`. It needs the gateway key and stops at US$ 100 (exit 9). Exit 1: a limit is missed.
-- A grade is reused when the answer, the question with its key points, the rubric and the grader are the same; an answer is reused when the question, the run and every file of `knowledge/` and `harness/` are the same (`benchmark/results/answer-set-cache`).
+- A grade is reused when the answer, the question with its key points, the rubric and the grader are the same; an answer is reused when the question, the run and every file of `ai-knowledge/` and `harness/` are the same (`benchmark/results/answer-set-cache`).
 
 ### Request settings per model (reasoning)
 - A reasoning model spends tokens thinking before it writes the `ANSWER:` line. `max_tokens` counts the thinking. When the thinking uses all of it, the answer is cut off, no letter is found and the answer scores as wrong: the run measures the cap, not the model.
@@ -214,7 +214,7 @@ python3 benchmark/runner/screen_answer_check.py --out /tmp/answers.json
 - `--temperature` replaces the settings for every model: an experiment, not the release run.
 
 ## What it does
-1. Loads `knowledge/` exactly as `ARCHITECTURE.md`, section Local LLM use: metadata split off, body chunked by `##` heading.
+1. Loads `ai-knowledge/` exactly as `ARCHITECTURE.md`, section Local LLM use: metadata split off, body chunked by `##` heading.
 2. Builds the index: BM25, plus embeddings (`embedding_model`) when the API key is set. Embeddings are cached in `harness/.cache/`.
 3. Loads every question with an answer key (`## Answers` letters). Questions without one are listed as skipped.
 4. For each model, mode, question and run:

@@ -28,7 +28,7 @@ REVIEW_ONLY = ('status', 'source', 'review_notes', 'corrections')   # never embe
 
 def find(docs, arg):
     """A knowledge id, or a path to a knowledge file (absolute or from the repository root)."""
-    key = arg.strip().removesuffix('.md').removeprefix('knowledge/')
+    key = arg.strip().removesuffix('.md').removeprefix('ai-knowledge/')
     if key in docs:
         return docs[key]
     path = os.path.abspath(arg if os.path.isabs(arg) else os.path.join(ROOT, arg))

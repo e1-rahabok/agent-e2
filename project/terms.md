@@ -1,7 +1,7 @@
 # Repository terms
 
 One English word per concept in this repository. Not indexed.
-- Vocabulary of the knowledge itself (vSphere, VCF, Guest OS terms): [`knowledge/glossary.md`](../knowledge/glossary.md).
+- Vocabulary of the knowledge itself (vSphere, VCF, Guest OS terms): [`ai-knowledge/glossary.md`](../ai-knowledge/glossary.md).
 - This file: words for the repository's own parts.
 - When two words name the same thing, pick one, add it here, and replace the other. When one word names two things, split it here.
 - [`project/tools/rules_check.py`](tools/rules_check.py) flags the replaced words listed in [`project/tools/rules_check_values.yaml`](tools/rules_check_values.yaml), `avoid_repo_terms`.
@@ -31,7 +31,7 @@ An English word has a general meaning and a VMware operations meaning. Each word
 | prompt | The `## Prompt` text of a question: the only text sent to the candidate | question text |
 | quiz | The author's quiz documents (vSphere Metric Quiz.docx, the book's chapter quizzes): a source of questions, `origin: quiz` | - |
 | author question | One entry in [`project/author-questions.md`](author-questions.md) | - |
-| knowledge base | The content in `knowledge/` | KB (in prose) |
+| knowledge base | The content in `ai-knowledge/` | KB (in prose) |
 | Agent E2 | The product: model, harness, agent and knowledge base as shipped. Always both words, like Agent 007. Will run on isvara.io, replacing AskIO | Isvara (the website, not the product); E2 alone |
 | neuro-symbolic expert system | What Agent E2 is: code holds the expert's procedure and the knowledge base's map, and decides what to read, compute and ask; the model reads the question and the reading set and writes ([`harness/AGENT.md`](../harness/AGENT.md)) (Q-E2-210) | agentic RAG, classic RAG, mode (for Agent E2 itself) |
 | agent | The expert's procedure as code ([`harness/AGENT.md`](../harness/AGENT.md)): it reads the question into a case, plans the reading set from the knowledge base's map, runs the exact tools, decides whether to ask, calls the model to read and write, and checks the answer. The decisions are code; the model is called. (Q-E2-210) | tool loop (the old meaning) |

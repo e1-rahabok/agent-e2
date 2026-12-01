@@ -8,7 +8,7 @@ The set is one YAML file per question in benchmark/answer-set/ (fields: id, kind
 and as needed facts, role, page, history, attachments, min_score, clarify_reply). Each question is answered by the service
 (harness/answer_service.py, its shipped service_config.yaml). Claude Haiku 5.5 at low effort grades each answer 0 to 3 by the rubric in
 benchmark/free-text-rubric.md. A grade is reused when the answer, the question with its key points, the rubric and the grader
-model are the same; an answer is reused when the question, the run number, every file of knowledge/ and harness/ and the answer settings are the
+model are the same; an answer is reused when the question, the run number, every file of ai-knowledge/ and harness/ and the answer settings are the
 same. The report is benchmark/results/answer-set-<date>/report.md, or answer-set-<date>-<label>/ with --label; the exit code is 1 when a limit is missed.
 """
 import argparse
@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'harness'))
 import answer_attachments  # noqa: E402
 import answer_reuse  # noqa: E402
+import knowledge_loader  # noqa: E402
 import spending_stop  # noqa: E402
 
 SET_DIR = os.path.join(ROOT, 'benchmark', 'answer-set')
@@ -135,7 +136,7 @@ def check_set(questions, knowledge_ids, benchmark=None, key_rows=None):
 
 
 def knowledge_ids(root=ROOT):
-    base = os.path.join(root, 'knowledge')
+    base = os.path.join(root, knowledge_loader.knowledge_dir(root))
     return {os.path.relpath(os.path.join(d, n), base)[:-3].replace(os.sep, '/')
             for d, _, names in os.walk(base) for n in names if n.endswith('.md')}
 
@@ -338,7 +339,7 @@ def run(service, client, questions, rubric_text, out_dir, runs=RUNS, cache_dir=N
     for name in ('answers', 'grades'):
         path = os.path.join(cache_dir, f'{name}.json')
         caches[name] = json.load(open(path)) if os.path.isfile(path) else {}
-    service_hash = answer_reuse.digest(answer_reuse.tree_hash(ROOT, ['knowledge', 'harness']), service.cfg)
+    service_hash = answer_reuse.digest(answer_reuse.tree_hash(ROOT, [knowledge_loader.knowledge_dir(ROOT), 'harness']), service.cfg)
     rows, reused_a, reused_g, tokens = [], 0, 0, 0
     for q in questions:
         for n in range(1, runs + 1):

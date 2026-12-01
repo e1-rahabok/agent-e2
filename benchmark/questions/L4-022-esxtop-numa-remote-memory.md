@@ -62,7 +62,7 @@ A, C, E, G, J, K, L, M
 
 ## Notes
 - NMIG left out (author, Q-E2-191 e: its meaning is unsure; not in the benchmark before 1.0).
-- The split: `maxPerMachineNode` limits the vCPUs per NUMA node, so ESXi places the VM as two NUMA clients with local memory each, and vNUMA shows two nodes ([`vsphere/technology/cpu/configuration/numa-settings`](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/configuration/numa-settings.md)). Sizing a VM larger than one node to split evenly across as few nodes as possible: Performance Best Practices for vSphere 9.1, vNUMA.
+- The split: `maxPerMachineNode` limits the vCPUs per NUMA node, so ESXi places the VM as two NUMA clients with local memory each, and vNUMA shows two nodes ([`vsphere/technology/cpu/configuration/numa-settings`](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/configuration/numa-settings.md)). Sizing a VM larger than one node to split evenly across as few nodes as possible: Performance Best Practices for vSphere 9.1, vNUMA.
 - Revised 2026-11-12: the esxtop screenshot that was to be supplied is now an esxtop excerpt typed as text. The cause changed from vCPU count (tested by L4-22, wide VM placement) to memory size larger than a node.
 - Converted from judged to multiple choice (Q-E2-199 F, 2026-11-14). No option names a `numa.*` setting or the vNUMA rebuild at power cycle (open author question Q-E2-216).
 - Changed in the 2026-11-15 audit: K lost its hedge ("If the database needs ...") and stays an action; misconception_type cumulative-vs-current removed (no option reads a running total as current).

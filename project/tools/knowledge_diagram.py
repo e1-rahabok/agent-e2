@@ -36,7 +36,7 @@ BH = 304
 # Method
 box(30, by, 540, 'Method: IT Operations Framework', [], 'method', h=BH)
 t(40, by + 38, 'The SP5 Framework: how private cloud is managed, with VCF terms and examples.', 11.5, 'normal', '#0d2a4d')
-t(40, by + 53, 'knowledge/sp5-framework/   57 files', 11.5, 'bold', '#0d2a4d', mono=True)
+t(40, by + 53, 'ai-knowledge/sp5-framework/   57 files', 11.5, 'bold', '#0d2a4d', mono=True)
 subs = [('concepts/  14', 'the framework across pillars: health check,', 'SLAs, class of service, modelling'),
         ('observability/  13', 'how to read telemetry: input types, interval,', 'units, Triple See Method'),
         ('outputs/  13', 'how insight reaches people: alerts,', 'dashboards, reports, NOC screen'),
@@ -88,7 +88,7 @@ band(y2, 225, 2, 'Layers of the product',
      'Tag: layer. A VM is a virtual motherboard and the Guest OS above it is a separate layer, so the layer that produces a metric decides its home.')
 ly = y2 + 68
 layers = [
-    ('guest', 'guest-os', 'Windows or Linux inside the VM', 'Not a Broadcom product, not part of the VM.', 'Folder: knowledge/guest-os/'),
+    ('guest', 'guest-os', 'Windows or Linux inside the VM', 'Not a Broadcom product, not part of the VM.', 'Folder: ai-knowledge/guest-os/'),
     ('prod', 'virtual-motherboard', 'The VM as the hypervisor presents it', 'Example: vCPU Ready, the consumer view.', 'Folder: technology/*/metrics/virtual-motherboard/'),
     ('prod', 'hypervisor', 'ESXi: kernel worlds, schedulers, overhead', 'The provider view of the same resource.', 'Folder: vsphere/architecture/ and metrics/host/'),
     ('prod', 'physical', 'Cores, memory, NICs, disks', 'The hardware under the hypervisor.', 'Tag only: no folder of its own.'),
@@ -114,7 +114,7 @@ band(y3, 312, 3, 'Slices of one fact',
      'The folder tree holds one slice. Tags and links hold the others. Retrieval filters on any tag, and the model follows any link.')
 sy = y3 + 68
 box(560, sy, 680, 'VM CPU Ready', [
-    'knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md',
+    'ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md',
     'One metric, one object type, one file. Kind: metric-meaning. Class: contention.'], 'prod', h=64, mono=True)
 slices = [
     ('Technology', 'Folder and tag', 'cpu', 'Read contention first,', 'then consumption. Folder: vsphere/technology/cpu/'),
@@ -186,8 +186,8 @@ y5 = y4 + 340 + 15
 band(y5, 150, 5, 'Paths to the model',
      'Five ways knowledge reaches the model: retrieved, looked up, given up front, run as code, set as agent instructions. Each fact has one home.')
 py = y5 + 68
-paths = [('Retrieved', 'Mechanisms, metrics, flows', 'knowledge/**/*.md'),
-         ('Looked up exactly', 'Units, rollups, thresholds', 'knowledge/catalog/*.yaml'),
+paths = [('Retrieved', 'Mechanisms, metrics, flows', 'ai-knowledge/**/*.md'),
+         ('Looked up exactly', 'Units, rollups, thresholds', 'ai-knowledge/catalog/*.yaml'),
          ('Given up front', 'Widest misconceptions, pairs', 'up_front lines + glossary'),
          ('Executed as code', 'Arithmetic, answer checks', 'harness/*.py'),
          ('Agent instructions', 'Conduct for every answer', 'answer_modes.py, expert_agent.py')]

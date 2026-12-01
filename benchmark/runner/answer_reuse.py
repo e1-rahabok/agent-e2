@@ -8,7 +8,7 @@ The inputs are hashed into the `inputs_hash` column of answers.csv:
   and whether the client is the offline mock;
 - baseline: the code and prompts that build its request (answer_modes.baseline, _user, PROMPTS);
 - web: the same, plus web_search_on, its tools, the web settings and the code of public_web_lookup.py;
-- agent-e2: every file of knowledge/ and harness/ except the tests, the answer settings of runner_config.yaml (every key
+- agent-e2: every file of ai-knowledge/ and harness/ except the tests, the answer settings of runner_config.yaml (every key
   except those that only schedule the run) and the search method (hybrid with its embedding model, or BM25 only).
 
 The key of a question (`## Answers`) is not an input: the model never sees it, so a reused answer is scored against the
@@ -20,6 +20,10 @@ import hashlib
 import inspect
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness'))
+import knowledge_loader  # noqa: E402
 
 # Keys of runner_config.yaml that schedule a run and never reach a request. Every other key counts as an answer setting.
 SCHEDULE_KEYS = frozenset({
@@ -63,7 +67,7 @@ def mode_inputs(cfg, root, answer_modes, retrieval):
     return {
         'baseline': digest(*request),
         'web': digest(*web),
-        answer_modes.AGENT: digest(tree_hash(root, ['knowledge', 'harness']), settings, retrieval),
+        answer_modes.AGENT: digest(tree_hash(root, [knowledge_loader.knowledge_dir(root), 'harness']), settings, retrieval),
     }
 
 

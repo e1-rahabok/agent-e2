@@ -20,7 +20,10 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CATALOG = os.path.join(ROOT, 'knowledge', 'catalog')
+sys.path.insert(0, os.path.join(ROOT, 'harness'))
+from knowledge_loader import knowledge_dir  # noqa: E402
+
+CATALOG = os.path.join(ROOT, knowledge_dir(ROOT), 'catalog')
 SECTIONS = (('thresholds-performance.yaml', 'kpi'), ('thresholds-performance.yaml', 'score'), ('thresholds-capacity.yaml', 'model'), ('thresholds-capacity.yaml', 'score'),
             ('thresholds-risk.yaml', 'model'), ('thresholds-risk.yaml', 'score'))
 IVS, LIMITS = ('5m', '20s', '2s'), ('best', 'green', 'yellow', 'orange', 'zero-at')

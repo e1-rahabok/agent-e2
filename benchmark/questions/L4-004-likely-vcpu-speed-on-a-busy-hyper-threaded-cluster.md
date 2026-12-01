@@ -33,7 +33,7 @@ C
 - Misconception: B (2.2 GHz, the speed on the label) or D (3.3 GHz, the All Cores Turbo with the Hyper-Threading charge on VM Usage left out).
 
 ## Notes
-- Author confirmed the key (Q-E2-034, 2026-11-03). Knowledge: [`vsphere/technology/cpu/concepts/cpu-frequency`](../../knowledge/vsphere/technology/cpu/concepts/cpu-frequency.md), section Likely vCPU speed on a busy cluster.
+- Author confirmed the key (Q-E2-034, 2026-11-03). Knowledge: [`vsphere/technology/cpu/concepts/cpu-frequency`](../../ai-knowledge/vsphere/technology/cpu/concepts/cpu-frequency.md), section Likely vCPU speed on a busy cluster.
 - Hint moved out of the prompt (author, 2026-11-14: a hint helps the frontier model, not the local model), for reviewers: "so frequency fluctuates" (after the power policy line).
 - The 0.8 is a field figure for this scenario (cpu-frequency, section Likely vCPU speed on a busy cluster). Do not add an option at 0.625 × a clock (about 2.06 GHz, 2.8 GHz): the overcommit file states 0.625 to tenants, so two knowledge files would give two answers.
 - Changed in the 2026-11-15 audit: reasons stripped from the options (C carried the only mechanism and was the longest), qualifier "most of the time" moved into every option, the interpreting stem lines removed, F (3.75 GHz) added.

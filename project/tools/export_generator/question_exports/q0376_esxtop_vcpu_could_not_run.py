@@ -6,7 +6,7 @@ only. The erp-05 group row is the sum of its seven worlds.
 Relations: vcpu world %WAIT = %VMWAIT + %IDLE; %RUN + %RDY + %CSTP + %WAIT =
 100; %USED = (%RUN + %SYS - %OVRLP) x f with f 0.60-0.68, the Hyper-Threading
 charge of a core whose sibling thread runs at about nominal clock, so %USED
-is below %RUN (knowledge/vsphere/tools/esxtop/cpu.md, used.md); each PCPU USED
+is below %RUN (ai-knowledge/vsphere/tools/esxtop/cpu.md, used.md); each PCPU USED
 is 0.50-0.58 of its PCPU UTIL (both threads of a core busy, no Turbo);
 %SWPWT <= %VMWAIT; group row = sum of its worlds per column (%VMWAIT: sum
 over the four vcpu worlds).

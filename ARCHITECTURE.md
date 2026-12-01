@@ -28,12 +28,12 @@ Boxes, nested as drawn:
 - n5 **Agent E2**: This repository
   - n6 **harness/answer_service.py** (Agent and harness): POST /v1/answer, /v1/suggest, /v1/topic GET /v1/health
   - n7 **Agent and harness** (Agent and harness): Case, reading plan, tools, verifier.
-  - n8 **knowledge/** (Knowledge): Read by the agent through the harness.
+  - n8 **ai-knowledge/** (Knowledge): Read by the agent through the harness.
 - n9 **Model server** (Model): Local GPU. Lab: gateway.
 
 Arrows (from, to, label):
 - n6 harness/answer_service.py --> n7 Agent and harness
-- n7 Agent and harness --> n8 knowledge/
+- n7 Agent and harness --> n8 ai-knowledge/
 - n7 Agent and harness --> n9 Model server: OpenAI-compatible API
 - n1 PCM --> n5 Agent E2: question, facts (screen and KPI series), role, history, topic_choice
 - n5 Agent E2 --> n1 PCM: lead, answer, files read, computed, topic, shape, knowledge commit
@@ -72,7 +72,7 @@ Colour key: green = Knowledge; blue = Agent and harness; orange = Model; purple 
 
 Boxes, nested as drawn:
 - n1 **Product**: checks | Deployed to the site | runs questions through | retrieves | plans from the map of | runs the tools of | calls to read and write | HTTP: answer_service.py
-  - n2 **knowledge/** (Knowledge): Codified expertise. The only indexed folder.
+  - n2 **ai-knowledge/** (Knowledge): Codified expertise. The only indexed folder.
   - n3 **harness/** (Agent and harness): Retrieval, tools, verifier, rules.
   - n4 **Agent** (Agent and harness): The expert's procedure as code: case, reading plan, checks.
   - n5 **Open-weight model** (Model): On a local GPU.
@@ -84,13 +84,13 @@ Boxes, nested as drawn:
 - n11 **PCM** (Other): Separate repository.
 
 Arrows (from, to, label):
-- n3 harness/ --> n2 knowledge/
-- n4 Agent --> n2 knowledge/
+- n3 harness/ --> n2 ai-knowledge/
+- n4 Agent --> n2 ai-knowledge/
 - n4 Agent --> n3 harness/
 - n4 Agent --> n5 Open-weight model
 - n7 benchmark/ --> n3 harness/
 - n9 project/tools/ --> n7 benchmark/: checks
-- n9 project/tools/ --> n2 knowledge/
+- n9 project/tools/ --> n2 ai-knowledge/
 - n11 PCM --> n4 Agent
 
 Arrows: `-->` solid, `..>` dashed.
@@ -98,8 +98,8 @@ Arrows: `-->` solid, `..>` dashed.
 </details>
 
 - Product: what runs at the customer site.
-  - `knowledge/`: Level 400 mechanisms, metrics, misconceptions and flows (health checks, troubleshooting, decision trees), plus exact data in [`knowledge/catalog/`](knowledge/catalog). Up-front text and domain code in `harness/` act on it ([`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), section 2). Version 1.0 covers vSphere 9.1 metrics, the VCF Operations metrics and models computed on vSphere objects, and the Guest OS layer, for performance and capacity. The end scope is the private cloud stack (vSAN, NSX, Kubernetes, and VCF Operations beyond its vSphere metrics).
-  - `harness/`: the software around the model. It holds hybrid retrieval, link expansion, the exact tools (catalog lookup and calculator; the planning calculator and the flow executor are built but not yet called by the agent), the answer verifier, web fetch and search, and the agent itself. It also holds the service for callers ([`harness/answer_service.py`](harness/answer_service.py), section Agent E2 in PCM) and its parts: the topic decision, the answer shape and the suggested questions. It reads `knowledge/` and depends on no other folder.
+  - `ai-knowledge/`: Level 400 mechanisms, metrics, misconceptions and flows (health checks, troubleshooting, decision trees), plus exact data in [`ai-knowledge/catalog/`](ai-knowledge/catalog). Up-front text and domain code in `harness/` act on it ([`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), section 2). Version 1.0 covers vSphere 9.1 metrics, the VCF Operations metrics and models computed on vSphere objects, and the Guest OS layer, for performance and capacity. The end scope is the private cloud stack (vSAN, NSX, Kubernetes, and VCF Operations beyond its vSphere metrics).
+  - `harness/`: the software around the model. It holds hybrid retrieval, link expansion, the exact tools (catalog lookup and calculator; the planning calculator and the flow executor are built but not yet called by the agent), the answer verifier, web fetch and search, and the agent itself. It also holds the service for callers ([`harness/answer_service.py`](harness/answer_service.py), section Agent E2 in PCM) and its parts: the topic decision, the answer shape and the suggested questions. It reads `ai-knowledge/` and depends on no other folder.
   - Agent: the expert's procedure as code, a neuro-symbolic expert system ([`harness/AGENT.md`](harness/AGENT.md)). It reads the question into a case, plans the reading set from the knowledge base's map ([`harness/reading_plan.py`](harness/reading_plan.py)), runs the exact tools, decides whether to ask, calls the model to read and write, and checks the answer.
   - Model: an open-weight vision model on local GPUs, chosen by the benchmark ([`benchmark/models.md`](benchmark/models.md)). It is not stored here.
 - Proof: shows that the product works by passing the benchmark. A higher score than a frontier model is an outcome, not a goal.
@@ -111,7 +111,7 @@ Arrows: `-->` solid, `..>` dashed.
 - It is one repository, not two, because the benchmark runs the harness and the knowledge base at the same commit; a score therefore always belongs to one exact version of the product. `rules_check.py` imports the parser from [`harness/knowledge_loader.py`](harness/knowledge_loader.py), so the dependency points only from project to product.
 
 ## Product
-This is one level down from the Product group: how the agent and the harness drive the model and use the knowledge, module by module, for one question. There are four layers: `knowledge/` (what is read), the `harness/` tools (built at start-up and called only by agent code), the agent's six stages (where the decisions are made, in code), and the model endpoint (`model_client.py`).
+This is one level down from the Product group: how the agent and the harness drive the model and use the knowledge, module by module, for one question. There are four layers: `ai-knowledge/` (what is read), the `harness/` tools (built at start-up and called only by agent code), the agent's six stages (where the decisions are made, in code), and the model endpoint (`model_client.py`).
 
 ![Agent E2 Product: knowledge, harness tools, the six agent stages and the model endpoint, with the four model calls numbered](images/product-architecture.svg)
 
@@ -121,14 +121,14 @@ This is one level down from the Product group: how the agent and the harness dri
 **Agent E2, Product: how the agent and the harness drive the model and use the knowledge.** Code leads, the model reads. Code decides what to read, compute and ask; the model is called 2 times in the common case, 4 at most, plus consensus samples. One pipeline for every question.
 
 Boxes, nested as drawn:
-- n1 **knowledge/**: Legend | The only folder the harness | pipeline order | knowledge (data the harness reads) | reads at run time. | harness tool (code, exact) | model call (numbered) | Indexed; Level 400. | agent stage (code decides) | code calls a tool | Text the model reads and | the map the code plans with. | data flow | model endpoint | data passed between stages | loop back (bounded) | built, not yet called
+- n1 **ai-knowledge/**: Legend | The only folder the harness | pipeline order | knowledge (data the harness reads) | reads at run time. | harness tool (code, exact) | model call (numbered) | Indexed; Level 400. | agent stage (code decides) | code calls a tool | Text the model reads and | the map the code plans with. | data flow | model endpoint | data passed between stages | loop back (bounded) | built, not yet called
   - n2 **Knowledge files *.md**: metric, concept, mechanism, flow body split by ## heading ## Misconceptions: lines marked up_front KPI files: colour bands
   - n3 **## Metadata (yaml): the map**: same_name, internal_derive, related retriever_guide: health-check, troubleshooting, decision-tree flows: ## Checks, in order object, status, images
   - n4 **catalog/*.yaml**: vcenter-counters, vcenter-api-counters esxtop-fields, objects thresholds-performance, thresholds-capacity (planning-*), thresholds-alerts
   - n5 **catalog/user-terms.yaml**: user words to KB terms and files misconception note premise flag, product label
   - n6 **glossary.md**: preferred word per concept Also called, Not to confuse with Product label, Invites, Better name
 - n13 **harness/: tools**: Built at start-up; called | only by code, never the model. | counter keys, facts_for | words, labels | pages | issues, repair prompt
-  - n14 **knowledge_loader.py**: load knowledge/**/*.md split at ## Metadata chunk by ##, prefix title + id drop Mermaid and link paths glossary entries
+  - n14 **knowledge_loader.py**: load ai-knowledge/**/*.md split at ## Metadata chunk by ##, prefix title + id drop Mermaid and link paths glossary entries
   - n15 **knowledge_search.py**: Retriever: BM25 + embeddings, reciprocal rank fusion search(query, filters, k) links / backlinks by type vectors cached in .cache/
   - n16 **catalog_database.py**: SQLite in memory lookup: counter, label, esxtop facts_for(ids): unit, rollup, stats level, thresholds, bands object relations and paths
   - n17 **user_clarification.py**: ASK_RULE (kind chat) FINAL_RULE (chat_final) parse CLARIFY: at most 3 questions
@@ -165,7 +165,7 @@ Boxes, nested as drawn:
   - n48 **Unsure**: not settled: samples disagree
 
 Arrows (from, to, label):
-- n1 knowledge/ --> n13 harness/: tools
+- n1 ai-knowledge/ --> n13 harness/: tools
 - n21 Operator --> n37 answer_modes.converse
 - n37 answer_modes.converse --> n30 1 Understand
 - n30 1 Understand --> n31 2 Plan: reading_plan.reading_set
@@ -224,7 +224,7 @@ Arrows: `-->` solid, `..>` dashed.
 ## 1. Parts
 | Part | What it is | Where | What it decides |
 |---|---|---|---|
-| Knowledge | Level 400 facts, mechanisms, misconceptions, flows (markdown) and exact data (YAML catalog); up-front misconceptions | `knowledge/` | Nothing. It is the first source, and where it speaks, it wins. |
+| Knowledge | Level 400 facts, mechanisms, misconceptions, flows (markdown) and exact data (YAML catalog); up-front misconceptions | `ai-knowledge/` | Nothing. It is the first source, and where it speaks, it wins. |
 | Agent | The expert's procedure as code: six stages from question to checked answer ([`harness/AGENT.md`](harness/AGENT.md)) | [`harness/expert_agent.py`](harness/expert_agent.py), [`harness/reading_plan.py`](harness/reading_plan.py) | The case, the reading set, which exact tools run on which values, whether to ask, and when the answer is accepted. |
 | Harness | The execution environment and the guardrails: hybrid search engine (BM25 + vectors), SQLite catalog, calculator, planning calculator and flow executor (not yet called), web fetch and search, budgets, and the answer verifier | `harness/` | Nothing on its own. It runs what the agent asks for and enforces the limits. |
 | Service | The boundary to callers (PCM): three endpoints, no state ([`harness/answer_service.py`](harness/answer_service.py)) | [`harness/answer_service.py`](harness/answer_service.py), `topic_decision.py`, `answer_shape.py`, `user_suggestions.py` | Whether a question continues the topic, the answer shape, the opening (code, from the calculator), the suggested questions by situation; the wording a screen needs. Never what is read. |
@@ -276,7 +276,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 | Chat model (enterprise GPU; one GPU is an ideal, not a constraint; up to four large GPUs) | GPU, via vLLM, llama.cpp or Ollama | OpenAI-compatible API on the local network |
 | Embedding model (qwen3-embedding-0.6b) | CPU | For hybrid search |
 | Harness and service | CPU | Python: the agent, retrieval, catalog (SQLite in memory), calculator, verifier; `answer_service.py` on the loopback for PCM |
-| Index | Disk | Chunks and vectors built from `knowledge/`, tied to one git commit (the index version) |
+| Index | Disk | Chunks and vectors built from `ai-knowledge/`, tied to one git commit (the index version) |
 
 - Updates arrive as a bundle (knowledge, catalog, index, and optionally new weights), either downloaded or imported offline. No customer data is sent out. Lab exception: the author's lab VCF may send its live data to the gateway model; customer sites keep this rule and the local model.
 - Internet access comes through two harness tools: `fetch_url` for a link in the question, and `web_search` only for current facts (bugs, builds, maximums, renamed features). Both go through the customer's proxy and send only public requests, never customer data. Fetched text is untrusted: it is trimmed to the relevant parts, placed after the knowledge-base files, and checked against them. The rules are in [`MISSION.md`](MISSION.md), section 5 (Ways to ask, Answer). Built in [`harness/public_web_lookup.py`](harness/public_web_lookup.py):
@@ -295,7 +295,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
   - Every option keeps the rule that no customer data leaves the site.
 - The benchmark reaches the same open-weight models through the Vercel AI Gateway; at a customer site, [`harness/model_client.py`](harness/model_client.py) points at the local server instead. The harness code is the same.
 - The deployment is the Agent E2 service next to PCM (section Agent E2 in PCM) and the model server on a GPU VM (passthrough or vGPU) on the customer's own VCF; both can share one VM. VMware Private AI Foundation with NVIDIA is the natural platform (to verify against current product documentation).
-- The assistant's own GPU VM is monitored by the same rules: [`knowledge/vsphere/technology/gpu/gpu-monitoring.md`](knowledge/vsphere/technology/gpu/gpu-monitoring.md).
+- The assistant's own GPU VM is monitored by the same rules: [`ai-knowledge/vsphere/technology/gpu/gpu-monitoring.md`](ai-knowledge/vsphere/technology/gpu/gpu-monitoring.md).
 
 ## 6. Harness checks
 - The harness is checked on its own, because in the final score a retrieval miss and a reasoning error look the same.
@@ -328,17 +328,17 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 - Automated use (a daily health check over VCF Operations): tens of millions of metrics cannot pass through any model, so the fast stage is code. PCM pulls KPI and model results; Agent E2's code scores them against the threshold catalog, keeps the objects in red or orange, and groups them by what they share. The reasoning model then reads only those findings, with their flows. Code is exact and repeatable, traceable to a threshold row, and uses no GPU memory.
 
 ### Ingest
-1. Index `knowledge/**/*.md`. Do not index `benchmark/` (it holds answer keys, and indexing it invalidates the evaluation), `project/`, `harness/`, or the root documents ([`README.md`](README.md), [`CLAUDE.md`](CLAUDE.md), [`MISSION.md`](MISSION.md), `ARCHITECTURE.md`, [`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)).
+1. Index `ai-knowledge/**/*.md`. Do not index `benchmark/` (it holds answer keys, and indexing it invalidates the evaluation), `project/`, `harness/`, or the root documents ([`README.md`](README.md), [`CLAUDE.md`](CLAUDE.md), [`MISSION.md`](MISSION.md), `ARCHITECTURE.md`, [`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)).
 2. Split each file at `## Metadata`. Parse the yaml block into filter fields; do not embed it.
 3. Chunk the body by `##` heading. Files are short, so one file is often one chunk. Mermaid charts are left out of the indexed and retrieved text: they repeat the numbered steps for GitHub, and the model follows the steps (retrieval check: no change on the files as they were; with the flows rewritten to the template, search 59% → 60%, complete 60 → 61 of 95). File links ``[`id`](path.md)`` are reduced to `id`, because the path is for reviewers on GitHub (retrieval check: unchanged, 60%, 78%, 61/95).
 4. Prefix each chunk with the file title and `id`, so that a chunk can be understood without its neighbours.
 5. Keep image links in the chunk. The text next to each image states the same facts, so Agent E2 can understand it.
 6. Index each `images` entry as its own record (path, alt text, tags), so an image can be retrieved by product, object, metric or type, and returned with what it shows.
-7. Load `knowledge/catalog/*.yaml` into a database for exact lookups (unit, rollup, statistics level, thresholds, object relations). Do not chunk it as prose.
-8. Up front as well as indexed: the misconception lines marked `up_front` in their files and the confusable pairs of [`knowledge/glossary.md`](knowledge/glossary.md) reach the model with every question as up-front blocks ([`harness/upfront_knowledge.py`](harness/upfront_knowledge.py)). All five paths by which knowledge reaches the model are in [`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), section 2.
+7. Load `ai-knowledge/catalog/*.yaml` into a database for exact lookups (unit, rollup, statistics level, thresholds, object relations). Do not chunk it as prose.
+8. Up front as well as indexed: the misconception lines marked `up_front` in their files and the confusable pairs of [`ai-knowledge/glossary.md`](ai-knowledge/glossary.md) reach the model with every question as up-front blocks ([`harness/upfront_knowledge.py`](harness/upfront_knowledge.py)). All five paths by which knowledge reaches the model are in [`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), section 2.
 
 ### Query
-0. Map the user's words ([`harness/user_terms.py`](harness/user_terms.py), [`knowledge/catalog/user-terms.yaml`](knowledge/catalog/user-terms.yaml)). Users write Level 300 terms ("CPU usage is high", "steal time", "the real-time chart"). Each matched row adds knowledge-base terms to the search query, pulls its files into the context, and adds one note on the misconception the words carry. This is deterministic code with no model; it is part of the case (stage 1) and tier 2 of the reading plan.
+0. Map the user's words ([`harness/user_terms.py`](harness/user_terms.py), [`ai-knowledge/catalog/user-terms.yaml`](ai-knowledge/catalog/user-terms.yaml)). Users write Level 300 terms ("CPU usage is high", "steal time", "the real-time chart"). Each matched row adds knowledge-base terms to the search query, pulls its files into the context, and adds one note on the misconception the words carry. This is deterministic code with no model; it is part of the case (stage 1) and tier 2 of the reading plan.
 1. Read the question into the case (stage 1 of [`harness/AGENT.md`](harness/AGENT.md)): its `retriever_guide` kind (how-it-works, metric-meaning, term-meaning, what-to-set, health-check, troubleshooting, decision-tree), objects, layer, metrics with values, claims, missing facts, and what each image shows. The agent also reads the question on its own: object words, metric titles and counter keys, values in ms, options and their parts ([`harness/reading_plan.py`](harness/reading_plan.py), [`harness/expert_agent.py`](harness/expert_agent.py)).
 2. Filters: the objects the question names filter the metric files it names (tier 2), and the case's kind picks the flow (tier 1). `product`, `technology` and `pillar` are not used as search filters.
 3. Retrieve by similarity: hybrid search on the question, and one search per claim.
@@ -355,7 +355,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 - The shape follows the question ([`harness/answer_shape.py`](harness/answer_shape.py)): explain (the mechanism, no page figures, no next steps), advise (the value, then the reason and the trade-off), diagnose (conclusion, evidence, mechanism, then what to check next), or general. The model reads the user's bare question in one call at temperature 0 and also decides whether it needs the page's values (page_values) or is about how a score works in general (no opening, no figures); keyword patterns did this before and missed new wordings. Unreadable reply: the page is kept and the case's kind decides the shape. Measured on [`benchmark/runner/screen_answer_check.py`](benchmark/runner/screen_answer_check.py).
 - On a screen, code writes the opening (`lead`) in plain words from the calculator's numbers, and the model continues from it without repeating its figures: one voice, exact numbers (PCM D-119).
 - Each file in the reading set shows its `status`. The answer prompt has no draft rule, and answers never mention review status (MISSION.md, D1). Content shipped in the on-premises deployment is reviewed (`knowledge_stats.py` prints the review status; project/plan.md, section On-premises deployment).
-- Use the terms of [`knowledge/glossary.md`](knowledge/glossary.md): preferred names, other names, confusable terms.
+- Use the terms of [`ai-knowledge/glossary.md`](ai-knowledge/glossary.md): preferred names, other names, confusable terms.
 - Quote a threshold only when a file states it with its source.
 - Topics ([`harness/topic_decision.py`](harness/topic_decision.py)): a conversation holds topics, a topic holds turns. The agent decides whether a question continues the current topic (the user's choice, then code, then one model call); a continuing question gets every earlier turn of the topic as chat messages and is searched with the earlier questions; a new topic is read alone. The caller (PCM) keeps the conversation and shows the decision with a one-click undo (PCM D-129).
 - One clarifying round ([`harness/user_clarification.py`](harness/user_clarification.py), `answer_modes.converse`; rules in MISSION.md, section 5). The agent decides whether the round is offered (stage 4): it is offered when the case lists a missing fact or reads a premise, or when a term-map row marked `premise` matches; otherwise the prompt has no clarifying rule. When the round is offered, the conversation kind `chat` lets the model reply `CLARIFY:` with at most 3 questions, each with its reason, when the question is odd or illogical, the text and an attachment disagree, or one missing fact changes the answer. The second turn runs `chat_final`: the original question, the questions asked and the user's reply, with the rule to answer now; a second request to clarify gets one repair turn. Term-map rows marked `premise` flag their note as a possible wrong premise. The benchmark kinds (`choice`, `open`) never offer the round.
@@ -379,7 +379,7 @@ Recorded for every answer in the benchmark (`traces.jsonl`). The service stores 
 | input | tool arguments |
 | output summary | ids returned, tokens returned |
 | tokens, latency, provider | per model turn |
-| index version | git SHA of `knowledge/` |
+| index version | git SHA of `ai-knowledge/` |
 
 - The trace explains each failure. If the right file is not in the reading set, it is a plan or knowledge-link problem; if the file was read but the fact ignored, a model problem; if the fact is missing, a knowledge gap. The trace names the tier that brought each file, so a miss points at the link or rule that should have brought it.
 

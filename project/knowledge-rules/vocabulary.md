@@ -1,9 +1,9 @@
 # Words to avoid
 
-Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). The words to avoid when writing, each with its replacement and reason. For writers and reviewers; not indexed. The dimensions behind the tags (object type, layer, technology, pillar): [metadata.md](metadata.md). Writing rules: [writing.md](writing.md). The agent's vocabulary (one entry per term: meaning, other names, the term it is confused with) is [`knowledge/glossary.md`](../../knowledge/glossary.md). Repository terms: [`project/terms.md`](../terms.md).
+Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). The words to avoid when writing, each with its replacement and reason. For writers and reviewers; not indexed. The dimensions behind the tags (object type, layer, technology, pillar): [metadata.md](metadata.md). Writing rules: [writing.md](writing.md). The agent's vocabulary (one entry per term: meaning, other names, the term it is confused with) is [`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md). Repository terms: [`project/terms.md`](../terms.md).
 
 ## Table
-- When the author corrects a wording mistake, add it here. A word users also say goes into the Also called line of its entry in [`knowledge/glossary.md`](../../knowledge/glossary.md) too, so search maps it.
+- When the author corrects a wording mistake, add it here. A word users also say goes into the Also called line of its entry in [`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md) too, so search maps it.
 
 | Avoid | Use instead | Why |
 |---|---|---|
@@ -32,7 +32,7 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
 | trap (for a wrong belief or wrong reading) | misconception | In IT infrastructure a trap is an event notification (SNMP trap, a log message an alert traps) or, in CPU virtualization, a hand-over to the hypervisor (trap-and-emulate). Agent E2 does not set traps for other models; it knows the mechanism. |
 | misreading (for the up-front list) | misconception | One concept, one word: the up-front lines are misconceptions promoted from their files. |
 | kind (as a field name) | retriever_guide | "kind" does not say what the field is for. |
-| Planning parameter (for a metric Agent E2 computes) | metric | A value Agent E2 computes is a metric like any other and needs no other name. Its name and its unit are separate parts ([`sp5-framework/observability/naming-patterns`](../../knowledge/sp5-framework/observability/naming-patterns.md), section Six parts of a metric). |
+| Planning parameter (for a metric Agent E2 computes) | metric | A value Agent E2 computes is a metric like any other and needs no other name. Its name and its unit are separate parts ([`sp5-framework/observability/naming-patterns`](../../ai-knowledge/sp5-framework/observability/naming-patterns.md), section Six parts of a metric). |
 | Utilization (ESXi CPU, when threads are meant) | Thread Utilization | Plain "Utilization" is easily confused with Core Utilization. Author correction, Q-E2-008. |
 | Peak CPU Queue (the VCF Operations metric) | Peak vCPU Queue: Guest\|Peak vCPU Queue within collection cycle | The value is per vCPU. CPU and vCPU differ by the whole vCPU count on a large VM. Author correction (Q-E2-232). |
 | architecture (for settings) | configuration | Architecture means the big picture, not individual settings. |

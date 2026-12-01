@@ -37,11 +37,11 @@ Source: SCOPE-6; answer to Q-WS-10 ("park this check as after go live. In the me
 
 - Given the knowledge base at one commit, where most files have `status: draft`
 - When the service starts
-- Then it loads every Markdown file under [`knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/knowledge), whatever its status
+- Then it loads every Markdown file under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge), whatever its status
 - And no answer mentions a file's review status
 
 Test scenarios:
-- T-E2-002a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): `files` in `/v1/health` equals the number of Markdown files under [`knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/knowledge), counted with the loader in [harness/knowledge_loader.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/knowledge_loader.py).
+- T-E2-002a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): `files` in `/v1/health` equals the number of Markdown files under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge), counted with the loader in [harness/knowledge_loader.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/knowledge_loader.py).
 - T-E2-002b (anywhere, automated by the answer-set grader of R-E2-005): no answer in the answer-set report contains "draft", "reviewed" or "review status".
 
 ### R-E2-003 Agent E2 looks nothing up on the web
@@ -332,12 +332,12 @@ Source: answer to Q-WS-45 ("User must be able to click on the cited page"); SCOP
 
 - Given any answer
 - When it is returned
-- Then `sources` lists each knowledge file the answer used, with its `id` (its path under [`knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/knowledge) without `.md`) and its `title`
+- Then `sources` lists each knowledge file the answer used, with its `id` (its path under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge) without `.md`) and its `title`
 - And each `id` is a file that exists at the answer's `knowledge_commit`
 - And the answer text itself holds no file ID or path
 
 Test scenarios:
-- T-E2-016a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): every `sources` id resolves to `knowledge/<id>.md` in the agent-e2 clone; every title equals that file's first heading.
+- T-E2-016a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): every `sources` id resolves to `ai-knowledge/<id>.md` in the agent-e2 clone; every title equals that file's first heading.
 - T-E2-016b (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): the existing `no_file_refs` tests pass.
 
 ### R-E2-022 isvara.io names the article the reader has open

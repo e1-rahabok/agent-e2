@@ -1,7 +1,7 @@
 """Question understanding before search: map the words a user writes to the knowledge base.
 
 Users write Level 300 terms ("CPU usage is high", "steal time", "the real-time chart"). The term map
-(knowledge/catalog/user-terms.yaml) turns each hit into three things, all deterministic:
+(ai-knowledge/catalog/user-terms.yaml) turns each hit into three things, all deterministic:
   - knowledge-base terms added to the search query;
   - knowledge files pulled into the context;
   - one note per hit for the model: the misconception the words carry and what to read instead.
@@ -18,8 +18,8 @@ import yaml
 import knowledge_loader
 from knowledge_loader import ROOT
 
-PATH = os.path.join(ROOT, 'knowledge', 'catalog', 'user-terms.yaml')
-GLOSSARY = os.path.join(ROOT, 'knowledge', 'glossary.md')
+PATH = os.path.join(ROOT, knowledge_loader.KNOWLEDGE_DIR, 'catalog', 'user-terms.yaml')
+GLOSSARY = os.path.join(ROOT, knowledge_loader.KNOWLEDGE_DIR, 'glossary.md')
 _ROWS = None
 
 # The teaching order of a product label, narrowed (Q-E2-208): only when a matched row names a label, and inside the

@@ -16,7 +16,7 @@
 
 ## Metadata
 ```yaml
-id: vsphere/technology/<technology>/concepts/<slug>     # path without knowledge/ and .md
+id: vsphere/technology/<technology>/concepts/<slug>     # path without ai-knowledge/ and .md
 retriever_guide: how-it-works                # see KNOWLEDGE-ENGINEERING.md, retriever_guide: how-it-works | metric-meaning | term-meaning | what-to-set | health-check | troubleshooting
 scope: vsphere                               # vendor-neutral | vsphere
 technology: [cpu]                            # cpu | memory | storage | network | system
