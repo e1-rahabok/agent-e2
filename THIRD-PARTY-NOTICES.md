@@ -11,7 +11,7 @@ What this repository holds or ships that is not the author's, with its owner, it
 | `pyyaml` | the PyYAML authors | MIT | reading the knowledge files' metadata and catalogs |
 | `requests` | Python Software Foundation | Apache-2.0 | calls to the model gateway and the web lookup |
 | `python-docx` | Steve Canny | MIT | reading the author's Word books in the book conversion |
-| `sentence-transformers` | UKP Lab and Hugging Face | Apache-2.0 | the optional re-ranking model of the search (`harness/search_reranker.py`), imported only when its switch is on; not in `requirements.txt` and not installed by CI |
+| `sentence-transformers` | UKP Lab and Hugging Face | Apache-2.0 | optional re-ranking model of the search ([`search_reranker.py`](harness/search_reranker.py)); loaded only when its switch is on; not in [`requirements.txt`](requirements.txt) |
 | `pypandoc-binary` | the pypandoc authors | MIT, with Pandoc inside it under GPL-2.0-or-later | converting Word files to Markdown in the book conversion |
 
 The harness itself uses the Python standard library. The book conversion ([`project/tools/`](project/tools)) runs on the author's side and ships to no customer.
