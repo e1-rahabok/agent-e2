@@ -11,3 +11,4 @@ benchmark/results/.resume-on-start.log
 # Word books (the media store holds the master copies; GitHub warns over 50 MB). The converter reads them from here.
 /Books/
 /.tmp/
+/export/
