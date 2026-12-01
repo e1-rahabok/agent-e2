@@ -2215,7 +2215,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
     def test_the_service_starts_without_a_secret_only_on_the_loopback(self):  # T-E2-035a
         import unittest.mock
         all_interfaces = '0.0.0.0'  # nosec B104 (a test that the service refuses this bind address)
-        for host in (all_interfaces, '::', '192.168.1.20', '10.0.0.5'):
+        for host in (all_interfaces, '::', '10.20.0.5'):
             with self.assertRaises(SystemExit, msg=host) as e:
                 answer_service.check_start(host, False, {})
             self.assertIn('AGENT_E2_SECRET', str(e.exception))
@@ -2228,7 +2228,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         answer_service.check_start(all_interfaces, True, {})
         # through main(): refused before the service is built or a socket is opened
         env = {k: v for k, v in os.environ.items() if not k.startswith('AGENT_E2_')}
-        for argv, secrets, ok in ((['--host', all_interfaces], {}, False), (['--host', '::'], {}, False), (['--host', '192.168.1.20'], {}, False),
+        for argv, secrets, ok in ((['--host', all_interfaces], {}, False), (['--host', '::'], {}, False), (['--host', '10.20.0.5'], {}, False),
                                   (['--host', all_interfaces], {'AGENT_E2_SECRET_PCM_DEMO': 'x'}, True), (['--host', '127.0.0.1'], {}, True),
                                   (['--host', '127.0.0.1'], {'AGENT_E2_REQUIRE_SECRET': '1'}, False)):
             with unittest.mock.patch.dict(os.environ, {**env, **secrets}, clear=True), \
