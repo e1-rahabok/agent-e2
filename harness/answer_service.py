@@ -83,6 +83,7 @@ Run: python3 harness/answer_service.py [--config harness/service_config.yaml]
 """
 import argparse
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -711,6 +712,36 @@ def _shown(line):
     return screen_time(line)
 
 
+def content_length(raw):
+    """The body length a Content-Length header states, or None when it is not made only of the ASCII digits 0 to 9
+    (`-5`, `1_0`, `+5`, `abc`). An absent header is 0 (R-E2-035)."""
+    if raw is None or raw == '':
+        return 0
+    return int(raw) if raw.isascii() and raw.isdigit() else None
+
+
+def is_loopback(host):
+    """Whether a bind address is a loopback address: 127.0.0.0/8, ::1 or localhost. 0.0.0.0 and :: are not (R-E2-035)."""
+    if host.lower() == 'localhost':
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def check_start(host, has_secret, environ=None):
+    """Refuse to start without any secret off the loopback, and anywhere with AGENT_E2_REQUIRE_SECRET=1 (R-E2-035).
+    Raises SystemExit with a message that names both variables."""
+    env = os.environ if environ is None else environ
+    if has_secret:
+        return
+    required = env.get('AGENT_E2_REQUIRE_SECRET') == '1'
+    if required or not is_loopback(host):
+        why = 'AGENT_E2_REQUIRE_SECRET=1 is set' if required else f'it would listen on {host}, which is not a loopback address'
+        raise SystemExit(f'Agent E2 refuses to start with no secret: {why}. Set AGENT_E2_SECRET (isvara.io) or AGENT_E2_SECRET_PCM_DEMO (the PCM demo).')
+
+
 def handler_for(service, secret=None, max_body=41943040, secrets=None):
     """The HTTP handler. secret: isvara.io's secret (AGENT_E2_SECRET); secrets: more callers' secrets, {caller: secret}
     (R-E2-032). With any set, every call except GET /v1/health needs the header `Authorization: Bearer <secret>` of one of
@@ -763,15 +794,12 @@ def handler_for(service, secret=None, max_body=41943040, secrets=None):
                 return self.send(404, {'error': 'not found'})
             if not self.allowed():
                 return self.send(401, {'error': 'unauthorised'})
-            size = int(self.headers.get('Content-Length') or 0)
+            size = content_length(self.headers.get('Content-Length'))
+            if size is None:   # R-E2-035: not made only of the digits 0 to 9; the answer comes from the header, no body is read
+                self.close_connection = True
+                return self.send(400, {'error': 'Content-Length must be a whole number of bytes'}, {'Connection': 'close'})
             if size > max_body:
                 self.close_connection = True
-                left = min(size, 256 * 1024 * 1024)   # read what was sent, so the caller sees the reply
-                while left > 0:
-                    chunk = self.rfile.read(min(65536, left))
-                    if not chunk:
-                        break
-                    left -= len(chunk)
                 return self.send(413, {'error': f'the request is above {max_body // (1024 * 1024)} MB'}, {'Connection': 'close'})
             try:
                 body = json.loads(self.rfile.read(size) or b'{}')
@@ -801,14 +829,15 @@ def main():
     ap.add_argument('--port', type=int, default=8090)
     ap.add_argument('--mock', action='store_true', help='offline MockClient, BM25 only (tests and demos without a model)')
     a = ap.parse_args()
+    secret = os.environ.get('AGENT_E2_SECRET') or None
+    secrets = {'pcm-demo': os.environ.get('AGENT_E2_SECRET_PCM_DEMO') or None}
+    check_start(a.host, bool(secret or any(secrets.values())))
     cfg = yaml.safe_load(open(a.config))
     if a.mock:
         cfg = {**cfg, 'embedding_model': None, 'trace_dir': tempfile.mkdtemp(prefix='agent-e2-mock-traces-')}
     if os.environ.get('AGENT_E2_TRACE_DIR'):
         cfg = {**cfg, 'trace_dir': os.environ['AGENT_E2_TRACE_DIR']}
     service = Service(cfg, MockClient() if a.mock else None)
-    secret = os.environ.get('AGENT_E2_SECRET') or None
-    secrets = {'pcm-demo': os.environ.get('AGENT_E2_SECRET_PCM_DEMO') or None}
     print(f'Agent E2 service on http://{a.host}:{a.port}/v1/answer, model {service.model}, {len(service.docs)} files'
           + (', caller secret required' if secret or any(secrets.values()) else ''))
     ThreadingHTTPServer((a.host, a.port), handler_for(service, secret, cfg.get('max_body_bytes', 41943040), secrets)).serve_forever()

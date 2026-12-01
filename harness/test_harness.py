@@ -2185,8 +2185,89 @@ class AnswerServiceCallsTest(unittest.TestCase):
     def test_a_body_above_40_mb_is_refused(self):  # T-E2-014c
         model = ServiceWithModel()
         url = self.serve(self.service(model))
-        status, _, _ = self.call(url, '/v1/answer', raw=b'{"question": "' + b'a' * (41 * 1024 * 1024) + b'"}')
+        # R-E2-035: the service answers from the header and reads none of the body, so a client that is still sending
+        # sees the connection close. The client reads the answer while it sends and ignores the broken pipe (urllib cannot).
+        import socket
+        import threading
+        body = b'{"question": "' + b'a' * (41 * 1024 * 1024) + b'"}'
+        with socket.create_connection(('127.0.0.1', int(url.rsplit(':', 1)[1])), timeout=30) as s:
+            def send():
+                try:
+                    s.sendall(f'POST /v1/answer HTTP/1.0\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n'.encode() + body)
+                except OSError:
+                    pass
+            sender = threading.Thread(target=send, daemon=True)
+            sender.start()
+            data = b''
+            try:
+                while b'\r\n' not in data:
+                    chunk = s.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+            except OSError:
+                pass
+        status = int(data.split(b' ', 2)[1]) if data else None
         self.assertEqual(status, 413)
+        self.assertEqual(model.log, [])
+
+    # R-E2-035
+    def test_the_service_starts_without_a_secret_only_on_the_loopback(self):  # T-E2-035a
+        import unittest.mock
+        all_interfaces = '0.0.0.0'  # nosec B104 (a test that the service refuses this bind address)
+        for host in (all_interfaces, '::', '10.20.0.5'):
+            with self.assertRaises(SystemExit, msg=host) as e:
+                answer_service.check_start(host, False, {})
+            self.assertIn('AGENT_E2_SECRET', str(e.exception))
+            self.assertIn('AGENT_E2_SECRET_PCM_DEMO', str(e.exception))
+        for host in ('127.0.0.1', '127.1.2.3', '::1', 'localhost'):
+            answer_service.check_start(host, False, {})
+        with self.assertRaises(SystemExit):
+            answer_service.check_start('127.0.0.1', False, {'AGENT_E2_REQUIRE_SECRET': '1'})
+        answer_service.check_start('127.0.0.1', True, {'AGENT_E2_REQUIRE_SECRET': '1'})
+        answer_service.check_start(all_interfaces, True, {})
+        # through main(): refused before the service is built or a socket is opened
+        env = {k: v for k, v in os.environ.items() if not k.startswith('AGENT_E2_')}
+        for argv, secrets, ok in ((['--host', all_interfaces], {}, False), (['--host', '::'], {}, False), (['--host', '10.20.0.5'], {}, False),
+                                  (['--host', all_interfaces], {'AGENT_E2_SECRET_PCM_DEMO': 'x'}, True), (['--host', '127.0.0.1'], {}, True),
+                                  (['--host', '127.0.0.1'], {'AGENT_E2_REQUIRE_SECRET': '1'}, False)):
+            with unittest.mock.patch.dict(os.environ, {**env, **secrets}, clear=True), \
+                    unittest.mock.patch('sys.argv', ['answer_service', '--mock', *argv]), \
+                    unittest.mock.patch.object(answer_service, 'Service') as built, \
+                    unittest.mock.patch.object(answer_service, 'ThreadingHTTPServer') as bound:
+                built.return_value.model, built.return_value.docs = 'mock', []
+                if ok:
+                    answer_service.main()
+                    self.assertTrue(bound.called, (argv, secrets))
+                else:
+                    with self.assertRaises(SystemExit):
+                        answer_service.main()
+                    self.assertFalse(built.called or bound.called, (argv, secrets))
+
+    def test_a_bad_or_oversized_content_length_is_refused_from_its_header(self):  # T-E2-035b
+        import socket
+        model = ServiceWithModel()
+        url = self.serve(self.service(model))
+        port = int(url.rsplit(':', 1)[1])
+
+        def send(length, body=b''):
+            with socket.create_connection(('127.0.0.1', port), timeout=10) as s:
+                s.sendall(f'POST /v1/answer HTTP/1.0\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {length}\r\n\r\n'.encode() + body)
+                data = b''
+                while True:
+                    chunk = s.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+            return int(data.split(b' ', 2)[1])
+        for value in ('-5', '1_0', '+5', 'abc', ' 5x'):
+            self.assertEqual(send(value, b'{}'), 400, value)
+            self.assertEqual(self.call(url, '/v1/health')[0], 200, value)   # the server answers the next request
+        max_body = 41943040
+        started = time.time()
+        self.assertEqual(send(max_body + 1, b'0123456789'), 413)           # ten bytes sent of 40 MB: the answer does not wait for the rest
+        self.assertLess(time.time() - started, 5)
+        self.assertEqual(self.call(url, '/v1/health')[0], 200)
         self.assertEqual(model.log, [])
 
     # R-E2-015, R-E2-018
