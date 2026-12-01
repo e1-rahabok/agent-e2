@@ -118,7 +118,7 @@ def main():
                 bad(f, 'alert file must be vsphere/object-types/<object>/<object>-alerts, or guest-os/guest-os-alerts: an alert fires on one object type, never on a technology')
             if fm.get('retriever_guide') != 'what-to-set': bad(f, 'alert file must have retriever_guide: what-to-set')
         if f.startswith(f'{KB}/sp5-framework/'):
-            if fm.get('scope') != 'sp5-framework': bad(f, 'file in knowledge/sp5-framework/ must have scope: sp5-framework')
+            if fm.get('scope') != 'sp5-framework': bad(f, 'file in ai-knowledge/sp5-framework/ must have scope: sp5-framework')
             if len(f.split('/')) > 3 and f.split('/')[2] not in PILLAR_FOLDERS: bad(f, f'pillar folder not allowed. Allowed: {", ".join(PILLAR_FOLDERS)}')
         if '/screens/' in f:
             if fm.get('ui') not in allowed['ui']: bad(f, f'screen file needs ui: {", ".join(allowed["ui"])}')
@@ -126,20 +126,20 @@ def main():
             for r in fm.get('metrics_shown') or []:
                 if r not in ids: bad(f, f'metrics_shown link "{r}" does not exist')
         if f.startswith(f'{KB}/vcf-operations/'):
-            if fm.get('scope') != 'vcf-operations': bad(f, 'file in knowledge/vcf-operations/ must have scope: vcf-operations')
+            if fm.get('scope') != 'vcf-operations': bad(f, 'file in ai-knowledge/vcf-operations/ must have scope: vcf-operations')
             if len(f.split('/')) > 3 and f.split('/')[2] not in VCF_OPERATIONS_TOP: bad(f, f'{KB}/vcf-operations/ holds files and only {", ".join(VCF_OPERATIONS_TOP)}/')
         # A VM is a virtual motherboard. The Guest OS (Windows, Linux) is not a Broadcom product and not part of the VM:
-        # its knowledge lives in knowledge/guest-os/, outside knowledge/vsphere/.
+        # its knowledge lives in ai-knowledge/guest-os/, outside ai-knowledge/vsphere/.
         layer = fm.get('layer') or []
         title = body.lstrip().split('\n', 1)[0]
         if f.startswith(f'{KB}/guest-os/'):
-            if fm.get('scope') != 'guest-os': bad(f, 'file in knowledge/guest-os/ must have scope: guest-os')
-            if layer != ['guest-os']: bad(f, 'file in knowledge/guest-os/ must have layer: [guest-os]')
+            if fm.get('scope') != 'guest-os': bad(f, 'file in ai-knowledge/guest-os/ must have scope: guest-os')
+            if layer != ['guest-os']: bad(f, 'file in ai-knowledge/guest-os/ must have layer: [guest-os]')
             if 'VirtualMachine' in (fm.get('object') or []): bad(f, 'Guest OS file must not have object VirtualMachine: the Guest OS is a layer, not the VM')
         else:
             # Boundary files (Guest OS vs VM, Guest OS sizing from VM data) stay in vSphere; Guest OS metrics never do.
             if 'guest-os' in layer or fm.get('scope') == 'guest-os' or (fm.get('retriever_guide') == 'metric-meaning' and title.startswith(('# Guest OS ', '# Windows', '# Linux'))):
-                bad(f, 'Guest OS knowledge must live in knowledge/guest-os/, not under vSphere')
+                bad(f, 'Guest OS knowledge must live in ai-knowledge/guest-os/, not under vSphere')
         # The kind of a file is its retriever_guide, not its folder: a kind folder exists only with 2 or more files (2026-11-12).
         if '/metrics/' in f and fm.get('retriever_guide') != 'metric-meaning': bad(f, 'file in metrics/ must have retriever_guide: metric-meaning')
         if fm.get('retriever_guide') == 'metric-meaning' and '/tools/' not in f and not f.startswith(f'{KB}/sp5-framework/'):
@@ -454,10 +454,10 @@ def check_terminology(docs, bad):
 
 
 def check_file_types(bad):
-    """Every file under knowledge/ has a known type: a knowledge file without .md is never indexed or checked."""
+    """Every file under ai-knowledge/ has a known type: a knowledge file without .md is never indexed or checked."""
     for f in sorted(glob.glob(f'{KB}/**/*', recursive=True)):
         if os.path.isfile(f) and not f.endswith(('.md', '.yaml', '.png', '.jpg', '.jpeg', '.webp', '.drawio')):
-            bad(f, 'unknown file type in knowledge/: a knowledge file needs .md')
+            bad(f, 'unknown file type in ai-knowledge/: a knowledge file needs .md')
 
 
 def check_moved(ids, bad):
@@ -468,7 +468,7 @@ def check_moved(ids, bad):
     if not MOVED:
         return
     old_ids = '|'.join(re.escape(o) for o in sorted(MOVED, key=len, reverse=True))
-    pat = re.compile(r'(?:`(' + old_ids + r')`|blob/main/knowledge/(' + old_ids + r')\.md)')
+    pat = re.compile(r'(?:`(' + old_ids + r')`|blob/main/ai-knowledge/(' + old_ids + r')\.md)')
     records = ('project/review-', 'benchmark/results/')
     for f in sorted(glob.glob('**/*.md', recursive=True)):
         if f.startswith(records):
@@ -858,7 +858,7 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
     # Thresholds live only in the catalog (one place): a knowledge file must not carry a colour-band table.
     import knowledge_loader as _kb, catalog_database as _cat
     for b in _cat.bands_from_docs(_kb.load()[0]):
-        bad(f'{KB}/{b["kb"]}.md', f'colour-band table row "{b["metric"]}": thresholds live only in knowledge/catalog/thresholds-*.yaml')
+        bad(f'{KB}/{b["kb"]}.md', f'colour-band table row "{b["metric"]}": thresholds live only in ai-knowledge/catalog/thresholds-*.yaml')
     for path, lv in kpi_all:
         if lv.get('kb') not in ids: bad(path, f'line "{lv.get("metric")}": kb "{lv.get("kb")}" does not exist')
         elif os.path.exists(f'{KB}/{lv["kb"]}.md') and str(lv.get('metric')).replace('|', '\\|') not in open(f'{KB}/{lv["kb"]}.md', encoding='utf-8').read():
@@ -950,7 +950,7 @@ def chart_edges(chart):
     return edges, set(key.values())
 
 
-CHART_CLICK = re.compile(r'^\s*click\s+\w+\s+"[^"]*/knowledge/([^"]+)\.md"', re.M)
+CHART_CLICK = re.compile(r'^\s*click\s+\w+\s+"[^"]*/ai-knowledge/([^"]+)\.md"', re.M)
 
 
 def flow_chart_problems(text, steps, flows=None):

@@ -588,7 +588,7 @@ class RelatedTierTest(unittest.TestCase):
 
 
 class TermMapTest(unittest.TestCase):
-    """knowledge/catalog/user-terms.yaml read by harness/user_terms.py."""
+    """ai-knowledge/catalog/user-terms.yaml read by harness/user_terms.py."""
 
     def test_user_words_map_to_kb_terms_and_files(self):
         import user_terms
@@ -1366,7 +1366,7 @@ class AnswerServiceTest(unittest.TestCase):
         text = ('Use these flows:\n- CPU Ready or Co-stop: `vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`.\n'
                 '- Network: vsphere/technology/network/metrics/host/packets-dropped.\n'
                 'Its VMs wait (`sp5-framework/performance/cluster-performance`) [vsphere/a/b, vsphere/c/d]. '
-                'See **knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md**. Or `vsphere/made/up-file`.\n'
+                'See **ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md**. Or `vsphere/made/up-file`.\n'
                 'Keep [1], (optional), read/write, 10/20/30, https://x.example/vsphere/technology/a and 5/2 = 2.5 [arithmetic_calculator.py: 5 / 2]')
         out = answer_service.no_file_refs(text, DOCS)
         title = DOCS['vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high'].title

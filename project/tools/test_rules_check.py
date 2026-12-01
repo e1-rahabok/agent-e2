@@ -51,18 +51,18 @@ class FlowChartCheckTest(unittest.TestCase):
         chart = "```mermaid\nflowchart TD\n  S1[1. Ready] --> S2[2. x]\n  S1 --> O[Other]\n```"
         msgs = rules_check.flow_chart_problems(chart, steps, {'a/other-flow'})
         self.assertTrue(any('has no box with a click line' in m for m in msgs))
-        linked = chart.replace('\n```', '\n  click O "https://x/blob/main/knowledge/a/other-flow.md" "Other" _blank\n```')
+        linked = chart.replace('\n```', '\n  click O "https://x/blob/main/ai-knowledge/a/other-flow.md" "Other" _blank\n```')
         self.assertEqual(rules_check.flow_chart_problems(linked, steps, {'a/other-flow'}), [])
 
     def test_click_without_hand_off(self):
-        chart = '```mermaid\nflowchart TD\n  S1[1. x]\n  click S1 "https://x/blob/main/knowledge/a/b.md" "B" _blank\n```'
+        chart = '```mermaid\nflowchart TD\n  S1[1. x]\n  click S1 "https://x/blob/main/ai-knowledge/a/b.md" "B" _blank\n```'
         msgs = rules_check.flow_chart_problems(chart, [('1', 'x.')], {'a/b'})
         self.assertTrue(any('no step hands off' in m for m in msgs))
 
 
 MAIN = 'https://github.com/e1-rahabok/agent-e2/blob/main/'
 PATHS = {'benchmark/design.md', 'benchmark/questions', 'benchmark/questions/0001/chart.png', 'project/plan.md',
-         'project/Object relationships.json', 'knowledge/a.md'}
+         'project/Object relationships.json', 'ai-knowledge/a.md'}
 
 
 def links(path, text, waiting=()):
@@ -93,7 +93,7 @@ class LinkCheckTest(unittest.TestCase):
     def test_relative_links_in_python_and_templates_are_not_read(self):
         self.assertEqual(links('harness/x.py', "s = '[x](missing.md)'"), [])
         self.assertEqual(links('project/templates/alerts.md', '[c](../../../catalog/thresholds-alerts.yaml)'), [])
-        self.assertEqual(len(links('project/templates/alerts.md', f'[c]({MAIN}knowledge/missing.md)')), 1)
+        self.assertEqual(len(links('project/templates/alerts.md', f'[c]({MAIN}ai-knowledge/missing.md)')), 1)
 
     def test_encoded_names_and_waiting_attachments(self):
         self.assertEqual(links('project/plan.md', '[o](sources/../Object%20relationships.json)'), [])

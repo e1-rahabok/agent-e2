@@ -87,7 +87,7 @@ X0, X1, X2, X3, X4, X5, X6, X7 = 30, 245, 470, 755, 980, 1185, 1430, 1645
 W0, W1, W2, W3, W4, W5, W6, W7 = 190, 200, 260, 200, 180, 220, 190, 285
 
 # ---------------------------------------------------------------- knowledge band
-band(70, 165, 'knowledge/', ['The only folder the harness', 'reads at run time.', 'Indexed; Level 400.',
+band(70, 165, 'ai-knowledge/', ['The only folder the harness', 'reads at run time.', 'Indexed; Level 400.',
                              'Text the model reads and', 'the map the code plans with.'], '#f5fbf4')
 yk = 92
 box(X1, yk, W1, 'Knowledge files *.md', ['metric, concept, mechanism, flow', 'body split by ## heading',
@@ -124,7 +124,7 @@ arrow([(1000, 237), (1000, 252)], 'data')
 t(1008, 248, 'loaded once at start-up: files to chunks and links; YAML and KPI bands to SQLite; term rows; up-front block', 10.5, 'normal', '#555')
 
 yb1, yb2 = 268, 392
-box(X1, yb1, W1, 'knowledge_loader.py', ['load knowledge/**/*.md', 'split at ## Metadata', 'chunk by ##, prefix title + id',
+box(X1, yb1, W1, 'knowledge_loader.py', ['load ai-knowledge/**/*.md', 'split at ## Metadata', 'chunk by ##, prefix title + id',
                            'drop Mermaid and link paths', 'glossary entries'], 'tool', mono_title=True)
 box(X2, yb1, W2, 'knowledge_search.py', ['Retriever: BM25 + embeddings,', 'reciprocal rank fusion', 'search(query, filters, k)',
                                   'links / backlinks by type', 'vectors cached in .cache/'], 'tool', mono_title=True)

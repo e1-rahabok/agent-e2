@@ -1,7 +1,7 @@
 """Question understanding before search: map the words a user writes to the knowledge base.
 
 Users write Level 300 terms ("CPU usage is high", "steal time", "the real-time chart"). The term map
-(knowledge/catalog/user-terms.yaml) turns each hit into three things, all deterministic:
+(ai-knowledge/catalog/user-terms.yaml) turns each hit into three things, all deterministic:
   - knowledge-base terms added to the search query;
   - knowledge files pulled into the context;
   - one note per hit for the model: the misconception the words carry and what to read instead.

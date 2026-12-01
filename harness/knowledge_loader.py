@@ -1,6 +1,6 @@
 """Load the knowledge base the way ARCHITECTURE.md, section Local LLM use, describes.
 
-- Index knowledge/**/*.md.
+- Index ai-knowledge/**/*.md.
 - Split each file at '## Metadata'; the yaml block becomes filter fields, never text.
 - Chunk the body by '## ' heading; prefix each chunk with title and id.
 - Leave out Mermaid charts: they repeat the numbered steps for GitHub.
@@ -108,7 +108,7 @@ LABEL_FIELDS = ('Product label', 'Invites', 'Better name')   # a product label e
 
 
 def glossary(docs):
-    """Entries of knowledge/glossary.md: one dict per entry (term, meaning, also, confusable, file, area,
+    """Entries of ai-knowledge/glossary.md: one dict per entry (term, meaning, also, confusable, file, area,
     label, invites, better).
 
     An entry is '- **Term**: meaning' with optional sub-bullets '  - Also called: a, b',

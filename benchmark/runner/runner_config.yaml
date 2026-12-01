@@ -56,7 +56,7 @@ plan_claims_max: 20          # reading plan: one search per claim, at most this 
 plan_related_n: 4           # reading plan, last tier: related files a selected file declares, at most this many per file (was 2)
 plan_related_back: 4        # and files that declare a selected file as related (the link is symmetric in meaning), at most this many per file
 plan_related_claims: true   # the related tier also starts from the files the one-search-per-claim tier found, not only the top 2 search hits and the named files
-term_map: true                # user words -> knowledge-base terms, files and notes (knowledge/catalog/user-terms.yaml, harness/user_terms.py)
+term_map: true                # user words -> knowledge-base terms, files and notes (ai-knowledge/catalog/user-terms.yaml, harness/user_terms.py)
 term_map_files: 2             # files pulled in from the matched rows (tier 2)
 case_model: true              # stage 1: the model reads the question into a case (temperature 0); false = the code-only reading
 case_max_tokens: 2400
@@ -88,7 +88,7 @@ context_window: 128000        # the deployed model's window (MISSION.md, section
 image_tokens: 1500            # estimated prompt tokens per image, for the window check; re-check against the deployed model
 primer:                       # up-front blocks in Agent E2's answer prompt (harness/upfront_knowledge.py)
   rules: true                 # Level 300 misconceptions: the ## Misconceptions lines marked up_front in their files
-  terms: true                 # confusable pairs (knowledge/glossary.md)
+  terms: true                 # confusable pairs (ai-knowledge/glossary.md)
 
 # Pin providers per model when known, e.g. openai/gpt-oss-20b: [groq]
 provider_order: {}

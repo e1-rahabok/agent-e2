@@ -65,7 +65,7 @@ The model is frozen; we do not train it. We improve the three parts around it, a
 
 | Part           | Job                                                                          | Where                 |
 | -------------- | ---------------------------------------------------------------------------- | --------------------- |
-| Knowledge base | Level 400 facts, mechanisms, misconceptions, flows and exact data                     | `knowledge/`          |
+| Knowledge base | Level 400 facts, mechanisms, misconceptions, flows and exact data                     | `ai-knowledge/`          |
 | Harness        | Retrieval, exact tools, rules, budgets, answer verifier                      | `harness/`            |
 | Agent          | The expert's procedure as code: reads the question into a case, plans what to read, computes, checks; calls the model to read and write | [`harness/AGENT.md`](harness/AGENT.md)    |
 | Model          | Gemma 4 31B in release 1.0 (SCOPE-6); later a local vision model | [`benchmark/models.md`](benchmark/models.md) |

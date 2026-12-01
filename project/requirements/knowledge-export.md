@@ -10,14 +10,14 @@ Source: DESIGN-37 (the notes in `human-knowledge/`); Q-WS-41 (the recommendation
 
 - Given agent-e2 at one commit
 - When the export tool runs
-- Then it writes one record per knowledge file under `knowledge/`: its ID, title, sections with their text, misconceptions, the tags `retriever_guide`, `technology`, `pillar`, `product`, `object`, `layer` and `metric_class`, its `related` and `internal_derive` files, its images with their tags, its `source.path`, the catalog rows it cites, a fingerprint of its text and the date it last changed
+- Then it writes one record per knowledge file under `ai-knowledge/`: its ID, title, sections with their text, misconceptions, the tags `retriever_guide`, `technology`, `pillar`, `product`, `object`, `layer` and `metric_class`, its `related` and `internal_derive` files, its images with their tags, its `source.path`, the catalog rows it cites, a fingerprint of its text and the date it last changed
 - And it writes the catalog, the glossary and the `user-terms` rows
 - And it copies every file of [`human-knowledge/`](../../human-knowledge) but its README byte for byte, with each `evidence/` file a copied note names, and writes one record per copied file: its name, a fingerprint of its content and the date it last changed
 - And it copies no file of [`project/sources/`](../sources) other than that evidence
 - And it records the commit it was written from
 
 Test scenarios:
-- T-E2-027a (anywhere, automated by a unit test of the export tool, to write): every Markdown file under `knowledge/` has one record with every field; a fixture file changed by one word gets a new fingerprint.
+- T-E2-027a (anywhere, automated by a unit test of the export tool, to write): every Markdown file under `ai-knowledge/` has one record with every field; a fixture file changed by one word gets a new fingerprint.
 - T-E2-027b (anywhere, the same test): every `related`, `internal_derive` and image path of every record resolves to a record or an image file of the export.
 - T-E2-027c (anywhere, the same test): every file of [`human-knowledge/`](../../human-knowledge) is in the export with the same bytes and one record; a fixture note changed by one word gets a new fingerprint; a fixture file placed in [`project/sources/`](../sources) or [`project/sources/future/`](../sources/future) is absent from the export.
 

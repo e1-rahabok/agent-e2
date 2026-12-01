@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'harness'))
 from knowledge_loader import knowledge_dir  # noqa: E402
 
-REPO = 'https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/'
+REPO = 'https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/'
 KB_URL = 'https://knowledge.broadcom.com/external/article/'
 BAND = {'green': '#22c55e', 'yellow': '#eab308', 'orange': '#f97316', 'red': '#ef4444', 'grey': '#64748b'}
 

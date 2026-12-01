@@ -14,7 +14,7 @@ VCPU = 'vsphere/technology/cpu/concepts/vcpu-states'
 class ModelViewTest(unittest.TestCase):
     def test_find_by_id_and_path(self):
         self.assertIs(model_view.find(DOCS, VCPU), DOCS[VCPU])
-        self.assertIs(model_view.find(DOCS, f'knowledge/{VCPU}.md'), DOCS[VCPU])
+        self.assertIs(model_view.find(DOCS, f'ai-knowledge/{VCPU}.md'), DOCS[VCPU])
         self.assertIsNone(model_view.find(DOCS, 'no/such/file'))
 
     def test_chunks_are_the_indexed_text(self):

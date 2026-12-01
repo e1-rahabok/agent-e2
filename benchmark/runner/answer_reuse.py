@@ -8,7 +8,7 @@ The inputs are hashed into the `inputs_hash` column of answers.csv:
   and whether the client is the offline mock;
 - baseline: the code and prompts that build its request (answer_modes.baseline, _user, PROMPTS);
 - web: the same, plus web_search_on, its tools, the web settings and the code of public_web_lookup.py;
-- agent-e2: every file of knowledge/ and harness/ except the tests, the answer settings of runner_config.yaml (every key
+- agent-e2: every file of ai-knowledge/ and harness/ except the tests, the answer settings of runner_config.yaml (every key
   except those that only schedule the run) and the search method (hybrid with its embedding model, or BM25 only).
 
 The key of a question (`## Answers`) is not an input: the model never sees it, so a reused answer is scored against the

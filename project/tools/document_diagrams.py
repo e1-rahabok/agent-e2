@@ -96,9 +96,9 @@ def knowledge_paths():
         t(xs[key], 112, label, 13, 'bold', '#222')
     rows = [
         ('1  Retrieved when a question needs it', 'Too large to send with every question: about 327K tokens.',
-         ('prod', 'knowledge/**/*.md', ['Mechanisms, metrics, misconceptions, flows']), 'Search and links', 'The agent plans the reading set', 'Reading set'),
+         ('prod', 'ai-knowledge/**/*.md', ['Mechanisms, metrics, misconceptions, flows']), 'Search and links', 'The agent plans the reading set', 'Reading set'),
         ('2  Looked up exactly', "An exact value must not depend on ranking or on the model's memory.",
-         ('prod', 'knowledge/catalog/*.yaml', ['Units, rollups, thresholds, user terms']), 'Lookup by key in SQLite', 'Loaded at start-up, not chunked', 'Exact values'),
+         ('prod', 'ai-knowledge/catalog/*.yaml', ['Units, rollups, thresholds, user terms']), 'Lookup by key in SQLite', 'Loaded at start-up, not chunked', 'Exact values'),
         ('3  Given up front, every question', 'A confident wrong belief is never looked up, so the correction must be in place first.',
          ('prod', 'up_front lines and glossary.md', ['Widest misconceptions, confusable pairs']), 'upfront_knowledge.py', 'Builds the up-front block', 'Up-front block'),
         ('4  Executed as code', 'Small models slip on arithmetic and skip steps. Code does not.',
@@ -193,7 +193,7 @@ def agent_e2_in_pcm():
     frame(760, 100, 480, 390, 'Agent E2', 'This repository')
     box(776, 150, 448, 'harness/answer_service.py', ['POST /v1/answer, /v1/suggest, /v1/topic', 'GET /v1/health'], 'method', h=80, mono=True)
     box(776, 270, 448, 'Agent and harness', ['Case, reading plan, tools, verifier.'], 'method', h=70)
-    box(776, 390, 448, 'knowledge/', ['Read by the agent through the harness.'], 'prod', h=70, mono=True)
+    box(776, 390, 448, 'ai-knowledge/', ['Read by the agent through the harness.'], 'prod', h=70, mono=True)
     arrow([(1000, 232), (1000, 268)]); arrow([(1000, 342), (1000, 388)])
     box(1380, 270, 230, 'Model server', ['Local GPU. Lab: gateway.'], 'guest', h=70)
     arrow([(1226, 305), (1378, 305)], 'OpenAI-compatible API', 1302, 296)
@@ -214,7 +214,7 @@ def repository_groups():
          'One repository, three groups. Only the product is deployed to the site.',
          [('Knowledge', 'prod'), ('Agent and harness', 'method'), ('Model', 'guest'), ('Check or proof', 'shared'), ('Other', 'data')])
     frame(30, 100, 960, 560, 'Product', 'Deployed to the site')
-    box(60, 160, 270, 'knowledge/', ['Codified expertise.', 'The only indexed folder.'], 'prod', h=90, mono=True)
+    box(60, 160, 270, 'ai-knowledge/', ['Codified expertise.', 'The only indexed folder.'], 'prod', h=90, mono=True)
     box(420, 160, 270, 'harness/', ['Retrieval, tools,', 'verifier, rules.'], 'method', h=90, mono=True)
     box(240, 400, 310, 'Agent', ["The expert's procedure as code:", 'case, reading plan, checks.'], 'method', h=90)
     box(700, 400, 260, 'Open-weight model', ['On a local GPU.'], 'guest', h=90)

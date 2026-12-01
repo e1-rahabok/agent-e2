@@ -17,7 +17,7 @@
 <text x="42" y="122" font-size="14" font-weight="bold" fill="#222" text-anchor="start">Product</text>
 <text x="42" y="138" font-size="11" font-weight="normal" fill="#555" text-anchor="start">Deployed to the site</text>
 <rect x="60" y="160" width="270" height="90" rx="6" fill="#e6f4e4" stroke="#2e7d32" stroke-width="1.4"/>
-<text x="70" y="179" font-size="13" font-weight="bold" fill="#173a16" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">knowledge/</text>
+<text x="70" y="179" font-size="13" font-weight="bold" fill="#173a16" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">ai-knowledge/</text>
 <text x="70" y="198" font-size="11.5" font-weight="normal" fill="#173a16" text-anchor="start">Codified expertise.</text>
 <text x="70" y="213" font-size="11.5" font-weight="normal" fill="#173a16" text-anchor="start">The only indexed folder.</text>
 <rect x="420" y="160" width="270" height="90" rx="6" fill="#e4edfa" stroke="#1f5fae" stroke-width="1.4"/>

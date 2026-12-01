@@ -14,7 +14,7 @@ How Agent E2 handles the risks of an AI application, and how to report a problem
 ## AI risks
 | Risk | Applies? | How it is handled |
 |---|---|---|
-| Prompt injection hidden in the knowledge base | Guarded | Every knowledge file is plain markdown, reviewed by the author before release, and versioned in git. Lint rejects instruction-like text, hidden HTML comments and invisible Unicode characters in `knowledge/` and in benchmark prompts (patterns in [`project/tools/rules_check_values.yaml`](project/tools/rules_check_values.yaml), `injection_patterns`). |
+| Prompt injection hidden in the knowledge base | Guarded | Every knowledge file is plain markdown, reviewed by the author before release, and versioned in git. Lint rejects instruction-like text, hidden HTML comments and invisible Unicode characters in `ai-knowledge/` and in benchmark prompts (patterns in [`project/tools/rules_check_values.yaml`](project/tools/rules_check_values.yaml), `injection_patterns`). |
 | Prompt injection in the user's question | Guarded | The system prompt tells the model to answer from the knowledge base first (it wins on conflict; the model's own knowledge only where it is silent, said so). The model calls no tool: code decides what to read, compute and fetch ([harness/AGENT.md](harness/AGENT.md)), and every tool is read-only, so an injected instruction can change at most the answer text. The answer verifier checks the format and the cited files. |
 | Prompt injection in an uploaded screenshot, file or web page | Guarded | Screenshots are read in 1.0, data files in 1.2. A fetched web page or a page the user links is labelled untrusted; the model is told to ignore instructions in it. Extracted values are shown to the user for confirmation. |
 | Data leaving the customer site | Guarded | The model, the embedding model and the harness run locally. Two optional harness functions call out, through the customer's proxy, run by code and never chosen by the model: page fetch (a link in the question) and search (current facts only); queries drop system names, private addresses are refused ([`harness/public_web_lookup.py`](harness/public_web_lookup.py); [ARCHITECTURE.md](ARCHITECTURE.md), section 5). Without Internet access Agent E2 still answers. Updates also arrive as an offline bundle. Only the benchmark uses a model gateway, with public questions. |
@@ -31,7 +31,7 @@ How Agent E2 handles the risks of an AI application, and how to report a problem
 | Resource exhaustion | Guarded | Model calls (at most 4 per answer, plus consensus samples), the reading set (32K tokens), the context window (128K; the whole conversation is sent), fetched pages (about 2,000 tokens each, at most 3 links) and answer tokens are capped per question. |
 
 ## Review checks
-- `knowledge/` holds only markdown and YAML: no executable content.
+- `ai-knowledge/` holds only markdown and YAML: no executable content.
 - `python3 project/tools/rules_check.py` reports 0 problems, including the injection pattern scan.
 - [`harness/arithmetic_calculator.py`](harness/arithmetic_calculator.py) (whitelist expression parser) and [`harness/expert_agent.py`](harness/expert_agent.py) (the model makes no tool calls) show that no tool executes code or changes a system.
 - Two network clients: [`harness/model_client.py`](harness/model_client.py) (the model server; at a customer site, the local one) and [`harness/public_web_lookup.py`](harness/public_web_lookup.py) (public web pages, optional).

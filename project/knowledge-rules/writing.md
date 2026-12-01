@@ -6,7 +6,7 @@ The general writing rules of every repository, for documents, commit messages an
 
 ## Rules
 - One fact per bullet or table row, as the workspace's [writing rules](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/README.md) say; for a knowledge file it also means each bullet reaches the model as one fact (section Editing a knowledge file).
-- One English word per concept. The agent's vocabulary: [`knowledge/glossary.md`](../../knowledge/glossary.md). Words to avoid: [vocabulary.md](vocabulary.md). Repository terms: [`project/terms.md`](../terms.md).
+- One English word per concept. The agent's vocabulary: [`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md). Words to avoid: [vocabulary.md](vocabulary.md). Repository terms: [`project/terms.md`](../terms.md).
 - State mechanism and reason, not only the definition.
 - Facts may come from the source, official docs, or Claude's own knowledge; the author chooses what goes in. A fact still to check gets a `review_notes` line with its section and the URL to check against. No generic filler.
 - No text aimed at human motivation.
@@ -20,7 +20,7 @@ The general writing rules of every repository, for documents, commit messages an
   - Fixed section names, from the templates in [`project/templates/`](../templates): metric `Meaning`, `Formula`, `Includes / excludes`, `Reason`; concept `Definition`, `Mechanism`, `Formula`; configuration `Setting`, `Reason`, `Exceptions`; flows `Purpose`, `Symptom` or `Question`, `Flow`, `Checks, in order` (read by [`harness/flow_executor.py`](../../harness/flow_executor.py)), `Order rationale`, `Interpretation`; alerts `Coverage and receivers`, `Not alerted, and why`; every file `Misconceptions`.
   - Lint checks the word limits, a list after a colon in a title, and the openers How, Why, What, When, Where, Which, Who (decision tree titles exempt). The review checks commands, claims and slogans: no pattern finds them.
 - One vSphere object type per metric file (exceptions: KNOWLEDGE-ENGINEERING.md, section 5).
-- Refer to another knowledge file as a link with its id: ``[`id`](relative/path.md)``. GitHub makes it clickable for review; the harness keeps only `id` for the model ([`ARCHITECTURE.md`](../../ARCHITECTURE.md), section Ingest). The same in every Markdown file of the repository, [`knowledge/glossary.md`](../../knowledge/glossary.md) included: its parser keeps only `id` as well. [`project/tools/link_rewriter.py`](../tools/link_rewriter.py) adds missing links; lint fails on a bare id.
+- Refer to another knowledge file as a link with its id: ``[`id`](relative/path.md)``. GitHub makes it clickable for review; the harness keeps only `id` for the model ([`ARCHITECTURE.md`](../../ARCHITECTURE.md), section Ingest). The same in every Markdown file of the repository, [`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md) included: its parser keeps only `id` as well. [`project/tools/link_rewriter.py`](../tools/link_rewriter.py) adds missing links; lint fails on a bare id.
 - Formulas as plain text. Diagrams as Mermaid plus a text explanation. The model never gets the chart, so every fact a chart shows is also in the text; never write "the diagram shows" (check with [`project/tools/model_view.py`](../tools/model_view.py)).
 - Tables follow the workspace's [writing rules](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/README.md). In a knowledge file a table survives chunking only when it is simple, so prefer one bullet block per row when rows carry explanations.
 - Every metric file says whether the counter is for operations: its use, or "not for operations" with the reason. The vSphere Client and VCF Operations show counters that only serve the kernel, and administrators misuse them; Agent E2 advises on which metrics matter.
@@ -58,7 +58,7 @@ How the model reads a file: the harness cuts it at every `##` heading, and each 
 - The table is for knowledge files. Root documents are not indexed and are for people, so their diagrams are hand-laid SVG ([`project/tools/document_diagrams.py`](../tools/document_diagrams.py)), with the text of the diagram generated from the SVG under it ([`project/tools/diagram_text.py`](../tools/diagram_text.py); lint checks it). Mermaid stays in knowledge files and flows, where lint checks the chart against the numbered steps.
 
 ## Images
-- `knowledge/` is for Agent E2 only. An image earns its place only if it helps the agent; proof screenshots for human reviewers stay in the book.
+- `ai-knowledge/` is for Agent E2 only. An image earns its place only if it helps the agent; proof screenshots for human reviewers stay in the book.
 - The model reads pixels: vision is a hard requirement (MISSION.md, Non-functional). The user's uploaded images always reach it. A knowledge-base image reaches it as its text twin and alt text: search finds words, not pixels, and an image costs about 1,500 prompt tokens.
 - Keep the author's own diagrams and tables from the book. One image per concept, placed under the section it explains. The facts an image proves go in the text.
 - Images live in the `images/` folder of the folder that uses them (for example `vsphere/technology/<tech>/images/`, `vsphere/object-types/cluster/images/`, `guest-os/<technology>/images/`).
@@ -76,7 +76,7 @@ How the model reads a file: the harness cuts it at every `##` heading, and each 
 - Write from the current release: vSphere 9.1, VCF 9.1.1 (the Versions section of [`CLAUDE.md`](../../CLAUDE.md) holds the current list).
 - Before writing from a vendor document, check that it is the current version and read its revision date; record version and revision in `source.document`.
 - A file written from an older version gets a `review_notes` line naming the newer version, and is re-checked before `status: reviewed`.
-- The author's books and spreadsheets (and isvara.io, a product made from them) are never named in `knowledge/`: `source.document` is `Knowledge base`, plus any vendor document with its version ([metadata.md](metadata.md); KNOWLEDGE-ENGINEERING.md, section 2). Their page numbers are not used.
+- The author's books and spreadsheets (and isvara.io, a product made from them) are never named in `ai-knowledge/`: `source.document` is `Knowledge base`, plus any vendor document with its version ([metadata.md](metadata.md); KNOWLEDGE-ENGINEERING.md, section 2). Their page numbers are not used.
 - A file digested from a source note in [`project/sources/`](../sources) names the note in `source.path`; the note holds the evidence ([project/sources/README.md](../sources/README.md); KNOWLEDGE-ENGINEERING.md, section 6).
 - Theory and practice: theoretical advice covers the technology itself (Windows, Linux, Kubernetes), not only what VMware Tools or VCF Operations collects; practical advice states what each product can and cannot do (for example, which Guest OS counters VMware Tools collects).
 - Oldest release covered: no knowledge about outdated releases; Linux starts at 5.0. Keep the knowledge base compact.

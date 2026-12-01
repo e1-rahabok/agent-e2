@@ -2,7 +2,7 @@
 
 A backticked knowledge id (`vsphere/architecture/resource-controls`) becomes [<its # title>](URL).
 A backticked repository path that exists (`benchmark/design.md`) becomes [path](URL).
-Every other Markdown file: a backticked knowledge id becomes [`id`](relative/path.md); outside knowledge/ and the
+Every other Markdown file: a backticked knowledge id becomes [`id`](relative/path.md); outside ai-knowledge/ and the
 question files, a backticked repository path that exists (`harness/expert_agent.py`, `MISSION.md`) becomes [`path`](relative/path).
 A link costs the model nothing: knowledge files keep only `id` at ingest, and the other documents are not indexed.
     python3 project/tools/link_rewriter.py          # rewrite DOCS
@@ -41,16 +41,16 @@ def tracked(path):
 def target(ref):
     ref = ref.rstrip('/')
     ref = MOVED.get(ref, ref)
-    k = f'knowledge/{ref}.md'
+    k = f'ai-knowledge/{ref}.md'
     if '/' in ref and os.path.isfile(k):
         m = re.search(r'^# (.+)$', open(k).read(), re.M)
         return (m.group(1).strip() if m else ref), BASE + k
     if '/' in ref and tracked(ref):
         return ref, BASE + ref
     if '/' not in ref and '-' in ref:  # short knowledge name, e.g. `cluster-risk`, when unique
-        hits = [h for h in glob.glob(f'knowledge/**/{ref}.md', recursive=True)]
+        hits = [h for h in glob.glob(f'ai-knowledge/**/{ref}.md', recursive=True)]
         if len(hits) == 1:
-            return target(hits[0][len('knowledge/'):-3])
+            return target(hits[0][len('ai-knowledge/'):-3])
     return None
 
 
@@ -62,11 +62,11 @@ def _prose(text, fn):
     return ''.join(p if i % 2 else fn(p) for i, p in enumerate(parts))
 
 
-MOVED_URL = re.compile(r'blob/main/knowledge/([\w./-]+)\.md')
+MOVED_URL = re.compile(r'blob/main/ai-knowledge/([\w./-]+)\.md')
 
 
 def rewrite(text):
-    text = MOVED_URL.sub(lambda m: f'blob/main/knowledge/{MOVED.get(m.group(1), m.group(1))}.md', text)
+    text = MOVED_URL.sub(lambda m: f'blob/main/ai-knowledge/{MOVED.get(m.group(1), m.group(1))}.md', text)
     return _prose(text, lambda t: TICK.sub(lambda m: (lambda x: f'[{x[0]}]({x[1]})' if x else m.group(0))(target(m.group(1))), t))
 
 
@@ -80,12 +80,12 @@ def others():
     return [f for f in sorted(glob.glob('**/*.md', recursive=True)) if f not in DOCS and not f.startswith(SKIP) and tracked(f)]
 
 
-NO_PATH_LINKS = ('knowledge/', 'benchmark/questions/', 'benchmark/results/')  # indexed text, text sent to a candidate, generated reports: knowledge ids only
+NO_PATH_LINKS = ('ai-knowledge/', 'benchmark/questions/', 'benchmark/results/')  # indexed text, text sent to a candidate, generated reports: knowledge ids only
 
 
 def _rel(path, ref):
     ref = MOVED.get(ref.rstrip('/'), ref.rstrip('/'))
-    k = f'knowledge/{ref}.md'
+    k = f'ai-knowledge/{ref}.md'
     if '/' in ref and os.path.isfile(k):
         return os.path.relpath(k, os.path.dirname(path) or '.')
     if not path.startswith(NO_PATH_LINKS) and ('/' in ref or '.' in ref) and not ref.startswith(('.', '/')) and tracked(ref) and ref != path:

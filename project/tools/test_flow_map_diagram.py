@@ -26,7 +26,7 @@ class FlowMapTest(unittest.TestCase):
     def test_every_box_has_a_click(self):
         chart = flow_map_diagram.chart(DOCS)
         self.assertEqual(chart.count('\n  click '), len(flow_map_diagram.hand_offs(DOCS)))
-        self.assertIn(f'"{flow_map_diagram.BLOB}knowledge/{VM_SLOW}.md"', chart)
+        self.assertIn(f'"{flow_map_diagram.BLOB}ai-knowledge/{VM_SLOW}.md"', chart)
 
     def test_update_is_stable(self):
         text = '# Map\n\n## Flows\nTables.\n\n## Next\nMore.\n'

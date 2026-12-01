@@ -42,7 +42,7 @@ A, C, D, H, I, J
 - Theory half of 0235 (pair: design.md, section 3.9). Different numbers from 0235, so one does not give away the other.
 - No option rests on the risk-level mapping or the projection window of Time Remaining: both carry open review notes in vcf-operations/features/capacity-forecast.
 - Drafted 2026-11-14 for the question pairing plan (project/question-pairing-2026-11-14.md, item B5). Counts only after author approval.
-- I is at risk from a knowledge-base contradiction: knowledge/glossary.md (Usable capacity) adds hypervisor overhead, which vcf-operations/features/capacity-forecast and sp5-framework/capacity/supply leave out. The key follows capacity-forecast; fix the glossary line.
+- I is at risk from a knowledge-base contradiction: ai-knowledge/glossary.md (Usable capacity) adds hypervisor overhead, which vcf-operations/features/capacity-forecast and sp5-framework/capacity/supply leave out. The key follows capacity-forecast; fix the glossary line.
 - Changed in the 2026-11-15 audit: K added (the largest-gap reading of the documentation wording); E reworded from an imperative to a statement.
 - Changed 2026-11-16: A reworded. The old A (usable capacity minus the highest projected utilization) and K (the largest gap) were two readings of one definition, one the negation of the other. A now tests that the value fluctuates near usable capacity; the definition is still tested through F and K, and K keeps the documented trap.
 

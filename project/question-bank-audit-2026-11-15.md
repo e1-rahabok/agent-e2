@@ -20,7 +20,7 @@ Audit and improvement of the benchmark question bank against the knowledge base 
 - Phase 3, redundancy: one agent normalised the facts the reviewers listed per question into canonical facts and counted the questions that test each through a correct or misconception option (section 4).
 - Phase 5: export conversion (7 agents) and generator cases (5 coders), rewriting by group (11 agents), gap questions (4 agents).
 - Phase 6: an independent blind re-review of every changed and new question (12 agents), a fix pass on what it found (8 agents), and a last blind key check of the 121 questions the fix pass touched (4 agents).
-- Safety rules kept: no key changed against an independent verdict; no file under `knowledge/` edited; knowledge-base gaps and contradictions went to the author list (section 8, appendix B).
+- Safety rules kept: no key changed against an independent verdict; no file under `ai-knowledge/` edited; knowledge-base gaps and contradictions went to the author list (section 8, appendix B).
 - Interruptions: the account usage limit stopped all agents three times; every agent resumed where it stopped.
 
 ## 3. Findings of the review
@@ -131,7 +131,7 @@ Audit and improvement of the benchmark question bank against the knowledge base 
 - Author questions Q-E2-244-Q-E2-253: three vendor facts for HA percentage admission control (0330 deferred until then); alert cycles, criticality and Child/Descendant (0274, 0275, 0340); adapter Highest latency weighting (0072); a Linux memory file (0272, 0387, 0079); the 0345 reviewer disagreement; two contradictions in memory-tiering; overhead and VM logging (0017); the level labels to confirm; the guest-os-sizing "Active shows the limit" line (0079); the reversed esxtop units misconception line (0412).
 - Basics guard: eight Level 100-200 questions read as Level 300 to the reviewers (0187, 0039, 0041, 0043, 0045, 0049, 0271, 0273); labels kept as decided; Q-E2-251 asks how to keep them basic.
 - Review before they count: 293 questions are draft and 3 reviewed; 0018, 0042, 0050 and 0266 were reviewed and are draft again after changes in substance.
-- Knowledge-base issues found by the audit (no file under knowledge/ was edited): appendix B, 54 contradictions, 21 missing facts a key rests on, 15 open review notes under a key.
+- Knowledge-base issues found by the audit (no file under ai-knowledge/ was edited): appendix B, 54 contradictions, 21 missing facts a key rests on, 15 open review notes under a key.
 - Remaining minor defects the last checks noted, not fixed: some option pairs close to negation (0453 A/B, 0456 B/H, 0188 A/B, 0414 A/B, 0298 A/K, 0027 C/D, 0111 A/H, 0114 G/H); 0406 D needs a statistics-level condition; 0046's export rows are round disk sizes (the author's own export); 0444-0470 levels are the writers' calls.
 - Per-question items: appendix C.
 
@@ -442,7 +442,7 @@ Every question touched, by id: file name now, the change, level, key (only where
 | 0470 | L3-107-three-small-clusters-or-one-large.md | New question, 9 options: Three small clusters or one large one | 300 |  |
 
 ## Appendix B. Knowledge-base issues found by the audit
-For the author and plan.md M1; no knowledge file was changed. Each item was checked against the file's text when the list was made. Sources: 11 review reports, 11 break reports, 8 blind-key reports. BROKEN items dropped. Quotes re-checked by grep against knowledge/ on 2026-11-16. Question ids are numeric (L-ids mapped from benchmark/questions).
+For the author and plan.md M1; no knowledge file was changed. Each item was checked against the file's text when the list was made. Sources: 11 review reports, 11 break reports, 8 blind-key reports. BROKEN items dropped. Quotes re-checked by grep against ai-knowledge/ on 2026-11-16. Question ids are numeric (L-ids mapped from benchmark/questions).
 
 ### Contradictions
 
@@ -665,11 +665,11 @@ Q-E2-214 (a limit balloons first, e42d026), Q-E2-201 and Q-E2-205 (deda489), Q-E
 - 0387: Linux Needed Memory is still undefined in the knowledge base (review knowledge-base issue 6); E reads the export value.
 - 0394: the misconception "VCF Operations 9.1 has no VM Memory Usage (%)" is not added: the stem must say the metric is enabled to show its value.
 - 0399: the case check asserts neither rclmtgt = 0 nor PSHARE saving > 0 (both guaranteed by the generation rules); a coder may add them.
-- 0412: knowledge/vsphere/tools/esxtop/network-units-vs-vsphere-client.md line 11, misconception "esxtop shows 125 times more traffic than vCenter, so one tool is wrong" points the wrong way: the vCenter value (KBps, ~364,000) is about 125 times larger than the...
+- 0412: ai-knowledge/vsphere/tools/esxtop/network-units-vs-vsphere-client.md line 11, misconception "esxtop shows 125 times more traffic than vCenter, so one tool is wrong" points the wrong way: the vCenter value (KBps, ~364,000) is about 125 times larger than the...
 - 0414: the generator case project/tools/export_generator/question_exports/q0414_command_latency_hides_slow_writes.py labels the old I condition "I" in its failure message; it is now option H (cosmetic, not my file).
 - 0415: the review proposes 400 -> 300 (same arithmetic as 0211 at 300), which conflicts with question-pairing-2026-11-14.md C20 (400); kept at 400 pending the author.
 - 0420: the review and second reviewer judge it Level 400 on the merits (pkts rx OOB against rx_dropped, drops before delivery, a two-tool disagreement), which conflicts with question-pairing-2026-11-14.md C26 (300); not relabelled. B and J rest on the Distributed...
-- 0430: knowledge/glossary.md Usable capacity line adds hypervisor overhead, against capacity-forecast and supply (affects I).
+- 0430: ai-knowledge/glossary.md Usable capacity line adds hypervisor overhead, against capacity-forecast and supply (affects I).
 - 0431: the file name `L4-153-cluster-cpu-above-90-request-for-hosts.md` still states the level the title no longer gives; rename with the next renumber if wanted.
 - 0433: the generator case project/tools/export_generator/question_exports/q0433_drs_score_high_one_vm_low.py has comments "# B, H" and "# H" (lines 143, 152) for the rpt-batch-09 check, which is now option G (comment only; not edited here).
 - 0454: E and H lean on the kernel-reservation fact already in L4-015 C and L4-141 E (overlap noted by the reviewer, not changed).

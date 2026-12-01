@@ -7,7 +7,7 @@ Usage:
 Default: the running set (draft + reviewed) for all statistics, plus a second
 section that lists awaiting-input questions separately. Retired and deferred
 questions are never counted. Questions: benchmark/questions/*.md (flat; the
-subfolders hold attachments). Knowledge: knowledge/**/*.md.
+subfolders hold attachments). Knowledge: ai-knowledge/**/*.md.
 Plain text to stdout. --json writes every per-question and per-option record.
 """
 import argparse

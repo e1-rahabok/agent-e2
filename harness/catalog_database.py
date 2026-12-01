@@ -1,12 +1,12 @@
-"""Metric catalog: knowledge/catalog/*.yaml plus knowledge-file metadata, compiled to SQLite.
+"""Metric catalog: ai-knowledge/catalog/*.yaml plus knowledge-file metadata, compiled to SQLite.
 
 Exact lookups that do not depend on retrieval luck: unit, rollup and statistics level of a vCenter counter,
 the esxtop field behind a name, thresholds with their source, and how managed objects relate.
 
 Tables:
-  counters    vCenter chart counters (knowledge/catalog/vcenter-counters.yaml)
-  api_counters  counters as the vCenter API returns them, with API units (knowledge/catalog/vcenter-api-counters.yaml)
-  esxtop      esxtop panel fields (knowledge/catalog/esxtop-fields.yaml)
+  counters    vCenter chart counters (ai-knowledge/catalog/vcenter-counters.yaml)
+  api_counters  counters as the vCenter API returns them, with API units (ai-knowledge/catalog/vcenter-api-counters.yaml)
+  esxtop      esxtop panel fields (ai-knowledge/catalog/esxtop-fields.yaml)
   thresholds  one-value tests, labelled by use: decision, rule (thresholds-capacity.yaml); score change (thresholds-performance.yaml,
               change); flow, with its step (thresholds-performance.yaml, flow)
   symptoms, alerts, alert_symptoms   alert definitions: one test per symptom, alerts combine them (thresholds-alerts.yaml)
@@ -16,7 +16,7 @@ Tables:
               and the limits of the Cluster Consumption and Cluster Risk scores (section score). Format: thresholds-performance.yaml,
               meta, limits_fields
   metrics     one row per knowledge metric file, from its metadata
-  objects, relations   object model (knowledge/catalog/objects.yaml)
+  objects, relations   object model (ai-knowledge/catalog/objects.yaml)
 """
 import json
 import os

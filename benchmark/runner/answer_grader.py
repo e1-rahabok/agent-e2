@@ -8,7 +8,7 @@ The set is one YAML file per question in benchmark/answer-set/ (fields: id, kind
 and as needed facts, role, page, history, attachments, min_score, clarify_reply). Each question is answered by the service
 (harness/answer_service.py, its shipped service_config.yaml). Claude Haiku 5.5 at low effort grades each answer 0 to 3 by the rubric in
 benchmark/free-text-rubric.md. A grade is reused when the answer, the question with its key points, the rubric and the grader
-model are the same; an answer is reused when the question, the run number, every file of knowledge/ and harness/ and the answer settings are the
+model are the same; an answer is reused when the question, the run number, every file of ai-knowledge/ and harness/ and the answer settings are the
 same. The report is benchmark/results/answer-set-<date>/report.md, or answer-set-<date>-<label>/ with --label; the exit code is 1 when a limit is missed.
 """
 import argparse

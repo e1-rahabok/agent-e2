@@ -9,7 +9,7 @@
 <text x="24" y="34" font-size="20" font-weight="bold" fill="#111" text-anchor="start">Agent E2, Product: how the agent and the harness drive the model and use the knowledge</text>
 <text x="24" y="54" font-size="12.5" font-weight="normal" fill="#444" text-anchor="start">Code leads, the model reads. Code decides what to read, compute and ask; the model is called 2 times in the common case, 4 at most, plus consensus samples. One pipeline for every question.</text>
 <rect x="10" y="70" width="1940" height="165" rx="10" fill="#f5fbf4" stroke="#c9c9c9"/>
-<text x="24" y="94" font-size="15" font-weight="bold" fill="#333" text-anchor="start">knowledge/</text>
+<text x="24" y="94" font-size="15" font-weight="bold" fill="#333" text-anchor="start">ai-knowledge/</text>
 <text x="24" y="112" font-size="11" font-weight="normal" fill="#555" text-anchor="start">The only folder the harness</text>
 <text x="24" y="126" font-size="11" font-weight="normal" fill="#555" text-anchor="start">reads at run time.</text>
 <text x="24" y="140" font-size="11" font-weight="normal" fill="#555" text-anchor="start">Indexed; Level 400.</text>
@@ -79,7 +79,7 @@
 <text x="1008" y="248" font-size="10.5" font-weight="normal" fill="#555" text-anchor="start">loaded once at start-up: files to chunks and links; YAML and KPI bands to SQLite; term rows; up-front block</text>
 <rect x="245" y="268" width="200" height="109" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>
 <text x="254" y="286" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">knowledge_loader.py</text>
-<text x="254" y="304" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">load knowledge/**/*.md</text>
+<text x="254" y="304" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">load ai-knowledge/**/*.md</text>
 <text x="254" y="319" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">split at ## Metadata</text>
 <text x="254" y="334" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">chunk by ##, prefix title + id</text>
 <text x="254" y="349" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">drop Mermaid and link paths</text>

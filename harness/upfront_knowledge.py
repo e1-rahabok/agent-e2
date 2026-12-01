@@ -2,7 +2,7 @@
 
 Each block is generated from the knowledge base at start, so it cannot drift from it:
   rules      Level 300 misconceptions: the `## Misconceptions` lines marked `up_front` in their knowledge files
-  terms      confusable pairs (knowledge/glossary.md, column Not to confuse with)
+  terms      confusable pairs (ai-knowledge/glossary.md, column Not to confuse with)
 A confident wrong belief is never looked up, so its correction is in place before the model reasons. Each block has a
 switch in benchmark/runner/runner_config.yaml, key primer. The map, flow index and procedure blocks of the tool loop are gone
 (2026-11-14): they told the model how to plan its lookups, and the agent's code plans now (in git history:

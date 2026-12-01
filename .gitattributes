@@ -3,7 +3,7 @@
 # Images and office files are binary, also under the text paths above: a text rule there would strip bytes from them.
 benchmark/questions/** text eol=lf
 project/tools/** text eol=lf
-knowledge/** text eol=lf
+ai-knowledge/** text eol=lf
 *.png binary
 *.jpg binary
 *.jpeg binary
