@@ -1289,9 +1289,9 @@ class RoundSpendingAndMilestoneTest(unittest.TestCase):
         once = {'model': 'anthropic/claude-opus-5.5', 'modes': ['web'], 'folder': 'f', 'params': {}, 'runs': 1}
         self.assertEqual(round_executor.total_answers(once, cfg, 10), 10)
         self.assertEqual(round_executor.total_answers({'modes': ['baseline', 'agent-e2']}, cfg, 10), 100)
-        cmd = round_executor.child_cmd(once, '/tmp/x', 100, resume=False)
+        cmd = round_executor.child_cmd(once, '/tmp/x', 100, resume=False)  # nosec B108 (test path only names a file that is never created)
         self.assertEqual(cmd[cmd.index('--runs') + 1], '1')
-        self.assertNotIn('--runs', round_executor.child_cmd(once, '/tmp/x', 100, resume=True))
+        self.assertNotIn('--runs', round_executor.child_cmd(once, '/tmp/x', 100, resume=True))  # nosec B108 (test path only names a file that is never created)
 
 
 class AnswerGraderTest(unittest.TestCase):

@@ -1582,15 +1582,15 @@ class AnswerServiceTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             base = f'http://127.0.0.1:{server.server_address[1]}'
-            with urllib.request.urlopen(base + '/v1/health') as r:
+            with urllib.request.urlopen(base + '/v1/health') as r:  # nosec B310 (test of a local server, an http address built in the test)
                 self.assertTrue(json.loads(r.read())['ok'])
             req = urllib.request.Request(base + '/v1/answer', data=json.dumps({'question': 'What does CPU Ready mean?'}).encode(),
                                          headers={'Content-Type': 'application/json'})
-            with urllib.request.urlopen(req) as r:
+            with urllib.request.urlopen(req) as r:  # nosec B310 (test of a local server, an http address built in the test)
                 self.assertIn(json.loads(r.read())['type'], ('answer', 'clarify'))
             bad = urllib.request.Request(base + '/v1/answer', data=b'{}', headers={'Content-Type': 'application/json'})
             with self.assertRaises(urllib.error.HTTPError) as e:
-                urllib.request.urlopen(bad)
+                urllib.request.urlopen(bad)  # nosec B310 (test of a local server, an http address built in the test)
             self.assertEqual(e.exception.code, 400)
         finally:
             server.shutdown()
@@ -1705,7 +1705,7 @@ class UserSuggestionsTest(unittest.TestCase):
             body = json.dumps({'facts': {'object': {'kind': 'cluster'}, 'pillar': 'Performance',
                                          'kpis': [_kpi('Cluster Performance', [92] * 288)]}}).encode()
             req = urllib.request.Request(f'http://127.0.0.1:{server.server_port}/v1/suggest', body, {'Content-Type': 'application/json'})
-            out = json.loads(urllib.request.urlopen(req).read())
+            out = json.loads(urllib.request.urlopen(req).read())  # nosec B310 (test of a local server, an http address built in the test)
             self.assertEqual(out['situation']['level'], 'good')
             self.assertEqual(len(out['questions']), 3)
         finally:
@@ -2002,7 +2002,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
         req = urllib.request.Request(url + path, data=data, headers={'Content-Type': 'application/json', **(headers or {})})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:  # nosec B310 (test of a local server, an http address built in the test)
                 return r.status, json.loads(r.read()), dict(r.headers)
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read() or b'{}'), dict(e.headers)
