@@ -3,7 +3,8 @@
 How Agent E2 handles the risks of an AI application, and how to report a problem. Not indexed.
 
 ## Reporting a vulnerability
-- Use GitHub private vulnerability reporting on this repository (Security tab, Report a vulnerability), or contact the repository owner directly.
+- If the **Security** tab of this repository shows **Report a vulnerability**, use it. Private reporting is not switched on yet.
+- Otherwise open an issue that says only "security contact requested", with no details. The maintainer replies with a private channel.
 - Do not open a public issue for a vulnerability.
 - Include: what you found, the file or component, and how to reproduce it.
 
