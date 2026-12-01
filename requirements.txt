@@ -1,5 +1,5 @@
 # Python dependencies of Agent E2, exact versions (R-WS-036). CI installs from this file and runs pip-audit on it.
-pyyaml==6.0.3
+pyyaml==6.0.4
 requests==2.34.2
 python-docx==1.2.0
 pypandoc-binary==1.17
