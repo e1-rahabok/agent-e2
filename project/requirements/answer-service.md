@@ -366,7 +366,7 @@ Source: Q-WS-98 (a secret shared by isvara.io and Agent E2); Q-WS-4 (isvara.io i
 - When a call to any endpoint other than `GET /v1/health` lacks the header `Authorization: Bearer <secret>`, or carries another value
 - Then the service answers HTTP 401 and calls no model
 - And the secret is compared in constant time, and appears in no log, trace, reply or error
-- And without the variable, as on the lab VM where the service listens on the loopback only, every call is accepted
+- And without the variable, as on the lab VM where the service listens on the loopback only, every call is accepted; R-E2-035 says when the service refuses to start without one
 
 Test scenarios:
 - T-E2-024a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): with the variable set, a call without the header and a call with a wrong one both return 401 and the mock records no call; a call with the right header returns 200.
@@ -450,3 +450,22 @@ Milestone: M4.
 Test scenarios:
 - T-E2-034a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to write): a local server answers with a redirect to `127.0.0.1`; the lookup is refused and the local server's second address receives no request. A lookup that checked only the first address would fetch the second, so this fails when the reason on the Why line is not met.
 - T-E2-034b (anywhere, same test file, to write): a host that does not resolve is refused; a public address with no redirect is fetched.
+
+### R-E2-035 The service starts without any secret only on the loopback, and refuses a bad or oversized body from its header
+
+Why: a public deployment that starts without a secret answers every caller and spends the gateway budget with nothing to warn the operator, and a service that reads up to 256 MB of a body it will refuse, or hangs on a negative length, lets one request hold a worker.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-13); R-WS-037; DESIGN-24; ASVS V13.2 and V4.1; R-E2-024; R-E2-032.
+
+Milestone: M4.
+
+- Given the service started with neither `AGENT_E2_SECRET` nor `AGENT_E2_SECRET_PCM_DEMO` set (no secret)
+- When the address it binds is not a loopback address (`127.0.0.0/8`, `::1` or `localhost`; `0.0.0.0` and `::` are not)
+- Then it refuses to start and names both variables; on a loopback address, as on the lab VM, it starts and accepts every call
+- And with the environment variable `AGENT_E2_REQUIRE_SECRET=1` set, as the public deployment sets it, it refuses to start without a secret on any address, a loopback behind a proxy included
+- And a `Content-Length` that is not made only of the ASCII digits 0 to 9, such as `-5`, `1_0`, `+5` or `abc`, gets HTTP 400, with no body read
+- And a `Content-Length` above `max_body_bytes` of the service configuration (default 41943040, 40 MB) gets HTTP 413 from the header alone, with no body read
+
+Test scenarios:
+- T-E2-035a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to write): start with no secret on `0.0.0.0`, `::`, and a LAN address; each is refused and names both variables. Start with no secret on `127.0.0.1`, `::1` and `localhost`; each runs. Start with `AGENT_E2_REQUIRE_SECRET=1` and no secret on `127.0.0.1`; refused; with one secret set, it runs. A service that started anyway fails the first, so this fails when the reason on the Why line is not met.
+- T-E2-035b (anywhere, the same test): `Content-Length` of `-5`, `1_0`, `+5` and `abc` each return 400 and the server answers the next request; a value above `max_body_bytes` returns 413 and the server reads none of the body.

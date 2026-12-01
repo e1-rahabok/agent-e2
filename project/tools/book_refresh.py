@@ -16,7 +16,7 @@ DEFAULT_BASE = os.environ.get('NEXT_PUBLIC_BOOK_MEDIA_BASE', '')
 
 
 def fetch(url):
-    with urllib.request.urlopen(url, timeout=120) as r:
+    with urllib.request.urlopen(url, timeout=120) as r:  # nosec B310 (URL is built from the store's fixed base and a fixed list of file names)
         return r.read()
 
 
