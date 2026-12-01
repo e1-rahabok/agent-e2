@@ -16,8 +16,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
 
 def knowledge_dir(root=ROOT):
-    """The folder of the knowledge files: ai-knowledge, or knowledge until the rename of DESIGN-37 is complete."""
-    return 'ai-knowledge' if os.path.isdir(os.path.join(root, 'ai-knowledge')) else 'knowledge'
+    """The folder of the knowledge files, the one place that names it (DESIGN-37)."""
+    return 'ai-knowledge'
 
 
 KNOWLEDGE_DIR = knowledge_dir()

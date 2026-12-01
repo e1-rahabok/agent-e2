@@ -17,7 +17,6 @@ Reads this repository and writes, under --out (default export/, git-ignored):
 
 No file of project/sources/ other than that evidence is copied. The shape is checked against the workspace's
 contract-checks/knowledge_export_schema.json by contract-checks/knowledge_export.py (R-EXPORT-001).
-During the rename of ai-knowledge/ to ai-knowledge/ (DESIGN-37) the tool reads whichever of the two exists.
 """
 import datetime, hashlib, json, os, posixpath, re, shutil, subprocess, sys
 
@@ -41,10 +40,10 @@ def fingerprint(data):
 
 
 def knowledge_folder(root):
-    """The folder of the knowledge files: ai-knowledge, or knowledge before the rename (DESIGN-37)."""
+    """The folder of the knowledge files (DESIGN-37)."""
     folder = knowledge_loader.knowledge_dir(root)
     if not os.path.isdir(os.path.join(root, folder)):
-        sys.exit('knowledge_export: no ai-knowledge/ or ai-knowledge/ folder under ' + root)
+        sys.exit('knowledge_export: no ' + folder + '/ folder under ' + root)
     return folder
 
 

@@ -45,6 +45,8 @@ def main():
         allowed['avoid_ai_speak'] = {}
     linked_images = set()
 
+    if os.path.isdir('knowledge'):
+        bad('knowledge', 'the folder was renamed ai-knowledge (DESIGN-37); move its files and remove the old name')
     files = [f for f in sorted(glob.glob(f'{KB}/**/*.md', recursive=True)) if f not in NOT_INDEXED]  # up-front text: checked in check_terms
     docs = {}
     for f in files:
