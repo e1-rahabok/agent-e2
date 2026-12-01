@@ -27,7 +27,7 @@ The export that isvara.io reads never includes the vendor PDFs ([`project/source
 
 ## Screenshots and diagrams
 
-- The images under `ai-knowledge/*/*/images/` and [`project/sources/evidence/`](project/sources/evidence) are screenshots of VCF Operations and vSphere. The products' interfaces belong to Broadcom. Not checked: who took each image, and whether any comes from a vendor document or another source; the author confirms this before the list is final.
+- The images under `ai-knowledge/*/*/images/` and [`project/sources/evidence/`](project/sources/evidence) are screenshots of VCF Operations and vSphere. The products' interfaces belong to Broadcom. The author took them in the author's own labs (the author, 2026-12-01: "My labs.").
 - The diagrams of the root documents (`images/`) are drawn by the author's scripts in [`project/tools/`](project/tools).
 
 ## Written material
