@@ -272,7 +272,7 @@ def search_configured(cfg):
 def _post(url, body, headers, timeout):
     """HTTP POST of a JSON body through the environment's proxy. Replaced in tests."""
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', **headers})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310 (URL comes from the service's own configuration, never from a caller)
         return json.loads(r.read().decode())
 
 

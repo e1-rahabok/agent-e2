@@ -31,7 +31,7 @@ class Reranker:
 
     @staticmethod
     def _key(query, text):
-        return hashlib.sha1((query + '\x00' + text).encode()).hexdigest()
+        return hashlib.sha1((query + '\x00' + text).encode(), usedforsecurity=False).hexdigest()
 
     def scores(self, query, texts):
         keys = [self._key(query, t) for t in texts]

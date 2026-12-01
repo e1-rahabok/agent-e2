@@ -88,7 +88,7 @@ class Retriever:
         written to a temporary file and renamed, so a reader never sees a half-written file."""
         os.makedirs(cache_dir, exist_ok=True)
         path = os.path.join(cache_dir, 'embeddings-' + self.embed_model.replace('/', '_') + '.json')
-        keys = [hashlib.sha1(c.text.encode()).hexdigest() for c in self.chunks]
+        keys = [hashlib.sha1(c.text.encode(), usedforsecurity=False).hexdigest() for c in self.chunks]
         with open(path + '.lock', 'w') as lock:
             if fcntl:
                 fcntl.flock(lock, fcntl.LOCK_EX)
