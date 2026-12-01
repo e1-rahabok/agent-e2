@@ -17,7 +17,7 @@ Source: DESIGN-37 (the notes in `human-knowledge/`); Q-WS-41 (the recommendation
 - And it records the commit it was written from
 
 Test scenarios:
-- T-E2-027a (anywhere, automated by a unit test of the export tool, to write): every Markdown file under `ai-knowledge/` has one record with every field; a fixture file changed by one word gets a new fingerprint.
+- T-E2-027a (anywhere, automated by [`project/tools/test_knowledge_export.py`](../tools/test_knowledge_export.py)): every Markdown file under `ai-knowledge/` has one record with every field; a fixture file changed by one word gets a new fingerprint.
 - T-E2-027b (anywhere, the same test): every `related`, `internal_derive` and image path of every record resolves to a record or an image file of the export.
 - T-E2-027c (anywhere, the same test): every file of [`human-knowledge/`](../../human-knowledge) is in the export with the same bytes and one record; a fixture note changed by one word gets a new fingerprint; a fixture file placed in [`project/sources/`](../sources) or [`project/sources/future/`](../sources/future) is absent from the export.
 
@@ -34,3 +34,21 @@ Source: [SCOPE-16](https://github.com/e1-rahabok/private-cloud-workspace/blob/ma
 
 Test scenarios:
 - T-E2-028a (anywhere, automated by agent-e2's rules check, extended): KNOWLEDGE-ENGINEERING.md names each value of `retriever_guide` under one lens, as the knowledge model maps them (how-it-works; metric-meaning; what-to-set, health-check and decision-tree; troubleshooting), except `term-meaning`, the glossary, which serves search; a form under no lens fails.
+
+### R-E2-033 Agent E2 converts the author's Word books to text each week
+
+Why: isvara.io's Book is the author's Word book, so the text must follow each new edition without hand work, and the conversion sits beside the notes and the export so that isvara.io reads one checked path (DESIGN-37). A conversion that drifted from the Word file would show the reader a table that the author never wrote.
+
+Source: DESIGN-37 (the book conversion moves from isvara to Agent E2); R-CONTENT-016 and R-CONTENT-002 in isvara's [content.md](https://github.com/e1-rahabok/isvara/blob/main/spec/requirements/content.md); Q-WS-142 (the Book's text is the author's Word book); CONSTRAINT-11 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md).
+
+- Given the author's five Word books in the media store, read with no token
+- When the weekly refresh [`refresh-books.yml`](../../.github/workflows/refresh-books.yml) runs, or runs on demand
+- Then it fetches each Word file, compares its fingerprint with [`books-version.json`](../../human-knowledge/books/books-version.json), and opens one pull request holding the conversion only when a fingerprint changed
+- And the conversion ([`book_conversion.py`](../tools/book_conversion.py), [`table_headers.py`](../tools/table_headers.py), [`table_alignment.py`](../tools/table_alignment.py)) writes `human-knowledge/books/<book>.md`, and each table keeps the header, alignment and bold that the Word file has
+- And the run stops when a chapter named in the converter lost its heading, so the page of that chapter is never lost silently
+- And the figures are written to a folder that git ignores and reach the media store from the author's laptop (R-DEPLOY-005 in isvara's [deployment.md](https://github.com/e1-rahabok/isvara/blob/main/spec/requirements/deployment.md))
+
+Test scenarios:
+- T-E2-033a (anywhere, automated by [`project/tools/test_table_alignment.py`](../tools/test_table_alignment.py) and by `python3 project/tools/table_alignment.py --report`, run by QA itself with the five Word files in `Books/`): every pairable table cell matches Word for alignment and bold; the report exits 1 for a stale edition and for one differing cell, and names each.
+- T-E2-033b (anywhere, manual by QA, once, at the move): the converter's output for the five Word files equals the five files of isvara's Book before the move, byte for byte.
+- T-E2-033c (anywhere, manual by QA after the merge, on GitHub): `refresh-books.yml` run on demand with unchanged Word files opens no pull request.
