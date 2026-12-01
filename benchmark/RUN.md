@@ -41,7 +41,7 @@ The figures are scaled from the round of 2026-11-16 (5 runs each), the last one 
 
 - Gemma runs the modes `baseline` and `agent-e2` at its default request settings. Opus runs the mode `web` at effort medium and 8,000 tokens.
 - With the safety factor of 1.3, the projection is about US$ 21, under the limit of US$ 25.
-- A later round reuses the Opus and Base answers whose questions have not changed, so a change to Agent E2 alone costs about US$ 7.
+- A later round reuses the Opus and Base answers whose questions have not changed, so a change to Agent E2 alone costs about US$ 7. This is the projection for a full round, which never runs (DESIGN-31); an answer-set run has its own limit, US$ 9, and its cost is not projected here.
 - The two runs go in parallel, so the round lasts as long as the slower run. Opus starts at a concurrency of 3; the runner raises it while the provider allows.
 - An Agent E2 answer sends about 28,500 input tokens over its 2 model calls, against about 400 for Base. The case call takes about 1,500. The answer call takes about 27,000 with the reading set, against the 32,000 budget.
 - Add about 3 minutes for the preflight (under US$ 1) and 1 or 2 relaunches. One command lives 2 hours and the runner stops at 110 minutes.
