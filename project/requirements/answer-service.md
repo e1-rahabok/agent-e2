@@ -288,7 +288,7 @@ Source: answer to Q-WS-I1; Q-WS-95 (the file limits); the model's context window
 Test scenarios:
 - T-E2-014a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): one call each with a PDF, a 6 MB PNG, 4 CSV files and broken base64; expect 400 and no model call in the mock's log.
 - T-E2-014b (anywhere, the same test): one CSV file of 2 MB (the file limit); expect 400 naming the file and "too large for the model's context", and no model call; one CSV file of 50 KB is accepted.
-- T-E2-014c (anywhere, the same test): a text file declared `image/png` and a PNG declared `text/csv` both return 400; a body of 41 MB returns 413.
+- T-E2-014c (anywhere, the same test): a text file declared `image/png` and a PNG declared `text/csv` both return 400; a request that declares a body of 41 MB returns 413, sent over a raw socket that writes the headers and reads the reply (a client that sends the whole body can fail while sending, before it reads the 413; R-E2-035).
 
 ### R-E2-023 Every answer can be traced for 30 days
 
@@ -468,4 +468,4 @@ Milestone: M4.
 
 Test scenarios:
 - T-E2-035a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to write): start with no secret on `0.0.0.0`, `::`, and a LAN address; each is refused and names both variables. Start with no secret on `127.0.0.1`, `::1` and `localhost`; each runs. Start with `AGENT_E2_REQUIRE_SECRET=1` and no secret on `127.0.0.1`; refused; with one secret set, it runs. A service that started anyway fails the first, so this fails when the reason on the Why line is not met.
-- T-E2-035b (anywhere, the same test): `Content-Length` of `-5`, `1_0`, `+5` and `abc` each return 400 and the server answers the next request; a value above `max_body_bytes` returns 413 and the server reads none of the body.
+- T-E2-035b (anywhere, the same test): `Content-Length` of `-5`, `1_0`, `+5` and `abc` each return 400 and the server answers the next request; a value above `max_body_bytes` returns 413 and the server reads none of the body, checked over a raw socket that writes the headers and reads the reply (a client library that sends the whole body can fail while sending, which is no defect of the service).
