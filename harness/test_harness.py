@@ -2041,7 +2041,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertTrue(out['sources'])
         for s in out['sources']:
             self.assertEqual(set(s), {'id', 'title'})
-            self.assertTrue(os.path.isfile(os.path.join(knowledge_loader.ROOT, 'knowledge', s['id'] + '.md')))
+            self.assertTrue(os.path.isfile(os.path.join(knowledge_loader.ROOT, knowledge_loader.KNOWLEDGE_DIR, s['id'] + '.md')))
         self.assertEqual([s['title'] for s in out['sources']], [DOCS[i].title for i in out['files_read'] if i in DOCS])
         self.assertEqual(out['lead'], '')
         trace = svc.traces.get(out['trace_id'])

@@ -695,7 +695,7 @@ class Service:
 
 def file_id(doc):
     """A knowledge file's ID for the caller: its path under knowledge/ without .md, so `knowledge/<id>.md` opens it."""
-    return os.path.relpath(doc.path, os.path.join(knowledge_loader.ROOT, 'knowledge'))[:-3]
+    return os.path.relpath(doc.path, os.path.join(knowledge_loader.ROOT, knowledge_loader.KNOWLEDGE_DIR))[:-3]
 
 
 def _stage(name):

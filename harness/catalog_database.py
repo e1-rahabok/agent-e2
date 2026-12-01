@@ -27,9 +27,9 @@ from collections import deque
 
 import yaml
 
-from knowledge_loader import ROOT
+from knowledge_loader import ROOT, KNOWLEDGE_DIR
 
-CATALOG_DIR = os.path.join(ROOT, 'knowledge', 'catalog')
+CATALOG_DIR = os.path.join(ROOT, KNOWLEDGE_DIR, 'catalog')
 ROLLUPS = ('average', 'summation', 'latest', 'maximum', 'minimum', 'none')
 OBJECT_ALIASES = {
     'vm': 'VirtualMachine', 'virtual machine': 'VirtualMachine', 'virtualmachine': 'VirtualMachine',

@@ -18,8 +18,8 @@ import yaml
 import knowledge_loader
 from knowledge_loader import ROOT
 
-PATH = os.path.join(ROOT, 'knowledge', 'catalog', 'user-terms.yaml')
-GLOSSARY = os.path.join(ROOT, 'knowledge', 'glossary.md')
+PATH = os.path.join(ROOT, knowledge_loader.KNOWLEDGE_DIR, 'catalog', 'user-terms.yaml')
+GLOSSARY = os.path.join(ROOT, knowledge_loader.KNOWLEDGE_DIR, 'glossary.md')
 _ROWS = None
 
 # The teaching order of a product label, narrowed (Q-E2-208): only when a matched row names a label, and inside the

@@ -18,6 +18,8 @@ import os
 
 import yaml
 
+from knowledge_loader import knowledge_dir
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSES = ('gold', 'silver', 'bronze')
 CLASS_PARAMS = ('cpu-overcommit', 'memory-overcommit', 'cpu-reservation', 'memory-reservation',
@@ -28,7 +30,7 @@ MODELS = ('allocation', 'reservation', 'utilization')
 
 def defaults(root=ROOT):
     """Planning defaults from the threshold catalog: {'gold': {...}, 'silver': {...}, 'bronze': {...}, 'host': {...}}."""
-    rows = yaml.safe_load(open(os.path.join(root, 'knowledge', 'catalog', 'thresholds-capacity.yaml')))['rules']
+    rows = yaml.safe_load(open(os.path.join(root, knowledge_dir(root), 'catalog', 'thresholds-capacity.yaml')))['rules']
     vals = {r['id'][len('planning-'):]: r['value'] for r in rows if r['id'].startswith('planning-')}
     out = {c: {p: vals[f'{c}-{p}'] for p in CLASS_PARAMS} for c in CLASSES}
     out['host'] = {p: vals[p] for p in HOST_PARAMS}

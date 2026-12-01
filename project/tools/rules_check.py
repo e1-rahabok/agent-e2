@@ -11,7 +11,7 @@ glob.glob = lambda pattern, **kw: [p.replace(os.sep, '/') for p in _glob_native(
 
 HARNESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness')
 sys.path.insert(0, HARNESS)
-from knowledge_loader import split, NOT_INDEXED, FILE_LINK  # noqa: E402  (the parser the harness uses, so lint and retrieval read files the same way)
+from knowledge_loader import split, NOT_INDEXED, FILE_LINK, KNOWLEDGE_DIR as KB  # noqa: E402  (the parser the harness uses, so lint and retrieval read files the same way)
 
 # Old id -> current id for moved knowledge files. A repository tool, not product: the harness never reads it.
 MOVED_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'moved_ids.yaml')
@@ -45,7 +45,7 @@ def main():
         allowed['avoid_ai_speak'] = {}
     linked_images = set()
 
-    files = [f for f in sorted(glob.glob('knowledge/**/*.md', recursive=True)) if f not in NOT_INDEXED]  # up-front text: checked in check_terms
+    files = [f for f in sorted(glob.glob(f'{KB}/**/*.md', recursive=True)) if f not in NOT_INDEXED]  # up-front text: checked in check_terms
     docs = {}
     for f in files:
         fm, body = split(f)
@@ -54,9 +54,9 @@ def main():
         docs[f] = (fm, body)
 
     ids = {fm.get('id') for fm, _ in docs.values()}
-    EXEMPT_WORDS = {'knowledge/glossary.md'}  # defines the avoided words
+    EXEMPT_WORDS = {f'{KB}/glossary.md'}  # defines the avoided words
     for f, (fm, body) in docs.items():
-        expected = f[len('knowledge/'):-3]
+        expected = f[len(f'{KB}/'):-3]
         if f.endswith('/README.md'):  # a folder's main file: README.md opens on GitHub; its id keeps a descriptive name
             if not (str(fm.get('id', '')).startswith(expected[:-len('README')]) and '/' not in fm['id'][len(expected) - len('README'):]
                     and not fm['id'].endswith('/README')):
@@ -103,10 +103,10 @@ def main():
         for r in re.findall(r'`((?:vsphere|guest-os|sp5-framework|vcf-operations)/[a-z0-9\-/]+)`', body):
             if r not in ids: bad(f, f'inline link "{r}" does not exist')
         # vSphere folders: architecture/, technology/<tech>/, object-types/<object>/, tools/<ui>/ (esxtop, vsphere-client; screens/ inside).
-        if f.startswith('knowledge/vsphere/'):
+        if f.startswith(f'{KB}/vsphere/'):
             parts = f.split('/')
             if parts[2] not in VSPHERE_TOP:
-                bad(f, f'knowledge/vsphere/ holds only {", ".join(VSPHERE_TOP)}/')
+                bad(f, f'{KB}/vsphere/ holds only {", ".join(VSPHERE_TOP)}/')
             elif parts[2] == 'technology' and parts[3] not in allowed['technology']:
                 bad(f, f'technology folder "{parts[3]}" is not a technology tag value')
             elif parts[2] == 'object-types' and parts[3] not in OBJECT_FOLDERS:
@@ -114,10 +114,10 @@ def main():
             elif parts[2] == 'tools' and parts[3] not in allowed['ui']:
                 bad(f, f'tools folder "{parts[3]}" is not a ui tag value ({", ".join(allowed["ui"])})')
         if f.endswith('-alerts.md'):
-            if not ALERT_FILE.fullmatch(f[len('knowledge/'):-3]):
+            if not ALERT_FILE.fullmatch(f[len(f'{KB}/'):-3]):
                 bad(f, 'alert file must be vsphere/object-types/<object>/<object>-alerts, or guest-os/guest-os-alerts: an alert fires on one object type, never on a technology')
             if fm.get('retriever_guide') != 'what-to-set': bad(f, 'alert file must have retriever_guide: what-to-set')
-        if f.startswith('knowledge/sp5-framework/'):
+        if f.startswith(f'{KB}/sp5-framework/'):
             if fm.get('scope') != 'sp5-framework': bad(f, 'file in knowledge/sp5-framework/ must have scope: sp5-framework')
             if len(f.split('/')) > 3 and f.split('/')[2] not in PILLAR_FOLDERS: bad(f, f'pillar folder not allowed. Allowed: {", ".join(PILLAR_FOLDERS)}')
         if '/screens/' in f:
@@ -125,14 +125,14 @@ def main():
             if not fm.get('ui_version'): bad(f, 'screen file needs ui_version')
             for r in fm.get('metrics_shown') or []:
                 if r not in ids: bad(f, f'metrics_shown link "{r}" does not exist')
-        if f.startswith('knowledge/vcf-operations/'):
+        if f.startswith(f'{KB}/vcf-operations/'):
             if fm.get('scope') != 'vcf-operations': bad(f, 'file in knowledge/vcf-operations/ must have scope: vcf-operations')
-            if len(f.split('/')) > 3 and f.split('/')[2] not in VCF_OPERATIONS_TOP: bad(f, f'knowledge/vcf-operations/ holds files and only {", ".join(VCF_OPERATIONS_TOP)}/')
+            if len(f.split('/')) > 3 and f.split('/')[2] not in VCF_OPERATIONS_TOP: bad(f, f'{KB}/vcf-operations/ holds files and only {", ".join(VCF_OPERATIONS_TOP)}/')
         # A VM is a virtual motherboard. The Guest OS (Windows, Linux) is not a Broadcom product and not part of the VM:
         # its knowledge lives in knowledge/guest-os/, outside knowledge/vsphere/.
         layer = fm.get('layer') or []
         title = body.lstrip().split('\n', 1)[0]
-        if f.startswith('knowledge/guest-os/'):
+        if f.startswith(f'{KB}/guest-os/'):
             if fm.get('scope') != 'guest-os': bad(f, 'file in knowledge/guest-os/ must have scope: guest-os')
             if layer != ['guest-os']: bad(f, 'file in knowledge/guest-os/ must have layer: [guest-os]')
             if 'VirtualMachine' in (fm.get('object') or []): bad(f, 'Guest OS file must not have object VirtualMachine: the Guest OS is a layer, not the VM')
@@ -142,8 +142,8 @@ def main():
                 bad(f, 'Guest OS knowledge must live in knowledge/guest-os/, not under vSphere')
         # The kind of a file is its retriever_guide, not its folder: a kind folder exists only with 2 or more files (2026-11-12).
         if '/metrics/' in f and fm.get('retriever_guide') != 'metric-meaning': bad(f, 'file in metrics/ must have retriever_guide: metric-meaning')
-        if fm.get('retriever_guide') == 'metric-meaning' and '/tools/' not in f and not f.startswith('knowledge/sp5-framework/'):
-            if f.startswith('knowledge/guest-os/'):
+        if fm.get('retriever_guide') == 'metric-meaning' and '/tools/' not in f and not f.startswith(f'{KB}/sp5-framework/'):
+            if f.startswith(f'{KB}/guest-os/'):
                 pass  # Guest OS metrics have no vSphere object; rules below
             elif not fm.get('object'): bad(f, 'metric file must have object')
             if '/metrics/virtual-motherboard/' in f and (fm.get('layer') or []) != ['virtual-motherboard']:
@@ -269,7 +269,7 @@ def main():
             if not os.path.exists(os.path.join('benchmark', 'questions', att)) and (fm or {}).get('status') not in ('awaiting-input', 'deferred'):
                 bad(f, f'attachment not found: {att}')
 
-    kb_images = {hashlib.sha256(open(p_, 'rb').read()).hexdigest(): p_ for p_ in glob.glob('knowledge/**/*', recursive=True)
+    kb_images = {hashlib.sha256(open(p_, 'rb').read()).hexdigest(): p_ for p_ in glob.glob(f'{KB}/**/*', recursive=True)
                  if p_.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))}
     for f in sorted(glob.glob('benchmark/questions/*/*')):  # an attachment that is a knowledge image leaks its text (benchmark/README.md)
         if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
@@ -323,7 +323,7 @@ def main():
     check_links(bad)
 
     # every image file must be linked from a knowledge file, so the AI gets its context
-    for img in glob.glob('knowledge/**/images/*.png', recursive=True):
+    for img in glob.glob(f'{KB}/**/images/*.png', recursive=True):
         if os.path.normpath(img) not in linked_images:
             bad(img, 'image not linked from any knowledge file')
 
@@ -422,7 +422,7 @@ def check_diagram_text(bad):
 def check_terminology(docs, bad):
     """Glossary entries and misconceptions, as the harness reads them (project/knowledge-rules/terminology.md)."""
     import knowledge_loader as _kb
-    g = 'knowledge/glossary.md'
+    g = f'{KB}/glossary.md'
     if 'glossary' in docs:
         area = ''
         for line in docs['glossary'].body.split('\n'):
@@ -455,7 +455,7 @@ def check_terminology(docs, bad):
 
 def check_file_types(bad):
     """Every file under knowledge/ has a known type: a knowledge file without .md is never indexed or checked."""
-    for f in sorted(glob.glob('knowledge/**/*', recursive=True)):
+    for f in sorted(glob.glob(f'{KB}/**/*', recursive=True)):
         if os.path.isfile(f) and not f.endswith(('.md', '.yaml', '.png', '.jpg', '.jpeg', '.webp', '.drawio')):
             bad(f, 'unknown file type in knowledge/: a knowledge file needs .md')
 
@@ -510,16 +510,16 @@ def check_flow_map(bad, docs):
     if os.path.exists('REPOSITORY-MAP.md') and flow_map_diagram.updated(open('REPOSITORY-MAP.md', encoding='utf-8').read(), docs) != open('REPOSITORY-MAP.md', encoding='utf-8').read():
         bad('REPOSITORY-MAP.md', 'the map of hand-offs is out of date: run python3 project/tools/flow_map_diagram.py')
     text = open('REPOSITORY-MAP.md', encoding='utf-8').read() if os.path.exists('REPOSITORY-MAP.md') else ''
-    for f in sorted(glob.glob('knowledge/**/*.md', recursive=True)):
+    for f in sorted(glob.glob(f'{KB}/**/*.md', recursive=True)):
         guide = (split(f)[0] or {}).get('retriever_guide')
         if guide in ('health-check', 'troubleshooting', 'decision-tree'):
             if f'({f})' not in text:
                 bad('REPOSITORY-MAP.md', f'flow {f} not listed in section Flows')
-        if guide == 'health-check' and ('/technology/' in f or f.startswith('knowledge/sp5-framework/')):
+        if guide == 'health-check' and ('/technology/' in f or f.startswith(f'{KB}/sp5-framework/')):
             bad(f, 'a health check is on an object type, never on a technology or a pillar: '
                    'use object-types/<object>/<object>-health-check, or a decision tree for one operational question')
     # A folder named for a file kind needs 2 or more files; with one, the file sits in the parent folder.
-    for d in sorted({p.rstrip('/') for p in glob.glob('knowledge/**/', recursive=True)}):
+    for d in sorted({p.rstrip('/') for p in glob.glob(f'{KB}/**/', recursive=True)}):
         if os.path.basename(d) in KIND_FOLDERS:
             n = len(glob.glob(f'{d}/**/*.md', recursive=True))
             if n < 2: bad(d, f'kind folder "{os.path.basename(d)}/" holds {n} file: move the file to the parent folder (its kind is its retriever_guide)')
@@ -528,7 +528,7 @@ def check_flow_map(bad, docs):
 def check_titles(bad):
     """Short titles and headings: the title is prefixed to every chunk (harness/knowledge_loader.py), so a list of contents in it repeats in every chunk."""
     opener = re.compile(r'(How|Why|What|When|Where|Which|Who)\b')
-    for f in sorted(glob.glob('knowledge/**/*.md', recursive=True)):
+    for f in sorted(glob.glob(f'{KB}/**/*.md', recursive=True)):
         text = open(f, encoding='utf-8').read()
         question_title = 'retriever_guide: decision-tree' in text  # a decision tree title is the question users ask
         for i, line in enumerate(text.split('\n'), 1):
@@ -569,7 +569,7 @@ OBJECT_FOLDERS = ['vm', 'esxi', 'cluster', 'resource-pool', 'datastore', 'datast
 KIND_FOLDERS = ('concepts', 'metrics', 'configuration', 'health-check', 'troubleshooting', 'decision-tree', 'kpis', 'models',
                 'comparisons', 'alerts', 'features', 'dashboards', 'reports', 'screens')
 PILLAR_FOLDERS = ['concepts', 'observability', 'outputs', 'performance', 'capacity']  # SP5 Framework parts (2026-11-11)
-CATALOG = 'knowledge/catalog'
+CATALOG = f'{KB}/catalog'
 THRESHOLD_SOURCES = ['knowledge-base', 'vsphere-9.1-docs', 'performance-best-practices-9.1', 'microsoft']
 # Threshold files and their sections, named by use. A section name is the use the Harness shows with each value.
 THRESHOLD_SECTIONS = {
@@ -605,13 +605,13 @@ def check_metric_names(allowed, bad):
                 if k not in ('meta', 'rules'): walk(path, v)  # rules: Agent E2's internal planning and sizing rules, not shown in a UI
         elif isinstance(node, list):
             for v in node: walk(path, v)
-    for path in sorted(glob.glob('knowledge/catalog/thresholds-*.yaml')):
+    for path in sorted(glob.glob(f'{KB}/catalog/thresholds-*.yaml')):
         walk(path, yaml.safe_load(open(path, encoding='utf-8')))
     for m in sorted(pending - found):
         bad('project/tools/rules_check_values.yaml', f'metric_comma_pending lists "{m}", which no longer has a comma: remove it')
 
 def check_catalog(allowed, ids, bodies, bad, docs=None):
-    """knowledge/catalog/*.yaml: parses, required fields, valid tags, existing knowledge ids; a quote, where a row still has one, is still in its file."""
+    ""f"{KB}/catalog/*.yaml: parses, required fields, valid tags, existing knowledge ids; a quote, where a row still has one, is still in its file."""
     objects = set(allowed['object'])
     seen_thresholds, kpi_all, seen_kpi = set(), [], set()
     seen_keys = set()
@@ -716,7 +716,7 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
                 text = line.split('→', 1)[1] if section == 'misconceptions' and '→' in line else line
                 checked = section == 'misconceptions' or any(n in section for n in names)
                 if checked and ALERT_VALUE.search(text):
-                    bad(f'knowledge/{kb_id}.md', f'section "{section}": alert value "{ALERT_VALUE.search(text).group(0)}" in prose: values live only in catalog/thresholds-alerts.yaml')
+                    bad(f'{KB}/{kb_id}.md', f'section "{section}": alert value "{ALERT_VALUE.search(text).group(0)}" in prose: values live only in catalog/thresholds-alerts.yaml')
     def check_flow_row(path, w, r):
         """A flow test: one number that one numbered step of its kb flow file compares a reading with."""
         if not str(r.get('id', '')).startswith('flow-'): bad(path, f'{w}: id must start with flow-')
@@ -741,7 +741,7 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
         for k in ('id', 'title', 'review_notes', 'status'):
             if k not in meta: bad(path, f'meta.{k} missing')
         if meta.get('status') not in allowed['status']: bad(path, f'meta.status "{meta.get("status")}" not allowed')
-        if meta.get('id') != path.replace(os.sep, '/')[len('knowledge/'):-5]: bad(path, f'meta.id "{meta.get("id")}" does not match path')
+        if meta.get('id') != path.replace(os.sep, '/')[len(f'{KB}/'):-5]: bad(path, f'meta.id "{meta.get("id")}" does not match path')
         name = os.path.basename(path)
         rows = data.get('rows') or []
         if name == 'vcenter-counters.yaml':
@@ -839,7 +839,7 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
                     kb_ok(path, w, fid)
             for lb in labels:
                 if lb not in labelled:
-                    bad('knowledge/glossary.md', f'term "{lb}": a product label entry needs a term-map row (label: {lb}) in {path}, so its note reaches the model')
+                    bad(f'{KB}/glossary.md', f'term "{lb}": a product label entry needs a term-map row (label: {lb}) in {path}, so its note reaches the model')
         elif name == 'objects.yaml':
             types = set()
             for o in data.get('objects') or []:
@@ -858,11 +858,11 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
     # Thresholds live only in the catalog (one place): a knowledge file must not carry a colour-band table.
     import knowledge_loader as _kb, catalog_database as _cat
     for b in _cat.bands_from_docs(_kb.load()[0]):
-        bad(f'knowledge/{b["kb"]}.md', f'colour-band table row "{b["metric"]}": thresholds live only in knowledge/catalog/thresholds-*.yaml')
+        bad(f'{KB}/{b["kb"]}.md', f'colour-band table row "{b["metric"]}": thresholds live only in knowledge/catalog/thresholds-*.yaml')
     for path, lv in kpi_all:
         if lv.get('kb') not in ids: bad(path, f'line "{lv.get("metric")}": kb "{lv.get("kb")}" does not exist')
-        elif os.path.exists(f'knowledge/{lv["kb"]}.md') and str(lv.get('metric')).replace('|', '\\|') not in open(f'knowledge/{lv["kb"]}.md', encoding='utf-8').read():
-            bad(f'knowledge/{lv["kb"]}.md', f'sub-metric table: no cell names the catalog line "{lv.get("metric")}"')
+        elif os.path.exists(f'{KB}/{lv["kb"]}.md') and str(lv.get('metric')).replace('|', '\\|') not in open(f'{KB}/{lv["kb"]}.md', encoding='utf-8').read():
+            bad(f'{KB}/{lv["kb"]}.md', f'sub-metric table: no cell names the catalog line "{lv.get("metric")}"')
 
 def check_source_document(docs, bad):
     """source.document names no author material (book, spreadsheet): sources are stated once (KNOWLEDGE-ENGINEERING.md, section 2).
@@ -872,14 +872,14 @@ def check_source_document(docs, bad):
     for i, (fm, _) in docs.items():
         doc = str(((fm or {}).get('source') or {}).get('document', ''))
         if pat.search(doc):
-            bad(f'knowledge/{i}.md', f'source.document names the author\'s material ("{pat.search(doc).group(0)}"): write Knowledge base (KNOWLEDGE-ENGINEERING.md, section 2)')
+            bad(f'{KB}/{i}.md', f'source.document names the author\'s material ("{pat.search(doc).group(0)}"): write Knowledge base (KNOWLEDGE-ENGINEERING.md, section 2)')
         for note, heads in source_trace.refs(((fm or {}).get('source') or {}).get('path')):
             for msg in source_trace.check(note, heads):
-                bad(f'knowledge/{i}.md', f'source.path {msg} (project/sources/README.md)')
+                bad(f'{KB}/{i}.md', f'source.path {msg} (project/sources/README.md)')
         for k in ('corrections', 'review_notes'):
             for n in (fm or {}).get(k) or []:
                 if isinstance(n, str) and re.search(r'(?i)the source document|\bthe book\b', n):
-                    bad(f'knowledge/{i}.md', f'{k}: "the book" or "the source document": state the fact (project/knowledge-rules/vocabulary.md)')
+                    bad(f'{KB}/{i}.md', f'{k}: "the book" or "the source document": state the fact (project/knowledge-rules/vocabulary.md)')
 
 
 def check_flows(docs, bad):
@@ -893,10 +893,10 @@ def check_flows(docs, bad):
             self.sections = [(p.split('\n', 1)[0].lstrip('# ').strip() if p.startswith('## ') else 'Intro', p) for p in parts]
     flow_docs = {i: _Doc(i, fm, body) for i, (fm, body) in docs.items()}
     for i, msg in flow_executor.check(flow_docs):
-        bad(f'knowledge/{i}.md', msg)
+        bad(f'{KB}/{i}.md', msg)
     for i in flow_executor.flow_ids(flow_docs):
         for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs))):
-            bad(f'knowledge/{i}.md', msg)
+            bad(f'{KB}/{i}.md', msg)
 
 
 # The Mermaid chart of a flow is the master of its structure: the author edits the chart, Claude updates the numbered steps

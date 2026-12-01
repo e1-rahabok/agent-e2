@@ -42,10 +42,10 @@ def fingerprint(data):
 
 def knowledge_folder(root):
     """The folder of the knowledge files: ai-knowledge, or knowledge before the rename (DESIGN-37)."""
-    for name in ('ai-knowledge', 'knowledge'):
-        if os.path.isdir(os.path.join(root, name)):
-            return name
-    sys.exit('knowledge_export: no ai-knowledge/ or knowledge/ folder under ' + root)
+    folder = knowledge_loader.knowledge_dir(root)
+    if not os.path.isdir(os.path.join(root, folder)):
+        sys.exit('knowledge_export: no ai-knowledge/ or knowledge/ folder under ' + root)
+    return folder
 
 
 def changed_date(root, relpath):

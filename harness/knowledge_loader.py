@@ -13,6 +13,14 @@ import re
 import yaml
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+
+
+def knowledge_dir(root=ROOT):
+    """The folder of the knowledge files: ai-knowledge, or knowledge until the rename of DESIGN-37 is complete."""
+    return 'ai-knowledge' if os.path.isdir(os.path.join(root, 'ai-knowledge')) else 'knowledge'
+
+
+KNOWLEDGE_DIR = knowledge_dir()
 META = '\n## Metadata\n```yaml\n'
 
 
@@ -40,7 +48,7 @@ FILTER_FIELDS = ['product', 'object', 'technology', 'pillar', 'retriever_guide']
 class Doc:
     def __init__(self, path, meta, body):
         self.path = path
-        self.id = meta.get('id') or os.path.relpath(path, os.path.join(ROOT, 'knowledge'))[:-3]
+        self.id = meta.get('id') or os.path.relpath(path, os.path.join(ROOT, KNOWLEDGE_DIR))[:-3]
         self.meta = meta
         lines = body.strip().split('\n')
         self.title = lines[0].lstrip('# ').strip() if lines else self.id
@@ -82,7 +90,7 @@ NOT_INDEXED = ()   # every knowledge file is indexed; the up-front misconception
 
 def load(root=ROOT):
     docs = {}
-    for f in sorted(glob.glob(os.path.join(root, 'knowledge', '**', '*.md'), recursive=True)):
+    for f in sorted(glob.glob(os.path.join(root, knowledge_dir(root), '**', '*.md'), recursive=True)):
         if os.path.relpath(f, root) in NOT_INDEXED:
             continue
         meta, body = split(f)

@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'harness'))
 import answer_attachments  # noqa: E402
 import answer_reuse  # noqa: E402
+import knowledge_loader  # noqa: E402
 import spending_stop  # noqa: E402
 
 SET_DIR = os.path.join(ROOT, 'benchmark', 'answer-set')
@@ -135,7 +136,7 @@ def check_set(questions, knowledge_ids, benchmark=None, key_rows=None):
 
 
 def knowledge_ids(root=ROOT):
-    base = os.path.join(root, 'knowledge')
+    base = os.path.join(root, knowledge_loader.knowledge_dir(root))
     return {os.path.relpath(os.path.join(d, n), base)[:-3].replace(os.sep, '/')
             for d, _, names in os.walk(base) for n in names if n.endswith('.md')}
 
@@ -338,7 +339,7 @@ def run(service, client, questions, rubric_text, out_dir, runs=RUNS, cache_dir=N
     for name in ('answers', 'grades'):
         path = os.path.join(cache_dir, f'{name}.json')
         caches[name] = json.load(open(path)) if os.path.isfile(path) else {}
-    service_hash = answer_reuse.digest(answer_reuse.tree_hash(ROOT, ['knowledge', 'harness']), service.cfg)
+    service_hash = answer_reuse.digest(answer_reuse.tree_hash(ROOT, [knowledge_loader.knowledge_dir(ROOT), 'harness']), service.cfg)
     rows, reused_a, reused_g, tokens = [], 0, 0, 0
     for q in questions:
         for n in range(1, runs + 1):

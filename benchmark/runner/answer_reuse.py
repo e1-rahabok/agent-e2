@@ -20,6 +20,10 @@ import hashlib
 import inspect
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness'))
+import knowledge_loader  # noqa: E402
 
 # Keys of runner_config.yaml that schedule a run and never reach a request. Every other key counts as an answer setting.
 SCHEDULE_KEYS = frozenset({
@@ -63,7 +67,7 @@ def mode_inputs(cfg, root, answer_modes, retrieval):
     return {
         'baseline': digest(*request),
         'web': digest(*web),
-        answer_modes.AGENT: digest(tree_hash(root, ['knowledge', 'harness']), settings, retrieval),
+        answer_modes.AGENT: digest(tree_hash(root, [knowledge_loader.knowledge_dir(root), 'harness']), settings, retrieval),
     }
 
 

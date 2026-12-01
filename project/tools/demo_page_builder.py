@@ -20,6 +20,9 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'harness'))
+from knowledge_loader import knowledge_dir  # noqa: E402
+
 REPO = 'https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/'
 KB_URL = 'https://knowledge.broadcom.com/external/article/'
 BAND = {'green': '#22c55e', 'yellow': '#eab308', 'orange': '#f97316', 'red': '#ef4444', 'grey': '#64748b'}
@@ -187,7 +190,7 @@ def markdown(text):
 
 
 def knowledge_ids():
-    base = os.path.join(ROOT, 'knowledge')
+    base = os.path.join(ROOT, knowledge_dir(ROOT))
     return sorted((os.path.relpath(p, base)[:-3] for p in glob.glob(os.path.join(base, '**', '*.md'), recursive=True)),
                   key=len, reverse=True)
 
