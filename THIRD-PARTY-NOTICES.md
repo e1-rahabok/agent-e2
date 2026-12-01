@@ -13,7 +13,7 @@ What this repository holds or ships that is not the author's, with its owner, it
 | `python-docx` | Steve Canny | MIT | reading the author's Word books in the book conversion |
 | `pypandoc-binary` | the pypandoc authors | MIT, with Pandoc inside it under GPL-2.0-or-later | converting Word files to Markdown in the book conversion |
 
-The harness itself uses the Python standard library. The book conversion (`project/tools/`) runs on the author's side and ships to no customer.
+The harness itself uses the Python standard library. The book conversion ([`project/tools/`](project/tools)) runs on the author's side and ships to no customer.
 
 ## Vendor documents
 
@@ -26,8 +26,8 @@ The export that isvara.io reads never includes the vendor PDFs ([`project/source
 
 ## Screenshots and diagrams
 
-- The images under `ai-knowledge/*/*/images/` and `project/sources/evidence/` are screenshots of VCF Operations and vSphere. The products' interfaces belong to Broadcom. Not checked: who took each image, and whether any comes from a vendor document or another source; the author confirms this before the list is final.
-- The diagrams of the root documents (`images/`) are drawn by the author's scripts in `project/tools/`.
+- The images under `ai-knowledge/*/*/images/` and [`project/sources/evidence/`](project/sources/evidence) are screenshots of VCF Operations and vSphere. The products' interfaces belong to Broadcom. Not checked: who took each image, and whether any comes from a vendor document or another source; the author confirms this before the list is final.
+- The diagrams of the root documents (`images/`) are drawn by the author's scripts in [`project/tools/`](project/tools).
 
 ## Written material
 
