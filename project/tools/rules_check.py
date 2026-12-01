@@ -314,6 +314,8 @@ def main():
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_flow_map(bad, pdocs)
+    for msg in lens_problems(open('KNOWLEDGE-ENGINEERING.md', encoding='utf-8').read(), allowed['retriever_guide']):
+        bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
@@ -475,6 +477,31 @@ def check_moved(ids, bad):
             for m in pat.finditer(line):
                 o = m.group(1) or m.group(2)
                 bad(f, f'line {i}: moved id "{o}": use "{MOVED[o]}" (run project/tools/link_rewriter.py for links)')
+
+
+def lens_problems(text, forms):
+    """T-E2-028a: KNOWLEDGE-ENGINEERING.md names each form (a value of retriever_guide) under one lens of its table of four lenses,
+    except term-meaning, the glossary, which serves search and sits under no lens. Returns the problems found."""
+    section = re.search(r'^### Four lenses as a completeness check\s*\n(.*?)(?=^### |^## |\Z)', text, re.S | re.M)
+    if not section:
+        return ['KNOWLEDGE-ENGINEERING.md has no section "Four lenses as a completeness check"']
+    rows = [ln for ln in section.group(1).split('\n') if ln.startswith('|') and not re.match(r'^\|[\s|:-]+\|?$', ln) and not ln.lower().startswith('| lens')]
+    named = [set(re.findall(r'`([\w-]+)`', ln)) for ln in rows]
+    out = []
+    if len(rows) != 4:
+        out.append(f'the table of lenses has {len(rows)} rows, not four')
+    for form in forms:
+        count = sum(form in n for n in named)
+        if form == 'term-meaning':
+            if count:
+                out.append('form "term-meaning" is under a lens: the glossary serves search and sits under no lens')
+            elif not re.search(r'`term-meaning`[^\n]*under no lens', section.group(1)):
+                out.append('form "term-meaning" is not named as serving search under no lens')
+        elif count == 0:
+            out.append(f'form "{form}" is under no lens')
+        elif count > 1:
+            out.append(f'form "{form}" is under {count} lenses: name it under one')
+    return out
 
 
 def check_flow_map(bad, docs):

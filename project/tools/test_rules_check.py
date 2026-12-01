@@ -103,5 +103,43 @@ class LinkCheckTest(unittest.TestCase):
         self.assertEqual(links(q, '[the chart](0001/chart.png)'), [])
 
 
+FORMS = ['how-it-works', 'metric-meaning', 'term-meaning', 'what-to-set', 'health-check', 'troubleshooting', 'decision-tree']
+LENSES = """### Four lenses as a completeness check
+
+| Lens | Question | Forms |
+|---|---|---|
+| How it works | Inside | `how-it-works` |
+| How it is measured | Counter | `metric-meaning`, the catalog |
+| How it is managed | KPIs | `what-to-set`, `health-check`, `decision-tree` |
+| How it fails | Diagnosis | `troubleshooting` |
+
+- `term-meaning`, the glossary, serves search and sits under no lens.
+"""
+
+
+class LensCheckTest(unittest.TestCase):  # T-E2-028a
+    def test_every_form_under_one_lens_passes(self):
+        self.assertEqual(rules_check.lens_problems(LENSES, FORMS), [])
+
+    def test_a_form_under_no_lens_fails_and_is_named(self):
+        text = LENSES.replace('`troubleshooting`', 'the flows')
+        self.assertEqual(rules_check.lens_problems(text, FORMS), ['form "troubleshooting" is under no lens'])
+
+    def test_a_form_under_two_lenses_fails(self):
+        text = LENSES.replace('`how-it-works`', '`how-it-works`, `decision-tree`')
+        self.assertEqual(rules_check.lens_problems(text, FORMS), ['form "decision-tree" is under 2 lenses: name it under one'])
+
+    def test_the_glossary_under_a_lens_fails(self):
+        text = LENSES.replace('`how-it-works`', '`how-it-works`, `term-meaning`')
+        self.assertTrue(any('term-meaning' in m for m in rules_check.lens_problems(text, FORMS)))
+
+    def test_a_new_form_fails_until_a_lens_names_it(self):
+        self.assertEqual(rules_check.lens_problems(LENSES, FORMS + ['workload-footprint']), ['form "workload-footprint" is under no lens'])
+
+    def test_the_real_document_passes(self):
+        text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'KNOWLEDGE-ENGINEERING.md'), encoding='utf-8').read()
+        self.assertEqual(rules_check.lens_problems(text, FORMS), [])
+
+
 if __name__ == '__main__':
     unittest.main()

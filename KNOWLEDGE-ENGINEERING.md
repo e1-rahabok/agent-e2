@@ -487,3 +487,48 @@ Arrows: `-->` solid, `..>` dashed.
 | Source notes cited by no knowledge file | Evidence with no trace to the knowledge |
 
 - Contradictions are found by review, not by a script: the question bank audit and the knowledge review list them ([project/plan.md](project/plan.md), section Knowledge base). The digest step (section 6, step 3) prevents new ones.
+
+## 8. The knowledge model
+
+How the knowledge is organised for people and checked for completeness. The workspace's [knowledge model](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/knowledge-model.md) states it for the three consumers; this section holds what Agent E2 does with it (R-E2-028 in [knowledge-export.md](project/requirements/knowledge-export.md)).
+
+### Scope: Day 2
+
+The knowledge covers running an existing private cloud: monitoring, troubleshooting and planning. Design, installation, building, configuration and upgrades are out (SCOPE-2 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md)), because they change with each release. A setting stays in where it affects performance, capacity or availability, as the `what-to-set` files do.
+
+### Three learning paths
+
+The paths are how a reader looks for the technical knowledge. The SP5 framework (strategy, SLA, the operating model, people and process) sits outside them and is read in its own order.
+
+| Path | Topics | Tags it comes from |
+|---|---|---|
+| Object | Guest OS, VM, ESXi, cluster, datastore | `object`, `product` |
+| Technology | CPU, memory, storage, network | `technology` |
+| Operations | performance, capacity, availability, configuration | `pillar` |
+
+- Each path is a start and branches to the other two, so one end page is reached by six routes.
+- The products (vSphere, vSAN, NSX, VCF Operations, Kubernetes, Windows, Linux) fold into the objects they hold.
+- Security and value are read with the framework: the Book treats them for the whole cloud, at no object's level.
+- Configuration and inventory are not pillars: they sit under all five. A `what-to-set` file appears under the pillars its `pillar` tag names.
+
+### Four lenses as a completeness check
+
+A topic is complete when each lens has a file for it. The lenses check coverage and tell a reader what is missing; they do not navigate.
+
+| Lens | Question it answers | Forms that serve it |
+|---|---|---|
+| How it works | What happens inside the technology | `how-it-works` |
+| How it is measured | What a counter counts: where, how often, with which statistic | `metric-meaning`, the catalog |
+| How it is managed | KPIs, class of service, capacity and performance practice | the SP5 framework, `what-to-set`, `health-check`, `decision-tree` |
+| How it fails | Diagnosis, often across several areas and systems | `troubleshooting` |
+
+- `term-meaning`, the glossary, serves search and sits under no lens.
+- [`project/tools/rules_check.py`](project/tools/rules_check.py) reads this table: each value of `retriever_guide` except `term-meaning` is named in exactly one lens row, and a form under no lens fails the check (T-E2-028a).
+
+### Forms after release 1.0
+
+These forms are named here and not built in release 1.0 (SCOPE-16 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md)):
+
+- Workload footprints: for each recurring pattern (backup window, antivirus scan, patching night, batch job, boot storm), its shape across metrics, objects and time.
+- Investigations over several steps: a flow that crosses areas and goes back in time.
+- "At large scale" notes, added where the answer changes for thousands of VMs and many vCenters.
