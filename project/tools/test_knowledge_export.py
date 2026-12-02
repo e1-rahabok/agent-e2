@@ -232,7 +232,7 @@ class QuestionExport(unittest.TestCase):
         self.put("L4-001-a.md", question_file(3).replace("- word word word", "- a - b * c"))
         self.assertEqual(self.records()["L4-001-a"]["scenario_words"], 5 + 3)
 
-    def test_the_number_of_attachments_is_exported(self):  # T-E2-036a
+    def test_the_number_of_attachments_is_exported(self):  # T-E2-036d
         self.put('L4-001-a.md', question_file(5, attachments=('0001/a.csv', '0001/b.webp')))
         self.put('L4-002-b.md', question_file(5))
         recs = self.records()
