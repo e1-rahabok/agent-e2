@@ -283,6 +283,7 @@ def question_records(root, ai_records):
             'id': qid, 'text': text,
             'knowledge': [{'id': k, 'fingerprint': prints[k]} for k in listed],
             'cites_no_file': not listed,
+            'attachments': len(meta.get('attachments') or []),
             'options': len(options), 'correct': len(correct),
             'scenario_words': words, 'longest_option_words': max(options.values()),
         })

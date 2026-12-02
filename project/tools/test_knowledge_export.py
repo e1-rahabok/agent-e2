@@ -179,10 +179,10 @@ class ThisRepository(unittest.TestCase):
             self.assertTrue(filecmp.cmp(os.path.join(base, name), os.path.join(self.out, 'human-knowledge', name), shallow=False), name)
 
 
-def question_file(scenario_words, know=('vsphere/cpu/demand',), letters='ABCD', answers='A, C', option='An option of five words.'):
+def question_file(scenario_words, know=('vsphere/cpu/demand',), attachments=(), letters='ABCD', answers='A, C', option='An option of five words.'):
     prompt = '- ' + ' '.join(['word'] * scenario_words) + '\n\nWhich are correct?\n\n' + '\n'.join(f'- {c}. {option}' for c in letters)
     kn = ''.join(f'  - {k}\n' for k in know)
-    meta = 'id: "0001"\n' + (f'knowledge:\n{kn}' if know else '') + 'level: 400\n'
+    meta = 'id: "0001"\n' + ('attachments:\n' + ''.join(f'  - {a}\n' for a in attachments) if attachments else 'attachments: []\n') + (f'knowledge:\n{kn}' if know else '') + 'level: 400\n'
     return f'# A question\n\n## Prompt\n{prompt}\n\n## Answers\n{answers}\n\n## Explanation\n- A is right.\n\n## Metadata\n```yaml\n{meta}```\n'
 
 
@@ -231,6 +231,12 @@ class QuestionExport(unittest.TestCase):
     def test_a_dash_inside_a_line_is_a_word_and_only_the_list_marker_is_dropped(self):  # T-E2-036c
         self.put("L4-001-a.md", question_file(3).replace("- word word word", "- a - b * c"))
         self.assertEqual(self.records()["L4-001-a"]["scenario_words"], 5 + 3)
+
+    def test_the_number_of_attachments_is_exported(self):  # T-E2-036a
+        self.put('L4-001-a.md', question_file(5, attachments=('0001/a.csv', '0001/b.webp')))
+        self.put('L4-002-b.md', question_file(5))
+        recs = self.records()
+        self.assertEqual((recs['L4-001-a']['attachments'], recs['L4-002-b']['attachments']), (2, 0))
 
     def test_list_markers_and_lettered_options_are_not_counted(self):  # T-E2-036c
         # 68 words plus "Which are correct?" (3): the marker "-" and the options are left out.
