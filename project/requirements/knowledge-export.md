@@ -57,7 +57,7 @@ Test scenarios:
 
 Why: isvara.io's quiz and daily question use Agent E2's own questions as they are written, so that no second set of questions exists to drift or to write. The benchmark is an AI benchmark with no prize, so publishing its questions and keys costs it nothing the author wants kept (the author, 2026-12-02: "Even if VMware Admin knows the answer, he is only cheating himself. There is no prize here.").
 
-Source: SCOPE-10; the author, 2026-12-02 ("pick Level 400 but short, as human can't read long questions"; quiz uses Agent E2's Level 4 questions, short ones); R-E2-027 (what the export carries); contract C4; the author, 2026-12-02 12:06 UTC, tapping "Derive from file" on the decision card "How does a quiz question get its topic and lens?" (`main_knowledge` gives isvara.io the topic and the lens of a question, R-PRACTICE-002 and R-PRACTICE-004 in isvara's practice.md). This is step 1 of a contract change (the new field is added; no consumer is moved yet).
+Source: SCOPE-10; the author, 2026-12-02 ("pick Level 400 but short, as human can't read long questions"; quiz uses Agent E2's Level 4 questions, short ones); R-E2-027 (what the export carries); contract C4; the author, 2026-12-02 12:06 UTC, tapping "Derive from file" on the decision card: How does a quiz question get its topic and lens? (`main_knowledge` gives isvara.io the topic and the lens of a question, R-PRACTICE-002 and R-PRACTICE-004 in isvara's practice.md). This is step 1 of a contract change (the new field is added; no consumer is moved yet).
 
 - Given the files of [`benchmark/questions/`](../../benchmark/questions) whose name starts with `L4-`
 - When the export is built
