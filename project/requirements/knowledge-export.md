@@ -61,7 +61,7 @@ Source: SCOPE-10; the author, 2026-12-02 ("pick Level 400 but short, as human ca
 
 - Given the files of [`benchmark/questions/`](../../benchmark/questions) whose name starts with `L4-`
 - When the export is built
-- Then it holds, for each of them, the file's text unchanged, its identifier (the file name without `.md`), the knowledge files listed under `knowledge:` in its metadata with their fingerprints, its number of options, its number of correct options, the word count of its scenario and question, and the word count of its longest option
+- Then it holds, for each of them, the file's text unchanged, its identifier (the file name without `.md`), the knowledge files listed under `knowledge:` in its metadata with their fingerprints, its number of options, its number of correct options, its number of attachments (the entries of `attachments:` in its metadata, charts and tables that the text does not hold), the word count of its scenario and question, and the word count of its longest option
 - And the word count of the scenario and question is the number of whitespace-separated words of the `## Prompt` section without the lettered option lines, with the markdown list markers (`-`, `*`) and the title not counted; an option's count is the words after its letter
 - And a question without a `knowledge:` list is exported marked as citing no file, and isvara.io leaves it out of the quiz and the exam
 - And the benchmark runner reads the same files as before and changes no score
@@ -70,3 +70,4 @@ Test scenarios:
 - T-E2-036a (anywhere, automated by agent-e2's export test, to write): with a fixture folder of three Level 4 questions, one with a 120-word scenario, the export lists three with the counts by the rule above, and holds each file's text byte for byte.
 - T-E2-036b (anywhere, automated by the same test): a fixture question without a `knowledge:` list is exported marked as citing no file; a fixture whose `knowledge:` names a missing file fails the export and names the question.
 - T-E2-036c (anywhere, automated by the same test): a fixture whose prompt has 71 words once the list markers and the lettered options are left out counts 71, not more.
+- T-E2-036d (anywhere, automated by the same test): a fixture question with two entries under `attachments:` is exported with an attachment count of 2, and one with `attachments: []` with 0.
