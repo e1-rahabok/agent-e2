@@ -259,7 +259,7 @@ def question_meta(text):
 
 def question_records(root, ai_records):
     """One record for each benchmark/questions/L4-*.md file (R-E2-036): the file's text unchanged, the knowledge files it lists
-    with their fingerprints, the one file it is about (main_knowledge), the counts the quiz and the exam select by."""
+    with their fingerprints, the one file it is about (main_knowledge), the counts the quiz selects by."""
     folder = os.path.join(root, 'benchmark', 'questions')
     prints = {r['id']: r['fingerprint'] for r in ai_records}
     records = []
