@@ -179,10 +179,10 @@ class ThisRepository(unittest.TestCase):
             self.assertTrue(filecmp.cmp(os.path.join(base, name), os.path.join(self.out, 'human-knowledge', name), shallow=False), name)
 
 
-def question_file(scenario_words, know=('vsphere/cpu/demand',), attachments=(), letters='ABCD', answers='A, C', option='An option of five words.'):
+def question_file(scenario_words, know=('vsphere/cpu/demand',), attachments=(), main=None, letters='ABCD', answers='A, C', option='An option of five words.'):
     prompt = '- ' + ' '.join(['word'] * scenario_words) + '\n\nWhich are correct?\n\n' + '\n'.join(f'- {c}. {option}' for c in letters)
     kn = ''.join(f'  - {k}\n' for k in know)
-    meta = 'id: "0001"\n' + ('attachments:\n' + ''.join(f'  - {a}\n' for a in attachments) if attachments else 'attachments: []\n') + (f'knowledge:\n{kn}' if know else '') + 'level: 400\n'
+    meta = 'id: "0001"\n' + ('attachments:\n' + ''.join(f'  - {a}\n' for a in attachments) if attachments else 'attachments: []\n') + (f'knowledge:\n{kn}' if know else '') + (f'knowledge_main: {main}\n' if main else '') + 'level: 400\n'
     return f'# A question\n\n## Prompt\n{prompt}\n\n## Answers\n{answers}\n\n## Explanation\n- A is right.\n\n## Metadata\n```yaml\n{meta}```\n'
 
 
@@ -227,6 +227,20 @@ class QuestionExport(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             export_of(self.root)
         self.assertIn('L4-002-b', str(e.exception))
+
+    def test_main_knowledge_is_the_named_file_else_the_first_listed_and_a_stray_name_stops_the_export(self):  # T-E2-036e
+        two = ('vsphere/cpu/demand', 'vsphere/cpu/usage')
+        self.put('L4-001-a.md', question_file(5, know=two, main='vsphere/cpu/usage'))
+        self.put('L4-002-b.md', question_file(5, know=two))
+        self.put('L4-003-c.md', question_file(5, know=()))
+        recs = self.records()
+        self.assertEqual(recs['L4-001-a']['main_knowledge'], 'vsphere/cpu/usage')
+        self.assertEqual(recs['L4-002-b']['main_knowledge'], 'vsphere/cpu/demand')
+        self.assertNotIn('main_knowledge', recs['L4-003-c'])
+        self.put('L4-004-d.md', question_file(5, main='vsphere/cpu/usage'))
+        with self.assertRaises(SystemExit) as e:
+            export_of(self.root)
+        self.assertIn('L4-004-d', str(e.exception))
 
     def test_a_dash_inside_a_line_is_a_word_and_only_the_list_marker_is_dropped(self):  # T-E2-036c
         self.put("L4-001-a.md", question_file(3).replace("- word word word", "- a - b * c"))

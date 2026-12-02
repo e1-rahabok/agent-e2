@@ -259,7 +259,7 @@ def question_meta(text):
 
 def question_records(root, ai_records):
     """One record for each benchmark/questions/L4-*.md file (R-E2-036): the file's text unchanged, the knowledge files it lists
-    with their fingerprints, the counts the quiz and the exam select by."""
+    with their fingerprints, the one file it is about (main_knowledge), the counts the quiz and the exam select by."""
     folder = os.path.join(root, 'benchmark', 'questions')
     prints = {r['id']: r['fingerprint'] for r in ai_records}
     records = []
@@ -274,6 +274,9 @@ def question_records(root, ai_records):
         for k in listed:
             if k not in prints:
                 sys.exit(f'knowledge_export: question {qid} lists knowledge file {k}, which does not exist')
+        main = str(meta.get('knowledge_main') or '') or (listed[0] if listed else '')
+        if main and main not in listed:
+            sys.exit(f'knowledge_export: question {qid} has knowledge_main {main}, which its knowledge list does not hold')
         words, options = question_parts(text)
         am = re.search(r'^## Answers\s*\n(.+)$', text, re.M)
         correct = [a.strip() for a in am.group(1).split(',') if a.strip()] if am else []
@@ -283,6 +286,7 @@ def question_records(root, ai_records):
             'id': qid, 'text': text,
             'knowledge': [{'id': k, 'fingerprint': prints[k]} for k in listed],
             'cites_no_file': not listed,
+            **({'main_knowledge': main} if main else {}),
             'attachments': len(meta.get('attachments') or []),
             'options': len(options), 'correct': len(correct),
             'scenario_words': words, 'longest_option_words': max(options.values()),
