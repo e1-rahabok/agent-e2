@@ -228,6 +228,10 @@ class QuestionExport(unittest.TestCase):
             export_of(self.root)
         self.assertIn('L4-002-b', str(e.exception))
 
+    def test_a_dash_inside_a_line_is_a_word_and_only_the_list_marker_is_dropped(self):  # T-E2-036c
+        self.put("L4-001-a.md", question_file(3).replace("- word word word", "- a - b * c"))
+        self.assertEqual(self.records()["L4-001-a"]["scenario_words"], 5 + 3)
+
     def test_list_markers_and_lettered_options_are_not_counted(self):  # T-E2-036c
         # 68 words plus "Which are correct?" (3): the marker "-" and the options are left out.
         self.put('L4-001-a.md', question_file(68, option='Option text that is longer than the stem would be.'))

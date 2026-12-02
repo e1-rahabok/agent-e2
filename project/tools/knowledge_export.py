@@ -230,6 +230,7 @@ def export_human_knowledge(root, out):
     return records
 
 
+LIST_MARKER = re.compile(r'^\s*[-*]\s+')
 OPTION_LINE = re.compile(r'^\s*[-*]\s*([A-Z])\.\s+(.*\S)\s*$')
 SECTION = re.compile(r'^## (.+?)\s*$', re.M)
 
@@ -247,7 +248,7 @@ def question_parts(text):
         if o:
             options[o.group(1)] = len(o.group(2).split())
         else:
-            scenario.extend(w for w in line.split() if w not in ('-', '*'))
+            scenario.extend(LIST_MARKER.sub('', line).split())
     return len(scenario), options
 
 
@@ -266,7 +267,7 @@ def question_records(root, ai_records):
         if not (name.startswith('L4-') and name.endswith('.md')):
             continue
         qid = name[:-3]
-        with open(os.path.join(folder, name), encoding='utf-8') as f:
+        with open(os.path.join(folder, name), encoding='utf-8', newline='') as f:
             text = f.read()
         meta = question_meta(text)
         listed = list(meta.get('knowledge') or [])
