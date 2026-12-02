@@ -52,3 +52,21 @@ Test scenarios:
 - T-E2-033a (anywhere, automated by [`project/tools/test_table_alignment.py`](../tools/test_table_alignment.py) and by `python3 project/tools/table_alignment.py --report`, run by QA itself with the five Word files in `Books/`): every pairable table cell matches Word for alignment and bold; the report exits 1 for a stale edition and for one differing cell, and names each.
 - T-E2-033b (anywhere, manual by QA, once, at the move): the converter's output for the five Word files equals the five files of isvara's Book before the move, byte for byte.
 - T-E2-033c (anywhere, manual by QA after the merge, on GitHub): `refresh-books.yml` run on demand with unchanged Word files opens no pull request.
+
+### R-E2-036 The export carries the short Level 4 benchmark questions
+
+Why: isvara.io's quiz, exam and daily question use Agent E2's own questions as they are written, so that no second set of questions exists to drift or to write. The benchmark is an AI benchmark with no prize, so publishing its questions and keys costs it nothing the author wants kept (the author, 2026-12-02: "Even if VMware Admin knows the answer, he is only cheating himself. There is no prize here.").
+
+Source: SCOPE-10; the author, 2026-12-02 ("pick Level 400 but short, as human can't read long questions"; quiz and exam use Agent E2's Level 4 questions, short ones); R-E2-027 (what the export carries); contract C4.
+
+- Given the files of [`benchmark/questions/`](../../benchmark/questions) whose name starts with `L4-`
+- When the export is built
+- Then it holds, for each of them, the file's text unchanged, its identifier (the file name without `.md`), the knowledge files listed under `knowledge:` in its metadata with their fingerprints, its number of options, its number of correct options, the word count of its scenario and question, and the word count of its longest option
+- And the word count of the scenario and question is the number of whitespace-separated words of the `## Prompt` section without the lettered option lines, with the markdown list markers (`-`, `*`) and the title not counted; an option's count is the words after its letter
+- And a question without a `knowledge:` list is exported marked as citing no file, and isvara.io leaves it out of the quiz and the exam
+- And the benchmark runner reads the same files as before and changes no score
+
+Test scenarios:
+- T-E2-036a (anywhere, automated by agent-e2's export test, to write): with a fixture folder of three Level 4 questions, one with a 120-word scenario, the export lists three with the counts by the rule above, and holds each file's text byte for byte.
+- T-E2-036b (anywhere, automated by the same test): a fixture question without a `knowledge:` list is exported marked as citing no file; a fixture whose `knowledge:` names a missing file fails the export and names the question.
+- T-E2-036c (anywhere, automated by the same test): a fixture whose prompt has 71 words once the list markers and the lettered options are left out counts 71, not more.
