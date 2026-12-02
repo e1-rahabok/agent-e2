@@ -1,10 +1,10 @@
 # Requirements: the knowledge export for isvara.io
 
-What Agent E2 publishes for isvara.io's search, citations, quiz, exam and tools, and how it is tested. The Book on isvara.io is the author's Word book; the export gives it only the author's technical notes, copied as they are (DESIGN-3). The export is contract C4, knowledge content for isvara.io; its shape and its check are in the workspace's [knowledge-export.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/knowledge-export.md). Every requirement here belongs to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+What Agent E2 publishes for isvara.io's search, citations, quiz and tools, and how it is tested. The Book on isvara.io is the author's Word book; the export gives it only the author's technical notes, copied as they are (DESIGN-3). The export is contract C4, knowledge content for isvara.io; its shape and its check are in the workspace's [knowledge-export.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/knowledge-export.md). Every requirement here belongs to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). IDs are explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
 ### R-E2-027 The export holds every knowledge file and the notes for isvara.io's Book
 
-Why: isvara.io's search, its citations to knowledge files, its quiz and exam and its tools read the export, so a field the export lacks is missing from all of them. The author's notes that join isvara.io's Book travel in the same export, so isvara.io reads agent-e2 through one checked path and at one commit.
+Why: isvara.io's search, its citations to knowledge files, its quiz and its tools read the export, so a field the export lacks is missing from all of them. The author's notes that join isvara.io's Book travel in the same export, so isvara.io reads agent-e2 through one checked path and at one commit.
 
 Source: DESIGN-37 (the notes in `human-knowledge/`); Q-WS-41 (the recommendation of one record per published file; the author asked to review the change first, in the [before and after](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/isvara-before-and-after.md)); [DESIGN-3](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); [SCOPE-9](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md); the author, 2026-11-30 ("include files from … include-for-isvara as you deem necessary", the folder that is now [`human-knowledge/notes/`](../../human-knowledge/notes)); [CONSTRAINT-11](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md).
 
@@ -55,15 +55,15 @@ Test scenarios:
 
 ### R-E2-036 The export carries the short Level 4 benchmark questions
 
-Why: isvara.io's quiz, exam and daily question use Agent E2's own questions as they are written, so that no second set of questions exists to drift or to write. The benchmark is an AI benchmark with no prize, so publishing its questions and keys costs it nothing the author wants kept (the author, 2026-12-02: "Even if VMware Admin knows the answer, he is only cheating himself. There is no prize here.").
+Why: isvara.io's quiz and daily question use Agent E2's own questions as they are written, so that no second set of questions exists to drift or to write. The benchmark is an AI benchmark with no prize, so publishing its questions and keys costs it nothing the author wants kept (the author, 2026-12-02: "Even if VMware Admin knows the answer, he is only cheating himself. There is no prize here.").
 
-Source: SCOPE-10; the author, 2026-12-02 ("pick Level 400 but short, as human can't read long questions"; quiz and exam use Agent E2's Level 4 questions, short ones); R-E2-027 (what the export carries); contract C4.
+Source: SCOPE-10; the author, 2026-12-02 ("pick Level 400 but short, as human can't read long questions"; quiz uses Agent E2's Level 4 questions, short ones); R-E2-027 (what the export carries); contract C4.
 
 - Given the files of [`benchmark/questions/`](../../benchmark/questions) whose name starts with `L4-`
 - When the export is built
 - Then it holds, for each of them, the file's text unchanged, its identifier (the file name without `.md`), the knowledge files listed under `knowledge:` in its metadata with their fingerprints, its number of options, its number of correct options, its number of attachments (the entries of `attachments:` in its metadata, charts and tables that the text does not hold), the word count of its scenario and question, and the word count of its longest option
 - And the word count of the scenario and question is the number of whitespace-separated words of the `## Prompt` section without the lettered option lines, with the markdown list markers (`-`, `*`) and the title not counted; an option's count is the words after its letter
-- And a question without a `knowledge:` list is exported marked as citing no file, and isvara.io leaves it out of the quiz and the exam
+- And a question without a `knowledge:` list is exported marked as citing no file, and isvara.io leaves it out of the quiz
 - And the benchmark runner reads the same files as before and changes no score
 
 Test scenarios:
