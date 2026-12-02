@@ -14,6 +14,7 @@ Reads this repository and writes, under --out (default export/, git-ignored):
   human-knowledge/<file>             every file of human-knowledge/ but its README, byte for byte,
                                      with each evidence/ file a copied note names (from project/sources/evidence/)
   human-knowledge/records.json       one record per copied file: name, fingerprint, date it last changed
+  questions/records.json             one record per Level 4 benchmark question (R-E2-036, see question_records)
 
 No file of project/sources/ other than that evidence is copied. The shape is checked against the workspace's
 contract-checks/knowledge_export_schema.json by contract-checks/knowledge_export.py (R-EXPORT-001).
@@ -229,6 +230,70 @@ def export_human_knowledge(root, out):
     return records
 
 
+OPTION_LINE = re.compile(r'^\s*[-*]\s*([A-Z])\.\s+(.*\S)\s*$')
+SECTION = re.compile(r'^## (.+?)\s*$', re.M)
+
+
+def question_parts(text):
+    """The words of a question's scenario and question, and the words of each option (R-E2-036)."""
+    m = list(SECTION.finditer(text))
+    prompt = ''
+    for i, h in enumerate(m):
+        if h.group(1).strip().lower() == 'prompt':
+            prompt = text[h.end():m[i + 1].start() if i + 1 < len(m) else len(text)]
+    scenario, options = [], {}
+    for line in prompt.splitlines():
+        o = OPTION_LINE.match(line)
+        if o:
+            options[o.group(1)] = len(o.group(2).split())
+        else:
+            scenario.extend(w for w in line.split() if w not in ('-', '*'))
+    return len(scenario), options
+
+
+def question_meta(text):
+    m = re.search(r'## Metadata\s*```yaml\n(.*?)```', text, re.S)
+    return (yaml.safe_load(m.group(1)) if m else None) or {}
+
+
+def question_records(root, ai_records):
+    """One record for each benchmark/questions/L4-*.md file (R-E2-036): the file's text unchanged, the knowledge files it lists
+    with their fingerprints, the counts the quiz and the exam select by."""
+    folder = os.path.join(root, 'benchmark', 'questions')
+    prints = {r['id']: r['fingerprint'] for r in ai_records}
+    records = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not (name.startswith('L4-') and name.endswith('.md')):
+            continue
+        qid = name[:-3]
+        with open(os.path.join(folder, name), encoding='utf-8') as f:
+            text = f.read()
+        meta = question_meta(text)
+        listed = list(meta.get('knowledge') or [])
+        for k in listed:
+            if k not in prints:
+                sys.exit(f'knowledge_export: question {qid} lists knowledge file {k}, which does not exist')
+        words, options = question_parts(text)
+        am = re.search(r'^## Answers\s*\n(.+)$', text, re.M)
+        correct = [a.strip() for a in am.group(1).split(',') if a.strip()] if am else []
+        if not options or not correct or any(c not in options for c in correct):
+            sys.exit(f'knowledge_export: question {qid} has options {sorted(options)} and answers {correct}')
+        records.append({
+            'id': qid, 'text': text,
+            'knowledge': [{'id': k, 'fingerprint': prints[k]} for k in listed],
+            'cites_no_file': not listed,
+            'options': len(options), 'correct': len(correct),
+            'scenario_words': words, 'longest_option_words': max(options.values()),
+        })
+    return records
+
+
+def export_questions(root, out, ai_records):
+    records = question_records(root, ai_records)
+    write_json(os.path.join(out, 'questions', 'records.json'), {'records': records})
+    return records
+
+
 def export(root=ROOT, out=None, commit=None):
     out = out or os.path.join(root, 'export')
     if os.path.exists(out):
@@ -236,8 +301,10 @@ def export(root=ROOT, out=None, commit=None):
     os.makedirs(out)
     ai = export_ai_knowledge(root, out)
     human = export_human_knowledge(root, out)
+    questions = export_questions(root, out, ai)
     manifest = {'schema_version': SCHEMA_VERSION, 'commit': commit or head_commit(root),
-                'ai_knowledge_records': len(ai), 'human_knowledge_records': len(human)}
+                'ai_knowledge_records': len(ai), 'human_knowledge_records': len(human),
+                'question_records': len(questions)}
     write_json(os.path.join(out, 'manifest.json'), manifest)
     return manifest
 
@@ -246,7 +313,7 @@ def main(argv):
     out = argv[argv.index('--out') + 1] if '--out' in argv else os.path.join(ROOT, 'export')
     commit = argv[argv.index('--commit') + 1] if '--commit' in argv else None
     m = export(ROOT, out, commit)
-    print(f"export written to {out}: {m['ai_knowledge_records']} knowledge records, {m['human_knowledge_records']} files of human-knowledge, commit {m['commit'][:12]}")
+    print(f"export written to {out}: {m['ai_knowledge_records']} knowledge records, {m['human_knowledge_records']} files of human-knowledge, {m['question_records']} questions, commit {m['commit'][:12]}")
     return 0
 
 
