@@ -179,5 +179,72 @@ class ThisRepository(unittest.TestCase):
             self.assertTrue(filecmp.cmp(os.path.join(base, name), os.path.join(self.out, 'human-knowledge', name), shallow=False), name)
 
 
+def question_file(scenario_words, know=('vsphere/cpu/demand',), attachments=(), letters='ABCD', answers='A, C', option='An option of five words.'):
+    prompt = '- ' + ' '.join(['word'] * scenario_words) + '\n\nWhich are correct?\n\n' + '\n'.join(f'- {c}. {option}' for c in letters)
+    kn = ''.join(f'  - {k}\n' for k in know)
+    meta = 'id: "0001"\n' + ('attachments:\n' + ''.join(f'  - {a}\n' for a in attachments) if attachments else 'attachments: []\n') + (f'knowledge:\n{kn}' if know else '') + 'level: 400\n'
+    return f'# A question\n\n## Prompt\n{prompt}\n\n## Answers\n{answers}\n\n## Explanation\n- A is right.\n\n## Metadata\n```yaml\n{meta}```\n'
+
+
+class QuestionExport(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        make_repo(self.root)
+        self.dir = os.path.join(self.root, 'benchmark', 'questions')
+        os.makedirs(self.dir)
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def put(self, name, text):
+        with open(os.path.join(self.dir, name), 'w', encoding='utf-8') as f:
+            f.write(text)
+
+    def records(self):
+        return {r['id']: r for r in load(export_of(self.root), 'questions/records.json')['records']}
+
+    def test_level_4_questions_are_listed_with_their_counts_and_their_text_byte_for_byte(self):  # T-E2-036a
+        texts = {'L4-001-a': question_file(120), 'L4-002-b': question_file(30, letters='ABCDE', answers='B'), 'L4-003-c': question_file(10)}
+        for n, t in texts.items():
+            self.put(n + '.md', t)
+        self.put('L3-001-x.md', question_file(5))
+        recs = self.records()
+        self.assertEqual(sorted(recs), sorted(texts))
+        self.assertEqual(recs['L4-001-a']['scenario_words'], 123)  # 120 + "Which are correct?"
+        self.assertEqual((recs['L4-002-b']['options'], recs['L4-002-b']['correct']), (5, 1))
+        self.assertEqual(recs['L4-001-a']['longest_option_words'], 5)
+        for n, t in texts.items():
+            self.assertEqual(recs[n]['text'], t)
+        demand = [r for r in load(os.path.join(self.root, 'export'), 'ai-knowledge/records.json')['records'] if r['id'] == 'vsphere/cpu/demand'][0]
+        self.assertEqual(recs['L4-001-a']['knowledge'], [{'id': 'vsphere/cpu/demand', 'fingerprint': demand['fingerprint']}])
+
+    def test_a_question_without_a_knowledge_list_is_marked_and_a_missing_file_stops_the_export(self):  # T-E2-036b
+        self.put('L4-001-a.md', question_file(10, know=()))
+        r = self.records()['L4-001-a']
+        self.assertTrue(r['cites_no_file'])
+        self.assertEqual(r['knowledge'], [])
+        self.put('L4-002-b.md', question_file(10, know=('vsphere/cpu/missing',)))
+        with self.assertRaises(SystemExit) as e:
+            export_of(self.root)
+        self.assertIn('L4-002-b', str(e.exception))
+
+    def test_a_dash_inside_a_line_is_a_word_and_only_the_list_marker_is_dropped(self):  # T-E2-036c
+        self.put("L4-001-a.md", question_file(3).replace("- word word word", "- a - b * c"))
+        self.assertEqual(self.records()["L4-001-a"]["scenario_words"], 5 + 3)
+
+    def test_the_number_of_attachments_is_exported(self):  # T-E2-036d
+        self.put('L4-001-a.md', question_file(5, attachments=('0001/a.csv', '0001/b.webp')))
+        self.put('L4-002-b.md', question_file(5))
+        recs = self.records()
+        self.assertEqual((recs['L4-001-a']['attachments'], recs['L4-002-b']['attachments']), (2, 0))
+
+    def test_list_markers_and_lettered_options_are_not_counted(self):  # T-E2-036c
+        # 68 words plus "Which are correct?" (3): the marker "-" and the options are left out.
+        self.put('L4-001-a.md', question_file(68, option='Option text that is longer than the stem would be.'))
+        r = self.records()['L4-001-a']
+        self.assertEqual(r['scenario_words'], 71)
+        self.assertEqual(r['longest_option_words'], 10)
+
+
 if __name__ == '__main__':
     unittest.main()
