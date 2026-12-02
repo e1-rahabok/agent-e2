@@ -52,3 +52,21 @@ Test scenarios:
 - T-E2-033a (anywhere, automated by [`project/tools/test_table_alignment.py`](../tools/test_table_alignment.py) and by `python3 project/tools/table_alignment.py --report`, run by QA itself with the five Word files in `Books/`): every pairable table cell matches Word for alignment and bold; the report exits 1 for a stale edition and for one differing cell, and names each.
 - T-E2-033b (anywhere, manual by QA, once, at the move): the converter's output for the five Word files equals the five files of isvara's Book before the move, byte for byte.
 - T-E2-033c (anywhere, manual by QA after the merge, on GitHub): `refresh-books.yml` run on demand with unchanged Word files opens no pull request.
+
+### R-E2-036 The export carries the short Level 4 benchmark questions
+
+Why: isvara.io's quiz, exam and daily question use Agent E2's own questions as they are written, so that no second set of questions exists to drift or to write. The benchmark is an AI benchmark with no prize, so publishing its questions and keys costs it nothing the author wants kept (the author, 2026-12-02: "Even if VMware Admin knows the answer, he is only cheating himself. There is no prize here.").
+
+Source: SCOPE-10; the author, 2026-12-02 (quiz and exam use Agent E2's Level 4 questions, short ones); R-E2-027 (what the export carries); contract C4.
+
+- Given the files of [`benchmark/questions/`](../../benchmark/questions) whose name starts with `L4-`
+- When the export is built
+- Then it holds, for each of them, the file's text unchanged, its identifier (the file name without `.md`), the word count of its scenario and question, the word count of its longest option, and the knowledge files named in its `## Files` section with their fingerprints
+- And the export lists a question as short when its scenario and question hold at most 100 words and each option at most 25 words
+- And a question without a `## Files` section is exported, marked as having no cited file, and isvara.io leaves it out of the quiz and the exam
+- And the benchmark runner reads the same files as before: it reads only `## Answers`, and the new section changes no score
+
+Test scenarios:
+- T-E2-036a (anywhere, automated by agent-e2's export test, to write): with a fixture folder of three Level 4 questions, one of 120 words, the export lists three, marks one as not short, and holds each file's text byte for byte.
+- T-E2-036b (anywhere, automated by the same test): a fixture question without a `## Files` section is exported with no cited file; a fixture with a missing named file fails the export and names the question.
+- T-E2-036c (anywhere, automated by the runner's tests): add a `## Files` section to a fixture question; the runner's answer key and score for it do not change.
