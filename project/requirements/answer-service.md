@@ -22,12 +22,12 @@ Source: SCOPE-6 (Agent E2 in release 1.0: accuracy first, the model, drafts used
 
 - Given the service as deployed for PCM or for isvara.io
 - When `GET /v1/health` is called
-- Then `model` is `google/gemma-4-31b-it`, or a later Gemma version that has passed the answer set (R-E2-006) first
+- Then `model` is `google/gemma-4-31b-it`, or a later Gemma version whose answers the author has rated on the live walk (R-LIVE-039 in private-cloud-manager's live-demo.md); the answer-set pass (R-E2-006) is added after release 1.0
 - And every answer names the same model and the `knowledge_commit` it was written from
 
 Test scenarios:
 - T-E2-001a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): read `model` from `/v1/health` and from one answer; both equal the `model` line of [service_config.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/harness/service_config.yaml).
-- T-E2-001b (anywhere, manual at each model change): the answer-set report for the new model exists and passes before `service_config.yaml` changes.
+- T-E2-001b (anywhere, manual at each model change): before `service_config.yaml` changes, the author has rated the new model's answers on the live walk (R-LIVE-039); after release 1.0, the answer-set report for the new model exists and passes as well.
 
 ### R-E2-002 Every knowledge file is used, drafts included
 
