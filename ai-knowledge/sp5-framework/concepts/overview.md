@@ -30,7 +30,7 @@
 
 - Availability, performance, security, capacity, value. Each is a unit of management with its own discipline. The `pillar` tag of the knowledge base uses these five.
 - Value management keeps three things apart: the cost of the infrastructure IT spends, the price IT charges each tenant (line of business), and the business value of the investment.
-- The image itself labels the security pillar Compliance and the value pillar Cost + Price. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
+- The two images here (the SP5 diagram and the pillar relations diagram) still label the security pillar Compliance and the value pillar Cost + Price. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
 - Inventory and configuration are not pillars: they sit under all five.
 - Security also has a platform part (the architecture layer); operating it is the security pillar.
 - CIO order: availability first (a system that is down has neither a performance nor a security problem; nobody can log in to a vCenter that is down); then performance (so slow it is as good as down); then security and compliance (up and fast is not secure). The health check follows the same order, with capacity fourth ([`sp5-framework/concepts/health-check`](health-check.md), section Order of checks).
@@ -49,7 +49,7 @@
 - A line without an arrow means a relationship without impact: inventory and configuration do not impact each other.
 - Below the pillars: the pillars feed inventory, configuration and sustainability; configuration impacts sustainability.
 - Security and compliance sit outside the core group: usually another department, with a scope beyond the data centre (building security, work-from-home).
-  ![Capacity → Performance (red, non-linear); Cost & Price → Performance and → Capacity; Availability → Performance, → Capacity and → Cost & Price; Security + Compliance → Cost & Price. Below, fed by the pillars: Inventory — Configuration (no arrow); Configuration → Sustainability](images/pillars-of-operations-relationships-diagram.png)
+  ![Capacity → Performance (red, non-linear); Value → Performance and → Capacity; Availability → Performance, → Capacity and → Value; Security → Value. Below, fed by the pillars: Inventory — Configuration (no arrow); Configuration → Sustainability](images/pillars-of-operations-relationships-diagram.png)
 
 ## Availability
 
