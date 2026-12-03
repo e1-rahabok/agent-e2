@@ -4,7 +4,7 @@ Source documents the knowledge is written from: the author's material and vendor
 
 What is here:
 - Source notes: one Markdown file per topic, a few pages long, written by the author with Claude from the author's material, documentation and the environment (KNOWLEDGE-ENGINEERING.md, section 6).
-- Vendor documents (PDFs) and the author's files: Word documents, spreadsheets, draw.io diagrams, decks, JSON exports.
+- Vendor documents (PDFs) and the author's files: Word documents, spreadsheets, draw.io diagrams, decks, JSON exports. `Ops Management.drawio` is the author's pillar relations drawing: the original of isvara.io's pillars page, which replaces the earlier picture of the pillars of operations.
 - The vendor PDFs, the author's Word file of counter questions and `Object relationships.json`: never shown on isvara.io.
 - `evidence/`: screenshots, API output and lab results that source notes cite.
 - `export-templates/`: the column layouts of tool exports, for benchmark CSVs.
