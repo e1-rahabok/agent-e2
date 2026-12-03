@@ -1,12 +1,11 @@
 # CLAUDE-PROJECT.md
 
-Rules, tools and paths of agent-e2, the repository of Agent E2. Loaded with [CLAUDE.md](CLAUDE.md), which holds the method. This repository is one of several; work across them follows the workspace's [CLAUDE-PROJECT.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/CLAUDE-PROJECT.md).
+Rules, tools and paths of agent-e2, the repository of Agent E2. Loaded with [CLAUDE.md](CLAUDE.md), which holds the mandatory core. The task files, which hold the rest of the method, are in the workspace's [method folder](https://github.com/e1-rahabok/private-cloud-workspace/tree/main/method). This repository is one of several; work across them follows the workspace's [CLAUDE-PROJECT.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/CLAUDE-PROJECT.md).
 
 ## Files of the method
 
 - Roadmap, open questions and the specification that binds several repositories: the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md), [OPEN-QUESTIONS.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/OPEN-QUESTIONS.md), [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) (goals, scope, constraints, risks) and [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md) (contracts and design choices).
-- No milestone hook runs here. Before acting, read the open milestone in the workspace's ROADMAP.md: the first heading that ends with neither ": done" nor ": in review" (R-WS-022 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). A milestone in review waits for the author, and the next may open on the author's word.
-- Every pull request description holds `Roadmap: M<n>, <the start of its line in the workspace's ROADMAP.md>` or `Roadmap: none, <reason>` (R-WS-023 in the same file).
+- Open milestone: the first heading of the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md) that ends with neither ": done" nor ": in review". A milestone in review waits for the author, and the next may open on the author's word.
 - Requirements of this repository: [`project/requirements/`](project/requirements) (DESIGN-4). The Agent E2 API's contract requirements are in the workspace's [agent-e2-api.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/agent-e2-api.md). Each requirement belongs to the workspace milestone that ROADMAP.md names.
 
 ## This repository
@@ -71,7 +70,6 @@ How Claude works in this repository. Read at the start of every session. The des
 - Run a benchmark round: [`benchmark/RUN.md`](benchmark/RUN.md) (one prompt, the approvals to give up front, time and cost).
 - Never start a full benchmark round: the author ruled it out, and `round_executor.py` refuses one.
 - Test a change with the free checks, then with the answer set when it changes what the model reads or the model: the workspace's [test plan](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/test-plan.md), section Tests for each kind of change.
-- Start a paid step under US$10 without asking, after naming its need: the author, 2026-11-28: "Anything under $10 no need my approval" (CONSTRAINT-1). Run the answer set at its default limit, US$9 (`--max-cost-usd`).
 - Wait for the author's go before a paid step of US$10 or more, and give it the limit the go names ([test-spending.md](project/requirements/test-spending.md)).
 - After a paid step: report what it spent and what the key has left.
 - When a round exits at its spending limit (exit 9): stop and tell the author; never raise `release.max_cost_usd` (US$25 a round, DESIGN-31 in the workspace's system design).
@@ -94,7 +92,7 @@ How Claude works in this repository. Read at the start of every session. The des
 - Work on the branch named for the session.
 - Merge the session branch to `main` through a pull request after each change set, with a merge commit so each change stays visible.
 - Always land the work on `main`: merge the pull request yourself in the same session, with no open pull request or side branch left behind. Before ending, check that `main` holds the change.
-- When the pull request holds a build: merge it after QA's pass ([CLAUDE.md](CLAUDE.md), section QA), and keep the session open until then.
+- When the pull request holds a build: merge it after QA's pass ([quality-assurance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/method/quality-assurance.md)), and keep the session open until then.
 - The branch of a merged pull request is deleted by the repository setting "Automatically delete head branches". Every other branch that is not ahead of `main` is deleted by [.github/workflows/branch-cleanup.yml](.github/workflows/branch-cleanup.yml) (DESIGN-28 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)). A cloud session cannot delete a branch (HTTP 403), and does not ask the author to. The author reads only `main`.
 - Commit messages and PR text describe the change, in plain words. No model names.
 - Do not delete files unless the author asks. Git history keeps every deleted file.
