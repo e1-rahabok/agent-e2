@@ -45,11 +45,11 @@
 ## A 24-hour day
 - Alerts arrive at random times, day and night: reactive.
 - Proactive work:
-  - NOC live screen: always on;
+  - NOC live screen: always on, review time about 5 seconds;
   - daily check at 09:00: about 5 minutes when there is no problem; a problem found makes it longer, as long as that problem needs;
   - weekly check: about 1 hour;
   - monthly review: about 1 day.
-![00:00-24:00 timeline. Reactive: alerts at random times. Proactive: NOC live screen always on; daily check at 09:00 (the image says 10 minutes; it takes about 5 minutes when there is no problem); weekly check (1 hour); monthly review (1 day)](images/operations-24-hour-reactive-vs-proactive-timeline.png)
+![00:00-24:00 timeline. Reactive: alerts at random times. Proactive: NOC live screen always on (5 seconds); daily check at 09:00 (the image says 10 minutes; it takes about 5 minutes when there is no problem); weekly check (1 hour); monthly review (1 day)](images/operations-24-hour-reactive-vs-proactive-timeline.png)
 - Morning sequence:
   - 08:00-09:00: an automatic health optimization script runs and flags VCF components it cannot remediate.
   - 09:00-09:30: a human expert reviews the script outcome and the daily dashboard, including the alert trend.
@@ -58,7 +58,7 @@
 - Week-to-year: deep analysis and long-term planning by the Level 2 team, covering capacity, performance and configuration.
 
 ## NOC live screen and daily check
-- Live screen: real-time data on the NOC wall, always on, auto-refreshing. With clear SOPs it gives Level 1 fewer, better escalations. It covers the hours after the morning check.
+- Live screen: real-time data on the NOC wall, always on, auto-refreshing; its review time is about 5 seconds. With clear SOPs it gives Level 1 fewer, better escalations. It covers the hours after the morning check.
 - Daily check: insight, not alerts. Insight and alerts complement each other: open both pages side by side.
 - Both complement alerts. An alert is bottom up and shows only the tip of the iceberg.
 - Real-time screen per pillar (minutes, so capacity rarely matters):
