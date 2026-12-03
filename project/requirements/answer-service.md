@@ -22,12 +22,12 @@ Source: SCOPE-6 (Agent E2 in release 1.0: accuracy first, the model, drafts used
 
 - Given the service as deployed for PCM or for isvara.io
 - When `GET /v1/health` is called
-- Then `model` is `google/gemma-4-31b-it`, or a later Gemma version that has passed the answer set (R-E2-006) first
+- Then `model` is `google/gemma-4-31b-it`, or a later Gemma version whose answers the author has rated on the live walk (R-LIVE-039 in private-cloud-manager's live-demo.md); the answer-set pass (R-E2-006) is added after release 1.0
 - And every answer names the same model and the `knowledge_commit` it was written from
 
 Test scenarios:
 - T-E2-001a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): read `model` from `/v1/health` and from one answer; both equal the `model` line of [service_config.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/harness/service_config.yaml).
-- T-E2-001b (anywhere, manual at each model change): the answer-set report for the new model exists and passes before `service_config.yaml` changes.
+- T-E2-001b (anywhere, manual at each model change): before `service_config.yaml` changes, the author has rated the new model's answers on the live walk (R-LIVE-039); after release 1.0, the answer-set report for the new model exists and passes as well.
 
 ### R-E2-002 Every knowledge file is used, drafts included
 
@@ -86,9 +86,9 @@ Test scenarios:
 
 ### R-E2-005 An automated grader scores every answer
 
-Milestone: M8.
+Milestone: after release 1.0 (the author, 2026-12-03: "Defer the judge of answer after release 1").
 
-Why it waits: the pass on the shipped configuration and the author's grade of 20 answers belong to M8 (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)). Before M8 the set runs with each change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
+Why it waits: the grader is built, and its runs, the author's grade of 20 answers and the pass on the shipped configuration wait until after release 1.0 (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)); no release 1.0 gate reads it. The set may run with a change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
 
 Why: the author cannot grade every run (CONSTRAINT-8), and a grader that runs on every change catches a regression before it ships.
 
@@ -112,11 +112,11 @@ Test scenarios:
 
 ### R-E2-006 The answer set passes on the shipped configuration
 
-Milestone: M8.
+Milestone: after release 1.0 (the author, 2026-12-03: "Defer the judge of answer after release 1").
 
-Why it waits: the pass on the shipped configuration and the author's grade of 20 answers belong to M8 (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)). Before M8 the set runs with each change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
+Why it waits: the pass on the shipped configuration and the author's grade of 20 answers wait until after release 1.0, and no release 1.0 gate reads them (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)). Before then the set may run with each change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
 
-Why: a confident wrong answer is the main risk (RISK-1), so release 1.0 ships only a configuration that passes the set.
+Why: a confident wrong answer is the main risk (RISK-1), so a configuration ships once it passes the set; release 1.0 ships on the author's rating of every answer (R-LIVE-039 in private-cloud-manager's live-demo.md) and this requirement follows it.
 
 Source: SCOPE-6; answers to Q-WS-5 and Q-WS-I3 ("Accuracy matters more"); GOAL-4; Q-WS-90 (the target as written; the gate is set from the first run if that run is far below).
 
@@ -412,7 +412,7 @@ Why: release 1.0 succeeds only if Agent E2 explains a real lab KPI correctly in 
 
 Source: [GOAL-4](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) (release 1.0 succeeds when Agent E2 explains a real lab KPI correctly in the live demo); Q-WS-90 (the pass bar); [DESIGN-21](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md) (lab work in M8).
 
-Milestone: M8.
+Milestone: after release 1.0 (the author, 2026-12-03: "Defer the judge of answer after release 1"). In release 1.0 the same two answers are checked by the figure comparison and the author's rating (R-LIVE-039 in private-cloud-manager's live-demo.md).
 
 - Given the 2 live-demo questions of the answer set ([R-E2-004](#r-e2-004-an-answer-set-of-free-text-questions-for-release-10-exists)), with facts recorded from the lab VCF Operations through PCM's live demo
 - When each is answered 3 times and graded
