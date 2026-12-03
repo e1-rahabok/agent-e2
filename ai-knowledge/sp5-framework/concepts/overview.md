@@ -30,7 +30,7 @@
 
 - Availability, performance, security, capacity, value. Each is a unit of management with its own discipline. The `pillar` tag of the knowledge base uses these five.
 - Value management keeps three things apart: the cost of the infrastructure IT spends, the price IT charges each tenant (line of business), and the business value of the investment.
-- The two images here (the SP5 diagram and the pillar relations diagram) still label the security pillar Compliance and the value pillar Cost + Price. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
+- The three images here (the SP5 diagram, the pillar relations diagram and the share-reservation-commitment-allocation diagram) may still label the security pillar Compliance and the value pillar Cost + Price. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
 - Inventory and configuration are not pillars: they sit under all five.
 - Security also has a platform part (the architecture layer); operating it is the security pillar.
 - CIO order: availability first (a system that is down has neither a performance nor a security problem; nobody can log in to a vCenter that is down); then performance (so slow it is as good as down); then security and compliance (up and fast is not secure). The health check follows the same order, with capacity fourth ([`sp5-framework/concepts/health-check`](health-check.md), section Order of checks).
@@ -42,7 +42,7 @@
 - Arrows mean impact:
   - Availability raises cost: extra resources with no capacity benefit.
   - Compliance raises cost: more requirements, more overhead to manage and measure them.
-  - Cost and price drive capacity and performance.
+  - Value (cost and price) drives capacity and performance.
   - Capacity → performance is non-linear: as capacity remaining falls, performance holds; below 0% it drops suddenly.
   - Availability impacts capacity: an availability problem, such as a host down, reduces the capacity available. The planned part (the HA host) is already taken out of usable capacity ([`sp5-framework/capacity/supply`](../capacity/supply.md)); an outage beyond the design takes more.
   - Availability impacts performance, above all when it is intermittent: an object flapping between on and off, or a cluster flapping between its passive and active nodes.
@@ -72,9 +72,9 @@
 - How reservation, commitment, allocation, share and utilization feed the pillars:
   - share → contention (quality of service); utilization causes contention; contention → performance;
   - utilization → capacity; reservation and commitment → capacity; allocation → capacity only in plan;
-  - allocation, reservation, commitment and share justify cost and price;
+  - allocation, reservation, commitment and share justify value (cost and price);
   - Reservation in the planning stage becomes share in the running stage.
-    ![Inputs (share, reservation, commitment, contention, utilization, allocation) and what is managed (performance, capacity, cost & price): share → contention (QoS); utilization causes contention; contention → performance; utilization, reservation, commitment → capacity; allocation → capacity only in plan; allocation, reservation, commitment, share justify cost & price; reservation becomes share](images/share-reservation-commitment-allocation-to-performance-capacity-cost-diagram.png)
+    ![Inputs (share, reservation, commitment, contention, utilization, allocation) and what is managed (performance, capacity, value): share → contention (QoS); utilization causes contention; contention → performance; utilization, reservation, commitment → capacity; allocation → capacity only in plan; allocation, reservation, commitment, share justify value; reservation becomes share](images/share-reservation-commitment-allocation-to-performance-capacity-cost-diagram.png)
 
 ## Security and compliance
 
