@@ -132,7 +132,7 @@ Each entry:
 
 ### Q-E2-263 · Diagrams · Scope of the SVG rule
 
-- Files: [writing.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/writing.md), section Format choices; [CLAUDE.md](https://github.com/e1-rahabok/agent-e2/blob/main/CLAUDE.md), section Repository layout.
+- Files: [writing.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/writing.md), section Format choices; [CLAUDE-PROJECT.md](https://github.com/e1-rahabok/agent-e2/blob/main/CLAUDE-PROJECT.md), section Repository layout.
 - Search strings: "Root documents are not indexed and are for people"; "Diagrams in the root documents are SVG".
 - Now: both say diagrams in the root documents are hand-laid SVG. [benchmark/README.md](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/README.md) and [harness/AGENT.md](https://github.com/e1-rahabok/agent-e2/blob/main/harness/AGENT.md), section 3, are not root documents and follow the rule too.
 - Question: does the rule cover every document for people, or the root documents only?

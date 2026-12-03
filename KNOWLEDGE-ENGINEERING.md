@@ -464,7 +464,7 @@ Arrows: `-->` solid, `..>` dashed.
 ## 7. Releases and health
 
 ### Releases
-- Coverage is vSphere 9.x and VCF 9.x; knowledge of older releases is after 1.0 ([project/plan.md](project/plan.md), After 1.0). The current releases are listed in [`CLAUDE.md`](CLAUDE.md), section Versions.
+- Coverage is vSphere 9.x and VCF 9.x; knowledge of older releases is after 1.0 ([project/plan.md](project/plan.md), After 1.0). The current releases are listed in [`CLAUDE-PROJECT.md`](CLAUDE-PROJECT.md), section Versions.
 - A fact that holds only from a release says so in its text ("since VCF Operations 9.1.1"), because the model reads text and metadata is not embedded.
 - When Broadcom ships a release:
   1. Read the release notes and the new revision of each vendor document named in `source.document`.
