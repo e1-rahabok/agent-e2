@@ -7,7 +7,7 @@ Settings: [benchmark/runner/runner_config.yaml](https://github.com/e1-rahabok/ag
 The goal is Level 400 on a narrow domain, for VMware administrators. That sets what the model must do, and what it must not do.
 
 ### The model's job
-- The knowledge base is written at Level 400 and assumes the reader knows vSphere basics (`CLAUDE.md`, section Purpose): cluster, host, VM, datastore, HA, DRS, vMotion, resource pools, shares, reservations, limits, vCPU, NUMA.
+- The knowledge base is written at Level 400 and assumes the reader knows vSphere basics (`CLAUDE-PROJECT.md`, section Purpose): cluster, host, VM, datastore, HA, DRS, vMotion, resource pools, shares, reservations, limits, vCPU, NUMA.
 - So the model brings Level 100-300 vSphere knowledge from training. Public text covers it well, and it is mostly correct at that level. It is not documented in the knowledge base.
 - The knowledge base adds the Level 400 layer: mechanisms, vantage points, and the corrections to Level 300 rules of thumb. Where the two differ, the knowledge base wins.
 - The model must:
