@@ -1,0 +1,257 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.0 Safari/537.36">
+  <diagram name="Page-1" id="kId1kq712NuKWc4_FIoV">
+    <mxGraphModel dx="2892" dy="735" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-4" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;strokeColor=#FF0000;" target="6-cvrruVxmpkHJj9ejAN-3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="" tooltip="While they have negative correlation, contention can develop at low utilization. Unbalanced and configuration are 2 typical cause.&#xa;" id="6-cvrruVxmpkHJj9ejAN-10">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;startArrow=classic;startFill=1;strokeColor=#000000;fillColor=#f5f5f5;" target="6-cvrruVxmpkHJj9ejAN-9">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Contention" tooltip="There are 2 types of counters that impact performance and capacity. Contention is the primary counter for performance, while utilization is the primary counter for capacity.&#xa;" id="6-cvrruVxmpkHJj9ejAN-2">
+          <mxCell parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=default;glass=1;fontColor=#585858;" vertex="1">
+            <mxGeometry height="40" width="100" x="90" y="160" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="Intermitten availability impacts performance, especially in active/passive architecture." id="6-cvrruVxmpkHJj9ejAN-6">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;jumpStyle=line;endArrow=none;endFill=0;startArrow=classic;startFill=1;entryX=0.25;entryY=0;entryDx=0;entryDy=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" target="6-cvrruVxmpkHJj9ejAN-5">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="Performance and Capacity have opposite relationship. Highest performance is achieved at lowest capacity, as that’s when the VM or Infra is delivering the most amount of work.&#xa;" id="6-cvrruVxmpkHJj9ejAN-32">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1" target="6-cvrruVxmpkHJj9ejAN-13">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;span&gt;Performance&lt;/span&gt;" tooltip="Performance is more time sensitive and important than capacity. Manage performance first, capacity second.&#xa;" id="6-cvrruVxmpkHJj9ejAN-3">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="80" y="280" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="Design must include availability requirements" id="6-cvrruVxmpkHJj9ejAN-33">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;endArrow=none;endFill=0;startArrow=classic;startFill=1;" target="6-cvrruVxmpkHJj9ejAN-23">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="The higher the Availability SLA, the higher the price.&#xa;" id="6-cvrruVxmpkHJj9ejAN-36">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;curved=0;fontFamily=Helvetica;fontSize=13;" target="6-cvrruVxmpkHJj9ejAN-21">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="140" y="650" />
+                <mxPoint x="740" y="650" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;span&gt;Availability&lt;/span&gt;" tooltip="2 types of availability: unplanned and planned downtime. As a result there are 2 metrics: Operational Availability (%) and Actual Availability (%)" id="6-cvrruVxmpkHJj9ejAN-5">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="80" y="420" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-35" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1" target="6-cvrruVxmpkHJj9ejAN-25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;span&gt;Compliance&lt;/span&gt;" tooltip="Compliance is measured against both internal and industry standard. &#xa;" id="6-cvrruVxmpkHJj9ejAN-7">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="160" y="560" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-12" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=#000000;" target="6-cvrruVxmpkHJj9ejAN-11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="" tooltip="Against usable.&#xa;Utilization is not measured againsts the total, raw capacity. It is relative to usable capacity, excluding HA and buffer." id="6-cvrruVxmpkHJj9ejAN-14">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;" target="6-cvrruVxmpkHJj9ejAN-13">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="Against raw.&#xa;Utilization is measured againsts the total, raw capacity." id="6-cvrruVxmpkHJj9ejAN-31">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;fontFamily=Helvetica;fontSize=13;curved=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="6-cvrruVxmpkHJj9ejAN-3">
+            <mxGeometry relative="1" as="geometry">
+              <mxPoint x="140" y="270" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Utilization" tooltip="Utilization serves performance and capacity differently. For performance, looks at actual and real utilization. For capacity, it is measured against usable capacity (after HA and buffer)&#xa;" id="6-cvrruVxmpkHJj9ejAN-9">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=default;glass=1;fontColor=#585858;" vertex="1">
+            <mxGeometry height="40" width="100" x="390" y="160" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="TG228mMIANTzK9iewNeY-1" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;curved=0;" target="6-cvrruVxmpkHJj9ejAN-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TG228mMIANTzK9iewNeY-2" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;curved=0;" target="6-cvrruVxmpkHJj9ejAN-21">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="20" />
+              <mxPoint x="840" y="20" />
+              <mxPoint x="840" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VADi6BlaQ6xHC-7cdahB-3" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;curved=0;" target="VADi6BlaQ6xHC-7cdahB-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-11" parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=default;glass=1;fontColor=#585858;" value="&lt;span&gt;Reservation&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="100" x="390" y="40" as="geometry" />
+        </mxCell>
+        <UserObject label="" tooltip="You can increase capacity by reducing cost. One way is tech refresh." id="6-cvrruVxmpkHJj9ejAN-16">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;startArrow=classic;startFill=1;" target="6-cvrruVxmpkHJj9ejAN-15">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-24" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;endArrow=none;endFill=0;startArrow=classic;startFill=1;jumpStyle=line;" target="6-cvrruVxmpkHJj9ejAN-23" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;p style=&quot;margin-top: 0pt; margin-bottom: 0pt; margin-left: 0in; direction: ltr; unicode-bidi: embed; word-break: normal;&quot;&gt;&lt;span style=&quot;color: rgb(24, 24, 24);&quot;&gt;Capacity&lt;/span&gt;&lt;/p&gt;" tooltip="Capacity management is about maximizing utilization, without compromising performance. &#xa;It also considers latent workload and future demand&#xa;" id="6-cvrruVxmpkHJj9ejAN-13">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="380" y="280" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-18" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;endArrow=none;endFill=0;startArrow=classic;startFill=1;" target="6-cvrruVxmpkHJj9ejAN-17" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-22" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;jumpStyle=line;" target="6-cvrruVxmpkHJj9ejAN-21" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="" tooltip="Most expensive configuration will increase cost" id="6-cvrruVxmpkHJj9ejAN-38">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;curved=0;jumpStyle=line;startArrow=classic;startFill=1;endArrow=none;endFill=0;" target="6-cvrruVxmpkHJj9ejAN-23">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="710" y="370" />
+                <mxPoint x="440" y="370" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;span&gt;Cost&lt;/span&gt;" tooltip="Cost go hand in hand with capacity. The higher the utilization of the IaaS, the lower the cost per VM. Cost is separate to capacity as it can be optimized without reducing capacity&#xa;" id="6-cvrruVxmpkHJj9ejAN-15">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="680" y="280" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="Future VM and K8 Nodes" id="6-cvrruVxmpkHJj9ejAN-20">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;startArrow=classic;startFill=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;" target="6-cvrruVxmpkHJj9ejAN-19">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="Newly provisioned VMs tend to be idle. Allocation model captures it." id="6-cvrruVxmpkHJj9ejAN-37">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;curved=0;" target="6-cvrruVxmpkHJj9ejAN-13">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;p style=&quot;margin-top: 0pt; margin-bottom: 0pt; margin-left: 0in; direction: ltr; unicode-bidi: embed; word-break: normal;&quot;&gt;&lt;span style=&quot;&quot;&gt;Allocation&lt;/span&gt;&lt;/p&gt;" tooltip="Key metric: overcommit ratio.&#xa;&#xa;Allocation complements demand as newly provisioned VM tend to be idle (which can be months)&#xa;&#xa;" id="6-cvrruVxmpkHJj9ejAN-17">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=default;glass=1;fontColor=#585858;" vertex="1">
+            <mxGeometry height="40" width="100" x="690" y="160" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;p style=&quot;margin-top: 0pt; margin-bottom: 0pt; margin-left: 0in; direction: ltr; unicode-bidi: embed; word-break: normal;&quot;&gt;&lt;span style=&quot;&quot;&gt;Commitment&lt;/span&gt;&lt;/p&gt;" tooltip="This means approved projects.&#xa;&#xa;Future load cannot be detected by demand model, as they do not exist. Use Allocation model to complement the demand model." id="6-cvrruVxmpkHJj9ejAN-19">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=default;glass=1;fontColor=#585858;" vertex="1">
+            <mxGeometry height="40" width="100" x="690" y="40" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-28" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;curved=0;startArrow=classic;startFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="6-cvrruVxmpkHJj9ejAN-27" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="660" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-29" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;curved=0;fontFamily=Helvetica;fontSize=13;" target="6-cvrruVxmpkHJj9ejAN-17">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="435" />
+              <mxPoint x="820" y="180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="VADi6BlaQ6xHC-7cdahB-5" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;curved=0;" target="VADi6BlaQ6xHC-7cdahB-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;span&gt;Price&lt;/span&gt;" tooltip="Price can move independently of cost. It has concept such as discount and progressive pricing. Use Price to discourage large unused VM.&#xa;" id="6-cvrruVxmpkHJj9ejAN-21">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="680" y="420" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-26" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;curved=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-34" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#000000;fontStyle=1;curved=0;" target="6-cvrruVxmpkHJj9ejAN-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="" tooltip="Most expensive configuration should result in improved performance" id="6-cvrruVxmpkHJj9ejAN-40">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.488;exitY=-0.007;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;curved=0;exitPerimeter=0;jumpStyle=line;" target="6-cvrruVxmpkHJj9ejAN-3">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="440" y="420" />
+                <mxPoint x="440" y="370" />
+                <mxPoint x="170" y="370" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <mxCell id="6-cvrruVxmpkHJj9ejAN-23" parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" value="&lt;span&gt;Configuration&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="380" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="TG228mMIANTzK9iewNeY-5" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;curved=0;" target="TG228mMIANTzK9iewNeY-4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;span&gt;Security&lt;/span&gt;" tooltip="A subset of Configuration impacts Security." id="6-cvrruVxmpkHJj9ejAN-25">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="310" y="560" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="TG228mMIANTzK9iewNeY-6" edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="TG228mMIANTzK9iewNeY-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;span&gt;Inventory&lt;/span&gt;" tooltip="Inventory is related, but not identical to configuration.&#xa;Inventory is what you have. Configuration is properties of what you have.&#xa;" id="6-cvrruVxmpkHJj9ejAN-27">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="600" y="560" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" tooltip="The better the Performance SLA,&#xa;the higher the price.&#xa;" id="6-cvrruVxmpkHJj9ejAN-39">
+          <mxCell edge="1" parent="1" source="6-cvrruVxmpkHJj9ejAN-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;curved=0;jumpStyle=line;entryX=0.5;entryY=1;entryDx=0;entryDy=0;endArrow=none;endFill=0;startArrow=classic;startFill=1;" target="6-cvrruVxmpkHJj9ejAN-3">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="710" y="390" />
+                <mxPoint x="140" y="390" />
+              </Array>
+              <mxPoint x="170" y="340" as="targetPoint" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;span&gt;Sustainability&lt;/span&gt;" tooltip="A subset of Configuration impacts Security." id="TG228mMIANTzK9iewNeY-4">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="450" y="560" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="TG228mMIANTzK9iewNeY-8" edge="1" parent="1" source="TG228mMIANTzK9iewNeY-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="6-cvrruVxmpkHJj9ejAN-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="TG228mMIANTzK9iewNeY-9" edge="1" parent="1" source="TG228mMIANTzK9iewNeY-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="6-cvrruVxmpkHJj9ejAN-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="Buffer" tooltip="Utilization serves performance and capacity differently. For performance, looks at actual and real utilization. For capacity, it is measured against usable capacity (after HA and buffer)&#xa;" id="TG228mMIANTzK9iewNeY-7">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=default;glass=1;fontColor=#585858;" vertex="1">
+            <mxGeometry height="40" width="100" x="540" y="160" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="VADi6BlaQ6xHC-7cdahB-2" edge="1" parent="1" source="VADi6BlaQ6xHC-7cdahB-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;curved=0;" target="6-cvrruVxmpkHJj9ejAN-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="VADi6BlaQ6xHC-7cdahB-1" parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#f5f5f5;strokeColor=default;glass=1;fontColor=#585858;" value="&lt;span&gt;Share&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="100" x="-50" y="160" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;span&gt;Value&lt;/span&gt;" tooltip="Price can move independently of cost. It has concept such as discount and progressive pricing. Use Price to discourage large unused VM.&#xa;" id="VADi6BlaQ6xHC-7cdahB-4">
+          <mxCell parent="1" style="whiteSpace=wrap;html=1;rounded=1;fontFamily=Helvetica;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;glass=1;fontStyle=1" vertex="1">
+            <mxGeometry height="60" width="120" x="760" y="560" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
