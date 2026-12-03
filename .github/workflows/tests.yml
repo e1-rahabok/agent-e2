@@ -33,7 +33,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install pyyaml==6.0.2 requests==2.32.3
+      - run: pip install -r requirements.txt
+      - name: No known advisory in the Python dependencies (R-WS-036, T-WS-036a)
+        run: pip install pip-audit && pip-audit -r requirements.txt
+      # R-WS-036: bandit at medium severity and above reads all the Python code. A report that stays carries a `# nosec` with its reason in the code line; a scanner that cannot run fails the step.
+      - name: Static security scan of the Python code (R-WS-036)
+        run: pip install bandit && bandit -r . -ll -q -x ./.git
       - name: Knowledge rules check
         run: python project/tools/rules_check.py
       - name: Harness unit tests

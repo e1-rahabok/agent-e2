@@ -1,7 +1,7 @@
 """Planning calculator: how many VMs fit on an ESXi host or a cluster, before any workload runs.
 
 The model only gathers the inputs and explains the result; the arithmetic is here. Method:
-knowledge/sp5-framework/capacity/class-of-service-planning.md, section Planning calculator.
+ai-knowledge/sp5-framework/capacity/class-of-service-planning.md, section Planning calculator.
 
 Per ESXi host, three models (allocation, reservation, utilization) for each of CPU and memory: six numbers.
 The host is full at the first of the six to reach 100%. Mixed classes are compared in the allocation model by
@@ -9,14 +9,16 @@ dividing each class's demand by its overcommit ratio. HA hosts are added on top:
 carry load (hosts - ha_hosts). Memory is DRAM only: memory tiering is not part of the plan (Q-E2-177).
 
 Host specification: with no RAM given, the CPU side decides how many VMs of one class fit, and the RAM that
-matches them is returned (knowledge/sp5-framework/capacity/host-spec-from-class-of-service.md).
+matches them is returned (ai-knowledge/sp5-framework/capacity/host-spec-from-class-of-service.md).
 
 Class defaults (overcommit, reservation, expected concurrent peak, typical VM size) are rows of
-knowledge/catalog/thresholds-capacity.yaml, section rules, ids starting with "planning-". One place per number.
+ai-knowledge/catalog/thresholds-capacity.yaml, section rules, ids starting with "planning-". One place per number.
 """
 import os
 
 import yaml
+
+from knowledge_loader import knowledge_dir
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSES = ('gold', 'silver', 'bronze')
@@ -28,7 +30,7 @@ MODELS = ('allocation', 'reservation', 'utilization')
 
 def defaults(root=ROOT):
     """Planning defaults from the threshold catalog: {'gold': {...}, 'silver': {...}, 'bronze': {...}, 'host': {...}}."""
-    rows = yaml.safe_load(open(os.path.join(root, 'knowledge', 'catalog', 'thresholds-capacity.yaml')))['rules']
+    rows = yaml.safe_load(open(os.path.join(root, knowledge_dir(root), 'catalog', 'thresholds-capacity.yaml')))['rules']
     vals = {r['id'][len('planning-'):]: r['value'] for r in rows if r['id'].startswith('planning-')}
     out = {c: {p: vals[f'{c}-{p}'] for p in CLASS_PARAMS} for c in CLASSES}
     out['host'] = {p: vals[p] for p in HOST_PARAMS}

@@ -19,7 +19,7 @@
 <rect x="30" y="138" width="540" height="304" rx="6" fill="#e4edfa" stroke="#1f5fae" stroke-width="1.4"/>
 <text x="40" y="157" font-size="13" font-weight="bold" fill="#0d2a4d" text-anchor="start">Method: IT Operations Framework</text>
 <text x="40" y="176" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">The SP5 Framework: how private cloud is managed, with VCF terms and examples.</text>
-<text x="40" y="191" font-size="11.5" font-weight="bold" fill="#0d2a4d" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">knowledge/sp5-framework/   57 files</text>
+<text x="40" y="191" font-size="11.5" font-weight="bold" fill="#0d2a4d" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">ai-knowledge/sp5-framework/   57 files</text>
 <rect x="42" y="204" width="516" height="34" rx="4" fill="#ffffff" stroke="#1f5fae" stroke-width="1"/>
 <text x="50" y="218" font-size="11.5" font-weight="bold" fill="#0d2a4d" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">concepts/  14</text>
 <text x="190" y="218" font-size="11" font-weight="normal" fill="#0d2a4d" text-anchor="start">the framework across pillars: health check,</text>
@@ -85,7 +85,7 @@
 <text x="40" y="557" font-size="13" font-weight="bold" fill="#4a2400" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">guest-os</text>
 <text x="40" y="575" font-size="11.5" font-weight="bold" fill="#4a2400" text-anchor="start">Windows or Linux inside the VM</text>
 <text x="40" y="595" font-size="11" font-weight="normal" fill="#4a2400" text-anchor="start">Not a Broadcom product, not part of the VM.</text>
-<text x="40" y="609" font-size="11" font-weight="normal" fill="#4a2400" text-anchor="start">Folder: knowledge/guest-os/</text>
+<text x="40" y="609" font-size="11" font-weight="normal" fill="#4a2400" text-anchor="start">Folder: ai-knowledge/guest-os/</text>
 <path d="M 452 589 L 463 589" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
 <rect x="465" y="537" width="420" height="104" rx="6" fill="#e6f4e4" stroke="#2e7d32" stroke-width="1.4"/>
 <text x="475" y="557" font-size="13" font-weight="bold" fill="#173a16" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">virtual-motherboard</text>
@@ -113,7 +113,7 @@
 <text x="62" y="761" font-size="12" font-weight="normal" fill="#555" text-anchor="start">The folder tree holds one slice. Tags and links hold the others. Retrieval filters on any tag, and the model follows any link.</text>
 <rect x="560" y="777" width="680" height="64" rx="6" fill="#e6f4e4" stroke="#2e7d32" stroke-width="1.4"/>
 <text x="570" y="796" font-size="13" font-weight="bold" fill="#173a16" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">VM CPU Ready</text>
-<text x="570" y="815" font-size="11.5" font-weight="normal" fill="#173a16" text-anchor="start">knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md</text>
+<text x="570" y="815" font-size="11.5" font-weight="normal" fill="#173a16" text-anchor="start">ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md</text>
 <text x="570" y="830" font-size="11.5" font-weight="normal" fill="#173a16" text-anchor="start">One metric, one object type, one file. Kind: metric-meaning. Class: contention.</text>
 <rect x="30" y="877" width="560" height="100" rx="6" fill="#e6f4e4" stroke="#2e7d32" stroke-width="1.4"/>
 <text x="40" y="896" font-size="13" font-weight="bold" fill="#173a16" text-anchor="start">Technology   (Folder and tag)</text>
@@ -210,11 +210,11 @@
 <rect x="30" y="1459" width="335" height="64" rx="6" fill="#f2f2f2" stroke="#666666" stroke-width="1.4"/>
 <text x="40" y="1478" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">1  Retrieved</text>
 <text x="40" y="1497" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">Mechanisms, metrics, flows</text>
-<text x="40" y="1512" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">knowledge/**/*.md</text>
+<text x="40" y="1512" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">ai-knowledge/**/*.md</text>
 <rect x="380" y="1459" width="335" height="64" rx="6" fill="#f2f2f2" stroke="#666666" stroke-width="1.4"/>
 <text x="390" y="1478" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">2  Looked up exactly</text>
 <text x="390" y="1497" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">Units, rollups, thresholds</text>
-<text x="390" y="1512" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">knowledge/catalog/*.yaml</text>
+<text x="390" y="1512" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">ai-knowledge/catalog/*.yaml</text>
 <rect x="730" y="1459" width="335" height="64" rx="6" fill="#f2f2f2" stroke="#666666" stroke-width="1.4"/>
 <text x="740" y="1478" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">3  Given up front</text>
 <text x="740" y="1497" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">Widest misconceptions, pairs</text>

@@ -29,7 +29,7 @@ def _num(v, default=0.0):
 
 
 def _parse(path):
-    tree = ET.parse(path)
+    tree = ET.parse(path)  # nosec B314 (parses the repository's own SVG files, never input from a caller)
     root = tree.getroot()
     cw, ch = _num(root.get('width')), _num(root.get('height'))
     rects, texts, paths = [], [], []

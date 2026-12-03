@@ -25,10 +25,10 @@ The performance SLA and the SLI are removed from operations (the SLA is a busine
 ### 3.1 Files
 | File | Content |
 |---|---|
-| [`knowledge/catalog/thresholds-performance.yaml`](../knowledge/catalog/thresholds-performance.yaml) | `kpi`: 31 lines, green, yellow, orange, red, zero for 5m, 20s and 2s, entered by hand, with `group`, `kb`, `excluded_when_green`; `flow`: 2 flow tests (KAVG, DAVG; host-storage-latency step 1; Q-E2-195) |
-| [`knowledge/catalog/thresholds-capacity.yaml`](../knowledge/catalog/thresholds-capacity.yaml) | `model`: 6 sub-metrics of Cluster Consumption and `score`: the Cluster Consumption score, in the `kpi` line format (five limits; were `models` rows with colour-band ranges). `sizing`: 1 two-sided range with a grey (wastage) band, not scored. `decisions`: 6 close-for-business rows. `rules`: planning and sizing rows. |
-| [`knowledge/catalog/thresholds-risk.yaml`](../knowledge/catalog/thresholds-risk.yaml) | `model`: 12 sub-metrics of Cluster Risk and `score`: the Cluster Risk score, in the `kpi` line format. Its own file: Cluster Risk links performance and capacity. |
-| [`knowledge/catalog/thresholds-alerts.yaml`](../knowledge/catalog/thresholds-alerts.yaml) | `symptoms`: 40, one test each; `alerts`: 33 definitions, one object type each (were 24 with object lists, and before that 20 rows with a free-text `condition`), each with `criticality`, `pillar`, `match`, symptom `sets` (self or children with a population) and `wait_cycles` |
+| [`ai-knowledge/catalog/thresholds-performance.yaml`](../ai-knowledge/catalog/thresholds-performance.yaml) | `kpi`: 31 lines, green, yellow, orange, red, zero for 5m, 20s and 2s, entered by hand, with `group`, `kb`, `excluded_when_green`; `flow`: 2 flow tests (KAVG, DAVG; host-storage-latency step 1; Q-E2-195) |
+| [`ai-knowledge/catalog/thresholds-capacity.yaml`](../ai-knowledge/catalog/thresholds-capacity.yaml) | `model`: 6 sub-metrics of Cluster Consumption and `score`: the Cluster Consumption score, in the `kpi` line format (five limits; were `models` rows with colour-band ranges). `sizing`: 1 two-sided range with a grey (wastage) band, not scored. `decisions`: 6 close-for-business rows. `rules`: planning and sizing rows. |
+| [`ai-knowledge/catalog/thresholds-risk.yaml`](../ai-knowledge/catalog/thresholds-risk.yaml) | `model`: 12 sub-metrics of Cluster Risk and `score`: the Cluster Risk score, in the `kpi` line format. Its own file: Cluster Risk links performance and capacity. |
+| [`ai-knowledge/catalog/thresholds-alerts.yaml`](../ai-knowledge/catalog/thresholds-alerts.yaml) | `symptoms`: 40, one test each; `alerts`: 33 definitions, one object type each (were 24 with object lists, and before that 20 rows with a free-text `condition`), each with `criticality`, `pillar`, `match`, symptom `sets` (self or children with a population) and `wait_cycles` |
 | Knowledge files | No colour-band table: the file holds the reasons; Agent E2 shows the catalog values with it. Alert files hold no values: one file per object type, each alert explained under a heading with its catalog name. Capacity flow steps still carry their numbers (marked by `quote` in the row) until they move |
 
 - The section name is the use: rows carry no `kind` or `use` field; the Harness stores the use as a column and puts it first in every result.
@@ -37,7 +37,7 @@ The performance SLA and the SLI are removed from operations (the SLA is a busine
 
 ### 3.2 How Agent E2 uses them
 1. Start-up: [`harness/catalog_database.py`](../harness/catalog_database.py) loads the three files into an in-memory SQLite catalog: tables `thresholds` (one-value tests with `use`: alert, decision, rule, flow; plus `criticality`, `class`, `pillar`, `interval`, `instance`), `kpi`, and `bands` (capacity model rows).
-2. Term map ([`harness/user_terms.py`](../harness/user_terms.py), [`knowledge/catalog/user-terms.yaml`](../knowledge/catalog/user-terms.yaml)): the user's words pull the metric's knowledge files into the context. No threshold is fetched here.
+2. Term map ([`harness/user_terms.py`](../harness/user_terms.py), [`ai-knowledge/catalog/user-terms.yaml`](../ai-knowledge/catalog/user-terms.yaml)): the user's words pull the metric's knowledge files into the context. No threshold is fetched here.
 3. Agent E2's reading set: `Catalog.facts_for(ids)` adds up to 20 "Catalog facts (exact)" lines for the files in the reading set: counters, rule rows, and the KPI levels of a KPI file (all three intervals, "no value" where empty).
 4. The agent's code calls `Catalog.lookup` with each metric name of the case (harness/AGENT.md, stage 1; the model calls no tool). It scores every counter, esxtop field, metric file and threshold row against the name (word overlap, `_score`) and returns the 8 best of each, with the KPI levels of each matched band.
 5. The LLM reads the rows, picks one, compares the value itself and writes the answer.
@@ -107,7 +107,7 @@ reading key = (object, metric, instance, interval or window statistic)
   - Alert: reactive, a guard rail when people ignore the KPI; colour means by when (red 1-2 hours, orange end of day). Its spike filter is the wait cycle and cancel cycle (section 9), which the KPI does not have.
 - Reading them together still needs two rules about readings, used when Agent E2 explains why an alert fired while the KPI looks better, or the reverse:
   - peak dominates average: the 20-second peak of an interval is at least its 5-minute average;
-  - worst instance dominates aggregate: the worst vCPU or virtual disk is at least the VM value ([`sp5-framework/observability/thresholds`](../knowledge/sp5-framework/observability/thresholds.md), Instance rule).
+  - worst instance dominates aggregate: the worst vCPU or virtual disk is at least the VM value ([`sp5-framework/observability/thresholds`](../ai-knowledge/sp5-framework/observability/thresholds.md), Instance rule).
 - Example: the VM KPI reads the worst vCPU at 20 seconds; the VM CPU contention alert reads the VM total at 5 minutes with a usage gate. A VM can be KPI red with no alert (short or gated bursts), and the answer says why.
 - KPI colour and alert colour are never compared as if one scale.
 
@@ -137,7 +137,7 @@ reading key = (object, metric, instance, interval or window statistic)
 - Product renames change the mapping, never the key.
 - Unit is not in the key: a VCF Operations % and a vCenter summation in ms are one reading; the calculator converts.
 
-### 7.3 `knowledge/catalog/readings.yaml`
+### 7.3 `ai-knowledge/catalog/readings.yaml`
 ```yaml
 - key: vm.cpu.ready.vcpu-max
   object: VirtualMachine
@@ -262,7 +262,7 @@ Built. As built, it differs from the proposal below in three points:
 - No `type`, `reading`, `class`, `persona` or cancel cycles yet: no row needs them, and section 9 is not approved.
 - Fixes found during the migration: VM disk latency is four alerts (read and write separate, as storage-alerts says), not two; infrastructure contention alerts are on ESXi, resource pool and cluster, not on the cluster only; the 3 capacity alerts carry their population.
 - Lint: every symptom used, every reference exists, a symptom is defined on the alert's object, no two symptoms with the same test, no `condition` anywhere.
-- Restructured (an alert fires on one object type, not on a technology): one alert definition per object type (the infrastructure contention rows split into ESXi, resource pool and cluster; ESXi dropped packets into virtual and physical network, as the source counts 2). Alert `kb` is the object type's alert file (`vsphere/object-types/<object>/<object>-alerts`, [`guest-os/guest-os-alerts`](../knowledge/guest-os/guest-os-alerts.md); one file per VCF Operations object type, no `alerts/` folder), which explains each alert under a `##` heading carrying its `name`; a symptom's `kb` is the file of the metric it tests. No `quote`: the alert files hold no values, and lint rejects a value in an alert's section or a misconception's correction. The harness shows an alert with its own file only (not with every metric file it tests). CPU contention on ESXi, resource pool and cluster now reads a share of the member VMs (child VirtualMachine, > 25%), as the source states; memory contention the same since Q-E2-145 (c). VM CPU contention without the Contention symptom and orange halved (Q-E2-144); VM dropped packets gated by VM CPU Usage (Q-E2-147).
+- Restructured (an alert fires on one object type, not on a technology): one alert definition per object type (the infrastructure contention rows split into ESXi, resource pool and cluster; ESXi dropped packets into virtual and physical network, as the source counts 2). Alert `kb` is the object type's alert file (`vsphere/object-types/<object>/<object>-alerts`, [`guest-os/guest-os-alerts`](../ai-knowledge/guest-os/guest-os-alerts.md); one file per VCF Operations object type, no `alerts/` folder), which explains each alert under a `##` heading carrying its `name`; a symptom's `kb` is the file of the metric it tests. No `quote`: the alert files hold no values, and lint rejects a value in an alert's section or a misconception's correction. The harness shows an alert with its own file only (not with every metric file it tests). CPU contention on ESXi, resource pool and cluster now reads a share of the member VMs (child VirtualMachine, > 25%), as the source states; memory contention the same since Q-E2-145 (c). VM CPU contention without the Contention symptom and orange halved (Q-E2-144); VM dropped packets gated by VM CPU Usage (Q-E2-147).
 
 Proposal:
 ```yaml
@@ -307,7 +307,7 @@ alerts:          # to do (section 15): without it, "why did this alert fire" can
 
 ### 8.5 `thresholds-availability.yaml` and `thresholds-security.yaml`
 - Same shape as the performance file: a `kai` (availability) or `ksi` (security) block for the internal target and an `sla` block for the contract, each with `class`.
-- Availability, 1.0: contract 99.95%, internal 100%, maintenance window excluded ([`sp5-framework/concepts/sla-metrics`](../knowledge/sp5-framework/concepts/sla-metrics.md)).
+- Availability, 1.0: contract 99.95%, internal 100%, maintenance window excluded ([`sp5-framework/concepts/sla-metrics`](../ai-knowledge/sp5-framework/concepts/sla-metrics.md)).
 
 ## 9. Alert cancel cycle
 
@@ -347,7 +347,7 @@ Proposal. Values are design values for the recommended alert set, to tune from e
 - R6. Red and orange on one metric are separate alert definitions. When red clears and orange still holds, the orange alert stays; the cancel cycle of the red symptom does not hold red for orange's sake.
 
 ### 9.4 Incident layer
-- Red (urgent and important, pushed to the phone): the alert cancelling does not close the ticket. The ticket records the recovery; a person closes it with the cause. This matches the misconception in [`sp5-framework/outputs/alerts-and-insights`](../knowledge/sp5-framework/outputs/alerts-and-insights.md): alerts that close themselves breed "no open alert means no problem".
+- Red (urgent and important, pushed to the phone): the alert cancelling does not close the ticket. The ticket records the recovery; a person closes it with the cause. This matches the misconception in [`sp5-framework/outputs/alerts-and-insights`](../ai-knowledge/sp5-framework/outputs/alerts-and-insights.md): alerts that close themselves breed "no open alert means no problem".
 - Orange (urgent, not important): the ticket may close with the alert, with the recovery recorded; the end-of-day review reads the closed ones.
 - Re-trigger within a debounce window (proposal: 30 minutes) appends to the open ticket and sends no new page.
 - Two topologies:
@@ -433,7 +433,7 @@ A question rarely gives all six parts of a threshold, and the customer's VCF Ope
 
 | Part | Today | Target |
 |---|---|---|
-| [`knowledge/catalog/`](../knowledge/catalog) | 2 threshold files, joined by name | 6 files (section 8), joined by reading key |
+| [`ai-knowledge/catalog/`](../ai-knowledge/catalog) | 2 threshold files, joined by name | 6 files (section 8), joined by reading key |
 | Catalog load ([`harness/catalog_database.py`](../harness/catalog_database.py)) | Tables `thresholds` (with `use`), `kpi`, `bands` (capacity model rows) | Tables `readings`, `reading_names`, `kpi`, `tests` (sli, rule, symptom), `targets` (sla, kai, ksi), `models`, `model_inputs`, `decisions`, `alerts`, `alert_symptoms` |
 | Name to reading | Fuzzy score on English names | Exact match on `names` and external keys first; fuzzy only as fallback, marked as a guess |
 | Lookup | Returns rows | Extends the existing `catalog` tool with `value`, `use`, `class`: returns the verdict per use, `why`, "not comparable" for other readings, "depends on" for missing parts. One tool, not a new one: each tool costs prompt tokens and choice errors for a 32B LLM |
@@ -494,5 +494,5 @@ A question rarely gives all six parts of a threshold, and the customer's VCF Ope
 ## Sources
 - Broadcom TechDocs, VCF 9.0: [Alert Definition Best Practices](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/infrastructure-operations/configuring-alerts-and-actions/defining-alerts-best-practices.html).
 - Broadcom TechDocs, VCF 9.1: [Add a Virtual Machine CPU Usage Symptom to the Alert Definition](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/infrastructure-operations/configuring-alerts-and-actions/create-a-problem-alert-definition/add-a-virtual-machine-cpu-usage-symptom-to-the-alert-definition.html).
-- Knowledge base: [`sp5-framework/performance/kpi-vs-sla`](../knowledge/sp5-framework/performance/kpi-vs-sla.md), [`sp5-framework/outputs/alert-design`](../knowledge/sp5-framework/outputs/alert-design.md), [`sp5-framework/outputs/alerts-and-insights`](../knowledge/sp5-framework/outputs/alerts-and-insights.md), [`vcf-operations/alert-definitions`](../knowledge/vcf-operations/alert-definitions.md), the cluster models, `close-for-business`, [`sp5-framework/observability/thresholds`](../knowledge/sp5-framework/observability/thresholds.md).
+- Knowledge base: [`sp5-framework/performance/kpi-vs-sla`](../ai-knowledge/sp5-framework/performance/kpi-vs-sla.md), [`sp5-framework/outputs/alert-design`](../ai-knowledge/sp5-framework/outputs/alert-design.md), [`sp5-framework/outputs/alerts-and-insights`](../ai-knowledge/sp5-framework/outputs/alerts-and-insights.md), [`vcf-operations/alert-definitions`](../ai-knowledge/vcf-operations/alert-definitions.md), the cluster models, `close-for-business`, [`sp5-framework/observability/thresholds`](../ai-knowledge/sp5-framework/observability/thresholds.md).
 - Harness: [`harness/catalog_database.py`](../harness/catalog_database.py), [`harness/expert_agent.py`](../harness/expert_agent.py), [`harness/answer_modes.py`](../harness/answer_modes.py), [`harness/upfront_knowledge.py`](../harness/upfront_knowledge.py), [`harness/user_clarification.py`](../harness/user_clarification.py), [`harness/answer_check.py`](../harness/answer_check.py), [`project/tools/rules_check.py`](tools/rules_check.py).

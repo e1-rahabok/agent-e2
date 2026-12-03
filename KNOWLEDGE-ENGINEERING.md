@@ -51,7 +51,7 @@ Arrows: `-->` solid, `..>` dashed.
 | Read | For |
 |---|---|
 | This file | The design: the problem, where knowledge lives, forms, Level 400 and misconceptions, why the structure is so, workflow, releases and health |
-| [placement.md](project/knowledge-rules/placement.md) | Which folder a file goes in; the `knowledge/` tree |
+| [placement.md](project/knowledge-rules/placement.md) | Which folder a file goes in; the `ai-knowledge/` tree |
 | [flows.md](project/knowledge-rules/flows.md) | Health checks, troubleshooting flows, decision trees: vocabulary, order, step format |
 | [metadata.md](project/knowledge-rules/metadata.md) | `retriever_guide` values, every metadata field, the dimensions not to mix |
 | [thresholds.md](project/knowledge-rules/thresholds.md) | What a threshold is, the catalog files, one place per number |
@@ -98,7 +98,7 @@ Colour key: blue = Method (SP5 Framework); green = Product (VMware, hardware); o
 
 Boxes, nested as drawn:
 - n1 **Method | Product**: 1 | Method explains how private cloud is managed. Product is the knowledge of the IT products involved. Each has supporting files, drawn with a dashed outline.
-  - n2 **Method: IT Operations Framework** (Method (SP5 Framework)): The SP5 Framework: how private cloud is managed, with VCF terms and examples. | knowledge/sp5-framework/   57 files
+  - n2 **Method: IT Operations Framework** (Method (SP5 Framework)): The SP5 Framework: how private cloud is managed, with VCF terms and examples. | ai-knowledge/sp5-framework/   57 files
     - n3 **concepts/  14**: the framework across pillars: health check, SLAs, class of service, modelling
     - n4 **observability/  13**: how to read telemetry: input types, interval, units, Triple See Method
     - n5 **outputs/  13**: how insight reaches people: alerts, dashboards, reports, NOC screen
@@ -115,12 +115,12 @@ Boxes, nested as drawn:
     - n16 **guest-os/   16 files** (Guest OS): Windows and Linux above the VM: a separate layer, not VMware products. cpu, memory, storage, system.
     - n17 **catalog/   9 YAML files**: supporting files: exact values loaded into SQLite and looked up by key: vCenter counters, esxtop fields, thresholds, object model, user terms.
 - n18 **Layers of the product**: 2 | Tag: layer. A VM is a virtual motherboard and the Guest OS above it is a separate layer, so the layer that produces a metric decides its home. | Vantage points: a consumer VM is seen from the virtual motherboard, and the provider ESXi from the hypervisor. The same word can mean different things in two layers. | Example: reading ESXi CPU Ready as the host waiting for CPU is wrong, because Ready is a consumer metric. The layer tag keeps the two apart in search.
-  - n19 **guest-os** (Guest OS): Windows or Linux inside the VM Not a Broadcom product, not part of the VM. Folder: knowledge/guest-os/
+  - n19 **guest-os** (Guest OS): Windows or Linux inside the VM Not a Broadcom product, not part of the VM. Folder: ai-knowledge/guest-os/
   - n20 **virtual-motherboard** (Product (VMware, hardware)): The VM as the hypervisor presents it Example: vCPU Ready, the consumer view. Folder: technology/*/metrics/virtual-motherboard/
   - n21 **hypervisor** (Product (VMware, hardware)): ESXi: kernel worlds, schedulers, overhead The provider view of the same resource. Folder: vsphere/architecture/ and metrics/host/
   - n22 **physical** (Product (VMware, hardware)): Cores, memory, NICs, disks The hardware under the hypervisor. Tag only: no folder of its own.
 - n23 **Slices of one fact**: 3 | The folder tree holds one slice. Tags and links hold the others. Retrieval filters on any tag, and the model follows any link. | Tags: scope, technology, pillar, product, object, layer, instance, metric_class. Links: internal_derive, same_name, same_meaning, related. Together they list which files are read together.
-  - n24 **VM CPU Ready** (Product (VMware, hardware)): knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md One metric, one object type, one file. Kind: metric-meaning. Class: contention.
+  - n24 **VM CPU Ready** (Product (VMware, hardware)): ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md One metric, one object type, one file. Kind: metric-meaning. Class: contention.
   - n25 **Technology   (Folder and tag)** (Product (VMware, hardware)): cpu Read contention first, then consumption. Folder: vsphere/technology/cpu/
   - n26 **Object   (Tag and link)** (Product (VMware, hardware)): VirtualMachine Listed in vm-health-check, part of the VM Performance KPI (vm-performance).
   - n27 **Pillar   (Tag and link)** (Method (SP5 Framework)): performance Used by performance-kpi-design and by the cluster KPI in the SP5 Framework.
@@ -138,8 +138,8 @@ Boxes, nested as drawn:
     - n39 **Provenance**: source.document  source.path  status corrections  review_notes Vendor version, draft or reviewed, what to check.
     - n40 **Delivery**: up_front  images The marked misconception goes with every question.
 - n41 **Paths to the model**: 5 | Five ways knowledge reaches the model: retrieved, looked up, given up front, run as code, set as agent instructions. Each fact has one home.
-  - n42 **1  Retrieved** (Applies to all): Mechanisms, metrics, flows knowledge/**/*.md
-  - n43 **2  Looked up exactly** (Applies to all): Units, rollups, thresholds knowledge/catalog/*.yaml
+  - n42 **1  Retrieved** (Applies to all): Mechanisms, metrics, flows ai-knowledge/**/*.md
+  - n43 **2  Looked up exactly** (Applies to all): Units, rollups, thresholds ai-knowledge/catalog/*.yaml
   - n44 **3  Given up front** (Applies to all): Widest misconceptions, pairs up_front lines + glossary
   - n45 **4  Executed as code** (Applies to all): Arithmetic, answer checks harness/*.py
   - n46 **5  Agent instructions** (Applies to all): Conduct for every answer answer_modes.py, expert_agent.py
@@ -178,12 +178,12 @@ Colour key: green = Knowledge; blue = Agent and harness code; orange = Model; gr
 
 Boxes, nested as drawn:
 - n1 **1  Retrieved when a question needs it** (Route and result): Too large to send with every question: about 327K tokens.
-- n2 **knowledge/**/*.md** (Knowledge): Mechanisms, metrics, misconceptions, flows
+- n2 **ai-knowledge/**/*.md** (Knowledge): Mechanisms, metrics, misconceptions, flows
 - n3 **Search and links** (Route and result): The agent plans the reading set
 - n4 **Reading set** (Route and result)
 - n5 **Model** (Model): Reads the reading set, the exact values, the up-front block and the rules.
 - n6 **2  Looked up exactly** (Route and result): An exact value must not depend on ranking or on the model's memory.
-- n7 **knowledge/catalog/*.yaml** (Knowledge): Units, rollups, thresholds, user terms
+- n7 **ai-knowledge/catalog/*.yaml** (Knowledge): Units, rollups, thresholds, user terms
 - n8 **Lookup by key in SQLite** (Route and result): Loaded at start-up, not chunked
 - n9 **Exact values** (Route and result)
 - n10 **3  Given up front, every question** (Route and result): A confident wrong belief is never looked up, so the correction must be in place first.
@@ -201,12 +201,12 @@ Boxes, nested as drawn:
 - n22 **Every answer** (Route and result)
 
 Arrows (from, to, label):
-- n1 1  Retrieved when a question needs it --> n2 knowledge/**/*.md
-- n2 knowledge/**/*.md --> n3 Search and links
+- n1 1  Retrieved when a question needs it --> n2 ai-knowledge/**/*.md
+- n2 ai-knowledge/**/*.md --> n3 Search and links
 - n3 Search and links --> n4 Reading set
 - n4 Reading set --> n5 Model
-- n6 2  Looked up exactly --> n7 knowledge/catalog/*.yaml
-- n7 knowledge/catalog/*.yaml --> n8 Lookup by key in SQLite
+- n6 2  Looked up exactly --> n7 ai-knowledge/catalog/*.yaml
+- n7 ai-knowledge/catalog/*.yaml --> n8 Lookup by key in SQLite
 - n8 Lookup by key in SQLite --> n9 Exact values
 - n9 Exact values --> n5 Model
 - n10 3  Given up front, every question --> n11 up_front lines and glossary.md
@@ -235,22 +235,22 @@ Arrows: `-->` solid, `..>` dashed.
 
 | Path | Holds | Home | Why this path |
 |---|---|---|---|
-| Retrieved when a question needs it | Mechanisms, metrics, misconceptions, flows | `knowledge/**/*.md` (indexed) | About 320K tokens (November 2026; [`project/tools/knowledge_stats.py`](project/tools/knowledge_stats.py) prints the current figure), too large to send with every question |
-| Looked up exactly | Units, rollups, statistics levels, thresholds, user terms | `knowledge/catalog/*.yaml` (loaded into SQLite) | An exact value must not depend on ranking or on the model's memory |
-| Given up front, every question | Misconceptions with the widest reach, confusable pairs | Built by [`harness/upfront_knowledge.py`](harness/upfront_knowledge.py) from the `## Misconceptions` lines marked `up_front` in their files and from [`knowledge/glossary.md`](knowledge/glossary.md) | A confident wrong belief is never looked up, so the correction must be in place before the model reasons |
+| Retrieved when a question needs it | Mechanisms, metrics, misconceptions, flows | `ai-knowledge/**/*.md` (indexed) | About 320K tokens (November 2026; [`project/tools/knowledge_stats.py`](project/tools/knowledge_stats.py) prints the current figure), too large to send with every question |
+| Looked up exactly | Units, rollups, statistics levels, thresholds, user terms | `ai-knowledge/catalog/*.yaml` (loaded into SQLite) | An exact value must not depend on ranking or on the model's memory |
+| Given up front, every question | Misconceptions with the widest reach, confusable pairs | Built by [`harness/upfront_knowledge.py`](harness/upfront_knowledge.py) from the `## Misconceptions` lines marked `up_front` in their files and from [`ai-knowledge/glossary.md`](ai-knowledge/glossary.md) | A confident wrong belief is never looked up, so the correction must be in place before the model reasons |
 | Executed as code | Arithmetic identities, answer checks, user-word mapping; capacity plans and flow branches (code exists, not yet called by the agent: [`harness/AGENT.md`](harness/AGENT.md), section 4.3) | [`harness/arithmetic_calculator.py`](harness/arithmetic_calculator.py), `answer_check.py`, `user_terms.py`; `capacity_calculator.py`, `flow_executor.py` | Small models slip on arithmetic and skip steps; code does not |
 | Agent instructions | Knowledge base first, same-name check, a file for each claim, threshold only with its source, Unsure | [`harness/answer_modes.py`](harness/answer_modes.py) (prompts), [`harness/expert_agent.py`](harness/expert_agent.py) (answer rules) | Conduct for every answer, not a fact about one metric |
 
-- One home per fact. The mechanism lives in `knowledge/`; code and up-front text hold only what they need to act, and point to the file. For example, `arithmetic_calculator.py` converts a summation counter from ms to %, but why Ready is a summation counter is explained in the Ready file. Each up-front misconception ends with `See <id>`.
+- One home per fact. The mechanism lives in `ai-knowledge/`; code and up-front text hold only what they need to act, and point to the file. For example, `arithmetic_calculator.py` converts a summation counter from ms to %, but why Ready is a summation counter is explained in the Ready file. Each up-front misconception ends with `See <id>`.
 - Up-front text reaches every answer, while a retrieved file reaches only the answers that find it. A wrong up-front line or prompt rule therefore costs more than a wrong metric file, and it is reviewed first.
-- All the domain knowledge the author reviews lives in `knowledge/`, whatever its path to the model. Every knowledge file is indexed, and the up-front block is built from marked lines of those files, so no fact has a second, unindexed copy. `knowledge/` is not the same as chunked prose: the catalog is loaded, not chunked.
+- All the domain knowledge the author reviews lives in `ai-knowledge/`, whatever its path to the model. Every knowledge file is indexed, and the up-front block is built from marked lines of those files, so no fact has a second, unindexed copy. `ai-knowledge/` is not the same as chunked prose: the catalog is loaded, not chunked.
 - Not deployed: `project/` (lint, allowed tags, moved ids, source notes) and `benchmark/`. They check the knowledge and hold nothing the agent reads.
 - Guard: lint rejects hidden text and instruction-like phrases in every knowledge file and benchmark prompt (`injection_patterns` in [`project/tools/rules_check_values.yaml`](project/tools/rules_check_values.yaml)). Knowledge reaches the model as trusted text, so nothing in it may read as an instruction.
 
 ### Example: VM CPU Ready on every path
 | Path | Where | What it holds |
 |---|---|---|
-| Retrieved | [`ready`](knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md) | The mechanism, `internal_derive` to `vcpu-states` and `provider-consumer`, and misconception lines such as "Ready 2% is always low" → read it against Run |
+| Retrieved | [`ready`](ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md) | The mechanism, `internal_derive` to `vcpu-states` and `provider-consumer`, and misconception lines such as "Ready 2% is always low" → read it against Run |
 | Looked up | `vcenter-counters.yaml`, row `cpu.ready`; `thresholds-performance.yaml`, row "Peak CPU Ready among any vCPU (%)" | Unit, rollup, statistics level and page; the 20-second limits, with `kb` pointing to the file that explains them |
 | Up front | The `provider-consumer` line marked `up_front` | "ESXi CPU Ready is high, so the host waits for CPU" → Ready is a consumer metric |
 | Glossary and term map | Entries Readiness and Max Limited; the term-map row for "steal time" | The user's words lead to the Ready file |
@@ -261,16 +261,16 @@ Arrows: `-->` solid, `..>` dashed.
 ## 3. Knowledge forms
 | Form | Holds | Home | Why this form |
 |---|---|---|---|
-| Structured prose | Mechanisms, reasons, edge cases | `knowledge/**/*.md` | Reasons need prose, and one fact per bullet keeps a mistake to one line |
+| Structured prose | Mechanisms, reasons, edge cases | `ai-knowledge/**/*.md` | Reasons need prose, and one fact per bullet keeps a mistake to one line |
 | Misconceptions | Wrong readings and their correction | `## Misconceptions` in each file | The wrong conclusion, in the user's words, retrieves its correction |
 | Metadata tags | Kind of file (`retriever_guide`), scope, technology, pillar, product, object, layer, instance, metric class | `## Metadata` yaml ([metadata.md](project/knowledge-rules/metadata.md)) | One file is found from several perspectives; tags filter retrieval |
 | Links | Same name, same meaning, derived from, related | `same_name`, `same_meaning`, `internal_derive`, `related` | The expert's mental map: which facts are read together |
-| Folder hierarchy | The method (SP5 Framework) and the product (VCF 9.x) kept apart; inside the product, metrics by technology and KPIs by object | `knowledge/` | One tree, in the order the author reviews; links and tags give the other views |
-| Catalog | Units, rollups, statistics levels, esxtop fields, thresholds, object model | `knowledge/catalog/*.yaml` → SQLite | Exact values must not depend on retrieval luck |
+| Folder hierarchy | The method (SP5 Framework) and the product (VCF 9.x) kept apart; inside the product, metrics by technology and KPIs by object | `ai-knowledge/` | One tree, in the order the author reviews; links and tags give the other views |
+| Catalog | Units, rollups, statistics levels, esxtop fields, thresholds, object model | `ai-knowledge/catalog/*.yaml` → SQLite | Exact values must not depend on retrieval luck |
 | Flows | Order of checks: health check, troubleshooting, decision tree | Files with `retriever_guide` health-check, troubleshooting or decision-tree; the Mermaid chart is the master of the structure, the numbered steps follow it (lint checks both agree); placed at the entry point, handing off to another flow at an object or realm boundary | Small models skip steps. Today the reading plan puts the flow first and the model follows its steps; executable steps, where code takes the branch, are still to build (Q-E2-166) |
 | Formulas and calculator | Conversions and identities (summation ms ↔ %, KB vs kb) | [`harness/arithmetic_calculator.py`](harness/arithmetic_calculator.py), formulas in files | Arithmetic is where models slip |
 | Images with text twins | The author's diagrams and charts | `images/` folders | Search reads words, not pixels: the text twin lets the image be found, and it costs fewer tokens than the image |
-| Terminology | Vocabulary, confusable pairs | [`knowledge/glossary.md`](knowledge/glossary.md) | Wrong words produce wrong reasoning (Usage vs Utilization, KPI vs SLA) |
+| Terminology | Vocabulary, confusable pairs | [`ai-knowledge/glossary.md`](ai-knowledge/glossary.md) | Wrong words produce wrong reasoning (Usage vs Utilization, KPI vs SLA) |
 | Provenance | Source and version, what is still to check, status | metadata; evidence in the source note | Every fact can be traced and challenged |
 | Rules as code | Architecture and writing rules (project, not deployed) | [`project/tools/rules_check.py`](project/tools/rules_check.py), `rules_check_values.yaml` | A rule that a script checks cannot drift |
 | Executable expectations | Expert answers and the misconception a non-expert holds | [`benchmark/questions/`](benchmark/questions) | Shows that the knowledge changes answers |
@@ -409,7 +409,7 @@ This is the one definition of the levels, and the benchmark uses it ([`benchmark
 | A `## Misconceptions` section in every metric file | A true observation read to the wrong conclusion. See section 4. |
 
 - Files are a topic, not a page count: the median is about 600 words, and a concept with many parts (memory tiering, overhead) runs to about 2,800. Size is held by the section, the unit of retrieval, not by the file.
-- Two kinds of file carry two object types, on purpose: `comparisons/` files, which set objects side by side, and [`cluster/metrics/availability`](knowledge/vsphere/object-types/cluster/metrics/availability.md), which keeps its ESXi part because the cluster score is built from the host scores, until the availability model after 1.0 ([project/plan.md](project/plan.md), section Knowledge base).
+- Two kinds of file carry two object types, on purpose: `comparisons/` files, which set objects side by side, and [`cluster/metrics/availability`](ai-knowledge/vsphere/object-types/cluster/metrics/availability.md), which keeps its ESXi part because the cluster score is built from the host scores, until the availability model after 1.0 ([project/plan.md](project/plan.md), section Knowledge base).
 - A complete metric file stays its own file and is not merged into a `comparisons/` file. The reading plan reads a named file whole, so a merged file would load a large file for a question about one counter.
 - A file that is not tagged, linked and placed in the right folder is found only by its words, which is why lint checks tags and links. How the agent plans with this structure: [`harness/AGENT.md`](harness/AGENT.md), sections 4.2 and 6.
 
@@ -487,3 +487,48 @@ Arrows: `-->` solid, `..>` dashed.
 | Source notes cited by no knowledge file | Evidence with no trace to the knowledge |
 
 - Contradictions are found by review, not by a script: the question bank audit and the knowledge review list them ([project/plan.md](project/plan.md), section Knowledge base). The digest step (section 6, step 3) prevents new ones.
+
+## 8. The knowledge model
+
+How the knowledge is organised for people and checked for completeness. The workspace's [knowledge model](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/knowledge-model.md) states it for the three consumers; this section holds what Agent E2 does with it (R-E2-028 in [knowledge-export.md](project/requirements/knowledge-export.md)).
+
+### Scope: Day 2
+
+The knowledge covers running an existing private cloud: monitoring, troubleshooting and planning. Design, installation, building, configuration and upgrades are out (SCOPE-2 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md)), because they change with each release. A setting stays in where it affects performance, capacity or availability, as the `what-to-set` files do.
+
+### Three learning paths
+
+The paths are how a reader looks for the technical knowledge. The SP5 framework (strategy, SLA, the operating model, people and process) sits outside them and is read in its own order.
+
+| Path | Topics | Tags it comes from |
+|---|---|---|
+| Object | Guest OS, VM, ESXi, cluster, datastore | `object`, `product` |
+| Technology | CPU, memory, storage, network | `technology` |
+| Operations | performance, capacity, availability, configuration | `pillar` |
+
+- Each path is a start and branches to the other two, so one end page is reached by six routes.
+- The products (vSphere, vSAN, NSX, VCF Operations, Kubernetes, Windows, Linux) fold into the objects they hold.
+- Security and value are read with the framework: the Book treats them for the whole cloud, at no object's level.
+- Configuration and inventory are not pillars: they sit under all five. A `what-to-set` file appears under the pillars its `pillar` tag names.
+
+### Four lenses as a completeness check
+
+A topic is complete when each lens has a file for it. The lenses check coverage and tell a reader what is missing; they do not navigate.
+
+| Lens | Question it answers | Forms that serve it |
+|---|---|---|
+| How it works | What happens inside the technology | `how-it-works` |
+| How it is measured | What a counter counts: where, how often, with which statistic | `metric-meaning`, the catalog |
+| How it is managed | KPIs, class of service, capacity and performance practice | the SP5 framework, `what-to-set`, `health-check`, `decision-tree` |
+| How it fails | Diagnosis, often across several areas and systems | `troubleshooting` |
+
+- `term-meaning`, the glossary, serves search and sits under no lens.
+- [`project/tools/rules_check.py`](project/tools/rules_check.py) reads this table: each value of `retriever_guide` except `term-meaning` is named in exactly one lens row, and a form under no lens fails the check (T-E2-028a).
+
+### Forms after release 1.0
+
+These forms are named here and not built in release 1.0 (SCOPE-16 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md)):
+
+- Workload footprints: for each recurring pattern (backup window, antivirus scan, patching night, batch job, boot storm), its shape across metrics, objects and time.
+- Investigations over several steps: a flow that crosses areas and goes back in time.
+- "At large scale" notes, added where the answer changes for thousands of VMs and many vCenters.

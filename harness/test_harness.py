@@ -1,5 +1,7 @@
 """Tests for the harness tools. Run: python3 -m unittest harness/test_harness.py (from the repository root)."""
+import ipaddress
 import os
+import socket
 import sys
 import json
 import time
@@ -588,7 +590,7 @@ class RelatedTierTest(unittest.TestCase):
 
 
 class TermMapTest(unittest.TestCase):
-    """knowledge/catalog/user-terms.yaml read by harness/user_terms.py."""
+    """ai-knowledge/catalog/user-terms.yaml read by harness/user_terms.py."""
 
     def test_user_words_map_to_kb_terms_and_files(self):
         import user_terms
@@ -955,9 +957,19 @@ class WebTest(unittest.TestCase):
                         '{"url": "https://blog.example.com/x", "title": "blog", "content": "x"}]}', 'application/json')
             return self.PAGE, 'text/html'
         public_web_lookup._get = fake
+        self._gai = socket.getaddrinfo
+
+        def resolve(host, *a, **k):  # offline: a name resolves to a public address; an IP literal stays itself
+            try:
+                ipaddress.ip_address(host)
+                return self._gai(host, *a, **k)
+            except ValueError:
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('93.184.216.34', 0))]
+        socket.getaddrinfo = resolve
 
     def tearDown(self):
         self.web._get = self._get
+        socket.getaddrinfo = self._gai
 
     def test_fetch_reads_text_and_drops_scripts_and_menus(self):
         p = self.web.fetch('https://techdocs.broadcom.com/x.html', 'VM contention dashboard', {})
@@ -970,6 +982,53 @@ class WebTest(unittest.TestCase):
         for u in ('http://127.0.0.1/x', 'http://10.20.0.5/x', 'file:///etc/passwd'):
             self.assertIn('error', self.web.fetch(u, 'q', {}))
         self.assertEqual(self.calls, [])
+
+    def test_unresolvable_host_refused(self):
+        socket.getaddrinfo = lambda *a, **k: (_ for _ in ()).throw(socket.gaierror('no such host'))
+        self.assertIn('error', self.web.fetch('https://nowhere.invalid/x', 'q', {}))
+        self.assertEqual(self.calls, [])
+
+    def test_redirect_to_a_local_address_is_refused(self):
+        """T-WS-037b, SEC-8: a public page that redirects to 127.0.0.1 is refused and the local server is never asked."""
+        import http.server
+        import threading
+        import unittest.mock
+        hits = []
+
+        class Secret(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'internal secret')
+
+            def log_message(self, *a):
+                pass
+        secret = http.server.HTTPServer(('127.0.0.1', 0), Secret)
+        target = f'http://127.0.0.1:{secret.server_port}/secret'
+
+        class Redirect(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302)
+                self.send_header('Location', target)
+                self.end_headers()
+
+            def log_message(self, *a):
+                pass
+        front = http.server.HTTPServer(('127.0.0.1', 0), Redirect)
+        for srv in (secret, front):
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            self.addCleanup(srv.server_close)
+            self.addCleanup(srv.shutdown)
+        real = self.web._checked_addresses
+        # the first host stands for a public page that the test reaches on this machine; every other host is checked for real
+        with unittest.mock.patch.object(self.web, '_checked_addresses', lambda h: ['127.0.0.1'] if h == 'start.test' else real(h)), \
+                unittest.mock.patch('urllib.request.getproxies', lambda: {}):
+            self.web._get = self._get
+            r = self.web.fetch(f'http://start.test:{front.server_port}/', 'q', {})
+        self.assertIn('error', r)
+        self.assertIn('not a public address', r['error'])
+        self.assertEqual(hits, [])
 
     def test_allow_list(self):
         self.assertIn('error', self.web.fetch('https://blog.example.com/x', 'q', {'allow_hosts': ['broadcom.com']}))
@@ -1366,7 +1425,7 @@ class AnswerServiceTest(unittest.TestCase):
         text = ('Use these flows:\n- CPU Ready or Co-stop: `vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`.\n'
                 '- Network: vsphere/technology/network/metrics/host/packets-dropped.\n'
                 'Its VMs wait (`sp5-framework/performance/cluster-performance`) [vsphere/a/b, vsphere/c/d]. '
-                'See **knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md**. Or `vsphere/made/up-file`.\n'
+                'See **ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md**. Or `vsphere/made/up-file`.\n'
                 'Keep [1], (optional), read/write, 10/20/30, https://x.example/vsphere/technology/a and 5/2 = 2.5 [arithmetic_calculator.py: 5 / 2]')
         out = answer_service.no_file_refs(text, DOCS)
         title = DOCS['vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high'].title
@@ -1523,15 +1582,15 @@ class AnswerServiceTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             base = f'http://127.0.0.1:{server.server_address[1]}'
-            with urllib.request.urlopen(base + '/v1/health') as r:
+            with urllib.request.urlopen(base + '/v1/health') as r:  # nosec B310 (test of a local server, an http address built in the test)
                 self.assertTrue(json.loads(r.read())['ok'])
             req = urllib.request.Request(base + '/v1/answer', data=json.dumps({'question': 'What does CPU Ready mean?'}).encode(),
                                          headers={'Content-Type': 'application/json'})
-            with urllib.request.urlopen(req) as r:
+            with urllib.request.urlopen(req) as r:  # nosec B310 (test of a local server, an http address built in the test)
                 self.assertIn(json.loads(r.read())['type'], ('answer', 'clarify'))
             bad = urllib.request.Request(base + '/v1/answer', data=b'{}', headers={'Content-Type': 'application/json'})
             with self.assertRaises(urllib.error.HTTPError) as e:
-                urllib.request.urlopen(bad)
+                urllib.request.urlopen(bad)  # nosec B310 (test of a local server, an http address built in the test)
             self.assertEqual(e.exception.code, 400)
         finally:
             server.shutdown()
@@ -1646,7 +1705,7 @@ class UserSuggestionsTest(unittest.TestCase):
             body = json.dumps({'facts': {'object': {'kind': 'cluster'}, 'pillar': 'Performance',
                                          'kpis': [_kpi('Cluster Performance', [92] * 288)]}}).encode()
             req = urllib.request.Request(f'http://127.0.0.1:{server.server_port}/v1/suggest', body, {'Content-Type': 'application/json'})
-            out = json.loads(urllib.request.urlopen(req).read())
+            out = json.loads(urllib.request.urlopen(req).read())  # nosec B310 (test of a local server, an http address built in the test)
             self.assertEqual(out['situation']['level'], 'good')
             self.assertEqual(len(out['questions']), 3)
         finally:
@@ -1943,7 +2002,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
         req = urllib.request.Request(url + path, data=data, headers={'Content-Type': 'application/json', **(headers or {})})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:  # nosec B310 (test of a local server, an http address built in the test)
                 return r.status, json.loads(r.read()), dict(r.headers)
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read() or b'{}'), dict(e.headers)
@@ -2041,7 +2100,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertTrue(out['sources'])
         for s in out['sources']:
             self.assertEqual(set(s), {'id', 'title'})
-            self.assertTrue(os.path.isfile(os.path.join(knowledge_loader.ROOT, 'knowledge', s['id'] + '.md')))
+            self.assertTrue(os.path.isfile(os.path.join(knowledge_loader.ROOT, knowledge_loader.KNOWLEDGE_DIR, s['id'] + '.md')))
         self.assertEqual([s['title'] for s in out['sources']], [DOCS[i].title for i in out['files_read'] if i in DOCS])
         self.assertEqual(out['lead'], '')
         trace = svc.traces.get(out['trace_id'])
@@ -2126,8 +2185,89 @@ class AnswerServiceCallsTest(unittest.TestCase):
     def test_a_body_above_40_mb_is_refused(self):  # T-E2-014c
         model = ServiceWithModel()
         url = self.serve(self.service(model))
-        status, _, _ = self.call(url, '/v1/answer', raw=b'{"question": "' + b'a' * (41 * 1024 * 1024) + b'"}')
+        # R-E2-035: the service answers from the header and reads none of the body, so a client that is still sending
+        # sees the connection close. The client reads the answer while it sends and ignores the broken pipe (urllib cannot).
+        import socket
+        import threading
+        body = b'{"question": "' + b'a' * (41 * 1024 * 1024) + b'"}'
+        with socket.create_connection(('127.0.0.1', int(url.rsplit(':', 1)[1])), timeout=30) as s:
+            def send():
+                try:
+                    s.sendall(f'POST /v1/answer HTTP/1.0\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n'.encode() + body)
+                except OSError:
+                    pass
+            sender = threading.Thread(target=send, daemon=True)
+            sender.start()
+            data = b''
+            try:
+                while b'\r\n' not in data:
+                    chunk = s.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+            except OSError:
+                pass
+        status = int(data.split(b' ', 2)[1]) if data else None
         self.assertEqual(status, 413)
+        self.assertEqual(model.log, [])
+
+    # R-E2-035
+    def test_the_service_starts_without_a_secret_only_on_the_loopback(self):  # T-E2-035a
+        import unittest.mock
+        all_interfaces = '0.0.0.0'  # nosec B104 (a test that the service refuses this bind address)
+        for host in (all_interfaces, '::', '10.20.0.5'):
+            with self.assertRaises(SystemExit, msg=host) as e:
+                answer_service.check_start(host, False, {})
+            self.assertIn('AGENT_E2_SECRET', str(e.exception))
+            self.assertIn('AGENT_E2_SECRET_PCM_DEMO', str(e.exception))
+        for host in ('127.0.0.1', '127.1.2.3', '::1', 'localhost'):
+            answer_service.check_start(host, False, {})
+        with self.assertRaises(SystemExit):
+            answer_service.check_start('127.0.0.1', False, {'AGENT_E2_REQUIRE_SECRET': '1'})
+        answer_service.check_start('127.0.0.1', True, {'AGENT_E2_REQUIRE_SECRET': '1'})
+        answer_service.check_start(all_interfaces, True, {})
+        # through main(): refused before the service is built or a socket is opened
+        env = {k: v for k, v in os.environ.items() if not k.startswith('AGENT_E2_')}
+        for argv, secrets, ok in ((['--host', all_interfaces], {}, False), (['--host', '::'], {}, False), (['--host', '10.20.0.5'], {}, False),
+                                  (['--host', all_interfaces], {'AGENT_E2_SECRET_PCM_DEMO': 'x'}, True), (['--host', '127.0.0.1'], {}, True),
+                                  (['--host', '127.0.0.1'], {'AGENT_E2_REQUIRE_SECRET': '1'}, False)):
+            with unittest.mock.patch.dict(os.environ, {**env, **secrets}, clear=True), \
+                    unittest.mock.patch('sys.argv', ['answer_service', '--mock', *argv]), \
+                    unittest.mock.patch.object(answer_service, 'Service') as built, \
+                    unittest.mock.patch.object(answer_service, 'ThreadingHTTPServer') as bound:
+                built.return_value.model, built.return_value.docs = 'mock', []
+                if ok:
+                    answer_service.main()
+                    self.assertTrue(bound.called, (argv, secrets))
+                else:
+                    with self.assertRaises(SystemExit):
+                        answer_service.main()
+                    self.assertFalse(built.called or bound.called, (argv, secrets))
+
+    def test_a_bad_or_oversized_content_length_is_refused_from_its_header(self):  # T-E2-035b
+        import socket
+        model = ServiceWithModel()
+        url = self.serve(self.service(model))
+        port = int(url.rsplit(':', 1)[1])
+
+        def send(length, body=b''):
+            with socket.create_connection(('127.0.0.1', port), timeout=10) as s:
+                s.sendall(f'POST /v1/answer HTTP/1.0\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {length}\r\n\r\n'.encode() + body)
+                data = b''
+                while True:
+                    chunk = s.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+            return int(data.split(b' ', 2)[1])
+        for value in ('-5', '1_0', '+5', 'abc', ' 5x'):
+            self.assertEqual(send(value, b'{}'), 400, value)
+            self.assertEqual(self.call(url, '/v1/health')[0], 200, value)   # the server answers the next request
+        max_body = 41943040
+        started = time.time()
+        self.assertEqual(send(max_body + 1, b'0123456789'), 413)           # ten bytes sent of 40 MB: the answer does not wait for the rest
+        self.assertLess(time.time() - started, 5)
+        self.assertEqual(self.call(url, '/v1/health')[0], 200)
         self.assertEqual(model.log, [])
 
     # R-E2-015, R-E2-018

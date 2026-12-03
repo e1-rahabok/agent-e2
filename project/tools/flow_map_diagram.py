@@ -55,7 +55,7 @@ def chart(docs):
     # A click opens the flow file in a new tab (a Mermaid click line); whether GitHub lets it through is tested by the author.
     for i in sorted(edges):
         title = docs[i].title.replace('"', "'")
-        lines.append(f'  click {node[i]} "{BLOB}knowledge/{i}.md" "{title}" _blank')
+        lines.append(f'  click {node[i]} "{BLOB}ai-knowledge/{i}.md" "{title}" _blank')
     lines.append('```')
     return '\n'.join(lines)
 

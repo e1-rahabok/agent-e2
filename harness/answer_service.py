@@ -20,7 +20,7 @@ section Agent E2 in PCM). The answer is the shipped pipeline, `answer_modes.conv
             "sources": [{"id": "<knowledge file id>", "title": "..."}, ...], "attachments_read": [...], "missing_facts": [...],
             "trace_id": "...", "elapsed_s": n, "stage_seconds": {"<stage>": n, ...},
             "usage": {"model_calls": n, "prompt_tokens": n, "completion_tokens": n}}
-    sources: the knowledge files the answer used, each opening at `knowledge/<id>.md`; the text holds no file ID.
+    sources: the knowledge files the answer used, each opening at `ai-knowledge/<id>.md`; the text holds no file ID.
     attachments_read: per image, what was read from it. missing_facts: the facts a feature needed and the call lacked (the
     table below), and each value that reads "No data"; the answer says what the page did not supply and gives no value for it.
     trace_id: GET /v1/traces/<trace_id> returns, for 30 days, what Agent E2 read, computed and checked (attachments by name,
@@ -83,6 +83,7 @@ Run: python3 harness/answer_service.py [--config harness/service_config.yaml]
 """
 import argparse
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -189,8 +190,8 @@ TREND_LINE = re.compile(r'across the window \(\d+ points\)')
 PART_LINE = re.compile(r'sub-metrics', re.I)
 MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 ISO_TIME = re.compile(r'\b(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)?')
-# A knowledge path: a top folder of knowledge/ and one or more parts, optional knowledge/ prefix and .md suffix; not inside a URL.
-KB_PATH = r'(?<![\w/.:-])(?:knowledge/)?(?:{tops})(?:/[\w.-]*\w)+?(?:\.md)?(?![\w/-])'
+# A knowledge path: a top folder of ai-knowledge/ and one or more parts, optional ai-knowledge/ prefix and .md suffix; not inside a URL.
+KB_PATH = r'(?<![\w/.:-])(?:ai-knowledge/)?(?:{tops})(?:/[\w.-]*\w)+?(?:\.md)?(?![\w/-])'
 # Wrappers a model puts around a path: `x`, **x**, [x], [x, y], (x), (see `x`) and harness notes [file.py: ...].
 HARNESS_NOTE = re.compile(r'[ \t]*\[[\w-]+\.(?:py|js|ya?ml|json)\b[^\[\]\n]*\]')
 # A question on whether the cluster can take more VMs (or is open or closed): the close-for-business opening answers it.
@@ -389,7 +390,7 @@ def no_file_refs(text, docs):
     text = re.sub(rf'[ \t]*[(\[]\s*{many}\s*[)\]]', '', text, flags=re.I)
 
     def title(m):
-        key = re.sub(r'^knowledge/|\.md$', '', m.group('p'))
+        key = re.sub(r'^ai-knowledge/|\.md$', '', m.group('p'))
         d = docs.get(key)
         if d is not None and getattr(d, 'title', None):
             return d.title
@@ -550,7 +551,7 @@ class Service:
                                      (self.cfg.get('provider_order') or {}).get(self.model))
 
     def doc_for(self, file):
-        """The document of a file ID as `sources` gives it (the path under knowledge/ without .md), or of the ID the document
+        """The document of a file ID as `sources` gives it (the path under ai-knowledge/ without .md), or of the ID the document
         names itself, or None."""
         return next((d for d in self.docs.values() if file_id(d) == file), self.docs.get(file))
 
@@ -694,8 +695,8 @@ class Service:
 
 
 def file_id(doc):
-    """A knowledge file's ID for the caller: its path under knowledge/ without .md, so `knowledge/<id>.md` opens it."""
-    return os.path.relpath(doc.path, os.path.join(knowledge_loader.ROOT, 'knowledge'))[:-3]
+    """A knowledge file's ID for the caller: its path under ai-knowledge/ without .md, so `ai-knowledge/<id>.md` opens it."""
+    return os.path.relpath(doc.path, os.path.join(knowledge_loader.ROOT, knowledge_loader.KNOWLEDGE_DIR))[:-3]
 
 
 def _stage(name):
@@ -709,6 +710,36 @@ def _shown(line):
     line = re.sub(r'\s*\[arithmetic_calculator\.py:.*\]\s*$', '', line)
     line = re.sub(r'\s*(?:Say this first\.|give the range and do not call a move a drop\.)\s*$', '', line).lstrip('- ').strip()
     return screen_time(line)
+
+
+def content_length(raw):
+    """The body length a Content-Length header states, or None when it is not made only of the ASCII digits 0 to 9
+    (`-5`, `1_0`, `+5`, `abc`). An absent header is 0 (R-E2-035)."""
+    if raw is None or raw == '':
+        return 0
+    return int(raw) if raw.isascii() and raw.isdigit() else None
+
+
+def is_loopback(host):
+    """Whether a bind address is a loopback address: 127.0.0.0/8, ::1 or localhost. 0.0.0.0 and :: are not (R-E2-035)."""
+    if host.lower() == 'localhost':
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def check_start(host, has_secret, environ=None):
+    """Refuse to start without any secret off the loopback, and anywhere with AGENT_E2_REQUIRE_SECRET=1 (R-E2-035).
+    Raises SystemExit with a message that names both variables."""
+    env = os.environ if environ is None else environ
+    if has_secret:
+        return
+    required = env.get('AGENT_E2_REQUIRE_SECRET') == '1'
+    if required or not is_loopback(host):
+        why = 'AGENT_E2_REQUIRE_SECRET=1 is set' if required else f'it would listen on {host}, which is not a loopback address'
+        raise SystemExit(f'Agent E2 refuses to start with no secret: {why}. Set AGENT_E2_SECRET (isvara.io) or AGENT_E2_SECRET_PCM_DEMO (the PCM demo).')
 
 
 def handler_for(service, secret=None, max_body=41943040, secrets=None):
@@ -763,15 +794,12 @@ def handler_for(service, secret=None, max_body=41943040, secrets=None):
                 return self.send(404, {'error': 'not found'})
             if not self.allowed():
                 return self.send(401, {'error': 'unauthorised'})
-            size = int(self.headers.get('Content-Length') or 0)
+            size = content_length(self.headers.get('Content-Length'))
+            if size is None:   # R-E2-035: not made only of the digits 0 to 9; the answer comes from the header, no body is read
+                self.close_connection = True
+                return self.send(400, {'error': 'Content-Length must be a whole number of bytes'}, {'Connection': 'close'})
             if size > max_body:
                 self.close_connection = True
-                left = min(size, 256 * 1024 * 1024)   # read what was sent, so the caller sees the reply
-                while left > 0:
-                    chunk = self.rfile.read(min(65536, left))
-                    if not chunk:
-                        break
-                    left -= len(chunk)
                 return self.send(413, {'error': f'the request is above {max_body // (1024 * 1024)} MB'}, {'Connection': 'close'})
             try:
                 body = json.loads(self.rfile.read(size) or b'{}')
@@ -801,14 +829,15 @@ def main():
     ap.add_argument('--port', type=int, default=8090)
     ap.add_argument('--mock', action='store_true', help='offline MockClient, BM25 only (tests and demos without a model)')
     a = ap.parse_args()
+    secret = os.environ.get('AGENT_E2_SECRET') or None
+    secrets = {'pcm-demo': os.environ.get('AGENT_E2_SECRET_PCM_DEMO') or None}
+    check_start(a.host, bool(secret or any(secrets.values())))
     cfg = yaml.safe_load(open(a.config))
     if a.mock:
         cfg = {**cfg, 'embedding_model': None, 'trace_dir': tempfile.mkdtemp(prefix='agent-e2-mock-traces-')}
     if os.environ.get('AGENT_E2_TRACE_DIR'):
         cfg = {**cfg, 'trace_dir': os.environ['AGENT_E2_TRACE_DIR']}
     service = Service(cfg, MockClient() if a.mock else None)
-    secret = os.environ.get('AGENT_E2_SECRET') or None
-    secrets = {'pcm-demo': os.environ.get('AGENT_E2_SECRET_PCM_DEMO') or None}
     print(f'Agent E2 service on http://{a.host}:{a.port}/v1/answer, model {service.model}, {len(service.docs)} files'
           + (', caller secret required' if secret or any(secrets.values()) else ''))
     ThreadingHTTPServer((a.host, a.port), handler_for(service, secret, cfg.get('max_body_bytes', 41943040), secrets)).serve_forever()

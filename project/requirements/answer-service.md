@@ -22,12 +22,12 @@ Source: SCOPE-6 (Agent E2 in release 1.0: accuracy first, the model, drafts used
 
 - Given the service as deployed for PCM or for isvara.io
 - When `GET /v1/health` is called
-- Then `model` is `google/gemma-4-31b-it`, or a later Gemma version that has passed the answer set (R-E2-006) first
+- Then `model` is `google/gemma-4-31b-it`, or a later Gemma version whose answers the author has rated on the live walk (R-LIVE-039 in private-cloud-manager's live-demo.md); the answer-set pass (R-E2-006) is added after release 1.0
 - And every answer names the same model and the `knowledge_commit` it was written from
 
 Test scenarios:
 - T-E2-001a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): read `model` from `/v1/health` and from one answer; both equal the `model` line of [service_config.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/harness/service_config.yaml).
-- T-E2-001b (anywhere, manual at each model change): the answer-set report for the new model exists and passes before `service_config.yaml` changes.
+- T-E2-001b (anywhere, manual at each model change): before `service_config.yaml` changes, the author has rated the new model's answers on the live walk (R-LIVE-039); after release 1.0, the answer-set report for the new model exists and passes as well.
 
 ### R-E2-002 Every knowledge file is used, drafts included
 
@@ -37,11 +37,11 @@ Source: SCOPE-6; answer to Q-WS-10 ("park this check as after go live. In the me
 
 - Given the knowledge base at one commit, where most files have `status: draft`
 - When the service starts
-- Then it loads every Markdown file under [`knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/knowledge), whatever its status
+- Then it loads every Markdown file under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge), whatever its status
 - And no answer mentions a file's review status
 
 Test scenarios:
-- T-E2-002a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): `files` in `/v1/health` equals the number of Markdown files under [`knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/knowledge), counted with the loader in [harness/knowledge_loader.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/knowledge_loader.py).
+- T-E2-002a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): `files` in `/v1/health` equals the number of Markdown files under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge), counted with the loader in [harness/knowledge_loader.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/knowledge_loader.py).
 - T-E2-002b (anywhere, automated by the answer-set grader of R-E2-005): no answer in the answer-set report contains "draft", "reviewed" or "review status".
 
 ### R-E2-003 Agent E2 looks nothing up on the web
@@ -86,9 +86,9 @@ Test scenarios:
 
 ### R-E2-005 An automated grader scores every answer
 
-Milestone: M8.
+Milestone: after release 1.0 (the author, 2026-12-03: "Defer the judge of answer after release 1").
 
-Why it waits: the pass on the shipped configuration and the author's grade of 20 answers belong to M8 (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)). Before M8 the set runs with each change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
+Why it waits: the grader is built, and its runs, the author's grade of 20 answers and the pass on the shipped configuration wait until after release 1.0 (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)); no release 1.0 gate reads it. The set may run with a change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
 
 Why: the author cannot grade every run (CONSTRAINT-8), and a grader that runs on every change catches a regression before it ships.
 
@@ -112,11 +112,11 @@ Test scenarios:
 
 ### R-E2-006 The answer set passes on the shipped configuration
 
-Milestone: M8.
+Milestone: after release 1.0 (the author, 2026-12-03: "Defer the judge of answer after release 1").
 
-Why it waits: the pass on the shipped configuration and the author's grade of 20 answers belong to M8 (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)). Before M8 the set runs with each change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
+Why it waits: the pass on the shipped configuration and the author's grade of 20 answers wait until after release 1.0, and no release 1.0 gate reads them (DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)). Before then the set may run with each change to what the model reads or to the model: a run under US$10 starts without asking, one of US$10 or more on the author's go (CONSTRAINT-1).
 
-Why: a confident wrong answer is the main risk (RISK-1), so release 1.0 ships only a configuration that passes the set.
+Why: a confident wrong answer is the main risk (RISK-1), so a configuration ships once it passes the set; release 1.0 ships on the author's rating of every answer (R-LIVE-039 in private-cloud-manager's live-demo.md) and this requirement follows it.
 
 Source: SCOPE-6; answers to Q-WS-5 and Q-WS-I3 ("Accuracy matters more"); GOAL-4; Q-WS-90 (the target as written; the gate is set from the first run if that run is far below).
 
@@ -288,7 +288,7 @@ Source: answer to Q-WS-I1; Q-WS-95 (the file limits); the model's context window
 Test scenarios:
 - T-E2-014a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): one call each with a PDF, a 6 MB PNG, 4 CSV files and broken base64; expect 400 and no model call in the mock's log.
 - T-E2-014b (anywhere, the same test): one CSV file of 2 MB (the file limit); expect 400 naming the file and "too large for the model's context", and no model call; one CSV file of 50 KB is accepted.
-- T-E2-014c (anywhere, the same test): a text file declared `image/png` and a PNG declared `text/csv` both return 400; a body of 41 MB returns 413.
+- T-E2-014c (anywhere, the same test): a text file declared `image/png` and a PNG declared `text/csv` both return 400; a request that declares a body of 41 MB returns 413, sent over a raw socket that writes the headers and reads the reply (a client that sends the whole body can fail while sending, before it reads the 413; R-E2-035).
 
 ### R-E2-023 Every answer can be traced for 30 days
 
@@ -332,12 +332,12 @@ Source: answer to Q-WS-45 ("User must be able to click on the cited page"); SCOP
 
 - Given any answer
 - When it is returned
-- Then `sources` lists each knowledge file the answer used, with its `id` (its path under [`knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/knowledge) without `.md`) and its `title`
+- Then `sources` lists each knowledge file the answer used, with its `id` (its path under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge) without `.md`) and its `title`
 - And each `id` is a file that exists at the answer's `knowledge_commit`
 - And the answer text itself holds no file ID or path
 
 Test scenarios:
-- T-E2-016a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): every `sources` id resolves to `knowledge/<id>.md` in the agent-e2 clone; every title equals that file's first heading.
+- T-E2-016a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): every `sources` id resolves to `ai-knowledge/<id>.md` in the agent-e2 clone; every title equals that file's first heading.
 - T-E2-016b (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): the existing `no_file_refs` tests pass.
 
 ### R-E2-022 isvara.io names the article the reader has open
@@ -366,7 +366,7 @@ Source: Q-WS-98 (a secret shared by isvara.io and Agent E2); Q-WS-4 (isvara.io i
 - When a call to any endpoint other than `GET /v1/health` lacks the header `Authorization: Bearer <secret>`, or carries another value
 - Then the service answers HTTP 401 and calls no model
 - And the secret is compared in constant time, and appears in no log, trace, reply or error
-- And without the variable, as on the lab VM where the service listens on the loopback only, every call is accepted
+- And without the variable, as on the lab VM where the service listens on the loopback only, every call is accepted; R-E2-035 says when the service refuses to start without one
 
 Test scenarios:
 - T-E2-024a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): with the variable set, a call without the header and a call with a wrong one both return 401 and the mock records no call; a call with the right header returns 200.
@@ -412,7 +412,7 @@ Why: release 1.0 succeeds only if Agent E2 explains a real lab KPI correctly in 
 
 Source: [GOAL-4](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md) (release 1.0 succeeds when Agent E2 explains a real lab KPI correctly in the live demo); Q-WS-90 (the pass bar); [DESIGN-21](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md) (lab work in M8).
 
-Milestone: M8.
+Milestone: after release 1.0 (the author, 2026-12-03: "Defer the judge of answer after release 1"). In release 1.0 the same two answers are checked by the figure comparison and the author's rating (R-LIVE-039 in private-cloud-manager's live-demo.md).
 
 - Given the 2 live-demo questions of the answer set ([R-E2-004](#r-e2-004-an-answer-set-of-free-text-questions-for-release-10-exists)), with facts recorded from the lab VCF Operations through PCM's live demo
 - When each is answered 3 times and graded
@@ -432,3 +432,40 @@ Test scenarios:
 ## Questions for round two
 
 The questions on this file, with their decisions, are in the [interview, round 2](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-2.md): Q-WS-90 to Q-WS-99 (and Q-WS-57, Q-WS-61, Q-WS-62). None is open.
+
+### R-E2-034 The web lookup follows no redirect to a non-public address
+
+Why: a public page that redirects to the cloud metadata address or to a private address would make the service read an internal system for the visitor (server-side request forgery), so every address the lookup reaches must be public, not only the first.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-8); R-WS-037; DESIGN-24; ASVS V12.6.
+
+Milestone: M4.
+
+- Given a URL that the lookup is asked to fetch
+- When the lookup fetches it
+- Then it follows each redirect itself, checks each address it would reach with the same public-address test as the first, and connects to the address it checked
+- And a host that does not resolve counts as refused, not as public
+- And a redirect to a loopback, link-local, private or metadata address stops the fetch and returns the refusal the first address would have returned
+
+Test scenarios:
+- T-E2-034a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to write): a local server answers with a redirect to `127.0.0.1`; the lookup is refused and the local server's second address receives no request. A lookup that checked only the first address would fetch the second, so this fails when the reason on the Why line is not met.
+- T-E2-034b (anywhere, same test file, to write): a host that does not resolve is refused; a public address with no redirect is fetched.
+
+### R-E2-035 The service starts without any secret only on the loopback, and refuses a bad or oversized body from its header
+
+Why: a public deployment that starts without a secret answers every caller and spends the gateway budget with nothing to warn the operator, and a service that reads up to 256 MB of a body it will refuse, or hangs on a negative length, lets one request hold a worker.
+
+Source: the security review of 2026-12-01 ([security-review.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/security-review.md), finding SEC-13); R-WS-037; DESIGN-24; ASVS V13.2 and V4.1; R-E2-024; R-E2-032.
+
+Milestone: M4.
+
+- Given the service started with neither `AGENT_E2_SECRET` nor `AGENT_E2_SECRET_PCM_DEMO` set (no secret)
+- When the address it binds is not a loopback address (`127.0.0.0/8`, `::1` or `localhost`; `0.0.0.0` and `::` are not)
+- Then it refuses to start and names both variables; on a loopback address, as on the lab VM, it starts and accepts every call
+- And with the environment variable `AGENT_E2_REQUIRE_SECRET=1` set, as the public deployment sets it, it refuses to start without a secret on any address, a loopback behind a proxy included
+- And a `Content-Length` that is not made only of the ASCII digits 0 to 9, such as `-5`, `1_0`, `+5` or `abc`, gets HTTP 400, with no body read
+- And a `Content-Length` above `max_body_bytes` of the service configuration (default 41943040, 40 MB) gets HTTP 413 from the header alone, with no body read
+
+Test scenarios:
+- T-E2-035a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to write): start with no secret on `0.0.0.0`, `::`, and a LAN address; each is refused and names both variables. Start with no secret on `127.0.0.1`, `::1` and `localhost`; each runs. Start with `AGENT_E2_REQUIRE_SECRET=1` and no secret on `127.0.0.1`; refused; with one secret set, it runs. A service that started anyway fails the first, so this fails when the reason on the Why line is not met.
+- T-E2-035b (anywhere, the same test): `Content-Length` of `-5`, `1_0`, `+5` and `abc` each return 400 and the server answers the next request; a value above `max_body_bytes` returns 413 and the server reads none of the body, checked over a raw socket that writes the headers and reads the reply (a client library that sends the whole body can fail while sending, which is no defect of the service).

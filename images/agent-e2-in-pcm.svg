@@ -33,7 +33,7 @@
 <text x="786" y="289" font-size="13" font-weight="bold" fill="#0d2a4d" text-anchor="start">Agent and harness</text>
 <text x="786" y="308" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">Case, reading plan, tools, verifier.</text>
 <rect x="776" y="390" width="448" height="70" rx="6" fill="#e6f4e4" stroke="#2e7d32" stroke-width="1.4"/>
-<text x="786" y="409" font-size="13" font-weight="bold" fill="#173a16" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">knowledge/</text>
+<text x="786" y="409" font-size="13" font-weight="bold" fill="#173a16" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">ai-knowledge/</text>
 <text x="786" y="428" font-size="11.5" font-weight="normal" fill="#173a16" text-anchor="start">Read by the agent through the harness.</text>
 <path d="M 1000 232 L 1000 268" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
 <path d="M 1000 342 L 1000 388" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>

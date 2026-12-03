@@ -22,7 +22,7 @@ Each entry:
 
 ### Q-E2-266 · Capacity > Supply · Hosts out of service in total capacity
 
-- Files: [Supply: total and usable capacity](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/capacity/supply.md), section Total vs usable after host loss; [Cluster Consumption (%)](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/models/cluster-consumption.md), section Usable capacity and its review note on maintenance mode.
+- Files: [Supply: total and usable capacity](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/supply.md), section Total vs usable after host loss; [Cluster Consumption (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/cluster-consumption.md), section Usable capacity and its review note on maintenance mode.
 - Adapter text: VCF vCommunity Adapter, [docs/reference/metrics/cluster-consumption.md, lines 30-31](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/reference/metrics/cluster-consumption.md#L30-L31), PCM-Adapter commit de3d6b7: "Total Capacity and Usable Capacity count hosts differently. Total Capacity covers every host in the cluster, whatever its state, and changes only when a host is added or removed. Usable Capacity counts only the hosts that can run VMs. A host in maintenance mode, disconnected, powered off or in standby stays in Total Capacity but adds nothing to Usable Capacity." and "Open question: does VCF Operations keep a host that is down in its Total Capacity? [...] This has not been checked on a live system."
 - Now:
   - supply: "DPM takes hosts out of total capacity; maintenance mode keeps them in total and takes them out of usable capacity." and "Total Capacity counts only hosts connected to vCenter. A disconnected host's value goes blank."
@@ -37,7 +37,7 @@ Each entry:
 
 ### Q-E2-265 · Capacity > Close for Business · The Cluster Risk level that new VMs can reopen
 
-- Files: [Cluster Risk (%)](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/models/cluster-risk.md), section Sub-metric weight in Cluster Risk; [Modelling a pillar into one number](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/concepts/modelling.md), section Three ways to combine the colours; [Close for Business](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/models/close-for-business.md), section The rule and its review note.
+- Files: [Cluster Risk (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/cluster-risk.md), section Sub-metric weight in Cluster Risk; [Modelling a pillar into one number](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/modelling.md), section Three ways to combine the colours; [Close for Business](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/close-for-business.md), section The rule and its review note.
 - Adapter text: VCF vCommunity Adapter, [docs/concepts/kpi-scoring-models.md, line 30](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/concepts/kpi-scoring-models.md#L30), PCM-Adapter commit de3d6b7: "This matters for decisions: the Close for Business rule checks Risk at its orange closure level, above 60, so a cluster just above 60 can drop below it after more VMs are deployed, and open again." The same in [docs/reference/metrics/cluster-risk.md, line 201](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/reference/metrics/cluster-risk.md#L201).
 - Now:
   - cluster-risk: "A cluster just above orange (50) can drop to yellow after VMs are deployed."
@@ -54,7 +54,7 @@ Each entry:
 
 ### Q-E2-271 · Performance and capacity > Metric pages · An empty host's score, and the estate summary of the clusters
 
-- Files: [ESXi Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/esxi/esxi-performance.md), section Misconceptions; [Cluster Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/cluster-performance.md); [Cluster and ESXi availability metrics](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/metrics/availability.md), section Roll-up; [Performance dashboards](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/outputs/performance-dashboards.md), section Misconceptions.
+- Files: [ESXi Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-performance.md), section Misconceptions; [Cluster Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-performance.md); [Cluster and ESXi availability metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/metrics/availability.md), section Roll-up; [Performance dashboards](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/outputs/performance-dashboards.md), section Misconceptions.
 - Adapter pages: VCF vCommunity Adapter, PCM-Adapter commit de3d6b7. The other claims of the metric pages are in a knowledge file, in Q-E2-131 (Cluster Risk and Cluster Consumption are models) or in Q-E2-265, Q-E2-266, Q-E2-269 and Q-E2-270; the table of every claim is in the PCM-Adapter pull request for R-REPO-002, the requirement that the adapter's pages keep only what the adapter computes ([clean-up.md](https://github.com/e1-rahabok/PCM-Adapter/blob/main/spec/requirements/clean-up.md)).
 - Now:
   1. [esxi-performance.md, line 54](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/reference/metrics/esxi-performance.md#L54): "A host with no powered-on VMs. No VM sub-metric has data, and bad packets are 0 and left out. Nothing is wrong, so the KPI is 100." esxi-performance: "Host with no VMs scores 100, so the host is fine → the KPI has nothing to score; availability and configuration are separate health check steps." The score of 100 is in both; "Nothing is wrong" contradicts the misconception.
@@ -67,7 +67,7 @@ Each entry:
 
 ### Q-E2-270 · Performance > Business application KPI · The member KPI, the namespaces and the enterprise
 
-- Files: [Business application KPI](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/performance/business-application-kpi.md), section KPI structure; [KPI design](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/performance/performance-kpi-design.md), section One KPI per realm; [IT leaders dashboards](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/outputs/it-leaders-dashboards.md).
+- Files: [Business application KPI](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/performance/business-application-kpi.md), section KPI structure; [KPI design](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/performance/performance-kpi-design.md), section One KPI per realm; [IT leaders dashboards](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/outputs/it-leaders-dashboards.md).
 - Adapter text: VCF vCommunity Adapter, [docs/reference/metrics/business-application-performance.md, lines 15-17](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/reference/metrics/business-application-performance.md#L15-L17), PCM-Adapter commit de3d6b7. The pack computes these values; its code (`application_performance`, the higher value) follows the super metric it replaced.
 - Now:
   1. Tier Performance: "The average VM Guest OS KPI of the Tier's VMs." business-application-kpi: "Member: its own KPI, VM Performance (%) for a VM". performance-kpi-design: "For the application team the two are one entity: report the VM GOS KPI, the average of VM Performance (%) and Guest OS Performance (%)."
@@ -82,7 +82,7 @@ Each entry:
 
 ### Q-E2-269 · Availability > Cluster · Operational availability with N+k
 
-- Files: [Cluster and ESXi availability metrics](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/metrics/availability.md), section Cluster availability. Related: Q-E2-222, Q-E2-226.
+- Files: [Cluster and ESXi availability metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/metrics/availability.md), section Cluster availability. Related: Q-E2-222, Q-E2-226.
 - Adapter text: VCF vCommunity Adapter, [docs/reference/metrics/operational-availability.md](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/reference/metrics/operational-availability.md), PCM-Adapter commit de3d6b7. The plan names this page as the source of the availability model after 1.0; the pack computes these rules.
 - Now:
   1. Line 45: "k is the number of host failures vSphere HA tolerates, `configuration|dasConfig|hostFailoverLevel` (N+k). The k spare hosts are assumed to be the k worst hosts, so any other degraded host counts against the cluster." Lines 80-81 name the fault the pack fixed in the super metric: "One host was always set aside: a healthy N+0 cluster of 4 hosts showed 75 %, and a healthy single host 0 %." and "Only one host was set aside, whatever the failover level (N+2 or more)." availability holds N+1 only: "Considers HA: N+1 reports 100% with 1 host unavailable (ignore the worst host, average the rest)."
@@ -96,7 +96,7 @@ Each entry:
 
 ### Q-E2-268 · SP5 > Modelling · Claims of the adapter's KPI scoring page
 
-- Files: [Modelling a pillar into one number](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/concepts/modelling.md), section Three ways to combine the colours; [KPI design](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/performance/performance-kpi-design.md).
+- Files: [Modelling a pillar into one number](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/modelling.md), section Three ways to combine the colours; [KPI design](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/performance/performance-kpi-design.md).
 - Adapter page: VCF vCommunity Adapter, [docs/concepts/kpi-scoring-models.md](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/concepts/kpi-scoring-models.md), PCM-Adapter commit de3d6b7. The other claims of the page are in modelling, in performance-kpi-design, in Q-E2-131 or in Q-E2-265; the table of every claim is in the PCM-Adapter pull request for R-REPO-002.
 - Now (line of the page; what modelling holds):
   1. Line 15: "Several red sub-metrics | Each one counts. | Each one counts. Two reds can already reach the end of the scale. | Each one pushes the KPI further into red." Line 38: "Once two sub-metrics are red the KPI is at the end of the scale, so a cluster with two red leading indicators looks the same as one with six." modelling has no row for several reds; its Rule row holds "same-colour metrics push deeper", and its Ranking row holds "bad clusters all show the end of the scale".
@@ -113,7 +113,7 @@ Each entry:
 
 ### Q-E2-267 · Capacity > Capacity model · Claims of the adapter's capacity model page
 
-- Files: [Supply: total and usable capacity](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/capacity/supply.md); [Capacity demand](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/capacity/demand.md); [Cluster Risk (%)](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/models/cluster-risk.md); [Cluster Consumption (%)](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/models/cluster-consumption.md); [KPI vs SLA](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/performance/kpi-vs-sla.md); [ESXi CPU Imbalance](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/metrics/host/imbalance.md); [Overcommit ratio](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/capacity/overcommit.md); [vSphere cluster: operations complexity](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/concepts/cluster-operations.md); [Can this cluster take more VMs?](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md).
+- Files: [Supply: total and usable capacity](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/supply.md); [Capacity demand](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/demand.md); [Cluster Risk (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/cluster-risk.md); [Cluster Consumption (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/cluster-consumption.md); [KPI vs SLA](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/performance/kpi-vs-sla.md); [ESXi CPU Imbalance](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/metrics/host/imbalance.md); [Overcommit ratio](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/overcommit.md); [vSphere cluster: operations complexity](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/concepts/cluster-operations.md); [Can this cluster take more VMs?](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md).
 - Adapter page: VCF vCommunity Adapter, [docs/concepts/capacity-management.md](https://github.com/e1-rahabok/PCM-Adapter/blob/de3d6b728a9ac24a2a2f265345285484c90af56d/docs/concepts/capacity-management.md), PCM-Adapter commit de3d6b7. Its diagram is the one in demand, with the closure logic of can-cluster-take-more-vms under it. The other claims of the page are in a knowledge file or in Q-E2-131; the table of every claim is in the PCM-Adapter pull request for R-REPO-002.
 - Now (line of the page; what the knowledge base holds):
   1. Lines 29, 30, 41 and 54: "Buffer: capacity kept free for HA and DR.", "the usable capacity, which is the total capacity minus the buffer", "Capacity kept free for HA and DR. It sets how high Utilization can go." and "Buffer (%) | Is the HA and DR capacity still free?" supply contradicts them: Usable Capacity = Total Capacity − Availability protection − Overhead − Buffer, the buffer is applied after HA, and its misconception reads "Buffer = HA → buffer applies after HA". The diagram has one box, Buffer, for all three.
@@ -143,7 +143,7 @@ Each entry:
 
 ### Q-E2-262 · Decision trees · Three trees with no branches
 
-- Files: [Does this ESXi host have CPU headroom?](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md), [Downsizing a large, idle VM](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md), [Is memory overcommit affecting this VM?](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md); the Mermaid chart in each.
+- Files: [Does this ESXi host have CPU headroom?](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md), [Downsizing a large, idle VM](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md), [Is memory overcommit affecting this VM?](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md); the Mermaid chart in each.
 - Now: each is a list of checks in order with no branch, so its new chart is a straight line (is-overcommit has one branch: no ballooning, not affected). The decisions sit in section Interpretation as prose (for example, Core Utilization below 100% or Thread Utilization below 50%: cores are free).
 - Question: draw the branches in each chart. Claude then updates the numbered steps to match.
   - A. Yes, I edit the three charts.
@@ -154,7 +154,7 @@ Each entry:
 
 ### Q-E2-261 · Health check · Is the log a performance check?
 
-- Files: [Health check](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/concepts/health-check.md), sections Order of checks and the chart; [flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md), the Order line.
+- Files: [Health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/health-check.md), sections Order of checks and the chart; [flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md), the Order line.
 - Now: flows.md and the file's text give performance as contention, consumption, configuration, known bug. The chart had a fifth step, Log, after known bug. The model never sees the chart, so the chart now follows the text (2026-11-24).
 - Question: does the performance part of a health check read logs?
   - A. No. Keep it as now.
@@ -164,7 +164,7 @@ Each entry:
 
 ### Q-E2-258 · Capacity > Cluster Consumption · The grey band: when is a cluster underused?
 
-- Files: [thresholds-capacity.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/catalog/thresholds-capacity.yaml), section sizing and its review note; [user_suggestions.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/user_suggestions.py).
+- Files: [thresholds-capacity.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-capacity.yaml), section sizing and its review note; [user_suggestions.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/user_suggestions.py).
 - Search strings: "grey (below green: wastage)"; "Grey is empty until a source gives it".
 - Now: the catalog defines a grey band for wastage and leaves it empty. Agent E2's suggested questions have no "underused" situation for Cluster Capacity, so a cluster idling at low consumption gets the "good" questions ("How many more VMs can this cluster take?"), not the cost questions ("Why is this cluster so idle?", "Can I free hosts from it?").
 - Question: below which Cluster Consumption (%), 95th percentile of the last 24 hours, is a production cluster underused? Does it differ by class of service?
@@ -172,7 +172,7 @@ Each entry:
 
 ### Q-E2-257 · Memory tiering · NVMe consumed as saturation, and the signal that replaces compression and swap
 
-- Files: [Memory tiering](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/memory/concepts/memory-tiering.md), section Misconceptions; [Is memory tiering slowing the host?](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md), section Misconceptions.
+- Files: [Memory tiering](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/concepts/memory-tiering.md), section Misconceptions; [Is memory tiering slowing the host?](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md), section Misconceptions.
 - Search strings: "it replaces compression and swap as the saturation signal"; "NVMe holds cold pages: saturation, not contention".
 - Now: memory-tiering says NVMe consumed "holds cold pages: it is saturation, memory spilled beyond DRAM, not contention. On a tiered host it replaces compression and swap as the saturation signal; the performance signals are active memory against DRAM and NVMe reads." The decision tree says the same in one line.
 - Source: none. Found in the audit of 2026-11-19 as an inference. vSphere 9.1 documentation (p. 1847): NVMe write is cold pages moved into the NVMe tier; NVMe read is pages fetched back when they become active. No vendor text calls NVMe consumed saturation or a replacement for compression and swap.
@@ -187,7 +187,7 @@ Each entry:
 
 - Moved to Future release by the author, 2026-11-16. Impact: 0072 is deferred (status `deferred`), key unchanged; its theory half 0406 keeps running (A does not depend on the weighting). The three files keep their lines until this is answered.
 
-- Files: [Storage adapter and path](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/storage/metrics/host/adapter-and-path.md), [VM disk latency](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/storage/metrics/virtual-motherboard/disk-latency.md); question [0072](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-025-vcenter-adapter-highest-latency.md).
+- Files: [Storage adapter and path](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/metrics/host/adapter-and-path.md), [VM disk latency](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/metrics/virtual-motherboard/disk-latency.md); question [0072](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-025-vcenter-adapter-highest-latency.md).
 - Now: adapter-and-path says Highest latency averages read and write per adapter first; disk-latency says a total latency is a command-weighted average, "not (read latency + write latency) / 2". If the adapter counter is command-weighted, options A, C and E of 0072 flip.
 - Source to check: vSphere Web Services API 9.1, storage adapter counters (`storageAdapter.maxTotalLatency`); a lab export with unequal read and write rates settles it.
 - Research (2026-11-16): the vSphere Web Services API 9.1 (and 9.0, 8.0) defines `storageAdapter.maxTotalLatency`, label Highest latency, only as "Highest latency value across all storage adapters used by the host" (statistics level 3, rollup latest, host aggregate). No vendor text says how one adapter combines read and write. The adapter group has no per-adapter total latency counter; the disk group defines total latency as kernel plus device latency per command. The author's own screenshot note shows the value below the read latency, which fits both readings. The files disagree: adapter-and-path says averaged per adapter, disk-latency (a different counter) says command-weighted, datastore says "a normalized average".
@@ -202,7 +202,7 @@ Each entry:
 
 - Moved to Future release by the author, 2026-11-16. Impact: 0345 is deferred (status `deferred`), key unchanged; packets-dropped.md is unchanged, with no denominator stated.
 
-- Files: [Distributed switch packets dropped](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/network/metrics/distributed-switch/packets-dropped.md); question [0345](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-107-port-group-drops-received-or-transmitted.md).
+- Files: [Distributed switch packets dropped](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/metrics/distributed-switch/packets-dropped.md); question [0345](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-107-port-group-drops-received-or-transmitted.md).
 - Now: the knowledge base does not define the VCF Operations port group drop percentage (dropped / packets, or dropped / (dropped + delivered)). A first reviewer read option A of 0345 as false; an independent blind checker read it as true (the key). The audit reworded A and the stem ("of which ... were dropped") so A is true as keyed; the disagreement is recorded here as the safety rule asks.
 - Research (2026-11-16): VCF Operations 9.1 TechDocs (updated 2026-11-12), Distributed Virtual Port Group Metrics and VMware Distributed Virtual Switch Metrics: one percentage metric, Percentage of Dropped Packets (`network|port_statistics|dropped_pkts_pct`, "Percentage of dropped packets"), no split by direction and no denominator; the rates Egress and Ingress Dropped Packets per second (`dropped_tx_pkts`, `dropped_rx_pkts`), Total Dropped Packets per second, and Total Ingress and Egress Packets per second (`rx_pkts`, `tx_pkts`). The vSphere API has no percentage counter. Host and VM `net|droppedPct` are also undefined. So the vendor gives no formula, and the question's 0.5% is plain arithmetic on its own numbers (0.19 of 38.0 million).
 - Source to check: VCF Operations 9.1 metric definitions, port group network metrics.
@@ -214,7 +214,7 @@ Each entry:
 
 - Moved to Future release by the author, 2026-11-16 (unsure of the 32 MHz default; minor). Impact: admission-control-and-cluster-state is unchanged, with no 32 MHz or 0 MB default; 0330 stays deferred (status `deferred`), key unchanged. The line "A VM with no reservation passes CPU and memory admission control" stays until this is answered.
 
-- Files: [Admission control and cluster state](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/concepts/admission-control-and-cluster-state.md); question [0330](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-100-ha-failover-percentage-uneven-hosts.md) (deferred until answered).
+- Files: [Admission control and cluster state](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/concepts/admission-control-and-cluster-state.md); question [0330](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-100-ha-failover-percentage-uneven-hosts.md) (deferred until answered).
 - Now: the file has none of: the 32 MHz CPU (0 MB memory) default that a powered-on VM without a reservation counts in the percentage policy; the Insufficient Failover Resources warning when a manual percentage is below the share of the largest hosts; the power-on test against the configured percentage. Its line "A VM with no reservation passes CPU and memory admission control" leads a reader away from the key of 0330.
 - Research (2026-11-16): confirmed in the vSphere 9.1 PDF, p. 1971: a powered-on VM with no reservation counts 32 MHz CPU (`das.vmcpuminmhz`) and 0 MB memory; admission control disallows the operation when the Current CPU or Memory Failover Capacity is below the Configured Failover Capacity (step 4). Not confirmed: the Insufficient Failover Resources warning for a manual percentage below the share of the N largest hosts. No vSphere 9.1 PDF page, no TechDocs 8.0 or 9.0 page has it. The vendor fault is named "Insufficient Resources to Satisfy Configured Failover Level for HA" (p. 1949); Broadcom KB 424373 describes "Insufficient configured resources to satisfy the desired vSphere HA failover level" for the opposite case (percentage above current capacity); a 2018 post by Duncan Epping (not official) covers one host's share, not N hosts.
 - Source to check: vSphere 9.1 documentation, vSphere Availability, Cluster Resources Percentage Admission Control, Computing the Current Available Capacity (project/sources/vmware-vsphere-9-1.pdf, p. 1971).
@@ -228,7 +228,7 @@ Each entry:
 
 - Moved to Future release by the author, 2026-11-16. Impact: 0274, 0275 and 0340 are deferred (status `deferred`); their keys are unchanged and wait for the alert definitions content (plan.md, After 1.0).
 
-- Files: [Alert definitions](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vcf-operations/alert-definitions.md); questions [0274](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-086-alert-wait-cycles-symptom-and-alert-level.md), [0275](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L3-053-one-alert-warning-and-critical-symptoms.md), [0340](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-102-resource-pool-alert-nested-pool.md).
+- Files: [Alert definitions](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vcf-operations/alert-definitions.md); questions [0274](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-086-alert-wait-cycles-symptom-and-alert-level.md), [0275](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L3-053-one-alert-warning-and-critical-symptoms.md), [0340](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-102-resource-pool-alert-nested-pool.md).
 - Now: the body states the symptom wait and cancel cycles only; it does not state the alert-level Wait Cycle and Cancel Cycle, how they stack on the symptom cycles, Symptom Based criticality (the most critical triggered symptom), or the Child (one level below) and Descendant relationships. The keys of 0274, 0275 and 0340 rest on these vendor facts.
 - Source to check: VCF Operations 9.1 TechDocs, Alert Definition Best Practices and Defining Alerts (techdocs.broadcom.com).
 - Question: add these facts to the file?
@@ -239,7 +239,7 @@ Each entry:
 
 - Moved to Future release by the author, 2026-11-16. Impact: no file is written. 0272 stays in the run set as an outside-the-knowledge-base question (design.md 3.5), 0387 stays (its Linux facts are in linux-os-slow), 0079 has no Linux option; keys unchanged.
 
-- Files: none yet (proposed guest-os/memory/linux-memory); [Guest OS sizing](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/guest-os/system/guest-os-sizing.md); questions [0272](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-085-linux-oom-kill-from-a-cgroup-limit.md), [0387](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L3-070-linux-guest-free-memory-low-all-week.md), [0079](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-027-memory-reclaim-from-40-vms.md).
+- Files: none yet (proposed guest-os/memory/linux-memory); [Guest OS sizing](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/guest-os-sizing.md); questions [0272](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-085-linux-oom-kill-from-a-cgroup-limit.md), [0387](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L3-070-linux-guest-free-memory-low-all-week.md), [0079](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-027-memory-reclaim-from-40-vms.md).
 - Now: no knowledge file states Linux available against free memory, the page cache, cgroup v2 memory.max and memory.high, the OOM kill text, that /proc/vmstat swap counters count since boot, the meaning of /proc/pressure/memory, or how VCF Operations derives Guest Needed Memory on Linux. 0272 rests on the Linux kernel documentation (an outside-the-knowledge-base question, design.md 3.5); 0387 C and D rest on PSI and vmstat semantics.
 - Question: write a Linux memory file for 1.0 (Claude drafts from kernel.org documentation on your accept), or keep Linux after 1.0 (plan.md, After 1.0)?
 - Recommended: a short file now; three running questions lean on it.
@@ -249,7 +249,7 @@ Each entry:
 
 - Moved to Future release by the author, 2026-11-16. Impact: guest-os-sizing keeps its line for now. 0079 L stays keyed on active.md and sql-server-memory.md (VM Active shows what was touched); a model that reads only the guest-os-sizing line can answer L false. Fixing the line is a one-line change.
 
-- Files: [Guest OS sizing](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/guest-os/system/guest-os-sizing.md) (section Applications that manage their own memory), [SQL Server memory](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/guest-os/memory/sql-server-memory.md), [VM Active](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/memory/metrics/virtual-motherboard/active.md); question [0079](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-027-memory-reclaim-from-40-vms.md) (option L).
+- Files: [Guest OS sizing](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/guest-os-sizing.md) (section Applications that manage their own memory), [SQL Server memory](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/sql-server-memory.md), [VM Active](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/metrics/virtual-motherboard/active.md); question [0079](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L4-027-memory-reclaim-from-40-vms.md) (option L).
 - Now: guest-os-sizing says VM Active "shows the limit" of an application that manages its own memory; sql-server-memory and active say Active shows what was touched, not the configured limit. 0079 L is keyed on the second reading.
 - Question: correct the guest-os-sizing line?
 - Recommended: yes, to "Active shows what the application touched, not its configured limit".
@@ -258,7 +258,7 @@ Each entry:
 ### Q-E2-254 · Overhead · vSAN as overhead (after 1.0)
 
 - Moved to Future release by the author, 2026-11-16 (from Q-E2-250). Impact: 0017 no longer tests vSAN (E and K replaced).
-- Files: [Overhead](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/architecture/overhead.md) (vSAN processes, FTT policy, the Misconceptions line on FTT).
+- Files: [Overhead](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/architecture/overhead.md) (vSAN processes, FTT policy, the Misconceptions line on FTT).
 - Now: the file counts vSAN processes as overhead and the FTT copy as not overhead. Other questions lean on vSAN too and still run: 0390 (vSAN host Consumed in maintenance mode), 0056 (host Consumed with no VMs), 0080 (datastores running out of space: four options on vSAN space), 0215, 0217, 0296, 0409, 0069. They are not changed: Q-E2-250 named 0017 only.
 - Question: when vSAN content is written, check the overhead lines against it, and decide for the questions above whether they move to after 1.0 too (0390 and 0080 are the most vSAN-keyed).
 - Recommended: move 0390 and 0080 to after 1.0 if vSAN is out of 1.0 as a whole; keep the others, where vSAN is the setting and not the fact tested.
@@ -266,7 +266,7 @@ Each entry:
 
 ### Q-E2-255 · Object model · Object relationships.json against objects.yaml (after 1.0)
 
-- Files: [Object relationships.json](https://github.com/e1-rahabok/agent-e2/blob/main/project/sources/Object%20relationships.json); [objects.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/catalog/objects.yaml); [Object relationships](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/architecture/object-relationships.md). Search strings: `stack_layer`, `plane`, `CONSUMES_FROM`.
+- Files: [Object relationships.json](https://github.com/e1-rahabok/agent-e2/blob/main/project/sources/Object%20relationships.json); [objects.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/objects.yaml); [Object relationships](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/architecture/object-relationships.md). Search strings: `stack_layer`, `plane`, `CONSUMES_FROM`.
 - Now: the JSON has 28 object types and 54 relationships; objects.yaml has 12 types and 18 relations. 14 JSON types are new (VirtualDisk, HostBusAdapter, StorageDevice, StorageArray, VirtualNIC, StandardPortGroup, UplinkPortGroup, HostVirtualSwitch, VMkernelNIC, PhysicalNIC, TopOfRackSwitch, GuestOS, Container, VirtualMachineTemplate). It conflicts with the repository in four places: (1) layers: Orchestration, VirtualHardware, Hypervisor, Physical, Container, GuestOS against guest-os, virtual-motherboard, hypervisor, physical; Datastore sits in the hypervisor layer and HostSystem is not in the physical layer; (2) `plane` (ControlPlane, DataPlane) is not a repository term; (3) `Container` is Linux and container scope, After 1.0; (4) edge verbs CONSUMES_FROM, ATTACHED_TO, CONNECTED_TO against contains, resource-parent, runs-on, mounts, stores-files-on, connects-to; VM CONSUMES_FROM ResourcePool runs against resource-parent, and VM CONSUMES_FROM Datastore repeats VM, VirtualDisk, Datastore.
 - Question: how does the JSON enter objects.yaml?
   - A. Map the JSON to the repository layers and verbs; drop `plane`, `Container` and the repeated VM to Datastore edge; add the other 13 types.
@@ -277,7 +277,7 @@ Each entry:
 
 ### Q-E2-241 · CPU > VM Demand · Demand under a limit (lab check)
 
-- Files: [VM CPU Demand](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/demand.md) (section Not unmet demand, two misconceptions).
+- Files: [VM CPU Demand](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/demand.md) (section Not unmet demand, two misconceptions).
 - Now: the file's lab test shows VM CPU Demand equal to Usage under a limit, so Demand is not unmet demand. The vSphere Web Services API 9.1 defines `cpu.demand` as the CPU a VM would use with no CPU contention or CPU limit, which says the opposite.
 - Question: repeat the limit test on a 9.1 host (a VM with a CPU limit below its load; read Demand, Usage, Ready, Max Limited)?
   - A. Demand stays at Usage: keep the text and record a correction against the API definition.
@@ -287,7 +287,7 @@ Each entry:
 
 ### Q-E2-242 · Storage > esxtop · QAVG above KAVG
 
-- Files: [ESXi storage latency stack](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/storage/concepts/esxi-storage-latency-stack.md) (section Counters, one misconception).
+- Files: [ESXi storage latency stack](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/concepts/esxi-storage-latency-stack.md) (section Counters, one misconception).
 - Now: "QAVG can exceed KAVG: QAVG covers VM IO and kernel IO; KAVG covers VM IO only", and the misconception "QAVG cannot exceed KAVG" → QAVG includes kernel IO. The ESXi disk queue note in project/sources gives KAVG = QAVG + VMkernel processing, so QAVG would never exceed KAVG.
 - Question:
   - A. Keep the line: you have seen QAVG above KAVG in esxtop.
@@ -297,7 +297,7 @@ Each entry:
 
 ### Q-E2-222 · SP5 > Availability · Does a host in maintenance mode lower availability?
 
-- Files: [IaaS SLAs](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/concepts/sla-metrics.md) (Availability SLA); [Cluster availability](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/object-types/cluster/metrics/availability.md).
+- Files: [IaaS SLAs](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/sla-metrics.md) (Availability SLA); [Cluster availability](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/metrics/availability.md).
 - Now:
   - sla-metrics: the maintenance window is always excluded (your Q-E2-098 answer). One host in maintenance: Operational Availability 100%.
   - Cluster availability: the ESXi state score takes 25% off a host in maintenance mode.
@@ -310,7 +310,7 @@ Each entry:
 
 ### Q-E2-226 · SP5 > Availability · Usable hosts during maintenance: 8 or 9 of 10?
 
-- Files: [IaaS SLAs](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/concepts/sla-metrics.md) (the 10-host example); [Supply](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/capacity/supply.md) (Total vs usable after host loss).
+- Files: [IaaS SLAs](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/sla-metrics.md) (the 10-host example); [Supply](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/supply.md) (Total vs usable after host loss).
 - Search: "Example on a 10-host cluster with 1 HA host (usable 9 hosts)".
 - Now:
   - 10 hosts, 1 HA host, 1 host in maintenance.
@@ -325,7 +325,7 @@ Each entry:
 
 ### Q-E2-235 · Sizing > VM CPU sizing note · Levels and units of the decision matrix
 
-- Files: [VM CPU Sizing Best Practices](https://github.com/e1-rahabok/agent-e2/blob/main/human-knowledge/notes/vm_cpu_sizing_best_practices.md) (Sizing Decision Matrix, Post-Resize Verification); [rightsizing](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/sp5-framework/capacity/rightsizing.md) (Before vs after).
+- Files: [VM CPU Sizing Best Practices](https://github.com/e1-rahabok/agent-e2/blob/main/human-knowledge/notes/vm_cpu_sizing_best_practices.md) (Sizing Decision Matrix, Post-Resize Verification); [rightsizing](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/rightsizing.md) (Before vs after).
 - Now: no number from the note is in the knowledge base. rightsizing has the verification step only.
 - Questions:
   1. Queue unit. The matrix reads a total (10, 11-25, above 25 threads). The verification table reads per vCPU (2-3, above 10). Which one?
@@ -337,7 +337,7 @@ Each entry:
 
 ### Q-E2-216 · CPU > NUMA > Virtual NUMA · Topology rebuild and `numa.autosize.once` (lab checks)
 
-- Files: [Virtual NUMA](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/cpu/concepts/virtual-numa.md) (Topology initialization, Misconceptions); [NUMA sizing guide](https://github.com/e1-rahabok/agent-e2/blob/main/human-knowledge/notes/vmware_vsphere_numa_architecture_and_sizing_guide.md) (section 4).
+- Files: [Virtual NUMA](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/concepts/virtual-numa.md) (Topology initialization, Misconceptions); [NUMA sizing guide](https://github.com/e1-rahabok/agent-e2/blob/main/human-knowledge/notes/vmware_vsphere_numa_architecture_and_sizing_guide.md) (section 4).
 - Now: the guide says ESXi rebuilds the vNUMA topology at every power cycle. vSphere 9.1 says it stays until the vCPU count changes, and lists `numa.autosize.once` (default TRUE). Both stay unverified in the file.
 - Lab checks, text output only:
   - (a) `numa.allowHotadd`: hardware 20 or later, 12+ vCPUs, CPU Hot Add on. Power on without the option, then with it. Each time paste `lscpu | grep -i numa` (Linux) or `coreinfo -n` (Windows), and `grep -i numa <vm>.vmx` on the host.
@@ -347,7 +347,7 @@ Each entry:
 
 ### Q-E2-124 · Storage > Unmap · Unmap counters per datastore
 
-- Files: [ESXi Datastore metrics](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/technology/storage/metrics/host/datastore.md) (section Unmap); [esxtop storage](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vsphere/tools/esxtop/storage.md).
+- Files: [ESXi Datastore metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/metrics/host/datastore.md) (section Unmap); [esxtop storage](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/tools/esxtop/storage.md).
 - Search: "but you can’t aggregate them per datastore".
 - Now: unmap counters live on the ESXi host, one instance per datastore. No datastore total across hosts. Counter keys only in a review note.
 - Proposed from vendor sources (Claude applies on your accept):
@@ -360,7 +360,7 @@ Each entry:
 
 ### Q-E2-129 · VCF Operations 9.1 · Real-time metrics API for scripts
 
-- Files: [Real-time metrics](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/vcf-operations/features/real-time-metrics.md).
+- Files: [Real-time metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vcf-operations/features/real-time-metrics.md).
 - Now: "data is queried with PromQL"; no API section.
 - Proposed from the Broadcom API reference (https://developer.broadcom.com/xapis/realtime-metrics-api/latest/; Claude applies on your accept):
   - Prometheus-style endpoints: GET `/api/v1/query`, `/api/v1/query_range`, `/api/v1/metadata`; PUT `/api/v1/vcenters/{vcId}/metrics_config`.
@@ -371,7 +371,7 @@ Each entry:
 
 ### Q-E2-149 · Term map · Wrong terms users write
 
-- Files: [user-terms.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/knowledge/catalog/user-terms.yaml).
+- Files: [user-terms.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/user-terms.yaml).
 - Now: rows written from the knowledge base; none from real tickets.
 - Question: which wrong terms do admins write in tickets and chats, and what do they mean? Example: "steal time" means VM CPU Ready and Co-stop. A list of term → meaning is enough.
 - Ready to add on your accept, from the knowledge base: "latency" with no layer; VM network latency; "ESXi Ready"; "Ready 5%" or "2000 ms"; "VM consumed memory high"; thin provisioning; DRS Score; esxtop load average; SIOC shares (ignored from VCF 9.0); "memory pressure".

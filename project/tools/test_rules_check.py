@@ -51,18 +51,18 @@ class FlowChartCheckTest(unittest.TestCase):
         chart = "```mermaid\nflowchart TD\n  S1[1. Ready] --> S2[2. x]\n  S1 --> O[Other]\n```"
         msgs = rules_check.flow_chart_problems(chart, steps, {'a/other-flow'})
         self.assertTrue(any('has no box with a click line' in m for m in msgs))
-        linked = chart.replace('\n```', '\n  click O "https://x/blob/main/knowledge/a/other-flow.md" "Other" _blank\n```')
+        linked = chart.replace('\n```', '\n  click O "https://x/blob/main/ai-knowledge/a/other-flow.md" "Other" _blank\n```')
         self.assertEqual(rules_check.flow_chart_problems(linked, steps, {'a/other-flow'}), [])
 
     def test_click_without_hand_off(self):
-        chart = '```mermaid\nflowchart TD\n  S1[1. x]\n  click S1 "https://x/blob/main/knowledge/a/b.md" "B" _blank\n```'
+        chart = '```mermaid\nflowchart TD\n  S1[1. x]\n  click S1 "https://x/blob/main/ai-knowledge/a/b.md" "B" _blank\n```'
         msgs = rules_check.flow_chart_problems(chart, [('1', 'x.')], {'a/b'})
         self.assertTrue(any('no step hands off' in m for m in msgs))
 
 
 MAIN = 'https://github.com/e1-rahabok/agent-e2/blob/main/'
 PATHS = {'benchmark/design.md', 'benchmark/questions', 'benchmark/questions/0001/chart.png', 'project/plan.md',
-         'project/Object relationships.json', 'knowledge/a.md'}
+         'project/Object relationships.json', 'ai-knowledge/a.md'}
 
 
 def links(path, text, waiting=()):
@@ -93,7 +93,7 @@ class LinkCheckTest(unittest.TestCase):
     def test_relative_links_in_python_and_templates_are_not_read(self):
         self.assertEqual(links('harness/x.py', "s = '[x](missing.md)'"), [])
         self.assertEqual(links('project/templates/alerts.md', '[c](../../../catalog/thresholds-alerts.yaml)'), [])
-        self.assertEqual(len(links('project/templates/alerts.md', f'[c]({MAIN}knowledge/missing.md)')), 1)
+        self.assertEqual(len(links('project/templates/alerts.md', f'[c]({MAIN}ai-knowledge/missing.md)')), 1)
 
     def test_encoded_names_and_waiting_attachments(self):
         self.assertEqual(links('project/plan.md', '[o](sources/../Object%20relationships.json)'), [])
@@ -101,6 +101,44 @@ class LinkCheckTest(unittest.TestCase):
         self.assertEqual(len(links(q, '[the chart](0002/chart.png)')), 1)
         self.assertEqual(links(q, '[the chart](0002/chart.png)', waiting={'0002/chart.png'}), [])
         self.assertEqual(links(q, '[the chart](0001/chart.png)'), [])
+
+
+FORMS = ['how-it-works', 'metric-meaning', 'term-meaning', 'what-to-set', 'health-check', 'troubleshooting', 'decision-tree']
+LENSES = """### Four lenses as a completeness check
+
+| Lens | Question | Forms |
+|---|---|---|
+| How it works | Inside | `how-it-works` |
+| How it is measured | Counter | `metric-meaning`, the catalog |
+| How it is managed | KPIs | `what-to-set`, `health-check`, `decision-tree` |
+| How it fails | Diagnosis | `troubleshooting` |
+
+- `term-meaning`, the glossary, serves search and sits under no lens.
+"""
+
+
+class LensCheckTest(unittest.TestCase):  # T-E2-028a
+    def test_every_form_under_one_lens_passes(self):
+        self.assertEqual(rules_check.lens_problems(LENSES, FORMS), [])
+
+    def test_a_form_under_no_lens_fails_and_is_named(self):
+        text = LENSES.replace('`troubleshooting`', 'the flows')
+        self.assertEqual(rules_check.lens_problems(text, FORMS), ['form "troubleshooting" is under no lens'])
+
+    def test_a_form_under_two_lenses_fails(self):
+        text = LENSES.replace('`how-it-works`', '`how-it-works`, `decision-tree`')
+        self.assertEqual(rules_check.lens_problems(text, FORMS), ['form "decision-tree" is under 2 lenses: name it under one'])
+
+    def test_the_glossary_under_a_lens_fails(self):
+        text = LENSES.replace('`how-it-works`', '`how-it-works`, `term-meaning`')
+        self.assertTrue(any('term-meaning' in m for m in rules_check.lens_problems(text, FORMS)))
+
+    def test_a_new_form_fails_until_a_lens_names_it(self):
+        self.assertEqual(rules_check.lens_problems(LENSES, FORMS + ['workload-footprint']), ['form "workload-footprint" is under no lens'])
+
+    def test_the_real_document_passes(self):
+        text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'KNOWLEDGE-ENGINEERING.md'), encoding='utf-8').read()
+        self.assertEqual(rules_check.lens_problems(text, FORMS), [])
 
 
 if __name__ == '__main__':

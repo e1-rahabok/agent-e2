@@ -17,8 +17,9 @@ Source: the author, 2026-11-28 ("no re-grading of answers that haven't changed",
 
 - Given a benchmark run, and the run folders already in [`benchmark/results/`](../../benchmark/results)
 - When an answer's inputs equal those of an earlier answer that did not fail
-- And the inputs are: the question as the model sees it in that run (stem, options in the run's order, tables) and its images; the mode, the model, its request settings and the run number; for the baseline and web modes, the code and prompts that build their requests; for Agent E2, every file of `knowledge/` and `harness/` except the tests, the answer settings of `runner_config.yaml` and the search method
+- And the inputs are: the question as the model sees it in that run (stem, options in the run's order, tables) and its images; the mode, the model, its request settings and the run number; for the baseline and web modes, the code and prompts that build their requests; for Agent E2, every file of `ai-knowledge/` and `harness/` except the tests, the answer settings of `runner_config.yaml` and the search method
 - Then the earlier answer is copied into the run, its column `reused_from` names the run that first asked it, and no model is called for it
+- And the hash of those files holds each file's path with its bytes, so renaming or moving a folder or a file asks every Agent E2 answer again, once; the baseline and web answers stay reused
 - And it is scored against the question's current key, which is not an input
 - And a run started with `--no-reuse` asks every answer
 - And a round's spending counts only the answers it asked
@@ -27,6 +28,7 @@ Test scenarios:
 - T-E2-029a (anywhere, automated by [benchmark/runner/test_runner.py](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/test_runner.py), offline with the mock client): a second run into the same results folder reuses every answer, calls no model, and scores what the first run scored; with `--no-reuse` it asks every answer.
 - T-E2-029b (anywhere, automated by the same file): a changed question stem asks that question again in every mode and reuses the others; a changed knowledge file asks every Agent E2 answer again and reuses the baseline answers.
 - T-E2-029c (anywhere, automated by the same file): a changed answer key reuses the answer and scores it against the new key.
+- T-E2-029d (anywhere, automated by the same file, to write): the same knowledge files under another folder name ask every Agent E2 answer again and reuse the baseline answers; a second run under the new name reuses all of them.
 
 ### R-E2-030 A test run stops at its budget
 

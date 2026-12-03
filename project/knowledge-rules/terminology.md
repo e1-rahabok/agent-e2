@@ -6,13 +6,13 @@ Agent E2 has five jobs with words. Each has one home, so a fact is written once.
 
 | Job | Failure it prevents | Home | Reaches the model |
 |---|---|---|---|
-| Recognize the user's word | Search misses the file ("steal time", "%RDY", "uptime KPI") | Glossary, Also called; the term map ([`knowledge/catalog/user-terms.yaml`](../../knowledge/catalog/user-terms.yaml)) for phrases | Query terms, files and notes before search |
+| Recognize the user's word | Search misses the file ("steal time", "%RDY", "uptime KPI") | Glossary, Also called; the term map ([`ai-knowledge/catalog/user-terms.yaml`](../../ai-knowledge/catalog/user-terms.yaml)) for phrases | Query terms, files and notes before search |
 | Know what a term means here | The public meaning wins (ESXi CPU Demand read where capacity Demand is meant) | Glossary entry; the file for a metric | Search: the reading set |
 | Keep two terms apart | The answer uses the wrong one of two real terms | Glossary, Not to confuse with | Up-front block `terms` |
 | Drop a wrong belief | A confident rule of thumb, never looked up | The `## Misconceptions` line of its file, marked `up_front` | Up-front block `rules` |
 | Read a product label | The label's name wins over what it computes (Total Capacity (GHz) read as capacity) | Glossary entry named by the label: Product label, Invites, Better name | Term-map note when the question or the case names the label; the teaching order in an open answer |
 
-Glossary entry ([`knowledge/glossary.md`](../../knowledge/glossary.md), read by [`harness/knowledge_loader.py`](../../harness/knowledge_loader.py), checked by lint):
+Glossary entry ([`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md), read by [`harness/knowledge_loader.py`](../../harness/knowledge_loader.py), checked by lint):
 - `- **Term**: meaning`, then optional lines `  - Also called: a, b`, `  - Not to confuse with Other term: difference.`, ``  - File: `id` ``. Grouped by area under `###` headings, alphabetical within each. Not `##`: the glossary must stay one chunk, so search never ranks this summary above the files that hold the mechanism (retrieval check: with `##` areas the glossary entered 18 of 95 retrieved contexts instead of 3, and 2 questions lost a needed file).
 - Meaning only where Agent E2's meaning differs from public text, or a 32B model lacks it (SP5 and VCF Operations terms, redefined words). No Level 100 or 200 definitions.
 - A metric with its own file is an entry only when it has another name or a confusable partner.
@@ -34,7 +34,7 @@ Product label entry (design: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEER
 - Teaching order, the order the author uses in consulting: (1) name the label as the operator sees it; (2) say what it computes; (3) name the decision it invites and why that decision fails; (4) give the better model and its name; (5) say what to read instead.
   - Applied only when the question or the case names a listed label (a term-map row with `label` matches), and inside the answer's length and shape, never on top of them: 250 words with the conclusion first leave no room for five extra steps.
   - The conclusion carries steps 1, 3 and 4; the mechanism carries step 2; what to check next carries step 5. The text is `LABEL_ORDER` in [`harness/user_terms.py`](../../harness/user_terms.py), added to the rules of an open answer ([`harness/AGENT.md`](../../harness/AGENT.md), section 4.5). A multiple-choice answer gets the note, not the order.
-- Not a label entry: Contention (VCF Operations). It is Overlap + Co-stop + Ready + Other Wait (below 1%), time the vCPU did not get, which is what the label says ([`contention`](../../knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/contention.md)). Its wrong reading, that the cluster is overloaded when a limit causes it, is about cause, so it stays a misconception of its file.
+- Not a label entry: Contention (VCF Operations). It is Overlap + Co-stop + Ready + Other Wait (below 1%), time the vCPU did not get, which is what the label says ([`contention`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/contention.md)). Its wrong reading, that the cluster is overloaded when a limit causes it, is about cause, so it stays a misconception of its file.
 
 A confusable pair passes all four tests:
 1. Two (or three) terms of the same kind, each a real term: two metrics, two processes, two scores. "Reservation vs usage" is a rule, not a pair.

@@ -1,12 +1,12 @@
-"""Metric catalog: knowledge/catalog/*.yaml plus knowledge-file metadata, compiled to SQLite.
+"""Metric catalog: ai-knowledge/catalog/*.yaml plus knowledge-file metadata, compiled to SQLite.
 
 Exact lookups that do not depend on retrieval luck: unit, rollup and statistics level of a vCenter counter,
 the esxtop field behind a name, thresholds with their source, and how managed objects relate.
 
 Tables:
-  counters    vCenter chart counters (knowledge/catalog/vcenter-counters.yaml)
-  api_counters  counters as the vCenter API returns them, with API units (knowledge/catalog/vcenter-api-counters.yaml)
-  esxtop      esxtop panel fields (knowledge/catalog/esxtop-fields.yaml)
+  counters    vCenter chart counters (ai-knowledge/catalog/vcenter-counters.yaml)
+  api_counters  counters as the vCenter API returns them, with API units (ai-knowledge/catalog/vcenter-api-counters.yaml)
+  esxtop      esxtop panel fields (ai-knowledge/catalog/esxtop-fields.yaml)
   thresholds  one-value tests, labelled by use: decision, rule (thresholds-capacity.yaml); score change (thresholds-performance.yaml,
               change); flow, with its step (thresholds-performance.yaml, flow)
   symptoms, alerts, alert_symptoms   alert definitions: one test per symptom, alerts combine them (thresholds-alerts.yaml)
@@ -16,7 +16,7 @@ Tables:
               and the limits of the Cluster Consumption and Cluster Risk scores (section score). Format: thresholds-performance.yaml,
               meta, limits_fields
   metrics     one row per knowledge metric file, from its metadata
-  objects, relations   object model (knowledge/catalog/objects.yaml)
+  objects, relations   object model (ai-knowledge/catalog/objects.yaml)
 """
 import json
 import os
@@ -27,9 +27,9 @@ from collections import deque
 
 import yaml
 
-from knowledge_loader import ROOT
+from knowledge_loader import ROOT, KNOWLEDGE_DIR
 
-CATALOG_DIR = os.path.join(ROOT, 'knowledge', 'catalog')
+CATALOG_DIR = os.path.join(ROOT, KNOWLEDGE_DIR, 'catalog')
 ROLLUPS = ('average', 'summation', 'latest', 'maximum', 'minimum', 'none')
 OBJECT_ALIASES = {
     'vm': 'VirtualMachine', 'virtual machine': 'VirtualMachine', 'virtualmachine': 'VirtualMachine',
@@ -197,13 +197,13 @@ class Catalog:
             key = '.'.join(parts[:-1])
         words = [w for w in re.findall(r'[a-z0-9%]+', key) if len(w) > 1 or w == '%']
         counters = []
-        for r in self._q('SELECT * FROM counters' + (' WHERE object = ?' if obj else ''), (obj,) if obj else ()):
+        for r in self._q('SELECT * FROM counters' + (' WHERE object = ?' if obj else ''), (obj,) if obj else ()):  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
             s = _score(key, words, exact=[r['counter'].lower(), r['name'].lower(), r['label'].lower()],
                        text=f"{r['counter']} {r['label']} {r['chart']}".lower(), desc=r['description'].lower())
             if s:
                 counters.append((s, r))
         api = []
-        for r in self._q('SELECT * FROM api_counters' + (' WHERE object = ?' if obj else ''), (obj,) if obj else ()):
+        for r in self._q('SELECT * FROM api_counters' + (' WHERE object = ?' if obj else ''), (obj,) if obj else ()):  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
             s = _score(key, words, exact=[r['counter'].lower(), r['name'].lower()], text=r['counter'].lower(), desc=r['summary'].lower())
             if s:
                 api.append((s, r))
@@ -363,16 +363,16 @@ class Catalog:
             named = bool(q) and any(len(n.split()) >= 2 and n in q for n in map(_norm_name, names) if n)
             rows.append((0 if named else 1, rank.get(kb, len(ids)), kind, line))
 
-        for r in self._q(f'SELECT * FROM sizing WHERE kb IN ({marks})', tuple(ids)):
+        for r in self._q(f'SELECT * FROM sizing WHERE kb IN ({marks})', tuple(ids)):  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
             grey = f"grey {r['grey']}, " if r['grey'] else ''
             add(0, r['kb'], (r['metric'],),
                 f"- Sizing range: {r['metric']} ({r['grp']}): {grey}green {r['green']}, yellow {r['yellow']}, orange {r['orange']}, red {r['red']}. [{r['kb']}]")
-        for r in self._q(f'SELECT * FROM limits WHERE src IN ({marks})', tuple(ids)):
+        for r in self._q(f'SELECT * FROM limits WHERE src IN ({marks})', tuple(ids)):  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
             worse = 'higher is worse' if r['direction'] == 'above' else 'lower is worse'
             vals = '; '.join(f"{iv} {_ranges(r[col])}" for iv, col in (('20s', 's20'), ('5m', 'm5'), ('2s', 's2')) if r[col])
             ex = '; left out of the score while green' if r['excluded'] else ''
             add(1, r['src'], (r['metric'],), f"- Limits: {r['object']} {r['metric']} ({r['grp']}), {worse}: {vals}{ex}. [{r['src']}]")
-        for r in self._q(f'SELECT * FROM thresholds WHERE kb IN ({marks})', tuple(ids)):
+        for r in self._q(f'SELECT * FROM thresholds WHERE kb IN ({marks})', tuple(ids)):  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
             hi = f"-{r['value_high']:g}" if r['value_high'] is not None else ''
             cond = f" with {r['condition']}" if r['condition'] else ''
             iv = f" ({r['interval']})" if r['interval'] else ''
@@ -380,7 +380,7 @@ class Catalog:
                 f"- {_use_label(r)}: {r['metric']}{iv} {r['operator']} {r['value']:g}{hi} {r['unit'] or ''}{cond}: {r['meaning']} "
                 f"(source: {r['source']}) [{r['kb']}]")
         seen = set()
-        for r in self._q(f'SELECT * FROM counters WHERE kb IN ({marks})', tuple(ids)):
+        for r in self._q(f'SELECT * FROM counters WHERE kb IN ({marks})', tuple(ids)):  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
             k = (r['counter'], r['object'], r['unit'], r['rollup'], r['level'])
             if k in seen:
                 continue
@@ -390,7 +390,7 @@ class Catalog:
                 f"statistics level {r['level']}{mm}. [{r['kb']}]")
         # An alert comes with its object type's alert file only. A symptom's kb is the metric file: reading a metric
         # does not pull every alert that tests it (the catalog lookup finds those by metric name).
-        for r in self._q(f'SELECT * FROM alerts WHERE kb IN ({marks})', tuple(ids)):
+        for r in self._q(f'SELECT * FROM alerts WHERE kb IN ({marks})', tuple(ids)):  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
             a = _alert(r)
             add(4, a['kb'], (a['name'],), f"- Alert, {a['criticality']}: {a['name']} ({a['object']}), {a['rule']}; {a['wait']}. [{a['kb']}]")
         if not rows:
@@ -399,7 +399,7 @@ class Catalog:
         return 'Catalog facts (exact):\n' + '\n'.join(r[3] for r in rows[:max_rows])
 
     def stats(self):
-        return {t: self._q(f'SELECT COUNT(*) AS n FROM {t}')[0]['n']
+        return {t: self._q(f'SELECT COUNT(*) AS n FROM {t}')[0]['n']  # nosec B608 (SQL text is built from constant table names, column names and ? placeholders only; every value is bound)
                 for t in ('counters', 'api_counters', 'esxtop', 'thresholds', 'symptoms', 'alerts', 'sizing', 'limits', 'metrics', 'objects', 'relations')}
 
 

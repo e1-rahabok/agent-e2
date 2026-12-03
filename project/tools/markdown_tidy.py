@@ -5,7 +5,7 @@
 - Runs of 3 or more blank lines → one blank line.
 - HTML line breaks (<br />) inside table cells → '; '.
 - Non-breaking spaces → plain spaces (search splits words on plain spaces only).
-    python3 project/tools/markdown_tidy.py            # rewrite knowledge/**/*.md in place
+    python3 project/tools/markdown_tidy.py            # rewrite ai-knowledge/**/*.md in place
     python3 project/tools/markdown_tidy.py --check    # list files that would change; exit 1 if any (used by lint)
 """
 import glob
@@ -34,7 +34,7 @@ def tidy(text):
 def main():
     check = '--check' in sys.argv
     changed = []
-    for f in sorted(glob.glob('knowledge/**/*.md', recursive=True)):
+    for f in sorted(glob.glob('ai-knowledge/**/*.md', recursive=True)):
         s = open(f).read()
         t = tidy(s)
         if t != s:

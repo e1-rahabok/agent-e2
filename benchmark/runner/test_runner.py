@@ -1134,7 +1134,7 @@ class AnswerReuseTest(unittest.TestCase):
         import answer_modes
         import answer_reuse
         with tempfile.TemporaryDirectory() as root:
-            for path, text in (('knowledge/a.md', 'one'), ('harness/public_web_lookup.py', 'x = 1'), ('harness/test_x.py', 't')):
+            for path, text in (('ai-knowledge/a.md', 'one'), ('harness/public_web_lookup.py', 'x = 1'), ('harness/test_x.py', 't')):
                 os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
                 open(os.path.join(root, path), 'w').write(text)
             cfg = {'max_tokens': 4000, 'concurrency': 12, 'web': {'enabled': True}}
@@ -1142,7 +1142,7 @@ class AnswerReuseTest(unittest.TestCase):
             self.assertEqual(before, answer_reuse.mode_inputs(dict(cfg, concurrency=20), root, answer_modes, {'retrieval': 'bm25'}))   # scheduling only
             open(os.path.join(root, 'harness', 'test_x.py'), 'w').write('changed test')
             self.assertEqual(before, answer_reuse.mode_inputs(cfg, root, answer_modes, {'retrieval': 'bm25'}))   # tests are not inputs
-            open(os.path.join(root, 'knowledge', 'a.md'), 'w').write('two')
+            open(os.path.join(root, 'ai-knowledge', 'a.md'), 'w').write('two')
             after = answer_reuse.mode_inputs(cfg, root, answer_modes, {'retrieval': 'bm25'})
             self.assertNotEqual(before['agent-e2'], after['agent-e2'])
             self.assertEqual((before['baseline'], before['web']), (after['baseline'], after['web']))
@@ -1289,9 +1289,9 @@ class RoundSpendingAndMilestoneTest(unittest.TestCase):
         once = {'model': 'anthropic/claude-opus-5.5', 'modes': ['web'], 'folder': 'f', 'params': {}, 'runs': 1}
         self.assertEqual(round_executor.total_answers(once, cfg, 10), 10)
         self.assertEqual(round_executor.total_answers({'modes': ['baseline', 'agent-e2']}, cfg, 10), 100)
-        cmd = round_executor.child_cmd(once, '/tmp/x', 100, resume=False)
+        cmd = round_executor.child_cmd(once, '/tmp/x', 100, resume=False)  # nosec B108 (test path only names a file that is never created)
         self.assertEqual(cmd[cmd.index('--runs') + 1], '1')
-        self.assertNotIn('--runs', round_executor.child_cmd(once, '/tmp/x', 100, resume=True))
+        self.assertNotIn('--runs', round_executor.child_cmd(once, '/tmp/x', 100, resume=True))  # nosec B108 (test path only names a file that is never created)
 
 
 class AnswerGraderTest(unittest.TestCase):

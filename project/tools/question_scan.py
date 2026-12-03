@@ -7,7 +7,7 @@ Usage:
 Default: the running set (draft + reviewed) for all statistics, plus a second
 section that lists awaiting-input questions separately. Retired and deferred
 questions are never counted. Questions: benchmark/questions/*.md (flat; the
-subfolders hold attachments). Knowledge: knowledge/**/*.md.
+subfolders hold attachments). Knowledge: ai-knowledge/**/*.md.
 Plain text to stdout. --json writes every per-question and per-option record.
 """
 import argparse
@@ -21,7 +21,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, ROOT)
-from harness.knowledge_loader import split  # noqa: E402  (the lint tool does the same; harness never imports this file)
+from harness.knowledge_loader import split, knowledge_dir  # noqa: E402  (the lint tool does the same; harness never imports this file)
 
 RUNNING = ('draft', 'reviewed')
 HEDGE = ['can', 'may', 'might', 'if', 'usually', 'often', 'depends', 'typically']
@@ -47,8 +47,8 @@ def has_word(s, lst):
 
 def knowledge_ids():
     out = {}
-    for p in glob.glob(os.path.join(ROOT, 'knowledge', '**', '*.md'), recursive=True):
-        out[os.path.relpath(p, os.path.join(ROOT, 'knowledge'))[:-3]] = p
+    for p in glob.glob(os.path.join(ROOT, knowledge_dir(), '**', '*.md'), recursive=True):
+        out[os.path.relpath(p, os.path.join(ROOT, knowledge_dir()))[:-3]] = p
     return out
 
 

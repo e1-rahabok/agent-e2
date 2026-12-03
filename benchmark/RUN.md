@@ -22,7 +22,7 @@ When the round is complete: merge it to main, then give me the summary.
 1. `AI_GATEWAY_API_KEY` is set in the environment of the session.
 2. Credits: at least US$ 30 (the projection is about US$ 21 with the safety factor). The preflight reads the balance and refuses the round if the balance is below the projected cost times 1.3.
 3. Budgets: check both the key's budget and the team's budget (Vercel dashboard, AI Gateway, API Keys and Budgets & Spend). Each needs room for US$ 25, the most a round spends, on top of what it has already used, and its refresh period must not reset in the middle of the round. The runner cannot read either budget. An empty one shows as HTTP 402, and the message says which one ("Team budget exceeded"). Before the round, tell the human the amounts and the periods.
-4. Everything is committed. The index version is the commit SHA, so the questions, `knowledge/` and `harness/` must not change during the round. A resume after a change would mix two versions in one run.
+4. Everything is committed. The index version is the commit SHA, so the questions, `ai-knowledge/` and `harness/` must not change during the round. A resume after a change would mix two versions in one run.
 5. The session works on its own branch, started from `main`.
 6. The round serves the milestone named with `--milestone` (the workspace's open milestone, such as `M3`), and its summary names it. It is not yet the release gate. The held-out set of 30 ([benchmark/design.md](design.md), section 7.5) is drawn at release and does not exist yet, so that gate is not read. The run set is every question with status `draft` or `reviewed`. Most are drafts (count: `python3 project/tools/question_coverage.py`), so the scores are read before the author has reviewed the questions (Q-E2-256).
 7. Commands use `python3`; on a machine where only `python` exists (Windows), use `python`.
@@ -41,7 +41,7 @@ The figures are scaled from the round of 2026-11-16 (5 runs each), the last one 
 
 - Gemma runs the modes `baseline` and `agent-e2` at its default request settings. Opus runs the mode `web` at effort medium and 8,000 tokens.
 - With the safety factor of 1.3, the projection is about US$ 21, under the limit of US$ 25.
-- A later round reuses the Opus and Base answers whose questions have not changed, so a change to Agent E2 alone costs about US$ 7.
+- A later round reuses the Opus and Base answers whose questions have not changed, so a change to Agent E2 alone costs about US$ 7. This is the projection for a full round, which never runs (DESIGN-31); an answer-set run has its own limit, US$ 9, and its cost is not projected here.
 - The two runs go in parallel, so the round lasts as long as the slower run. Opus starts at a concurrency of 3; the runner raises it while the provider allows.
 - An Agent E2 answer sends about 28,500 input tokens over its 2 model calls, against about 400 for Base. The case call takes about 1,500. The answer call takes about 27,000 with the reading set, against the 32,000 budget.
 - Add about 3 minutes for the preflight (under US$ 1) and 1 or 2 relaunches. One command lives 2 hours and the runner stops at 110 minutes.
@@ -49,7 +49,7 @@ The figures are scaled from the round of 2026-11-16 (5 runs each), the last one 
 
 ### Spending stop and reused answers
 
-- An answer whose inputs are unchanged since an earlier round is copied from that round's run folder, and no model is called for it (R-E2-029). Its `reused_from` column names the folder that first asked it, and it is scored against the current answer key. The inputs are listed in [`answer_reuse.py`](runner/answer_reuse.py): for Agent E2, any change to `knowledge/` or `harness/` asks every Agent E2 answer again; the reference and Base answers are asked again only when their question or their request changes.
+- An answer whose inputs are unchanged since an earlier round is copied from that round's run folder, and no model is called for it (R-E2-029). Its `reused_from` column names the folder that first asked it, and it is scored against the current answer key. The inputs are listed in [`answer_reuse.py`](runner/answer_reuse.py): for Agent E2, any change to `ai-knowledge/` or `harness/` asks every Agent E2 answer again; the reference and Base answers are asked again only when their question or their request changes.
 - The folders of the round of 2026-11-16 have no inputs fingerprint, so the first round after it asks every answer. From then on, a round asks only what changed.
 - While the round runs, it counts the money it has spent: the larger of the list price of the answers it asked and the drop in the gateway's credit balance since the preflight (R-E2-030). At US$ 25 it starts no new answer, lets the answers in progress finish, and exits with code 9.
 
@@ -87,7 +87,7 @@ The figures are scaled from the round of 2026-11-16 (5 runs each), the last one 
    - a run whose answers are invalid with the current settings starts again from the beginning with the next settings of its model (`model_params` in `runner_config.yaml`), and the invalid folder is kept and archived at the end;
    - a run stopped at the time limit continues where it stopped.
 
-5. Do not edit `knowledge/`, [`benchmark/questions/`](questions), `harness/` or [`benchmark/runner/`](runner) during the round. If a defect needs a code change, stop and report it. Do not patch a running round.
+5. Do not edit `ai-knowledge/`, [`benchmark/questions/`](questions), `harness/` or [`benchmark/runner/`](runner) during the round. If a defect needs a code change, stop and report it. Do not patch a running round.
 
 ## After the round
 

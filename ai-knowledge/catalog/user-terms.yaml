@@ -1,0 +1,289 @@
+meta:
+  id: catalog/user-terms
+  title: 'User terms: the words users write, mapped to the knowledge base'
+  fields:
+    id: Stable key.
+    match: 'Patterns (Python regular expressions, case-insensitive) for the words a user writes. One hit is enough.'
+    unless: 'Optional pattern: no match when the question already uses the knowledge-base term.'
+    means: Knowledge-base terms added to the search query.
+    note: 'One line for the model: the misconception the user''s words carry, and what to read instead.'
+    files: Knowledge files pulled into the context when the row matches, most important first.
+    label: 'Optional: the glossary term of a product label (ai-knowledge/glossary.md, lines Product label, Invites, Better name). The row has no note: harness/user_terms.py builds it from that entry and puts the entry''s File first, so the correction has one home (Q-E2-208). One row per label entry; a match pattern must match the term (lint).'
+    premise: 'Optional, true when the words usually carry a wrong premise (an odd question): the note is marked so the model names the premise first (harness/user_clarification.py).'
+  review_notes:
+  - 'Question understanding before search. Seeded from ai-knowledge/glossary.md (Also called, Not to confuse with), project/vocabulary.md (Words to avoid) and the Misconceptions sections. Each note restates its file; the file is the source.'
+  - 'Read by harness/user_terms.py. Switch: term_map in benchmark/runner/runner_config.yaml.'
+  - 'To check: the wrong terms users write in tickets and forums, with what they mean (Q-E2-149).'
+  - 'To check: each note against the file it cites.'
+  status: reviewed
+rows:
+- id: vm-and-guest-os-charts
+  match: ['\b(two|2) (charts|scores|kpis|layers)\b', 'guest os\b[^.?\n]{0,40}\b(while|but|not)\b[^.?\n]{0,40}\bvm\b', '\bvm\b[^.?\n]{0,40}\b(while|but|not)\b[^.?\n]{0,40}\bguest os\b']
+  means: VM Guest OS two realms visibility four areas virtual motherboard unmet demand queues
+  note: 'VM Performance and Guest OS Performance read two realms. The Guest OS sees its own queues (run queue, disk queue, paging), not the hypervisor''s unmet demand (Ready, Co-stop, contention, outstanding IO): it only experiences frozen time or slowness. So one can fall while the other holds.'
+  files: [vsphere/architecture/vm-vs-guest-os, guest-os/system/guest-os-performance]
+- id: vm-slow
+  match: ['\btriage\b', '\b(vm|virtual machine|server|application|app)s? (is|are|was|were|feels?|got|running|seems?) (very |really |so )?(slow|sluggish|laggy|unresponsive)', '\bslow (vm|virtual machine|server|application)', 'performance (issue|problem|degradation|complaint)']
+  means: VM slow troubleshooting flow contention Guest OS
+  note: 'A slow VM starts with the troubleshooting flow: Guest OS or VM (virtual motherboard), then contention before utilization, then configuration.'
+  files: [vsphere/object-types/vm/troubleshooting/vm-slow]
+- id: cpu-usage-high
+  match: ['cpu (usage|utili[sz]ation|util|load|busy)\b[^.?\n]{0,30}\b(high|9\d ?%|100 ?%|maxed|pegged|spike)', '\bhigh cpu (usage|utili[sz]ation|load)']
+  unless: '\b(esxi?|host)\b'
+  means: VM CPU contention Ready Co-stop Usage
+  note: 'High CPU usage is consumption, not contention. A VM can be busy and healthy; slowness shows in CPU Ready, Co-stop and the Guest OS run queue.'
+  files: [vsphere/technology/cpu/metrics/comparisons/vm-contention-metrics, vsphere/technology/cpu/metrics/virtual-motherboard/usage]
+- id: host-cpu-usage
+  label: ESXi CPU Usage (%)
+  match: ['(esxi?|host)\b[^.?\n]{0,25}\bcpu (usage|utili[sz]ation)', 'cpu (usage|utili[sz]ation)\b[^.?\n]{0,25}\b(esxi?|host)\b', 'consumed cpu ?\(%\)']
+  means: ESXi CPU Usage Utilization Core Utilization Hyper-Threading frequency
+  files: [vsphere/technology/cpu/metrics/host/usage, vsphere/technology/cpu/metrics/host/utilization]
+- id: steal-time
+  match: ['steal(ed)? time', '%st\b', '\bcpu steal']
+  means: VM CPU Ready Co-stop
+  note: 'Steal time is the Linux guest view of time its vCPU was runnable but not running; on vSphere it shows only when the VM''s steal clock is on (stealclock.enable), else it stays 0. Read VM CPU Ready and Co-stop.'
+  files: [vsphere/technology/cpu/metrics/virtual-motherboard/ready, vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu]
+- id: iowait
+  match: ['io ?wait', 'i/o wait', 'cpu wait']
+  means: VM CPU Wait Other Wait disk latency Guest OS
+  note: 'Guest OS iowait is idle time with IO outstanding. VM CPU Wait includes idle time, so it is not a wait problem by itself; read Other Wait and VM disk latency.'
+  files: [vsphere/technology/cpu/metrics/virtual-motherboard/other-wait, vsphere/technology/cpu/metrics/virtual-motherboard/wait]
+- id: cpu-latency
+  label: VM CPU Latency
+  match: ['cpu latency', '%lat_c']
+  means: VM CPU Latency Ready frequency Hyper-Threading
+- id: add-vcpu
+  premise: true
+  match: ['(add|more|increase|give it|bump)( more)? (v ?cpus?|cores?|processors?|cpu)\b', '(upsize|scale up) the (vm|cpu)']
+  means: rightsizing Ready Co-stop Guest OS run queue NUMA
+  note: 'More vCPUs can raise CPU Ready and Co-stop and break NUMA fit. Add vCPUs only when the Guest OS run queue shows a CPU bottleneck and the VM has no contention.'
+  files: [sp5-framework/capacity/rightsizing, vsphere/technology/cpu/metrics/virtual-motherboard/co-stop, vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high]
+- id: add-memory
+  premise: true
+  match: ['(add|more|increase|give it)( more)? (ram|memory)\b', 'needs? more (ram|memory)']
+  means: Guest OS sizing paging free memory
+  note: 'Whether a VM needs memory is a Guest OS question (paging, free memory, application cache), not a VM memory counter.'
+  files: [guest-os/system/guest-os-sizing, vsphere/architecture/vm-vs-guest-os]
+- id: host-memory-usage
+  label: ESXi Memory Usage (%)
+  premise: true
+  match: ['(esxi?|host|cluster)\b[^.?\n]{0,25}\bmemory (usage|utili[sz]ation|consumed)', 'memory (usage|utili[sz]ation|consumed)\b[^.?\n]{0,25}\b(esxi?|host|cluster)\b']
+  means: ESXi Memory Consumed Ballooned Swapped contention
+  files: [vsphere/technology/memory/metrics/host/consumed, vsphere/technology/memory/metrics/comparisons/host-memory-metrics]
+- id: vm-memory-usage
+  label: VM Memory Usage (%)
+  match: ['(vm|virtual machine)\b[^.?\n]{0,20}\bmemory (usage|utili[sz]ation)', 'memory (usage|utili[sz]ation)\b[^.?\n]{0,20}\b(vm|virtual machine)\b']
+  means: VM Memory Usage Consumed Active Guest OS
+  files: [vsphere/technology/memory/metrics/comparisons/vm-memory-metrics, vsphere/architecture/vm-vs-guest-os]
+- id: active-memory
+  match: ['active memory', 'memory active']
+  means: VM Memory Active Consumed
+  note: 'Active is an estimate of pages touched recently, with no operational use for sizing a VM. On a host with memory tiering it is the capacity limit: host active memory against DRAM decides whether tiering slows the VMs.'
+  files: [vsphere/technology/memory/metrics/virtual-motherboard/active, vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host]
+- id: balloon
+  match: ['balloon']
+  means: VM Memory Ballooned Swapped
+  note: 'Ballooned memory was reclaimed through the Guest OS, in the past; it is not current pressure by itself. Swapped is paged out by ESXi at random.'
+  files: [vsphere/technology/memory/metrics/virtual-motherboard/ballooned]
+- id: cluster-average-hides-vm
+  match: ['cluster[^.?\n]{0,50}\b(cpu|memory)\b[^.?\n]{0,30}\b(usage|utili[sz]ation|peak)', '\bdrs score\b', '\border (two|more|extra|another)[^.?\n]{0,20}hosts', '\bcluster[^.?\n]{0,20}\bsuffer']
+  means: cluster utilization VM contention worst VM average hides outlier
+  note: 'Cluster metrics are averages: one suffering VM is hidden, and low cluster utilization does not rule out VM contention. Read the worst VMs, not the cluster mean.'
+  files: [vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention, sp5-framework/observability/aggregation]
+- id: average-over-members
+  match: ['\baveraged\b', '\bone row per (hour|vm|host|vmnic)\b', '\blist view\b', '\baverage (of|across) (all )?(the )?(hosts|vms|vmnics|ports|datastores)']
+  means: aggregation average hides outlier summed counters divided by sample length
+  note: 'An average across members hides the outlier until the problem is widespread; a summed counter (Ready in ms) means nothing until divided by the sample length and the vCPU count.'
+  files: [sp5-framework/observability/aggregation]
+- id: vcenter-rollup
+  match: ['dropped packets?', '\bpackets? (dropped|receive errors|transmit errors)', '\bstatistics level\b', '\brollup\b', '20-second (average|sample)', '\breal-?time\b[^.?\n]{0,20}\bchart']
+  means: vCenter statistics real-time 20 seconds rollup collection interval
+  note: 'Real-time in the vSphere Client is a 20-second average; history is rolled into coarser points (5 minutes for 1 Day, 30 minutes for 1 Week, 2 hours for 1 Month), which smooths short bursts.'
+  files: [vsphere/tools/vsphere-client/vcenter-statistics]
+- id: swap-file
+  match: ['\.vswp\b', '\bswap files?\b']
+  unless: 'swap partition|pagefile'
+  means: swap file .vswp
+  note: 'The regular swap file (.vswp) is created at power-on, deleted at power-off, and sized configured memory minus the memory reservation; a powered-off VM holds none.'
+  files: [vsphere/technology/memory/configuration/host-level-swapping, vsphere/technology/memory/concepts/memory-overhead]
+- id: resource-pool-alert
+  match: ['resource pool[^.?\n]{0,40}\balerts?\b', '\bpool alerts?\b', '\balerts?\b[^.?\n]{0,30}resource pool']
+  means: resource pool alert CPU contention memory contention share of VMs symptom set
+  note: 'A resource pool alert is read on a share of the pool''s VMs: a burst (VM Peak vCPU Ready, 20 seconds) and sustained contention (VM CPU Contention, 5 minutes) together; the pool''s usage is never alerted.'
+  files: [vsphere/object-types/resource-pool/resource-pool-alerts, vcf-operations/features/peak-20-second-metrics]
+- id: swap
+  match: ['\bswap(ping|ped)?\b']
+  unless: 'swap partition|pagefile|swap files?|\.vswp'
+  means: VM Memory Swapped Swap In Rate contention
+  note: 'Swapped is the past; the VM waits only when pages are read back (swap-in rate, Swap Wait).'
+  files: [vsphere/technology/memory/metrics/virtual-motherboard/swapped]
+- id: host-balloon-swap
+  match: ['(esxi?|host)\b[^.?\n]{0,40}\b(balloon|swap|compress)', '(balloon|swap|compress)\w*\b[^.?\n]{0,40}\b(esxi?|host)\b']
+  means: ESXi Memory Ballooned Swap Used Compressed host memory state
+  note: 'On ESXi, ballooned, compressed and swapped memory are what was reclaimed earlier, not what is under pressure now; one can be 0 while the others are not, because reclaim order depends on the memory state and per-VM settings.'
+  files: [vsphere/technology/memory/metrics/comparisons/host-memory-metrics, vsphere/technology/memory/metrics/host/ballooned, vsphere/technology/memory/metrics/host/swap-used]
+- id: disk-latency
+  match: ['(disk|storage|i/?o|datastore|san|lun) latency', 'latency (on|of) the (disk|datastore|storage|san|lun)']
+  means: VM Disk Latency storage layers datastore device KAVG DAVG
+  note: 'Disk latency has a layer: Guest OS, VM virtual disk, datastore, device. Each counter group has its own scope; name the layer before comparing values.'
+  files: [vsphere/technology/storage/concepts/storage-layers, vsphere/technology/storage/metrics/virtual-motherboard/disk-latency]
+- id: esxtop-storage
+  match: ['\b(davg|kavg|gavg|qavg)\b']
+  means: ESXi storage latency stack DAVG KAVG GAVG QAVG
+  note: 'GAVG = KAVG + DAVG. KAVG above a fraction of a millisecond points to queueing in the kernel (QAVG); DAVG is the device and fabric.'
+  files: [vsphere/technology/storage/concepts/esxi-storage-latency-stack]
+- id: esxtop-cpu
+  match: ['%rdy', '%cstp', '%mlmtd', '%swpwt', '%used', '%run']
+  means: VM CPU Ready Co-stop Run Used esxtop
+  note: 'esxtop CPU fields are per world and summed over vCPUs; %RDY includes %MLMTD (time held back by a limit).'
+  files: [vsphere/tools/esxtop/cpu, vsphere/technology/cpu/metrics/comparisons/vm-contention-metrics, vsphere/tools/esxtop/overview]
+- id: iops-high
+  match: ['iops (is |are )?(high|too high|maxed)', 'high iops', 'throughput (is )?(high|maxed)']
+  means: IOPS throughput latency storage
+  note: 'Storage has no clear 100%: high IOPS or throughput is not a problem unless latency rises with it.'
+  files: [vsphere/technology/storage/metrics/virtual-motherboard/iops]
+- id: queue-length
+  match: ['disk queue', 'queue length', 'outstanding (io|i/o)']
+  means: Guest OS Disk Queue VM outstanding IO
+  note: 'Guest OS Disk Queue and VM outstanding IO are different layers; a queue matters with latency, not alone.'
+  files: [guest-os/storage/disk-queue, vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io]
+- id: run-queue
+  match: ['run ?queue', 'processor queue', 'cpu queue']
+  means: Guest OS CPU Run Queue
+  note: 'The run queue is a Guest OS metric, not a VM metric: threads waiting inside Windows or Linux.'
+  files: [guest-os/cpu/metrics/run-queue]
+- id: real-time-chart
+  match: ['real[- ]?time (chart|data|metrics?|graph|view)', 'realtime']
+  means: 20-second real-time interval esxtop 2-second
+  note: 'The vSphere Client Real-time chart shows 20-second averages, not real time. A burst of 1-3 seconds needs esxtop or the VCF Operations 9.1 2-second tier.'
+  files: [sp5-framework/observability/real-time-metrics, vsphere/tools/vsphere-client/vcenter-statistics]
+- id: vcenter-chart
+  match: ['vcenter (chart|graph|performance chart)', 'performance (chart|tab) in vcenter', 'past (day|week|month|year) chart']
+  means: vCenter statistics rollup interval average
+  note: 'vCenter history rolls 20-second samples into 5-minute, 30-minute and longer averages; peaks are averaged away.'
+  files: [vsphere/tools/vsphere-client/vcenter-statistics]
+- id: packet-drop
+  match: ['(packet|frame)s? (drop|dropped|loss|lost|discard)', 'dropped (packets|frames)', '(rx|tx) drops?']
+  means: Packets Dropped transmit receive vNIC ring
+  note: 'Name the side and direction: received drops on a vNIC usually mean the Guest OS did not drain the ring; transmit drops are on the switch side.'
+  files: [vsphere/technology/network/concepts/packet-drop-accounting, vsphere/technology/network/metrics/virtual-motherboard/packets-dropped]
+- id: cpu-limit
+  premise: true
+  match: ['(set|add|apply|use|put)( a)? (cpu |memory )?limits?', '\blimits? (on|to) (the )?(vm|cpu|memory)']
+  means: limit Ready contention resource controls noisy neighbour
+  note: 'A limit creates contention of its own (CPU Ready includes time held back by a limit). Shares and reservations serve fairness without capping an idle host.'
+  files: [vsphere/architecture/resource-controls, sp5-framework/performance/noisy-neighbour]
+- id: reservation
+  match: ['reservations?\b']
+  means: reservation admission control
+  note: 'Admission control checks reservations, never usage. A reservation is a guarantee and cannot be overcommitted.'
+  files: [vsphere/architecture/resource-controls, vsphere/object-types/cluster/concepts/admission-control-and-cluster-state]
+- id: overcommit
+  match: ['over-?commit', 'consolidation ratio', 'vcpu ?(to|:) ?p?core', 'vcpu ?: ?pcpu']
+  means: overcommit allocation ratio contention
+  note: 'Only allocation can be overcommitted. A ratio says nothing about performance by itself; contention does.'
+  files: [sp5-framework/capacity/overcommit, vsphere/architecture/resource-controls]
+- id: vm-sizing
+  match: ['\bsiz(e|ing) (the |a |this |my )?(vm|virtual machine)s?\b', '\b(vm|virtual machine) (cpu |memory )?siz(e|ing)\b', 'counter to (size|right-?size)']
+  means: Guest OS sizing Net Run run queue
+  note: 'VM sizing almost always means Guest OS sizing: Windows or Linux, from Net Run and the Guest OS run queue and memory counters, not VM Demand or Usage. Name that reading; the other meaning is the VM footprint ESXi gives it.'
+  files: [guest-os/system/guest-os-sizing, vsphere/technology/cpu/metrics/virtual-motherboard/net-run, vsphere/architecture/vm-vs-guest-os]
+  premise: true
+- id: rightsizing
+  match: ['right-?siz', 'oversized', 'undersized', 'downsiz']
+  means: Guest OS sizing VM footprint rightsizing
+  note: 'Two jobs: Guest OS sizing from Guest OS counters (inside), VM footprint from vSphere counters (outside).'
+  files: [sp5-framework/capacity/rightsizing, sp5-framework/capacity/vm-footprint-sizing]
+- id: idle-vm
+  match: ['idle vms?', 'zombie', 'unused vms?', 'orphan(ed)? vms?']
+  means: idle oversized unused VM reclamation
+  note: 'Idle, oversized and unused are different: idle is below an absolute MHz every day; oversized is relative to its size; unused is busy but of no business value.'
+  files: [sp5-framework/capacity/reclamation, sp5-framework/capacity/unused-vm]
+- id: cluster-full
+  match: ['(cluster|environment)\b[^.?\n]{0,25}\b(full|out of capacity|running out)', 'how many (more )?vms', 'capacity (left|remaining)', 'headroom']
+  means: Cluster capacity usable capacity can cluster take more VMs
+  note: 'Capacity is read against usable capacity (total minus HA, buffer and overhead), and performance decides first: a cluster can be full with low utilization.'
+  files: [vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms, sp5-framework/capacity/supply]
+- id: hyper-threading
+  match: ['hyper-?thread', '\bht\b', '\bsmt\b']
+  means: Hyper-Threading thread core utilization
+  note: 'A second thread adds throughput, not a second core. Two busy threads on one core each run slower.'
+  files: [vsphere/technology/cpu/concepts/hyper-threading]
+- id: numa
+  match: ['\bnuma\b', 'wide vm', 'monster vm']
+  means: NUMA vNUMA node size
+  note: 'A VM that does not fit a NUMA node reads remote memory; size vCPU and memory to the node.'
+  files: [vsphere/technology/cpu/configuration/numa-settings]
+- id: cpu-frequency
+  match: ['turbo', 'cpu (frequency|clock|speed|mhz|ghz)', 'power (policy|management|saving)', 'c-?states?']
+  means: CPU frequency Turbo power policy
+  note: 'Frequency changes what a percentage means: Usage and Latency move with frequency while Run time stays the same.'
+  files: [vsphere/technology/cpu/concepts/cpu-frequency]
+- id: snapshot
+  match: ['snapshot']
+  means: snapshot impact disk latency consolidation
+  note: 'A snapshot adds a read and write path; age and chain depth raise disk latency, and failed consolidation leaves it behind.'
+  files: [vsphere/technology/storage/concepts/snapshot-impact]
+- id: vmotion
+  match: ['vmotion', 'v-motion', 'stun']
+  means: vMotion stun time bandwidth
+  note: 'Slower vMotion is a leading indicator of a larger performance problem; read stun time and bandwidth.'
+  files: [vsphere/object-types/vm/vmotion]
+- id: noisy-neighbour
+  match: ['noisy neighbou?r', 'one vm (is )?(affecting|impacting|hurting) (others|other vms)']
+  means: noisy neighbour villain victim contention
+  note: 'Find the victims by contention first, then the villain by consumption on the same resource and time.'
+  files: [sp5-framework/performance/noisy-neighbour]
+- id: business-application
+  match: ['crown jewel', 'business application', '(application|app) (is|was|feels?) slow', 'application performance']
+  means: business application KPI tier crown jewels
+  note: 'The infrastructure layer measures each critical business application too: tier = average of members, application = worst tier, active node only.'
+  files: [sp5-framework/performance/business-application-kpi]
+- id: kpi-other-pillar
+  match: ['\b(availability|uptime|security|compliance|business|marketing) kpis?\b', '\bkpis? (for|of) (availability|uptime|security|compliance)\b']
+  means: KPI KAI KSI key availability indicator key security indicator
+  note: 'KPI is performance only. An availability KPI is a KAI (key availability indicator); a security or compliance KPI is a KSI. Business or marketing KPI in daily speech means any key indicator: name the pillar it measures.'
+  files: [sp5-framework/performance/kpi-vs-sla]
+- id: sla-for-performance
+  premise: true
+  match: ['\b(performance|cluster|node|host) slas?\b', '\bsl[io]s?\b', 'service level (indicator|objective)', '\bour slas?\b']
+  means: KPI SLA business contract consumer object VM pod
+  note: 'Performance is managed by the KPI. A Performance SLA and an SLI exist as theory (not implemented in PCM-Adapter); there is no SLO. An SLA is a business contract: ask which metric, object, target and window. A cluster or Kubernetes node is the wrong object: the application team owns the VM or pod.'
+  files: [sp5-framework/performance/kpi-vs-sla, sp5-framework/concepts/sla-metrics]
+- id: collect-everything
+  premise: true
+  match: ['collect (all|every|everything)\b', '(all|every) metrics?\b[^.?\n]{0,30}\b(collect|20.?sec)', 'collect them all']
+  means: metric volume collection interval 20-second peak begin with the end in mind
+  note: '"Collect everything" means more metrics and more often: 2x the metrics at 20 seconds is 30x the data. Work backwards from what can go down or slow; take 20-second peaks where bursts matter.'
+  files: [sp5-framework/observability/metric-volume, vcf-operations/features/peak-20-second-metrics]
+- id: cluster-risk-ambiguous
+  match: ['\brisk\b[^.?\n]{0,40}\bcluster', '\bcluster\b[^.?\n]{0,40}\brisk\b', 'quantify risk']
+  means: Cluster Risk leading indicator contention capacity Time Remaining
+  note: 'Ambiguous: "cluster risk" can mean (a) Cluster Risk (%), how close the hosts are to contention (worst host: utilization, saturation, reservation, allocation, monster VM); (b) capacity runway, Time Remaining against a projection; (c) availability risk, surviving a host failure. Ask which only when the question does not tell and the answers differ; otherwise answer the likely one and name it. Utilization and allocation alone miss saturation, reservation, monster VMs and the worst host.'
+  files: [vsphere/object-types/cluster/models/cluster-risk, sp5-framework/capacity/forecasting]
+- id: total-capacity-ghz
+  label: Total Capacity (GHz)
+  match: ['total capacity\b[^.?\n]{0,20}\b[gm]hz', '\b[gm]hz\b[^.?\n]{0,20}\btotal capacity', 'cpu capacity\b[^.?\n]{0,15}\b(in )?[gm]hz', '\b[gm]hz (of )?(cpu )?capacity']
+  means: base frequency physical threads
+  files: [vsphere/technology/cpu/concepts/cpu-frequency]
+- id: cpu-usage-mhz
+  label: CPU Usage (MHz)
+  match: ['usage ?\(mhz\)', 'usage in mhz', '\busagemhz\b', 'used ?\(mhz\)']
+  means: Run frequency throughput
+  files: [vsphere/technology/cpu/metrics/virtual-motherboard/usage]
+- id: vm-memory-consumed
+  label: VM Memory Consumed
+  match: ['(vm|virtual machine)s?\b[^.?\n]{0,25}\b(memory|ram)\b[^.?\n]{0,15}\bconsumed', '\bconsumed (memory|ram)\b[^.?\n]{0,25}\b(vm|virtual machine)']
+  means: Guest OS In Use Guest OS sizing
+  files: [vsphere/technology/memory/concepts/guest-os-vs-vm-memory]
+- id: capacity-remaining-tiered
+  premise: true
+  match: ['capacity remaining[\s\S]*(?:nvme|memory tier)', '(?:nvme|memory tier)[\s\S]*capacity remaining']
+  means: Capacity Remaining memory tiering NVMe Total Memory Capacity active memory DRAM
+  note: 'On a cluster with memory tiering, VCF Operations counts the NVMe tier in Total Memory Capacity, so Capacity Remaining treats NVMe as DRAM and overstates memory supply. Read active memory against DRAM.'
+  files: [vcf-operations/features/capacity-forecast, vsphere/technology/memory/concepts/memory-tiering]
+- id: capacity-remaining
+  label: Capacity Remaining (%)
+  match: ['capacity remaining']
+  means: projection usable capacity Time Remaining
+  files: [sp5-framework/capacity/forecasting]

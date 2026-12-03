@@ -46,4 +46,4 @@ The author's notes that isvara.io's Book shows are in [`human-knowledge/notes/`]
 - A new source the author has not named for isvara.io goes here. A note the author names for isvara.io goes to `human-knowledge/notes/`, with the evidence it cites.
 
 ## future/
-Sources for after release 1.0, the workspace's release. Not digested: nothing in them is in `knowledge/`, and each file says so in its first line. Move a file up to `project/sources/` when a release takes it in (author, 2026-11-15, Q-E2-229).
+Sources for after release 1.0, the workspace's release. Not digested: nothing in them is in `ai-knowledge/`, and each file says so in its first line. Move a file up to `project/sources/` when a release takes it in (author, 2026-11-15, Q-E2-229).

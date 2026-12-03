@@ -23,7 +23,7 @@ How to help build Agent E2: knowledge, questions, reviews and code. Not indexed.
 - One fact per bullet. One managed object type per metric file.
 - A threshold only with its source. No invented numbers.
 - A fact from another source records that source in `source` (document, version, revision); what is still to check goes in `review_notes` (section, what, the URL or document to check against) until it is settled.
-- Folder, tag and writing rules: [placement.md](project/knowledge-rules/placement.md) and [writing.md](project/knowledge-rules/writing.md) in [`project/knowledge-rules/`](project/knowledge-rules). Terms: [knowledge/glossary.md](knowledge/glossary.md).
+- Folder, tag and writing rules: [placement.md](project/knowledge-rules/placement.md) and [writing.md](project/knowledge-rules/writing.md) in [`project/knowledge-rules/`](project/knowledge-rules). Terms: [ai-knowledge/glossary.md](ai-knowledge/glossary.md).
 - [`project/sources/`](project/sources) holds the source documents: the author adds them; Claude may edit them (author, 2026-11-14).
 
 ## Before a pull request
@@ -36,5 +36,5 @@ python3 -m unittest harness/test_harness.py
 ```bash
 python3 -m unittest benchmark/runner/test_runner.py
 ```
-- Lint must pass with 0 problems. Both test suites must pass. Run them after changing `harness/`, [`benchmark/runner/`](benchmark/runner) or [`knowledge/catalog/`](knowledge/catalog).
+- Lint must pass with 0 problems. Both test suites must pass. Run them after changing `harness/`, [`benchmark/runner/`](benchmark/runner) or [`ai-knowledge/catalog/`](ai-knowledge/catalog).
 - One change set per pull request, merged with a merge commit. Commit messages describe the change.

@@ -22,23 +22,23 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 - The knowledge base is the source of truth; the harness never adds facts of its own.
 - One harness for benchmark and deployment, so the benchmarked system is the shipped system. Only the model endpoint differs (`model_client.py`).
 - Every tool returns its source, so the answer can cite it and a reviewer can check it.
-- The harness depends on `knowledge/` only. Nothing in `benchmark/` or `project/` is read at run time.
+- The harness depends on `ai-knowledge/` only. Nothing in `benchmark/` or `project/` is read at run time.
 
 ## 3. How it knows the knowledge base
 - At start, `knowledge_loader.py` loads every indexed file: the metadata block becomes filter fields and links; the body is chunked by `##` heading, each chunk prefixed with the file title and id.
 - `knowledge_search.py` builds a keyword index (BM25) and an embedding index over the chunks, fused by rank, with metadata filters and link expansion.
-- `catalog_database.py` compiles `knowledge/catalog/*.yaml` and the colour-band tables of knowledge files (lint rejects them) into an in-memory SQLite database.
+- `catalog_database.py` compiles `ai-knowledge/catalog/*.yaml` and the colour-band tables of knowledge files (lint rejects them) into an in-memory SQLite database.
 - `flow_executor.py` reads the numbered steps of each health-check, troubleshooting and decision-tree file (its `retriever_guide`, wherever it sits) directly; there is no second copy.
 - So the harness knows the content by structure: ids, headings, tags, links and catalog rows. How the agent plans with it: `AGENT.md`, section 4.2. How the knowledge is shaped for this: [`KNOWLEDGE-ENGINEERING.md`](../KNOWLEDGE-ENGINEERING.md) and its rule modules in [`project/knowledge-rules/`](../project/knowledge-rules). Full ingest, query and answer contract: [`ARCHITECTURE.md`](../ARCHITECTURE.md), section Local LLM use.
 
 ## 4. Modules
 | File | Job |
 |---|---|
-| `knowledge_loader.py` | Load `knowledge/`: metadata split off, body chunked by `##` heading, chunks prefixed with title and id. |
+| `knowledge_loader.py` | Load `ai-knowledge/`: metadata split off, body chunked by `##` heading, chunks prefixed with title and id. |
 | `knowledge_search.py` | Hybrid search (BM25 + embeddings, reciprocal rank fusion), metadata filters, links of a file by type. |
 | `catalog_database.py` | Metric catalog in SQLite: lookups by counter, chart label, esxtop field or title; chart and API units; thresholds; five limits of every scored line; sizing ranges; object relations and paths. |
 | `arithmetic_calculator.py` | Safe arithmetic plus domain functions (summation ms ↔ %, units with vCenter KB/kb rules, CPU capacity, esxtop state sums). Each result names its source. |
-| `capacity_calculator.py` | Planning calculator (`capacity_calculator.plan`; not yet wired into the agent, `AGENT.md` section 7): how many VMs of a class fit per host, or how full a host or cluster is for a VM mix. Allocation, reservation and utilization × CPU and memory; defaults are catalog rows `planning-*`. Method: [`sp5-framework/capacity/class-of-service-planning`](../knowledge/sp5-framework/capacity/class-of-service-planning.md), section Planning calculator. |
+| `capacity_calculator.py` | Planning calculator (`capacity_calculator.plan`; not yet wired into the agent, `AGENT.md` section 7): how many VMs of a class fit per host, or how full a host or cluster is for a VM mix. Allocation, reservation and utilization × CPU and memory; defaults are catalog rows `planning-*`. Method: [`sp5-framework/capacity/class-of-service-planning`](../ai-knowledge/sp5-framework/capacity/class-of-service-planning.md), section Planning calculator. |
 | `public_web_lookup.py` | Public web knowledge: URLs in the question read before the model starts; search only for current facts (a pattern list); system names dropped from queries; private addresses refused; pages trimmed and labelled untrusted. Config key `web`. |
 | `flow_executor.py` | Flow executor: a health check, troubleshooting or decision-tree file as ordered steps, one at a time, with the next step and the steps it refers to. Today read by lint (every flow parses) and the unit tests; not called by the agent until executable steps (Q-E2-166). |
 | `answer_check.py` | Hard issues (no ANSWER line, letters that are not options, Unsure mixed with others) get one repair turn. Soft issues (no REASON, unknown file id, an ungrounded number) are recorded only. |
@@ -54,7 +54,7 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | `answer_shape.py` | What a question asks, read by the model on the bare question (one call, temperature 0): the answer shape (explain, advise, diagnose or general) and whether it needs the page's values. A question on how a score works in general gets the page named but not its figures or drill-down. Unreadable reply: the page is kept, the case's kind decides the shape. |
 | `topic_decision.py` | Whether the user's question continues the current topic or starts a new one: the user's choice, then code (the question points back or is too short to stand alone), then one model call. A continuing question gets the topic's earlier turns, uncut. Measured by [`benchmark/runner/topic_check.py`](../benchmark/runner/topic_check.py). |
 | `user_clarification.py` | One clarifying round: the `chat` and `chat_final` prompt rules, `CLARIFY:` parsing; the conversation runs through `answer_modes.converse`. |
-| `user_terms.py` | The user's words matched against [`knowledge/catalog/user-terms.yaml`](../knowledge/catalog/user-terms.yaml): knowledge-base terms for the query, files for tier 2, a note per misconception. Switch `term_map`. |
+| `user_terms.py` | The user's words matched against [`ai-knowledge/catalog/user-terms.yaml`](../ai-knowledge/catalog/user-terms.yaml): knowledge-base terms for the query, files for tier 2, a note per misconception. Switch `term_map`. |
 | `upfront_knowledge.py` | Up-front blocks of the answer prompt (misconceptions, confusable pairs), generated from the knowledge base; switch `primer` in the config. |
 | `model_client.py` | Model client: Vercel AI Gateway for the benchmark; a local OpenAI-compatible server (vLLM, llama.cpp) at the site. `deterministic` calls (the case) run at temperature 0. `MockClient` runs offline. |
 | `test_harness.py` | Unit tests: `python3 -m unittest harness/test_harness.py` from the repository root. |
