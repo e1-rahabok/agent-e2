@@ -39,14 +39,14 @@ Test scenarios:
 
 Why: isvara.io's Book is the author's Word book, so the text must follow each new edition without hand work, and the conversion sits beside the notes and the export so that isvara.io reads one checked path (DESIGN-37). A conversion that drifted from the Word file would show the reader a table that the author never wrote.
 
-Source: DESIGN-37 (the book conversion moves from isvara to Agent E2); R-CONTENT-016 and R-CONTENT-002 in isvara's [content.md](https://github.com/e1-rahabok/isvara/blob/main/spec/requirements/content.md); Q-WS-142 (the Book's text is the author's Word book); CONSTRAINT-11 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md).
+Source: DESIGN-37 (the book conversion moves from isvara to Agent E2); R-CONTENT-016 and R-CONTENT-002 in isvara's [content.md](https://github.com/e1-rahabok/isvara/blob/main/requirements/content.md); Q-WS-142 (the Book's text is the author's Word book); CONSTRAINT-11 in the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md).
 
 - Given the author's five Word books in the media store, read with no token
 - When the weekly refresh [`refresh-books.yml`](../../.github/workflows/refresh-books.yml) runs, or runs on demand
 - Then it fetches each Word file, compares its fingerprint with [`books-version.json`](../../human-knowledge/books/books-version.json), and opens one pull request holding the conversion only when a fingerprint changed
 - And the conversion ([`book_conversion.py`](../tools/book_conversion.py), [`table_headers.py`](../tools/table_headers.py), [`table_alignment.py`](../tools/table_alignment.py)) writes `human-knowledge/books/<book>.md`, and each table keeps the header, alignment and bold that the Word file has
 - And the run stops when a chapter named in the converter lost its heading, so the page of that chapter is never lost silently
-- And the figures are written to a folder that git ignores and reach the media store from the author's laptop (R-DEPLOY-005 in isvara's [deployment.md](https://github.com/e1-rahabok/isvara/blob/main/spec/requirements/deployment.md))
+- And the figures are written to a folder that git ignores and reach the media store from the author's laptop (R-DEPLOY-005 in isvara's [deployment.md](https://github.com/e1-rahabok/isvara/blob/main/requirements/deployment.md))
 
 Test scenarios:
 - T-E2-033a (anywhere, automated by [`project/tools/test_table_alignment.py`](../tools/test_table_alignment.py) and by `python3 project/tools/table_alignment.py --report`, run by QA itself with the five Word files in `Books/`): every pairable table cell matches Word for alignment and bold; the report exits 1 for a stale edition and for one differing cell, and names each.
