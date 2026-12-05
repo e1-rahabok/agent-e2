@@ -23,7 +23,7 @@ DOCX = {
   'part-3': 'PART 3 - Counters.docx',
   'part-4': 'PART 4 - Miscellaneous.docx',
 }
-# Chapters of the new edition (isvara's spec/book-structure.md): each must come out as a "## " heading, so
+# Chapters of the new edition (isvara's requirements/book-structure.md): each must come out as a "## " heading, so
 # each has its page (R-CONTENT-002). A new edition that renames a chapter stops the run here.
 CHAPTERS = {
   'part-1': ['Your Private Cloud', 'Performance Management', 'Capacity Management', 'Configuration Management', 'Value Management'],
