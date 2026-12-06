@@ -72,3 +72,28 @@ Test scenarios:
 - T-E2-036c (anywhere, automated by the same test): a fixture whose prompt has 71 words once the list markers and the lettered options are left out counts 71, not more.
 - T-E2-036d (anywhere, automated by the same test): a fixture question with two entries under `attachments:` is exported with an attachment count of 2, and one with `attachments: []` with 0.
 - T-E2-036e (anywhere, automated by the same test, to write): a fixture with `knowledge_main:` set to its second listed file exports `main_knowledge` equal to that file; a fixture without `knowledge_main:` exports the first listed id; a fixture that cites no file exports no `main_knowledge`; a fixture whose `knowledge_main:` is not in its `knowledge:` list fails the export and names the question.
+
+### R-E2-037 Agent E2 holds the method of cost and price, and the rows the calculator reads
+
+Why: isvara.io's Cost and Price calculator may hold no number or method of its own (DESIGN-2). The knowledge base has the price of each class and the licence rule in prose, and has no catalog row for them and no file for how a cost per VM is built, so the tool would have to keep its own copy.
+
+Source: SCOPE-9 (revised); DESIGN-2; the author, 2026-12-06 ("Add it back"; the calculator's requirements R-TOOL-010 to R-TOOL-013 in isvara's [tools.md](https://github.com/e1-rahabok/isvara/blob/main/requirements/tools.md); [round 8](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-8.md), section The Cost and Price calculator comes back, as a guided flow); R-CONTENT-001; the author's workbook `Cost and Price calculator.xlsx` (isvara, `build/website/site-logic/calculators/workbooks/`), sheets Approach, Total Budget, Savings, Unit Cost and VM Price; `sp5-framework/concepts/class-of-service` (price of each class); `sp5-framework/capacity/host-spec-from-class-of-service` (the licence rule, Broadcom KB 313548).
+
+Milestone: M6 in the workspace's ROADMAP.md.
+
+- Given the catalog and the knowledge files
+- When the export is built
+- Then `ai-knowledge/catalog/thresholds-capacity.yaml` holds four rows of the kind `planning-*` for the calculator: the price of Gold, of Silver and of Bronze relative to Gold (1.00, 0.50 and 0.33), and the licence minimum of 16 cores for each CPU, each with its `kb:` file and its source
+- And a new knowledge file `sp5-framework/concepts/cost-and-price.md`, status draft, states the method in Level 400 words: cost is what IT spends on infrastructure and price is what it charges a tenant; the public cloud price is the ceiling, and customers usually aim at half of it; a cost per VM follows from the VMs a host holds (so from overcommit and the capacity limits) and from the cost of the host over its years; a price must exceed its cost but is set by the market and the class; a saving is potential, per year and on the total, and no return on investment; and the list of what a comparison leaves out
+- And the file holds no price of a vendor and no figure of the workbook: the workbook's example figures stay in isvara's calculator as labelled examples, and the file says that a price is an input the reader supplies
+- And the file links to the class of service, the host specification, the overcommit and the IaaS business files, and each of those links back (`related`), so the retrieval finds the method from a question about cost per VM
+- And the export carries the four rows and the file like any other
+
+Test scenarios:
+- T-E2-037a (anywhere, automated by `python3 project/tools/rules_check.py`, which must report 0 problems): the four rows exist with their `kb:` files, and the new file passes the knowledge rules, including the writing and vocabulary rules.
+  - Why: the rows and the file are knowledge, and the repository's own checks decide whether they are well formed.
+- T-E2-037b (anywhere, automated by agent-e2's export test, to write): the export of the catalog holds `class-price-gold` 1, `class-price-silver` 0.5, `class-price-bronze` 0.33 and `vcf-minimum-cores-per-cpu` 16, and the file `sp5-framework/concepts/cost-and-price` with its fingerprint.
+  - Why: isvara reads the export at the pinned commit, and a row that is not in it cannot be read.
+- T-E2-037c (anywhere, manual by QA): QA reads the new file against the workbook's sheets and records a row for each statement of method and each VMware fact, with the file, the sheet and the cell; no statement stands without a source; the file names no vendor price.
+  - Why: the knowledge base is the author's knowledge, and a statement with no source is an invention.
+
