@@ -18,7 +18,7 @@ The harness itself uses the Python standard library. The book conversion ([`proj
 
 ## Vendor documents
 
-Broadcom owns these. The author decided to keep them in the repository (the author, 2026-12-01: "Keep"), as an accepted risk: a takedown request from Broadcom would remove them from the repository and its history. The knowledge files cite them as the source of vendor figures.
+Broadcom owns these. They are kept in the repository as an accepted risk: a takedown request from Broadcom would remove them from the repository and its history. The knowledge files cite them as the source of vendor figures.
 
 - [`project/sources/vmware-vsphere-9-1.pdf`](project/sources/vmware-vsphere-9-1.pdf): the vSphere 9.1 documentation.
 - [`project/sources/vsphere-esxi-vcenter-server-90-performance-best-practices.pdf`](project/sources/vsphere-esxi-vcenter-server-90-performance-best-practices.pdf) and [`project/sources/vsphere-esxi-vcenter-server-91-performance-best-practices.pdf`](project/sources/vsphere-esxi-vcenter-server-91-performance-best-practices.pdf): Performance Best Practices for vSphere 9.0 and 9.1.

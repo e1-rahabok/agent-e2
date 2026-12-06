@@ -68,7 +68,7 @@ How Claude works in this repository. Read at the start of every session. The des
 - Every candidate model must read screenshots (vision). Models: [`benchmark/models.md`](benchmark/models.md).
 - Baseline runs use no knowledge base. The model and its reasoning setting are in the run folder's `config.json` (`model_params`).
 - Run a benchmark round: [`benchmark/RUN.md`](benchmark/RUN.md) (one prompt, the approvals to give up front, time and cost).
-- Never start a full benchmark round: the author ruled it out, and `round_executor.py` refuses one.
+- Never start a full benchmark round: `round_executor.py` refuses one.
 - Test a change with the free checks, then with the answer set when it changes what the model reads or the model: the workspace's [test plan](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/test-plan.md), section Tests for each kind of change.
 - Wait for the author's go before a paid step of US$10 or more, and give it the limit the go names ([test-spending.md](project/requirements/test-spending.md)).
 - After a paid step: report what it spent and what the key has left.
