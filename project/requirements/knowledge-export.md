@@ -92,7 +92,7 @@ Milestone: M6 in the workspace's ROADMAP.md.
 Test scenarios:
 - T-E2-037a (anywhere, automated by `python3 project/tools/rules_check.py`, which must report 0 problems): the four rows exist with their `kb:` files, and the new file passes the knowledge rules, including the writing and vocabulary rules.
   - Why: the rows and the file are knowledge, and the repository's own checks decide whether they are well formed.
-- T-E2-037b (anywhere, automated by agent-e2's export test, to write): the export of the catalog holds `class-price-gold` 1, `class-price-silver` 0.5, `class-price-bronze` 0.33 and `vcf-minimum-cores-per-cpu` 16, and the file `sp5-framework/concepts/cost-and-price` with its fingerprint.
+- T-E2-037b (anywhere, automated by agent-e2's export test, to write): the export of the catalog holds `class-price-gold` 1, `class-price-silver` 0.5, `class-price-bronze` 0.33 and `vcf-minimum-cores-per-cpu` 16, and the file [`sp5-framework/concepts/cost-and-price`](../../ai-knowledge/sp5-framework/concepts/cost-and-price.md) with its fingerprint.
   - Why: isvara reads the export at the pinned commit, and a row that is not in it cannot be read.
 - T-E2-037c (anywhere, manual by QA): QA reads the new file against the workbook's sheets and records a row for each statement of method and each VMware fact, with the file, the sheet and the cell; no statement stands without a source; the file names no vendor price.
   - Why: the knowledge base is the author's knowledge, and a statement with no source is an invention.

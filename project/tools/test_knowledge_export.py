@@ -179,6 +179,33 @@ class ThisRepository(unittest.TestCase):
             self.assertTrue(filecmp.cmp(os.path.join(base, name), os.path.join(self.out, 'human-knowledge', name), shallow=False), name)
 
 
+    def test_the_export_holds_the_four_cost_and_price_rows_and_the_method_file(self):  # T-E2-037b
+        catalog = load(self.out, 'ai-knowledge/catalog.json')['thresholds-capacity']['sections']['rules']
+        rows = {r['id']: r for r in catalog}
+        want = {'class-price-gold': 1, 'class-price-silver': 0.5, 'class-price-bronze': 0.33, 'vcf-minimum-cores-per-cpu': 16}
+        for rid, value in want.items():
+            self.assertIn(rid, rows, rid)
+            self.assertEqual(rows[rid]['value'], value, rid)
+            self.assertTrue(rows[rid]['kb'] and rows[rid]['source'], rid)
+        records = {r['id']: r for r in load(self.out, 'ai-knowledge/records.json')['records']}
+        rec = records['sp5-framework/concepts/cost-and-price']
+        self.assertTrue(rec['fingerprint'])
+        self.assertEqual(rec['retriever_guide'], ['how-it-works'])
+        for rid in want:
+            self.assertIn(rows[rid]['kb'], records, rid)
+        for other in ('sp5-framework/concepts/class-of-service', 'sp5-framework/capacity/host-spec-from-class-of-service',
+                      'sp5-framework/capacity/overcommit', 'sp5-framework/concepts/iaas-business'):
+            self.assertIn(other, rec['related'], other)
+            self.assertIn('sp5-framework/concepts/cost-and-price', records[other]['related'], other)
+
+    def test_the_cost_and_price_file_names_no_vendor_price_and_no_workbook_figure(self):  # T-E2-037a
+        path = os.path.join(ke.ROOT, ke.knowledge_folder(ke.ROOT), 'sp5-framework', 'concepts', 'cost-and-price.md')
+        text = open(path, encoding='utf-8').read().split('## Metadata')[0]
+        self.assertNotRegex(text, r'[$€£]|\bUS\$|\bUSD\b')
+        for word in ('workbook', 'spreadsheet', 'AWS', 'Azure', 'GCP', 'Google'):
+            self.assertNotIn(word, text)
+
+
 def question_file(scenario_words, know=('vsphere/cpu/demand',), attachments=(), main=None, letters='ABCD', answers='A, C', option='An option of five words.'):
     prompt = '- ' + ' '.join(['word'] * scenario_words) + '\n\nWhich are correct?\n\n' + '\n'.join(f'- {c}. {option}' for c in letters)
     kn = ''.join(f'  - {k}\n' for k in know)
