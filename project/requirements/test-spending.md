@@ -52,7 +52,7 @@ Test scenarios:
 
 ### R-E2-031 The full round never runs
 
-Why: the author ruled it out: "NEVER RUN THE FULL RUN AT ALL". The last round took 3 hours, three full rounds in one week of November 2026 spent US$350, and Agent E2's knowledge has barely changed since. The answer set and the free checks test each change.
+Why: the last round took 3 hours, three full rounds in one week of November 2026 spent US$350, and Agent E2's knowledge has barely changed since. The answer set and the free checks test each change.
 
 Source: the author, 2026-11-28 ([round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md#spending-on-tests)); CONSTRAINT-1; DESIGN-31.
 
