@@ -69,6 +69,7 @@ price vs Gold = 0.5 × (1 / CPU overcommit) + 0.5 × (1 / memory overcommit)
 - Bronze at CPU 3:1 per thread and memory 1.4:1: 0.5 × 1/3 + 0.5 × 1/1.4 = 52% of Gold.
 - The guideline price (0.50x, 0.33x) follows CPU alone; with memory in the price, the lower memory overcommit keeps Silver and Bronze dearer.
 - Gold: CPU 1:1, memory 1:1, all flash. Free: no overcommit stated, magnetic storage; may be left out entirely (business decision).
+- Cost per VM and the comparison with public cloud: [`sp5-framework/concepts/cost-and-price`](cost-and-price.md).
 - Typical VM per class and the host each class needs: [`sp5-framework/capacity/host-spec-from-class-of-service`](../capacity/host-spec-from-class-of-service.md).
 - Open question for the business: what performance penalty is fair for a 33% discount?
 - Progressive pricing: a 64-vCPU VM must cost more than 64x a 1-vCPU VM. A straight-line price gives no reason to size small, and rightsizing then happens in production, which is slow and costly.
@@ -165,6 +166,7 @@ internal_derive:
 related:
 - sp5-framework/capacity/vm-size
 - sp5-framework/concepts/iaas-business
+- sp5-framework/concepts/cost-and-price
 - sp5-framework/capacity/rightsizing
 - vsphere/architecture/resource-controls
 images:

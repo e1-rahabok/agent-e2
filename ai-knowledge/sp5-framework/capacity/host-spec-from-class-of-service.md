@@ -42,7 +42,7 @@ Host RAM (GB)  = VMs per host × memory per VM + hypervisor memory
 - Gold takes the least RAM: 1:1 sells the fewest vCPUs per host, and RAM follows the vCPUs sold.
 - Round up to a DIMM configuration the server supports. Less RAM than the match makes memory bind first: Silver on 768 GB fits 25.9 VMs instead of 28.5, 9% fewer.
 - The answer moves with the planning settings. A higher expected CPU peak lowers the VMs per host and the RAM with them; recompute when the class settings change.
-- Licensing: VCF 9 is licensed per physical core, with a minimum of 16 cores per CPU. No core count above 16 per CPU has a licence advantage; keep Hyper-Threading on, since the licence counts cores and capacity counts threads.
+- Licensing: VCF 9 is licensed per physical core, with a minimum of 16 cores per CPU. No core count above 16 per CPU has a licence advantage; keep Hyper-Threading on, since the licence counts cores and capacity counts threads. The cost of a host and of a VM: [`sp5-framework/concepts/cost-and-price`](../concepts/cost-and-price.md).
 
 ## Misconceptions
 - "Buy as much RAM as the host takes; memory is cheap" → RAM is sold with vCPUs. Beyond the VMs the CPU can hold × their memory need + the hypervisor share, it cannot be sold.
@@ -78,6 +78,7 @@ related:
 - sp5-framework/capacity/supply
 - sp5-framework/concepts/class-of-service
 - sp5-framework/concepts/iaas-business
+- sp5-framework/concepts/cost-and-price
 - vsphere/architecture/overhead
 source:
   document: Knowledge base; Broadcom KB 313548, core counting for VCF licensing (no update date shown, read 2026-11-15)
