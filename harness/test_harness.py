@@ -181,7 +181,7 @@ class CatalogTest(unittest.TestCase):
     def test_every_threshold_section_loaded(self):
         uses = {r['use'] for r in CAT._q('SELECT DISTINCT use FROM thresholds')}
         self.assertEqual(uses, {'decision', 'rule', 'change', 'flow'})
-        self.assertEqual(CAT.stats()['thresholds'], 46)  # 13 + 25 planning defaults (capacity calculator, 2026-11-11); 3 class minimum rows archived (Q-E2-162); 2 flow tests (Q-E2-195); 6 score change (2026-11-22, Q-E2-258, Q-E2-259)
+        self.assertEqual(CAT.stats()['thresholds'], 50)  # 4 cost and price rows (R-E2-037, 2026-12-06); 13 + 25 planning defaults (capacity calculator, 2026-11-11); 3 class minimum rows archived (Q-E2-162); 2 flow tests (Q-E2-195); 6 score change (2026-11-22, Q-E2-258, Q-E2-259)
         self.assertEqual(CAT.stats()['symptoms'], 40)
         self.assertEqual(CAT.stats()['alerts'], 33)  # one alert per object type: ESXi, resource pool, cluster contention split; ESXi drops virtual and physical (2026-11-12)
         self.assertEqual(CAT.stats()['sizing'], 1)  # Guest OS memory utilization for sizing: two-sided, with grey

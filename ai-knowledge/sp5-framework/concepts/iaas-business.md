@@ -30,7 +30,7 @@ The variants differ in what is sold, how it is priced, and which SLA is offered.
 ## VM as a Service
 - The most common variant. Buy wholesale, sell retail: hardware, software and data-centre space are bought in bulk and committed for years; VMs and Kubernetes pods are sold in small units.
 - Margin per unit: the provider pays roughly 5x less per GHz than it sells for.
-- Cost target: cheaper than public cloud. Customers usually aim at half the public cloud price or lower, not a small saving.
+- Cost target: cheaper than public cloud. Customers usually aim at half the public cloud price or lower, not a small saving. How a cost per VM and a saving are built: [`sp5-framework/concepts/cost-and-price`](cost-and-price.md).
 - Workloads are grouped by tenant and by business application.
 - Cost is known: hardware, software, services, salaries. Running well is the unknown, and the source of disputes between application teams and the infrastructure team.
 - The VM profile is unknown at design time: size (vCPU, RAM, disk), intensity (CPU and RAM utilization, disk IOPS, network throughput) and pattern (daily, weekly, monthly, none). Application teams and their vendors do not know it either; some applications are not written yet.
@@ -131,6 +131,7 @@ related:
 - sp5-framework/concepts/sla-metrics
 - sp5-framework/concepts/class-of-service
 - sp5-framework/concepts/purpose-driven-architecture
+- sp5-framework/concepts/cost-and-price
 - sp5-framework/outputs/alerts-and-insights
 - sp5-framework/capacity/host-spec-from-class-of-service
 - sp5-framework/capacity/class-of-service-planning

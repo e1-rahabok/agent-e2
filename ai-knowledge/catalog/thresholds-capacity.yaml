@@ -178,6 +178,54 @@ rules:
   kb: sp5-framework/capacity/rightsizing
   quote: '| Average CPU workload among the VMs | About 40% | Below 20% all month: all large VMs oversized |'
   interval: 5m
+- id: class-price-gold
+  metric: Price of Gold relative to Gold
+  object: VirtualMachine
+  operator: '='
+  value: 1.00
+  unit: number
+  description: 'The price of a VM of the Gold class as a multiple of the Gold price; the reference of the price ratios.'
+  condition: Generic guideline for a class of service
+  meaning: 'Gold is the reference price: 1.00x.'
+  source: knowledge-base
+  kb: sp5-framework/concepts/class-of-service
+  quote: '| 1 Gold | 1.00x | 1:1 | lowest |'
+- id: class-price-silver
+  metric: Price of Silver relative to Gold
+  object: VirtualMachine
+  operator: '='
+  value: 0.50
+  unit: number
+  description: 'The price of a VM of the Silver class as a multiple of the Gold price.'
+  condition: Generic guideline for a class of service; follows the CPU overcommit of 2:1
+  meaning: 'Silver is half of Gold: 0.50x.'
+  source: knowledge-base
+  kb: sp5-framework/concepts/class-of-service
+  quote: '| 2 Silver | 0.50x | 2:1 | around 2x relatively |'
+- id: class-price-bronze
+  metric: Price of Bronze relative to Gold
+  object: VirtualMachine
+  operator: '='
+  value: 0.33
+  unit: number
+  description: 'The price of a VM of the Bronze class as a multiple of the Gold price.'
+  condition: Generic guideline for a class of service; follows the CPU overcommit of 3:1
+  meaning: 'Bronze is a third of Gold: 0.33x.'
+  source: knowledge-base
+  kb: sp5-framework/concepts/class-of-service
+  quote: '| 3 Bronze | 0.33x | 3:1 | around 3x relatively |'
+- id: vcf-minimum-cores-per-cpu
+  metric: VCF licence minimum of cores for each CPU
+  object: HostSystem
+  operator: '>='
+  value: 16
+  unit: count
+  description: 'The least number of physical cores that VCF 9 licenses for each CPU (socket); a CPU with fewer cores is licensed as 16.'
+  condition: VCF 9 licensing, per physical core
+  meaning: 'Licensed cores of a host = sockets × the larger of its cores per socket and 16.'
+  source: knowledge-base
+  kb: sp5-framework/capacity/host-spec-from-class-of-service
+  quote: 'VCF 9 is licensed per physical core, with a minimum of 16 cores per CPU.'
 - id: host-cpu-cores-free
   metric: ESXi Core Utilization
   object: HostSystem

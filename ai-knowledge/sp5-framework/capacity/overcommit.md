@@ -28,6 +28,7 @@
 - VMs free of charge: VMs are added until someone complains. Put a performance KPI in place to avoid complaint-based operations ([`sp5-framework/performance/kpi-vs-sla`](../performance/kpi-vs-sla.md)).
 - VMs not free of charge: the allocation model justifies why a Gold vCPU costs more than a Bronze vCPU on the same hardware. Bronze costs a third of Gold because it is overcommitted 3:1 per thread; cost is covered.
 - Half price breaks even at 2:1: twice the tenants, each paying half.
+- Cost per VM from the VMs a host holds: [`sp5-framework/concepts/cost-and-price`](../concepts/cost-and-price.md).
 - Price per class, SLA and progressive pricing: [`sp5-framework/concepts/class-of-service`](../concepts/class-of-service.md).
 
 ## Ratio and contention
@@ -74,6 +75,7 @@ related:
 - sp5-framework/capacity/class-of-service-planning
 - sp5-framework/capacity/vm-size
 - sp5-framework/concepts/class-of-service
+- sp5-framework/concepts/cost-and-price
 - sp5-framework/concepts/performance-vs-capacity
 - vsphere/object-types/cluster/models/cluster-risk
 - vsphere/technology/cpu/concepts/hyper-threading
