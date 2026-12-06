@@ -9,20 +9,20 @@
 
 ## Mechanism
 - The public cloud price is the ceiling and the fair comparison from the tenant's side. Take the actual multi-year agreement with the provider when there is one, for a VM of the same size.
-- Customers usually aim at half the public cloud price or lower, not a small saving ([`sp5-framework/concepts/iaas-business`](iaas-business.md), section VM as a Service).
+- Customers usually aim at half the public cloud price or lower; a small saving does not satisfy them ([`sp5-framework/concepts/iaas-business`](iaas-business.md), section VM as a Service).
 - Public cloud prices vary in a straight line with vCPU, memory and disk. The size of the unit VM does not change the comparison; use a common size so that the unit prices split cleanly into CPU, memory and disk.
 - The cost of one VM follows from the VMs a host holds. The VMs per host follow from the usable threads and memory of the host, the overcommit of the class and the size of the VM ([`sp5-framework/capacity/host-spec-from-class-of-service`](../capacity/host-spec-from-class-of-service.md), [`sp5-framework/capacity/overcommit`](../capacity/overcommit.md)).
-- The usable capacity of a host is below its physical capacity: the hypervisor share, the hosts kept for HA and the buffer are taken out first ([`sp5-framework/capacity/supply`](../capacity/supply.md), section Usable capacity).
+- The usable capacity of a host is below its physical capacity: the hypervisor share and the buffer are taken out of each host first ([`sp5-framework/capacity/supply`](../capacity/supply.md), section Usable capacity). HA is counted once, as whole hosts added to the purchase, and is not taken out of the host again.
 - CPU and memory each give a count of VMs per host; the smaller count binds, because the host is full when the first resource is.
 - The cost of a host over the planning years has six parts:
   - Licence: VCF 9 is licensed per physical core, with a minimum of 16 cores per CPU; the licence counts cores, and capacity counts threads.
   - Hardware: the server and its storage.
   - Network: the host's share of the top-of-rack switches.
-  - Staff: the host's share of the fully loaded cost of the administrators, not salary alone.
+  - Staff: the host's share of the fully loaded cost of the administrators, which is more than salary.
   - Support and install: vendor support for the years, rack and install.
   - Data centre: rack, power and cooling.
 - Hardware often lasts longer than the planning years. The comparison counts the whole cost over the period and puts no resale or remaining value on the host.
-- A host is the unit of purchase, so the hosts to buy are the VMs divided by the VMs per host, rounded up, plus the hosts kept for HA in each cluster.
+- A host is the unit of purchase, so the hosts to buy are the VMs divided by the VMs per host, rounded up, plus the hosts kept for HA in each cluster. These are the only HA allowance in the method.
 - The cost of a host is split into CPU, memory and disk shares. The shares are a choice: set them so that the private unit prices stay comparable with the public cloud split.
 - The unit cost does not depend on the price or the overcommit; it is the host cost per year divided by the sellable threads, GB of DRAM or TB of disk.
 - The price per class is set from the Gold price: Silver at half of Gold, Bronze at a third ([`sp5-framework/concepts/class-of-service`](class-of-service.md)). The ratios follow the CPU overcommit of the class.
@@ -54,7 +54,6 @@ potential saving in % = potential saving ÷ public cloud cost
 - What a host is worth after the period.
 - Kubernetes: a managed cluster has its own price on each side.
 - Memory tiering: Agent E2 plans on DRAM only ([`sp5-framework/capacity/overcommit`](../capacity/overcommit.md), section Per resource).
-- The cost of the people between the two clouds.
 
 ## Misconceptions
 - "The price is the cost plus a margin" → public cloud sets the price. The cost shows whether the price covers it, and a price below cost needs a larger saving elsewhere or a smaller offer.
