@@ -151,6 +151,9 @@ def glossary(docs):
 
 
 def git_sha(root=ROOT):
+    """The commit of the knowledge: the environment variable AGENT_E2_KNOWLEDGE_COMMIT when set (a container image holds no .git folder), else git's HEAD."""
+    if os.environ.get('AGENT_E2_KNOWLEDGE_COMMIT'):
+        return os.environ['AGENT_E2_KNOWLEDGE_COMMIT']
     try:
         import subprocess
         return subprocess.check_output(['git', '-C', root, 'rev-parse', 'HEAD'], text=True).strip()

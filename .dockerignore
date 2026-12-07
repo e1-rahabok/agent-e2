@@ -1,0 +1,7 @@
+.git
+benchmark
+project
+human-knowledge
+images
+**/__pycache__
+harness/.cache
