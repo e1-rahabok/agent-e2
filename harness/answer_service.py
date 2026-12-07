@@ -107,7 +107,7 @@ import knowledge_loader  # noqa: E402
 import topic_decision  # noqa: E402
 import user_suggestions  # noqa: E402
 from knowledge_search import Retriever  # noqa: E402
-from model_client import GatewayClient, LLMError, MockClient, ParamClient  # noqa: E402
+from model_client import GatewayClient, LLMError, MockClient, ParamClient, remember_runtime_token  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROLES = {'l1': 'a Level 1 NOC operator who follows the SOP', 'l2': 'a Level 2 platform engineer',
@@ -794,6 +794,7 @@ def handler_for(service, secret=None, max_body=41943040, secrets=None):
                 return self.send(404, {'error': 'not found'})
             if not self.allowed():
                 return self.send(401, {'error': 'unauthorised'})
+            remember_runtime_token(self.headers.get('x-vercel-oidc-token'))   # only from an authorised call: a stranger cannot replace it
             size = content_length(self.headers.get('Content-Length'))
             if size is None:   # R-E2-035: not made only of the digits 0 to 9; the answer comes from the header, no body is read
                 self.close_connection = True
