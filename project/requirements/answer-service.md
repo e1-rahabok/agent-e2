@@ -478,7 +478,7 @@ Source: DESIGN-16 and DESIGN-32 in the workspace's [system design](https://githu
 
 Milestone: M5.
 
-- Given the repository's root `Dockerfile` and `vercel.json` (framework `container`), built by the Vercel project `agent-e2` in the team Agent ISV from `main`
+- Given the repository's root `Dockerfile` and [`vercel.json`](../../vercel.json) (framework `container`), built by the Vercel project `agent-e2` in the team Agent ISV from `main`
 - When the image starts
 - Then it holds only the service (`harness/`) and the knowledge it reads (`ai-knowledge/`), listens on the port in `PORT` (80 when unset) on all addresses, and sets `AGENT_E2_REQUIRE_SECRET=1`, so it refuses to start with no caller secret (R-E2-035)
 - And `GET /v1/health` answers 200 without a secret, and every other call answers 401 without one of the callers' secrets (R-E2-024, R-E2-032)
@@ -486,6 +486,6 @@ Milestone: M5.
 - And the public PCM demo's `PCM_AGENT_E2_URL` and `PCM_AGENT_E2_SECRET` point at it, and its questions stay closed until the author opens them (R-PUBLIC-003)
 
 Test scenarios:
-- T-E2-038a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): the `Dockerfile` copies only `harness` and `ai-knowledge`, sets `AGENT_E2_REQUIRE_SECRET=1`, binds `0.0.0.0` on `PORT`; `vercel.json` names the container framework; `knowledge_commit` follows `AGENT_E2_KNOWLEDGE_COMMIT`. A Dockerfile that bound the loopback or dropped the variable would pass a deployment and fail this.
-- T-E2-038b (the deployed service, automated by a script run after each deploy, to build): `GET /v1/health` returns 200 with the model; `POST /v1/answer` with no secret returns 401; with the demo's secret and a one-line question it returns 200 with sources. Run once at first deploy, spending under US$0.05.
-- T-E2-038c (the public PCM demo, same run): `GET /api/l2/agent/health` of the demo reports the service reachable.
+- T-E2-038a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): the `Dockerfile` copies only `harness` and `ai-knowledge`, sets `AGENT_E2_REQUIRE_SECRET=1`, binds `0.0.0.0` on `PORT`; [`vercel.json`](../../vercel.json) names the container framework; `knowledge_commit` follows `AGENT_E2_KNOWLEDGE_COMMIT`. A Dockerfile that bound the loopback or dropped the variable would pass a deployment and fail this.
+- T-E2-038b (anywhere with the deployed service's address and the demo's secret, automated by a script run after each deploy, to build): `GET /v1/health` returns 200 with the model; `POST /v1/answer` with no secret returns 401; with the demo's secret and a one-line question it returns 200 with sources. Run once at first deploy, spending under US$0.05.
+- T-E2-038c (anywhere, the same run): `GET /api/l2/agent/health` of the demo reports the service reachable.
