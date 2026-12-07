@@ -2212,7 +2212,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertEqual(status, 413)
         self.assertEqual(model.log, [])
 
-    # R-E2-035
+    # R-E2-038
     def test_the_container_image_is_public_ready(self):  # T-E2-038a
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         docker = open(os.path.join(root, 'Dockerfile')).read()
@@ -2225,6 +2225,7 @@ class AnswerServiceCallsTest(unittest.TestCase):
         with unittest.mock.patch.dict(os.environ, {"AGENT_E2_KNOWLEDGE_COMMIT": "abc123"}):
             self.assertEqual(knowledge_loader.git_sha(), 'abc123')
 
+    # R-E2-035
     def test_the_service_starts_without_a_secret_only_on_the_loopback(self):  # T-E2-035a
         import unittest.mock
         all_interfaces = '0.0.0.0'  # nosec B104 (a test that the service refuses this bind address)
@@ -2331,6 +2332,18 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertEqual(model.log, [])
         self.assertEqual(self.call(guarded, '/v1/answer', body, {'Authorization': 'Bearer sesame'})[0], 200)
         self.assertEqual(self.call(open_, '/v1/answer', body)[0], 200)
+
+    def test_the_runtime_token_is_kept_only_from_an_authorised_call(self):  # T-E2-038a
+        import model_client
+        model_client._runtime_token = None
+        svc = self.service(ServiceWithModel())
+        guarded = self.serve(svc, 'sesame')
+        body = {'question': 'Why is CPU Ready high?'}
+        self.call(guarded, '/v1/answer', body, {'Authorization': 'Bearer wrong', 'x-vercel-oidc-token': 'fake'})
+        self.assertIsNone(model_client._runtime_token)
+        self.call(guarded, '/v1/answer', body, {'Authorization': 'Bearer sesame', 'x-vercel-oidc-token': 'real'})
+        self.assertEqual(model_client._runtime_token, 'real')
+        model_client._runtime_token = None
 
     # R-E2-032
     def test_each_caller_has_its_own_secret(self):  # T-E2-032a

@@ -14,6 +14,17 @@ class LLMError(Exception):
     pass
 
 
+# The gateway token that Vercel's runtime sends in the header x-vercel-oidc-token of each request (R-E2-038). The service keeps the
+# newest one it has seen and uses it when no key is set in the environment.
+_runtime_token = None
+
+
+def remember_runtime_token(token):
+    global _runtime_token
+    if token:
+        _runtime_token = token
+
+
 class GatewayClient:
     def __init__(self, base_url=GATEWAY, api_key=None, timeout=180, max_retries=5, retry_seconds=None):
         """retry_seconds: keep retrying a failing call (HTTP 408, 429, 5xx, a dropped connection) for this long, waiting 2 s, 4 s, 8 s ...
@@ -24,14 +35,15 @@ class GatewayClient:
         self.timeout, self.max_retries, self.retry_seconds = timeout, max_retries, retry_seconds
 
     def _post(self, path, body):
-        if not self.key:
+        key = self.key or _runtime_token
+        if not key:
             raise LLMError('AI_GATEWAY_API_KEY is not set')
         delay, first_failure, attempt = 2.0, None, 0
         while True:
             t0 = time.time()
             try:
                 r = requests.post(self.base + path, json=body, timeout=self.timeout,
-                                  headers={'Authorization': f'Bearer {self.key}'})
+                                  headers={'Authorization': f'Bearer {key}'})
             except requests.RequestException as e:
                 err = f'{type(e).__name__}: {e}'
             else:
