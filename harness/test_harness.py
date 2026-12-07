@@ -6,6 +6,7 @@ import sys
 import json
 import time
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 import arithmetic_calculator  # noqa: E402
@@ -2212,6 +2213,18 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertEqual(model.log, [])
 
     # R-E2-035
+    def test_the_container_image_is_public_ready(self):  # T-E2-038a
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        docker = open(os.path.join(root, 'Dockerfile')).read()
+        copied = sorted(l.split()[1] for l in docker.splitlines() if l.startswith('COPY ') and l.split()[1] != 'requirements.txt')
+        self.assertEqual(copied, ['ai-knowledge', 'harness'])
+        self.assertIn('AGENT_E2_REQUIRE_SECRET=1', docker)
+        self.assertIn('--host 0.0.0.0', docker)
+        self.assertIn('${PORT:-80}', docker)
+        self.assertEqual(json.load(open(os.path.join(root, 'vercel.json'))).get('framework'), 'container')
+        with unittest.mock.patch.dict(os.environ, {"AGENT_E2_KNOWLEDGE_COMMIT": "abc123"}):
+            self.assertEqual(knowledge_loader.git_sha(), 'abc123')
+
     def test_the_service_starts_without_a_secret_only_on_the_loopback(self):  # T-E2-035a
         import unittest.mock
         all_interfaces = '0.0.0.0'  # nosec B104 (a test that the service refuses this bind address)

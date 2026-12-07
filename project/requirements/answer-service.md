@@ -469,3 +469,23 @@ Milestone: M4.
 Test scenarios:
 - T-E2-035a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to write): start with no secret on `0.0.0.0`, `::`, and a LAN address; each is refused and names both variables. Start with no secret on `127.0.0.1`, `::1` and `localhost`; each runs. Start with `AGENT_E2_REQUIRE_SECRET=1` and no secret on `127.0.0.1`; refused; with one secret set, it runs. A service that started anyway fails the first, so this fails when the reason on the Why line is not met.
 - T-E2-035b (anywhere, the same test): `Content-Length` of `-5`, `1_0`, `+5` and `abc` each return 400 and the server answers the next request; a value above `max_body_bytes` returns 413 and the server reads none of the body, checked over a raw socket that writes the headers and reads the reply (a client library that sends the whole body can fail while sending, which is no defect of the service).
+
+### R-E2-038 The public service runs as a container image on Vercel, with a secret for each caller
+
+Why: the public PCM demo and isvara.io's Ask both need an Agent E2 that is reachable on the internet. A Vercel Python function fails on start-up time and on where a job lives (DESIGN-16), so the service is built into an image and runs on Vercel's container runtime in the team Agent ISV, which needs no new host.
+
+Source: DESIGN-16 and DESIGN-32 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); the author's settled answer on hosting; R-E2-024; R-E2-032; R-E2-035.
+
+Milestone: M5.
+
+- Given the repository's root `Dockerfile` and [`vercel.json`](../../vercel.json) (framework `container`), built by the Vercel project `agent-e2` in the team Agent ISV from `main`
+- When the image starts
+- Then it holds only the service (`harness/`) and the knowledge it reads (`ai-knowledge/`), listens on the port in `PORT` (80 when unset) on all addresses, and sets `AGENT_E2_REQUIRE_SECRET=1`, so it refuses to start with no caller secret (R-E2-035)
+- And `GET /v1/health` answers 200 without a secret, and every other call answers 401 without one of the callers' secrets (R-E2-024, R-E2-032)
+- And the model's key and each caller's secret are set in the Vercel project's environment, never in the image or a file; `knowledge_commit` reads `AGENT_E2_KNOWLEDGE_COMMIT` when set, as the image holds no `.git` folder
+- And the public PCM demo's `PCM_AGENT_E2_URL` and `PCM_AGENT_E2_SECRET` point at it, and its questions stay closed until the author opens them (R-PUBLIC-003)
+
+Test scenarios:
+- T-E2-038a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): the `Dockerfile` copies only `harness` and `ai-knowledge`, sets `AGENT_E2_REQUIRE_SECRET=1`, binds `0.0.0.0` on `PORT`; [`vercel.json`](../../vercel.json) names the container framework; `knowledge_commit` follows `AGENT_E2_KNOWLEDGE_COMMIT`. A Dockerfile that bound the loopback or dropped the variable would pass a deployment and fail this.
+- T-E2-038b (anywhere with the deployed service's address and the demo's secret, automated by a script run after each deploy, to build): `GET /v1/health` returns 200 with the model; `POST /v1/answer` with no secret returns 401; with the demo's secret and a one-line question it returns 200 with sources. Run once at first deploy, spending under US$0.05.
+- T-E2-038c (anywhere, the same run): `GET /api/l2/agent/health` of the demo reports the service reachable.
