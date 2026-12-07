@@ -75,7 +75,7 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 
 ## Open work
 ### Public service
-- The public service as a container image on Vercel (R-E2-038): image and requirement built; the Vercel project, the caller secrets and the model key follow, then the demo's address and secret.
+- The public service as a container image on Vercel (R-E2-038): deployed at agent-e2.vercel.app from `main`, answering with the project's own gateway token. Follow-ups from QA and the first deploy: run the container as a non-root user; shrink the image (about 460 MB, mostly `pypandoc-binary`, which only the book converter needs; move it to a second requirements file); `knowledge_commit` reads `unknown` in the container (pass the commit into the image); the deploy-time check T-E2-038b, a script, is not built.
 ### Knowledge base
 - Cost and price (R-E2-037): built, waiting for QA and the author's review: the four catalog rows in `catalog/thresholds-capacity.yaml` (price of each class relative to Gold, licence minimum of 16 cores for each CPU) and the file `sp5-framework/concepts/cost-and-price.md`, status draft. isvara's TCO calculator reads them. Open: the retrieval check before and after, not run.
 - About 100 catalog metric names still carry their unit in brackets ("(%)", "(ms)", "(µs)"). Move each unit to the unit field, so the name holds the name only (name and unit are different parts). The harness matches names: retrieval check before and after.
