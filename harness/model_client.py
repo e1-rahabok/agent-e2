@@ -15,7 +15,7 @@ class LLMError(Exception):
 
 
 # The gateway token that Vercel's runtime sends in the header x-vercel-oidc-token of each request (R-E2-038). The service keeps the
-# newest one it has seen and uses it when no key is set in the environment.
+# newest one it has seen and uses it when no key is set in the environment, before VERCEL_OIDC_TOKEN, which is read once at start.
 _runtime_token = None
 
 
@@ -31,11 +31,12 @@ class GatewayClient:
         at most 60 s between tries. None: the older rule, max_retries tries with a doubling wait (about 1 minute in all).
         The benchmark sets minutes (runner_config.yaml, gateway_retry_minutes): a gateway outage of 2 minutes on 2026-11-16 failed 54 answers."""
         self.base = base_url.rstrip('/')
-        self.key = api_key or os.environ.get('AI_GATEWAY_API_KEY') or os.environ.get('VERCEL_OIDC_TOKEN')
+        self.key = api_key or os.environ.get('AI_GATEWAY_API_KEY')
+        self.env_token = os.environ.get('VERCEL_OIDC_TOKEN')   # read at start: it can be out of date, so the header's token comes first
         self.timeout, self.max_retries, self.retry_seconds = timeout, max_retries, retry_seconds
 
     def _post(self, path, body):
-        key = self.key or _runtime_token
+        key = self.key or _runtime_token or self.env_token
         if not key:
             raise LLMError('AI_GATEWAY_API_KEY is not set')
         delay, first_failure, attempt = 2.0, None, 0
@@ -102,9 +103,10 @@ class GatewayClient:
 
     def credits(self):
         """Account credit balance in US$ (the key's own budget is a separate limit and is not readable)."""
-        if not self.key:
+        key = self.key or self.env_token
+        if not key:
             raise LLMError('AI_GATEWAY_API_KEY is not set')
-        r = requests.get(self.base + '/credits', timeout=60, headers={'Authorization': f'Bearer {self.key}'})
+        r = requests.get(self.base + '/credits', timeout=60, headers={'Authorization': f'Bearer {key}'})
         if r.status_code != 200:
             raise LLMError(f'HTTP {r.status_code}: {r.text[:200]}')
         return float(r.json()['balance'])

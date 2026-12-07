@@ -2345,6 +2345,26 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertEqual(model_client._runtime_token, 'real')
         model_client._runtime_token = None
 
+    def test_the_header_token_comes_before_the_environment_token(self):  # T-E2-038a
+        import model_client
+        sent = []
+
+        class Reply:
+            status_code = 200
+            headers = {}
+            def json(self):
+                return {}
+        with unittest.mock.patch.dict(os.environ, {'VERCEL_OIDC_TOKEN': 'old'}, clear=False), \
+                unittest.mock.patch.object(model_client.requests, 'post', lambda *a, **k: sent.append(k['headers']['Authorization']) or Reply()):
+            os.environ.pop('AI_GATEWAY_API_KEY', None)
+            client = model_client.GatewayClient()
+            model_client._runtime_token = None
+            client._post('/x', {})
+            model_client._runtime_token = 'fresh'
+            client._post('/x', {})
+            model_client._runtime_token = None
+        self.assertEqual(sent, ['Bearer old', 'Bearer fresh'])
+
     # R-E2-032
     def test_each_caller_has_its_own_secret(self):  # T-E2-032a
         model = ServiceWithModel()
