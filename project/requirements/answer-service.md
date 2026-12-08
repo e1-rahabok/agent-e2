@@ -341,6 +341,8 @@ Source: answer to Q-WS-45 ("User must be able to click on the cited page"); SCOP
 
 Test scenarios:
 - T-E2-016a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): every `sources` id resolves to `ai-knowledge/<id>.md` in the agent-e2 clone; every title equals that file's first heading.
+- T-E2-016d (anywhere, automated by harness/test_harness.py): the screen rules ask for the file ID in square brackets after the claim and never in a sentence; a screen draft that cites a file that way gives that file in `sources`, and its text holds no ID.
+- T-E2-016e (anywhere with the gateway key, automated by [benchmark/runner/screen_answer_check.py](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/screen_answer_check.py)): on the real model, at least 80% of the 36 screen questions return one or more `sources`, every one a file that exists, and the checks of the other 36 answers still pass.
 - T-E2-016b (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): the existing `no_file_refs` tests pass.
 - T-E2-016c (anywhere, automated by harness/test_harness.py): a draft that cites two of the files read gives `sources` of those two, in the order cited; a draft that cites none gives `[]`; `files_read` and the trace still hold every file read.
 

@@ -1437,8 +1437,16 @@ class AnswerServiceTest(unittest.TestCase):
         self.assertNotIn('arithmetic_calculator', out)
         self.assertNotRegex(out.replace('https://x.example/vsphere/technology/a', ''), r'vsphere/|sp5-framework/')
 
-    def test_screen_rules_forbid_file_ids(self):
-        self.assertIn('Never write a knowledge base file id', answer_service.SCREEN_RULES)
+    def test_screen_rules_ask_for_bracketed_file_ids(self):
+        rules = answer_service.SCREEN_RULES
+        self.assertIn('write its id alone in square brackets', rules)
+        self.assertIn('Never put an id or path inside a sentence', rules)
+
+    def test_screen_draft_with_bracketed_id_gives_that_source_and_no_id_in_text(self):
+        docs = {'vsphere/technology/cpu/ready': object(), 'vsphere/technology/cpu/costop': object()}
+        draft = 'CPU Ready is high. [vsphere/technology/cpu/ready] Co-stop follows. [vsphere/technology/cpu/costop]'
+        self.assertEqual(answer_service.cited_files(draft, docs), ['vsphere/technology/cpu/ready', 'vsphere/technology/cpu/costop'])
+        self.assertNotRegex(answer_service.no_file_refs(draft, docs), r'vsphere/|\[')
 
     def test_pipeline_words_get_one_rewrite(self):
         class Rewriter:

@@ -155,8 +155,10 @@ SCREEN_RULES = (
     '- Name a score by its name as the page shows it (Cluster Performance (%), Cluster Risk (%), VM Performance (%)), never '
     '"the KPI": the word is stretched across the industry; the name is exact. Name contention, consumption or risk by the '
     'metric and its limit, never by an adjective such as "high" alone.\n'
-    '- Never write a knowledge base file id or path (such as vsphere/technology/...). Name a flow or a metric by its title in words; '
-    'PCM lists the files read under Sources.')
+    '- Cite the knowledge base file behind a claim: after the sentence, write its id alone in square brackets, such as '
+    '[vsphere/technology/...]. Cite only a file you used. Never put an id or path inside a sentence: name a flow or a metric '
+    'by its title in words. The service removes the brackets before the person reads the answer and lists the cited files '
+    'under Sources.')
 METRIC_FACTS = ('screen', 'object', 'pillar', 'window')  # what a metric question keeps of the page
 OPENING = ('The opening of your answer, already written; the person reads it first: "{lead}" Write what follows it. Do not '
            'repeat it.')
