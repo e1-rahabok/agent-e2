@@ -85,14 +85,15 @@ def main():
         fails = check(ask, out, leads[ask['page']]) if not out.get('error') else [f'error {out["error"]}']
         return {'id': ask['id'], 'question': ask['question'], 'page': ask['page'], 'fails': fails,
                 'seconds': round(time.time() - t, 1), 'shape': out.get('shape'), 'page_values': out.get('page_values'),
-                'lead': out.get('lead'), 'content': out.get('content'), 'files_read': len(out.get('files_read') or [])}
+                'lead': out.get('lead'), 'content': out.get('content'), 'files_read': len(out.get('files_read') or []),
+                'sources': [x['id'] for x in out.get('sources') or []]}
 
     with ThreadPoolExecutor(a.workers) as pool:
         rows = list(pool.map(one, asks))
     for r in rows:
         words = len((r['content'] or '').split())
         print(f"{r['id']} {'ok  ' if not r['fails'] else 'FAIL'} {r['shape'] or '-':8} {words:4}w {r['seconds']:5}s "
-              f"{r['files_read']:3}f  {'; '.join(r['fails'])}")
+              f"{r['files_read']:3}f {len(r['sources']):2}s  {'; '.join(r['fails'])}")
     ok = sum(not r['fails'] for r in rows)
     concept = [r for r, x in zip(rows, asks) if not x['page_values']]
     page = [r for r, x in zip(rows, asks) if x['page_values']]
