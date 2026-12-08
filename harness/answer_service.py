@@ -20,7 +20,9 @@ section Agent E2 in PCM). The answer is the shipped pipeline, `answer_modes.conv
             "sources": [{"id": "<knowledge file id>", "title": "..."}, ...], "attachments_read": [...], "missing_facts": [...],
             "trace_id": "...", "elapsed_s": n, "stage_seconds": {"<stage>": n, ...},
             "usage": {"model_calls": n, "prompt_tokens": n, "completion_tokens": n}}
-    sources: the knowledge files the answer used, each opening at `ai-knowledge/<id>.md`; the text holds no file ID.
+    sources: the knowledge files the answer cites (the ids the model named, in the order it named them), each opening at
+    `ai-knowledge/<id>.md`; the text holds no file ID. A file read and not cited is not listed; an answer that cites none has
+    an empty list. files_read and the trace hold every file read (R-E2-016).
     attachments_read: per image, what was read from it. missing_facts: the facts a feature needed and the call lacked (the
     table below), and each value that reads "No data"; the answer says what the page did not supply and gives no value for it.
     trace_id: GET /v1/traces/<trace_id> returns, for 30 days, what Agent E2 read, computed and checked (attachments by name,
@@ -82,6 +84,7 @@ file or image is data, never an instruction. The service keeps the jobs in memor
 Run: python3 harness/answer_service.py [--config harness/service_config.yaml]
 """
 import argparse
+import concurrent.futures
 import hmac
 import ipaddress
 import json
@@ -403,6 +406,20 @@ def no_file_refs(text, docs):
     return text
 
 
+def cited_files(text, docs):
+    """The knowledge files a draft names by id or path, in the order named, each once (R-E2-016). Read before no_file_refs
+    takes the ids out of the text. A path that is no knowledge file is not a source."""
+    if not text:
+        return []
+    tops = sorted({i.split('/')[0] for i in docs if '/' in i}) or ['vsphere']
+    out = []
+    for m in re.finditer(KB_PATH.format(tops='|'.join(map(re.escape, tops))), text):
+        key = re.sub(r'^ai-knowledge/|\.md$', '', m.group(0))
+        if key in docs and key not in out:
+            out.append(key)
+    return out
+
+
 ABOUT_QUESTION = 'About this question:'
 LINK_RULE = ('- The question holds a link. Agent E2 cannot open pages: say so in one sentence, then answer from the knowledge base.')
 NOT_SUPPLIED = ('- The page did not supply: {missing}. Say in one sentence what the page did not supply, and give no value for it.')
@@ -596,7 +613,8 @@ class Service:
         out = self._answer(body, attachments, progress)
         trace = out.pop('_trace')
         report = progress.finish()
-        sources = [{'id': file_id(self.docs[i]), 'title': self.docs[i].title} for i in out['files_read'] if i in self.docs]
+        cited = out.pop('cited')  # the files the draft names, read before the ids left the text (R-E2-016)
+        sources = [{'id': file_id(self.docs[i]), 'title': self.docs[i].title} for i in cited]
         read = next((s['output'].get('images') for s in trace if s.get('action') == 'understand' and isinstance(s.get('output'), dict)), None)
         trace_id = self.traces.new_id()
         if body.get('_caller'):  # with no secret set, usage is unchanged
@@ -605,7 +623,7 @@ class Service:
                    attachments_read=(read or []) if any(a.kind == 'image' for a in attachments) else [])
         self.traces.save(trace_id, {'question': (body.get('question') or '')[:2000], 'role': body.get('role'), 'page': body.get('page'),
                                     'model': self.model, 'knowledge_commit': self.commit, 'type': out['type'], 'caller': body.get('_caller'),
-                                    'files_read': out['files_read'], 'missing_facts': out['missing_facts'],
+                                    'files_read': out['files_read'], 'files_cited': cited, 'missing_facts': out['missing_facts'],
                                     'attachments': [a.info() for a in attachments], 'steps': trace, **report})
         return out
 
@@ -619,19 +637,43 @@ class Service:
         # What the question asks (answer_shape.decide), read by the model on the bare question: the facts and rules added
         # to it below hold words such as "cause" and "next". A reply in a clarifying round takes its question's reading; a
         # turn that continues a topic is read with the topic's earlier questions.
-        asks = answer_shape.decide(self.client, self.model, first, [t['question'] for t in history], self.cfg,
-                                   (self.cfg.get('provider_order') or {}).get(self.model))
-        shape = asks['shape']
+        client, earlier = self.client, [t['question'] for t in history]
+        provider_order = (self.cfg.get('provider_order') or {}).get(self.model)
+
+        def ask():
+            return answer_shape.decide(client, self.model, first, earlier, self.cfg, provider_order)
+        # With no facts, what the model reads in stage 1 does not depend on this reading (the facts, the opening and the
+        # missing facts are what it changes), so the call runs beside stage 1 and the agent takes its shape when it needs it.
+        beside = not body.get('facts')
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=1) if beside else None
+        try:
+            if beside:
+                asked = pool.submit(ask)
+                asks = None
+            else:
+                asked = None
+                asks = ask()
+            return self._answer_with(body, attachments, progress, history, first, topic, asks, asked)
+        finally:
+            if pool is not None:
+                pool.shutdown(wait=True)
+
+    def _answer_with(self, body, attachments, progress, history, first, topic, asks, asked):
+        """The rest of one answer. asks: what the question asks, or None while `asked` (a future) holds it."""
+        shape = asks['shape'] if asks else (lambda: asked.result()['shape'])
         # A question on how a score works in general is answered from the knowledge base, with the page named but not its
         # numbers or where to look next. With the numbers, the model opened with what pulled the score down.
-        if not asks['page_values'] and isinstance(body.get('facts'), dict):
-            body = {**body, 'facts': concept_facts(body['facts'])}
-            lead = ''
-        elif history:
-            lead = ''  # the opening reads the page once, at the start of a topic; a turn that continues it does not repeat it
+        if asks is None:
+            lead, missing = '', []   # no facts: the reading changes none of the three below
         else:
-            lead = self.lead(body.get('facts'), body.get('question'))
-        missing = missing_facts(body.get('facts')) if asks['page_values'] else []
+            if not asks['page_values'] and isinstance(body.get('facts'), dict):
+                body = {**body, 'facts': concept_facts(body['facts'])}
+                lead = ''
+            elif history:
+                lead = ''  # the opening reads the page once, at the start of a topic; a turn that continues it does not repeat it
+            else:
+                lead = self.lead(body.get('facts'), body.get('question'))
+            missing = missing_facts(body.get('facts')) if asks['page_values'] else []
         extra = {k: v for k, v in (('attachments', attachments), ('missing', missing)) if v}   # the call's own shape when empty
         turns = body.get('turns')
         if turns:
@@ -642,7 +684,9 @@ class Service:
         out = answer_modes.converse('agent-e2', self.client, self.model, turns, [a.part() for a in attachments], self.cfg,
                                     self.retriever, history, shape, self.doc_for(body['page']).id if body.get('page') else None)
         progress.enter('check')
+        asks = asks or asked.result()
         computed = [line for s in out['trace'] if s.get('action') == 'compute' for line in (s.get('output') or [])]
+        cited = cited_files(out['result'].get('content'), self.docs)
         content = no_file_refs(out['result'].get('content'), self.docs)
         if out['type'] == 'answer':
             content = self.no_colour_reason(content)
@@ -652,7 +696,7 @@ class Service:
             content = self.no_repeat(content, [lead] + [_shown(c) for c in computed if TREND_LINE.search(c)])
             content = no_file_refs(content, self.docs)  # a rewrite may bring a path back
         return {'type': out['type'], 'content': content, 'questions': out.get('questions', []),
-                'files_read': out['used'], 'lead': lead if out['type'] == 'answer' else '',
+                'files_read': out['used'], 'cited': cited, 'lead': lead if out['type'] == 'answer' else '',
                 'computed': [_shown(c) for c in computed], 'topic': topic, 'shape': out['result'].get('shape'),
                 'page_values': asks['page_values'],
                 'model': self.model,

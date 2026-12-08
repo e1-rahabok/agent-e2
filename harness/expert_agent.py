@@ -837,7 +837,8 @@ def prepare(client, model, question, images, cfg, trace, retriever, kind, prompt
     history: the current topic's earlier turns, [{question, answer}], oldest first, all of them; given only when the
     question continues the topic (topic_decision.py). Stages 1 and 2 then read it with the earlier questions, so "Explain
     again" is searched on what it refers to. shape: the answer shape the question asks for (answer_shape.decide, read by the model
-    on the caller's bare question), or None: the case's kind then decides (answer_shape.choose)."""
+    on the caller's bare question; a function that returns it, when it is still being read), or None: the case's kind then
+    decides (answer_shape.choose)."""
     kw = {'provider_order': cfg.get('provider_order', {}).get(model)}
     asked = without_rules(question)
     read_as = f'{earlier_questions(history)}\n\nQuestion:\n{asked}' if history else asked
@@ -858,6 +859,7 @@ def prepare(client, model, question, images, cfg, trace, retriever, kind, prompt
         if not reasons:
             p = prompts['chat_final']
         _step(trace, 'ask', '', ('allowed: ' + ', '.join(reasons)) if reasons else 'no: nothing missing, no premise')
+    shape = shape() if callable(shape) else shape   # the service reads the shape beside stage 1 and hands over what it will have by now
     system, fmt = p['kb'], p['format']
     if kind != 'choice':  # an open answer takes the shape the question asks for (answer_shape.py)
         shape = answer_shape.choose(shape, case)
