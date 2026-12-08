@@ -328,17 +328,21 @@ Test scenarios:
 
 Why: the person must be able to open the source and check the answer (PRINCIPLE-2).
 
-Source: answer to Q-WS-45 ("User must be able to click on the cited page"); SCOPE-8 (isvara.io rebuilt; a cited source opens the knowledge file, with a note that it is written for a model).
+Source: answer to Q-WS-45 ("User must be able to click on the cited page"); SCOPE-8 (isvara.io rebuilt; a cited source opens the knowledge file, with a note that it is written for a model). E1, 2026-12-08, on an answer that said "Answered from 29 sources": "Read is not important, as VMware Admin does not care. Used is far more relevant as human wants to verify the answer. No need to limit used to 5. Do not show any files that are read but not actually used."
 
 - Given any answer
 - When it is returned
-- Then `sources` lists each knowledge file the answer used, with its `id` (its path under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge) without `.md`) and its `title`
+- Then `sources` lists each knowledge file the answer cites, with its `id` (its path under [`ai-knowledge/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge) without `.md`) and its `title`
 - And each `id` is a file that exists at the answer's `knowledge_commit`
+- And a file the answer read but does not cite is not in `sources`, and `sources` has no cap and no count of files read
+- And an answer that cites no file has an empty `sources`
+- And `files_read` and the trace still list every file read
 - And the answer text itself holds no file ID or path
 
 Test scenarios:
 - T-E2-016a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): every `sources` id resolves to `ai-knowledge/<id>.md` in the agent-e2 clone; every title equals that file's first heading.
 - T-E2-016b (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py)): the existing `no_file_refs` tests pass.
+- T-E2-016c (anywhere, automated by harness/test_harness.py): a draft that cites two of the files read gives `sources` of those two, in the order cited; a draft that cites none gives `[]`; `files_read` and the trace still hold every file read.
 
 ### R-E2-022 isvara.io names the article the reader has open
 

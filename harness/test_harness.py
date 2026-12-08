@@ -2098,17 +2098,61 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertEqual(out['usage'], {'model_calls': calls, 'prompt_tokens': 100 * calls, 'completion_tokens': 20 * calls})
         self.assertTrue(set(out['stage_seconds']) <= set(answer_progress.STAGES))
         self.assertGreaterEqual(out['elapsed_s'], 0)
-        self.assertTrue(out['sources'])
-        for s in out['sources']:
-            self.assertEqual(set(s), {'id', 'title'})
-            self.assertTrue(os.path.isfile(os.path.join(knowledge_loader.ROOT, knowledge_loader.KNOWLEDGE_DIR, s['id'] + '.md')))
-        self.assertEqual([s['title'] for s in out['sources']], [DOCS[i].title for i in out['files_read'] if i in DOCS])
+        self.assertEqual(out['sources'], [])   # the mock answer cites no file: nothing read is listed (R-E2-016)
         self.assertEqual(out['lead'], '')
         trace = svc.traces.get(out['trace_id'])
         self.assertEqual((trace['model'], trace['knowledge_commit'], trace['files_read']), (svc.model, svc.commit, out['files_read']))
         again = answer_service.Service(dict(self.CFG, trace_dir=svc.traces.folder), ServiceWithModel(), Retriever(DOCS, CHUNKS))
         self.assertEqual(again.traces.get(out['trace_id'])['trace_id'], out['trace_id'])
         self.assertGreaterEqual(len(out['trace_id']), 22)
+
+    def test_sources_are_the_files_the_answer_cites(self):  # T-E2-016c
+        read = list(self.service(ServiceWithModel()).answer({'question': 'Why is CPU Ready high?'})['files_read'])
+        self.assertGreater(len(read), 2)
+        a, b = read[2], read[0]      # cited out of reading order: the order of the citations stands
+        text = f'Check Max Limited first (`{a}`), then CPU Ready, see {b}. Or `vsphere/made/up-file`. Again `{a}`.'
+        svc = self.service(ServiceWithModel(answer=text))
+        out = svc.answer({'question': 'Why is CPU Ready high?'})
+        self.assertEqual(out['files_read'], read)
+        self.assertEqual([s['id'] for s in out['sources']], [a, b])
+        for s in out['sources']:
+            self.assertEqual(set(s), {'id', 'title'})
+            self.assertEqual(s['title'], DOCS[s['id']].title)
+            self.assertTrue(os.path.isfile(os.path.join(knowledge_loader.ROOT, knowledge_loader.KNOWLEDGE_DIR, s['id'] + '.md')))
+        self.assertNotIn('vsphere/', out['content'])
+        trace = svc.traces.get(out['trace_id'])
+        self.assertEqual((trace['files_read'], trace['files_cited']), (read, [a, b]))
+
+    def test_the_shape_is_read_beside_stage_1_and_reaches_the_answer(self):
+        import threading
+        gate = threading.Barrier(2, timeout=10)   # both calls must be under way at once, or the wait breaks
+
+        class Beside(ServiceWithModel):
+            def chat(self, model, messages, tools=None, deterministic=False, **kw):
+                system = messages[0]['content'] if messages and messages[0]['role'] == 'system' else ''
+                if deterministic and system in (answer_shape.RULE, expert_agent.UNDERSTAND):
+                    gate.wait()
+                    if system == answer_shape.RULE:
+                        self.log.append({'messages': messages, 'deterministic': True})
+                        return {'content': '{"page_values": true, "shape": "diagnose"}', 'prompt_tokens': 1,
+                                'completion_tokens': 1, 'latency': 0}
+                return super().chat(model, messages, tools, deterministic, **kw)
+        model = Beside()
+        out = self.service(model).answer({'question': 'Why is CPU Ready high on this VM?'})
+        self.assertEqual(out['shape'], 'diagnose')
+        self.assertIn(answer_shape.FORMATS['diagnose'], [c for c in model.log if not c['deterministic']][-1]['messages'][0]['content'])
+        self.assertEqual(out['usage']['model_calls'], len(model.log))
+
+    def test_a_call_with_facts_reads_the_shape_before_stage_1(self):
+        order = []
+
+        class Ordered(ServiceWithModel):
+            def chat(self, model, messages, tools=None, deterministic=False, **kw):
+                system = messages[0]['content'] if messages and messages[0]['role'] == 'system' else ''
+                order.append('shape' if system == answer_shape.RULE else 'understand' if system == expert_agent.UNDERSTAND else 'other')
+                return super().chat(model, messages, tools, deterministic, **kw)
+        self.service(Ordered()).answer({'question': 'What does this score mean?', 'facts': {'screen': {'page': 'SG-S-01 · Capacity · Last 24 hours'}}})
+        self.assertLess(order.index('shape'), order.index('understand'))
 
     def test_a_trace_expires_after_30_days(self):  # T-E2-023b
         svc = self.service()
