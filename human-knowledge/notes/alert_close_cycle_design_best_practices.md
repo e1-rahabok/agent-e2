@@ -2,7 +2,7 @@
 
 ## 1. Core Principle: State Decoupling
 
-The fundamental rule of modern enterprise alerting is the absolute decoupling of the **Telemetry State** (the physical reality of the metric) from the **Incident State** (the human operator workflow). Conflating these two lifecycles by using artificial time delays (cooldowns) at the metric level causes split-brain scenarios, alert flapping, and missed critical events.
+The fundamental rule of alerting is the decoupling of the **Telemetry State** (the physical reality of the metric) from the **Incident State** (the human operator workflow). Conflating these two lifecycles by using artificial time delays (cooldowns) at the metric level causes split-brain scenarios, alert flapping, and missed critical events.
 
 To enforce this decoupling, the operations management architecture must be divided into three distinct layers:
 1. **Telemetry Engine (The Observer):** Evaluates raw metrics, enforces Wait Cycles (Time-to-Fire), and clears states immediately based on mathematical thresholds.
