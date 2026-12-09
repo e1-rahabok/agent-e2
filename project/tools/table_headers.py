@@ -24,7 +24,7 @@ import io, json, os, re, sys, zipfile
 
 # The cell-level fidelity pass owns the shared Word-parsing helpers, so both scripts key cells the
 # same way (attribute-tolerant tags, XML unescaping, depth-aware ranges) and cannot drift apart.
-from table_alignment import DOCX, norm, balanced_ranges, check_source_freshness, W_TEXT
+from table_alignment import DOCX, norm, balanced_ranges, check_source_freshness, W_TEXT, W_PARA
 
 
 def bold_first_row_styles(styles_xml: str) -> set:
@@ -37,6 +37,21 @@ def bold_first_row_styles(styles_xml: str) -> set:
     return out
 
 
+def first_row_is_heading_styled(row_xml: str) -> bool:
+    """The author's own mark of a header: every paragraph with text in the first row has a paragraph
+    style named Table heading (Tableheading, vmwtableheadingleft). 100 of the books' tables carry it
+    while the Word table style alone finds 11, so the other headers lost their bold and shading."""
+    texts = 0
+    for p in re.finditer(W_PARA, row_xml):
+        if not ''.join(t.group(1) for t in re.finditer(W_TEXT, p.group(0))).strip():
+            continue
+        texts += 1
+        st = re.search(r'<w:pStyle w:val="([^"]+)"', p.group(0))
+        if not st or 'tableheading' not in st.group(1).lower():
+            return False
+    return texts > 0
+
+
 def real_header_keys(docx_path: str) -> set:
     """Normalized first-row text of every docx table whose first row is genuinely header-styled."""
     with zipfile.ZipFile(docx_path) as z:
@@ -46,15 +61,16 @@ def real_header_keys(docx_path: str) -> set:
     keys = set()
     for s, e in balanced_ranges(doc, r'<w:tbl(?: [^>]*)?>', r'</w:tbl>'):
         tbl = doc[s:e]
-        style = re.search(r'<w:tblStyle w:val="([^"]+)"', tbl)
-        if not style or style.group(1) not in bold_styles:
-            continue
-        look = re.search(r'<w:tblLook [^>]*w:firstRow="([^"]+)"', tbl)
-        if look and look.group(1) == '0':
-            continue
         row = re.search(r'<w:tr(?: [^>]*)?>[\s\S]*?</w:tr>', tbl)
         if not row:
             continue
+        if not first_row_is_heading_styled(row.group(0)):
+            style = re.search(r'<w:tblStyle w:val="([^"]+)"', tbl)
+            if not style or style.group(1) not in bold_styles:
+                continue
+            look = re.search(r'<w:tblLook [^>]*w:firstRow="([^"]+)"', tbl)
+            if look and look.group(1) == '0':
+                continue
         key = norm(''.join(m.group(1) for m in re.finditer(W_TEXT, row.group(0))))
         if key:
             keys.add(key)
@@ -94,6 +110,38 @@ def demote_html_tables(md: str, keys: set, stats: dict) -> str:
             break
         md = new
     return md
+
+
+def promote_first_rows(md: str, keys: set, stats: dict) -> str:
+    """A first row the author styled Table heading is a header row, whatever the table's own look flags say.
+    Pandoc writes no header for a Word table with tblLook firstRow="0", so its heading-styled first row comes out
+    as a body row of td cells: wrap it in a thead of th cells. Only a table with no thead and whose first row
+    equals a key is touched; a table that already has a header is left alone, so a second run changes nothing."""
+    def do_table(block):
+        if re.search(r'<thead>', block[:block.find('<tr')] if '<tr' in block else block):
+            return block
+        m = re.search(r'<tbody>(<tr(?: [^>]*)?>[\s\S]*?</tr>)', block)
+        if not m:
+            return block
+        first = m.group(1)
+        # The first row of the table itself, not of a table nested in its first cell.
+        spans = balanced_ranges(block[m.start(1):], r'<tr(?: [^>]*)?>', r'</tr>')
+        if not spans:
+            return block
+        first = block[m.start(1):m.start(1) + spans[0][1]]
+        text = norm(re.sub(r'\[\^[^\]]+\]', '', re.sub(r'<[^>]+>', ' ', first)))
+        if text not in keys:
+            return block
+        cells = re.sub(r'<(/?)td(?=[\s>])', r'<\1th', first)
+        stats['promoted'] = stats.get('promoted', 0) + 1
+        return block[:m.start(1)] .replace('<tbody>', '<thead>' + cells + '</thead><tbody>') + block[m.start(1) + len(first):]
+    out, last = [], 0
+    for s, e in balanced_ranges(md, r'<table\b', r'</table>'):
+        out.append(md[last:s])
+        out.append(do_table(md[s:e]))
+        last = e
+    out.append(md[last:])
+    return ''.join(out)
 
 
 def split_pipe_row(line: str):
@@ -186,8 +234,9 @@ def fix_all(report_only: bool = False) -> None:
         stats = {'html_demoted': 0, 'html_kept': [], 'pipe_demoted': 0, 'pipe_kept': 0, 'pipe_flags': []}
         fixed = demote_html_tables(md, keys, stats)
         fixed = demote_pipe_tables(fixed, keys, stats)
+        fixed = promote_first_rows(fixed, keys, stats)
         print(f"  {bid}: real-header keys={len(keys)} | html demoted={stats['html_demoted']} kept={len(stats['html_kept'])} "
-              f"| pipe->html kept-header={stats['pipe_kept']} headerless={stats['pipe_demoted']}")
+              f"| pipe->html kept-header={stats['pipe_kept']} headerless={stats['pipe_demoted']} | promoted={stats.get('promoted', 0)}")
         if stats['pipe_flags']:
             print(f"    pipe cells with unhandled syntax: {stats['pipe_flags'][:6]}")
         if report_only:
