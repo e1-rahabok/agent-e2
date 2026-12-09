@@ -112,6 +112,38 @@ def demote_html_tables(md: str, keys: set, stats: dict) -> str:
     return md
 
 
+def promote_first_rows(md: str, keys: set, stats: dict) -> str:
+    """A first row the author styled Table heading is a header row, whatever the table's own look flags say.
+    Pandoc writes no header for a Word table with tblLook firstRow="0", so its heading-styled first row comes out
+    as a body row of td cells: wrap it in a thead of th cells. Only a table with no thead and whose first row
+    equals a key is touched; a table that already has a header is left alone, so a second run changes nothing."""
+    def do_table(block):
+        if re.search(r'<thead>', block[:block.find('<tr')] if '<tr' in block else block):
+            return block
+        m = re.search(r'<tbody>(<tr(?: [^>]*)?>[\s\S]*?</tr>)', block)
+        if not m:
+            return block
+        first = m.group(1)
+        # The first row of the table itself, not of a table nested in its first cell.
+        spans = balanced_ranges(block[m.start(1):], r'<tr(?: [^>]*)?>', r'</tr>')
+        if not spans:
+            return block
+        first = block[m.start(1):m.start(1) + spans[0][1]]
+        text = norm(re.sub(r'\[\^[^\]]+\]', '', re.sub(r'<[^>]+>', ' ', first)))
+        if text not in keys:
+            return block
+        cells = re.sub(r'<(/?)td(?=[\s>])', r'<\1th', first)
+        stats['promoted'] = stats.get('promoted', 0) + 1
+        return block[:m.start(1)] .replace('<tbody>', '<thead>' + cells + '</thead><tbody>') + block[m.start(1) + len(first):]
+    out, last = [], 0
+    for s, e in balanced_ranges(md, r'<table\b', r'</table>'):
+        out.append(md[last:s])
+        out.append(do_table(md[s:e]))
+        last = e
+    out.append(md[last:])
+    return ''.join(out)
+
+
 def split_pipe_row(line: str):
     """Cells of one pipe-table row, honouring escaped pipes."""
     cells = re.split(r'(?<!\\)\|', line.strip())
@@ -202,8 +234,9 @@ def fix_all(report_only: bool = False) -> None:
         stats = {'html_demoted': 0, 'html_kept': [], 'pipe_demoted': 0, 'pipe_kept': 0, 'pipe_flags': []}
         fixed = demote_html_tables(md, keys, stats)
         fixed = demote_pipe_tables(fixed, keys, stats)
+        fixed = promote_first_rows(fixed, keys, stats)
         print(f"  {bid}: real-header keys={len(keys)} | html demoted={stats['html_demoted']} kept={len(stats['html_kept'])} "
-              f"| pipe->html kept-header={stats['pipe_kept']} headerless={stats['pipe_demoted']}")
+              f"| pipe->html kept-header={stats['pipe_kept']} headerless={stats['pipe_demoted']} | promoted={stats.get('promoted', 0)}")
         if stats['pipe_flags']:
             print(f"    pipe cells with unhandled syntax: {stats['pipe_flags'][:6]}")
         if report_only:

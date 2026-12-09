@@ -129,5 +129,25 @@ class HeaderRow(unittest.TestCase):
         self.assertEqual(self.keys('Tablecontent'), set())
 
 
+class PromoteFirstRow(unittest.TestCase):
+    KEYS = {'layerowner'}
+    BODY = '<table><tbody><tr><td>Layer</td><td>Owner</td></tr><tr><td>Guest</td><td>App</td></tr></tbody></table>'
+
+    def run_it(self, md):
+        return th.promote_first_rows(md, self.KEYS, {})
+
+    def test_a_heading_styled_first_row_without_a_header_becomes_one(self):
+        out = self.run_it(self.BODY)
+        self.assertEqual(out, '<table><thead><tr><th>Layer</th><th>Owner</th></tr></thead><tbody><tr><td>Guest</td><td>App</td></tr></tbody></table>')
+
+    def test_a_second_run_changes_nothing(self):
+        once = self.run_it(self.BODY)
+        self.assertEqual(self.run_it(once), once)
+
+    def test_another_first_row_is_left_alone(self):
+        md = self.BODY.replace('Layer', 'Guest')
+        self.assertEqual(self.run_it(md), md)
+
+
 if __name__ == '__main__':
     unittest.main()
