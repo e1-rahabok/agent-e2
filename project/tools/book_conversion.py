@@ -12,6 +12,7 @@ if not os.environ.get('PYPANDOC_PANDOC') and shutil.which('pandoc'):
     os.environ['PYPANDOC_PANDOC'] = shutil.which('pandoc')
 import table_headers  # sibling modules (sys.path[0] is project/tools/ when run as a script)
 import table_alignment
+import table_merges
 
 # book id (human-knowledge/books/books.json) -> source .docx filename in ./Books
 # The .docx are the CONTENT source (pandoc -> markdown). User downloads are the .pdf (served
@@ -145,3 +146,8 @@ table_headers.fix_all()
 # which rewrites <th> into <td>.
 print("matching table alignment to the books:")
 table_alignment.fix_all()
+
+# Merge the vertically merged cells that pandoc drops (a label spanning three rows is one cell in Word).
+# Must run AFTER the alignment pass, which pairs cells by their position in the unmerged table.
+print("merging cells to match the books:")
+table_merges.fix_all()

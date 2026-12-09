@@ -24,7 +24,7 @@ import io, json, os, re, sys, zipfile
 
 # The cell-level fidelity pass owns the shared Word-parsing helpers, so both scripts key cells the
 # same way (attribute-tolerant tags, XML unescaping, depth-aware ranges) and cannot drift apart.
-from table_alignment import DOCX, norm, balanced_ranges, check_source_freshness, W_TEXT
+from table_alignment import DOCX, norm, balanced_ranges, check_source_freshness, W_TEXT, W_PARA
 
 
 def bold_first_row_styles(styles_xml: str) -> set:
@@ -37,6 +37,21 @@ def bold_first_row_styles(styles_xml: str) -> set:
     return out
 
 
+def first_row_is_heading_styled(row_xml: str) -> bool:
+    """The author's own mark of a header: every paragraph with text in the first row has a paragraph
+    style named Table heading (Tableheading, vmwtableheadingleft). 100 of the books' tables carry it
+    while the Word table style alone finds 11, so the other headers lost their bold and shading."""
+    texts = 0
+    for p in re.finditer(W_PARA, row_xml):
+        if not ''.join(t.group(1) for t in re.finditer(W_TEXT, p.group(0))).strip():
+            continue
+        texts += 1
+        st = re.search(r'<w:pStyle w:val="([^"]+)"', p.group(0))
+        if not st or 'tableheading' not in st.group(1).lower():
+            return False
+    return texts > 0
+
+
 def real_header_keys(docx_path: str) -> set:
     """Normalized first-row text of every docx table whose first row is genuinely header-styled."""
     with zipfile.ZipFile(docx_path) as z:
@@ -46,15 +61,16 @@ def real_header_keys(docx_path: str) -> set:
     keys = set()
     for s, e in balanced_ranges(doc, r'<w:tbl(?: [^>]*)?>', r'</w:tbl>'):
         tbl = doc[s:e]
-        style = re.search(r'<w:tblStyle w:val="([^"]+)"', tbl)
-        if not style or style.group(1) not in bold_styles:
-            continue
-        look = re.search(r'<w:tblLook [^>]*w:firstRow="([^"]+)"', tbl)
-        if look and look.group(1) == '0':
-            continue
         row = re.search(r'<w:tr(?: [^>]*)?>[\s\S]*?</w:tr>', tbl)
         if not row:
             continue
+        if not first_row_is_heading_styled(row.group(0)):
+            style = re.search(r'<w:tblStyle w:val="([^"]+)"', tbl)
+            if not style or style.group(1) not in bold_styles:
+                continue
+            look = re.search(r'<w:tblLook [^>]*w:firstRow="([^"]+)"', tbl)
+            if look and look.group(1) == '0':
+                continue
         key = norm(''.join(m.group(1) for m in re.finditer(W_TEXT, row.group(0))))
         if key:
             keys.add(key)

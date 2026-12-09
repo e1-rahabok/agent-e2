@@ -152,7 +152,7 @@ The performance SLA measures the performance of a VM across its four compute res
 
 VCF Operations contains a built-in SLI metric which tracks a key metric for each of CPU, memory, Disk, and Network, on a per workload basis.
 
-<table><tbody><tr class="header"><td><ul><li><p><strong>Resource</strong></p></li></ul></td><td><ul><li><p><strong>Counter</strong></p></li></ul></td><td><ul><li><p><strong>Threshold</strong></p></li></ul></td></tr><tr class="odd"><td><ul><li><p>CPU</p></li></ul></td><td>Ready</td><td style="text-align:center">2.5%</td></tr><tr class="even"><td><ul><li><p>Memory</p></li></ul></td><td>Latency</td><td style="text-align:center">1.0%</td></tr><tr class="odd"><td><ul><li><p>Disk</p></li></ul></td><td>Latency</td><td style="text-align:center">10 ms</td></tr><tr class="even"><td><ul><li><p>Network</p></li></ul></td><td>Transmit Dropped Packet</td><td style="text-align:center">0%</td></tr></tbody></table>
+<table><thead><tr class="header"><th><ul><li><p><strong>Resource</strong></p></li></ul></th><th><ul><li><p><strong>Counter</strong></p></li></ul></th><th><ul><li><p><strong>Threshold</strong></p></li></ul></th></tr></thead><tbody><tr class="odd"><td><ul><li><p>CPU</p></li></ul></td><td>Ready</td><td style="text-align:center">2.5%</td></tr><tr class="even"><td><ul><li><p>Memory</p></li></ul></td><td>Latency</td><td style="text-align:center">1.0%</td></tr><tr class="odd"><td><ul><li><p>Disk</p></li></ul></td><td>Latency</td><td style="text-align:center">10 ms</td></tr><tr class="even"><td><ul><li><p>Network</p></li></ul></td><td>Transmit Dropped Packet</td><td style="text-align:center">0%</td></tr></tbody></table>
 
 **Figure 6**: Breakdown of the Service Level Indicator metric in VCF Operations
 
