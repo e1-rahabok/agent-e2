@@ -316,6 +316,7 @@ def main():
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_flow_map(bad, pdocs)
+    check_scope(pdocs, bad)
     for msg in lens_problems(open('KNOWLEDGE-ENGINEERING.md', encoding='utf-8').read(), allowed['retriever_guide']):
         bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
@@ -854,6 +855,8 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
                     if r.get(end) not in types: bad(path, f'relation {r}: "{r.get(end)}" is not in objects')
             for l in data.get('layers') or []:
                 if l.get('layer') not in allowed['layer']: bad(path, f'layer "{l.get("layer")}" not allowed')
+        elif name == 'scope.yaml':
+            pass  # check_scope reads it: one entry for every flow file (project/tools/scope_check.py)
         else:
             bad(path, 'unknown catalog file: add its checks to project/tools/rules_check.py')
 
@@ -882,6 +885,17 @@ def check_source_document(docs, bad):
             for n in (fm or {}).get(k) or []:
                 if isinstance(n, str) and re.search(r'(?i)the source document|\bthe book\b', n):
                     bad(f'{KB}/{i}.md', f'{k}: "the book" or "the source document": state the fact (project/knowledge-rules/vocabulary.md)')
+
+
+def check_scope(pdocs, bad):
+    """ai-knowledge/catalog/scope.yaml has one entry for every flow file and names only what exists (R-E2-041)."""
+    import scope_check
+    path = f'{KB}/catalog/scope.yaml'
+    if not os.path.exists(path):
+        bad(path, 'the scope file is missing')
+        return
+    for msg in scope_check.check_file(path, pdocs, KB):
+        bad(path, msg)
 
 
 def check_flows(docs, bad):
