@@ -513,7 +513,7 @@ class AnswerServiceTest(unittest.TestCase):
         self.assertEqual(rw.calls, 1)
         self.assertTrue(out.startswith('Peak CPU Ready'))
 
-    def test_answer_returns_the_opening_for_akpi_series(self):
+    def test_answer_returns_the_opening_for_a_kpi(self):
         out = self.svc.answer({'question': 'Why did the performance drop?', 'facts': self.vm_drop()})
         if out['type'] == 'answer':
             self.assertTrue(out['lead'].startswith('VM Performance fell to 17%'))

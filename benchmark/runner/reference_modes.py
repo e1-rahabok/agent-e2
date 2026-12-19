@@ -4,8 +4,7 @@
 - web: the frontier reference, the model alone with web search, as a user meets it;
 - agent-e2: the shipped system, run by harness/answer_modes.py.
 
-They live here, not in harness/, because the shipped harness depends on no benchmark file (R-E2-040); this file imports the
-harness. `answer` has the signature of harness/answer_modes.answer, with the two references added.
+They live here because the shipped harness depends on no benchmark file (R-E2-040); this file imports the harness. `answer` has the signature of harness/answer_modes.answer, with the two references added.
 """
 import json
 import os
