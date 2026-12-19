@@ -393,21 +393,30 @@ outside_scope:
     what: Design, installation, building, configuration as a project, and upgrades
     examples: ["How do I install VCF 9.1?", "How do I upgrade vCenter?", "Design a new VCF domain for me."]
     source: "SCOPE-2 in the workspace brief; KNOWLEDGE-ENGINEERING.md, Scope: Day 2"
+    answer: "Agent E2 says the question is outside Day 2 operations and points to Broadcom's installation and upgrade documentation."
   - id: vm-down
     what: A VM, host or cluster is down (availability troubleshooting, PSOD, HA restarts)
     examples: ["The VM will not power on.", "esx05 shows not responding.", "Why did HA restart my VMs?"]
     source: "project/plan.md, Not doing: availability flows after 1.0"
+    answer: "Agent E2 says it has no availability flow, gives what its metric files hold about availability, and points to Broadcom's documentation for the failure itself."
     # Open question: Outside scope, or thin? The knowledge has availability metrics but no flow.
   - id: security-forensics
     what: Investigating a breach
+    examples: ["We think someone broke into vCenter. What do I check?", "How do I investigate a compromised ESXi host?", "Who logged in to my VM last night?"]
     source: "project/knowledge-rules/flows.md: a breach gets a forensic investigation, not troubleshooting"
+    answer: "Agent E2 says a breach needs a forensic investigation, not troubleshooting, and points to the security team and Broadcom's security advisories."
   - id: other-platforms
     what: Other hypervisors and public clouds (Hyper-V, Nutanix, AWS, Azure), and Kubernetes itself
+    examples: ["Why is my Hyper-V VM slow?", "How do I size an AWS instance?", "Why does my Kubernetes pod restart?"]
     source: "draft, inferred from the knowledge folders"
+    answer: "Agent E2 says it covers vSphere and VCF only, and names the platform the question is about."
   - id: application-internals
     what: Tuning inside an application or database, beyond its memory and CPU sizing in a VM
+    examples: ["How do I tune this SQL query?", "Which JVM flags should I set for this application?", "Why is my Oracle redo log slow?"]
     source: "draft, inferred: vm-slow step 8 hands it to the application team"
+    answer: "Agent E2 shows that the VM and its host are healthy, then hands the question to the application team."
   - id: live-bug-list
     what: The current list of known bugs for a release
+    examples: ["Which known bugs does vSphere 9.1 have?", "Is there a bug in this ESXi build that causes purple screens?", "What is fixed in the latest VCF patch?"]
     source: "vm-slow, step 7: the list is outside the knowledge base"
     answer: "Agent E2 names the versions to check and points to Broadcom's knowledge base articles."

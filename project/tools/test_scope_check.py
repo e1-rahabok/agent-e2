@@ -25,7 +25,7 @@ GOOD = {
     ],
     'answered_from_knowledge': [{'id': 'k', 'question': 'q', 'files': ['a/file-x'], 'examples': ['w']}],
     'thin': [{'id': 't', 'what': 'w', 'holds': 'h', 'source': 's'}],
-    'outside_scope': [{'id': 'o', 'what': 'w', 'source': 's'}],
+    'outside_scope': [{'id': 'o', 'what': 'w', 'examples': ['w'], 'source': 's', 'answer': 'a'}],
 }
 
 
@@ -73,6 +73,11 @@ class ScopeCheckTest(unittest.TestCase):
     def test_outside_scope_without_source_fails(self):
         out = self.broken(lambda s: s['outside_scope'][0].pop('source'))
         self.assertTrue(any('outside_scope entry o has no source' in m for m in out), out)
+
+    def test_outside_scope_without_answer_or_example_fails(self):
+        for k in ('answer', 'examples'):
+            out = self.broken(lambda s: s['outside_scope'][0].pop(k))
+            self.assertTrue(any(f'outside_scope entry o has no {k}' in m for m in out), out)
 
     def test_flow_entry_without_example_fails(self):
         out = self.broken(lambda s: s['answered_with_flow'][0].pop('examples'))

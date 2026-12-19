@@ -10,7 +10,7 @@ REQUIRED = {
     'answered_with_flow': ('id', 'question', 'object', 'kind', 'flow', 'examples'),
     'answered_from_knowledge': ('id', 'question', 'examples'),
     'thin': ('id', 'what', 'holds', 'source'),
-    'outside_scope': ('id', 'what', 'source'),
+    'outside_scope': ('id', 'what', 'examples', 'source', 'answer'),
 }
 
 
