@@ -740,6 +740,8 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
             data = yaml.safe_load(open(path, encoding='utf-8'))
         except yaml.YAMLError as e:
             bad(path, f'yaml error: {e}'); continue
+        if os.path.basename(path) == 'scope.yaml':
+            continue  # four lists and no meta block: check_scope reads it (R-E2-041, project/tools/scope_check.py)
         meta = data.get('meta') or {}
         for k in ('id', 'title', 'review_notes', 'status'):
             if k not in meta: bad(path, f'meta.{k} missing')
@@ -855,8 +857,6 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
                     if r.get(end) not in types: bad(path, f'relation {r}: "{r.get(end)}" is not in objects')
             for l in data.get('layers') or []:
                 if l.get('layer') not in allowed['layer']: bad(path, f'layer "{l.get("layer")}" not allowed')
-        elif name == 'scope.yaml':
-            pass  # check_scope reads it: one entry for every flow file (project/tools/scope_check.py)
         else:
             bad(path, 'unknown catalog file: add its checks to project/tools/rules_check.py')
 

@@ -7,11 +7,13 @@ import os
 
 LISTS = ('answered_with_flow', 'answered_from_knowledge', 'thin', 'outside_scope')
 REQUIRED = {
-    'answered_with_flow': ('id', 'question', 'object', 'kind', 'flow', 'examples'),
+    'answered_with_flow': ('id', 'question', 'object', 'kind', 'flow', 'entered_from', 'hands_off_to', 'examples'),
     'answered_from_knowledge': ('id', 'question', 'examples'),
     'thin': ('id', 'what', 'holds', 'source'),
     'outside_scope': ('id', 'what', 'examples', 'source', 'answer'),
 }
+
+LISTS_MAY_BE_EMPTY = ('entered_from', 'hands_off_to')  # a flow nothing hands off to or from writes []
 
 
 def _names(entry, key):
@@ -23,7 +25,7 @@ def problems(scope, flows, ids, kb):
     out = []
     if not isinstance(scope, dict):
         return ['scope.yaml: the file must hold four lists: ' + ', '.join(LISTS)]
-    for name in sorted(set(scope) - set(LISTS) - {'meta'}):
+    for name in sorted(set(scope) - set(LISTS)):
         out.append(f'scope.yaml: unknown list {name}')
     seen = {}
     for name in LISTS:
@@ -37,6 +39,8 @@ def problems(scope, flows, ids, kb):
                 continue
             who = f'{name} entry {e.get("id", n)}'
             for k in REQUIRED[name]:
+                if k in LISTS_MAY_BE_EMPTY and k in e and isinstance(e[k], list):
+                    continue
                 if not e.get(k):
                     out.append(f'scope.yaml: {who} has no {k}')
             if e.get('id'):

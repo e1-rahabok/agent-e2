@@ -19,13 +19,6 @@
 #     slow at month end.
 #   - Which real questions do admins ask most? The benchmark questions are mostly synthetic.
 
-meta:
-  id: catalog/scope
-  title: Agent E2 scope
-  review_notes:
-    - The author has not reviewed the entries. Open questions are in the comments at the top of the file.
-  status: draft
-
 # 1. Questions answered by following a flow (an order of checks with branches).
 #    Three kinds: troubleshooting (a symptom), health check (no known problem), decision tree (one operational question).
 answered_with_flow:
@@ -36,6 +29,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-slow
     hands_off_to: [windows-slow, linux-slow, cluster-vm-contention, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    entered_from: []
     examples:
       - Why is VM ACB001 slow?
       - Users say the payroll server has been sluggish since this morning.
@@ -49,6 +43,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/ms-windows-slow
     entered_from: [vm-slow]
+    hands_off_to: []
     examples:
       - Task Manager shows 100% CPU on our Windows VM. Is vSphere the cause?
       - The SQL team sees high disk queue in PerfMon. Is it the storage?
@@ -60,6 +55,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/linux-os-slow
     entered_from: [vm-slow]
+    hands_off_to: []
     examples:
       - top shows a high load average on app02. Is ESXi starving it?
       - iostat shows high await on our Linux VM. What next?
@@ -70,6 +66,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/cluster/cluster-vm-contention
     entered_from: [vm-slow, cluster-health-check]
+    hands_off_to: []
     examples:
       - Many VMs in PROD-CL02 got slow at 10 am. Why?
       - Cluster Performance dropped to orange. Which VMs suffer and why?
@@ -79,6 +76,8 @@ answered_with_flow:
     object: VirtualMachine, ClusterComputeResource, ResourcePool
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+    entered_from: []
+    hands_off_to: []
     examples:
       - The cluster has free CPU, so why does this VM show Ready?
       - Is my resource pool starving this VM?
@@ -89,6 +88,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
     entered_from: [vm-slow, vm-health-check, esxi-health-check, vm-starved-in-drs-cluster]
+    hands_off_to: []
     examples:
       - VM ACB001 has 12% CPU Ready. Why?
       - CPU Latency is high but Ready is low on this VM. What causes it?
@@ -100,6 +100,8 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/vm-other-wait-high
+    entered_from: []
+    hands_off_to: []
     examples:
       - Other Wait is high on this VM. What is it waiting for?
 
@@ -108,6 +110,8 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/run-vs-used-gap
+    entered_from: []
+    hands_off_to: []
     examples:
       - Run is 90% but Used is 60%. Should I add vCPUs?
       - Why is CPU Used higher than Run on this VM?
@@ -140,6 +144,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/technology/storage/troubleshooting/host-storage-latency
     entered_from: [esxi-health-check, vm-disk-latency]
+    hands_off_to: []
     examples:
       - DAVG is 25 ms on esx05. Where is the delay?
       - All VMs on datastore DS-07 show latency. Host or array?
@@ -150,6 +155,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/technology/network/vnic-rx-drops
     entered_from: [vm-slow, vm-health-check]
+    hands_off_to: []
     examples:
       - droppedRx keeps rising on our firewall VM. Why?
       - The Guest OS reports packet loss but the physical switch is clean.
@@ -159,6 +165,8 @@ answered_with_flow:
     object: VirtualMachine
     kind: health-check
     flow: vsphere/object-types/vm/vm-health-check
+    entered_from: []
+    hands_off_to: []
     examples:
       - Run a health check on VM ACB001.
       - Is anything wrong with db01 that I should know about?
@@ -168,6 +176,8 @@ answered_with_flow:
     object: HostSystem
     kind: health-check
     flow: vsphere/object-types/esxi/esxi-health-check
+    entered_from: []
+    hands_off_to: []
     examples:
       - Check the health of esx05.
       - Give me a health check of every host in PROD-CL02.
@@ -177,6 +187,8 @@ answered_with_flow:
     object: ClusterComputeResource
     kind: health-check
     flow: vsphere/object-types/cluster/cluster-health-check
+    entered_from: []
+    hands_off_to: []
     examples:
       - How healthy is PROD-CL02?
       - Daily health check of our clusters.
@@ -186,6 +198,8 @@ answered_with_flow:
     object: ClusterComputeResource
     kind: decision-tree
     flow: vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+    entered_from: []
+    hands_off_to: []
     examples:
       - Can PROD-CL02 take 40 more VMs next month?
       - We want to double db01's memory. Can the cluster take it?
@@ -195,6 +209,8 @@ answered_with_flow:
     object: ClusterComputeResource, HostSystem
     kind: decision-tree
     flow: vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out
+    entered_from: []
+    hands_off_to: []
     examples:
       - Can I put esx05 in maintenance mode tonight?
       - Is it safe to patch one host at a time in PROD-CL02?
@@ -204,6 +220,8 @@ answered_with_flow:
     object: HostSystem
     kind: decision-tree
     flow: vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
+    entered_from: []
+    hands_off_to: []
     examples:
       - Does esx05 have room for 16 more vCPUs?
 
@@ -212,6 +230,8 @@ answered_with_flow:
     object: VirtualMachine
     kind: decision-tree
     flow: vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+    entered_from: []
+    hands_off_to: []
     examples:
       - The owner of this 32-vCPU VM refuses to downsize. How do I prove it?
       - Is this VM oversized?
@@ -222,6 +242,7 @@ answered_with_flow:
     kind: decision-tree
     flow: vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
     entered_from: [vm-memory-latency]
+    hands_off_to: []
     examples:
       - Is NVMe tiering hurting the VMs on esx09?
 
@@ -230,6 +251,8 @@ answered_with_flow:
     object: VirtualMachine, HostSystem
     kind: decision-tree
     flow: vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm
+    entered_from: []
+    hands_off_to: []
     examples:
       - We overcommit memory 1.5 to 1. Is it hurting db01?
 
@@ -238,6 +261,8 @@ answered_with_flow:
     object: Datastore
     kind: decision-tree
     flow: vsphere/technology/storage/datastore-space-headroom
+    entered_from: []
+    hands_off_to: []
     examples:
       - When will DS-07 be full?
       - How much thin provisioning is safe on this datastore?

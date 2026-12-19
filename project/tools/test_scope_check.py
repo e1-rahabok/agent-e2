@@ -19,9 +19,9 @@ IDS = {'a/flow-one', 'a/flow-two', 'a/file-x'}
 GOOD = {
     'answered_with_flow': [
         {'id': 'one', 'question': 'q', 'object': 'VirtualMachine', 'kind': 'troubleshooting', 'flow': 'a/flow-one', 'examples': ['w'],
-         'hands_off_to': ['two']},
+         'entered_from': [], 'hands_off_to': ['two']},
         {'id': 'two', 'question': 'q', 'object': 'VirtualMachine', 'kind': 'decision-tree', 'flow': 'a/flow-two', 'examples': ['w'],
-         'entered_from': ['one']},
+         'entered_from': ['one'], 'hands_off_to': []},
     ],
     'answered_from_knowledge': [{'id': 'k', 'question': 'q', 'files': ['a/file-x'], 'examples': ['w']}],
     'thin': [{'id': 't', 'what': 'w', 'holds': 'h', 'source': 's'}],
@@ -94,6 +94,15 @@ class ScopeCheckTest(unittest.TestCase):
     def test_repeated_id_fails(self):
         out = self.broken(lambda s: s['thin'][0].update(id='one'))
         self.assertTrue(any('id one is in' in m for m in out), out)
+
+    def test_unknown_top_level_key_fails(self):
+        out = self.broken(lambda s: s.update(meta={'id': 'x'}))
+        self.assertTrue(any('unknown list meta' in m for m in out), out)
+
+    def test_flow_entry_without_hand_off_fields_fails(self):
+        for k in ('entered_from', 'hands_off_to'):
+            out = self.broken(lambda s: s['answered_with_flow'][0].pop(k))
+            self.assertTrue(any(f'has no {k}' in m for m in out), out)
 
     def test_missing_list_fails(self):
         out = self.broken(lambda s: s.pop('thin'))
