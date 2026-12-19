@@ -6,7 +6,7 @@ Files involved:
 
 - The agent today: [harness/expert_agent.py](../../harness/expert_agent.py) (912 lines at commit 63913bb), [harness/answer_modes.py](../../harness/answer_modes.py), [harness/reading_plan.py](../../harness/reading_plan.py), [harness/answer_check.py](../../harness/answer_check.py), [harness/test_harness.py](../../harness/test_harness.py).
 - The scope file: [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml), new. Its lint is in [project/tools/rules_check.py](../tools/rules_check.py).
-- The measuring tool: `project/tools/flow_closure.py`, new.
+- The measuring tool: [`project/tools/flow_closure.py`](../tools/flow_closure.py), new.
 
 Behaviour of the answer does not change in R-E2-039 to R-E2-042. Only R-E2-043 changes answers, and it waits until after release 1.0.
 
@@ -76,7 +76,7 @@ Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowl
 Milestone: M4. Nothing reads the file while Agent E2 answers in release 1.0 (R-E2-043).
 
 Test scenarios:
-- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the four fixtures.
+- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; an `outside_scope` entry with no `answer` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the four fixtures.
 - T-E2-041b (anywhere, automated by the same test): a fixture flow with two entries fails.
 
 ### R-E2-042 ARCHITECTURE.md explains how to embed Agent E2 and why not to cut it into skills
@@ -90,17 +90,17 @@ Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting
 - Then it says what a host copies: `harness/` and the text of `ai-knowledge/`; it does not copy `project/`, `benchmark/`, `human-knowledge/`, the images, nor the 216 knowledge images, which the code never sends to a model
 - And it gives the one call, its inputs and its outputs, and the three things the host supplies: the model client, the facts and the search
 - And it explains the scope file: why it exists, its four lists, and how a caller uses it, with PCM (suggested questions and the flow it passes), isvara.io (the Ask screen) and a larger program as the examples
-- And a subsection "Why cutting Agent E2 into skills lowers answer quality" gives these facts, measured at commit 63913bb of agent-e2: 15 of the 22 flows reach one block of 112 files through their links; the `related` links reach 282 of 290 files; about 15 core files sit under 10 or more flows; 27 of 299 benchmark questions have a flow as their main file; the flows name no threshold and no metric key, which a skill that copies them would have to
-- And the subsection says that cutting changes no knowledge: it changes what the model reads, which is why it is titled "lowers answer quality" in place of the author's "degrades the knowledge quality"
+- And a subsection "Cutting Agent E2 into skills and answer quality" holds one table, between the comments `<!-- flow_closure:start -->` and `<!-- flow_closure:end -->`, which is the output of `project/tools/flow_closure.py --table` at the commit the subsection names (first measured at commit 63913bb of agent-e2), each measure as that tool's docstring defines it: how many knowledge files the links of the flows reach, how many flows reach one block of files through mechanism links, how many core files sit under 10 or more flows, how many benchmark questions have a flow as their main file, and how many flows name a threshold id or a metric key. The prose of the subsection names the measures and points to the table, and holds no measured number of its own
+- And the subsection says that cutting changes no knowledge: it changes what the model reads, which is why it says "answer quality" in place of the author's "knowledge quality"; the heading is a noun phrase because the workspace's writing rules allow no sentence headings
 - And it says that a short SKILL.md that calls Agent E2 is fine
-- And it says why a host's own agent with Agent E2's tools only is rejected: the measured gain of 39 to 47 points belongs to the whole pipeline, and [harness/AGENT.md](../../harness/AGENT.md), section 2, measured a model that chooses its own reads and found no gain over one search
-- And `project/tools/flow_closure.py` prints the numbers above, so they can be measured again
+- And a subsection "Host agent with Agent E2's tools only" says why that design is rejected: the measured gain over the model alone belongs to the whole pipeline, and [harness/AGENT.md](../../harness/AGENT.md), section 2, holds the points and measured a model that chooses its own reads and found no gain over one search; the subsection holds no number of its own
+- And [`project/tools/flow_closure.py`](../tools/flow_closure.py) prints the numbers above, so they can be measured again
 
 Milestone: M4.
 
 Test scenarios:
-- T-E2-042a (anywhere, automated by a unit test of the tool, to write): at commit 63913bb the tool prints the numbers the section states. The test fails if the section and the tool disagree. A later commit may change both; the section then names that commit.
-- T-E2-042b (anywhere, automated by the rules lint): the section exists, and every number in its subsection appears in the tool's output.
+- T-E2-042a (anywhere, automated by a unit test of the tool, to write): at the commit the subsection names, 63913bb, `flow_closure.py --table` prints the table the subsection holds. The test fails if the table and the tool disagree. A later commit may change both; the section then names that commit.
+- T-E2-042b (anywhere, automated by the rules lint): the section and its subsection exist; the table equals the tool's output at the commit the subsection names; and the prose of the subsection holds no number. The test also runs the table with 113 changed to 290, which fails.
 
 ### R-E2-043 Agent E2 reads the scope file while it answers
 
