@@ -59,7 +59,7 @@ Arrows: `-->` solid, `..>` dashed.
 - One repository later (PCM D-078, open). If this repository moves into PCM, the boundary stays the folder and the endpoint, not the repository; the knowledge base stays authored, not generated from a specification.
 
 ## Embedding Agent E2 in a larger system
-- Who this is for. A builder who ships Agent E2's pipeline inside a larger program, as source code, with no network call and no screen. PCM and isvara.io reach Agent E2 over the service instead (section Agent E2 in PCM); both are the examples of how a caller uses it (DESIGN-38 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)).
+- Who this is for. A builder who ships Agent E2's pipeline inside a larger program, as source code, with no network call and no screen. PCM and isvara.io reach Agent E2 over the service instead (section Agent E2 in PCM); both are the examples of how a caller uses it. The design choices are in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md).
 - What the host copies. `harness/` and the text of `ai-knowledge/` (the Markdown files and the catalog YAML). It does not copy `project/`, `benchmark/`, `human-knowledge/` or `images/`, nor the 216 images that sit beside the knowledge files: the code never sends them to a model. Python dependencies: [`requirements.txt`](requirements.txt).
 - The one call. `answer_modes.converse('agent-e2', client, model, turns, images, cfg, retriever, history, shape, first_file)` in [`harness/answer_modes.py`](harness/answer_modes.py).
   - In: `turns` is the question, or the question, Agent E2's clarifying questions and the person's reply; `history` is the earlier turns of the same topic; `cfg` is a settings dictionary (see [`harness/service_config.yaml`](harness/service_config.yaml)).
@@ -73,13 +73,13 @@ Arrows: `-->` solid, `..>` dashed.
 
 ### The scope file
 - Why it exists. A host, a caller and the model need one table of the boundary. Without it each caller guesses which questions Agent E2 answers, and PCM, isvara.io and a larger program each keep a list that drifts.
-- What it is. [`ai-knowledge/catalog/scope.yaml`](ai-knowledge/catalog/scope.yaml), one hand-written file with four lists and no VMware fact: `answered_with_flow` (a symptom or decision that follows a flow), `answered_from_knowledge` (an area read without a flow), `thin` (inside Day 2, but the knowledge is small) and `outside_scope` (not Day 2, with the words Agent E2 gives). Each flow file has one entry; [`project/tools/scope_check.py`](project/tools/scope_check.py) fails otherwise, and the workspace's contract C6 checks that every flow a caller names has an entry.
+- What it is. [`ai-knowledge/catalog/scope.yaml`](ai-knowledge/catalog/scope.yaml), one hand-written file with four lists and no VMware fact: `answered_with_flow` (a symptom or decision that follows a flow), `answered_from_knowledge` (an area read without a flow), `thin` (inside Day 2, but the knowledge is small) and `outside_scope` (not Day 2, with the words Agent E2 gives). Each flow file has one entry; [`project/tools/scope_check.py`](project/tools/scope_check.py) fails otherwise, and a check in the workspace fails when a flow that PCM, isvara.io or PCM-Adapter names has no entry.
 - How a caller uses it. It reads the file, matches a question to an entry, and uses the entry:
-  - PCM: the examples of an entry are the suggested questions for a screen, and the `flow` of an entry is the flow PCM passes with a question (M8);
-  - isvara.io: the Ask screen reads the file to know which questions Agent E2 answers (M5);
+  - PCM: the examples of an entry are the suggested questions for a screen, and the `flow` of an entry is the flow PCM passes with a question (planned);
+  - isvara.io: the Ask screen reads the file to know which questions Agent E2 answers (planned);
   - a larger program: it routes a question to Agent E2 only when an entry fits, and shows the `answer` of an `outside_scope` entry otherwise.
 - Examples are wordings that test the model's reading of a question. A caller never matches them as patterns.
-- Agent E2 does not read the file while it answers in release 1.0. Reading it at answer time waits until after release 1.0 (R-E2-043).
+- Agent E2 does not read the file while it answers in release 1.0. Reading it at answer time waits until after release 1.0.
 
 ### Cutting Agent E2 into skills and answer quality
 - Measured at commit 63913bb with `python3 project/tools/flow_closure.py --commit 63913bb`; the same command on a later commit measures it again.
