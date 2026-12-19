@@ -27,7 +27,8 @@ from datetime import datetime
 import yaml
 
 import arithmetic_calculator as calc
-import expert_agent
+import caller_facts
+import kpi_calculator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KPI = {('performance', 'cluster'): ['Cluster Performance'], ('performance', 'host'): ['ESXi Performance'],
@@ -106,7 +107,7 @@ def _performance(series, kind, cat):
             movement = 'declining'  # a drop not recovered by the end of the window is still under way
             basis.append(f'{s["name"]}: dropped to {t["worst"]:g}% and not recovered: Now {now:g}%, median {t["median"]:g}%.')
         elif t['verdict'] == 'worsened' and movement is None:
-            movement, worst_at = 'dip', expert_agent._time_of(s, t['worst_index'])
+            movement, worst_at = 'dip', caller_facts.time_of(s, t['worst_index'])
             basis.append(f'{s["name"]}: dip to {t["worst"]:g}%, {t["worse_move"]:g} points below its median {t["median"]:g}%.')
     return (LEVEL[level] if level else None), movement, worst_at, basis
 
@@ -154,7 +155,7 @@ def suggest(facts, cat, tbl=None, screen_time=lambda x: x):
     if not sets:
         out['basis'].append('No suggested questions for this page in release 1.0.')
         return out
-    series = expert_agent._series(facts, [], limit=20)
+    series = caller_facts.series(facts, [], limit=20)
     worst_at = None
     if pillar == 'performance':
         level, movement, worst_at, basis = _performance(series, kind, cat)
@@ -183,7 +184,7 @@ def _risk_band(v):
 
 
 def _stepped_other_held(facts, cat):
-    r = expert_agent.kpi_step_row(facts, cat)
+    r = kpi_calculator.kpi_step_row(facts, cat)
     if not r or not r['others'] or any(moved for _n, _b, _a, moved, _l in r['others']):
         return None
     b0, b1 = _risk_band(r['step']['before']), _risk_band(r['step']['after'])
@@ -191,7 +192,7 @@ def _stepped_other_held(facts, cat):
 
 
 def _dropped(facts, cat):
-    rows = expert_agent.kpi_trend_rows(facts, cat)
+    rows = kpi_calculator.kpi_trend_rows(facts, cat)
     return bool(rows) and rows[0]['trend']['verdict'] == 'worsened'
 
 
@@ -209,7 +210,7 @@ def _layers_diverged(facts, cat):
         return False
     me = _bare(_kpi(facts).get('name') or _kpi(facts).get('label'))
     other = 'guest os performance' if me == 'vm performance' else 'vm performance'
-    for m in expert_agent._figure_rows(facts.get('other_metrics') or {}, []):
+    for m in caller_facts.figure_rows(facts.get('other_metrics') or {}, []):
         if _bare(m['name']) == other:
             return _band_of(m.get('percentile_95')) == 'green'
     return False
@@ -218,7 +219,7 @@ def _layers_diverged(facts, cat):
 def _memory_consumed_high(facts, cat):
     """Memory Consumed, a part of Cluster Consumption, out of green at its 95th percentile (its catalog limits)."""
     lim = cat.kpi_limits('Cluster-wide ESXi memory consumed')
-    for p in expert_agent._figure_rows(facts.get('consumption_parts') or [], []):
+    for p in caller_facts.figure_rows(facts.get('consumption_parts') or [], []):
         v = p.get('percentile_95')
         if 'memory consumed' in str(p.get('name')).lower() and lim and isinstance(v, (int, float)):
             return calc.part_score(v, lim['limits'])[1] != 'green'

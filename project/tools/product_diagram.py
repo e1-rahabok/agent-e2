@@ -160,7 +160,7 @@ band(530, 470, 'Agent', ['harness/expert_agent.py,', 'reading_plan.py, answer_mo
 ys = 562
 box(X0, 680, W0, 'answer_modes.converse', ['turn 1: kind chat', 'turn 3: question + asked', '+ reply, kind chat_final',
                                     'answer_modes.answer(', 'agent-e2), kind: choice,', 'open, chat, chat_final'], 'stage', mono_title=True)
-s1 = box(X1, ys, W1, '1 Understand', ['expert_agent.understand', 'model reads question + images', 'into the case: JSON schema',
+s1 = box(X1, ys, W1, '1 Understand', ['case_reading.understand', 'model reads question + images', 'into the case: JSON schema',
                                       'UNDERSTAND, temperature 0', 'parse_case: known fields only;', 'not JSON: code-only case',
                                       'reading_plan.objects_in: code', 'reads object words, always'], 'stage')
 s2 = box(X2, ys, W2, '2 Plan: reading_plan.reading_set', ['code only; same question, same set',
@@ -172,10 +172,10 @@ s2 = box(X2, ys, W2, '2 Plan: reading_plan.reading_set', ['code only; same quest
                                                     'T6 Rest: hits 4-10, 2nd claim hit,', '    related: 4 out + 4 back',
                                                     'Pack 32K in tier order: term notes,', 'catalog facts, then files whole',
                                                     'or best sections, 400 tokens each'], 'stage')
-s3 = box(X3, ys, W3, '3 Compute (exact)', ['expert_agent.compute, before', 'the model reads: counter in ms',
+s3 = box(X3, ys, W3, '3 Compute (exact)', ['computed_facts.compute, before', 'the model reads: counter in ms',
                                            '+ chart interval (20 s, 300 s,', '1,800 s, 7,200 s, 1 day)',
                                            '+ vCPUs: % of one vCPU and', '% per vCPU, with source',
-                                           'expert_agent.coverage: weak', 'when no flow and no named file',
+                                           'reading_plan.coverage: weak', 'when no flow and no named file',
                                            'to build: flow path, band', 'verdict, capacity plan'], 'stage')
 s4 = box(X4, ys, W4, '4 Ask? (kind chat)', ['allowed when the case has', 'a missing fact or a premise,',
                                             'or a premise term row hits', 'yes: prompt chat, model', 'may reply CLARIFY:',
@@ -184,9 +184,9 @@ s5p = box(X5, ys, W5, 'Prompt', ['system: rules by kind', '+ ANSWER_RULES', '+ O
                                  '+ LABEL_ORDER (label hit)', '+ up-front block', 'user: case JSON, Computed',
                                  '(exact), coverage note,', 'Knowledge base: reading set,', 'web block (untrusted),',
                                  'question + images', 'over_window: flag > 128K'], 'stage')
-s5 = box(X6, ys, W6, '5 Answer', ['expert_agent.write', 'card sampling, 4,000', 'tokens max', 'ANSWER + REASON,',
+s5 = box(X6, ys, W6, '5 Answer', ['answer_writing.py', 'card sampling, 4,000', 'tokens max', 'ANSWER + REASON,',
                                   'a file id per claim;', 'knowledge base first,', 'it wins on conflict'], 'stage')
-s6 = box(X7, ys, W7, '6 Check', ['expert_agent.gaps: the draft names a', 'metric file not in the reading set:',
+s6 = box(X7, ys, W7, '6 Check', ['answer_followup.gaps: names a', 'metric file not in the reading set:',
                                  'add its best sections', '(reading_plan.sections_of, at most', '2 files), answer again',
                                  'answer_check.check (kind choice): a hard', 'issue gets one repair turn',
                                  'grounding: numbers and file ids'], 'stage')

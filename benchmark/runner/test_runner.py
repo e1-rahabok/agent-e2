@@ -21,6 +21,12 @@ import run_folders_backup  # noqa: E402
 import inference_providers  # noqa: E402
 import round_resume  # noqa: E402
 from model_client import MockClient, ParamClient  # noqa: E402
+from knowledge_search import Retriever  # noqa: E402
+import answer_prompts  # noqa: E402
+import public_web_lookup  # noqa: E402
+import reference_modes  # noqa: E402
+import test_expert_agent  # noqa: E402
+from test_support import CHUNKS, DOCS  # noqa: E402
 
 
 def row(question, answer_type, inp, level, credit, run, track='text', exact=None, unsure=0, cw=''):
@@ -1131,23 +1137,23 @@ class AnswerReuseTest(unittest.TestCase):
 
     def test_inputs_of_each_mode(self):
         import tempfile
-        import answer_modes
+        import reference_modes
         import answer_reuse
         with tempfile.TemporaryDirectory() as root:
             for path, text in (('ai-knowledge/a.md', 'one'), ('harness/public_web_lookup.py', 'x = 1'), ('harness/test_x.py', 't')):
                 os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
                 open(os.path.join(root, path), 'w').write(text)
             cfg = {'max_tokens': 4000, 'concurrency': 12, 'web': {'enabled': True}}
-            before = answer_reuse.mode_inputs(cfg, root, answer_modes, {'retrieval': 'bm25'})
-            self.assertEqual(before, answer_reuse.mode_inputs(dict(cfg, concurrency=20), root, answer_modes, {'retrieval': 'bm25'}))   # scheduling only
+            before = answer_reuse.mode_inputs(cfg, root, reference_modes, {'retrieval': 'bm25'})
+            self.assertEqual(before, answer_reuse.mode_inputs(dict(cfg, concurrency=20), root, reference_modes, {'retrieval': 'bm25'}))   # scheduling only
             open(os.path.join(root, 'harness', 'test_x.py'), 'w').write('changed test')
-            self.assertEqual(before, answer_reuse.mode_inputs(cfg, root, answer_modes, {'retrieval': 'bm25'}))   # tests are not inputs
+            self.assertEqual(before, answer_reuse.mode_inputs(cfg, root, reference_modes, {'retrieval': 'bm25'}))   # tests are not inputs
             open(os.path.join(root, 'ai-knowledge', 'a.md'), 'w').write('two')
-            after = answer_reuse.mode_inputs(cfg, root, answer_modes, {'retrieval': 'bm25'})
+            after = answer_reuse.mode_inputs(cfg, root, reference_modes, {'retrieval': 'bm25'})
             self.assertNotEqual(before['agent-e2'], after['agent-e2'])
             self.assertEqual((before['baseline'], before['web']), (after['baseline'], after['web']))
-            self.assertNotEqual(after['agent-e2'], answer_reuse.mode_inputs(dict(cfg, max_tokens=8000), root, answer_modes, {'retrieval': 'bm25'})['agent-e2'])
-            self.assertNotEqual(after['agent-e2'], answer_reuse.mode_inputs(cfg, root, answer_modes, {'retrieval': 'hybrid'})['agent-e2'])
+            self.assertNotEqual(after['agent-e2'], answer_reuse.mode_inputs(dict(cfg, max_tokens=8000), root, reference_modes, {'retrieval': 'bm25'})['agent-e2'])
+            self.assertNotEqual(after['agent-e2'], answer_reuse.mode_inputs(cfg, root, reference_modes, {'retrieval': 'hybrid'})['agent-e2'])
         h = lambda text, run=1, model='m': answer_reuse.inputs_hash('baseline', model, {}, run, 'text', text, None, 'b', False)   # noqa: E731
         self.assertEqual(h('stem A'), h('stem A'))
         self.assertNotEqual(h('stem A'), h('stem B'))           # a changed stem is asked again
@@ -1475,6 +1481,89 @@ class AnswerGraderTest(unittest.TestCase):
                        os.path.join(tmp, 'out'), runs=1, cache_dir=os.path.join(tmp, 'cache'), set_dir=tmp)
         kept = json.load(open(os.path.join(tmp, 'cache', 'answers.json')))
         self.assertEqual([a['content'] for a in kept.values()], ['paid answer'])
+
+
+class ReferenceModesTest(unittest.TestCase):
+    """The benchmark references baseline and web (reference_modes.py): the model alone, without and with web search."""
+
+    def test_consensus_off_for_baseline(self):
+        cli = test_expert_agent.ModesTest._scripted(['ANSWER: A\nREASON: x'])
+        cfg = dict(test_expert_agent.ModesTest.CFG, consensus_samples=3)
+        reference_modes.answer('baseline', cli(), 'mock', test_expert_agent.VerifyTest.Q, [], cfg, Retriever(DOCS, CHUNKS))
+        self.assertEqual(cli.calls, 1)
+
+
+class WebOnlyModeTest(unittest.TestCase):
+    """Reference mode `web`: the baseline prompt plus a web search the model may ignore. No knowledge base."""
+    CFG = {'temperature': 0.2, 'max_tokens': 200, 'web_max_calls': 2, 'web': {'search_backend': 'gateway', 'search_hosts': ['docs.vmware.com']}}
+
+    class Scripted:
+        """A client that returns scripted replies and records what it was given."""
+        def __init__(self, replies):
+            self.replies, self.calls = list(replies), []
+
+        def chat(self, model, messages, tools=None, **kw):
+            self.calls.append({'messages': list(messages), 'tools': tools})
+            return dict(self.replies.pop(0), prompt_tokens=1, completion_tokens=1, latency=0.1, provider='p')
+
+    @staticmethod
+    def call(name, **args):
+        import json
+        return {'id': 'c1', 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(args)}}
+
+    def run_mode(self, replies, cfg=None):
+        client, trace = self.Scripted(replies), []
+        seen = {}
+        real = public_web_lookup.search
+        public_web_lookup.search = lambda q, c: seen.update(query=q, cfg=c) or [{'url': 'https://example.org/a', 'title': 't', 'snippet': 's'}]
+        try:
+            res, used = reference_modes.web_search_on(client, 'm', 'Q?', [], cfg or self.CFG, trace, 'choice')
+        finally:
+            public_web_lookup.search = real
+        return client, trace, res, used, seen
+
+    def test_answers_without_searching_when_the_model_does_not(self):
+        client, trace, res, used, _ = self.run_mode([{'content': 'ANSWER: A\nREASON: x', 'tool_calls': []}])
+        self.assertEqual([s['action'] for s in trace], ['answer'])
+        self.assertEqual(used, [])
+        self.assertEqual({t['function']['name'] for t in client.calls[0]['tools']}, {'web_search', 'fetch_url'})   # no knowledge base tool
+        system = client.calls[0]['messages'][0]['content']
+        self.assertEqual(system, answer_prompts.PROMPTS['choice']['base'])
+        self.assertNotIn('search', system.lower())                                                                  # no instruction to search
+
+    def test_search_result_reaches_the_model_and_the_query_is_not_rewritten(self):
+        q = ' '.join(f'word{i}' for i in range(30))
+        client, trace, res, _, seen = self.run_mode([
+            {'content': '', 'tool_calls': [self.call('web_search', query=q)]},
+            {'content': 'ANSWER: B\nREASON: y', 'tool_calls': []}])
+        self.assertEqual([s['action'] for s in trace], ['web_search', 'answer'])
+        self.assertEqual(seen['query'], q)                                                                         # 30 words, not cut to 20
+        tool_msg = [m for m in client.calls[1]['messages'] if m['role'] == 'tool'][0]['content']
+        self.assertIn('https://example.org/a', tool_msg)
+
+    def test_open_web_not_the_vendor_host_list(self):
+        _, _, _, _, seen = self.run_mode([
+            {'content': '', 'tool_calls': [self.call('web_search', query='x')]},
+            {'content': 'ANSWER: A', 'tool_calls': []}])
+        self.assertEqual(seen['cfg']['search_hosts'], [])
+        self.assertEqual(seen['cfg']['allow_hosts'], [])
+
+    def test_call_budget_ends_with_an_answer_turn_without_tools(self):
+        replies = [{'content': '', 'tool_calls': [self.call('web_search', query='a')]},
+                   {'content': '', 'tool_calls': [self.call('web_search', query='b')]},
+                   {'content': 'ANSWER: C', 'tool_calls': []}]
+        client, trace, _, _, _ = self.run_mode(replies)
+        self.assertIsNone(client.calls[2]['tools'])
+        self.assertEqual([s['action'] for s in trace], ['web_search', 'web_search', 'answer'])
+
+    def test_dispatch_through_modes_answer(self):
+        real = reference_modes.web_search_on
+        reference_modes.web_search_on = lambda *a, **k: ({'content': 'ANSWER: A'}, [])
+        try:
+            res, used, trace = reference_modes.answer('web', None, 'm', 'Q?', [], {}, None)
+        finally:
+            reference_modes.web_search_on = real
+        self.assertEqual((res['content'], used), ('ANSWER: A', []))
 
 
 if __name__ == '__main__':

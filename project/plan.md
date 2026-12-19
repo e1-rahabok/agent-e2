@@ -75,7 +75,7 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 
 ## Open work
 ### Embedding in a larger system
-- Specified in [project/requirements/embedding.md](requirements/embedding.md), workspace milestone M4, not built: calculator modules without the agent (R-E2-039), one file for each stage and no benchmark file in the harness (R-E2-040), the scope file `ai-knowledge/catalog/scope.yaml` with its lint (R-E2-041), the ARCHITECTURE.md section on embedding and on cutting into skills, with `project/tools/flow_closure.py` (R-E2-042). The workspace's contract C6 names the scope file (R-E2-044).
+- Specified in [project/requirements/embedding.md](requirements/embedding.md), workspace milestone M4. Built: calculator modules without the agent (R-E2-039), one file for each stage and no benchmark file in the harness (R-E2-040). Not built: the scope file `ai-knowledge/catalog/scope.yaml` with its lint (R-E2-041), the ARCHITECTURE.md section on embedding and on cutting into skills, with `project/tools/flow_closure.py` (R-E2-042). The workspace's contract C6 names the scope file (R-E2-044).
 - The author reviews `scope.yaml` when the work is done. The draft's four questions stay as comments in it: which questions near the edge are outside scope and which are thin (vSAN, NSX, Kubernetes on vSphere, VCF Operations setup, availability, a VM that is down); whether the entries are the right size; which real questions admins ask most; and the Linux flow, which the plan now matches.
 - After 1.0: Agent E2 reads the scope file while it answers (R-E2-043), and the copy of Agent E2 for a larger program (Goal 2).
 ### Public service

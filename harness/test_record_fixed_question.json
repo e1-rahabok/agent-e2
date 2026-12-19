@@ -1,0 +1,44 @@
+{
+ "made_at": "agent-e2 commit bc68c0a, before the cut of expert_agent.py and answer_modes.py (R-E2-040, T-E2-040c)",
+ "knowledge_commit": "bc68c0a",
+ "client": "MockClient (seed 0), answer kind open, retriever: keyword search only (Retriever(DOCS, CHUNKS))",
+ "question_sha256": "96055902ca1c33d3e9b8afe93cd9eb52b7963c0e1fc52b22fbd118c08d2db502",
+ "config": {
+  "temperature": 0.2,
+  "max_tokens": 100,
+  "search_k": 4,
+  "context_tokens": 6000,
+  "plan_section_tokens": 400,
+  "plan_derive_n": 8,
+  "gap_followup": true
+ },
+ "files_read": [
+  "vsphere/object-types/cluster/models/cluster-risk",
+  "sp5-framework/capacity/forecasting",
+  "vsphere/technology/cpu/metrics/virtual-motherboard/co-stop",
+  "vsphere/technology/network/metrics/virtual-motherboard/packets",
+  "vsphere/technology/cpu/metrics/virtual-motherboard/ready"
+ ],
+ "plan": {
+  "named": [
+   "vsphere/object-types/cluster/models/cluster-risk",
+   "sp5-framework/capacity/forecasting",
+   "vsphere/technology/cpu/metrics/virtual-motherboard/co-stop",
+   "vsphere/technology/network/metrics/virtual-motherboard/packets",
+   "vsphere/technology/cpu/metrics/virtual-motherboard/ready"
+  ]
+ },
+ "computed_facts": [
+  "- cpu.ready.summation = 8000 ms in a 20-second sample: 40% of one vCPU; 10% per vCPU of 4 vCPUs (the counter sums every vCPU). [arithmetic_calculator.py: Summation time counters (Ready, Co-stop, Run, Wait in ms): 100% = 20 s x 1,000 ms per vCPU per sample. Real-time samples are 20 s; 1 Day points are 5 minutes (300 s). See vsphere/tools/vsphere-client/vcenter-statistics and vsphere/technology/cpu/metrics/virtual-motherboard/ready.]",
+  "- Cluster Risk across the window (288 points): median 40, lowest 11, highest 40. The worst, 40 at 2026-10-18T16:45:00+08:00, is -0 points above the median. Change level: 5 points. Verdict: improved, by 29 points from the median. [arithmetic_calculator.py: A score such as Cluster Performance (%) moves at every point: it is a weighted average of sub-metrics read from the worst VM and the 90th percentile, and the VMs on top change. A move counts only from the median of the window and only at its change level or more. See sp5-framework/performance/performance-kpi-design, section Reading a KPI over time, and catalog/thresholds-performance, section change.]",
+  "- Cluster Performance across the window (288 points): median 91, lowest 91, highest 91. The worst, 91 at 2026-10-18T10:05:00+08:00, is 0 points below the median. Change level: 5 points. Verdict: steady. No drop: the worst point is the score's normal movement, not an event. [arithmetic_calculator.py: A score such as Cluster Performance (%) moves at every point: it is a weighted average of sub-metrics read from the worst VM and the 90th percentile, and the VMs on top change. A move counts only from the median of the window and only at its change level or more. See sp5-framework/performance/performance-kpi-design, section Reading a KPI over time, and catalog/thresholds-performance, section change.]",
+  "- Cluster Performance across the window (288 points): median 86, lowest 40, highest 86. The worst, 40 at 2026-10-19T06:05:00+08:00, is 46 points below the median. Change level: 5 points. Verdict: worsened, by 46 points from the median. [arithmetic_calculator.py: A score such as Cluster Performance (%) moves at every point: it is a weighted average of sub-metrics read from the worst VM and the 90th percentile, and the VMs on top change. A move counts only from the median of the window and only at its change level or more. See sp5-framework/performance/performance-kpi-design, section Reading a KPI over time, and catalog/thresholds-performance, section change.]",
+  "- Cluster Performance at 2026-10-19T08:30:00+08:00: rebuilt from its 7 sub-metrics with the catalog limits, 39.13 (the chart shows 40). It lost 60.87 points. Sub-metrics, most points lost first: Highest ESXi (error + dropped) network packets 0.43%: score 23.12, red, 21.84 points lost (36%); Worst peak vCPU Ready among all VMs 14.7%: score 29.06, orange, 17.09 points lost (28%); Worst peak vCPU Co-stop among all VMs 6.1%: score 36.88, orange, 12.25 points lost (20%); 90th percentile peak vCPU Co-stop among VMs 1.2%: score 45, orange, 8.52 points lost (14%); 90th percentile peak vCPU Ready among VMs 0.8%: score 80, green, 1.17 points lost (2%); Worst peak memory wait among all VMs 0%: score 100, green, 0 points lost (0%); 90th percentile peak memory wait among VMs 0%: score 100, green, 0 points lost (0%). The sub-metric that pulled Cluster Performance down most: Highest ESXi (error + dropped) network packets (36% of the points lost). [arithmetic_calculator.py: Score per part from its five limits, the score = sum(score x weight) / sum(weight), weight = 2 ^ ((100 - score) / 25); points lost per part = (100 - score) x weight / sum(weight), which add up to 100 minus the score. See sp5-framework/performance/performance-kpi-design, section Scoring.]",
+  "- Cluster Risk stepped up at 2026-10-18T16:20:00+08:00: median 11% the hour before, 40% the hour after, 29 points (change level 5). This is the moment the score changed level; its worst point may be later. Cluster Performance in the same two hours: median 91% the hour before, 91% the hour after: no move (change level 5): it did not follow. Cluster Performance in the same two hours: median 86% the hour before, 86% the hour after: no move (change level 5): it did not follow. [arithmetic_calculator.py: step, median of an hour before against an hour after]",
+  "- Cluster Risk, time above its band limits in the window (288 points of 5 minutes): above 25% (where green ends) 17 h 20 min; above 50% never; above 75% never. Longest unbroken stretch above 25%: 17 h 20 min, from 2026-10-18T16:45:00+08:00 to 2026-10-19T10:00:00+08:00. [arithmetic_calculator.py: score_time, points past each band limit of the score]",
+  "- Cluster Performance, time below its band limits in the window (288 points of 5 minutes): below 75% (where green ends) never; below 50% never; below 25% never. [arithmetic_calculator.py: score_time, points past each band limit of the score]",
+  "- Cluster Performance, time below its band limits in the window (288 points of 5 minutes): below 75% (where green ends) 4 h; below 50% 40 min; below 25% never. Longest unbroken stretch below 75%: 4 h, from 2026-10-19T02:45:00+08:00 to 2026-10-19T06:40:00+08:00. [arithmetic_calculator.py: score_time, points past each band limit of the score]",
+  "- Depth and breadth of Cluster Performance at 2026-10-19T08:30:00+08:00: peak vCPU Ready: worst VM 14.7% (orange), 90th percentile 0.8% (green): not cluster-wide: fewer than 10% of the VMs; peak vCPU Co-stop: worst VM 6.1% (orange), 90th percentile 1.2% (orange): broad: at least 10% of the VMs waited this much or more; Highest ESXi (error + dropped) network packets 0.43% (red): the highest host only; no breadth row. Green at both: peak memory wait. In short: broad on peak vCPU Co-stop; not cluster-wide on peak vCPU Ready. With fewer than 10 VMs the 90th percentile is the worst VM. The count says how widespread; the cause says whose: a CPU limit or a vCPU count is the VM's, VMs on one host are that host's placement [arithmetic_calculator.py: part_score of each depth and breadth row with its five limits]",
+  "- Bands of the figures on the screen, from the catalog limits. Give these bands, never your own reading of the limits; a band is the label of a value, never the reason it is a problem: Peak CPU Co-stop among any vCPU: now 4.5% red, worst 7.7% red, 95th percentile 0.5% green (95% of the window at 0.5% or lower; the worst 5%, above it). [arithmetic_calculator.py: part_score with the five limits; score_band for a score]"
+ ]
+}

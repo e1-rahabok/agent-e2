@@ -159,7 +159,7 @@ Source: Q-WS-62 (the band lookup by code in release 1.0, also for values typed i
 
 - Given `question_bands` switched on, as shipped, and a question that states a metric's value, or a screenshot from which Agent E2 reads one ([R-E2-012](#r-e2-012-agent-e2-reads-screenshots-a-caller-sends)), for a metric with five limits in the catalog
 - When Agent E2 answers
-- Then code computes the value's band from the catalog's limits, as [expert_agent.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/expert_agent.py) `metric_band_lines` does for the figures PCM sends
+- Then code computes the value's band from the catalog's limits, as [band_calculator.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/band_calculator.py) `metric_band_lines` does for the figures PCM sends
 - And the answer states that band and no other
 
 Test scenarios:

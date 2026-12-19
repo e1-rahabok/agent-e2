@@ -65,7 +65,7 @@ class GatewayClient:
 
     def chat(self, model, messages, tools=None, temperature=0.2, max_tokens=4000, provider_order=None, reasoning=None,
              top_p=None, top_k=None, deterministic=False):
-        if deterministic:   # a reading step (expert_agent.py, stage 1): the same input reads the same way every time
+        if deterministic:   # a reading step (case_reading.py, stage 1): the same input reads the same way every time
             temperature, top_p, top_k = 0, None, None
         body = {'model': model, 'messages': messages, 'max_tokens': max_tokens}
         for k, v in (('temperature', temperature), ('top_p', top_p), ('top_k', top_k)):
@@ -164,7 +164,7 @@ class MockClient:
     def chat(self, model, messages, tools=None, temperature=0.2, max_tokens=4000, provider_order=None, reasoning=None, top_p=None, top_k=None,
              deterministic=False):
         tool_turns = sum(1 for m in messages if m['role'] == 'tool')
-        if deterministic:   # the agent's reading of the question (expert_agent.py, stage 1)
+        if deterministic:   # the agent's reading of the question (case_reading.py, stage 1)
             return {'content': json.dumps({'kind': 'metric-meaning', 'objects': ['VM'], 'claims': [],
                                            'metrics': [{'name': 'CPU Ready', 'object': 'VM', 'value': None, 'unit': None}]}),
                     'tool_calls': [], 'finish_reason': 'stop', 'prompt_tokens': 300, 'completion_tokens': 60, 'latency': 0.01,

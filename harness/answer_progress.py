@@ -8,7 +8,7 @@ import threading
 import time
 
 STAGES = ('topic', 'shape', 'understand', 'plan', 'compute', 'write', 'check', 'rewrite')
-# The stage that runs after a pipeline step finished (answer_modes._step and expert_agent._step name the step).
+# The stage that runs after a pipeline step finished (step() below names the step).
 AFTER = {'understand': 'plan', 'plan': 'compute', 'compute': 'write', 'coverage': 'write', 'ask': 'write', 'shape': 'write',
          'answer': 'check'}
 _local = threading.local()
@@ -101,3 +101,12 @@ class use:
 
     def __exit__(self, *exc):
         _local.progress = self.before
+
+
+def step(trace, action, inp, out, res=None):
+    """Add one step to a trace: its number, action, input, output and, for a model call, its usage; report it as progress."""
+    s = {'step': len(trace) + 1, 'action': action, 'input': inp, 'output': out}
+    if res:
+        s.update({k: res.get(k) for k in ('prompt_tokens', 'completion_tokens', 'latency', 'provider')})
+    trace.append(s)
+    note(action)
