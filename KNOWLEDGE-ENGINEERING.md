@@ -142,7 +142,7 @@ Boxes, nested as drawn:
   - n43 **2  Looked up exactly** (Applies to all): Units, rollups, thresholds ai-knowledge/catalog/*.yaml
   - n44 **3  Given up front** (Applies to all): Widest misconceptions, pairs up_front lines + glossary
   - n45 **4  Executed as code** (Applies to all): Arithmetic, answer checks harness/*.py
-  - n46 **5  Agent instructions** (Applies to all): Conduct for every answer answer_modes.py, expert_agent.py
+  - n46 **5  Agent instructions** (Applies to all): Conduct for every answer answer_prompts.py
 
 Arrows (from, to, label):
 - n19 guest-os --> n20 virtual-motherboard
@@ -196,7 +196,7 @@ Boxes, nested as drawn:
 - n17 **Code runs on the case** (Route and result): Uses the case's values
 - n18 **Exact values** (Route and result)
 - n19 **5  Agent instructions** (Route and result): Conduct for every answer, not a fact about one metric.
-- n20 **answer_modes.py, expert_agent.py** (Agent and harness code): Knowledge base first, threshold only with its source, Unsure
+- n20 **answer_prompts.py** (Agent and harness code): Knowledge base first, threshold only with its source, Unsure
 - n21 **Prompt rules** (Route and result): Added to every question
 - n22 **Every answer** (Route and result)
 
@@ -217,8 +217,8 @@ Arrows (from, to, label):
 - n16 harness/*.py --> n17 Code runs on the case
 - n17 Code runs on the case --> n18 Exact values
 - n18 Exact values --> n5 Model
-- n19 5  Agent instructions --> n20 answer_modes.py, expert_agent.py
-- n20 answer_modes.py, expert_agent.py --> n21 Prompt rules
+- n19 5  Agent instructions --> n20 answer_prompts.py
+- n20 answer_prompts.py --> n21 Prompt rules
 - n21 Prompt rules --> n22 Every answer
 - n22 Every answer --> n5 Model
 - n5 Model --> n14 Answer
@@ -239,7 +239,7 @@ Arrows: `-->` solid, `..>` dashed.
 | Looked up exactly | Units, rollups, statistics levels, thresholds, user terms | `ai-knowledge/catalog/*.yaml` (loaded into SQLite) | An exact value must not depend on ranking or on the model's memory |
 | Given up front, every question | Misconceptions with the widest reach, confusable pairs | Built by [`harness/upfront_knowledge.py`](harness/upfront_knowledge.py) from the `## Misconceptions` lines marked `up_front` in their files and from [`ai-knowledge/glossary.md`](ai-knowledge/glossary.md) | A confident wrong belief is never looked up, so the correction must be in place before the model reasons |
 | Executed as code | Arithmetic identities, answer checks, user-word mapping; capacity plans and flow branches (code exists, not yet called by the agent: [`harness/AGENT.md`](harness/AGENT.md), section 4.3) | [`harness/arithmetic_calculator.py`](harness/arithmetic_calculator.py), `answer_check.py`, `user_terms.py`; `capacity_calculator.py`, `flow_executor.py` | Small models slip on arithmetic and skip steps; code does not |
-| Agent instructions | Knowledge base first, same-name check, a file for each claim, threshold only with its source, Unsure | [`harness/answer_modes.py`](harness/answer_modes.py) (prompts), [`harness/expert_agent.py`](harness/expert_agent.py) (answer rules) | Conduct for every answer, not a fact about one metric |
+| Agent instructions | Knowledge base first, same-name check, a file for each claim, threshold only with its source, Unsure | [`harness/answer_prompts.py`](harness/answer_prompts.py) (prompts and answer rules) | Conduct for every answer, not a fact about one metric |
 
 - One home per fact. The mechanism lives in `ai-knowledge/`; code and up-front text hold only what they need to act, and point to the file. For example, `arithmetic_calculator.py` converts a summation counter from ms to %, but why Ready is a summation counter is explained in the Ready file. Each up-front misconception ends with `See <id>`.
 - Up-front text reaches every answer, while a retrieved file reaches only the answers that find it. A wrong up-front line or prompt rule therefore costs more than a wrong metric file, and it is reviewed first.

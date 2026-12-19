@@ -190,7 +190,7 @@ paths = [('Retrieved', 'Mechanisms, metrics, flows', 'ai-knowledge/**/*.md'),
          ('Looked up exactly', 'Units, rollups, thresholds', 'ai-knowledge/catalog/*.yaml'),
          ('Given up front', 'Widest misconceptions, pairs', 'up_front lines + glossary'),
          ('Executed as code', 'Arithmetic, answer checks', 'harness/*.py'),
-         ('Agent instructions', 'Conduct for every answer', 'answer_modes.py, expert_agent.py')]
+         ('Agent instructions', 'Conduct for every answer', 'answer_prompts.py')]
 for n, (a, b, c) in enumerate(paths):
     xx = 30 + n * 350
     box(xx, py, 335, f'{n + 1}  {a}', [b, c], 'data', h=64)

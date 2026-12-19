@@ -6,7 +6,7 @@ The inputs are hashed into the `inputs_hash` column of answers.csv:
 - every mode: the mode, the model, its request settings (model_params, sampling, max_tokens, temperature), the run number,
   the track, the question as the model sees it in that run (stem, options in that run's order, tables) and its images,
   and whether the client is the offline mock;
-- baseline: the code and prompts that build its request (answer_modes.baseline, _user, PROMPTS);
+- baseline: the code and prompts that build its request (reference_modes.baseline, chat_messages.user_message, answer_prompts.PROMPTS);
 - web: the same, plus web_search_on, its tools, the web settings and the code of public_web_lookup.py;
 - agent-e2: every file of ai-knowledge/ and harness/ except the tests, the answer settings of runner_config.yaml (every key
   except those that only schedule the run) and the search method (hybrid with its embedding model, or BM25 only).
@@ -23,6 +23,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness'))
+import answer_prompts  # noqa: E402
+import chat_messages  # noqa: E402
 import knowledge_loader  # noqa: E402
 
 # Keys of runner_config.yaml that schedule a run and never reach a request. Every other key counts as an answer setting.
@@ -57,17 +59,17 @@ def tree_hash(root, folders):
     return h.hexdigest()
 
 
-def mode_inputs(cfg, root, answer_modes, retrieval):
+def mode_inputs(cfg, root, reference_modes, retrieval):
     """The inputs each mode adds to the inputs of a question, as one hash per mode. Computed once per run."""
-    request = [inspect.getsource(answer_modes.baseline), inspect.getsource(answer_modes._user), answer_modes.PROMPTS]
+    request = [inspect.getsource(reference_modes.baseline), inspect.getsource(chat_messages.user_message), answer_prompts.PROMPTS]
     lookup = os.path.join(root, 'harness', 'public_web_lookup.py')
-    web = request + [inspect.getsource(answer_modes.web_search_on), answer_modes.REF_WEB_TOOLS, cfg.get('web'),
+    web = request + [inspect.getsource(reference_modes.web_search_on), reference_modes.REF_WEB_TOOLS, cfg.get('web'),
                      cfg.get('web_max_calls', 5), open(lookup, 'rb').read() if os.path.exists(lookup) else b'']
     settings = {k: v for k, v in cfg.items() if k not in SCHEDULE_KEYS}
     return {
         'baseline': digest(*request),
         'web': digest(*web),
-        answer_modes.AGENT: digest(tree_hash(root, [knowledge_loader.knowledge_dir(root), 'harness']), settings, retrieval),
+        reference_modes.AGENT: digest(tree_hash(root, [knowledge_loader.knowledge_dir(root), 'harness']), settings, retrieval),
     }
 
 

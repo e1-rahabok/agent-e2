@@ -14,7 +14,7 @@ benchmark/models.md: 22
 benchmark/retrieval-check.md: 14
 benchmark/runner/README.md: 6
 harness/AGENT.md: 16
-harness/README.md: 22
+harness/README.md: 21
 project/consultations.md: 6
 project/demo-site/quick-2-esxi-cpu-demand/gate.md: 1
 project/demo-site/quick-5-drs-score/gate.md: 1

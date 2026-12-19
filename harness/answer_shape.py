@@ -20,7 +20,7 @@ import json
 import re
 
 CLOSE = ' If the information available does not settle the question, say so instead of guessing.'
-# The open-answer format of answer_modes.py, which each shape replaces; the chat prompts add their rules after it.
+# The open-answer format of answer_prompts.py, which each shape replaces; the chat prompts add their rules after it.
 OPEN_FORMAT = ('Answer in plain text, at most 250 words. Give the conclusion first, then the mechanism and the reason, '
                'then what to check next.' + CLOSE)
 FORMATS = {

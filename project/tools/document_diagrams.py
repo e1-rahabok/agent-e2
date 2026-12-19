@@ -104,7 +104,7 @@ def knowledge_paths():
         ('4  Executed as code', 'Small models slip on arithmetic and skip steps. Code does not.',
          ('method', 'harness/*.py', ['arithmetic_calculator, answer_check,', 'user_terms']), 'Code runs on the case', "Uses the case's values", 'Exact values'),
         ('5  Agent instructions', 'Conduct for every answer, not a fact about one metric.',
-         ('method', 'answer_modes.py, expert_agent.py', ['Knowledge base first, threshold only', 'with its source, Unsure']), 'Prompt rules', 'Added to every question', 'Every answer'),
+         ('method', 'answer_prompts.py', ['Knowledge base first, threshold only', 'with its source, Unsure']), 'Prompt rules', 'Added to every question', 'Every answer'),
     ]
     ry, rh, gap = 126, 100, 14
     for n, (name, why, (hk, ht, hl), r1, r2, res) in enumerate(rows):
