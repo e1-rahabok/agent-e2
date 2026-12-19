@@ -6,7 +6,7 @@ Files involved:
 
 - The agent today: [harness/expert_agent.py](../../harness/expert_agent.py) (912 lines at commit 63913bb), [harness/answer_modes.py](../../harness/answer_modes.py), [harness/reading_plan.py](../../harness/reading_plan.py), [harness/answer_check.py](../../harness/answer_check.py), [harness/test_harness.py](../../harness/test_harness.py).
 - The scope file: [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml), new. Its lint is in [project/tools/rules_check.py](../tools/rules_check.py).
-- The measuring tool: `project/tools/flow_closure.py`, new.
+- The measuring tool: [`project/tools/flow_closure.py`](../tools/flow_closure.py), new.
 
 Behaviour of the answer does not change in R-E2-039 to R-E2-042. Only R-E2-043 changes answers, and it waits until after release 1.0.
 
@@ -90,11 +90,11 @@ Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting
 - Then it says what a host copies: `harness/` and the text of `ai-knowledge/`; it does not copy `project/`, `benchmark/`, `human-knowledge/`, the images, nor the 216 knowledge images, which the code never sends to a model
 - And it gives the one call, its inputs and its outputs, and the three things the host supplies: the model client, the facts and the search
 - And it explains the scope file: why it exists, its four lists, and how a caller uses it, with PCM (suggested questions and the flow it passes), isvara.io (the Ask screen) and a larger program as the examples
-- And a subsection "Cutting Agent E2 into skills and answer quality" gives the facts that `project/tools/flow_closure.py` prints at the commit the subsection names (first measured at commit 63913bb of agent-e2), each measure as that tool's docstring defines it: how many knowledge files the links of the flows reach, how many flows reach one block of files through mechanism links, how many core files sit under 10 or more flows, how many benchmark questions have a flow as their main file, and how many flows name a threshold id or a metric key
+- And a subsection "Cutting Agent E2 into skills and answer quality" gives the facts that [`project/tools/flow_closure.py`](../tools/flow_closure.py) prints at the commit the subsection names (first measured at commit 63913bb of agent-e2), each measure as that tool's docstring defines it: how many knowledge files the links of the flows reach, how many flows reach one block of files through mechanism links, how many core files sit under 10 or more flows, how many benchmark questions have a flow as their main file, and how many flows name a threshold id or a metric key
 - And the subsection says that cutting changes no knowledge: it changes what the model reads, which is why it says "answer quality" in place of the author's "knowledge quality"; the heading is a noun phrase because the workspace's writing rules allow no sentence headings
 - And it says that a short SKILL.md that calls Agent E2 is fine
 - And a subsection "Host agent with Agent E2's tools only" says why that design is rejected: the measured gain of 39 to 47 points belongs to the whole pipeline, and [harness/AGENT.md](../../harness/AGENT.md), section 2, measured a model that chooses its own reads and found no gain over one search
-- And `project/tools/flow_closure.py` prints the numbers above, so they can be measured again
+- And [`project/tools/flow_closure.py`](../tools/flow_closure.py) prints the numbers above, so they can be measured again
 
 Milestone: M4.
 
