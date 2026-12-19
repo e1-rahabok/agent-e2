@@ -76,7 +76,7 @@ Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowl
 Milestone: M4. Nothing reads the file while Agent E2 answers in release 1.0 (R-E2-043).
 
 Test scenarios:
-- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the four fixtures.
+- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; an `outside_scope` entry with no `answer` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the four fixtures.
 - T-E2-041b (anywhere, automated by the same test): a fixture flow with two entries fails.
 
 ### R-E2-042 ARCHITECTURE.md explains how to embed Agent E2 and why not to cut it into skills
