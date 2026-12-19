@@ -82,18 +82,38 @@ Arrows: `-->` solid, `..>` dashed.
 - Agent E2 does not read the file while it answers in release 1.0. Reading it at answer time waits until after release 1.0.
 
 ### Cutting Agent E2 into skills and answer quality
-- Measured at commit 63913bb with `python3 project/tools/flow_closure.py --commit 63913bb`; the same command on a later commit measures it again.
+- Measured at commit 63913bb with `python3 project/tools/flow_closure.py --table --commit 63913bb`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
-- What a cut into one skill for each flow meets:
-  - Following links from a flow, every flow reaches 282 of the 290 knowledge files.
-  - Following only the mechanism links (`internal_derive`, `same_name`, `same_meaning`), 9 of the 22 flows reach exactly the same block of 113 files, and 21 of the 22 reach at least one file of it. A skill for each flow copies that block 9 times, or leaves a flow without the files that explain its metrics.
-  - 113 core files sit under 10 or more flows; one file sits under 18 flows. A fix to one of them has to reach every skill that copied it.
-  - 27 of the 299 benchmark questions have a flow file as their main file. The other questions have a metric, concept or setting file as their main file, so a set of flow skills does not cover them.
-  - 1 flow names threshold ids and 8 flows name metric keys; the threshold values sit in the catalog. A skill that copies a flow has to copy the catalog rows it names, or the numbers go missing.
+
+<!-- flow_closure:start -->
+| Measure | Count |
+|---|---|
+| knowledge files | 290 |
+| flow files | 22 |
+| files each flow reaches, all links, fewest | 282 |
+| files each flow reaches, all links, most | 282 |
+| files all flows reach together, all links | 282 |
+| flows in the largest group with the same mechanism-link block | 9 |
+| files in that block | 113 |
+| flows that reach at least one file of that block | 21 |
+| core files under 10 or more flows, mechanism links | 113 |
+| most flows that reach one file, mechanism links | 18 |
+| benchmark questions | 299 |
+| benchmark questions with a flow file as main file | 27 |
+| flow files that name a threshold id | 1 |
+| flow files that name a metric key | 8 |
+<!-- flow_closure:end -->
+
+- What a cut into one skill for each flow meets, by the measure in the table:
+  - Following links from a flow, each flow reaches nearly every knowledge file, so one skill for each flow copies nearly the whole base.
+  - Following only the mechanism links (`internal_derive`, `same_name`, `same_meaning`), many flows reach exactly the same block of files. A skill for each flow copies that block again, or leaves a flow without the files that explain its metrics.
+  - Core files sit under many flows. A fix to one of them has to reach every skill that copied it.
+  - Few benchmark questions have a flow file as their main file. The other questions have a metric, concept or setting file as their main file, so a set of flow skills does not cover them.
+  - One flow names threshold ids and some flows name metric keys, while the threshold values sit in the catalog. A skill that copies a flow has to copy the catalog rows it names, or the numbers go missing.
 - A short `SKILL.md` that calls Agent E2 is fine. It holds the call and the scope file, and the pipeline stays whole.
 
 ### Host agent with Agent E2's tools only
-- A host agent that holds Agent E2's tools and nothing else is rejected. The measured gain of 39 to 47 points over the model alone belongs to the whole pipeline: the reading plan, the exact computations, the gap check and the verifier, in code ([`harness/AGENT.md`](harness/AGENT.md), section 2).
+- A host agent that holds Agent E2's tools and nothing else is rejected. The measured gain over the model alone belongs to the whole pipeline: the reading plan, the exact computations, the gap check and the verifier, in code ([`harness/AGENT.md`](harness/AGENT.md), section 2, gives the measured points).
 - The same section records a model that chose its own reads: it searched in circles, did not open the files it found, and gained nothing over one search. A host agent that holds Agent E2's tools and decides alone repeats that design.
 
 ## Repository

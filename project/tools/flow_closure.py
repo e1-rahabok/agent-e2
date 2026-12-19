@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """How far the links of the flow files reach, so the facts of ARCHITECTURE.md, section "Embedding Agent E2 in a larger system",
-can be measured again (R-E2-042). Run: python3 project/tools/flow_closure.py [--commit REV | --root FOLDER]
+can be measured again (R-E2-042). Run: python3 project/tools/flow_closure.py [--table] [--commit REV | --root FOLDER]
 
 A flow file is a knowledge file whose retriever_guide is health-check, troubleshooting or decision-tree. The numbers:
   - links, all four types (related, internal_derive, same_name, same_meaning): the files each flow reaches by following links
@@ -105,20 +105,26 @@ def measure(root):
     }
 
 
+def table(result):
+    """The measures as a Markdown table: the one place ARCHITECTURE.md holds them (R-E2-042)."""
+    return '\n'.join(['| Measure | Count |', '|---|---|'] + [f'| {k} | {v} |' for k, v in result.items()]) + '\n'
+
+
 def run_tool(commit=None):
     """The tool's output for a commit of this clone, or for the working tree when the commit is not in the clone (a shallow
     CI checkout); the knowledge files of the two are the same until a pull request changes them."""
     if commit and subprocess.run(['git', '-C', ROOT, 'cat-file', '-e', commit + '^{commit}'], capture_output=True).returncode == 0:
-        out = subprocess.run([sys.executable, os.path.join(HERE, 'flow_closure.py'), '--commit', commit], capture_output=True, text=True)
+        out = subprocess.run([sys.executable, os.path.join(HERE, 'flow_closure.py'), '--table', '--commit', commit], capture_output=True, text=True)
         if out.returncode == 0:
             return out.stdout
-    return '\n'.join(f'{k}: {v}' for k, v in measure(ROOT).items()) + '\n'
+    return table(measure(ROOT))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', default=ROOT, help='the folder to measure (default: this repository)')
     ap.add_argument('--commit', help='measure this commit of this repository')
+    ap.add_argument('--table', action='store_true', help='print the Markdown table that ARCHITECTURE.md holds, in place of one line for each measure')
     a = ap.parse_args()
     if a.commit:
         with tempfile.TemporaryDirectory() as tmp:
@@ -129,8 +135,11 @@ def main():
             result = measure(tmp)
     else:
         result = measure(a.root)
-    for k, v in result.items():
-        print(f'{k}: {v}')
+    if a.table:
+        print(table(result), end='')
+    else:
+        for k, v in result.items():
+            print(f'{k}: {v}')
 
 
 if __name__ == '__main__':

@@ -74,40 +74,54 @@ class MeasureTest(unittest.TestCase):
 
 
 class SectionTest(unittest.TestCase):
-    OUTPUT = 'flow files: 22\nbenchmark questions: 299\n'
+    TABLE = '| Measure | Count |\n|---|---|\n| flow files | 22 |\n| files in that block | 113 |\n'
     TEXT = ('## Embedding Agent E2 in a larger system\n- a\n\n### Cutting Agent E2 into skills and answer quality\n'
-            '- Measured at commit 63913bb with the tool.\n- 22 flows and 299 questions.\n\n## Repository\n')
+            '- Measured at commit 63913bb with the tool.\n\n<!-- flow_closure:start -->\n' + TABLE + '<!-- flow_closure:end -->\n\n'
+            '- Many flows reach one block.\n\n## Repository\n')
 
-    def test_numbers_that_the_tool_prints_pass(self):
-        self.assertEqual(rules_check.embedding_problems(self.TEXT, self.OUTPUT), [])
+    def test_a_table_that_the_tool_prints_passes(self):
+        self.assertEqual(rules_check.embedding_problems(self.TEXT, self.TABLE), [])
 
-    def test_a_number_the_tool_does_not_print_fails(self):
-        self.assertEqual(len(rules_check.embedding_problems(self.TEXT.replace('299', '300'), self.OUTPUT)), 1)
+    def test_a_table_with_a_changed_number_fails(self):
+        out = rules_check.embedding_problems(self.TEXT.replace('113', '290'), self.TABLE)
+        self.assertEqual(len(out), 1)
+        self.assertIn('differs', out[0])
+
+    def test_a_measured_number_in_the_prose_fails(self):
+        out = rules_check.embedding_problems(self.TEXT.replace('Many flows', '9 flows'), self.TABLE)
+        self.assertEqual(len(out), 1)
+        self.assertIn('states 9', out[0])
+
+    def test_a_missing_table_fails(self):
+        self.assertTrue(rules_check.embedding_problems(self.TEXT.replace('<!-- flow_closure:start -->', ''), self.TABLE))
 
     def test_a_missing_section_fails(self):
-        self.assertTrue(rules_check.embedding_problems('## Repository\n', self.OUTPUT))
+        self.assertTrue(rules_check.embedding_problems('## Repository\n', self.TABLE))
 
     def test_a_missing_subsection_fails(self):
-        self.assertTrue(rules_check.embedding_problems('## Embedding Agent E2 in a larger system\n- a\n\n## Repository\n', self.OUTPUT))
+        self.assertTrue(rules_check.embedding_problems('## Embedding Agent E2 in a larger system\n- a\n\n## Repository\n', self.TABLE))
 
 
 class ShippedSectionTest(unittest.TestCase):
-    def numbers(self, output):
-        return {k: int(v) for k, v in re.findall(r'^(.*): (\d+)$', output, re.M)}
+    def section(self):
+        with open(os.path.join(ROOT, 'ARCHITECTURE.md'), encoding='utf-8') as f:
+            return f.read()
 
     def test_the_shipped_section_passes_against_the_tool(self):
-        text = open(os.path.join(ROOT, 'ARCHITECTURE.md'), encoding='utf-8').read()
-        self.assertEqual(rules_check.embedding_problems(text, flow_closure.run_tool(COMMIT)), [])
+        self.assertEqual(rules_check.embedding_problems(self.section(), flow_closure.run_tool(COMMIT)), [])
 
     @unittest.skipUnless(has_commit(COMMIT), f'commit {COMMIT} is not in this clone')
-    def test_the_tool_at_the_measured_commit_prints_the_numbers_of_the_section(self):
-        out = self.numbers(subprocess.run([sys.executable, os.path.join(HERE, 'flow_closure.py'), '--commit', COMMIT],
-                                          capture_output=True, text=True, check=True).stdout)
-        text = open(os.path.join(ROOT, 'ARCHITECTURE.md'), encoding='utf-8').read()
-        sub = text.split('### Cutting Agent E2 into skills and answer quality', 1)[1].split('\n### ', 1)[0]
-        for key in ('files each flow reaches, all links, most', 'files in that block', 'flows in the largest group with the same mechanism-link block',
-                    'benchmark questions with a flow file as main file', 'benchmark questions'):
-            self.assertRegex(sub, rf'\b{out[key]}\b', key)
+    def test_the_tool_at_the_measured_commit_prints_the_table_of_the_section(self):
+        out = subprocess.run([sys.executable, os.path.join(HERE, 'flow_closure.py'), '--table', '--commit', COMMIT],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertIn(out.strip(), self.section())
+
+    def test_the_table_with_113_changed_to_290_fails(self):
+        text = self.section()
+        start = text.index('<!-- flow_closure:start -->')
+        end = text.index('<!-- flow_closure:end -->')
+        changed = text[:start] + text[start:end].replace('| 113 |', '| 290 |', 1) + text[end:]
+        self.assertTrue(rules_check.embedding_problems(changed, flow_closure.run_tool(COMMIT)))
 
 
 if __name__ == '__main__':

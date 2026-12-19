@@ -892,20 +892,25 @@ EMBEDDING_SECTION = 'Embedding Agent E2 in a larger system'
 EMBEDDING_SUBSECTION = 'Cutting Agent E2 into skills and answer quality'  # R-E2-042 names the facts, not the heading's words
 
 
-def embedding_problems(text, tool_output):
-    """ARCHITECTURE.md, section "Embedding Agent E2 in a larger system" (R-E2-042): the section and its subsection exist, and
-    every number of the subsection EMBEDDING_SUBSECTION is in the output of
-    project/tools/flow_closure.py, which the subsection names by the commit it measured."""
+def embedding_problems(text, tool_table):
+    """ARCHITECTURE.md, section "Embedding Agent E2 in a larger system" (R-E2-042): the section and the subsection EMBEDDING_SUBSECTION
+    exist; the table between its two flow_closure markers is the output of `project/tools/flow_closure.py --table` at the commit
+    the subsection names; and the prose of the subsection holds no measured number of its own."""
     m = re.search(r'^## ' + re.escape(EMBEDDING_SECTION) + r'\n(.*?)(?=^## )', text, re.S | re.M)
     if not m:
         return [f'section "{EMBEDDING_SECTION}" is missing']
     sub = re.search(r'^### ' + re.escape(EMBEDDING_SUBSECTION) + r'\n(.*?)(?=^#{2,3} |\Z)', m.group(1), re.S | re.M)
     if not sub:
         return [f'subsection "{EMBEDDING_SUBSECTION}" is missing']
-    shown = {int(n) for n in re.findall(r'\b\d+\b', tool_output)}
-    body = [l for l in sub.group(1).split('\n') if not l.startswith('- Measured at commit')]
-    return [f'the subsection states {n}, which flow_closure.py does not print: measure again and update the subsection'
-            for n in sorted({int(n) for n in re.findall(r'\b\d+\b', '\n'.join(body))} - shown)]
+    marked = re.search(r'<!-- flow_closure:start -->\n(.*?)<!-- flow_closure:end -->', sub.group(1), re.S)
+    if not marked:
+        return ['the subsection has no table between <!-- flow_closure:start --> and <!-- flow_closure:end -->']
+    out = []
+    if marked.group(1).strip() != tool_table.strip():
+        out.append('the table differs from the output of flow_closure.py --table: measure again and replace the table')
+    prose = '\n'.join(l for l in sub.group(1).replace(marked.group(0), '').split('\n') if not l.startswith('- Measured at commit'))
+    out += [f'the prose of the subsection states {n}: it holds no measured number; the table does' for n in sorted(set(re.findall(r'\b\d+\b', prose)))]
+    return out
 
 
 def check_embedding_section(bad):
