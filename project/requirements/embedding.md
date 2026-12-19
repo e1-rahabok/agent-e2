@@ -1,0 +1,121 @@
+# Requirements: embedding Agent E2 in a larger system
+
+What Agent E2 changes so that a host program, such as PCM, isvara.io or a larger product, can take its pipeline, replace one stage of it and read what it answers. The decision is DESIGN-38 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); the contract on the scope file (C6) and its check are in the workspace's [agent-e2-scope.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/agent-e2-scope.md). The author's input is in [2026-12-19-embeddable-agent-e2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-19-embeddable-agent-e2.md). IDs are explained in the workspace's [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+
+Files involved:
+
+- The agent today: [harness/expert_agent.py](../../harness/expert_agent.py) (912 lines at commit 63913bb), [harness/answer_modes.py](../../harness/answer_modes.py), [harness/reading_plan.py](../../harness/reading_plan.py), [harness/answer_check.py](../../harness/answer_check.py), [harness/test_harness.py](../../harness/test_harness.py).
+- The scope file: `ai-knowledge/catalog/scope.yaml`, new. Its lint is in [project/tools/rules_check.py](../tools/rules_check.py).
+- The measuring tool: `project/tools/flow_closure.py`, new.
+
+Behaviour of the answer does not change in R-E2-039 to R-E2-042. Only R-E2-043 changes answers, and it waits until after release 1.0.
+
+### R-E2-039 The exact computations run without the agent
+
+Why: a host that has its own agent still needs Agent E2's exact computations: the summation conversions, the NVMe wait, the parts of a KPI and its time, depth and breadth, trends, steps and band lines. Today they sit in one 912-line module together with the agent, so a host must take the agent, the model client and the service to get them.
+
+Source: DESIGN-38; the author, 2026-12-19: "Implement these 2 changes only" (the first: "One problem in the code"); SCOPE-12 (the copy of Agent E2 for a larger program stays after release 1.0).
+
+- Given [harness/expert_agent.py](../../harness/expert_agent.py)
+- When the deterministic functions move into calculator modules: the summation conversions, the NVMe wait, the KPI parts, the KPI time, depth and breadth, the trends, the steps, the band lines, and the code that reads the caller's facts
+- Then each calculator module imports with no agent, no model client, no answer modes and no service loaded
+- And every moved function gives the same output for the same input as before
+- And a calculator module names its inputs and outputs in its docstring
+- And the agent imports the calculator modules; no function exists twice
+
+Milestone: M4.
+
+Test scenarios:
+- T-E2-039a (anywhere, automated by a unit test, to write): import each calculator module in a fresh interpreter; none of `expert_agent`, `answer_modes`, `model_client` and `answer_service` is in the loaded modules afterwards. The test fails if a calculator module imports the agent.
+- T-E2-039b (anywhere, the existing tests in [harness/test_harness.py](../../harness/test_harness.py) for each moved function, moved with it and unchanged): the same inputs give the same outputs.
+
+### R-E2-040 One file for each stage, and no benchmark file in the harness
+
+Why: a host that wants its own search, or its own model client, must be able to read one stage, replace it and keep the rest. Today the stages share two large files, and the benchmark-only modes sit inside the harness, so the harness depends on benchmark code.
+
+Source: DESIGN-38; the author, 2026-12-19: "Implement these 2 changes only" (the second: "How to make it easier to understand and customize"); [harness/README.md](../../harness/README.md), section Design rules (the harness depends on `ai-knowledge/` only).
+
+- Given the six stages of [harness/AGENT.md](../../harness/AGENT.md): understand, plan, compute, ask, answer, check
+- When the code is cut by stage
+- Then each stage is one file, named by what it is (the rule of [project/terms.md](../terms.md), section Code file names), with its inputs and its outputs in the docstring
+- And one module names what a host supplies: the model client, the facts and the search (the retriever)
+- And the benchmark-only modes, `baseline` and `web`, move from [harness/answer_modes.py](../../harness/answer_modes.py) to [`benchmark/runner/`](../../benchmark/runner)
+- And no file under `harness/` imports a file under `benchmark/`; a file under `benchmark/` may import the harness
+- And [harness/test_harness.py](../../harness/test_harness.py) splits to match the files, with every test kept, none weakened, skipped or removed
+- And the behaviour is the same before and after (below)
+
+Milestone: M4.
+
+Test scenarios:
+- T-E2-040a (anywhere, automated by a unit test, to write): the whole pipeline runs on a question with a fake retriever and the mock model client, and returns an answer with its trace. The test fails if the pipeline needs the real search or a network.
+- T-E2-040b (anywhere, automated by a unit test, to write): read the imports of every file under `harness/`; none names a module under `benchmark/`. The test fails on a fixture file that does.
+- T-E2-040c (anywhere, automated by a unit test, to write, against a record made before the change): one fixed question, the mock client and the same commit of `ai-knowledge/` give the same reading set and the same computed facts as the record. The test fails if the cut changes either.
+- T-E2-040d (anywhere, automated by the retrieval check): the retrieval check on the same commit of `ai-knowledge/` prints the same numbers before and after.
+- T-E2-040e (anywhere, by the pull request's checks): every test of [harness/test_harness.py](../../harness/test_harness.py) and [benchmark/runner/test_runner.py](../../benchmark/runner/test_runner.py) that passes today passes after, and the count of tests does not fall.
+
+No run of the answer set is needed: no answer changes (DESIGN-31).
+
+### R-E2-041 The scope file lists what Agent E2 answers and what it does not
+
+Why: a host, a caller and the model itself need one table of the boundary: which questions Agent E2 answers by following a flow, which it answers from knowledge, which are too thin, and which are outside Day 2. Without it, each caller guesses, and PCM, isvara.io and a larger program each keep their own list that drifts.
+
+Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowledge, such VMware or CPU. The scope file seems to be part of ai-knowledge. You decide as you are the architect."; SCOPE-2 (Day 2 only).
+
+- Given `ai-knowledge/catalog/scope.yaml`, one hand-written file beside the catalog, which holds no VMware fact
+- When it is read
+- Then it has four lists:
+  - `answered_with_flow`: one entry for each flow, with `id`, `question`, `object`, `kind` (troubleshooting, health-check or decision-tree), `flow` (the knowledge id), `entered_from`, `hands_off_to` and `examples`
+  - `answered_from_knowledge`: one entry for each area, with `id`, `question`, `folders` or `files`, and `examples`
+  - `thin`: one entry for each topic inside Day 2 whose knowledge is too small for a confident answer, with `id`, `what`, `holds` and `source`
+  - `outside_scope`: one entry for each kind of question outside Day 2, with `id`, `what`, `examples`, `source` and `answer`, the words Agent E2 gives
+- And each example is a wording used to test the model's reading of a question, never a pattern that code matches
+- And the rules lint, [project/tools/rules_check.py](../tools/rules_check.py), fails when a flow file has no entry or more than one, when a file, folder or entry id that the file names does not exist, and when a `thin` or `outside_scope` entry has no `source`
+- And the build writes the first version from the draft in the project files (`plans/2026-12-19-agent-e2-scope-draft.yaml`), and keeps the draft's open questions as comments
+- And the author reviews the file when the work is done, before M4 goes to review
+
+Milestone: M4. Nothing reads the file while Agent E2 answers in release 1.0 (R-E2-043).
+
+Test scenarios:
+- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the three fixtures.
+- T-E2-041b (anywhere, automated by the same test): a fixture flow with two entries fails.
+
+### R-E2-042 ARCHITECTURE.md explains how to embed Agent E2 and why not to cut it into skills
+
+Why: a host's builder needs to know what to copy, what to call and what to supply, and a reader who proposes to cut Agent E2 into skills needs the facts about what that does to the answer. The author asked for both in the repository, with the other repositories as examples of use.
+
+Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting Agent E2 into skills degrades the knowledge quality". Document why we need the mapping file, and how to use it. Add it to the repo. The other repositories should use it. They become the examples of how to use Agent E2."
+
+- Given [ARCHITECTURE.md](../../ARCHITECTURE.md)
+- When the section "Embedding Agent E2 in a larger system" is added
+- Then it says what a host copies: `harness/` and the text of `ai-knowledge/`; it does not copy `project/`, `benchmark/`, `human-knowledge/`, the images, nor the 216 knowledge images, which the code never sends to a model
+- And it gives the one call, its inputs and its outputs, and the three things the host supplies: the model client, the facts and the search
+- And it explains the scope file: why it exists, its four lists, and how a caller uses it, with PCM (suggested questions and the flow it passes), isvara.io (the Ask screen) and a larger program as the examples
+- And a subsection "Why cutting Agent E2 into skills lowers answer quality" gives these facts, measured at commit 63913bb of agent-e2: 15 of the 22 flows reach one block of 112 files through their links; the `related` links reach 282 of 290 files; about 15 core files sit under 10 or more flows; 27 of 299 benchmark questions have a flow as their main file; the flows name no threshold and no metric key, which a skill that copies them would have to
+- And the subsection says that cutting changes no knowledge: it changes what the model reads, which is why it is titled "lowers answer quality" in place of the author's "degrades the knowledge quality"
+- And it says that a short SKILL.md that calls Agent E2 is fine
+- And it says why a host's own agent with Agent E2's tools only is rejected: the measured gain of 39 to 47 points belongs to the whole pipeline, and [harness/AGENT.md](../../harness/AGENT.md), section 2, measured a model that chooses its own reads and found no gain over one search
+- And `project/tools/flow_closure.py` prints the numbers above, so they can be measured again
+
+Milestone: M4.
+
+Test scenarios:
+- T-E2-042a (anywhere, automated by a unit test of the tool, to write): at commit 63913bb the tool prints the numbers the section states. The test fails if the section and the tool disagree. A later commit may change both; the section then names that commit.
+- T-E2-042b (anywhere, automated by the rules lint): the section exists, and every number in its subsection appears in the tool's output.
+
+### R-E2-043 Agent E2 reads the scope file while it answers
+
+Why: a question outside Day 2 now gets an answer that the knowledge cannot support. With the scope file read at answer time, Agent E2 says that the question is outside its scope and names the closest entry, so a host and a person know where its boundary is.
+
+Source: DESIGN-38; the author, 2026-12-19: "For the rest, I agree." (Agent E2's use of the scope file while answering, after release 1.0); DESIGN-31 (a paid run stays under its limit).
+
+- Given Agent E2's case for a question (kind, object, symptom) and `ai-knowledge/catalog/scope.yaml`
+- When the case matches no entry of `answered_with_flow`, `answered_from_knowledge` or `thin`
+- Then the answer says that the question is outside Agent E2's scope, names the entry of the scope file closest to it, and gives that entry's `answer` when the case matches an `outside_scope` entry
+- And a case that matches a `thin` entry is answered from what the files hold, and the answer says that the knowledge base does not settle the rest
+- And a run of the answer set before and after shows the change, with the results in the pull request (test spending, [test-spending.md](test-spending.md))
+
+Milestone: after release 1.0 (the author, 2026-12-19: Agent E2 reading the scope file while it answers changes answers, so it waits).
+
+Test scenarios:
+- T-E2-043a (anywhere, automated by a unit test with the mock client, to write): a case that matches no entry gets the outside-scope answer with the closest entry named. The test fails if the answer follows a flow or invents an entry.
+- T-E2-043b (anywhere, the answer set before and after, run with the author's go): no question that the scope file marks as answered loses points.

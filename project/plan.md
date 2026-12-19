@@ -48,7 +48,7 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 - Weekly update scan: check a few selected URLs (Broadcom TechDocs, KB, release notes) for changes, report them to Iwan Rahabok for manual review; approved changes update `ai-knowledge/`; customers download the update and replace their files.
 - Earlier list: screen library and screenshot read-back (1.1); data files (1.2); alert definitions (1.2): Iwan Rahabok first overhauls the shipped alerts in VCF Operations ([VMW-Alerts-Overhaul](https://github.com/e1-rahabok/VMW-Alerts-Overhaul): 1,193 alert definitions, 1,951 symptoms; analysis not finished), then the definitions become a YAML catalog with a harness lookup tool, measured on questions that need an exact definition; read-only VCF Operations connection; vSAN, NSX, Kubernetes, Linux content.
 - Availability flows (VM down, host not responding, PSOD, HA restarts; mostly logs and events) and the availability model (source: the adapter's Operational Availability page); security and compliance in health checks (Not doing; design-thresholds U11, U12).
-- vSAN, NSX and Linux flows (Not doing).
+- vSAN and NSX flows (Not doing). Linux has one flow, `guest-os/system/troubleshooting/linux-os-slow`; more Linux flows are after 1.0.
 - Consultations C01-C14 ([project/consultations.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/consultations.md)): cluster can take more VMs, host out, rightsizing and reclamation, classes of service, guided health check, configuration review, monster VM and NUMA, memory tiering, resource pools, monitoring design, SLA and operating model, hardware refresh, network design, storage design (none in 1.0; capacity planning first after it, SCOPE-19).
 - Benchmark: a screen library (release 1.1); a table tool in the harness for large exports (filter, sort, aggregate, top-N); a simulated user to score the clarifying round.
 - Benchmark question coverage gaps found by the question bank audit (written after 1.0, then re-run `python3 project/tools/question_coverage.py`): (1) GPU: one question in the coverage table (Level 200, [L3-052](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L3-052-gpu-memory-used-on-an-idle-host.md)); two questions cite the GPU file. (2) Network is the thinnest technology area: 46 questions, against 119 for CPU. (3) No metric-level check of the question set against the catalog ([ai-knowledge/catalog](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog): vCenter counters, esxtop fields, thresholds); the 1.0 audit checks coverage by knowledge file only.
@@ -67,13 +67,17 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 | Comparing scores across benchmark generations | Earlier results are deleted from main (Q-WS-59); git history keeps them |
 | MoE models of 120B | Less compute per token than the dense candidates on twice the memory ([benchmark/models.md](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/models.md)) |
 | Availability flows; security and compliance in health checks | After 1.0. Source for a later availability model: the adapter's Operational Availability page |
-| vSAN, NSX and Linux flows | After 1.0 |
+| vSAN and NSX flows; more Linux flows than `linux-os-slow` | After 1.0 |
 | Book corrections for a next edition | The knowledge matters, not the book edition |
 | Writing scripts (PowerCLI and the like) | Tools such as Claude Code do it and need no performance knowledge; a different category |
 | Log analysis | Logs are largely undocumented and mostly about availability and security, not performance |
 | The test website | Not started; its design is in git history ([design-kb-test-site.md at commit ebbc7dc](https://github.com/e1-rahabok/agent-e2/blob/ebbc7dc0be3268abc0f4939fe1ea40e400ac9bbb/project/archive/design-kb-test-site.md)) |
 
 ## Open work
+### Embedding in a larger system
+- Specified in [project/requirements/embedding.md](requirements/embedding.md), workspace milestone M4, not built: calculator modules without the agent (R-E2-039), one file for each stage and no benchmark file in the harness (R-E2-040), the scope file `ai-knowledge/catalog/scope.yaml` with its lint (R-E2-041), the ARCHITECTURE.md section on embedding and on cutting into skills, with `project/tools/flow_closure.py` (R-E2-042). The workspace's contract C6 names the scope file (R-E2-044).
+- The author reviews `scope.yaml` when the work is done. The draft's four questions stay as comments in it: which questions near the edge are outside scope and which are thin (vSAN, NSX, Kubernetes on vSphere, VCF Operations setup, availability, a VM that is down); whether the entries are the right size; which real questions admins ask most; and the Linux flow, which the plan now matches.
+- After 1.0: Agent E2 reads the scope file while it answers (R-E2-043), and the copy of Agent E2 for a larger program (Goal 2).
 ### Public service
 - The public service as a container image on Vercel (R-E2-038): deployed at agent-e2.vercel.app from `main`, answering with the project's own gateway token. Follow-ups from QA and the first deploy: run the container as a non-root user; shrink the image (about 460 MB, mostly `pypandoc-binary`, which only the book converter needs; move it to a second requirements file); `knowledge_commit` reads `unknown` in the container (pass the commit into the image); the deploy-time check T-E2-038b, a script, is not built.
 ### Knowledge base
