@@ -5,7 +5,7 @@ What Agent E2 changes so that a host program, such as PCM, isvara.io or a larger
 Files involved:
 
 - The agent today: [harness/expert_agent.py](../../harness/expert_agent.py) (912 lines at commit 63913bb), [harness/answer_modes.py](../../harness/answer_modes.py), [harness/reading_plan.py](../../harness/reading_plan.py), [harness/answer_check.py](../../harness/answer_check.py), [harness/test_harness.py](../../harness/test_harness.py).
-- The scope file: `ai-knowledge/catalog/scope.yaml`, new. Its lint is in [project/tools/rules_check.py](../tools/rules_check.py).
+- The scope file: [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml), new. Its lint is in [project/tools/rules_check.py](../tools/rules_check.py).
 - The measuring tool: `project/tools/flow_closure.py`, new.
 
 Behaviour of the answer does not change in R-E2-039 to R-E2-042. Only R-E2-043 changes answers, and it waits until after release 1.0.
@@ -61,7 +61,7 @@ Why: a host, a caller and the model itself need one table of the boundary: which
 
 Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowledge, such VMware or CPU. The scope file seems to be part of ai-knowledge. You decide as you are the architect."; SCOPE-2 (Day 2 only).
 
-- Given `ai-knowledge/catalog/scope.yaml`, one hand-written file beside the catalog, which holds no VMware fact
+- Given [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml), one hand-written file beside the catalog, which holds no VMware fact
 - When it is read
 - Then it has four lists:
   - `answered_with_flow`: one entry for each flow, with `id`, `question`, `object`, `kind` (troubleshooting, health-check or decision-tree), `flow` (the knowledge id), `entered_from`, `hands_off_to` and `examples`
@@ -69,14 +69,14 @@ Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowl
   - `thin`: one entry for each topic inside Day 2 whose knowledge is too small for a confident answer, with `id`, `what`, `holds` and `source`
   - `outside_scope`: one entry for each kind of question outside Day 2, with `id`, `what`, `examples`, `source` and `answer`, the words Agent E2 gives
 - And each example is a wording used to test the model's reading of a question, never a pattern that code matches
-- And the rules lint, [project/tools/rules_check.py](../tools/rules_check.py), fails when a flow file has no entry or more than one, when a file, folder or entry id that the file names does not exist, and when a `thin` or `outside_scope` entry has no `source`
+- And the rules lint, [project/tools/rules_check.py](../tools/rules_check.py), fails when a flow file has no entry or more than one, when a file, folder or entry id that the file names does not exist, and when an entry lacks a field that its list names above
 - And the build writes the first version from the draft in the project files (`plans/2026-12-19-agent-e2-scope-draft.yaml`), and keeps the draft's open questions as comments
 - And the author reviews the file when the work is done, before M4 goes to review
 
 Milestone: M4. Nothing reads the file while Agent E2 answers in release 1.0 (R-E2-043).
 
 Test scenarios:
-- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the three fixtures.
+- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the four fixtures.
 - T-E2-041b (anywhere, automated by the same test): a fixture flow with two entries fails.
 
 ### R-E2-042 ARCHITECTURE.md explains how to embed Agent E2 and why not to cut it into skills
@@ -108,7 +108,7 @@ Why: a question outside Day 2 now gets an answer that the knowledge cannot suppo
 
 Source: DESIGN-38; the author, 2026-12-19: "For the rest, I agree." (Agent E2's use of the scope file while answering, after release 1.0); DESIGN-31 (a paid run stays under its limit).
 
-- Given Agent E2's case for a question (kind, object, symptom) and `ai-knowledge/catalog/scope.yaml`
+- Given Agent E2's case for a question (kind, object, symptom) and [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml)
 - When the case matches no entry of `answered_with_flow`, `answered_from_knowledge` or `thin`
 - Then the answer says that the question is outside Agent E2's scope, names the entry of the scope file closest to it, and gives that entry's `answer` when the case matches an `outside_scope` entry
 - And a case that matches a `thin` entry is answered from what the files hold, and the answer says that the knowledge base does not settle the rest

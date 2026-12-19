@@ -1,0 +1,447 @@
+# Agent E2 scope: what it answers, from which file, and what it does not answer (R-E2-041).
+#
+# Who reads it:
+#   - Agent E2 looks up the case it has read (kind, object, symptom): an entry gives the flow to follow or the
+#     knowledge area to read; no match gives "outside scope".
+#   - Callers (PCM, isvara.io, a larger program) read it to know the scope, route a question and suggest questions.
+# Scope rule: Day 2 only. Running, monitoring, troubleshooting and planning an existing vSphere and VCF private cloud
+#   (SCOPE-2 in the workspace brief).
+# Four lists: answered_with_flow, answered_from_knowledge, thin, outside_scope. The lint in
+#   project/tools/rules_check.py fails when a flow file has no entry or more than one, when a flow, file or folder
+#   an entry names does not exist, and when a thin or outside_scope entry has no source.
+# Examples are wordings for a test of the model's reading. They are never patterns to match.
+# Entries are the author's to review: the author has not reviewed this file yet.
+#
+# Open questions for the author:
+#   - Which questions near the edge are outside scope, and which are thin? vSAN, NSX, Kubernetes on vSphere,
+#     VCF Operations setup, availability.
+#   - Are the entries the right size? For example one vm-slow entry, or extra ones such as slow after vMotion or
+#     slow at month end.
+#   - Which real questions do admins ask most? The benchmark questions are mostly synthetic.
+
+# 1. Questions answered by following a flow (an order of checks with branches).
+#    Three kinds: troubleshooting (a symptom), health check (no known problem), decision tree (one operational question).
+answered_with_flow:
+
+  - id: vm-slow
+    question: A VM, or the application on it, is slow, and no metric is named yet.
+    object: VirtualMachine
+    kind: troubleshooting
+    flow: vsphere/object-types/vm/troubleshooting/vm-slow
+    hands_off_to: [windows-slow, linux-slow, cluster-vm-contention, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    entered_from: []
+    examples:
+      - Why is VM ACB001 slow?
+      - Users say the payroll server has been sluggish since this morning.
+      - The app team says db01 is slow. Where do I start?
+      - Is it the VM or the application? Users complain about web03.
+    not_this: "The VM is down or unreachable: availability, see outside_scope vm-down."
+
+  - id: windows-slow
+    question: An application on Windows is slow, and the app team sees only Windows counters.
+    object: VirtualMachine (Guest OS layer)
+    kind: troubleshooting
+    flow: guest-os/system/troubleshooting/ms-windows-slow
+    entered_from: [vm-slow]
+    hands_off_to: []
+    examples:
+      - Task Manager shows 100% CPU on our Windows VM. Is vSphere the cause?
+      - The SQL team sees high disk queue in PerfMon. Is it the storage?
+      - Windows feels slow but VM Performance is green. Why?
+
+  - id: linux-slow
+    question: An application on Linux is slow, and the app team sees only Linux tools.
+    object: VirtualMachine (Guest OS layer)
+    kind: troubleshooting
+    flow: guest-os/system/troubleshooting/linux-os-slow
+    entered_from: [vm-slow]
+    hands_off_to: []
+    examples:
+      - top shows a high load average on app02. Is ESXi starving it?
+      - iostat shows high await on our Linux VM. What next?
+
+  - id: cluster-vm-contention
+    question: Several VMs of one cluster are slow in the same window, or Cluster Performance (%) is yellow or worse.
+    object: ClusterComputeResource
+    kind: troubleshooting
+    flow: vsphere/object-types/cluster/cluster-vm-contention
+    entered_from: [vm-slow, cluster-health-check]
+    hands_off_to: []
+    examples:
+      - Many VMs in PROD-CL02 got slow at 10 am. Why?
+      - Cluster Performance dropped to orange. Which VMs suffer and why?
+
+  - id: vm-starved-in-drs-cluster
+    question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
+    object: VirtualMachine, ClusterComputeResource, ResourcePool
+    kind: troubleshooting
+    flow: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - The cluster has free CPU, so why does this VM show Ready?
+      - Is my resource pool starving this VM?
+
+  - id: vm-cpu-contention
+    question: VM CPU Contention or CPU Latency is high, or the CPU rows of VM Performance (%) are yellow or worse.
+    object: VirtualMachine
+    kind: troubleshooting
+    flow: vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+    entered_from: [vm-slow, vm-health-check, esxi-health-check, vm-starved-in-drs-cluster]
+    hands_off_to: []
+    examples:
+      - VM ACB001 has 12% CPU Ready. Why?
+      - CPU Latency is high but Ready is low on this VM. What causes it?
+      - Co-stop is red on our 24-vCPU VM.
+      - The VM CPU contention alert fired on web03.
+
+  - id: vm-cpu-other-wait
+    question: VM CPU Other Wait is high, and the other CPU counters do not explain the slowness.
+    object: VirtualMachine
+    kind: troubleshooting
+    flow: vsphere/technology/cpu/troubleshooting/vm-other-wait-high
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - Other Wait is high on this VM. What is it waiting for?
+
+  - id: vm-cpu-run-used-gap
+    question: VM CPU Run and Used differ widely, and someone asks whether the VM needs more vCPUs.
+    object: VirtualMachine
+    kind: troubleshooting
+    flow: vsphere/technology/cpu/troubleshooting/run-vs-used-gap
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - Run is 90% but Used is 60%. Should I add vCPUs?
+      - Why is CPU Used higher than Run on this VM?
+
+  - id: vm-memory-latency
+    question: VM memory Latency (Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.
+    object: VirtualMachine
+    kind: troubleshooting
+    flow: vsphere/technology/memory/vm-memory-latency-high
+    entered_from: [vm-slow, vm-health-check, esxi-health-check]
+    hands_off_to: [memory-tiering-slowing-host]
+    examples:
+      - Memory Contention is 3% on ACB001. Why?
+      - The VM is swapping at the host level. What is the cause?
+
+  - id: vm-disk-latency
+    question: VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
+    object: VirtualMachine, Datastore
+    kind: troubleshooting
+    flow: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+    entered_from: [vm-slow, vm-health-check]
+    hands_off_to: [host-disk-latency]
+    examples:
+      - The VM shows 40 ms disk latency. Is it the array?
+      - Write latency on db01's log disk is high at night.
+
+  - id: host-disk-latency
+    question: ESXi disk latency (GAVG) is high on a host, or many VMs on one host or datastore show disk latency.
+    object: HostSystem
+    kind: troubleshooting
+    flow: vsphere/technology/storage/troubleshooting/host-storage-latency
+    entered_from: [esxi-health-check, vm-disk-latency]
+    hands_off_to: []
+    examples:
+      - DAVG is 25 ms on esx05. Where is the delay?
+      - All VMs on datastore DS-07 show latency. Host or array?
+
+  - id: vm-rx-drops
+    question: A VM vNIC drops received packets, or the Guest OS reports packet loss.
+    object: VirtualMachine, HostSystem
+    kind: troubleshooting
+    flow: vsphere/technology/network/vnic-rx-drops
+    entered_from: [vm-slow, vm-health-check]
+    hands_off_to: []
+    examples:
+      - droppedRx keeps rising on our firewall VM. Why?
+      - The Guest OS reports packet loss but the physical switch is clean.
+
+  - id: vm-health-check
+    question: Is this VM healthy, at risk or wasteful? A check with no known problem.
+    object: VirtualMachine
+    kind: health-check
+    flow: vsphere/object-types/vm/vm-health-check
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - Run a health check on VM ACB001.
+      - Is anything wrong with db01 that I should know about?
+
+  - id: esxi-health-check
+    question: Is this ESXi host healthy, at risk or wasteful?
+    object: HostSystem
+    kind: health-check
+    flow: vsphere/object-types/esxi/esxi-health-check
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - Check the health of esx05.
+      - Give me a health check of every host in PROD-CL02.
+
+  - id: cluster-health-check
+    question: Is this cluster healthy, at risk or wasteful?
+    object: ClusterComputeResource
+    kind: health-check
+    flow: vsphere/object-types/cluster/cluster-health-check
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - How healthy is PROD-CL02?
+      - Daily health check of our clusters.
+
+  - id: cluster-take-more-vms
+    question: Can this cluster take N more VMs, a project, or a VM upsize?
+    object: ClusterComputeResource
+    kind: decision-tree
+    flow: vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - Can PROD-CL02 take 40 more VMs next month?
+      - We want to double db01's memory. Can the cluster take it?
+
+  - id: cluster-take-host-out
+    question: Can one host leave the cluster for maintenance without VMs waiting or losing failover?
+    object: ClusterComputeResource, HostSystem
+    kind: decision-tree
+    flow: vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - Can I put esx05 in maintenance mode tonight?
+      - Is it safe to patch one host at a time in PROD-CL02?
+
+  - id: host-cpu-headroom
+    question: Can this ESXi host run more vCPUs without its VMs waiting?
+    object: HostSystem
+    kind: decision-tree
+    flow: vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - Does esx05 have room for 16 more vCPUs?
+
+  - id: vm-downsize
+    question: Should this large, idle VM give back vCPUs, and what evidence convinces its owner?
+    object: VirtualMachine
+    kind: decision-tree
+    flow: vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - The owner of this 32-vCPU VM refuses to downsize. How do I prove it?
+      - Is this VM oversized?
+
+  - id: memory-tiering-slowing-host
+    question: Is memory tiering slowing the VMs of this host, or about to?
+    object: HostSystem
+    kind: decision-tree
+    flow: vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+    entered_from: [vm-memory-latency]
+    hands_off_to: []
+    examples:
+      - Is NVMe tiering hurting the VMs on esx09?
+
+  - id: memory-overcommit-affecting-vm
+    question: Is host memory overcommit affecting this VM now?
+    object: VirtualMachine, HostSystem
+    kind: decision-tree
+    flow: vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - We overcommit memory 1.5 to 1. Is it hurting db01?
+
+  - id: datastore-space
+    question: Will this datastore run out of space, and how far can its thin disks be overcommitted?
+    object: Datastore
+    kind: decision-tree
+    flow: vsphere/technology/storage/datastore-space-headroom
+    entered_from: []
+    hands_off_to: []
+    examples:
+      - When will DS-07 be full?
+      - How much thin provisioning is safe on this datastore?
+
+# 2. Questions answered from knowledge, with no flow: how it works, what a metric means, what to set.
+#    Agent E2 reads the files; no order of checks applies. Most benchmark questions sit here.
+answered_from_knowledge:
+
+  - id: cpu-metrics-and-concepts
+    question: What a vSphere CPU metric means on a VM, host or cluster, and how CPU scheduling works.
+    folders: [vsphere/technology/cpu/metrics, vsphere/technology/cpu/concepts]
+    examples:
+      - What is the difference between CPU Ready and Co-stop?
+      - Why does Usage exceed 100% with Hyper-Threading?
+      - How do I convert cpu.ready.summation in ms to a percentage?
+
+  - id: memory-metrics-and-concepts
+    question: What a vSphere memory metric means, and how ballooning, swap, compression, sharing and tiering work.
+    folders: [vsphere/technology/memory/metrics, vsphere/technology/memory/concepts]
+    examples:
+      - Is Consumed memory a good capacity metric?
+      - What does Active memory really measure?
+
+  - id: storage-metrics-and-concepts
+    question: What a VM, host or datastore storage metric means, and how the storage path and its latency layers work.
+    folders: [vsphere/technology/storage/metrics, vsphere/technology/storage/concepts]
+    examples:
+      - What is the difference between KAVG, DAVG and GAVG?
+      - Why does a snapshot change the VM's disk metrics?
+
+  - id: network-metrics-and-concepts
+    question: What a VM, host or distributed switch network metric means, and how drops, teaming and NetIOC work.
+    folders: [vsphere/technology/network/metrics, vsphere/technology/network/concepts]
+    examples:
+      - Why do esxtop and the vSphere Client show different network units?
+
+  - id: guest-os-metrics
+    question: What a Windows or Linux counter means, and how it relates to the VM's counters.
+    folders: [guest-os/cpu, guest-os/memory, guest-os/storage, guest-os/system]
+    examples:
+      - Is Run Queue a better signal than CPU usage in Windows?
+      - How much memory should SQL Server get in a VM?
+
+  - id: guest-os-sizing
+    question: How to size a Guest OS's CPU and memory, and SQL Server and Windows memory in a VM.
+    files: [guest-os/system/guest-os-sizing, guest-os/memory/windows-memory, guest-os/memory/sql-server-memory]
+    examples:
+      - How much RAM does this Windows VM really need?
+      - Should I give SQL Server 90% of the VM's memory?
+    note: "No flow. A candidate for a new flow or a decision tree."
+
+  - id: kpis-and-models
+    question: How VM, ESXi, cluster and Guest OS Performance (%), Cluster Consumption and Cluster Risk are computed and read.
+    files: [vsphere/object-types/vm/vm-performance, vsphere/object-types/esxi/esxi-performance, vsphere/object-types/cluster/cluster-performance, vsphere/object-types/cluster/models/*, guest-os/system/guest-os-performance]
+    examples:
+      - Why is VM Performance 75% when every counter is green?
+      - What pulls Cluster Risk up?
+
+  - id: capacity-method
+    question: "Capacity method: demand, supply, overcommit, class of service, rightsizing, reclamation, forecasting, host specification."
+    folders: [sp5-framework/capacity]
+    examples:
+      - How many VMs of the Gold class fit on this host?
+      - Which overcommit ratio should Silver use?
+    note: "The planning calculator exists but the agent does not call it yet; the guided conversation is after 1.0."
+
+  - id: what-to-set
+    question: "Which settings and alerts an object type should have, and why: VM, ESXi, cluster, resource pool, datastore, network, Guest OS."
+    files:
+      - guest-os/guest-os-alerts
+      - guest-os/system/guest-os-configuration-review
+      - vsphere/object-types/cluster/cluster-alerts
+      - vsphere/object-types/cluster/configuration/cluster-configuration-review
+      - vsphere/object-types/cluster/configuration/drs-migration-levels
+      - vsphere/object-types/datastore-cluster/datastore-cluster-alerts
+      - vsphere/object-types/datastore/datastore-alerts
+      - vsphere/object-types/distributed-port-group/distributed-port-group-alerts
+      - vsphere/object-types/distributed-switch/distributed-switch-alerts
+      - vsphere/object-types/esxi/configuration/bios-settings
+      - vsphere/object-types/esxi/configuration/esxi-configuration-review
+      - vsphere/object-types/esxi/esxi-alerts
+      - vsphere/object-types/resource-pool/resource-pool-alerts
+      - vsphere/object-types/resource-pool/resource-pool-design
+      - vsphere/object-types/vm/configuration/resource-settings-guidance
+      - vsphere/object-types/vm/configuration/vm-configuration-review
+      - vsphere/object-types/vm/vm-alerts
+      - vsphere/technology/cpu/configuration/host-power-management
+      - vsphere/technology/cpu/configuration/host-wide-dense-mode
+      - vsphere/technology/cpu/configuration/latency-sensitivity
+      - vsphere/technology/cpu/configuration/numa-settings
+      - vsphere/technology/cpu/configuration/side-channel-scheduling
+      - vsphere/technology/memory/configuration/host-level-swapping
+      - vsphere/technology/memory/configuration/memory-hardware
+      - vsphere/technology/memory/configuration/memory-sizing
+      - vsphere/technology/network/configuration/network-configuration-review
+      - vsphere/technology/network/configuration/rss-and-interrupt-coalescing
+      - vsphere/technology/network/configuration/splitrx-mode
+      - vsphere/technology/storage/storage-configuration-review
+    examples:
+      - Which alerts should every VM have?
+      - Should I set a CPU limit on this VM?
+      - Which BIOS power setting for ESXi?
+
+  - id: vsphere-architecture
+    question: "How the platform is built for monitoring: provider and consumer, VM and Guest OS, resource controls, overhead, metric sources, object relations."
+    folders: [vsphere/architecture, vsphere/object-types/cluster/concepts]
+    examples:
+      - Do shares matter when there is no contention?
+      - How does DRS decide to move a VM?
+
+  - id: tools
+    question: "How esxtop and vCenter statistics show metrics: fields, units, intervals, rollups."
+    folders: [vsphere/tools]
+    examples:
+      - What does %LAT_C mean in esxtop?
+      - Which statistics level stores Co-stop?
+
+  - id: vcf-operations
+    question: "What VCF Operations does for Day 2: its role, dashboards, reports, alert definitions, 20-second peaks, capacity forecast."
+    folders: [vcf-operations]
+    examples:
+      - Why use the 20-second peak instead of the 5-minute average?
+      - What does the Capacity Summary dashboard tell me?
+
+  - id: operations-method
+    question: "The method of running IT operations (the SP5 framework): pillars, KPIs, SLAs, dashboards, alerts, observability, units, thresholds."
+    folders: [sp5-framework/concepts, sp5-framework/observability, sp5-framework/outputs, sp5-framework/performance]
+    examples:
+      - What is the difference between a KPI and an SLA?
+      - How should a NOC screen be designed?
+      - How should I set an alert threshold?
+
+  - id: terms
+    question: What a term means.
+    files: [glossary]
+    examples:
+      - What is Co-stop?
+
+# 3. Thin: inside the Day 2 scope, but the knowledge is too small for a confident answer.
+#    Agent E2 answers what the files hold and says the rest is not settled by the knowledge base.
+thin:
+  - {id: gpu, what: GPU monitoring and capacity, holds: "1 file", source: "project/plan.md, coverage gaps"}
+  - {id: linux-memory, what: Linux memory (available against free, page cache, cgroup limits and OOM), holds: "no file", source: "project/plan.md, Q-E2-247"}
+  - {id: vsan, what: vSAN performance and capacity, holds: "a few mentions", source: "project/plan.md, Q-E2-250, Q-E2-254"}
+  - {id: nsx, what: NSX networking and firewall drops, holds: "a review note only", source: "project/plan.md"}
+  - {id: alert-definitions-detail, what: Exact VCF Operations alert definitions and symptoms, holds: "one overview file", source: "project/plan.md, Q-E2-245"}
+  - {id: security, what: Security checks of the pillar, holds: "configuration reviews only", source: "project/plan.md, Not doing"}
+  - {id: esxi-slow-cpu-memory, what: "An ESXi host is slow on CPU or memory (no host flow; only the storage one)", holds: "metric files, health check steps", source: "flow list (inferred gap)"}
+
+# 4. Outside scope. Agent E2 says so and, where it applies, points to Broadcom's documentation.
+outside_scope:
+  - id: day0-day1
+    what: Design, installation, building, configuration as a project, and upgrades
+    examples: ["How do I install VCF 9.1?", "How do I upgrade vCenter?", "Design a new VCF domain for me."]
+    source: "SCOPE-2 in the workspace brief; KNOWLEDGE-ENGINEERING.md, Scope: Day 2"
+    answer: "Agent E2 says the question is outside Day 2 operations and points to Broadcom's installation and upgrade documentation."
+  - id: vm-down
+    what: A VM, host or cluster is down (availability troubleshooting, PSOD, HA restarts)
+    examples: ["The VM will not power on.", "esx05 shows not responding.", "Why did HA restart my VMs?"]
+    source: "project/plan.md, Not doing: availability flows after 1.0"
+    answer: "Agent E2 says it has no availability flow, gives what its metric files hold about availability, and points to Broadcom's documentation for the failure itself."
+    # Open question: Outside scope, or thin? The knowledge has availability metrics but no flow.
+  - id: security-forensics
+    what: Investigating a breach
+    examples: ["We think someone broke into vCenter. What do I check?", "How do I investigate a compromised ESXi host?", "Who logged in to my VM last night?"]
+    source: "project/knowledge-rules/flows.md: a breach gets a forensic investigation, not troubleshooting"
+    answer: "Agent E2 says a breach needs a forensic investigation, not troubleshooting, and points to the security team and Broadcom's security advisories."
+  - id: other-platforms
+    what: Other hypervisors and public clouds (Hyper-V, Nutanix, AWS, Azure), and Kubernetes itself
+    examples: ["Why is my Hyper-V VM slow?", "How do I size an AWS instance?", "Why does my Kubernetes pod restart?"]
+    source: "draft, inferred from the knowledge folders"
+    answer: "Agent E2 says it covers vSphere and VCF only, and names the platform the question is about."
+  - id: application-internals
+    what: Tuning inside an application or database, beyond its memory and CPU sizing in a VM
+    examples: ["How do I tune this SQL query?", "Which JVM flags should I set for this application?", "Why is my Oracle redo log slow?"]
+    source: "draft, inferred: vm-slow step 8 hands it to the application team"
+    answer: "Agent E2 shows that the VM and its host are healthy, then hands the question to the application team."
+  - id: live-bug-list
+    what: The current list of known bugs for a release
+    examples: ["Which known bugs does vSphere 9.1 have?", "Is there a bug in this ESXi build that causes purple screens?", "What is fixed in the latest VCF patch?"]
+    source: "vm-slow, step 7: the list is outside the knowledge base"
+    answer: "Agent E2 names the versions to check and points to Broadcom's knowledge base articles."
