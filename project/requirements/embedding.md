@@ -90,16 +90,16 @@ Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting
 - Then it says what a host copies: `harness/` and the text of `ai-knowledge/`; it does not copy `project/`, `benchmark/`, `human-knowledge/`, the images, nor the 216 knowledge images, which the code never sends to a model
 - And it gives the one call, its inputs and its outputs, and the three things the host supplies: the model client, the facts and the search
 - And it explains the scope file: why it exists, its four lists, and how a caller uses it, with PCM (suggested questions and the flow it passes), isvara.io (the Ask screen) and a larger program as the examples
-- And a subsection "Why cutting Agent E2 into skills lowers answer quality" gives these facts, measured at commit 63913bb of agent-e2: 15 of the 22 flows reach one block of 112 files through their links; the `related` links reach 282 of 290 files; about 15 core files sit under 10 or more flows; 27 of 299 benchmark questions have a flow as their main file; the flows name no threshold and no metric key, which a skill that copies them would have to
-- And the subsection says that cutting changes no knowledge: it changes what the model reads, which is why it is titled "lowers answer quality" in place of the author's "degrades the knowledge quality"
+- And a subsection "Cutting Agent E2 into skills and answer quality" gives the facts that `project/tools/flow_closure.py` prints at the commit the subsection names (first measured at commit 63913bb of agent-e2), each measure as that tool's docstring defines it: how many knowledge files the links of the flows reach, how many flows reach one block of files through mechanism links, how many core files sit under 10 or more flows, how many benchmark questions have a flow as their main file, and how many flows name a threshold id or a metric key
+- And the subsection says that cutting changes no knowledge: it changes what the model reads, which is why it says "answer quality" in place of the author's "knowledge quality"; the heading is a noun phrase because the workspace's writing rules allow no sentence headings
 - And it says that a short SKILL.md that calls Agent E2 is fine
-- And it says why a host's own agent with Agent E2's tools only is rejected: the measured gain of 39 to 47 points belongs to the whole pipeline, and [harness/AGENT.md](../../harness/AGENT.md), section 2, measured a model that chooses its own reads and found no gain over one search
+- And a subsection "Host agent with Agent E2's tools only" says why that design is rejected: the measured gain of 39 to 47 points belongs to the whole pipeline, and [harness/AGENT.md](../../harness/AGENT.md), section 2, measured a model that chooses its own reads and found no gain over one search
 - And `project/tools/flow_closure.py` prints the numbers above, so they can be measured again
 
 Milestone: M4.
 
 Test scenarios:
-- T-E2-042a (anywhere, automated by a unit test of the tool, to write): at commit 63913bb the tool prints the numbers the section states. The test fails if the section and the tool disagree. A later commit may change both; the section then names that commit.
+- T-E2-042a (anywhere, automated by a unit test of the tool, to write): at the commit the subsection names, 63913bb, the tool prints the numbers the subsection states. The test fails if the subsection and the tool disagree. A later commit may change both; the section then names that commit.
 - T-E2-042b (anywhere, automated by the rules lint): the section exists, and every number in its subsection appears in the tool's output.
 
 ### R-E2-043 Agent E2 reads the scope file while it answers

@@ -317,6 +317,7 @@ def main():
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_flow_map(bad, pdocs)
     check_scope(pdocs, bad)
+    check_embedding_section(bad)
     for msg in lens_problems(open('KNOWLEDGE-ENGINEERING.md', encoding='utf-8').read(), allowed['retriever_guide']):
         bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
@@ -885,6 +886,34 @@ def check_source_document(docs, bad):
             for n in (fm or {}).get(k) or []:
                 if isinstance(n, str) and re.search(r'(?i)the source document|\bthe book\b', n):
                     bad(f'{KB}/{i}.md', f'{k}: "the book" or "the source document": state the fact (project/knowledge-rules/vocabulary.md)')
+
+
+EMBEDDING_SECTION = 'Embedding Agent E2 in a larger system'
+EMBEDDING_SUBSECTION = 'Cutting Agent E2 into skills and answer quality'  # R-E2-042 names the facts, not the heading's words
+
+
+def embedding_problems(text, tool_output):
+    """ARCHITECTURE.md, section "Embedding Agent E2 in a larger system" (R-E2-042): the section and its subsection exist, and
+    every number of the subsection EMBEDDING_SUBSECTION is in the output of
+    project/tools/flow_closure.py, which the subsection names by the commit it measured."""
+    m = re.search(r'^## ' + re.escape(EMBEDDING_SECTION) + r'\n(.*?)(?=^## )', text, re.S | re.M)
+    if not m:
+        return [f'section "{EMBEDDING_SECTION}" is missing']
+    sub = re.search(r'^### ' + re.escape(EMBEDDING_SUBSECTION) + r'\n(.*?)(?=^#{2,3} |\Z)', m.group(1), re.S | re.M)
+    if not sub:
+        return [f'subsection "{EMBEDDING_SUBSECTION}" is missing']
+    shown = {int(n) for n in re.findall(r'\b\d+\b', tool_output)}
+    body = [l for l in sub.group(1).split('\n') if not l.startswith('- Measured at commit')]
+    return [f'the subsection states {n}, which flow_closure.py does not print: measure again and update the subsection'
+            for n in sorted({int(n) for n in re.findall(r'\b\d+\b', '\n'.join(body))} - shown)]
+
+
+def check_embedding_section(bad):
+    import flow_closure
+    text = open('ARCHITECTURE.md', encoding='utf-8').read()
+    named = re.search(r'Measured at commit ([0-9a-f]{7,40})', text)
+    for msg in embedding_problems(text, flow_closure.run_tool(named.group(1) if named else None)):
+        bad('ARCHITECTURE.md', msg)
 
 
 def check_scope(pdocs, bad):

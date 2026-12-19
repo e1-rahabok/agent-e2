@@ -58,6 +58,44 @@ Arrows: `-->` solid, `..>` dashed.
 - Deployment: a second service next to PCM (lab: the same VM, systemd unit `agent-e2`, its own checkout in `/opt/agent-e2`, loopback `127.0.0.1:8090`; PCM `deploy/install-agent-e2.sh`). When it is down, PCM works and its panel says Agent E2 is not available.
 - One repository later (PCM D-078, open). If this repository moves into PCM, the boundary stays the folder and the endpoint, not the repository; the knowledge base stays authored, not generated from a specification.
 
+## Embedding Agent E2 in a larger system
+- Who this is for. A builder who ships Agent E2's pipeline inside a larger program, as source code, with no network call and no screen. PCM and isvara.io reach Agent E2 over the service instead (section Agent E2 in PCM); both are the examples of how a caller uses it (DESIGN-38 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md)).
+- What the host copies. `harness/` and the text of `ai-knowledge/` (the Markdown files and the catalog YAML). It does not copy `project/`, `benchmark/`, `human-knowledge/` or `images/`, nor the 216 images that sit beside the knowledge files: the code never sends them to a model. Python dependencies: [`requirements.txt`](requirements.txt).
+- The one call. `answer_modes.converse('agent-e2', client, model, turns, images, cfg, retriever, history, shape, first_file)` in [`harness/answer_modes.py`](harness/answer_modes.py).
+  - In: `turns` is the question, or the question, Agent E2's clarifying questions and the person's reply; `history` is the earlier turns of the same topic; `cfg` is a settings dictionary (see [`harness/service_config.yaml`](harness/service_config.yaml)).
+  - Out: a dictionary with `type` (`clarify` or `answer`), `result` (the answer text and its fields), `used` (the knowledge files read) and `trace` (one entry for each stage).
+  - `answer_modes.answer` is the same call for one question, returning the result, the files used and the trace.
+- What the host supplies. Three things, defined in [`harness/host_inputs.py`](harness/host_inputs.py), which imports nothing else of the harness:
+  - the model client: one method, `chat`, which every stage uses to reach a model; `model_client.py` holds a gateway client, a local client and an offline mock;
+  - the facts: the host's live readings, sent inside the question as one JSON object; a host with no readings sends none;
+  - the search: the retriever, built with `knowledge_search.Retriever(*knowledge_loader.load())`, which finds knowledge files and follows their links.
+- The pieces that run without the agent. The exact computations are modules a host can import alone: `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py` and `capacity_calculator.py`. The answer is built stage by stage in `case_reading.py`, `reading_plan.py`, `computed_facts.py`, `answer_writing.py` and `answer_followup.py`, so a host reads or replaces one stage.
+
+### The scope file
+- Why it exists. A host, a caller and the model need one table of the boundary. Without it each caller guesses which questions Agent E2 answers, and PCM, isvara.io and a larger program each keep a list that drifts.
+- What it is. [`ai-knowledge/catalog/scope.yaml`](ai-knowledge/catalog/scope.yaml), one hand-written file with four lists and no VMware fact: `answered_with_flow` (a symptom or decision that follows a flow), `answered_from_knowledge` (an area read without a flow), `thin` (inside Day 2, but the knowledge is small) and `outside_scope` (not Day 2, with the words Agent E2 gives). Each flow file has one entry; [`project/tools/scope_check.py`](project/tools/scope_check.py) fails otherwise, and the workspace's contract C6 checks that every flow a caller names has an entry.
+- How a caller uses it. It reads the file, matches a question to an entry, and uses the entry:
+  - PCM: the examples of an entry are the suggested questions for a screen, and the `flow` of an entry is the flow PCM passes with a question (M8);
+  - isvara.io: the Ask screen reads the file to know which questions Agent E2 answers (M5);
+  - a larger program: it routes a question to Agent E2 only when an entry fits, and shows the `answer` of an `outside_scope` entry otherwise.
+- Examples are wordings that test the model's reading of a question. A caller never matches them as patterns.
+- Agent E2 does not read the file while it answers in release 1.0. Reading it at answer time waits until after release 1.0 (R-E2-043).
+
+### Cutting Agent E2 into skills and answer quality
+- Measured at commit 63913bb with `python3 project/tools/flow_closure.py --commit 63913bb`; the same command on a later commit measures it again.
+- Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
+- What a cut into one skill for each flow meets:
+  - Following links from a flow, every flow reaches 282 of the 290 knowledge files.
+  - Following only the mechanism links (`internal_derive`, `same_name`, `same_meaning`), 9 of the 22 flows reach exactly the same block of 113 files, and 21 of the 22 reach at least one file of it. A skill for each flow copies that block 9 times, or leaves a flow without the files that explain its metrics.
+  - 113 core files sit under 10 or more flows; one file sits under 18 flows. A fix to one of them has to reach every skill that copied it.
+  - 27 of the 299 benchmark questions have a flow file as their main file. The other questions have a metric, concept or setting file as their main file, so a set of flow skills does not cover them.
+  - 1 flow names threshold ids and 8 flows name metric keys; the threshold values sit in the catalog. A skill that copies a flow has to copy the catalog rows it names, or the numbers go missing.
+- A short `SKILL.md` that calls Agent E2 is fine. It holds the call and the scope file, and the pipeline stays whole.
+
+### Host agent with Agent E2's tools only
+- A host agent that holds Agent E2's tools and nothing else is rejected. The measured gain of 39 to 47 points over the model alone belongs to the whole pipeline: the reading plan, the exact computations, the gap check and the verifier, in code ([`harness/AGENT.md`](harness/AGENT.md), section 2).
+- The same section records a model that chose its own reads: it searched in circles, did not open the files it found, and gained nothing over one search. A host agent that holds Agent E2's tools and decides alone repeats that design.
+
 ## Repository
 
 One repository holds three groups, and only the product is deployed. The folder-by-folder map is [REPOSITORY-MAP.md](REPOSITORY-MAP.md).
