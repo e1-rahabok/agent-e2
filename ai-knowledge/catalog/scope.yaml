@@ -45,7 +45,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/ms-windows-slow
     entered_from: [vm-slow]
-    hands_off_to: [guest-os-memory-pressure]
+    hands_off_to: [guest-os-cpu-queue-high, guest-os-memory-pressure]
     examples:
       - Task Manager shows 100% CPU on our Windows VM. Is vSphere the cause?
       - The SQL team sees high disk queue in PerfMon. Is it the storage?
@@ -57,7 +57,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/linux-os-slow
     entered_from: [vm-slow]
-    hands_off_to: [guest-os-memory-pressure]
+    hands_off_to: [guest-os-cpu-queue-high, guest-os-memory-pressure]
     examples:
       - top shows a high load average on app02. Is ESXi starving it?
       - iostat shows high await on our Linux VM. What next?
@@ -89,13 +89,57 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-    entered_from: [vm-slow, vm-health-check, esxi-health-check, vm-starved-in-drs-cluster]
-    hands_off_to: []
+    entered_from: [vm-slow, vm-health-check, vm-starved-in-drs-cluster, guest-os-cpu-queue-high, esxi-cpu-contention, resource-pool-cpu-contention]
+    hands_off_to: [esxi-cpu-contention, resource-pool-cpu-contention]
     examples:
       - VM ACB001 has 12% CPU Ready. Why?
       - CPU Latency is high but Ready is low on this VM. What causes it?
       - Co-stop is red on our 24-vCPU VM.
       - The VM CPU contention alert fired on web03.
+
+  - id: guest-os-cpu-queue-high
+    question: The Guest OS run queue per vCPU is high, or the Guest OS CPU queue alert fired.
+    object: VirtualMachine (Guest OS layer)
+    kind: troubleshooting
+    flow: guest-os/cpu/guest-os-cpu-queue-high
+    entered_from: [windows-slow, linux-slow]
+    hands_off_to: [vm-cpu-contention]
+    examples:
+      - PerfMon shows a processor queue of 40 on our 8-vCPU Windows VM. Is it the VM?
+      - vmstat shows r above the vCPU count on app02. What now?
+
+  - id: esxi-cpu-contention
+    question: Several VMs of one host wait for CPU, or the ESXi CPU contention alert fired.
+    object: HostSystem
+    kind: troubleshooting
+    flow: vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high
+    entered_from: [esxi-health-check, vm-cpu-contention, resource-pool-cpu-contention]
+    hands_off_to: [cluster-cpu-contention]
+    examples:
+      - Many VMs on esx07 show Ready. Is the host out of CPU?
+      - Core Utilization is high but Thread Utilization is low on esx03. Is that a problem?
+
+  - id: resource-pool-cpu-contention
+    question: The VMs of one resource pool wait for CPU while other pools on the same hosts do not.
+    object: ResourcePool
+    kind: troubleshooting
+    flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high
+    entered_from: [vm-cpu-contention]
+    hands_off_to: [esxi-cpu-contention, cluster-cpu-contention]
+    examples:
+      - Pool Gold shows CPU Ready on every host. Is a limit set?
+      - Do the shares of this pool starve its VMs?
+
+  - id: cluster-cpu-contention
+    question: Many VMs of one cluster wait for CPU, and the host and pool flows point to the cluster.
+    object: ClusterComputeResource
+    kind: troubleshooting
+    flow: vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high
+    entered_from: [esxi-cpu-contention, resource-pool-cpu-contention]
+    hands_off_to: []
+    examples:
+      - One host in PROD-CL02 is hot and the others idle. Why does DRS not move VMs?
+      - Cluster CPU is low, but VMs wait. What next?
 
   - id: vm-cpu-other-wait
     question: VM CPU Other Wait is high, and the other CPU counters do not explain the slowness.
@@ -201,7 +245,7 @@ answered_with_flow:
     kind: health-check
     flow: vsphere/object-types/esxi/esxi-health-check
     entered_from: []
-    hands_off_to: [esxi-memory-pressure]
+    hands_off_to: [esxi-cpu-contention, esxi-memory-pressure]
     examples:
       - Check the health of esx05.
       - Give me a health check of every host in PROD-CL02.
