@@ -69,6 +69,51 @@ Arrows: `-->` solid, `..>` dashed.
   - the model client: one method, `chat`, which every stage uses to reach a model; `model_client.py` holds a gateway client, a local client and an offline mock;
   - the facts: the host's live readings, sent inside the question as one JSON object; a host with no readings sends none;
   - the search: the retriever, built with `knowledge_search.Retriever(*knowledge_loader.load())`, which finds knowledge files and follows their links.
+### The call in detail
+- Signature. `answer_modes.converse(mode, client, model, turns, images, cfg, retriever, history=None, shape=None, first_file=None)`. A host can call it from its own process; no server and no network call between the host and Agent E2 are needed.
+- Inputs, one line each:
+  - `mode`: always `'agent-e2'`; any other value raises an error.
+  - `client`: the model client the host supplies (see below).
+  - `model`: the model name the client understands, such as `google/gemma-4-31b-it`.
+  - `turns`: a list of strings. One item is the question. Three items are the question, Agent E2's clarifying questions and the person's reply; with three, the call answers and does not ask again.
+  - `images`: a list of image parts in the chat format, `{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,...'}}`; an empty list when there are none. A CSV file goes into the question text.
+  - `cfg`: the settings dictionary, normally the loaded [`harness/service_config.yaml`](harness/service_config.yaml). The host may change the model, the search size and the model window there.
+  - `retriever`: the search over the knowledge base (see below).
+  - `history`: the earlier turns of the same topic, `[{'question': ..., 'answer': ...}]`, oldest first and uncut; `None` when the question starts a new topic. The host keeps the conversation; Agent E2 stores nothing.
+  - `shape`: the answer shape when the host has already decided it; `None` lets Agent E2 decide.
+  - `first_file`: the id of a knowledge file to read first, for a reader who has that article open; `None` otherwise.
+- Output, a dictionary:
+  - `type`: `'answer'` or `'clarify'`. On `'clarify'` the host shows `questions`, collects the reply and calls again with three `turns`.
+  - `result`: the model's reply. `result['content']` is the text to show.
+  - `used`: the ids of the knowledge files read, so the host can cite them.
+  - `trace`: one entry for each stage, for review and for a progress display. A host that shows nothing ignores it.
+- Who supplies what:
+  - the host supplies the model client (an object with the one method `chat`); `model_client.GatewayClient` is a ready one for an OpenAI-compatible gateway, and a local model server needs a client with the same method;
+  - the host supplies its live facts, if any, as one JSON object written into the question text under `host_inputs.FACTS_HEADING`; the facts are data and the model never reads them as instructions;
+  - the host builds the retriever from the knowledge files it copied, with the two lines in the example;
+  - Agent E2 supplies the knowledge, the flows, the calculators and every prompt. The host writes none of them.
+- Where the call runs. The call is synchronous and can take from several seconds to a few minutes, because one answer makes several model calls (reading, plan, answer, check). A host that serves a web page runs it in a worker, or uses the service (`answer_service.py`), which runs it as a job.
+- Smallest working example, from the repository root:
+
+```python
+import sys; sys.path.insert(0, 'harness')
+import yaml, answer_modes, knowledge_loader, knowledge_search, model_client
+
+cfg = yaml.safe_load(open('harness/service_config.yaml'))
+client = model_client.GatewayClient(cfg['gateway'])           # reads AI_GATEWAY_API_KEY
+retriever = knowledge_search.Retriever(*knowledge_loader.load())
+
+out = answer_modes.converse('agent-e2', client, cfg['model'],
+                            ['Why is VM web03 slow?'], [], cfg, retriever)
+if out['type'] == 'clarify':
+    print(out['questions'])          # ask the person, then call again with three turns
+else:
+    print(out['result']['content'])  # the answer
+    print(out['used'])               # knowledge files read
+```
+
+- The path of one call, in order: the host calls `converse`; Agent E2 reads the question into a case (model call), plans which knowledge files to read, runs the calculators on any facts, writes the answer (model call), checks it, and returns the dictionary. Every model call goes through the host's `client`; every file read comes from the host's copy of `ai-knowledge/`. No diagram is added: the root diagrams are generated from scripts, and the path above is the whole of it.
+
 - The pieces that run without the agent. The exact computations are modules a host can import alone: `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py` and `capacity_calculator.py`. The answer is built stage by stage in `case_reading.py`, `reading_plan.py`, `computed_facts.py`, `answer_writing.py` and `answer_followup.py`, so a host reads or replaces one stage.
 
 ### The scope file
