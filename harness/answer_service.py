@@ -2,7 +2,7 @@
 
 The caller is PCM (Private Cloud Management): PCM owns the data, the actions, the user's identity and every screen;
 Agent E2 owns the knowledge base, the reading plan, the flow executor and the model call (ARCHITECTURE.md,
-section Agent E2 in PCM). The answer is the shipped pipeline, `answer_modes.converse('agent-e2', ...)`, unchanged.
+section The service). The answer is the shipped pipeline, `answer_modes.converse('agent-e2', ...)`, unchanged.
 
     POST /v1/answer
       {"question": "...", "facts": {...} (optional, JSON from the caller), "turns": [...] (optional, for the clarifying
@@ -108,7 +108,7 @@ import catalog_database  # noqa: E402
 import band_calculator  # noqa: E402
 import caller_facts  # noqa: E402
 import chat_messages  # noqa: E402
-import host_inputs  # noqa: E402
+import pipeline_inputs  # noqa: E402
 import kpi_calculator  # noqa: E402
 import knowledge_loader  # noqa: E402
 import topic_decision  # noqa: E402
@@ -121,10 +121,10 @@ ROLES = {'l1': 'a Level 1 NOC operator who follows the SOP', 'l2': 'a Level 2 pl
          'capacity': 'a capacity planner', 'executive': 'the CIO',
          'reader': 'a reader of isvara.io, a VMware administrator or architect, with an article open'}
 # The heading lives with stage 3, which reads the series below it (kpi_calculator.kpi_trends).
-FACTS_HEADING = host_inputs.FACTS_HEADING
+FACTS_HEADING = pipeline_inputs.FACTS_HEADING
 # The person typed a question on a PCM screen: they see the screen, never the data PCM sent (PCM D-101).
 SCREEN_RULES = (
-    host_inputs.RULES_HEADING + '\n'
+    pipeline_inputs.RULES_HEADING + '\n'
     '- They typed only the question. They see the PCM page named under "screen", not the data below. Speak of what they '
     'see: the chart, the tab, the page, an object by its name. Never mention JSON, the facts, a payload or the data '
     'provided.\n'

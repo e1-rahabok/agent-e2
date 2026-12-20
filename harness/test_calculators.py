@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(__file__))
 import arithmetic_calculator  # noqa: E402
 import answer_service  # noqa: E402
-import host_inputs  # noqa: E402
+import pipeline_inputs  # noqa: E402
 import kpi_calculator  # noqa: E402
 import band_calculator  # noqa: E402
 import counter_calculator  # noqa: E402
@@ -131,7 +131,7 @@ class KpiStepTest(unittest.TestCase):
         rows = [{'name': 'Highest ESXi memory reservation', 'unit': '%', 'hourly': [9] * 7 + [47] * 7},
                 {'name': 'Worst ESXi memory ballooned', 'unit': '%', 'hourly': [0] * 14}]
         f = self.facts([11] * 80 + [40] * 88, [91] * 168, {'times': times, 'rows': rows})
-        q = 'Why?\n\n' + host_inputs.FACTS_HEADING + '\n' + json.dumps(f)
+        q = 'Why?\n\n' + pipeline_inputs.FACTS_HEADING + '\n' + json.dumps(f)
         lines = kpi_calculator.kpi_step_lines(q, CAT)
         self.assertEqual(len(lines), 2)
         self.assertIn('Highest ESXi memory reservation 9% to 47%', lines[1])
@@ -143,7 +143,7 @@ class MetricBandTest(unittest.TestCase):
         f = {'asked_about_metric': {'name': 'Peak CPU Co-stop among any vCPU', 'unit': '%', 'now': 4.5, 'worst': {'v': 7.7, 't': 'x'},
                                     'percentile_95': 0.5},
              'other_metrics': {'VM': {'metrics': [{'name': 'VM Performance', 'unit': '%', 'now': 31.5, 'worst': {'v': 17}, 'percentile_95': 80}]}}}
-        q = 'q\n\n' + host_inputs.FACTS_HEADING + '\n' + json.dumps(f)
+        q = 'q\n\n' + pipeline_inputs.FACTS_HEADING + '\n' + json.dumps(f)
         line = band_calculator.metric_band_lines(q, CAT)[0]
         self.assertIn('Peak CPU Co-stop among any vCPU: now 4.5% red, worst 7.7% red, 95th percentile 0.5% green', line)
         self.assertIn('VM Performance: now 31.5% orange, worst 17% red, 5th percentile 80% green', line)  # PCM D-131
@@ -168,7 +168,7 @@ class ProblemValueTest(unittest.TestCase):
                                    'parts': [{'name': n, 'unit': u, 'value': v} for n, u, v in self.PARTS]}}
 
     def q(self, facts):
-        return 'q\n\n' + host_inputs.FACTS_HEADING + '\n' + json.dumps(facts)
+        return 'q\n\n' + pipeline_inputs.FACTS_HEADING + '\n' + json.dumps(facts)
 
     def test_score_time_counts_points_past_each_limit(self):
         t = arithmetic_calculator.score_time([90, 70, 70, 40, 90, 70, 20], 'higher')
@@ -262,9 +262,9 @@ def loaded_after_import(module, folder=HARNESS):
 
 
 class CalculatorImportTest(unittest.TestCase):
-    """A host takes the exact computations without the agent, the model client and the service (R-E2-039)."""
+    """A copy takes the exact computations without the agent, the model client and the service (R-E2-039)."""
     CALCULATORS = ('arithmetic_calculator', 'capacity_calculator', 'caller_facts', 'counter_calculator', 'kpi_calculator',
-                   'band_calculator', 'host_inputs')
+                   'band_calculator', 'pipeline_inputs')
 
     def test_no_calculator_module_loads_the_agent_side(self):
         for module in self.CALCULATORS:

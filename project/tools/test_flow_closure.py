@@ -1,4 +1,4 @@
-"""Tests of project/tools/flow_closure.py and of the ARCHITECTURE.md lint that reads it (R-E2-042, T-E2-042a, T-E2-042b).
+"""Tests of project/tools/flow_closure.py and of the COPYING.md lint that reads it (R-E2-042, T-E2-042a, T-E2-042b).
 Run: python3 -m unittest project/tools/test_flow_closure.py"""
 import os
 import re
@@ -75,9 +75,9 @@ class MeasureTest(unittest.TestCase):
 
 class SectionTest(unittest.TestCase):
     TABLE = '| Measure | Count |\n|---|---|\n| flow files | 22 |\n| files in that block | 113 |\n'
-    TEXT = ('## Embedding Agent E2 in a larger system\n- a\n\n### Cutting Agent E2 into skills and answer quality\n'
+    TEXT = ('# Copying Agent E2\n- a\n\n## Cutting Agent E2 into skills and answer quality\n'
             '- Measured at commit 63913bb with the tool.\n\n<!-- flow_closure:start -->\n' + TABLE + '<!-- flow_closure:end -->\n\n'
-            '- Many flows reach one block.\n\n## Repository\n')
+            '- Many flows reach one block.\n\n## Outside agent with Agent E2\'s tools only\n')
 
     def test_a_table_that_the_tool_prints_passes(self):
         self.assertEqual(rules_check.embedding_problems(self.TEXT, self.TABLE), [])
@@ -95,20 +95,29 @@ class SectionTest(unittest.TestCase):
     def test_a_missing_table_fails(self):
         self.assertTrue(rules_check.embedding_problems(self.TEXT.replace('<!-- flow_closure:start -->', ''), self.TABLE))
 
-    def test_a_missing_section_fails(self):
+    def test_a_missing_title_fails(self):
         self.assertTrue(rules_check.embedding_problems('## Repository\n', self.TABLE))
 
-    def test_a_missing_subsection_fails(self):
-        self.assertTrue(rules_check.embedding_problems('## Embedding Agent E2 in a larger system\n- a\n\n## Repository\n', self.TABLE))
+    def test_a_missing_section_fails(self):
+        self.assertTrue(rules_check.embedding_problems('# Copying Agent E2\n- a\n\n## Repository\n', self.TABLE))
+
+    def test_a_table_in_the_architecture_file_fails(self):
+        out = rules_check.embedding_problems(self.TEXT, self.TABLE, '# Architecture\n<!-- flow_closure:start -->\n')
+        self.assertEqual(len(out), 1)
+        self.assertIn('ARCHITECTURE.md', out[0])
 
 
 class ShippedSectionTest(unittest.TestCase):
     def section(self):
+        with open(os.path.join(ROOT, 'COPYING.md'), encoding='utf-8') as f:
+            return f.read()
+
+    def architecture(self):
         with open(os.path.join(ROOT, 'ARCHITECTURE.md'), encoding='utf-8') as f:
             return f.read()
 
     def test_the_shipped_section_passes_against_the_tool(self):
-        self.assertEqual(rules_check.embedding_problems(self.section(), flow_closure.run_tool(COMMIT)), [])
+        self.assertEqual(rules_check.embedding_problems(self.section(), flow_closure.run_tool(COMMIT), self.architecture()), [])
 
     @unittest.skipUnless(has_commit(COMMIT), f'commit {COMMIT} is not in this clone')
     def test_the_tool_at_the_measured_commit_prints_the_table_of_the_section(self):

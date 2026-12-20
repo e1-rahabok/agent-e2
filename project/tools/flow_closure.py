@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How far the links of the flow files reach, so the facts of ARCHITECTURE.md, section "Embedding Agent E2 in a larger system",
+"""How far the links of the flow files reach, so the facts of COPYING.md, section "Cutting Agent E2 into skills and answer quality",
 can be measured again (R-E2-042). Run: python3 project/tools/flow_closure.py [--table] [--commit REV | --root FOLDER]
 
 A flow file is a knowledge file whose retriever_guide is health-check, troubleshooting or decision-tree. The numbers:
@@ -106,7 +106,7 @@ def measure(root):
 
 
 def table(result):
-    """The measures as a Markdown table: the one place ARCHITECTURE.md holds them (R-E2-042)."""
+    """The measures as a Markdown table: the one place COPYING.md holds them (R-E2-042)."""
     return '\n'.join(['| Measure | Count |', '|---|---|'] + [f'| {k} | {v} |' for k, v in result.items()]) + '\n'
 
 
@@ -124,7 +124,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', default=ROOT, help='the folder to measure (default: this repository)')
     ap.add_argument('--commit', help='measure this commit of this repository')
-    ap.add_argument('--table', action='store_true', help='print the Markdown table that ARCHITECTURE.md holds, in place of one line for each measure')
+    ap.add_argument('--table', action='store_true', help='print the Markdown table that COPYING.md holds, in place of one line for each measure')
     a = ap.parse_args()
     if a.commit:
         with tempfile.TemporaryDirectory() as tmp:

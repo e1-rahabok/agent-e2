@@ -144,15 +144,15 @@
 <text x="1654" y="480" font-size="12" font-weight="bold" fill="#666666" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">capacity_calculator.py</text>
 <text x="1654" y="498" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">planning calculator</text>
 <rect x="1945" y="268" width="240" height="109" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>
-<text x="1954" y="286" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">host_inputs.py</text>
-<text x="1954" y="304" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">plug-in point for a host:</text>
-<text x="1954" y="319" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">what a host supplies</text>
-<text x="1954" y="334" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">model client (chat),</text>
+<text x="1954" y="286" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">pipeline_inputs.py</text>
+<text x="1954" y="304" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">plug-in point of a copy: what the</text>
+<text x="1954" y="319" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">program that runs the pipeline</text>
+<text x="1954" y="334" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">supplies: model client (chat),</text>
 <text x="1954" y="349" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">facts (caller_facts.py),</text>
 <text x="1954" y="364" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">search (Retriever)</text>
 <rect x="1945" y="392" width="240" height="79" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>
 <text x="1954" y="410" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">caller_facts.py</text>
-<text x="1954" y="428" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">the host's readings, sent</text>
+<text x="1954" y="428" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">the caller's readings, sent</text>
 <text x="1954" y="443" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">in the question as JSON;</text>
 <text x="1954" y="458" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">read by the calculators</text>
 <rect x="1185" y="392" width="220" height="94" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>

@@ -20,7 +20,7 @@ import topic_decision  # noqa: E402
 import expert_agent  # noqa: E402
 import public_web_lookup  # noqa: E402
 import user_suggestions  # noqa: E402
-import host_inputs  # noqa: E402
+import pipeline_inputs  # noqa: E402
 import caller_facts  # noqa: E402
 import kpi_calculator  # noqa: E402
 import case_reading  # noqa: E402
@@ -167,7 +167,7 @@ class AnswerShapeTest(unittest.TestCase):
         full = answer_service.question_text(body, lead='Cluster Performance fell to 42%.')
         read = caller_facts.without_rules(full)
         self.assertIn(answer_service.SCREEN_RULES, full)
-        self.assertNotIn(host_inputs.RULES_HEADING, read)
+        self.assertNotIn(pipeline_inputs.RULES_HEADING, read)
         self.assertNotIn('fell to 42%', read)                         # the opening is an instruction too
         self.assertTrue(read.startswith('List the metrics that Cluster Performance does not use.'))
         self.assertIn('The person asking is', read)

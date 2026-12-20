@@ -4,162 +4,31 @@
 | Component | Design document |
 |---|---|
 | Model | [benchmark/models.md](benchmark/models.md): which frozen model to ship, size and hardware |
-| Harness and agent | [harness/README.md](harness/README.md) (the software around the model) and [harness/AGENT.md](harness/AGENT.md) (the agent it hosts) |
+| Harness and agent | [harness/README.md](harness/README.md) (the software around the model) and [harness/AGENT.md](harness/AGENT.md) (the agent that runs inside it) |
 | Knowledge | [KNOWLEDGE-ENGINEERING.md](KNOWLEDGE-ENGINEERING.md): what the knowledge is and how to write it |
 
 - Why the system can win, and what it must do, is in [MISSION.md](MISSION.md).
 
-## Agent E2 in PCM
-Agent E2 is the knowledge service of [PCM](https://github.com/e1-rahabok/private-cloud-manager) (Private Cloud Manager). It stays a logically independent application: its own repository, tests, benchmark and process. Its releases are the workspace's ([ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md)). PCM is its main caller and holds none of its logic ([PCM D-078](https://github.com/e1-rahabok/private-cloud-manager/blob/main/decisions.md)).
+## The service
+Agent E2 stays a logically independent application: its own repository, tests, benchmark and process. Its releases are the workspace's ([ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md)). A program uses it in one of two ways: by calling it, through the service below, as PCM and isvara.io do, or by copying parts of it ([COPYING.md](COPYING.md)). How PCM calls it is in PCM's [calling-agent-e2.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/pcm/core/design-notes/calling-agent-e2.md); how isvara.io calls it is in isvara's [calling-agent-e2.md](https://github.com/e1-rahabok/isvara/blob/main/architecture/calling-agent-e2.md).
 
-![Agent E2 in PCM: PCM and Agent E2 as two processes, the HTTP calls between them, and the model server](images/agent-e2-in-pcm.svg)
-
-<details>
-<summary>Text of the diagram, for readers that cannot see it</summary>
-
-**Agent E2 in PCM.** Two repositories, two processes. PCM calls Agent E2 over HTTP; Agent E2 calls no PCM code, database or endpoint.
-Colour key: grey = PCM; blue = Agent and harness; green = Knowledge; orange = Model.
-
-Boxes, nested as drawn:
-- n1 **PCM**: Separate repository and process
-  - n2 **Screens and the Agent E2 panel** (PCM)
-  - n3 **Data** (PCM): VCF Operations, synthetic ACME.
-  - n4 **Identity, roles, conversation and topics** (PCM): The caller keeps the conversation.
-- n5 **Agent E2**: This repository
-  - n6 **harness/answer_service.py** (Agent and harness): POST /v1/answer, /v1/suggest, /v1/topic GET /v1/health
-  - n7 **Agent and harness** (Agent and harness): Case, reading plan, tools, verifier.
-  - n8 **ai-knowledge/** (Knowledge): Read by the agent through the harness.
-- n9 **Model server** (Model): Local GPU. Lab: gateway.
-
-Arrows (from, to, label):
-- n6 harness/answer_service.py --> n7 Agent and harness
-- n7 Agent and harness --> n8 ai-knowledge/
-- n7 Agent and harness --> n9 Model server: OpenAI-compatible API
-- n1 PCM --> n5 Agent E2: question, facts (screen and KPI series), role, history, topic_choice
-- n5 Agent E2 --> n1 PCM: lead, answer, files read, computed, topic, shape, knowledge commit
-
-Arrows: `-->` solid, `..>` dashed.
-
-</details>
-
-| Owner | Owns |
-|---|---|
-| PCM | Every screen, the data and its connectors (VCF Operations), actions, the user's identity and role, the conversation (topics and turns, kept per context), what the panel shows |
-| Agent E2 | Domain knowledge and every domain decision: the knowledge base, catalog bands and KPI change levels, the reading plan, the flows, the calculator, the opening (`lead`, written by code), the suggested questions by situation, whether a question continues the topic, the answer shape, the model call |
-
-- One way only. PCM calls Agent E2; Agent E2 imports no PCM code, reads no PCM database and calls no PCM endpoint. It knows PCM only as JSON on its endpoint. `harness/` depends on no folder outside the product (section Repository).
-- One owner per domain rule. PCM computes no verdict, band or drop (PCM D-103, D-124): a domain rule in PCM would be a second copy that drifts from the knowledge base.
-- Stateless. The service stores nothing. The caller keeps the conversation and sends the current topic's earlier turns (`history`); Agent E2 decides whether the new question continues it ([`harness/topic_decision.py`](harness/topic_decision.py)) and reports the decision, so the caller can show it and undo it (PCM D-128, D-129).
+- One way only. A caller calls Agent E2; Agent E2 imports no caller's code, reads no caller's database and calls no caller's endpoint. It knows a caller only as JSON on its endpoint. `harness/` depends on no folder outside the product (section Repository).
+- One owner per domain rule. Agent E2 owns the domain knowledge and every domain decision: the knowledge base, catalog bands and KPI change levels, the reading plan, the flows, the calculators, the opening (`lead`, written by code), the suggested questions by situation, whether a question continues the topic, the answer shape and the model call. A caller computes no verdict, band or drop: a domain rule in a caller would be a second copy that drifts from the knowledge base.
+- Stateless. The service stores nothing. The caller keeps the conversation and sends the current topic's earlier turns (`history`); Agent E2 decides whether the new question continues it ([`harness/topic_decision.py`](harness/topic_decision.py)) and reports the decision, so the caller can show it and undo it.
 - Facts are data. The caller's live facts go below the question under a fixed heading, never as instructions. Web lookup is off in the service, so live facts never reach a search.
-- The contract is the endpoint, not PCM. Any caller that sends a question, with or without facts, gets the same pipeline. What is written for a screen (the screen rules, the opening, the rewrites that remove data words and repeated figures) applies only when facts are sent. Fields that describe a PCM screen (`screen`, `drill_down`, `parts_at_worst`, `parts_hourly`) are optional inputs, documented in [`harness/answer_service.py`](harness/answer_service.py) and PCM `pcm/l2/spec/pages/frame.md`.
-- Runs without PCM. The benchmark, the retrieval check and the unit tests use no PCM. The service runs alone (`python3 harness/answer_service.py`) and answers `curl`.
+- The contract is the endpoint. Any caller that sends a question, with or without facts, gets the same pipeline. What is written for a screen (the screen rules, the opening, the rewrites that remove data words and repeated figures) applies only when facts are sent. Fields that describe a screen (`screen`, `drill_down`, `parts_at_worst`, `parts_hourly`) are optional inputs, documented in [`harness/answer_service.py`](harness/answer_service.py).
+- Runs alone. The benchmark, the retrieval check and the unit tests use no caller. The service runs alone (`python3 harness/answer_service.py`) and answers `curl`.
 - Same pipeline as the proof. The service wraps `answer_modes.converse('agent-e2', ...)`, the pipeline the benchmark scores. The service-only layers (opening, screen rules, rewrites, topic decision, suggestions) are checked by unit tests and [`benchmark/runner/topic_check.py`](benchmark/runner/topic_check.py), not by the benchmark score.
-- Versioned answers. Every answer names the model and the `knowledge_commit`, so a PCM screen ties an answer to one exact knowledge base.
-- Deployment: a second service next to PCM (lab: the same VM, systemd unit `agent-e2`, its own checkout in `/opt/agent-e2`, loopback `127.0.0.1:8090`; PCM `deploy/install-agent-e2.sh`). When it is down, PCM works and its panel says Agent E2 is not available.
-- One repository later (PCM D-078, open). If this repository moves into PCM, the boundary stays the folder and the endpoint, not the repository; the knowledge base stays authored, not generated from a specification.
+- Versioned answers. Every answer names the model and the `knowledge_commit`, so a caller ties an answer to one exact knowledge base.
 
-## Embedding Agent E2 in a larger system
-- Who this is for. A builder who ships Agent E2's pipeline inside a larger program, as source code, with no network call and no screen. PCM and isvara.io reach Agent E2 over the service instead (section Agent E2 in PCM); both are the examples of how a caller uses it. The design choices are in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md).
-- What the host copies. `harness/` and the text of `ai-knowledge/` (the Markdown files and the catalog YAML). It does not copy `project/`, `benchmark/`, `human-knowledge/` or `images/`, nor the 216 images that sit beside the knowledge files: the code never sends them to a model. Python dependencies: [`requirements.txt`](requirements.txt).
-- The one call. `answer_modes.converse('agent-e2', client, model, turns, images, cfg, retriever, history, shape, first_file)` in [`harness/answer_modes.py`](harness/answer_modes.py).
-  - In: `turns` is the question, or the question, Agent E2's clarifying questions and the person's reply; `history` is the earlier turns of the same topic; `cfg` is a settings dictionary (see [`harness/service_config.yaml`](harness/service_config.yaml)).
-  - Out: a dictionary with `type` (`clarify` or `answer`), `result` (the answer text and its fields), `used` (the knowledge files read) and `trace` (one entry for each stage).
-  - `answer_modes.answer` is the same call for one question, returning the result, the files used and the trace.
-- What the host supplies. Three things, defined in [`harness/host_inputs.py`](harness/host_inputs.py), which imports nothing else of the harness:
-  - the model client: one method, `chat`, which every stage uses to reach a model; `model_client.py` holds a gateway client, a local client and an offline mock;
-  - the facts: the host's live readings, sent inside the question as one JSON object; a host with no readings sends none;
-  - the search: the retriever, built with `knowledge_search.Retriever(*knowledge_loader.load())`, which finds knowledge files and follows their links.
-### The call in detail
-- Signature. `answer_modes.converse(mode, client, model, turns, images, cfg, retriever, history=None, shape=None, first_file=None)`. A host can call it from its own process; no server and no network call between the host and Agent E2 are needed.
-- Inputs, one line each:
-  - `mode`: always `'agent-e2'`; any other value raises an error.
-  - `client`: the model client the host supplies (see below).
-  - `model`: the model name the client understands, such as `google/gemma-4-31b-it`.
-  - `turns`: a list of strings. One item is the question. Three items are the question, Agent E2's clarifying questions and the person's reply; with three, the call answers and does not ask again.
-  - `images`: a list of image parts in the chat format, `{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,...'}}`; an empty list when there are none. A CSV file goes into the question text.
-  - `cfg`: the settings dictionary, normally the loaded [`harness/service_config.yaml`](harness/service_config.yaml). The host may change the model, the search size and the model window there.
-  - `retriever`: the search over the knowledge base (see below).
-  - `history`: the earlier turns of the same topic, `[{'question': ..., 'answer': ...}]`, oldest first and uncut; `None` when the question starts a new topic. The host keeps the conversation; Agent E2 stores nothing.
-  - `shape`: the answer shape when the host has already decided it; `None` lets Agent E2 decide.
-  - `first_file`: the id of a knowledge file to read first, for a reader who has that article open; `None` otherwise.
-- Output, a dictionary:
-  - `type`: `'answer'` or `'clarify'`. On `'clarify'` the host shows `questions`, collects the reply and calls again with three `turns`.
-  - `result`: the model's reply. `result['content']` is the text to show.
-  - `used`: the ids of the knowledge files read, so the host can cite them.
-  - `trace`: one entry for each stage, for review and for a progress display. A host that shows nothing ignores it.
-- Who supplies what:
-  - the host supplies the model client (an object with the one method `chat`); `model_client.GatewayClient` is a ready one for an OpenAI-compatible gateway, and a local model server needs a client with the same method;
-  - the host supplies its live facts, if any, as one JSON object written into the question text under `host_inputs.FACTS_HEADING`; the facts are data and the model never reads them as instructions;
-  - the host builds the retriever from the knowledge files it copied, with the two lines in the example;
-  - Agent E2 supplies the knowledge, the flows, the calculators and every prompt. The host writes none of them.
-- Where the call runs. The call is synchronous and can take from several seconds to a few minutes, because one answer makes several model calls (reading, plan, answer, check). A host that serves a web page runs it in a worker, or uses the service (`answer_service.py`), which runs it as a job.
-- Smallest working example, from the repository root:
-
-```python
-import sys; sys.path.insert(0, 'harness')
-import yaml, answer_modes, knowledge_loader, knowledge_search, model_client
-
-cfg = yaml.safe_load(open('harness/service_config.yaml'))
-client = model_client.GatewayClient(cfg['gateway'])           # reads AI_GATEWAY_API_KEY
-retriever = knowledge_search.Retriever(*knowledge_loader.load())
-
-out = answer_modes.converse('agent-e2', client, cfg['model'],
-                            ['Why is VM web03 slow?'], [], cfg, retriever)
-if out['type'] == 'clarify':
-    print(out['questions'])          # ask the person, then call again with three turns
-else:
-    print(out['result']['content'])  # the answer
-    print(out['used'])               # knowledge files read
-```
-
-- The path of one call, in order: the host calls `converse`; Agent E2 reads the question into a case (model call), plans which knowledge files to read, runs the calculators on any facts, writes the answer (model call), checks it, and returns the dictionary. Every model call goes through the host's `client`; every file read comes from the host's copy of `ai-knowledge/`.
-
-- The pieces that run without the agent. The exact computations are modules a host can import alone: `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py` and `capacity_calculator.py`. The answer is built stage by stage in `case_reading.py`, `reading_plan.py`, `computed_facts.py`, `answer_writing.py` and `answer_followup.py`, so a host reads or replaces one stage.
-
-### The scope file
-- Why it exists. A host, a caller and the model need one table of the boundary. Without it each caller guesses which questions Agent E2 answers, and PCM, isvara.io and a larger program each keep a list that drifts.
-- What it is. [`ai-knowledge/catalog/scope.yaml`](ai-knowledge/catalog/scope.yaml), one hand-written file with four lists and no VMware fact: `answered_with_flow` (a symptom or decision that follows a flow), `answered_from_knowledge` (an area read without a flow), `thin` (inside Day 2, but the knowledge is small) and `outside_scope` (not Day 2, with the words Agent E2 gives). Each flow file has one entry; [`project/tools/scope_check.py`](project/tools/scope_check.py) fails otherwise, and a check in the workspace fails when a flow that PCM, isvara.io or PCM-Adapter names has no entry.
-- How a caller uses it. It reads the file, matches a question to an entry, and uses the entry:
-  - PCM: the examples of an entry are the suggested questions for a screen, and the `flow` of an entry is the flow PCM passes with a question (planned);
-  - isvara.io: the Ask screen reads the file to know which questions Agent E2 answers (planned);
-  - a larger program: it routes a question to Agent E2 only when an entry fits, and shows the `answer` of an `outside_scope` entry otherwise.
-- Examples are wordings that test the model's reading of a question. A caller never matches them as patterns.
+## The scope file
+- Why it exists. A caller, a copy and the model need one table of the boundary. Without it each of them guesses which questions Agent E2 answers, and each keeps a list that drifts.
+- What it is. [`ai-knowledge/catalog/scope.yaml`](ai-knowledge/catalog/scope.yaml), one hand-written file with four lists and no VMware fact: `answered_with_flow` (a symptom or decision that follows a flow), `answered_from_knowledge` (an area read without a flow), `thin` (inside Day 2, but the knowledge is small) and `outside_scope` (not Day 2, with the words Agent E2 gives). Each flow file has one entry; [`project/tools/scope_check.py`](project/tools/scope_check.py) fails otherwise, and a check in the workspace fails when a flow that a caller names has no entry.
+- Who reads it. A caller reads the file, matches a question to an entry and uses the entry; a copy does the same with its own copy of the file. Examples are wordings that test the model's reading of a question. Nobody matches them as patterns.
 - Agent E2 does not read the file while it answers in release 1.0. Reading it at answer time waits until after release 1.0.
 
-### Cutting Agent E2 into skills and answer quality
-- Measured at commit 51cecbb with `python3 project/tools/flow_closure.py --table --commit 51cecbb`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
-- Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
-
-<!-- flow_closure:start -->
-| Measure | Count |
-|---|---|
-| knowledge files | 296 |
-| flow files | 28 |
-| files each flow reaches, all links, fewest | 284 |
-| files each flow reaches, all links, most | 285 |
-| files all flows reach together, all links | 288 |
-| flows in the largest group with the same mechanism-link block | 13 |
-| files in that block | 156 |
-| flows that reach at least one file of that block | 27 |
-| core files under 10 or more flows, mechanism links | 156 |
-| most flows that reach one file, mechanism links | 23 |
-| benchmark questions | 299 |
-| benchmark questions with a flow file as main file | 27 |
-| flow files that name a threshold id | 3 |
-| flow files that name a metric key | 16 |
-<!-- flow_closure:end -->
-
-- What a cut into one skill for each flow meets, by the measure in the table:
-  - Following links from a flow, each flow reaches nearly every knowledge file, so one skill for each flow copies nearly the whole base.
-  - Following only the mechanism links (`internal_derive`, `same_name`, `same_meaning`), many flows reach exactly the same block of files. A skill for each flow copies that block again, or leaves a flow without the files that explain its metrics.
-  - Core files sit under many flows. A fix to one of them has to reach every skill that copied it.
-  - Few benchmark questions have a flow file as their main file. The other questions have a metric, concept or setting file as their main file, so a set of flow skills does not cover them.
-  - Some flows name threshold ids and metric keys, while the threshold values sit in the catalog. A skill that copies a flow has to copy the catalog rows it names, or the numbers go missing.
-- A short `SKILL.md` that calls Agent E2 is fine. It holds the call and the scope file, and the pipeline stays whole.
-
-### Host agent with Agent E2's tools only
-- A host agent that holds Agent E2's tools and nothing else is rejected. The measured gain over the model alone belongs to the whole pipeline: the reading plan, the exact computations, the gap check and the verifier, in code ([`harness/AGENT.md`](harness/AGENT.md), section 2, gives the measured points).
-- The same section records a model that chose its own reads: it searched in circles, did not open the files it found, and gained nothing over one search. A host agent that holds Agent E2's tools and decides alone repeats that design.
+## Copying Agent E2
+- A program that takes a copy of parts of the code and the knowledge reads [COPYING.md](COPYING.md): what to take, what to supply, what it then owns, and what cutting Agent E2 into skills does to the answer.
 
 ## Repository
 
@@ -202,7 +71,7 @@ Arrows: `-->` solid, `..>` dashed.
 
 - Product: what runs at the customer site.
   - `ai-knowledge/`: Level 400 mechanisms, metrics, misconceptions and flows (health checks, troubleshooting, decision trees), plus exact data in [`ai-knowledge/catalog/`](ai-knowledge/catalog). Up-front text and domain code in `harness/` act on it ([`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), section 2). Version 1.0 covers vSphere 9.1 metrics, the VCF Operations metrics and models computed on vSphere objects, and the Guest OS layer, for performance and capacity. The end scope is the private cloud stack (vSAN, NSX, Kubernetes, and VCF Operations beyond its vSphere metrics).
-  - `harness/`: the software around the model. It holds hybrid retrieval, link expansion, the exact tools (catalog lookup and calculator; the planning calculator and the flow executor are built but not yet called by the agent), the answer verifier, web fetch and search, and the agent itself. It also holds the service for callers ([`harness/answer_service.py`](harness/answer_service.py), section Agent E2 in PCM) and its parts: the topic decision, the answer shape and the suggested questions. It reads `ai-knowledge/` and depends on no other folder.
+  - `harness/`: the software around the model. It holds hybrid retrieval, link expansion, the exact tools (catalog lookup and calculator; the planning calculator and the flow executor are built but not yet called by the agent), the answer verifier, web fetch and search, and the agent itself. It also holds the service for callers ([`harness/answer_service.py`](harness/answer_service.py), section The service) and its parts: the topic decision, the answer shape and the suggested questions. It reads `ai-knowledge/` and depends on no other folder.
   - Agent: the expert's procedure as code, a neuro-symbolic expert system ([`harness/AGENT.md`](harness/AGENT.md)). It reads the question into a case, plans the reading set from the knowledge base's map ([`harness/reading_plan.py`](harness/reading_plan.py)), runs the exact tools, decides whether to ask, calls the model to read and write, and checks the answer.
   - Model: an open-weight vision model on local GPUs, chosen by the benchmark ([`benchmark/models.md`](benchmark/models.md)). It is not stored here.
 - Proof: shows that the product works by passing the benchmark. A higher score than a frontier model is an outcome, not a goal.
@@ -238,7 +107,7 @@ Boxes, nested as drawn:
   - n18 **upfront_knowledge.py**: up-front block, 3K tokens max misconceptions marked up_front confusable pairs (glossary)
   - n19 **model_client.py**: the model client (see the model band)
   - n20 **answer_check.py**: hard: no ANSWER line, letter not an option, Unsure mixed: one repair soft: no REASON, unknown file id, ungrounded number: recorded only
-  - n21 **host_inputs.py**: plug-in point for a host: what a host supplies model client (chat), facts (caller_facts.py), search (Retriever)
+  - n21 **pipeline_inputs.py**: plug-in point of a copy: what the program that runs the pipeline supplies: model client (chat), facts (caller_facts.py), search (Retriever)
   - n22 **Operator**: question, screenshots, links benchmark runner (Proof): same path, kind choice, same budgets
   - n23 **answer_shape.py**: explain, advise, diagnose, general; code reads the user's words, else the case next steps: diagnose only
   - n24 **user_terms.py**: match: rows ranked by hits case_labels: from screenshots query words, files, notes
@@ -247,7 +116,7 @@ Boxes, nested as drawn:
   - n27 **public_web_lookup.py**: URLs in the question: fetch current-fact words: vendor search system names dropped, private IPs refused, trim 2K
   - n28 **topic_decision.py**: continues the topic, or new: user choice, then code, then one model call continuing: earlier turns sent
   - n29 **flow_executor.py**: steps of a flow file run the steps in code
-  - n30 **caller_facts.py**: the host's readings, sent in the question as JSON; read by the calculators
+  - n30 **caller_facts.py**: the caller's readings, sent in the question as JSON; read by the calculators
   - n31 **capacity_calculator.py**: planning calculator
 - n32 **Agent**: via computed_facts.py | search, links | lookup | ask rule | up-front | issues, repair prompt | expert_agent.py (70 lines): | prepare, write only; | answer_modes.py; stage files | case_reading, reading_plan, | computed_facts, | answer_writing, answer_followup | prepare: stages 1-4; | write: stages 5-6 | 3 gap, once | 4 repair, once | Consensus, kind choice | answer_modes._consensus: n samples | on one reading set | next sample: | same letters? | stages 5-6 again | agreed, or n = 1 | disagree or Unsure | 2 the draft | case, reading set, computed facts into the prompt
   - n33 **1 Understand**: case_reading.understand model reads question + images into the case: JSON schema UNDERSTAND, temperature 0 parse_case: known fields only; not JSON: code-only case reading_plan.objects_in: code reads object words, always
@@ -326,7 +195,7 @@ Arrows: `-->` solid, `..>` dashed.
 - Orange lines are the model calls: 1 is the case (temperature 0) and 2 the draft. Calls 3 (the gap follow-up) and 4 (the repair) fire only when the agent finds a gap or a hard verifier issue. Consensus repeats 5 and 6 on the same reading set.
 - Purple dashed lines show agent code calling a tool. The model calls no tool and never chooses a file.
 - Grey dashed lines are built but not yet called: the `flow_executor.py` executable steps and the `capacity_calculator.py` planning calculator.
-- Source: [`project/tools/product_diagram.py`](project/tools/product_diagram.py) draws the SVG. Change it along with any change to `harness/` that the diagram shows, and run it from the repository root. The diagram is laid out by hand, not with Mermaid, because Mermaid's automatic layout pulled the stages out of order at this size. The Agent E2 in PCM and Repository diagrams are drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py) in the same way.
+- Source: [`project/tools/product_diagram.py`](project/tools/product_diagram.py) draws the SVG. Change it along with any change to `harness/` that the diagram shows, and run it from the repository root. The diagram is laid out by hand, not with Mermaid, because Mermaid's automatic layout pulled the stages out of order at this size. The Repository diagram is drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py) in the same way.
 
 ## 1. Parts
 | Part | What it is | Where | What it decides |
@@ -401,7 +270,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
     3. No outbound access from the Agent E2 VM. Agent E2 says it cannot read the page and asks the user to paste the relevant text; answers come from the knowledge base.
   - Every option keeps the rule that no customer data leaves the site.
 - The benchmark reaches the same open-weight models through the Vercel AI Gateway; at a customer site, [`harness/model_client.py`](harness/model_client.py) points at the local server instead. The harness code is the same.
-- The deployment is the Agent E2 service next to PCM (section Agent E2 in PCM) and the model server on a GPU VM (passthrough or vGPU) on the customer's own VCF; both can share one VM. VMware Private AI Foundation with NVIDIA is the natural platform (to verify against current product documentation).
+- The deployment is the Agent E2 service next to its callers (section The service) and the model server on a GPU VM (passthrough or vGPU) on the customer's own VCF; both can share one VM. VMware Private AI Foundation with NVIDIA is the natural platform (to verify against current product documentation).
 - The assistant's own GPU VM is monitored by the same rules: [`ai-knowledge/vsphere/technology/gpu/gpu-monitoring.md`](ai-knowledge/vsphere/technology/gpu/gpu-monitoring.md).
 
 ## 6. Harness checks
@@ -418,7 +287,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 - Reading a wrong answer: if the needed file is not in context, it is a retrieval or knowledge problem; if the file is in context but the answer is wrong, it is a model or prompt problem; if the file is missing from the knowledge base, it is a knowledge gap.
 
 ## 7. Status
-- Milestones and what is built are in [`project/plan.md`](project/plan.md). Not built yet: the rest of the agent's build order ([`harness/AGENT.md`](harness/AGENT.md), section 7), query rewriting with glossary synonyms, and the offline bundle. Screenshots are read in 1.0, and the screen library comes in 1.1. Data files come in 1.2. Live VCF Operations data reaches Agent E2 only through its caller: PCM owns the connector, and Agent E2 has none of its own (section Agent E2 in PCM). Release 1.0 needs PCM to call Agent E2 through the service ([`project/plan.md`](project/plan.md), section On-premises deployment).
+- Milestones and what is built are in [`project/plan.md`](project/plan.md). Not built yet: the rest of the agent's build order ([`harness/AGENT.md`](harness/AGENT.md), section 7), query rewriting with glossary synonyms, and the offline bundle. Screenshots are read in 1.0, and the screen library comes in 1.1. Data files come in 1.2. Live VCF Operations data reaches Agent E2 only through its caller: PCM owns the connector, and Agent E2 has none of its own (section The service). Release 1.0 needs PCM to call Agent E2 through the service ([`project/plan.md`](project/plan.md), section On-premises deployment).
 
 ## 8. Local LLM use
 - The design target is a local LLM with a small context window and retrieval-augmented generation (RAG). The knowledge base is the retrieval corpus. No fine-tuning is assumed.

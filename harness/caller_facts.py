@@ -1,7 +1,7 @@
 """The caller's facts, read by code: where they sit in the question and what series, parts and figures they hold.
 
 A calculator module (R-E2-039): it imports no agent, no model client and no service. Inputs: a question string that may carry
-the caller's facts as one JSON object below host_inputs.FACTS_HEADING (PCM sends them with each question). Outputs: the
+the caller's facts as one JSON object below pipeline_inputs.FACTS_HEADING (PCM sends them with each question). Outputs: the
 question without the caller's answer rules (without_rules), the facts as a dict (facts_in), and the pieces of them that the
 calculators read: KPI series (series), parts at one point (part_sets), figures (figure_rows), hourly sub-metrics
 (hourly_rows), times and spans (time_of, point_minutes, duration, parse_time, nearest_index).
@@ -10,7 +10,7 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from host_inputs import FACTS_HEADING, RULES_HEADING
+from pipeline_inputs import FACTS_HEADING, RULES_HEADING
 
 
 def without_rules(question):
