@@ -13,6 +13,7 @@ REQUIRED = {
     'outside_scope': ('id', 'what', 'examples', 'source', 'answer'),
 }
 
+ROADMAP_VALUE = 'after release 1.0'  # the one value of an outside_scope entry's roadmap field (R-E2-041)
 LISTS_MAY_BE_EMPTY = ('entered_from', 'hands_off_to')  # a flow nothing hands off to or from writes []
 
 
@@ -47,6 +48,8 @@ def problems(scope, flows, ids, kb):
                 if e['id'] in seen:
                     out.append(f'scope.yaml: id {e["id"]} is in {seen[e["id"]]} and {name}')
                 seen[e['id']] = name
+            if name == 'outside_scope' and 'roadmap' in e and e['roadmap'] != ROADMAP_VALUE:
+                out.append(f'scope.yaml: {who} has roadmap {e["roadmap"]!r}; the only value is {ROADMAP_VALUE!r}')
             if name == 'answered_from_knowledge' and not (e.get('folders') or e.get('files')):
                 out.append(f'scope.yaml: {who} names no folders or files')
             for f in _names(e, 'folders'):

@@ -79,6 +79,12 @@ class ScopeCheckTest(unittest.TestCase):
             out = self.broken(lambda s: s['outside_scope'][0].pop(k))
             self.assertTrue(any(f'outside_scope entry o has no {k}' in m for m in out), out)
 
+    def test_outside_scope_roadmap_value_is_checked(self):
+        ok = self.broken(lambda s: s['outside_scope'][0].update(roadmap='after release 1.0'))
+        self.assertEqual(ok, [])
+        out = self.broken(lambda s: s['outside_scope'][0].update(roadmap='soon'))
+        self.assertTrue(any("roadmap 'soon'" in m for m in out), out)
+
     def test_flow_entry_without_example_fails(self):
         out = self.broken(lambda s: s['answered_with_flow'][0].pop('examples'))
         self.assertTrue(any('has no examples' in m for m in out), out)
