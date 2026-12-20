@@ -127,26 +127,26 @@ else:
 - Agent E2 does not read the file while it answers in release 1.0. Reading it at answer time waits until after release 1.0.
 
 ### Cutting Agent E2 into skills and answer quality
-- Measured at commit 63913bb with `python3 project/tools/flow_closure.py --table --commit 63913bb`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
+- Measured at commit 947e975 with `python3 project/tools/flow_closure.py --table --commit 947e975`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
 
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 290 |
-| flow files | 22 |
-| files each flow reaches, all links, fewest | 282 |
-| files each flow reaches, all links, most | 282 |
-| files all flows reach together, all links | 282 |
-| flows in the largest group with the same mechanism-link block | 9 |
-| files in that block | 113 |
-| flows that reach at least one file of that block | 21 |
-| core files under 10 or more flows, mechanism links | 113 |
-| most flows that reach one file, mechanism links | 18 |
+| knowledge files | 292 |
+| flow files | 24 |
+| files each flow reaches, all links, fewest | 284 |
+| files each flow reaches, all links, most | 284 |
+| files all flows reach together, all links | 284 |
+| flows in the largest group with the same mechanism-link block | 13 |
+| files in that block | 157 |
+| flows that reach at least one file of that block | 23 |
+| core files under 10 or more flows, mechanism links | 157 |
+| most flows that reach one file, mechanism links | 20 |
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
 | flow files that name a threshold id | 1 |
-| flow files that name a metric key | 8 |
+| flow files that name a metric key | 11 |
 <!-- flow_closure:end -->
 
 - What a cut into one skill for each flow meets, by the measure in the table:

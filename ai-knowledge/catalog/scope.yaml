@@ -45,7 +45,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/ms-windows-slow
     entered_from: [vm-slow]
-    hands_off_to: []
+    hands_off_to: [guest-os-memory-pressure]
     examples:
       - Task Manager shows 100% CPU on our Windows VM. Is vSphere the cause?
       - The SQL team sees high disk queue in PerfMon. Is it the storage?
@@ -57,7 +57,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/linux-os-slow
     entered_from: [vm-slow]
-    hands_off_to: []
+    hands_off_to: [guest-os-memory-pressure]
     examples:
       - top shows a high load average on app02. Is ESXi starving it?
       - iostat shows high await on our Linux VM. What next?
@@ -123,11 +123,33 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/memory/vm-memory-latency-high
-    entered_from: [vm-slow, vm-health-check, esxi-health-check]
-    hands_off_to: [memory-tiering-slowing-host]
+    entered_from: [vm-slow, vm-health-check, esxi-health-check, guest-os-memory-pressure]
+    hands_off_to: [memory-tiering-slowing-host, esxi-memory-pressure]
     examples:
       - Memory Contention is 3% on ACB001. Why?
       - The VM is swapping at the host level. What is the cause?
+
+  - id: guest-os-memory-pressure
+    question: The Guest OS pages heavily, free memory is low, or an application runs out of memory.
+    object: VirtualMachine
+    kind: troubleshooting
+    flow: guest-os/memory/guest-os-memory-pressure
+    entered_from: [windows-slow, linux-slow]
+    hands_off_to: [vm-memory-latency]
+    examples:
+      - Windows shows high page-out and a long disk queue. Is it memory?
+      - Linux swaps on app02 while the host has free memory. Why?
+
+  - id: esxi-memory-pressure
+    question: The worst VM Memory Latency on a host is high, or the host memory State is Soft or worse.
+    object: HostSystem
+    kind: troubleshooting
+    flow: vsphere/technology/memory/esxi-memory-pressure
+    entered_from: [vm-memory-latency, esxi-health-check]
+    hands_off_to: [memory-tiering-slowing-host, host-disk-latency, cluster-health-check]
+    examples:
+      - Several VMs on esx07 are ballooned. Is the host short of memory?
+      - Is the memory State of this host Soft because of VM limits or real pressure?
 
   - id: vm-disk-latency
     question: VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
@@ -179,7 +201,7 @@ answered_with_flow:
     kind: health-check
     flow: vsphere/object-types/esxi/esxi-health-check
     entered_from: []
-    hands_off_to: []
+    hands_off_to: [esxi-memory-pressure]
     examples:
       - Check the health of esx05.
       - Give me a health check of every host in PROD-CL02.
