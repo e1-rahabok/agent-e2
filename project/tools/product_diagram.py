@@ -147,9 +147,9 @@ box(X4, yb2, W4 + 15, 'exact calculators', ['counter_calculator.py', 'kpi_calcul
 box(X7, yb2, 170, 'flow_executor.py', ['steps of a flow file', 'run the steps in code'], 'notyet', h=64, mono_title=True, title_size=12)
 box(X7, yb2 + 70, 170, 'capacity_calculator.py', ['planning calculator'], 'notyet', h=48, mono_title=True, title_size=12)
 X8, W8 = 1945, 240
-box(X8, yb1, W8, 'host_inputs.py', ['plug-in point for a host:', 'what a host supplies', 'model client (chat),', 'facts (caller_facts.py),',
-                                    'search (Retriever)'], 'tool', mono_title=True)
-box(X8, yb2, W8, 'caller_facts.py', ['the host\'s readings, sent', 'in the question as JSON;', 'read by the calculators'], 'tool', mono_title=True)
+box(X8, yb1, W8, 'pipeline_inputs.py', ['plug-in point of a copy: what the', 'program that runs the pipeline', 'supplies: model client (chat),', 'facts (caller_facts.py),', 'search (Retriever)'],
+    'tool', mono_title=True)
+box(X8, yb2, W8, 'caller_facts.py', ['the caller\'s readings, sent', 'in the question as JSON;', 'read by the calculators'], 'tool', mono_title=True)
 box(X5, yb2, W5, 'public_web_lookup.py', ['URLs in the question: fetch', 'current-fact words: vendor search', 'system names dropped,',
                             'private IPs refused, trim 2K'], 'tool', mono_title=True)
 box(X1, yb2, W1, 'answer_shape.py', ['explain, advise, diagnose,', 'general; code reads the', 'user\'s words, else the case',

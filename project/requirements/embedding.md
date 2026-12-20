@@ -85,11 +85,11 @@ Why: a program uses Agent E2 in one of two ways. Calling Agent E2: it takes Agen
 
 Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting Agent E2 into skills degrades the knowledge quality". Document why we need the mapping file, and how to use it. Add it to the repo. The other repositories should use it. They become the examples of how to use Agent E2."; the author, 2026-12-20: "should be split. There is the Agent E2 architecture itself. It's covering this repository only." and "For other AI system that covers other knowledge, they typically want to white label. This should be a separate file." ([record](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-19-embeddable-agent-e2.md#calling-agent-e2-and-copying-agent-e2))
 
-- Given [ARCHITECTURE.md](../../ARCHITECTURE.md) and a new file, `COPYING.md`, at the root of the repository
+- Given [ARCHITECTURE.md](../../ARCHITECTURE.md) and a new file, [`COPYING.md`](../../COPYING.md), at the root of the repository
 - When a reader opens them
 - Then ARCHITECTURE.md covers this repository only: its parts, the service it offers any caller, and a short section on the scope file (why it exists, its four lists, and that callers and copies read it); the PCM parts of the section "Agent E2 in PCM" and the section "Embedding Agent E2 in a larger system" leave it, each with a one-line pointer to where it went
 - And COPYING.md, titled "Copying Agent E2", says what a copy takes: `harness/` and the text of `ai-knowledge/`, by stage, with its one library; it does not take `project/`, `benchmark/`, `human-knowledge/`, the images, nor the 216 knowledge images, which the code never sends to a model
-- And it gives the one call, its inputs and its outputs, and the three things the program supplies: the model client, the facts and the search (`harness/pipeline_inputs.py`, R-E2-045)
+- And it gives the one call, its inputs and its outputs, and the three things the program supplies: the model client, the facts and the search ([`harness/pipeline_inputs.py`](../../harness/pipeline_inputs.py), R-E2-045)
 - And it says what the copy then owns: the knowledge, the thresholds, the catalog, the scope file, the tests and its own answer quality; the gain measured for Agent E2 does not carry over to a copy
 - And it says how to keep the copy fresh: pin an agent-e2 commit, read the diff at each update, run the copied tests and its own answer set, measure a cut with [`project/tools/flow_closure.py`](../tools/flow_closure.py), and keep [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md)
 - And a section "Cutting Agent E2 into skills and answer quality" holds one table, between the comments `<!-- flow_closure:start -->` and `<!-- flow_closure:end -->`, which is the output of `project/tools/flow_closure.py --table` at the commit the section names (first measured at commit 63913bb of agent-e2), each measure as that tool's docstring defines it: how many knowledge files the links of the flows reach, how many flows reach one block of files through mechanism links, how many core files sit under 10 or more flows, how many benchmark questions have a flow as their main file, and how many flows name a threshold id or a metric key. The prose of the section names the measures and points to the table, and holds no measured number of its own
@@ -112,7 +112,7 @@ Source: DESIGN-38; [project/terms.md](../terms.md), section Code file names; the
 
 - Given the file that names what the program supplies, and the text of ARCHITECTURE.md, COPYING.md, this file outside this requirement, the harness's comments and docstrings, and [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml)
 - When the change is made
-- Then the file is `harness/pipeline_inputs.py`, and every import and link names it
+- Then the file is [`harness/pipeline_inputs.py`](../../harness/pipeline_inputs.py), and every import and link names it
 - And "host" in those texts means the ESXi host only; the program is "the caller" when it calls Agent E2, and "the program" or "the copy" when it runs a copy
 - And [project/terms.md](../terms.md) lists, as proposals flagged for the author, "caller" (a program that calls Agent E2 as it is, through its service and its export), "calling Agent E2" and "copying Agent E2" (a program that takes a copy of parts of the code and the knowledge and owns them)
 - And no answer changes

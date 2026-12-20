@@ -43,7 +43,7 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | `flow_executor.py` | Flow executor: a health check, troubleshooting or decision-tree file as ordered steps, one at a time, with the next step and the steps it refers to. Today read by lint (every flow parses) and the unit tests; not called by the agent until executable steps (Q-E2-166). |
 | `answer_check.py` | Hard issues (no ANSWER line, letters that are not options, Unsure mixed with others) get one repair turn. Soft issues (no REASON, unknown file id, an ungrounded number) are recorded only. |
 | `reading_plan.py` | Stage 2, the reading plan (`AGENT.md`, section 4.2): named files, search, mechanism links, one search per claim, packed by tier with best sections. Also read by the retrieval check. |
-| `host_inputs.py` | What a host supplies: model client, facts heading, retriever. Imports no other harness file. |
+| `pipeline_inputs.py` | What the program supplies: model client, facts heading, retriever. Imports no other harness file. |
 | `expert_agent.py` | The agent: runs the six stages in order (list below). Design: `AGENT.md`. |
 | `case_reading.py` | Stage 1, understand: the model reads the question and images into the case. |
 | `computed_facts.py` | Stage 3, compute: runs the calculators; returns the `Computed (exact)` block. |
@@ -71,7 +71,7 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | `test_harness.py`, `test_*.py` | Unit tests, one file for each group of modules; `test_harness.py` runs them all. |
 
 The six stages of `expert_agent.py`, one file each: 1 understand, `case_reading.py`; 2 plan, `reading_plan.py`; 3 compute, `computed_facts.py`; 4 ask, `user_clarification.py`; 5 answer, `answer_writing.py`; 6 check, `answer_followup.py`.
-- The calculator modules (`caller_facts.py`, `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py`, `capacity_calculator.py`) import no agent, no model client and no service: a host with its own agent takes them alone.
+- The calculator modules (`caller_facts.py`, `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py`, `capacity_calculator.py`) import no agent, no model client and no service: a program with its own agent takes them alone.
 - The benchmark references `baseline` (the model alone) and `web` (the model alone with web search) are in [`benchmark/runner/reference_modes.py`](../benchmark/runner/reference_modes.py): no file in `harness/` imports a benchmark file.
 - Tests: `python3 -m unittest harness/test_harness.py` runs `test_catalog_database.py`, `test_calculators.py`, `test_flow_executor.py`, `test_model_client.py`, `test_expert_agent.py` and `test_answer_service.py`; `test_support.py` holds what they share. Each file runs alone.
 

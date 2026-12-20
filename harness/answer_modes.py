@@ -6,9 +6,9 @@ verified) and open (free text); chat and chat_final are the conversation kinds o
 The benchmark references baseline (the model alone, no knowledge base) and web (the frontier reference: the model alone with
 web search, as a user meets it) are in benchmark/runner/reference_modes.py: the harness depends on no benchmark file.
 
-The one call a host makes is `answer` (one question) or `converse` (the question, one clarifying round, the reply).
-Inputs: the mode (AGENT), the model client, the model name, the question, its images, the config, the retriever (host_inputs.py
-names the three things a host supplies), the answer kind, the topic's earlier turns. Output of `answer`: (the reply, the
+The one call a caller or a copy makes is `answer` (one question) or `converse` (the question, one clarifying round, the reply).
+Inputs: the mode (AGENT), the model client, the model name, the question, its images, the config, the retriever (pipeline_inputs.py
+names the three things the program that runs the pipeline supplies), the answer kind, the topic's earlier turns. Output of `answer`: (the reply, the
 file ids read, the trace).
 """
 import answer_check

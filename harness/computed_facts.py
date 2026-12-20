@@ -3,7 +3,7 @@
 Inputs: the case (stage 1), the question text with the caller's facts, the retriever (for the catalog) and the config switch
 question_bands. Output: one text block, `Computed (exact):` and one line for each exact result, or an empty string. The model
 uses these lines and never computes again. The calculators are the modules counter_calculator.py, kpi_calculator.py and
-band_calculator.py, which a host may call alone.
+band_calculator.py, which a copy may call alone.
 """
 import band_calculator
 import catalog_database

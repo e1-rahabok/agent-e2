@@ -13,8 +13,8 @@ Code leads; the model reads and writes. One pipeline for every question, six sta
      was not read; a coverage flag (reading_plan.coverage) when nothing the question names is in the knowledge base.
 The model makes no tool calls, so no tool-call format can break and no fallback mode exists.
 
-This file runs the stages in order. What a host supplies, the model client, the facts and the search, is named in
-host_inputs.py. Inputs of `prepare`: client, model, question, images, config, trace, retriever, answer kind, prompts and the
+This file runs the stages in order. What the program that runs the pipeline supplies, the model client, the facts and the search, is named in
+pipeline_inputs.py. Inputs of `prepare`: client, model, question, images, config, trace, retriever, answer kind, prompts and the
 topic's earlier turns. Output: the prepared answer (case, files read, messages, format, shape). `write` takes it and returns
 the result and the files read.
 """

@@ -17,7 +17,7 @@ import answer_modes  # noqa: E402
 import answer_check  # noqa: E402
 import answer_prompts  # noqa: E402
 import expert_agent  # noqa: E402
-import host_inputs  # noqa: E402
+import pipeline_inputs  # noqa: E402
 import public_web_lookup  # noqa: E402
 import reading_plan  # noqa: E402
 import case_reading  # noqa: E402
@@ -636,7 +636,7 @@ class PlannerTest(unittest.TestCase):
 
 
 class FakeRetriever:
-    """A host's own search (host_inputs.Retriever): a few knowledge files, hits in a fixed order, no index, no embeddings."""
+    """A copy's own search (pipeline_inputs.Retriever): a few knowledge files, hits in a fixed order, no index, no embeddings."""
 
     class Scorer:
         def __init__(self, n):
@@ -661,8 +661,8 @@ class FakeRetriever:
         return []
 
 
-class HostPipelineTest(unittest.TestCase):
-    """A host runs the whole pipeline with its own search and a model client (R-E2-040, T-E2-040a)."""
+class CopyPipelineTest(unittest.TestCase):
+    """A copy runs the whole pipeline with its own search and a model client (R-E2-040, T-E2-040a)."""
     READY = 'vsphere/technology/cpu/metrics/virtual-motherboard/ready'
     CFG = {'temperature': 0.2, 'max_tokens': 100, 'search_k': 4, 'context_tokens': 6000, 'plan_section_tokens': 400,
            'plan_derive_n': 8, 'gap_followup': True}
@@ -676,7 +676,7 @@ class HostPipelineTest(unittest.TestCase):
     def test_the_pipeline_answers_with_a_fake_retriever_and_the_mock_client(self):
         res, used, trace = self.run_pipeline(FakeRetriever([self.READY]))
         self.assertTrue(answer_check.answer_letters(res['content']))
-        self.assertEqual(used, [self.READY])                      # the host's search decided what was read
+        self.assertEqual(used, [self.READY])                      # the copy's search decided what was read
         self.assertEqual([s['action'] for s in trace][:2], ['understand', 'plan'])
         self.assertEqual(trace[-1]['action'], 'answer')
 
@@ -746,7 +746,7 @@ def fixed_question():
              'asked_about_metric': {'name': 'Peak CPU Co-stop among any vCPU', 'unit': '%', 'now': 4.5, 'worst': {'v': 7.7, 't': 'x'},
                                     'percentile_95': 0.5}}
     return ('A 4-vCPU VM shows cpu.ready.summation = 8,000 ms in one real-time sample. Why did Cluster Risk step up?\n\n'
-            + host_inputs.FACTS_HEADING + '\n' + json.dumps(facts))
+            + pipeline_inputs.FACTS_HEADING + '\n' + json.dumps(facts))
 
 
 class FixedQuestionRecordTest(unittest.TestCase):
