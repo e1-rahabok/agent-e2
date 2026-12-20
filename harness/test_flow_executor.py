@@ -15,9 +15,9 @@ class FlowTest(unittest.TestCase):
 
     def test_step_and_reference(self):
         out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high', '2')
-        self.assertEqual((out['of'], out['next'], out['refers_to']), (7, '3', ['3']))
+        self.assertEqual((out['of'], out['next'], out['refers_to']), (8, '3', ['3']))
         first = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high', '1')
-        self.assertEqual(first['refers_to'], ['6', '2', '4', '7'])  # branch by the part of Contention that is not green (Q-E2-144)
+        self.assertEqual(first['refers_to'], ['2', '5', '6'])  # branch by the part of Contention that is not green (Q-E2-144)
 
     def test_mermaid_left_out_of_model_text(self):
         d = DOCS['vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high']

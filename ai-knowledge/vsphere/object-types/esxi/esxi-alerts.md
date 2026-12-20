@@ -12,7 +12,7 @@
 - Shared infrastructure looks at the population, not one VM. The share can mean hundreds of VMs, so the per-VM values are lower than in the VM alert ([`sp5-framework/outputs/alert-design`](../../../sp5-framework/outputs/alert-design.md), section Application team vs infrastructure team).
 - VM Peak vCPU Ready, 20-second: the acute part ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../../technology/cpu/metrics/virtual-motherboard/ready.md)).
 - VM CPU Contention, 5-minute: the sustained part ([`vsphere/technology/cpu/metrics/virtual-motherboard/contention`](../../technology/cpu/metrics/virtual-motherboard/contention.md)).
-- Remediation: the VMs hit, by [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
+- Remediation: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high`](../../technology/cpu/troubleshooting/esxi-cpu-contention-high.md) for the host, and [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md) for each VM hit.
 
 ## ESXi CPU consumption
 - Detects: the host runs out of CPU capacity.
