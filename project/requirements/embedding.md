@@ -59,7 +59,7 @@ No run of the answer set is needed: no answer changes (DESIGN-31).
 
 Why: a host, a caller and the model itself need one table of the boundary: which questions Agent E2 answers by following a flow, which it answers from knowledge, which are too thin, and which are outside Day 2. Without it, each caller guesses, and PCM, isvara.io and a larger program each keep their own list that drifts.
 
-Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowledge, such VMware or CPU. The scope file seems to be part of ai-knowledge. You decide as you are the architect."; SCOPE-2 (Day 2 only).
+Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowledge, such VMware or CPU. The scope file seems to be part of ai-knowledge. You decide as you are the architect."; SCOPE-2 (Day 2 only); the author, 2026-12-20: "outside scope. Mark them as future roadmap" (vSAN, NSX and a VM that is down).
 
 - Given [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml), one hand-written file beside the catalog, which holds no VMware fact
 - When it is read
@@ -67,7 +67,7 @@ Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowl
   - `answered_with_flow`: one entry for each flow, with `id`, `question`, `object`, `kind` (troubleshooting, health-check or decision-tree), `flow` (the knowledge id), `entered_from`, `hands_off_to` and `examples`
   - `answered_from_knowledge`: one entry for each area, with `id`, `question`, `folders` or `files`, and `examples`
   - `thin`: one entry for each topic inside Day 2 whose knowledge is too small for a confident answer, with `id`, `what`, `holds` and `source`
-  - `outside_scope`: one entry for each kind of question outside Day 2, with `id`, `what`, `examples`, `source` and `answer`, the words Agent E2 gives
+  - `outside_scope`: one entry for each kind of question outside Day 2, with `id`, `what`, `examples`, `source` and `answer`, the words Agent E2 gives, and `roadmap` when the author has planned the knowledge for a later release, with the value `after release 1.0`
 - And each example is a wording used to test the model's reading of a question, never a pattern that code matches
 - And the rules lint, [project/tools/rules_check.py](../tools/rules_check.py), fails when a flow file has no entry or more than one, when a file, folder or entry id that the file names does not exist, and when an entry lacks a field that its list names above
 - And the build writes the first version from the draft in the project files (`plans/2026-12-19-agent-e2-scope-draft.yaml`), and keeps the draft's open questions as comments
@@ -76,7 +76,7 @@ Source: DESIGN-38; the author, 2026-12-19: "What I meant is the functional knowl
 Milestone: M4. Nothing reads the file while Agent E2 answers in release 1.0 (R-E2-043).
 
 Test scenarios:
-- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; an `outside_scope` entry with no `answer` fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the four fixtures.
+- T-E2-041a (anywhere, automated by a unit test of the lint, to write): a fixture flow with no entry fails; a fixture entry that names a missing file fails; a `thin` entry with no `source` fails; an `outside_scope` entry with no `answer` fails; an `outside_scope` entry whose `roadmap` holds any other value fails; the shipped `scope.yaml` passes. The test fails if the lint accepts any of the five fixtures.
 - T-E2-041b (anywhere, automated by the same test): a fixture flow with two entries fails.
 
 ### R-E2-042 ARCHITECTURE.md explains how to embed Agent E2 and why not to cut it into skills

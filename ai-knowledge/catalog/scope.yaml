@@ -1,20 +1,22 @@
 # Agent E2 scope: what it answers, from which file, and what it does not answer (R-E2-041).
 #
 # Who reads it:
-#   - Agent E2 looks up the case it has read (kind, object, symptom): an entry gives the flow to follow or the
-#     knowledge area to read; no match gives "outside scope".
+#   - Agent E2 does not read this file while it answers in release 1.0. After release 1.0 it looks up the case it has
+#     read (kind, object, symptom): an entry gives the flow to follow or the knowledge area to read; no match gives
+#     "outside scope".
 #   - Callers (PCM, isvara.io, a larger program) read it to know the scope, route a question and suggest questions.
 # Scope rule: Day 2 only. Running, monitoring, troubleshooting and planning an existing vSphere and VCF private cloud
 #   (SCOPE-2 in the workspace brief).
 # Four lists: answered_with_flow, answered_from_knowledge, thin, outside_scope. The lint in
 #   project/tools/rules_check.py fails when a flow file has no entry or more than one, when a flow, file or folder
-#   an entry names does not exist, and when a thin or outside_scope entry has no source.
+#   an entry names does not exist, when an entry lacks a field that its list names, and when a roadmap value is not
+#   "after release 1.0".
 # Examples are wordings for a test of the model's reading. They are never patterns to match.
 # Entries are the author's to review: the author has not reviewed this file yet.
 #
 # Open questions for the author:
-#   - Which questions near the edge are outside scope, and which are thin? vSAN, NSX, Kubernetes on vSphere,
-#     VCF Operations setup, availability.
+#   - Which questions near the edge are outside scope, and which are thin? Kubernetes on vSphere and VCF Operations
+#     setup. (The author ruled on 2026-12-20: vSAN, NSX and a VM that is down are outside scope, on the roadmap.)
 #   - Are the entries the right size? For example one vm-slow entry, or extra ones such as slow after vMotion or
 #     slow at month end.
 #   - Which real questions do admins ask most? The benchmark questions are mostly synthetic.
@@ -406,8 +408,6 @@ answered_from_knowledge:
 thin:
   - {id: gpu, what: GPU monitoring and capacity, holds: "1 file", source: "project/plan.md, coverage gaps"}
   - {id: linux-memory, what: Linux memory (available against free, page cache, cgroup limits and OOM), holds: "no file", source: "project/plan.md, Q-E2-247"}
-  - {id: vsan, what: vSAN performance and capacity, holds: "a few mentions", source: "project/plan.md, Q-E2-250, Q-E2-254"}
-  - {id: nsx, what: NSX networking and firewall drops, holds: "a review note only", source: "project/plan.md"}
   - {id: alert-definitions-detail, what: Exact VCF Operations alert definitions and symptoms, holds: "one overview file", source: "project/plan.md, Q-E2-245"}
   - {id: security, what: Security checks of the pillar, holds: "configuration reviews only", source: "project/plan.md, Not doing"}
   - {id: esxi-slow-cpu-memory, what: "An ESXi host is slow on CPU or memory (no host flow; only the storage one)", holds: "metric files, health check steps", source: "flow list (inferred gap)"}
@@ -424,7 +424,7 @@ outside_scope:
     examples: ["The VM will not power on.", "esx05 shows not responding.", "Why did HA restart my VMs?"]
     source: "project/plan.md, Not doing: availability flows after 1.0"
     answer: "Agent E2 says it has no availability flow, gives what its metric files hold about availability, and points to Broadcom's documentation for the failure itself."
-    # Open question: Outside scope, or thin? The knowledge has availability metrics but no flow.
+    roadmap: after release 1.0
   - id: security-forensics
     what: Investigating a breach
     examples: ["We think someone broke into vCenter. What do I check?", "How do I investigate a compromised ESXi host?", "Who logged in to my VM last night?"]
@@ -445,3 +445,15 @@ outside_scope:
     examples: ["Which known bugs does vSphere 9.1 have?", "Is there a bug in this ESXi build that causes purple screens?", "What is fixed in the latest VCF patch?"]
     source: "vm-slow, step 7: the list is outside the knowledge base"
     answer: "Agent E2 names the versions to check and points to Broadcom's knowledge base articles."
+  - id: vsan
+    what: vSAN performance and capacity
+    examples: ["Why is my vSAN datastore slow?", "How full can I let vSAN get?", "Which vSAN metrics show a resync problem?", "How do I size a vSAN cluster for growth?"]
+    source: "The author, 2026-12-20: outside scope; mark it as future roadmap"
+    answer: "The question is outside what Agent E2 answers today. Knowledge for it is planned for a later release."
+    roadmap: after release 1.0
+  - id: nsx
+    what: NSX networking and firewall drops
+    examples: ["Why does the NSX distributed firewall drop this traffic?", "How do I read NSX edge node metrics?", "Is my NSX overlay causing the network latency?", "Which NSX alarms matter for operations?"]
+    source: "The author, 2026-12-20: outside scope; mark it as future roadmap"
+    answer: "The question is outside what Agent E2 answers today. Knowledge for it is planned for a later release."
+    roadmap: after release 1.0
