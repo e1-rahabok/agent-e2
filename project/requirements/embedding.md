@@ -110,17 +110,18 @@ Why: agent-e2's [terms rule](../terms.md#code-file-names) keeps a word a VMware 
 
 Source: DESIGN-38; [project/terms.md](../terms.md), section Code file names; the author, 2026-12-20, on the split ([record](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-19-embeddable-agent-e2.md#calling-agent-e2-and-copying-agent-e2)).
 
-- Given [`harness/host_inputs.py`](../../harness/host_inputs.py) and the text of ARCHITECTURE.md, COPYING.md, this file, the harness's comments and docstrings, and [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml)
+- Given the file that names what the program supplies, and the text of ARCHITECTURE.md, COPYING.md, this file outside this requirement, the harness's comments and docstrings, and [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml)
 - When the change is made
 - Then the file is `harness/pipeline_inputs.py`, and every import and link names it
 - And "host" in those texts means the ESXi host only; the program is "the caller" when it calls Agent E2, and "the program" or "the copy" when it runs a copy
+- And [project/terms.md](../terms.md) lists, as proposals flagged for the author, "caller" (a program that calls Agent E2 as it is, through its service and its export), "calling Agent E2" and "copying Agent E2" (a program that takes a copy of parts of the code and the knowledge and owns them)
 - And no answer changes
 
 Milestone: M4.
 
 Test scenarios:
-- T-E2-045a (anywhere, automated by the harness tests): the tests that passed before the rename pass after it, unchanged except for the module name, and `git grep host_inputs` finds nothing.
-- T-E2-045b (anywhere, QA reads): every "host" left in the texts above means an ESXi host.
+- T-E2-045a (anywhere, automated by the harness tests): the tests that passed before the rename pass after it, unchanged except for the module name, and `git grep host_inputs` finds nothing outside this requirement.
+- T-E2-045b (anywhere, QA reads): every "host" left in the texts above, outside this requirement, means an ESXi host; project/terms.md holds the three proposed terms.
 
 ### R-E2-043 Agent E2 reads the scope file while it answers
 
