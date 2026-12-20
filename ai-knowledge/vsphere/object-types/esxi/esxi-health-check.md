@@ -102,7 +102,6 @@ product:
 object:
 - HostSystem
 internal_derive:
-- vsphere/technology/memory/esxi-memory-pressure
 - vsphere/object-types/esxi/esxi-performance
 - sp5-framework/concepts/health-risk-efficiency
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics

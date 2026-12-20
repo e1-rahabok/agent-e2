@@ -37,7 +37,7 @@ flowchart TD
 
 ## Order rationale
 - The worst VM first: the host has no wait of its own, so its VMs score it.
-- State next: it separates host pressure from a VM limit, and a limit sends the search back to the VM.
+- State next: it separates host pressure from no host pressure, and ends the flow when the host does not reclaim.
 - What was reclaimed, then who consumes: the what before the why.
 - Tiering before swap placement: a tiered host has a second wait that Latency misses.
 - Hardware and cluster last: slowest to change, and the cluster is the next layer down.
