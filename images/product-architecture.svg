@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1420" viewBox="0 0 1960 1420" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="2210" height="1420" viewBox="0 0 2210 1420" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <defs>
 <marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fae"/></marker>
 <marker id="a-tool" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5e35b1"/></marker>
 <marker id="a-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c25e00"/></marker>
 <marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
 </defs>
-<rect width="1960" height="1420" fill="#ffffff"/>
+<rect width="2210" height="1420" fill="#ffffff"/>
 <text x="24" y="34" font-size="20" font-weight="bold" fill="#111" text-anchor="start">Agent E2, Product: how the agent and the harness drive the model and use the knowledge</text>
 <text x="24" y="54" font-size="12.5" font-weight="normal" fill="#444" text-anchor="start">Code leads, the model reads. Code decides what to read, compute and ask; the model is called 2 times in the common case, 4 at most, plus consensus samples. One pipeline for every question.</text>
-<rect x="10" y="70" width="1940" height="165" rx="10" fill="#f5fbf4" stroke="#c9c9c9"/>
+<rect x="10" y="70" width="2190" height="165" rx="10" fill="#f5fbf4" stroke="#c9c9c9"/>
 <text x="24" y="94" font-size="15" font-weight="bold" fill="#333" text-anchor="start">ai-knowledge/</text>
 <text x="24" y="112" font-size="11" font-weight="normal" fill="#555" text-anchor="start">The only folder the harness</text>
 <text x="24" y="126" font-size="11" font-weight="normal" fill="#555" text-anchor="start">reads at run time.</text>
@@ -71,7 +71,7 @@
 <text x="1772" y="169" font-size="11" font-weight="normal" fill="#333" text-anchor="start">data flow</text>
 <path d="M 1730 184 L 1764 184" fill="none" stroke="#1f5fae" stroke-width="1.4" stroke-dasharray="7 4" marker-end="url(#a-flow)"/>
 <text x="1772" y="188" font-size="11" font-weight="normal" fill="#333" text-anchor="start">loop back (bounded)</text>
-<rect x="10" y="250" width="1940" height="265" rx="10" fill="#faf8fd" stroke="#c9c9c9"/>
+<rect x="10" y="250" width="2190" height="265" rx="10" fill="#faf8fd" stroke="#c9c9c9"/>
 <text x="24" y="274" font-size="15" font-weight="bold" fill="#333" text-anchor="start">harness/: tools</text>
 <text x="24" y="292" font-size="11" font-weight="normal" fill="#555" text-anchor="start">Built at start-up; called</text>
 <text x="24" y="306" font-size="11" font-weight="normal" fill="#555" text-anchor="start">only by code, never the model.</text>
@@ -130,13 +130,31 @@
 <text x="721" y="443" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">summation_to_percent,</text>
 <text x="721" y="458" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">units, cpu_states</text>
 <text x="721" y="473" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">result names its source</text>
-<rect x="980" y="392" width="170" height="64" rx="6" fill="#f8f8f8" stroke="#9a9a9a" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text x="989" y="410" font-size="12" font-weight="bold" fill="#666666" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">flow_executor.py</text>
-<text x="989" y="428" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">steps of a flow file</text>
-<text x="989" y="443" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">executable steps: Q-E2-166</text>
-<rect x="980" y="462" width="170" height="48" rx="6" fill="#f8f8f8" stroke="#9a9a9a" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text x="989" y="480" font-size="12" font-weight="bold" fill="#666666" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">capacity_calculator.py</text>
-<text x="989" y="498" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">planning calculator</text>
+<rect x="980" y="392" width="195" height="94" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>
+<text x="989" y="410" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start">exact calculators</text>
+<text x="989" y="428" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">counter_calculator.py</text>
+<text x="989" y="443" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">kpi_calculator.py</text>
+<text x="989" y="458" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">band_calculator.py</text>
+<text x="989" y="473" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">each importable alone</text>
+<rect x="1645" y="392" width="170" height="64" rx="6" fill="#f8f8f8" stroke="#9a9a9a" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="1654" y="410" font-size="12" font-weight="bold" fill="#666666" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">flow_executor.py</text>
+<text x="1654" y="428" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">steps of a flow file</text>
+<text x="1654" y="443" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">run the steps in code</text>
+<rect x="1645" y="462" width="170" height="48" rx="6" fill="#f8f8f8" stroke="#9a9a9a" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="1654" y="480" font-size="12" font-weight="bold" fill="#666666" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">capacity_calculator.py</text>
+<text x="1654" y="498" font-size="11.5" font-weight="normal" fill="#666666" text-anchor="start">planning calculator</text>
+<rect x="1945" y="268" width="240" height="109" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>
+<text x="1954" y="286" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">host_inputs.py</text>
+<text x="1954" y="304" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">plug-in point for a host:</text>
+<text x="1954" y="319" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">what a host supplies</text>
+<text x="1954" y="334" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">model client (chat),</text>
+<text x="1954" y="349" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">facts (caller_facts.py),</text>
+<text x="1954" y="364" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">search (Retriever)</text>
+<rect x="1945" y="392" width="240" height="79" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>
+<text x="1954" y="410" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">caller_facts.py</text>
+<text x="1954" y="428" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">the host's readings, sent</text>
+<text x="1954" y="443" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">in the question as JSON;</text>
+<text x="1954" y="458" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">read by the calculators</text>
 <rect x="1185" y="392" width="220" height="94" rx="6" fill="#efe9f8" stroke="#5e35b1" stroke-width="1.4"/>
 <text x="1194" y="410" font-size="13" font-weight="bold" fill="#2a1650" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">public_web_lookup.py</text>
 <text x="1194" y="428" font-size="11.5" font-weight="normal" fill="#2a1650" text-anchor="start">URLs in the question: fetch</text>
@@ -161,15 +179,16 @@
 <text x="39" y="381" font-size="11.5" font-weight="normal" fill="#444444" text-anchor="start">benchmark runner (Proof):</text>
 <text x="39" y="396" font-size="11.5" font-weight="normal" fill="#444444" text-anchor="start">same path, kind choice,</text>
 <text x="39" y="411" font-size="11.5" font-weight="normal" fill="#444444" text-anchor="start">same budgets</text>
-<rect x="10" y="530" width="1940" height="470" rx="10" fill="#f6f9fe" stroke="#c9c9c9"/>
+<rect x="10" y="530" width="2190" height="470" rx="10" fill="#f6f9fe" stroke="#c9c9c9"/>
 <text x="24" y="554" font-size="15" font-weight="bold" fill="#333" text-anchor="start">Agent</text>
-<text x="24" y="572" font-size="11" font-weight="normal" fill="#555" text-anchor="start">harness/expert_agent.py,</text>
-<text x="24" y="586" font-size="11" font-weight="normal" fill="#555" text-anchor="start">reading_plan.py, answer_modes.py</text>
-<text x="24" y="600" font-size="11" font-weight="normal" fill="#555" text-anchor="start"></text>
-<text x="24" y="614" font-size="11" font-weight="normal" fill="#555" text-anchor="start">prepare: stages 1-4,</text>
-<text x="24" y="628" font-size="11" font-weight="normal" fill="#555" text-anchor="start">once per question</text>
-<text x="24" y="642" font-size="11" font-weight="normal" fill="#555" text-anchor="start">write: stages 5-6,</text>
-<text x="24" y="656" font-size="11" font-weight="normal" fill="#555" text-anchor="start">once per sample</text>
+<text x="24" y="572" font-size="11" font-weight="normal" fill="#555" text-anchor="start">expert_agent.py (70 lines):</text>
+<text x="24" y="586" font-size="11" font-weight="normal" fill="#555" text-anchor="start">prepare, write only;</text>
+<text x="24" y="600" font-size="11" font-weight="normal" fill="#555" text-anchor="start">answer_modes.py; stage files</text>
+<text x="24" y="614" font-size="11" font-weight="normal" fill="#555" text-anchor="start">case_reading, reading_plan,</text>
+<text x="24" y="628" font-size="11" font-weight="normal" fill="#555" text-anchor="start">computed_facts,</text>
+<text x="24" y="642" font-size="11" font-weight="normal" fill="#555" text-anchor="start">answer_writing, answer_followup</text>
+<text x="24" y="656" font-size="11" font-weight="normal" fill="#555" text-anchor="start">prepare: stages 1-4;</text>
+<text x="24" y="670" font-size="11" font-weight="normal" fill="#555" text-anchor="start">write: stages 5-6</text>
 <rect x="30" y="680" width="190" height="124" rx="6" fill="#e4edfa" stroke="#1f5fae" stroke-width="1.4"/>
 <text x="39" y="698" font-size="13" font-weight="bold" fill="#0d2a4d" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">answer_modes.converse</text>
 <text x="39" y="716" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">turn 1: kind chat</text>
@@ -227,10 +246,10 @@
 <text x="989" y="658" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">may reply CLARIFY:</text>
 <text x="989" y="673" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">no: prompt chat_final</text>
 <text x="989" y="688" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">choice, open: never ask</text>
-<rect x="1185" y="562" width="220" height="199" rx="6" fill="#e4edfa" stroke="#1f5fae" stroke-width="1.4"/>
+<rect x="1185" y="562" width="220" height="214" rx="6" fill="#e4edfa" stroke="#1f5fae" stroke-width="1.4"/>
 <text x="1194" y="580" font-size="13" font-weight="bold" fill="#0d2a4d" text-anchor="start">Prompt</text>
-<text x="1194" y="598" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">system: rules by kind</text>
-<text x="1194" y="613" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">+ ANSWER_RULES</text>
+<text x="1194" y="598" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">answer_prompts.py: rules by</text>
+<text x="1194" y="613" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">kind + ANSWER_RULES</text>
 <text x="1194" y="628" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">+ OPEN_SHAPE (open kinds)</text>
 <text x="1194" y="643" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">+ LABEL_ORDER (label hit)</text>
 <text x="1194" y="658" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">+ up-front block</text>
@@ -238,8 +257,9 @@
 <text x="1194" y="688" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">(exact), coverage note,</text>
 <text x="1194" y="703" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">Knowledge base: reading set,</text>
 <text x="1194" y="718" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">web block (untrusted),</text>
-<text x="1194" y="733" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">question + images</text>
-<text x="1194" y="748" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">over_window: flag &gt; 128K</text>
+<text x="1194" y="733" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">question + images (chat_</text>
+<text x="1194" y="748" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">messages.py); over_window:</text>
+<text x="1194" y="763" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">flag &gt; 128K</text>
 <rect x="1430" y="562" width="190" height="139" rx="6" fill="#e4edfa" stroke="#1f5fae" stroke-width="1.4"/>
 <text x="1439" y="580" font-size="13" font-weight="bold" fill="#0d2a4d" text-anchor="start">5 Answer</text>
 <text x="1439" y="598" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">answer_writing.py</text>
@@ -278,7 +298,7 @@
 <text x="764" y="883" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Computed (exact)</text>
 <text x="764" y="901" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">lines with source file</text>
 <text x="764" y="916" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">coverage: weak or named</text>
-<rect x="10" y="1030" width="1940" height="200" rx="10" fill="#fffaf3" stroke="#c9c9c9"/>
+<rect x="10" y="1030" width="2190" height="200" rx="10" fill="#fffaf3" stroke="#c9c9c9"/>
 <text x="24" y="1054" font-size="15" font-weight="bold" fill="#333" text-anchor="start">Model</text>
 <text x="24" y="1072" font-size="11" font-weight="normal" fill="#555" text-anchor="start">harness/model_client.py:</text>
 <text x="24" y="1086" font-size="11" font-weight="normal" fill="#555" text-anchor="start">the only place the</text>
@@ -353,7 +373,7 @@
 <path d="M 355 959 L 355 985" fill="none" stroke="#555" stroke-width="1.4"/>
 <path d="M 600 929 L 600 985" fill="none" stroke="#555" stroke-width="1.4"/>
 <path d="M 855 929 L 855 985" fill="none" stroke="#555" stroke-width="1.4"/>
-<path d="M 355 985 L 1295 985 L 1295 763" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#a-data)"/>
+<path d="M 355 985 L 1295 985 L 1295 778" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#a-data)"/>
 <rect x="680" y="970" width="300" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="830" y="980" font-size="10.5" font-weight="normal" fill="#555555" text-anchor="middle">case, reading set, computed facts into the prompt</text>
 <path d="M 855 746 L 855 863" fill="none" stroke="#555555" stroke-width="1.4" marker-end="url(#a-data)"/>
@@ -373,9 +393,12 @@
 <path d="M 845 486 L 845 560" fill="none" stroke="#5e35b1" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-tool)"/>
 <rect x="716" y="512" width="126" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="839" y="522" font-size="10.5" font-weight="normal" fill="#5e35b1" text-anchor="end">summation_to_percent</text>
-<path d="M 1020 510 L 949 560" fill="none" stroke="#8a8a8a" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-data)"/>
-<rect x="1007" y="535" width="54" height="13" fill="#ffffff" opacity="0.9"/>
-<text x="1010" y="545" font-size="10.5" font-weight="normal" fill="#8a8a8a" text-anchor="start">to build</text>
+<path d="M 1000 486 L 905 560" fill="none" stroke="#5e35b1" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-tool)"/>
+<rect x="967" y="529" width="132" height="13" fill="#ffffff" opacity="0.9"/>
+<text x="970" y="539" font-size="10.5" font-weight="normal" fill="#5e35b1" text-anchor="start">via computed_facts.py</text>
+<path d="M 1685 510 L 1685 523 L 949 523 L 949 560" fill="none" stroke="#8a8a8a" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-data)"/>
+<rect x="1688" y="510" width="54" height="13" fill="#ffffff" opacity="0.9"/>
+<text x="1691" y="520" font-size="10.5" font-weight="normal" fill="#8a8a8a" text-anchor="start">to build</text>
 <path d="M 1157 360 L 1157 560" fill="none" stroke="#5e35b1" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-tool)"/>
 <rect x="1101" y="535" width="54" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="1152" y="545" font-size="10.5" font-weight="normal" fill="#5e35b1" text-anchor="end">ask rule</text>
@@ -384,9 +407,9 @@
 <path d="M 1285 486 L 1285 560" fill="none" stroke="#5e35b1" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-tool)"/>
 <rect x="1288" y="505" width="36" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="1291" y="515" font-size="10.5" font-weight="normal" fill="#5e35b1" text-anchor="start">pages</text>
-<path d="M 1785 360 L 1785 560" fill="none" stroke="#5e35b1" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-tool)"/>
-<rect x="1788" y="505" width="132" height="13" fill="#ffffff" opacity="0.9"/>
-<text x="1791" y="515" font-size="10.5" font-weight="normal" fill="#5e35b1" text-anchor="start">issues, repair prompt</text>
+<path d="M 1875 360 L 1875 560" fill="none" stroke="#5e35b1" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#a-tool)"/>
+<rect x="1878" y="535" width="132" height="13" fill="#ffffff" opacity="0.9"/>
+<text x="1881" y="545" font-size="10.5" font-weight="normal" fill="#5e35b1" text-anchor="start">issues, repair prompt</text>
 <path d="M 259 716 L 259 1060" fill="none" stroke="#c25e00" stroke-width="3" marker-end="url(#a-call)"/>
 <rect x="261" y="1005" width="66" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="264" y="1015" font-size="10.5" font-weight="normal" fill="#c25e00" text-anchor="start">1 the case</text>
@@ -403,6 +426,6 @@
 <text x="24" y="1310" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement is doubt in the reasoning, not a different search.</text>
 <text x="24" y="1327" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.</text>
 <text x="24" y="1344" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.</text>
-<text x="24" y="1361" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Dashed grey: flow_executor.py (executable flow steps, Q-E2-166) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into stage 3 is open work (harness/AGENT.md, section 7).</text>
+<text x="24" y="1361" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into the answer is still open work.</text>
 <text x="24" y="1378" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.</text>
 </svg>

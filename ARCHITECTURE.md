@@ -230,7 +230,7 @@ Boxes, nested as drawn:
   - n4 **catalog/*.yaml**: vcenter-counters, vcenter-api-counters esxtop-fields, objects thresholds-performance, thresholds-capacity (planning-*), thresholds-alerts
   - n5 **catalog/user-terms.yaml**: user words to KB terms and files misconception note premise flag, product label
   - n6 **glossary.md**: preferred word per concept Also called, Not to confuse with Product label, Invites, Better name
-- n13 **harness/: tools**: Built at start-up; called | only by code, never the model. | counter keys, facts_for | words, labels | pages | issues, repair prompt
+- n13 **harness/: tools**: Built at start-up; called | only by code, never the model. | counter keys, facts_for | words, labels | pages
   - n14 **knowledge_loader.py**: load ai-knowledge/**/*.md split at ## Metadata chunk by ##, prefix title + id drop Mermaid and link paths glossary entries
   - n15 **knowledge_search.py**: Retriever: BM25 + embeddings, reciprocal rank fusion search(query, filters, k) links / backlinks by type vectors cached in .cache/
   - n16 **catalog_database.py**: SQLite in memory lookup: counter, label, esxtop facts_for(ids): unit, rollup, stats level, thresholds, bands object relations and paths
@@ -238,72 +238,76 @@ Boxes, nested as drawn:
   - n18 **upfront_knowledge.py**: up-front block, 3K tokens max misconceptions marked up_front confusable pairs (glossary)
   - n19 **model_client.py**: the model client (see the model band)
   - n20 **answer_check.py**: hard: no ANSWER line, letter not an option, Unsure mixed: one repair soft: no REASON, unknown file id, ungrounded number: recorded only
-  - n21 **Operator**: question, screenshots, links benchmark runner (Proof): same path, kind choice, same budgets
-  - n22 **answer_shape.py**: explain, advise, diagnose, general; code reads the user's words, else the case next steps: diagnose only
-  - n23 **user_terms.py**: match: rows ranked by hits case_labels: from screenshots query words, files, notes
-  - n24 **arithmetic_calculator.py**: safe arithmetic (ast) summation_to_percent, units, cpu_states result names its source
-  - n25 **flow_executor.py**: steps of a flow file executable steps: Q-E2-166
-  - n26 **public_web_lookup.py**: URLs in the question: fetch current-fact words: vendor search system names dropped, private IPs refused, trim 2K
-  - n27 **topic_decision.py**: continues the topic, or new: user choice, then code, then one model call continuing: earlier turns sent
-  - n28 **capacity_calculator.py**: planning calculator
-- n29 **Agent**: search, links | lookup | to build | ask rule | up-front | harness/expert_agent.py, | reading_plan.py, answer_modes.py | prepare: stages 1-4, | once per question | write: stages 5-6, | once per sample | 3 gap, once | 4 repair, once | Consensus, kind choice | answer_modes._consensus: n samples | on one reading set | next sample: | same letters? | stages 5-6 again | agreed, or n = 1 | disagree or Unsure | 2 the draft | case, reading set, computed facts into the prompt
-  - n30 **1 Understand**: case_reading.understand model reads question + images into the case: JSON schema UNDERSTAND, temperature 0 parse_case: known fields only; not JSON: code-only case reading_plan.objects_in: code reads object words, always
-  - n31 **2 Plan: reading_plan.reading_set**: code only; same question, same set T1 Flow: best file of the case kind, filter retriever_guide; whole T2 Named: term rows, titles, counter keys, case metrics; first 3 whole T3 Search: hits 1-3, whole (k 10) T4 Mechanism: same_name and internal_derive (8) of named, top 2 hits and the flow T5 Claims: one search per option, at most 20 T6 Rest: hits 4-10, 2nd claim hit, related: 4 out + 4 back Pack 32K in tier order: term notes, catalog facts, then files whole or best sections, 400 tokens each
-  - n32 **3 Compute (exact)**: computed_facts.compute, before the model reads: counter in ms + chart interval (20 s, 300 s, 1,800 s, 7,200 s, 1 day) + vCPUs: % of one vCPU and % per vCPU, with source reading_plan.coverage: weak when no flow and no named file to build: flow path, band verdict, capacity plan
-  - n33 **4 Ask? (kind chat)**: allowed when the case has a missing fact or a premise, or a premise term row hits yes: prompt chat, model may reply CLARIFY: no: prompt chat_final choice, open: never ask
-  - n34 **Prompt**: system: rules by kind + ANSWER_RULES + OPEN_SHAPE (open kinds) + LABEL_ORDER (label hit) + up-front block user: case JSON, Computed (exact), coverage note, Knowledge base: reading set, web block (untrusted), question + images over_window: flag > 128K
-  - n35 **5 Answer**: answer_writing.py card sampling, 4,000 tokens max ANSWER + REASON, a file id per claim; knowledge base first, it wins on conflict
-  - n36 **6 Check**: answer_followup.gaps: names a metric file not in the reading set: add its best sections (reading_plan.sections_of, at most 2 files), answer again answer_check.check (kind choice): a hard issue gets one repair turn grounding: numbers and file ids
-  - n37 **answer_modes.converse**: turn 1: kind chat turn 3: question + asked + reply, kind chat_final answer_modes.answer( agent-e2), kind: choice, open, chat, chat_final
-  - n38 **Case**: kind, objects, metrics (value, unit, interval, tool), vcpus, symptom, premise, claims, missing
-  - n39 **Reading set**: text within 32K tokens ids used, tier of each id
-  - n40 **Computed (exact)**: lines with source file coverage: weak or named
-- n41 **Model**: harness/model_client.py: | the only place the | endpoint differs between | benchmark and site | embed
-  - n42 **Trace, per answer**: understand, plan by tier, compute, coverage, ask, web, answer, gap, verify, repair, consensus, context_over; written by every step
-  - n43 **model_client.py client**: GatewayClient: benchmark, Vercel AI Gateway local OpenAI-compatible server at the site ParamClient: the model card sampling deterministic=True: temperature 0 (the case) MockClient: unit tests, offline
-  - n44 **Open-weight vision LLM**: enterprise GPU, up to 4 vLLM, llama.cpp or Ollama context window 128K reads screenshot pixels
-  - n45 **Embedding model**: qwen3-embedding-0.6b on CPU, for hybrid search (knowledge_search.py)
-  - n46 **Clarifying questions**: answer starts CLARIFY: (chat) one round, at most 3 reply: turn 3 via converse
-  - n47 **Answer**: file ids, computed facts, ids read
-  - n48 **Unsure**: not settled: samples disagree
+  - n21 **host_inputs.py**: plug-in point for a host: what a host supplies model client (chat), facts (caller_facts.py), search (Retriever)
+  - n22 **Operator**: question, screenshots, links benchmark runner (Proof): same path, kind choice, same budgets
+  - n23 **answer_shape.py**: explain, advise, diagnose, general; code reads the user's words, else the case next steps: diagnose only
+  - n24 **user_terms.py**: match: rows ranked by hits case_labels: from screenshots query words, files, notes
+  - n25 **arithmetic_calculator.py**: safe arithmetic (ast) summation_to_percent, units, cpu_states result names its source
+  - n26 **exact calculators**: counter_calculator.py kpi_calculator.py band_calculator.py each importable alone
+  - n27 **public_web_lookup.py**: URLs in the question: fetch current-fact words: vendor search system names dropped, private IPs refused, trim 2K
+  - n28 **topic_decision.py**: continues the topic, or new: user choice, then code, then one model call continuing: earlier turns sent
+  - n29 **flow_executor.py**: steps of a flow file run the steps in code
+  - n30 **caller_facts.py**: the host's readings, sent in the question as JSON; read by the calculators
+  - n31 **capacity_calculator.py**: planning calculator
+- n32 **Agent**: via computed_facts.py | search, links | lookup | ask rule | up-front | issues, repair prompt | expert_agent.py (70 lines): | prepare, write only; | answer_modes.py; stage files | case_reading, reading_plan, | computed_facts, | answer_writing, answer_followup | prepare: stages 1-4; | write: stages 5-6 | 3 gap, once | 4 repair, once | Consensus, kind choice | answer_modes._consensus: n samples | on one reading set | next sample: | same letters? | stages 5-6 again | agreed, or n = 1 | disagree or Unsure | 2 the draft | case, reading set, computed facts into the prompt
+  - n33 **1 Understand**: case_reading.understand model reads question + images into the case: JSON schema UNDERSTAND, temperature 0 parse_case: known fields only; not JSON: code-only case reading_plan.objects_in: code reads object words, always
+  - n34 **2 Plan: reading_plan.reading_set**: code only; same question, same set T1 Flow: best file of the case kind, filter retriever_guide; whole T2 Named: term rows, titles, counter keys, case metrics; first 3 whole T3 Search: hits 1-3, whole (k 10) T4 Mechanism: same_name and internal_derive (8) of named, top 2 hits and the flow T5 Claims: one search per option, at most 20 T6 Rest: hits 4-10, 2nd claim hit, related: 4 out + 4 back Pack 32K in tier order: term notes, catalog facts, then files whole or best sections, 400 tokens each
+  - n35 **3 Compute (exact)**: computed_facts.compute, before the model reads: counter in ms + chart interval (20 s, 300 s, 1,800 s, 7,200 s, 1 day) + vCPUs: % of one vCPU and % per vCPU, with source reading_plan.coverage: weak when no flow and no named file to build: flow path, band verdict, capacity plan
+  - n36 **4 Ask? (kind chat)**: allowed when the case has a missing fact or a premise, or a premise term row hits yes: prompt chat, model may reply CLARIFY: no: prompt chat_final choice, open: never ask
+  - n37 **Prompt**: answer_prompts.py: rules by kind + ANSWER_RULES + OPEN_SHAPE (open kinds) + LABEL_ORDER (label hit) + up-front block user: case JSON, Computed (exact), coverage note, Knowledge base: reading set, web block (untrusted), question + images (chat_ messages.py); over_window: flag > 128K
+  - n38 **5 Answer**: answer_writing.py card sampling, 4,000 tokens max ANSWER + REASON, a file id per claim; knowledge base first, it wins on conflict
+  - n39 **6 Check**: answer_followup.gaps: names a metric file not in the reading set: add its best sections (reading_plan.sections_of, at most 2 files), answer again answer_check.check (kind choice): a hard issue gets one repair turn grounding: numbers and file ids
+  - n40 **answer_modes.converse**: turn 1: kind chat turn 3: question + asked + reply, kind chat_final answer_modes.answer( agent-e2), kind: choice, open, chat, chat_final
+  - n41 **Case**: kind, objects, metrics (value, unit, interval, tool), vcpus, symptom, premise, claims, missing
+  - n42 **Reading set**: text within 32K tokens ids used, tier of each id
+  - n43 **Computed (exact)**: lines with source file coverage: weak or named
+- n44 **Model**: harness/model_client.py: | the only place the | endpoint differs between | benchmark and site | embed
+  - n45 **Trace, per answer**: understand, plan by tier, compute, coverage, ask, web, answer, gap, verify, repair, consensus, context_over; written by every step
+  - n46 **model_client.py client**: GatewayClient: benchmark, Vercel AI Gateway local OpenAI-compatible server at the site ParamClient: the model card sampling deterministic=True: temperature 0 (the case) MockClient: unit tests, offline
+  - n47 **Open-weight vision LLM**: enterprise GPU, up to 4 vLLM, llama.cpp or Ollama context window 128K reads screenshot pixels
+  - n48 **Embedding model**: qwen3-embedding-0.6b on CPU, for hybrid search (knowledge_search.py)
+  - n49 **Clarifying questions**: answer starts CLARIFY: (chat) one round, at most 3 reply: turn 3 via converse
+  - n50 **Answer**: file ids, computed facts, ids read
+  - n51 **Unsure**: not settled: samples disagree
 
 Arrows (from, to, label):
 - n1 ai-knowledge/ --> n13 harness/: tools
-- n21 Operator --> n37 answer_modes.converse
-- n37 answer_modes.converse --> n30 1 Understand
-- n30 1 Understand --> n31 2 Plan: reading_plan.reading_set
-- n31 2 Plan: reading_plan.reading_set --> n32 3 Compute (exact)
-- n32 3 Compute (exact) --> n33 4 Ask? (kind chat)
-- n33 4 Ask? (kind chat) --> n34 Prompt
-- n34 Prompt --> n35 5 Answer
-- n35 5 Answer --> n36 6 Check
-- n36 6 Check --> n29 Agent
-- n29 Agent ..> n35 5 Answer
-- n29 Agent --> n47 Answer
-- n29 Agent --> n48 Unsure
-- n47 Answer --> n46 Clarifying questions
-- n46 Clarifying questions ..> n21 Operator: user replies: turn 3, kind chat_final
-- n30 1 Understand --> n38 Case
-- n38 Case --> n31 2 Plan: reading_plan.reading_set
-- n31 2 Plan: reading_plan.reading_set --> n39 Reading set
-- n39 Reading set --> n40 Computed (exact)
-- n29 Agent --> n34 Prompt
-- n32 3 Compute (exact) --> n40 Computed (exact)
+- n22 Operator --> n40 answer_modes.converse
+- n40 answer_modes.converse --> n33 1 Understand
+- n33 1 Understand --> n34 2 Plan: reading_plan.reading_set
+- n34 2 Plan: reading_plan.reading_set --> n35 3 Compute (exact)
+- n35 3 Compute (exact) --> n36 4 Ask? (kind chat)
+- n36 4 Ask? (kind chat) --> n37 Prompt
+- n37 Prompt --> n38 5 Answer
+- n38 5 Answer --> n39 6 Check
+- n39 6 Check --> n32 Agent
+- n32 Agent ..> n38 5 Answer
+- n32 Agent --> n50 Answer
+- n32 Agent --> n51 Unsure
+- n50 Answer --> n49 Clarifying questions
+- n49 Clarifying questions ..> n22 Operator: user replies: turn 3, kind chat_final
+- n33 1 Understand --> n41 Case
+- n41 Case --> n34 2 Plan: reading_plan.reading_set
+- n34 2 Plan: reading_plan.reading_set --> n42 Reading set
+- n42 Reading set --> n43 Computed (exact)
+- n32 Agent --> n37 Prompt
+- n35 3 Compute (exact) --> n43 Computed (exact)
 - n14 knowledge_loader.py ..> n15 knowledge_search.py
-- n15 knowledge_search.py ..> n31 2 Plan: reading_plan.reading_set
-- n23 user_terms.py ..> n31 2 Plan: reading_plan.reading_set
-- n16 catalog_database.py ..> n31 2 Plan: reading_plan.reading_set: summation_to_percent
-- n13 harness/: tools ..> n32 3 Compute (exact)
-- n24 arithmetic_calculator.py ..> n32 3 Compute (exact)
-- n28 capacity_calculator.py ..> n32 3 Compute (exact)
-- n17 user_clarification.py ..> n33 4 Ask? (kind chat)
-- n18 upfront_knowledge.py ..> n34 Prompt
-- n26 public_web_lookup.py ..> n34 Prompt
-- n20 answer_check.py ..> n36 6 Check
-- n30 1 Understand --> n43 model_client.py client: 1 the case
-- n35 5 Answer --> n43 model_client.py client
-- n43 model_client.py client --> n44 Open-weight vision LLM
-- n43 model_client.py client --> n41 Model
+- n15 knowledge_search.py ..> n34 2 Plan: reading_plan.reading_set
+- n24 user_terms.py ..> n34 2 Plan: reading_plan.reading_set
+- n16 catalog_database.py ..> n34 2 Plan: reading_plan.reading_set: summation_to_percent
+- n13 harness/: tools ..> n35 3 Compute (exact)
+- n25 arithmetic_calculator.py ..> n35 3 Compute (exact)
+- n26 exact calculators ..> n35 3 Compute (exact)
+- n31 capacity_calculator.py ..> n35 3 Compute (exact): to build
+- n17 user_clarification.py ..> n36 4 Ask? (kind chat)
+- n18 upfront_knowledge.py ..> n37 Prompt
+- n27 public_web_lookup.py ..> n37 Prompt
+- n20 answer_check.py ..> n39 6 Check
+- n33 1 Understand --> n46 model_client.py client: 1 the case
+- n38 5 Answer --> n46 model_client.py client
+- n46 model_client.py client --> n47 Open-weight vision LLM
+- n46 model_client.py client --> n44 Model
 
 Notes on the diagram:
 - loaded once at start-up: files to chunks and links; YAML and KPI bands to SQLite; term rows; up-front block
@@ -311,7 +315,7 @@ Notes on the diagram:
 - Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement is doubt in the reasoning, not a different search.
 - The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.
 - Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.
-- Dashed grey: flow_executor.py (executable flow steps, Q-E2-166) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into stage 3 is open work (harness/AGENT.md, section 7).
+- Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into the answer is still open work.
 - Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.
 
 Arrows: `-->` solid, `..>` dashed.
@@ -321,7 +325,7 @@ Arrows: `-->` solid, `..>` dashed.
 - Read it left to right through the agent band: 1 Understand, 2 Plan, 3 Compute, 4 Ask, Prompt, 5 Answer, 6 Check, Consensus. The stage view, with its evidence, is in [`harness/AGENT.md`](harness/AGENT.md), section 3.
 - Orange lines are the model calls: 1 is the case (temperature 0) and 2 the draft. Calls 3 (the gap follow-up) and 4 (the repair) fire only when the agent finds a gap or a hard verifier issue. Consensus repeats 5 and 6 on the same reading set.
 - Purple dashed lines show agent code calling a tool. The model calls no tool and never chooses a file.
-- Grey dashed lines are built but not yet called: the `flow_executor.py` executable steps (Q-E2-166) and the `capacity_calculator.py` planning calculator.
+- Grey dashed lines are built but not yet called: the `flow_executor.py` executable steps and the `capacity_calculator.py` planning calculator.
 - Source: [`project/tools/product_diagram.py`](project/tools/product_diagram.py) draws the SVG. Change it along with any change to `harness/` that the diagram shows, and run it from the repository root. The diagram is laid out by hand, not with Mermaid, because Mermaid's automatic layout pulled the stages out of order at this size. The Agent E2 in PCM and Repository diagrams are drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py) in the same way.
 
 ## 1. Parts
@@ -366,7 +370,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 | Calls a Guest OS metric a VM metric | A separate `guest-os/` layer; the `layer` tag; a lint rule | Knowledge |
 | Gets a unit, rollup, statistics level or arithmetic wrong | Catalog lookup and calculator | Harness |
 | Loses track in a multi-step capacity plan (six numbers, three classes, HA) | Planning calculator (`capacity_calculator.py`): the agent computes from the case's inputs and the model explains. Built; still to wire into stage 3 | Harness |
-| Skips steps or jumps to a conclusion | The flow comes first in the reading set (tier 1) and the model follows its numbered steps. Still to build: the flow executor, where the agent compares the case's values with each step's test and takes the branch (Q-E2-166) | Knowledge + agent |
+| Skips steps or jumps to a conclusion | The flow comes first in the reading set (tier 1) and the model follows its numbered steps. Still to build: the flow executor, where the agent compares the case's values with each step's test and takes the branch | Knowledge + agent |
 | Does not know which file it needs | Reading plan: named files, their mechanism links, one search per claim | Knowledge + agent |
 | Invents a threshold | Rule: quote a threshold only with its source; the thresholds catalog; the verifier flags numbers not in the text | Knowledge + harness |
 | Guesses when unsure | Unsure option; consensus of samples on one reading set; claims with no file marked as not settled | Agent |
@@ -466,7 +470,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 ### Flow questions (`health-check`, `troubleshooting`, `decision-tree`)
 - Retrieve the matching flow file first: the object's health check, the troubleshooting flow for the symptom, or the decision tree for the question. Retrieve its `internal_derive` metric files with it.
 - Follow the numbered steps in `## Checks, in order`, starting at step 1. Do not skip to a later step.
-- At each step, name the metric and object, compare the value with the stated threshold, and take the branch the step gives. Still to build: the comparison and the branch as code (executable steps, Q-E2-166), with the model then explaining the path.
+- At each step, name the metric and object, compare the value with the stated threshold, and take the branch the step gives. Still to build: the comparison and the branch as code (executable steps), with the model then explaining the path.
 - The Mermaid chart is not in the model's text (Ingest, step 3); the numbered steps are the flow. A reviewer checks that the chart and the steps agree.
 - When the user has given a value, apply it to the step. When not, ask for that metric's value, or state both branches.
 - Stop at the step that gives a conclusion, and state the path taken: step numbers, values, thresholds and their sources.
