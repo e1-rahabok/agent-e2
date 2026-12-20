@@ -112,7 +112,7 @@ else:
     print(out['used'])               # knowledge files read
 ```
 
-- The path of one call, in order: the host calls `converse`; Agent E2 reads the question into a case (model call), plans which knowledge files to read, runs the calculators on any facts, writes the answer (model call), checks it, and returns the dictionary. Every model call goes through the host's `client`; every file read comes from the host's copy of `ai-knowledge/`. No diagram is added: the root diagrams are generated from scripts, and the path above is the whole of it.
+- The path of one call, in order: the host calls `converse`; Agent E2 reads the question into a case (model call), plans which knowledge files to read, runs the calculators on any facts, writes the answer (model call), checks it, and returns the dictionary. Every model call goes through the host's `client`; every file read comes from the host's copy of `ai-knowledge/`.
 
 - The pieces that run without the agent. The exact computations are modules a host can import alone: `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py` and `capacity_calculator.py`. The answer is built stage by stage in `case_reading.py`, `reading_plan.py`, `computed_facts.py`, `answer_writing.py` and `answer_followup.py`, so a host reads or replaces one stage.
 
