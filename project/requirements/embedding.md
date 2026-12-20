@@ -99,7 +99,7 @@ Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting
 Milestone: M4.
 
 Test scenarios:
-- T-E2-042a (anywhere, automated by a unit test of the tool, to write): at the commit the subsection names, 63913bb, `flow_closure.py --table` prints the table the subsection holds. The test fails if the table and the tool disagree. A later commit may change both; the section then names that commit.
+- T-E2-042a (anywhere, automated by a unit test of the tool, to write): at the commit the subsection names, 947e975, `flow_closure.py --table` prints the table the subsection holds. The test fails if the table and the tool disagree. A later commit may change both; the section then names that commit.
 - T-E2-042b (anywhere, automated by the rules lint): the section and its subsection exist; the table equals the tool's output at the commit the subsection names; and the prose of the subsection holds no number. The test also runs the table with 113 changed to 290, which fails.
 
 ### R-E2-043 Agent E2 reads the scope file while it answers

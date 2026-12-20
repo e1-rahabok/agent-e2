@@ -201,7 +201,7 @@ answered_with_flow:
     kind: health-check
     flow: vsphere/object-types/esxi/esxi-health-check
     entered_from: []
-    hands_off_to: []
+    hands_off_to: [esxi-memory-pressure]
     examples:
       - Check the health of esx05.
       - Give me a health check of every host in PROD-CL02.

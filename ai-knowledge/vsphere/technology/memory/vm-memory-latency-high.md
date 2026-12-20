@@ -9,7 +9,7 @@
 flowchart TD
   S1[1. Latency high? On a tiered host, NVMe wait above 0?] -->|no| E1[Stop: memory is not the cause]
   S1 -->|NVMe wait only| S5
-  S1 -->|no, but Ballooned above 0| S3
+  S1 -->|no, but ballooned| S3
   S1 -->|yes| S2[2. Swap-in or decompression?]
   S2 --> S3[3. Consumed flat near a limit?]
   S3 -->|yes| E3[Cause: the limit]
@@ -24,7 +24,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Latency (VirtualMachine) ([`vsphere/technology/memory/metrics/virtual-motherboard/latency`](metrics/virtual-motherboard/latency.md)). It shows a VM waiting for reclaimed pages and excludes balloon. It is unaware of memory tiering: on a tiered host it does not count NVMe fetches. Low on a host without tiering → stop. Low on a tiered host → read the VM's NVMe read bandwidth and NVMe wait ([`vsphere/object-types/cluster/cluster-performance`](../../object-types/cluster/cluster-performance.md), section NVMe wait formula) before stopping: NVMe wait above 0 → step 5. Low, but VM Memory Ballooned above 0 and the Guest OS pages: Latency excludes the balloon, so the VM can still hurt the guest → step 3. High → step 2.
+1. Latency (VirtualMachine) ([`vsphere/technology/memory/metrics/virtual-motherboard/latency`](metrics/virtual-motherboard/latency.md)). It shows a VM waiting for reclaimed pages and excludes balloon. It is unaware of memory tiering: on a tiered host it does not count NVMe fetches. Low on a host without tiering → stop. Low on a tiered host → read the VM's NVMe read bandwidth and NVMe wait ([`vsphere/object-types/cluster/cluster-performance`](../../object-types/cluster/cluster-performance.md), section NVMe wait formula) before stopping: NVMe wait above 0 → step 5. Low, but VM Memory Ballooned is above the first level of its row and the Guest OS pages: Latency excludes the balloon, so the VM can still hurt the guest → step 3. High → step 2.
 2. Swap-in rate and decompression rate (VirtualMachine): the source of the wait ([`vsphere/technology/memory/metrics/virtual-motherboard/swap-in-rate`](metrics/virtual-motherboard/swap-in-rate.md)). → step 3.
 3. Consumption against a limit (VirtualMachine, ResourcePool). Consumed flat near a limit on the VM or on its resource pool: the limit is the cause ([`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md)). → step 4.
 4. Configuration (VirtualMachine). Shares and reservation compared with the other VMs; in a resource pool, whether the pool has enough for all its VMs. → step 5.

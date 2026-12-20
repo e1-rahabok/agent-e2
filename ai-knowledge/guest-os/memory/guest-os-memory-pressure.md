@@ -21,10 +21,10 @@ flowchart TD
 1. Paging and disk queue (Guest OS) ([`guest-os/memory/windows-memory`](windows-memory.md), section Page file). Page-in and page-out (Windows) or swap-in and swap-out, `si` and `so` in vmstat (Linux), together with a high disk queue ([`guest-os/storage/disk-queue`](../storage/disk-queue.md)) → step 2. Paging alone is not a shortage: binaries, memory-mapped files and prefetch cause page-in. Otherwise → stop.
 2. Commit, page file and available memory (Guest OS).
    - Windows: % Committed. Performance drops near 90%. A growing Commit Limit means Windows grows the page file under pressure. Low Free with high Standby is normal.
-   - Linux: pressure stall information, `/proc/pressure/memory`, gives the share of time tasks stalled on memory (reclaim, swap-in, refault). Linux measures this wait; VMware Tools does not collect it, so VCF Operations does not show it. Read MemAvailable, not MemFree: low free memory alone is normal, because Linux uses it as page cache.
+   - Linux: pressure stall information, `/proc/pressure/memory`, gives the share of time tasks stalled on memory (reclaim, swap-in, refault). Linux measures this wait; VMware Tools does not collect it, so VCF Operations does not show it. Read MemAvailable, not MemFree: low free memory alone is normal, because Linux uses it as page cache. MemAvailable estimates the memory available for new applications without swapping, counting the page cache that can be reclaimed.
    - → step 3.
 3. Application (Guest OS). In Use growing steadily is a leak. An application that reserves a contiguous block up front (a Java heap, a database) counts all of it as used ([`vsphere/technology/memory/concepts/guest-os-vs-vm-memory`](../../vsphere/technology/memory/concepts/guest-os-vs-vm-memory.md), section Example: VM more accurate; database: [`guest-os/memory/sql-server-memory`](sql-server-memory.md)). → step 4.
-4. Memory taken by the VM (VirtualMachine). The balloon driver runs inside the guest and takes Free pages first, then Cache, then Modified, then In Use, so the guest pages out ([`vsphere/technology/memory/concepts/ballooning`](../../vsphere/technology/memory/concepts/ballooning.md), section Mechanism). Read VM Memory Ballooned (row Memory Ballooned in the threshold catalog). VM Memory Latency excludes the balloon, so a low Latency does not clear the VM. Ballooned above 0, or pages swapped by the host (double paging) → [`vsphere/technology/memory/vm-memory-latency-high`](../../vsphere/technology/memory/vm-memory-latency-high.md). None of these: the cause is inside the Guest OS or the application; size it ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)).
+4. Memory taken by the VM (VirtualMachine). The balloon driver runs inside the guest and takes Free pages first, then Cache, then Modified, then In Use, so the guest pages out ([`vsphere/technology/memory/concepts/ballooning`](../../vsphere/technology/memory/concepts/ballooning.md), section Mechanism). Read VM Memory Ballooned (row Memory Ballooned in the threshold catalog). VM Memory Latency excludes the balloon, so a low Latency does not clear the VM. VM Memory Ballooned above the first level of its row, or pages swapped by the host (double paging) → [`vsphere/technology/memory/vm-memory-latency-high`](../../vsphere/technology/memory/vm-memory-latency-high.md). None of these: the cause is inside the Guest OS or the application; size it ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)).
 
 ## Order rationale
 - Paging first: it is the one sign that memory costs the application time.
@@ -32,8 +32,8 @@ flowchart TD
 - The VM last: it is the lower layer, and a drill down goes down.
 
 ## Interpretation
-- Ballooned above 0 with high page-out: the balloon forced the guest to give up pages. The VM flow finds why: a limit or host pressure.
-- Ballooned at 0 with high page-out: the guest is short of memory by itself.
+- A balloon with high page-out: the balloon forced the guest to give up pages. The VM flow finds why: a limit or host pressure.
+- No balloon with high page-out: the guest is short of memory by itself.
 
 ## Misconceptions
 - "Windows In Use = VM Active" → different layers; no mapping.
