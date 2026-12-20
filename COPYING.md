@@ -71,26 +71,26 @@ else:
 - Keep [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Cutting Agent E2 into skills and answer quality
-- Measured at commit 947e975 with `python3 project/tools/flow_closure.py --table --commit 947e975`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
+- Measured at commit 51cecbb with `python3 project/tools/flow_closure.py --table --commit 51cecbb`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
 
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 292 |
-| flow files | 24 |
+| knowledge files | 296 |
+| flow files | 28 |
 | files each flow reaches, all links, fewest | 284 |
-| files each flow reaches, all links, most | 284 |
-| files all flows reach together, all links | 284 |
+| files each flow reaches, all links, most | 285 |
+| files all flows reach together, all links | 288 |
 | flows in the largest group with the same mechanism-link block | 13 |
-| files in that block | 157 |
-| flows that reach at least one file of that block | 23 |
-| core files under 10 or more flows, mechanism links | 157 |
-| most flows that reach one file, mechanism links | 20 |
+| files in that block | 156 |
+| flows that reach at least one file of that block | 27 |
+| core files under 10 or more flows, mechanism links | 156 |
+| most flows that reach one file, mechanism links | 23 |
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
-| flow files that name a threshold id | 1 |
-| flow files that name a metric key | 11 |
+| flow files that name a threshold id | 3 |
+| flow files that name a metric key | 16 |
 <!-- flow_closure:end -->
 
 - What a cut into one skill for each flow meets, by the measure in the table:
@@ -98,7 +98,7 @@ else:
   - Following only the mechanism links (`internal_derive`, `same_name`, `same_meaning`), many flows reach exactly the same block of files. A skill for each flow copies that block again, or leaves a flow without the files that explain its metrics.
   - Core files sit under many flows. A fix to one of them has to reach every skill that copied it.
   - Few benchmark questions have a flow file as their main file. The other questions have a metric, concept or setting file as their main file, so a set of flow skills does not cover them.
-  - One flow names threshold ids and some flows name metric keys, while the threshold values sit in the catalog. A skill that copies a flow has to copy the catalog rows it names, or the numbers go missing.
+  - Some flows name threshold ids and metric keys, while the threshold values sit in the catalog. A skill that copies a flow has to copy the catalog rows it names, or the numbers go missing.
 - A short `SKILL.md` that calls Agent E2 is fine. It holds the call and the scope file, and the pipeline stays whole.
 
 ## Outside agent with Agent E2's tools only

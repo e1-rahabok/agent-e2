@@ -16,9 +16,11 @@ flowchart TD
   S4 --> S5[5. Disk: queue and wait inside Linux]
   S5 --> S6[6. Network: receive drops]
   S6 --> S7{7. Wait inside Linux?}
+  S3 -.-> G3[Guest OS CPU queue is high]
   S4 -.-> G4[Guest OS memory is under pressure]
   S7 -->|yes| E7a[Guest OS or application: sizing, configuration]
   S7 -->|no, or points down| E7b[VM: vm-slow, step 2]
+  click G3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click G4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click E7b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
 ```
@@ -26,10 +28,7 @@ flowchart TD
 ## Checks, in order
 1. Quantify (Guest OS). Ask which transaction is slow, how slow (response time against normal), and when (a time, a schedule, all the time). The window found here is the window of every later step, in Linux and in vSphere. Read the counters at their highest resolution in that window (sar history, or vmstat and iostat at 1-5 seconds while it happens). → step 2.
 2. CPU queue (Guest OS). Run queue: `r` in vmstat ([`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md)). Linux includes running threads, so compare it with the vCPU count: above it, threads wait for a vCPU. Load average (`uptime`, `/proc/loadavg`) counts tasks running or runnable (state R) plus tasks in uninterruptible sleep (state D, usually waiting for disk IO): a high load with idle vCPUs points to IO, not CPU. It is a count for the whole Guest OS, not divided by the vCPU count, so read it against the vCPU count. The kernel samples that count every 5 seconds and keeps three exponentially decaying averages (1, 5 and 15 minutes): the 1-minute figure still carries older samples, and a burst shorter than 5 seconds can fall between two samples. Pressure stall information: `/proc/pressure/cpu` gives the share of time at least one task waited for a CPU. Queue above vCPU count → step 3. Otherwise → step 4.
-3. Why the queue (Guest OS). Per vCPU user and system time (mpstat), the context switch rate (`cs` in vmstat; [`guest-os/cpu/metrics/context-switch`](../../cpu/metrics/context-switch.md)).
-   - Queue high, vCPUs not all busy, or one vCPU busy and the rest idle → locks, threads that cannot run in parallel, kernel work: the application or the configuration, not the vCPU count.
-   - Queue high, every vCPU busy → the workload demands more runtime than Linux gets. Before adding vCPUs, check VM CPU contention in [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step 4: a vCPU waiting for a physical thread is invisible to Linux ([`vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu`](../../../vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu.md)).
-   - → step 4.
+3. Why the queue (Guest OS). Per vCPU time, kernel and driver work and the context switch rate are read in the Guest OS CPU flow, which also drills down to the VM when every vCPU is busy: a vCPU waiting for a physical thread is invisible to Linux → [`guest-os/cpu/guest-os-cpu-queue-high`](../../cpu/guest-os-cpu-queue-high.md). → step 4.
 4. Memory (Guest OS). Swap, pressure stall information and MemAvailable are read in the Guest OS memory flow, which also drills down to the VM when the balloon takes guest memory → [`guest-os/memory/guest-os-memory-pressure`](../../memory/guest-os-memory-pressure.md). → step 5.
 5. Disk (Guest OS). Queue size (`aqu-sz`) and wait per request (`r_await`, `w_await`) in iostat; `/proc/pressure/io` ([`guest-os/storage/disk-queue`](../../storage/disk-queue.md)).
    - Wait high in Linux, VM disk latency low → the IO waits inside Linux (queue, IO scheduler, filesystem): it never reached the VM.

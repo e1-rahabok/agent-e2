@@ -8,7 +8,7 @@
 ## Resource pool CPU contention
 - Detects: a share of the pool's VMs did not get the CPU time they asked for: a burst (VM Peak vCPU Ready) and sustained contention (VM CPU Contention) together.
 - Does not work with nested resource pools. A pool inside a pool complicates operations ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)).
-- Remediation: the VMs hit, by [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
+- Remediation: [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high`](../../technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md) for the pool, and [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md) for each VM hit.
 
 ## Resource pool memory contention
 - Detects: a share of the pool's VMs waited for memory pages: the 20-second peak (VM Peak Memory Contention) and the 5-minute value (VM Memory Contention) together.

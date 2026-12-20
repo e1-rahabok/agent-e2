@@ -13,7 +13,7 @@ flowchart TD
   S1[1. Availability: future] --> S2[2. ESXi Performance green?]
   S2 -->|no| S3[3. Which sub-metric: CPU, memory, storage, network]
   S2 -->|yes| S4[4. Consumption: CPU]
-  S3 -->|CPU Ready or Co-stop| T3a["VM CPU Contention or Latency is high"]
+  S3 -->|CPU Ready or Co-stop| T3a["ESXi CPU contention is high"]
   S3 -->|memory latency| T3b["VM memory latency (contention) is high"]
   S3 -->|disk latency| T3c["ESXi storage latency is high"]
   T3a & T3b & T3c --> S4
@@ -24,7 +24,7 @@ flowchart TD
   S7 --> S8[8. Capacity: memory state, hot host, then the cluster]
   S8 -.->|CPU headroom| D8["Does this ESXi host have CPU headroom?"]
   S8 -->|hand over| H8["vSphere cluster: health check"]
-  click T3a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
+  click T3a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high.md" "ESXi CPU contention is high" _blank
   click T3b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
   click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-pressure.md" "ESXi memory pressure reclaims memory from VMs" _blank
   click T3c "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
@@ -43,7 +43,7 @@ Order: availability, performance, security, capacity; within each pillar the wha
 1. Availability (HostSystem). Future, after 1.0: host not responding, disconnected, PSOD and soft errors come mostly from logs and events. State what was not checked. → step 2.
 2. Performance: ESXi Performance (%) (HostSystem). One score from the 8 VM contention sub-metrics (worst VM and 90th percentile of Ready, Co-stop, memory latency, disk latency) and the host's bad network packets, each against its `kpi` row in `catalog/thresholds-performance` (rows with esxi-performance as `kb`). See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md). Green → step 4. Yellow or worse → step 3.
 3. Which sub-metric fails (HostSystem, VirtualMachine). Open the sub-metric that drives the score down:
-   - CPU Ready or Co-stop → [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
+   - CPU Ready or Co-stop → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high`](../../technology/cpu/troubleshooting/esxi-cpu-contention-high.md). The VMs that wait have their own flow, [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
    - Memory latency → [`vsphere/technology/memory/vm-memory-latency-high`](../../technology/memory/vm-memory-latency-high.md). Host memory Latency is an average of VMs: use the worst VM ([`vsphere/technology/memory/metrics/host/latency`](../../technology/memory/metrics/host/latency.md)).
    - Disk latency → [`vsphere/technology/storage/troubleshooting/host-storage-latency`](../../technology/storage/troubleshooting/host-storage-latency.md): split KAVG (kernel), DAVG (device), QAVG (queue) ([`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../../technology/storage/concepts/esxi-storage-latency-stack.md)).
    - Bad network packets → [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md) and [`vsphere/technology/network/metrics/host/errors`](../../technology/network/metrics/host/errors.md).

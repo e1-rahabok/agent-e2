@@ -24,6 +24,14 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
   - Lint (`rules_check.py`) fails when chart and steps differ: a step without a box, a box without a step, an arrow from step A to step B (directly, or through boxes that are not steps, such as another flow) without `→ step B` in step A, or the reverse. A step with no `→ step N` ends the flow.
   - A hand-off to another flow (`→ <flow id>` in a step) is a box in the chart with a Mermaid click line that opens that flow on GitHub: `click T3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/<id>.md" "<title>" _blank`. Box text: the flow's title. A dotted arrow (`-.->`) marks a flow that is read or opened but does not return to this one. Lint fails on a hand-off without its click line, and on a click line no step hands off to. GitHub opens the link.
   - Steps as data (Q-E2-166) follow the chart the same way: the `then` targets equal its arrows.
+- Review rules of a troubleshooting flow (the author's review of the VM CPU flow, 2026-12-20; the level 2 flows follow them):
+  - One cause, setting or source for each step. A step that names two splits in two: a limit and shares; vCenter events, logs and Broadcom KB articles.
+  - A risk is not a cause. A potential, such as the overcommit ratio, gives way to the measured counter of the window, such as ESXi Thread Utilization and Core Utilization.
+  - A step belongs to the object it troubleshoots. A check on another object goes to that object's flow: placement, power management and Hyper-Threading are host checks, not VM checks. A drill down goes only to a lower layer: Guest OS, then VM, then resource pool and ESXi host, then cluster.
+  - A check belongs to the technology of the flow. A snapshot is a disk effect and is read in the storage flow.
+  - Every check names a metric, a setting or an event, with its row of the threshold catalog. The adapter's metric files in PCM-Adapter hold the same numbers as the catalog; the flow names the row.
+  - The last steps are the same in every flow: search the vCenter events for performance entries, search the logs of the object (the VM log and the ESXi log, never the vCenter log, because vCenter runs no VM), then search Broadcom KB articles for known bugs. Each step says that the chance of a hit is low, and each flow adds its own keywords and log files. An object with no log of its own, a resource pool or a cluster, has no log step.
+  - The cause is written in the step that finds it. A box that only names the cause ("Cause: limit, size or placement") is left out. An end box names a stop: "Stop: X is not the cause".
 - Each step states: the metric (exact name, matching the metric file title), the object, the threshold with its source, and the next step for each outcome.
   - Example: 1. Check VM CPU Ready (VirtualMachine). Above <threshold> (<source>) → step 2. Otherwise → step 4.
 - Every metric or flow named in a step is linked in `internal_derive`, so retrieval brings in the files with the flow.
@@ -35,7 +43,7 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
   - `then`: each band or outcome, and its next step.
   - A step code cannot compare (logs, the application team's reading, a known bug) has no entry; the model reads it.
   - Lint checks that each entry matches its numbered step: the metric is named in the text, the targets equal the `→ step N` arrows.
-  - First flow: [`vm-cpu-contention-high`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) (steps 1, 3, 4 and 6 compare numbers). VM slow follows as the router: its step 4 picks the sub-flow from the counter that pulls VM Performance (%) down. Why not VM slow first: one numeric step; the rest is the application team, breadth, configuration, bugs and logs.
+  - First flow: [`vm-cpu-contention-high`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) (steps 1, 2, 3 and 5 compare numbers). VM slow follows as the router: its step 4 picks the sub-flow from the counter that pulls VM Performance (%) down. Why not VM slow first: one numeric step; the rest is the application team, breadth, configuration, bugs and logs.
   - A value the case lacks: in a conversation the agent asks for it (one round, [harness/AGENT.md](../../harness/AGENT.md), 4.4). In a single-turn answer code stops at that step, and the model states both branches and what to read.
 - A step's box starts with the step key: `S1[1. VM CPU Ready above threshold?]`, or `Sa[a. Ballooning]` in a flow with lettered steps. Boxes without a key are outcomes or other flows. Step keys tie the chart to the text.
 - Keep each flowchart to about 15 nodes. Split a larger flow into linked flow files.
