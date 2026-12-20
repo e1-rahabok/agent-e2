@@ -246,7 +246,7 @@ Boxes, nested as drawn:
   - n26 **exact calculators**: counter_calculator.py kpi_calculator.py band_calculator.py each importable alone
   - n27 **public_web_lookup.py**: URLs in the question: fetch current-fact words: vendor search system names dropped, private IPs refused, trim 2K
   - n28 **topic_decision.py**: continues the topic, or new: user choice, then code, then one model call continuing: earlier turns sent
-  - n29 **flow_executor.py**: steps of a flow file executable steps: Q-E2-166
+  - n29 **flow_executor.py**: steps of a flow file run the steps in code
   - n30 **caller_facts.py**: the host's readings, sent in the question as JSON; read by the calculators
   - n31 **capacity_calculator.py**: planning calculator
 - n32 **Agent**: via computed_facts.py | search, links | lookup | ask rule | up-front | issues, repair prompt | expert_agent.py (70 lines): | prepare, write only; | answer_modes.py; stage files | case_reading, reading_plan, | computed_facts, | answer_writing, answer_followup | prepare: stages 1-4; | write: stages 5-6 | 3 gap, once | 4 repair, once | Consensus, kind choice | answer_modes._consensus: n samples | on one reading set | next sample: | same letters? | stages 5-6 again | agreed, or n = 1 | disagree or Unsure | 2 the draft | case, reading set, computed facts into the prompt
@@ -315,7 +315,7 @@ Notes on the diagram:
 - Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement is doubt in the reasoning, not a different search.
 - The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.
 - Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.
-- Dashed grey: flow_executor.py (executable flow steps, Q-E2-166) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into stage 3 is open work (harness/AGENT.md, section 7).
+- Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into the answer is still open work.
 - Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.
 
 Arrows: `-->` solid, `..>` dashed.
@@ -325,7 +325,7 @@ Arrows: `-->` solid, `..>` dashed.
 - Read it left to right through the agent band: 1 Understand, 2 Plan, 3 Compute, 4 Ask, Prompt, 5 Answer, 6 Check, Consensus. The stage view, with its evidence, is in [`harness/AGENT.md`](harness/AGENT.md), section 3.
 - Orange lines are the model calls: 1 is the case (temperature 0) and 2 the draft. Calls 3 (the gap follow-up) and 4 (the repair) fire only when the agent finds a gap or a hard verifier issue. Consensus repeats 5 and 6 on the same reading set.
 - Purple dashed lines show agent code calling a tool. The model calls no tool and never chooses a file.
-- Grey dashed lines are built but not yet called: the `flow_executor.py` executable steps (Q-E2-166) and the `capacity_calculator.py` planning calculator.
+- Grey dashed lines are built but not yet called: the `flow_executor.py` executable steps and the `capacity_calculator.py` planning calculator.
 - Source: [`project/tools/product_diagram.py`](project/tools/product_diagram.py) draws the SVG. Change it along with any change to `harness/` that the diagram shows, and run it from the repository root. The diagram is laid out by hand, not with Mermaid, because Mermaid's automatic layout pulled the stages out of order at this size. The Agent E2 in PCM and Repository diagrams are drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py) in the same way.
 
 ## 1. Parts
@@ -370,7 +370,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 | Calls a Guest OS metric a VM metric | A separate `guest-os/` layer; the `layer` tag; a lint rule | Knowledge |
 | Gets a unit, rollup, statistics level or arithmetic wrong | Catalog lookup and calculator | Harness |
 | Loses track in a multi-step capacity plan (six numbers, three classes, HA) | Planning calculator (`capacity_calculator.py`): the agent computes from the case's inputs and the model explains. Built; still to wire into stage 3 | Harness |
-| Skips steps or jumps to a conclusion | The flow comes first in the reading set (tier 1) and the model follows its numbered steps. Still to build: the flow executor, where the agent compares the case's values with each step's test and takes the branch (Q-E2-166) | Knowledge + agent |
+| Skips steps or jumps to a conclusion | The flow comes first in the reading set (tier 1) and the model follows its numbered steps. Still to build: the flow executor, where the agent compares the case's values with each step's test and takes the branch | Knowledge + agent |
 | Does not know which file it needs | Reading plan: named files, their mechanism links, one search per claim | Knowledge + agent |
 | Invents a threshold | Rule: quote a threshold only with its source; the thresholds catalog; the verifier flags numbers not in the text | Knowledge + harness |
 | Guesses when unsure | Unsure option; consensus of samples on one reading set; claims with no file marked as not settled | Agent |
@@ -470,7 +470,7 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 ### Flow questions (`health-check`, `troubleshooting`, `decision-tree`)
 - Retrieve the matching flow file first: the object's health check, the troubleshooting flow for the symptom, or the decision tree for the question. Retrieve its `internal_derive` metric files with it.
 - Follow the numbered steps in `## Checks, in order`, starting at step 1. Do not skip to a later step.
-- At each step, name the metric and object, compare the value with the stated threshold, and take the branch the step gives. Still to build: the comparison and the branch as code (executable steps, Q-E2-166), with the model then explaining the path.
+- At each step, name the metric and object, compare the value with the stated threshold, and take the branch the step gives. Still to build: the comparison and the branch as code (executable steps), with the model then explaining the path.
 - The Mermaid chart is not in the model's text (Ingest, step 3); the numbered steps are the flow. A reviewer checks that the chart and the steps agree.
 - When the user has given a value, apply it to the step. When not, ask for that metric's value, or state both branches.
 - Stop at the step that gives a conclusion, and state the path taken: step numbers, values, thresholds and their sources.
