@@ -15,8 +15,10 @@ flowchart TD
   S4 --> S5[5. Disk: queue inside Windows]
   S5 --> S6[6. Network: receive discards]
   S6 --> S7{7. Wait inside Windows?}
+  S4 -.-> G4[Guest OS memory is under pressure]
   S7 -->|yes| E7a[Guest OS or application: sizing, configuration]
   S7 -->|no, or points down| E7b[VM: vm-slow, step 2]
+  click G4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click E7b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
 ```
 
@@ -27,11 +29,7 @@ flowchart TD
    - Queue high, vCPUs not all busy, or one vCPU busy and the rest idle → locks, threads that cannot run in parallel, kernel or driver work: the application or the configuration, not the vCPU count.
    - Queue high, every vCPU busy → the workload demands more runtime than Windows gets. Before adding vCPUs, check VM CPU contention in [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step 4: a vCPU waiting for a physical thread is invisible to Windows ([`vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu`](../../../vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu.md)).
    - → step 4.
-4. Memory (Guest OS) ([`guest-os/memory/windows-memory`](../../memory/windows-memory.md)).
-   - Page-in and page-out high together with a high disk queue → likely a memory performance problem.
-   - % Committed: performance drops near 90%. A growing Commit Limit means Windows grows the page file under pressure.
-   - Paging alone is not a shortage: binaries, memory-mapped files and prefetch cause page-in. Low Free with high Standby is normal.
-   - → step 5.
+4. Memory (Guest OS). Paging, % Committed and the page file are read in the Guest OS memory flow, which also drills down to the VM when the balloon takes guest memory → [`guest-os/memory/guest-os-memory-pressure`](../../memory/guest-os-memory-pressure.md). The Windows facts: [`guest-os/memory/windows-memory`](../../memory/windows-memory.md). → step 5.
 5. Disk (Guest OS). Current and average disk queue length ([`guest-os/storage/disk-queue`](../../storage/disk-queue.md)).
    - Avg. Disk sec/Transfer high and the VM's virtual disk latency low → the IO waits inside Windows (filter driver, antivirus, application) before it reaches the VM. A queue at low IOPS means a long time per IO (queue = IOPS × latency).
    - High queue with high VM disk latency → the wait is below Windows: the VM and its storage.
@@ -80,6 +78,7 @@ product:
 layer:
 - guest-os
 internal_derive:
+- guest-os/memory/guest-os-memory-pressure
 - vsphere/technology/memory/concepts/guest-os-vs-vm-memory
 - vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu
 - guest-os/cpu/metrics/run-queue
