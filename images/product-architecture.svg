@@ -423,7 +423,7 @@
 <rect x="837" y="1186" width="36" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="855" y="1196" font-size="10.5" font-weight="normal" fill="#555555" text-anchor="middle">embed</text>
 <text x="24" y="1290" font-size="13" font-weight="bold" fill="#333" text-anchor="start">Notes</text>
-<text x="24" y="1310" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement is doubt in the reasoning, not a different search.</text>
+<text x="24" y="1310" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement between samples comes from the reasoning, because every sample used the same search.</text>
 <text x="24" y="1327" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.</text>
 <text x="24" y="1344" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.</text>
 <text x="24" y="1361" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into the answer is still open work.</text>
