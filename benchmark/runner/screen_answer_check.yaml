@@ -688,15 +688,15 @@ asks:
     must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
   - id: T06
     page: sg-esx-110 Performance
-    question: The distributed switch shows no drops but the VMs on it are slow. Where do I look?
-    page_values: true
-    shape: [diagnose, general]
-    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+    question: Explain how a distributed switch can slow its VMs without showing any dropped packets.
+    page_values: false
+    shape: [explain, general]
+    must_some: {n: 1, of: ['physical switch', 'MTU', 'Network I/O Control', 'NetIOC', 'traffic shaping', 'limit', 'uplink']}
   - id: T07
     page: sg-esx-110 Performance
-    question: VMs on several port groups of one switch time out. Where do I start?
-    page_values: true
-    shape: [diagnose, general]
+    question: Explain where to start when the VMs of several port groups of one distributed switch time out.
+    page_values: false
+    shape: [explain, diagnose, general]
     must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
   - id: T08
     page: sg-esx-110 Performance
@@ -709,13 +709,13 @@ asks:
     question: A distributed switch has many broadcast packets and the VMs drop receive packets. What is it?
     page_values: true
     shape: [diagnose, general]
-    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+    must_some: {n: 1, of: ['broadcast', 'multicast', 'receive ring', 'rx drops']}
   - id: T10
     page: sg-esx-110 Performance
     question: vMotion traffic makes the VM port groups of a switch slow. How do I check it?
-    page_values: true
-    shape: [diagnose, general]
-    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+    page_values: false
+    shape: [explain, diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'shares', 'uplink', 'vMotion']}
   - id: T11
     page: sg-esx-110 Performance
     question: The host shows high CPU Ready. What is the cause?
