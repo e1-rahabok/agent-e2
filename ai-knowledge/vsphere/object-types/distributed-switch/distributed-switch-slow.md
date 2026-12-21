@@ -118,6 +118,8 @@ steps:
   search: link down, LACP, driver and firmware lines, switch changes
   then: {nothing found: end}
 internal_derive:
+- vsphere/object-types/distributed-switch/distributed-switch-alerts
+- vsphere/object-types/esxi/esxi-alerts
 - vsphere/technology/network/metrics/distributed-switch/packets-dropped
 - vsphere/object-types/distributed-port-group/port-group-slow
 - vsphere/object-types/esxi/esxi-slow
@@ -129,7 +131,6 @@ internal_derive:
 - vsphere/architecture/resource-controls
 - vsphere/technology/network/metrics/host/packets-dropped
 - vsphere/technology/network/metrics/host/throughput
-- vsphere/object-types/distributed-switch/distributed-switch-alerts
 - sp5-framework/performance/noisy-neighbour
 - sp5-framework/performance/performance-level-1
 related:

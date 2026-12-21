@@ -126,7 +126,6 @@ internal_derive:
 - vsphere/architecture/provider-consumer
 - vsphere/architecture/resource-controls
 - vsphere/object-types/distributed-port-group/distributed-port-group-alerts
-- vsphere/object-types/distributed-switch/distributed-switch-slow
 - vsphere/object-types/esxi/esxi-slow
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - vsphere/technology/network/vnic-rx-drops
@@ -142,6 +141,7 @@ internal_derive:
 - vsphere/technology/network/configuration/network-configuration-review
 - sp5-framework/performance/noisy-neighbour
 - sp5-framework/performance/performance-level-1
+- vsphere/object-types/distributed-switch/distributed-switch-slow
 related:
 - sp5-framework/performance/performance-management
 source:
