@@ -2,7 +2,7 @@
 
 ## Symptom
 - The VMs of one vSphere VM folder are slow in the same window, and the application team names the folder: the web servers of one application, one tier, one department.
-- A folder is a group of VMs and nothing else. It has no resource control (no shares, reservation or limit), no counter and no performance score ([`sp5-framework/performance/performance-level-1`](../../../sp5-framework/performance/performance-level-1.md), section Boxes). It cannot slow a VM by itself; the folder is the question, and its VMs hold the answer.
+- A folder is a group of VMs and nothing else. It has no resource control (no shares, reservation or limit), no counter and no performance score ([`sp5-framework/performance/performance-level-1`](../../../sp5-framework/performance/performance-level-1.md), section Boxes). It cannot slow a VM by itself.
 - A folder groups VMs by the way the organisation works: a business unit, a department, an application, a tier ([`vcf-operations/dashboards/business-applications`](../../../vcf-operations/dashboards/business-applications.md), section vSphere folder structure). So the VMs of one folder usually run the same application on the same Guest OS image. When all of them have a problem, the common factor is the application or the Guest OS before it is a vSphere object.
 - A folder spreads across hosts, clusters, datastores and port groups, so a shared host or datastore among its slow VMs is a second grouping that the folder does not explain.
 - One VM of the folder slow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).

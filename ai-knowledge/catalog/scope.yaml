@@ -153,7 +153,7 @@ answered_with_flow:
       - Every VM of the corporate banking folder got sluggish at the same hour. What do they share?
       - The VMs of one application folder are slow and the hosts look fine. Where do I start?
       - Is the VM folder making the VMs in it slow?
-    not_this: "One VM of the folder only: see vm-slow. A folder is a group, not a resource pool: see resource-pool-slow."
+    not_this: "One VM of the folder only: see vm-slow. A resource pool divides CPU and memory; a folder only groups VMs: see resource-pool-slow."
 
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.

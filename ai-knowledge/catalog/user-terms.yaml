@@ -64,7 +64,7 @@ rows:
   match: ['\b(vm |vsphere |virtual machine )?folders?\b[^.?\n]{0,50}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow (vm |vsphere )?folders?\b', '\b(all|every|most)\b[^.?\n]{0,30}\bvms?\b[^.?\n]{0,30}\b(in|of) (the|one|a|this|that) (vm |vsphere )?folder\b[^.?\n]{0,40}\b(slow|sluggish)']
   unless: '\b(datastore folder|content library|vsan|kubernetes|k8s)\b'
   means: VM folder slow troubleshooting flow group of VMs shared Guest OS application breadth
-  note: 'A folder is a group of VMs with no counter and no resource control. When all its VMs are slow, they share something: usually the application and the Guest OS, sometimes one host or datastore. Read the VMs, not the folder.'
+  note: 'A folder is a group of VMs with no counter and no resource control. When all its VMs are slow, they share something: usually the application and the Guest OS, sometimes one host or datastore.'
   files: [vsphere/object-types/vm-folder/vm-folder-slow, guest-os/system/troubleshooting/ms-windows-slow, guest-os/system/troubleshooting/linux-os-slow]
 - id: cpu-usage-high
   match: ['cpu (usage|utili[sz]ation|util|load|busy)\b[^.?\n]{0,30}\b(high|9\d ?%|100 ?%|maxed|pegged|spike)', '\bhigh cpu (usage|utili[sz]ation|load)']
