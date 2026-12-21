@@ -30,7 +30,7 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-slow
-    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, resource-pool-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, resource-pool-slow, datastore-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
     entered_from: []
     examples:
       - Why is VM ACB001 slow?
@@ -81,7 +81,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/esxi/esxi-slow
     entered_from: [vm-slow, esxi-health-check]
-    hands_off_to: [cluster-slow, resource-pool-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
+    hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
     examples:
       - All the VMs on esx07 got slow this morning. Is the host the cause?
       - esx03 is slower than its twins and nothing waits. What differs?
@@ -100,6 +100,20 @@ answered_with_flow:
       - The VMs of one tenant pool balloon while the host has free memory.
       - Is the resource pool slow because of a limit?
       - Pool Silver is fine and pool Gold is slow on the same hosts.
+
+  - id: datastore-slow
+    question: Several VMs on one datastore show high disk latency, or the VMs of one datastore are slow while other datastores are fine.
+    object: Datastore
+    kind: troubleshooting
+    flow: vsphere/object-types/datastore/datastore-slow
+    entered_from: [vm-slow, esxi-slow]
+    hands_off_to: [esxi-slow, host-disk-latency, vm-disk-latency]
+    examples:
+      - Every VM on datastore DS-12 is slow since 9 am. Is the datastore the cause?
+      - The array is idle and the VMs of one datastore still wait for disk. What throttles them?
+      - One datastore is slow on every host that mounts it.
+      - Is a limit on virtual disk IOPS making this datastore slow?
+    not_this: "A vSAN datastore: see outside_scope vsan."
 
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
