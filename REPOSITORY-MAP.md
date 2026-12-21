@@ -63,7 +63,7 @@ Started by a known problem: a complaint, an alert, or a failed health check step
 | VM storage performance: what to check | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
 | ESXi storage latency is high | [`vsphere/technology/storage/troubleshooting/host-storage-latency`](ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md) |
 | vNIC receive drops | [`vsphere/technology/network/vnic-rx-drops`](ai-knowledge/vsphere/technology/network/vnic-rx-drops.md) |
-| VMs in a cluster face contention | [`vsphere/object-types/cluster/cluster-vm-contention`](ai-knowledge/vsphere/object-types/cluster/cluster-vm-contention.md) |
+| Cluster is slow | [`vsphere/object-types/cluster/cluster-slow`](ai-knowledge/vsphere/object-types/cluster/cluster-slow.md) |
 | VM starved of resources in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
 
 ### Decision trees: can it, should it, how much?
@@ -94,7 +94,7 @@ flowchart LR
     F1["guest-os-memory-pressure"]
     F2["linux-os-slow"]
     F3["ms-windows-slow"]
-    F5["cluster-vm-contention"]
+    F5["cluster-slow"]
     F9["vm-insufficient-resources-in-drs-cluster"]
     F10["vm-slow"]
     F14["cluster-cpu-contention-high"]
@@ -168,7 +168,7 @@ flowchart LR
   click F2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
   click F3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click F4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank
-  click F5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-vm-contention.md" "VMs in a cluster face contention" _blank
+  click F5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
   click F6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md" "Can this cluster take a host out?" _blank
   click F7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
   click F8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-health-check.md" "ESXi: health check" _blank
