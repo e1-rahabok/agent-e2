@@ -14,7 +14,7 @@ Source: DESIGN-2; the author, 2026-12-21: "In the Cluster Performance, check for
 
 - Given the values of the settings of the list below, one per host of a cluster, sent with the question
 - When the agent runs stage 3, compute
-- Then a calculator, named `consistency_calculator`, compares the hosts with the rule of each row of the list and returns, for each setting, the groups of hosts that share a value and the hosts that sent no value
+- Then a calculator, the file `harness/consistency_calculator.py`, which holds no setting name, rule or limit and reads them all from the catalog file of R-E2-049, compares the hosts with the rule of each row of the list and returns, for each setting, the groups of hosts that share a value and the hosts that sent no value
 - And the model reads that result and writes the impact, the order of the differences and the fix; it compares no value itself
 - And the result is the same on every run
 
@@ -62,6 +62,8 @@ Impact levels, proposed here for the author to confirm:
 - High: the same VM runs differently after a vMotion between two hosts.
 - Medium: an upgrade, a failover or a support case goes wrong on the odd host.
 - Low: the work of the administrator grows.
+
+Until the catalog file is built, the table below is the list for review. Once it is built, the file is the one copy and the table is replaced by a link to it.
 
 Settings to compare. "AE" means a file of Agent E2 holds the statement. "Internet" means only a page on the Internet holds it, and Agent E2 has no file for it yet.
 
