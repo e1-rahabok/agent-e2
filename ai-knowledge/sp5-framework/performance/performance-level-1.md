@@ -56,9 +56,12 @@ flowchart TD
   k8s -->|"Is OS slow?"| gos
   apps -->|"Is OS slow?"| gos
   rp -->|"sibling pools: shares, across hosts"| rp
-  legend1["object with a performance score"]:::green
-  legend2["object in the model, no score yet"]:::thin
-  legend3["relationship the host knows, not exposed in VCF Operations: red arrow"]:::redkey
+  subgraph legend["Legend"]
+    direction TB
+    legend1["object with a performance score"]:::green
+    legend2["object in the model, no score yet"]:::thin
+    legend3["relationship the host knows, not exposed in VCF Operations: red arrow"]:::redkey
+  end
   pillar ~~~ cluster
   causes ~~~ cluster
   legend1 ~~~ legend2
