@@ -218,3 +218,148 @@ asks:
     question: Which VMs on this host suffer most?
     page_values: true
     shape: [diagnose, general]
+  # --- Cluster slow without contention (flow naming plan, step 4): C01-C20 wordings that the speed path answers; C21-C24 neighbours that stay on contention.
+  - id: C01
+    page: SG-S-01 Performance
+    question: Our cluster feels slow but nothing is waiting. What could slow it?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C02
+    page: SG-S-01 Performance
+    question: The VMs in this cluster run slower than last month and Cluster Performance is green. Why?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C03
+    page: SG-S-01 Performance
+    question: Cluster is slow, no CPU Ready anywhere. Where do I look?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C04
+    page: SG-S-01 Performance
+    question: Can a cluster be slow without CPU contention?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C05
+    page: SG-S-01 Performance
+    question: All VMs on one cluster got slower after a host power policy change. Is that possible?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C06
+    page: SG-S-01 Performance
+    question: Applications on this cluster take longer to finish, but VM Performance shows green. What next?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C07
+    page: SG-S-01 Performance
+    question: Why would VMs run at lower speed with no Ready or Co-stop?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C08
+    page: SG-S-01 Performance
+    question: Does CPU frequency throttling make a whole cluster slow?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C09
+    page: SG-S-01 Performance
+    question: Cluster Performance is green, so is the cluster fine?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C10
+    page: SG-S-01 Performance
+    question: Batch jobs on the cluster run 30 percent longer and no VM waits. What does that point to?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C11
+    page: SG-S-01 Performance
+    question: Is a slow cluster always a contention problem?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C12
+    page: SG-S-01 Performance
+    question: Hosts show low CPU utilization but users say the cluster is slow. What do I check first?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C13
+    page: SG-S-01 Performance
+    question: Can BIOS power settings make every VM on a cluster slower?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C14
+    page: SG-S-01 Performance
+    question: One cluster is slower than its twin with the same VMs. What differs?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C15
+    page: SG-S-01 Performance
+    question: How do I check whether power management is slowing my cluster?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C16
+    page: SG-S-01 Performance
+    question: VMs are running but sluggish across the cluster, and no alarm fired. Where to start?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C17
+    page: SG-S-01 Performance
+    question: What explains a slow cluster when contention metrics are clean?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C18
+    page: SG-S-01 Performance
+    question: Could the ESXi power policy Balanced make my cluster slower than High Performance?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C19
+    page: SG-S-01 Performance
+    question: The cluster was fine until the firmware update, now everything feels slower and nothing queues. Ideas?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C20
+    page: SG-S-01 Performance
+    question: Which host setting lowers CPU speed for all its VMs without any CPU Ready?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: C21
+    page: SG-S-01 Performance
+    question: Why are many VMs in this cluster waiting for CPU?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: C22
+    page: SG-S-01 Performance
+    question: Which VMs in this cluster face contention?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: C23
+    page: SG-S-01 Performance
+    question: The cluster shows high CPU Ready on several hosts. What is the cause?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: C24
+    page: SG-S-01 Performance
+    question: Cluster Performance is orange. Where do I start?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}

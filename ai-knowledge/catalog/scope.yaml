@@ -63,7 +63,7 @@ answered_with_flow:
       - iostat shows high await on our Linux VM. What next?
 
   - id: cluster-slow
-    question: Several VMs of one cluster are slow in the same window, or Cluster Performance (%) is yellow or worse.
+    question: Several VMs of one cluster are slow in the same window, with or without contention, or Cluster Performance (%) is yellow or worse.
     object: ClusterComputeResource
     kind: troubleshooting
     flow: vsphere/object-types/cluster/cluster-slow
@@ -72,6 +72,8 @@ answered_with_flow:
     examples:
       - Many VMs in PROD-CL02 got slow at 10 am. Why?
       - Cluster Performance dropped to orange. Which VMs suffer and why?
+      - The cluster feels slow but Cluster Performance is green and nothing waits. What else slows it?
+      - Our VMs run slower since the host power policy changed. Is the cluster slow?
 
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
