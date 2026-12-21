@@ -10,21 +10,30 @@
 - Why the system can win, and what it must do, is in [MISSION.md](MISSION.md).
 
 ## The service
-Agent E2 stays a logically independent application: its own repository, tests, benchmark and process. Its releases are the workspace's ([ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md)). A program uses it in one of two ways: by calling it, through the service below, as PCM and isvara.io do, or by copying parts of it ([COPYING.md](COPYING.md)). How PCM calls it is in PCM's [calling-agent-e2.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/pcm/core/design-notes/calling-agent-e2.md); how isvara.io calls it is in isvara's [calling-agent-e2.md](https://github.com/e1-rahabok/isvara/blob/main/architecture/calling-agent-e2.md).
+Agent E2 is an application of its own. It has its own repository, tests, benchmark and process. Its releases follow the workspace's roadmap ([ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md)). A program can use it in two ways:
 
-- One way only. A caller calls Agent E2; Agent E2 imports no caller's code, reads no caller's database and calls no caller's endpoint. It knows a caller only as JSON on its endpoint. `harness/` depends on no folder outside the product (section Repository).
-- One owner per domain rule. Agent E2 owns the domain knowledge and every domain decision: the knowledge base, catalog bands and KPI change levels, the reading plan, the flows, the calculators, the opening (`lead`, written by code), the suggested questions by situation, whether a question continues the topic, the answer shape and the model call. A caller computes no verdict, band or drop: a domain rule in a caller would be a second copy that drifts from the knowledge base.
-- Stateless. The service stores nothing. The caller keeps the conversation and sends the current topic's earlier turns (`history`); Agent E2 decides whether the new question continues it ([`harness/topic_decision.py`](harness/topic_decision.py)) and reports the decision, so the caller can show it and undo it.
-- Facts are data. The caller's live facts go below the question under a fixed heading, never as instructions. Web lookup is off in the service, so live facts never reach a search.
-- The contract is the endpoint. Any caller that sends a question, with or without facts, gets the same pipeline. What is written for a screen (the screen rules, the opening, the rewrites that remove data words and repeated figures) applies only when facts are sent. Fields that describe a screen (`screen`, `drill_down`, `parts_at_worst`, `parts_hourly`) are optional inputs, documented in [`harness/answer_service.py`](harness/answer_service.py).
-- Runs alone. The benchmark, the retrieval check and the unit tests use no caller. The service runs alone (`python3 harness/answer_service.py`) and answers `curl`.
-- Same pipeline as the proof. The service wraps `answer_modes.converse('agent-e2', ...)`, the pipeline the benchmark scores. The service-only layers (opening, screen rules, rewrites, topic decision, suggestions) are checked by unit tests and [`benchmark/runner/topic_check.py`](benchmark/runner/topic_check.py), not by the benchmark score.
-- Versioned answers. Every answer names the model and the `knowledge_commit`, so a caller ties an answer to one exact knowledge base.
+- It calls Agent E2 through the service below. PCM and isvara.io do this.
+- It copies parts of Agent E2 ([COPYING.md](COPYING.md)).
+
+PCM's call is described in PCM's [calling-agent-e2.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/pcm/core/design-notes/calling-agent-e2.md). isvara.io's call is described in isvara's [calling-agent-e2.md](https://github.com/e1-rahabok/isvara/blob/main/architecture/calling-agent-e2.md).
+
+- Calls go one way. A caller calls Agent E2. Agent E2 never imports a caller's code, reads a caller's database or calls a caller's endpoint. It sees a caller only as JSON sent to its endpoint.
+  - `harness/` depends on no folder outside the product (section Repository).
+- Agent E2 owns every domain rule. A caller owns none.
+  - Agent E2 holds the knowledge base, the catalog bands and KPI change levels, the reading plan, the flows and the calculators.
+  - It also decides the opening (`lead`, written by code), the suggested questions by situation, whether a question continues the topic, the answer shape and the model call.
+  - A caller computes no verdict, band or drop. A domain rule in a caller would be a second copy, and it would differ from the knowledge base after the next change to either.
+- No state. The service stores nothing. The caller keeps the conversation and sends the earlier turns of the current topic (`history`). Agent E2 decides whether the new question continues that topic ([`harness/topic_decision.py`](harness/topic_decision.py)) and reports the decision, so the caller can show it and let the user undo it.
+- Facts are data. The caller's live facts go below the question under a fixed heading. The model never reads them as instructions. Web lookup is off in the service, so live facts never reach a search.
+- The endpoint is the contract. Every caller that sends a question, with or without facts, gets the same pipeline. The screen rules, the opening and the rewrites that remove data words and repeated figures apply only when facts are sent. Fields that describe a screen (`screen`, `drill_down`, `parts_at_worst`, `parts_hourly`) are optional inputs, documented in [`harness/answer_service.py`](harness/answer_service.py).
+- Runs without a caller. The benchmark, the retrieval check and the unit tests use no caller. The service starts alone with `python3 harness/answer_service.py` and answers `curl`.
+- Same pipeline as the benchmark. The service wraps `answer_modes.converse('agent-e2', ...)`, the pipeline the benchmark scores. The service-only layers (opening, screen rules, rewrites, topic decision, suggestions) are checked by unit tests and [`benchmark/runner/topic_check.py`](benchmark/runner/topic_check.py). The benchmark score does not cover them.
+- Every answer names the model and the `knowledge_commit`. A caller can tie each answer to one exact version of the knowledge base.
 
 ## The scope file
-- Why it exists. A caller, a copy and the model need one table of the boundary. Without it each of them guesses which questions Agent E2 answers, and each keeps a list that drifts.
+- Why it exists. A caller, a copy and the model need one table of what Agent E2 answers. Without it each guesses the boundary and keeps its own list, and the lists differ over time.
 - What it is. [`ai-knowledge/catalog/scope.yaml`](ai-knowledge/catalog/scope.yaml), one hand-written file with four lists and no VMware fact: `answered_with_flow` (a symptom or decision that follows a flow), `answered_from_knowledge` (an area read without a flow), `thin` (inside Day 2, but the knowledge is small) and `outside_scope` (not Day 2, with the words Agent E2 gives). Each flow file has one entry; [`project/tools/scope_check.py`](project/tools/scope_check.py) fails otherwise, and a check in the workspace fails when a flow that a caller names has no entry.
-- Who reads it. A caller reads the file, matches a question to an entry and uses the entry; a copy does the same with its own copy of the file. Examples are wordings that test the model's reading of a question. Nobody matches them as patterns.
+- Who reads it. A caller reads the file, matches a question to an entry and uses that entry. A copy does the same with its own copy of the file. The examples are wordings that test how the model reads a question. Nobody matches them as patterns.
 - Agent E2 does not read the file while it answers in release 1.0. Reading it at answer time waits until after release 1.0.
 
 ## Copying Agent E2
@@ -74,13 +83,13 @@ Arrows: `-->` solid, `..>` dashed.
   - `harness/`: the software around the model. It holds hybrid retrieval, link expansion, the exact tools (catalog lookup and calculator; the planning calculator and the flow executor are built but not yet called by the agent), the answer verifier, web fetch and search, and the agent itself. It also holds the service for callers ([`harness/answer_service.py`](harness/answer_service.py), section The service) and its parts: the topic decision, the answer shape and the suggested questions. It reads `ai-knowledge/` and depends on no other folder.
   - Agent: the expert's procedure as code, a neuro-symbolic expert system ([`harness/AGENT.md`](harness/AGENT.md)). It reads the question into a case, plans the reading set from the knowledge base's map ([`harness/reading_plan.py`](harness/reading_plan.py)), runs the exact tools, decides whether to ask, calls the model to read and write, and checks the answer.
   - Model: an open-weight vision model on local GPUs, chosen by the benchmark ([`benchmark/models.md`](benchmark/models.md)). It is not stored here.
-- Proof: shows that the product works by passing the benchmark. A higher score than a frontier model is an outcome, not a goal.
+- Proof: shows that the product works by passing the benchmark. A higher score than a frontier model is a possible result. It is not a target.
   - `benchmark/`: questions with answer keys and their attachments, the candidate models ([`benchmark/models.md`](benchmark/models.md)), the runner, and the results. It produces one final score, 0-100%, with sub-scores by answer type (deterministic, judged), input type (text, table, screenshot) and level (100-400). Luck is taken out with an Unsure option, the confident-wrong rate, each question scored on the mean of 5 runs, and the worst run reported as consistency. It is never indexed, because it holds the answer keys.
 - Project: how this repository is built and kept correct.
   - `project/`: the plan (milestones, decisions, open work), author questions, reviews, and the archive.
   - [`project/tools/`](project/tools): `rules_check.py` (file, tag and folder checks, run before every merge) and `rules_check_values.yaml` (allowed tag values, avoided phrases).
 
-- It is one repository, not two, because the benchmark runs the harness and the knowledge base at the same commit; a score therefore always belongs to one exact version of the product. `rules_check.py` imports the parser from [`harness/knowledge_loader.py`](harness/knowledge_loader.py), so the dependency points only from project to product.
+- It is one repository because the benchmark runs the harness and the knowledge base at the same commit. Each score then belongs to one exact version of the product. `rules_check.py` imports the parser from [`harness/knowledge_loader.py`](harness/knowledge_loader.py), so the dependency points only from project to product.
 
 ## Product
 This is one level down from the Product group: how the agent and the harness drive the model and use the knowledge, module by module, for one question. There are four layers: `ai-knowledge/` (what is read), the `harness/` tools (built at start-up and called only by agent code), the agent's six stages (where the decisions are made, in code), and the model endpoint (`model_client.py`).
@@ -206,12 +215,12 @@ Arrows: `-->` solid, `..>` dashed.
 | Service | The boundary to callers (PCM): three endpoints, no state ([`harness/answer_service.py`](harness/answer_service.py)) | [`harness/answer_service.py`](harness/answer_service.py), `topic_decision.py`, `answer_shape.py`, `user_suggestions.py` | Whether a question continues the topic, the answer shape, the opening (code, from the calculator), the suggested questions by situation; the wording a screen needs. Never what is read. |
 | Model | An open-weight vision LLM on local GPUs ([`benchmark/models.md`](benchmark/models.md)). Vision is a hard requirement: the model reads the pixels of every uploaded screenshot ([MISSION.md](MISSION.md), Non-functional) | served by vLLM, llama.cpp or Ollama | How to read the question and the images into the case, and how to turn the reading set into an answer: which options are right, which mechanism applies. It does not choose what to read. |
 
-- The agent leads and the model reads. The model does not know what the knowledge base holds, so it cannot plan the lookups. The knowledge base records its own map (file kinds, links, catalog, flows), so the agent can ([`harness/AGENT.md`](harness/AGENT.md), section 2).
+- The agent leads and the model reads. The model does not know what the knowledge base holds, so it cannot plan the lookups. The knowledge base records its own map (file kinds, links, catalog, flows), and the agent plans from that map ([`harness/AGENT.md`](harness/AGENT.md), section 2).
 - Every question goes through one pipeline. Baseline (the model alone) and web (the frontier reference) are benchmark references, not product modes.
 - The model's own memory of vSphere metrics comes from public Internet text, and it repeats the misconceptions the knowledge base corrects.
 - The model is told to use the knowledge base first. Where the knowledge base speaks, it wins; where it is silent, the model may use its own knowledge and must say so.
-- The knowledge base does not answer by itself. It has to be found, read and applied to the question.
-- The harness does not understand language. It searches, computes, enforces rules and checks answers.
+- The knowledge base does not answer alone. The agent must find the right files, and the model must read them and apply them to the question.
+- The harness does not read language. It searches, computes, enforces rules and checks answers.
 
 ## 2. Control
 | Who | Decides | Model calls per question |
