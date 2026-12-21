@@ -17,10 +17,10 @@ class PillarMapTest(unittest.TestCase):
     def test_the_real_file_passes(self):
         self.assertEqual(pillar_map.problems(META, BODY), [])
 
-    def test_thirty_arrows_thirty_ids(self):
+    def test_twenty_nine_arrows_twenty_nine_ids(self):
         rels = pillar_map.relationships(META)
-        self.assertEqual(len(rels), 30)
-        self.assertEqual(len(pillar_map.chart_arrows(pillar_map.chart_of(BODY))), 30)
+        self.assertEqual(len(rels), 29)
+        self.assertEqual(len(pillar_map.chart_arrows(pillar_map.chart_of(BODY))), 29)
 
     def test_host_only_arrows_are_the_red_ones(self):
         red = sorted(i for i, r in pillar_map.relationships(META).items() if r['host_only'])

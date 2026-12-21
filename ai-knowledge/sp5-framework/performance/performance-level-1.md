@@ -11,6 +11,7 @@
 
 ## Diagram
 ```mermaid
+%%{init: {"themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span, .labelBkg {background-color: transparent !important;} .edgeLabel rect {fill: transparent !important; opacity: 0 !important;}"}}%%
 flowchart TD
   pillar["<b>Performance Management, Level 1</b>"]:::blue
   cluster["<b>Cluster</b>"]:::green
@@ -32,7 +33,7 @@ flowchart TD
   esxi -->|"Victims, Villains"| vm
   esxi -->|"latency"| ds
   dvs -->|"host NICs side"| esxi
-  dvs -->|"Sibling + Rules"| pg
+  dvs -->|"Victims, Villains"| pg
   esxi -->|"port groups on this host"| pg
   rp -->|"Victims, Villains"| vm
   ds -->|"Victims, Villains"| vm
@@ -55,7 +56,6 @@ flowchart TD
   folder -->|"Is OS slow?"| gos
   k8s -->|"Is OS slow?"| gos
   apps -->|"Is OS slow?"| gos
-  rp -->|"sibling pools: shares, across hosts"| rp
   subgraph legend["Legend"]
     direction TB
     legend1["object with a score"]:::green
@@ -83,7 +83,7 @@ flowchart TD
 | `esxi-vm` | ESXi host | VM (virtual motherboard) | Victims, Villains | no |
 | `esxi-ds` | ESXi host | Datastore | latency | no |
 | `dvs-esxi` | Distributed switch | ESXi host | host NICs side | no |
-| `dvs-pg` | Distributed switch | Port group | Sibling + Rules | no |
+| `dvs-pg` | Distributed switch | Port group | Victims, Villains | no |
 | `esxi-pg` | ESXi host | Port group | port groups on this host | yes |
 | `rp-vm` | Resource pool | VM (virtual motherboard) | Victims, Villains | no |
 | `ds-vm` | Datastore | VM (virtual motherboard) | Victims, Villains | no |
@@ -106,7 +106,6 @@ flowchart TD
 | `folder-gos` | vSphere VM Folder | Guest OS | Is OS slow? | no |
 | `k8s-gos` | Kubernetes | Guest OS | Is OS slow? | no |
 | `apps-gos` | Applications | Guest OS | Is OS slow? | no |
-| `rp-rp` | Resource pool | Resource pool (loop) | sibling pools: shares, across hosts | no |
 
 - Cluster to ESXi host: hosts get unequal load because of DRS balance settings, VM-host and VM-VM affinity rules, resource pools (shares, limits), EVC (CPU mode of the cluster), and hosts set up differently (BIOS, power policy, drivers, firmware).
 
@@ -190,7 +189,7 @@ relationships:
 - {id: esxi-vm, from: esxi, to: vm, question: "Victims, Villains", host_only: false}
 - {id: esxi-ds, from: esxi, to: ds, question: "latency", host_only: false}
 - {id: dvs-esxi, from: dvs, to: esxi, question: "host NICs side", host_only: false}
-- {id: dvs-pg, from: dvs, to: pg, question: "Sibling + Rules", host_only: false}
+- {id: dvs-pg, from: dvs, to: pg, question: "Victims, Villains", host_only: false}
 - {id: esxi-pg, from: esxi, to: pg, question: "port groups on this host", host_only: true}
 - {id: rp-vm, from: rp, to: vm, question: "Victims, Villains", host_only: false}
 - {id: ds-vm, from: ds, to: vm, question: "Victims, Villains", host_only: false}
@@ -213,7 +212,6 @@ relationships:
 - {id: folder-gos, from: folder, to: gos, question: "Is OS slow?", host_only: false}
 - {id: k8s-gos, from: k8s, to: gos, question: "Is OS slow?", host_only: false}
 - {id: apps-gos, from: apps, to: gos, question: "Is OS slow?", host_only: false}
-- {id: rp-rp, from: rp, to: rp, question: "sibling pools: shares, across hosts", host_only: false}
 internal_derive:
 - vsphere/architecture/provider-consumer
 - vsphere/object-types/cluster/cluster-slow
