@@ -30,7 +30,7 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-slow
-    hands_off_to: [windows-slow, linux-slow, cluster-vm-contention, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    hands_off_to: [windows-slow, linux-slow, cluster-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
     entered_from: []
     examples:
       - Why is VM ACB001 slow?
@@ -62,11 +62,11 @@ answered_with_flow:
       - top shows a high load average on app02. Is ESXi starving it?
       - iostat shows high await on our Linux VM. What next?
 
-  - id: cluster-vm-contention
+  - id: cluster-slow
     question: Several VMs of one cluster are slow in the same window, or Cluster Performance (%) is yellow or worse.
     object: ClusterComputeResource
     kind: troubleshooting
-    flow: vsphere/object-types/cluster/cluster-vm-contention
+    flow: vsphere/object-types/cluster/cluster-slow
     entered_from: [vm-slow, cluster-health-check]
     hands_off_to: []
     examples:

@@ -1,4 +1,4 @@
-# VMs in a cluster face contention
+# Cluster is slow
 
 ## Symptom
 - Cluster Performance (%) is yellow or worse, or several VMs of one cluster are slow in the same window ([`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md), step 3).
@@ -45,7 +45,7 @@ flowchart TD
 
 ## Metadata
 ```yaml
-id: vsphere/object-types/cluster/cluster-vm-contention
+id: vsphere/object-types/cluster/cluster-slow
 retriever_guide: troubleshooting
 scope: vsphere
 technology:
