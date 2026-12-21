@@ -46,6 +46,13 @@
 - A network-intensive VM can exceed 1 Gbps each way. Example: a Hadoop worker receiving more than 5 Gbps several times.
 - Network I/O Control gives each VM network adapter shares, a reservation and a limit, set in the VM's adapter settings; traffic shaping is a port group policy ([`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Controls per resource). Neither sets the vNIC speed the Guest OS sees.
 
+## From a VM to its port group
+- A VM's network trouble can come from its port group. Two contexts to check, in this order:
+  1. Siblings: the other VMs on the same port group, especially those on the same ESXi hosts. They share the host's uplinks, so a busy sibling on a host takes uplink capacity from the VM.
+  2. Rules: the port group's own policies, which cap or steer the VM's traffic. Traffic shaping (average, peak and burst, [`netioc`](netioc.md)) and the NIC teaming that maps its vNICs to uplinks ([`nic-teaming`](nic-teaming.md)). A port group setting overrides the switch's.
+- Drops seen on the vNIC itself have their own flow: [`vnic-rx-drops`](../vnic-rx-drops.md).
+- A port group spans the hosts of its VMs, and a VM can use several port groups, so the sibling set differs per host.
+
 ## Contention metrics
 | Metric | In vSphere |
 |---|---|
@@ -88,6 +95,8 @@ object:
 internal_derive: []
 related:
 - vsphere/technology/network/concepts/netioc
+- vsphere/technology/network/concepts/nic-teaming
+- vsphere/technology/network/vnic-rx-drops
 - vsphere/technology/network/concepts/network-observability
 images:
   - path: ../images/nioc-vm-traffic-100-of-500-shares.png
@@ -100,6 +109,7 @@ source:
   path: Network > Architecture > Unique Characteristics; Coarse allocation from the KB articles
 corrections: []
 review_notes:
+- 'To check: Section ''From a VM to its port group'': that a busy sibling port group on the same host takes uplink capacity, and the order siblings then rules; vSphere Networking documentation, https://techdocs.broadcom.com/.'
 - 'To check: Section ''Contention metrics'': whether vCenter 9.1 has a counter that shows Network I/O Control capping bandwidth; the vSphere 9.1 documentation chart tables list none; vSphere Web Services API 9.1 network counters, https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/.'
 status: draft
 ```
