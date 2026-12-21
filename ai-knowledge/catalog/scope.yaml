@@ -30,7 +30,7 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-slow
-    hands_off_to: [windows-slow, linux-slow, cluster-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
     entered_from: []
     examples:
       - Why is VM ACB001 slow?
