@@ -30,7 +30,7 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-slow
-    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, resource-pool-slow, datastore-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, resource-pool-slow, datastore-slow, port-group-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
     entered_from: []
     examples:
       - Why is VM ACB001 slow?
@@ -81,7 +81,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/esxi/esxi-slow
     entered_from: [vm-slow, esxi-health-check]
-    hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
+    hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, port-group-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
     examples:
       - All the VMs on esx07 got slow this morning. Is the host the cause?
       - esx03 is slower than its twins and nothing waits. What differs?
@@ -114,6 +114,19 @@ answered_with_flow:
       - One datastore is slow on every host that mounts it.
       - Is a limit on virtual disk IOPS making this datastore slow?
     not_this: "A vSAN datastore: see outside_scope vsan."
+
+  - id: port-group-slow
+    question: The VMs of one distributed port group show dropped packets or slow transfers, while other port groups on the same hosts are fine.
+    object: DistributedVirtualPortgroup
+    kind: troubleshooting
+    flow: vsphere/object-types/distributed-port-group/port-group-slow
+    entered_from: [vm-slow, esxi-slow]
+    hands_off_to: [vm-slow, esxi-slow, vm-rx-drops]
+    examples:
+      - Every VM on port group Prod-Web drops packets. Is the port group the cause?
+      - The uplinks are idle and the VMs of one port group still get a fraction of the bandwidth. What caps them?
+      - Is traffic shaping on this port group making it slow?
+      - One port group is slow on every host that runs its VMs.
 
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
