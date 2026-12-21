@@ -17,7 +17,7 @@ Milestone: M4.
 
 Why: code needs fields, the expert needs a chart, and two files for one flow drift.
 
-Source: the author, 2026-12-21; [flows.md](../knowledge-rules/flows.md); Q-E2-166.
+Source: DESIGN-2; Q-E2-166; the author, 2026-12-21; [flows.md](../knowledge-rules/flows.md); Q-E2-166.
 
 - Given a troubleshooting flow
 - When the harness runs it
@@ -34,7 +34,7 @@ Milestone: M4.
 
 Why: a step that reads a metric, a setting, a log, an alarm or a known bug needs different data for code to run it.
 
-Source: the author, 2026-12-21: "Within each file, there is check on actual settings, metrics, logs, alarms, etc."
+Source: DESIGN-2; the author, 2026-12-21: "Within each file, there is check on actual settings, metrics, logs, alarms, etc."
 
 - Given a `steps` entry
 - When code runs it
@@ -58,7 +58,7 @@ Milestone: M4.
 
 Why: the harness needs to know that Performance is one pillar and which object to look at next; a relationship with no flow behind it is a gap to show, not to hide.
 
-Source: the author, 2026-12-21: "The code or harness or agent should know that there are different pillars of operations."
+Source: DESIGN-2; the author, 2026-12-21: "The code or harness or agent should know that there are different pillars of operations."
 
 - Given the Level 1 file of a pillar
 - When the harness or the lint reads it
