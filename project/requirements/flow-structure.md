@@ -1,0 +1,73 @@
+# Requirements: one master for each flow, and the pillar map
+
+Specification only. Nothing is built until these are reviewed by a thread other than the one that wrote them. These requirements belong to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The author's words are in the workspace's [2026-12-21-level-1-in-agent-e2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-level-1-in-agent-e2.md).
+
+## Opinion
+
+The author's shape holds, with three changes.
+- Pillars, then objects, then one "slow" file for each object, then detail flows: the shape matches what exists ([`performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md), [R-E2-051](flow-naming.md)). The detail flows sit in the technology folders and are linked by id, so one CPU flow serves the VM, the host and the resource pool. A folder under each object would copy them.
+- Two files for one flow, a YAML file for code and a Markdown file for review, drift. The Markdown file stays the one master and carries its YAML as a block in its Metadata, the way [Q-E2-166](../author-questions.md) already plans. The author reviews the chart, as today; the lint checks that chart, steps and YAML agree.
+- The relations between objects are the same questions as the hand-offs between flows. Kept in a separate file without a link, an edge and a hand-off say the same thing twice and one of them goes stale when a flow is renamed. So an edge has an id, and a hand-off names it.
+
+## Requirements
+
+### R-E2-055 One master for each flow: Markdown with its steps as data
+
+Milestone: M4.
+
+Why: code needs fields, the expert needs a chart, and two files for one flow drift.
+
+Source: the author, 2026-12-21; [flows.md](../knowledge-rules/flows.md); Q-E2-166.
+
+- Given a troubleshooting flow
+- When the harness runs it
+- Then it reads the `steps` list of the flow's Metadata, and the numbered text is what the model reads
+- And no flow has a second file of the same content
+- And the rules check fails when the chart, the numbered steps and the `steps` list differ
+
+Test scenarios:
+- T-E2-055a (anywhere, automated, to write): a `steps` entry whose `then` target is not an arrow of the chart fails the check.
+
+### R-E2-056 Each step names what it checks, by kind
+
+Milestone: M4.
+
+Why: a step that reads a metric, a setting, a log, an alarm or a known bug needs different data for code to run it.
+
+Source: the author, 2026-12-21: "Within each file, there is check on actual settings, metrics, logs, alarms, etc."
+
+- Given a `steps` entry
+- When code runs it
+- Then it has a `kind` and the fields of that kind:
+  - `metric`: the metric file title and a catalog row id for the test
+  - `setting`: the object, the property path and the expected value or the comparison among peers
+  - `event`: the event type or the search text, the object and the window
+  - `log`: the log file, the object whose log it is, the keywords, and the note that a hit is unlikely
+  - `alarm`: the alarm definition and the object
+  - `known-bug`: the search terms and the source, such as a Broadcom KB article
+  - `handoff`: the id of the next flow and the id of the Level 1 relationship it follows
+- And a step that code cannot run has `kind` and no test; the model reads it
+- And every value a step compares comes from a catalog row, never typed in the flow
+
+Test scenarios:
+- T-E2-056a (anywhere, automated, to write): a `metric` step without a catalog row id fails the check.
+
+### R-E2-057 The pillar map: each relationship has an id and a flow behind it
+
+Milestone: M4.
+
+Why: the harness needs to know that Performance is one pillar and which object to look at next; a relationship with no flow behind it is a gap to show, not to hide.
+
+Source: the author, 2026-12-21: "The code or harness or agent should know that there are different pillars of operations."
+
+- Given the Level 1 file of a pillar
+- When the harness or the lint reads it
+- Then the file holds the relationships as a list with an id, a from object, a to object and the question
+- And the lint fails when the chart and the list differ
+- And each `handoff` step of a flow between two objects names the id of its relationship
+- And each object with a score has a "slow" flow ([R-E2-051](flow-naming.md)); an object with no score yet is listed as a gap
+- And a rename of a flow updates the Level 1 file in the same pull request
+
+Test scenarios:
+- T-E2-057a (anywhere, automated, to write): a `handoff` that names no relationship id fails the check.
+- T-E2-057b (anywhere, manual review): the author reads the chart of each pillar's Level 1 file and the question on each arrow.

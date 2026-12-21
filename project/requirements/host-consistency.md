@@ -111,8 +111,8 @@ Source: DESIGN-2; the author, 2026-12-21, as in R-E2-047.
 - When the flow reaches its configuration step
 - Then the step names the consistency check and its result, and the answer lists the settings that differ with the hosts in each group
 - And the score of Cluster Performance (%) and its sub-metrics do not change
-- And the drawing of Performance Level 1 shows "hosts set up differently" as a cause on the arrow from Cluster to ESXi host
+- And the Level 1 chart ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md)) shows "hosts set up differently" as a cause on the arrow from Cluster to ESXi host
 
 Test scenarios:
 - T-E2-050a (anywhere, automated by the rules check, to write): the cluster flow's configuration step links the consistency file, and the chart and the steps agree.
-- T-E2-050b (anywhere, manual review): the drawing of Level 1 names the cause on that arrow.
+- T-E2-050b (anywhere, manual review): the Level 1 chart names the cause on that arrow.
