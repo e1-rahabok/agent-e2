@@ -23,10 +23,11 @@ Source: DESIGN-2; Q-E2-166; the author, 2026-12-21; [flows.md](../knowledge-rule
 - When the harness runs it
 - Then it reads the `steps` list of the flow's Metadata, and the numbered text is what the model reads
 - And no flow has a second file of the same content
-- And the rules check fails when the chart, the numbered steps and the `steps` list differ
+- And the rules check fails when the chart, the numbered steps and the `steps` list differ: a numbered step with no entry, an entry with no numbered step, an outcome (`then`) that has no arrow in the chart or no "→ step N" in the text, and the reverse
+- And a flow with no `steps` block is not checked yet; the check starts for each flow when its block is added
 
 Test scenarios:
-- T-E2-055a (anywhere, automated, to write): a `steps` entry whose `then` target is not an arrow of the chart fails the check.
+- T-E2-055a (anywhere, automated, written in project/tools/test_flow_steps.py): a `steps` entry whose `then` target is not an arrow of the chart fails the check.
 
 ### R-E2-056 Each step names what it checks, by kind
 
@@ -48,9 +49,11 @@ Source: DESIGN-2; the author, 2026-12-21: "Within each file, there is check on a
   - `handoff`: the id of the next flow and the id of the Level 1 relationship it follows
 - And a step that code cannot run has `kind` and no test; the model reads it
 - And every value a step compares comes from a catalog row, never typed in the flow
+- And a `metric` step names its metric in its numbered step, the name is a metric file title, and `test` is the `id` of a catalog row, or `<object>/<key>` for a KPI row, which has no `id`
+- And a hand-off may also sit on a step of another kind, as an entry of its `handoffs` list; the hand-offs of the entries and the "→ `flow id`" of the numbered steps are the same set
 
 Test scenarios:
-- T-E2-056a (anywhere, automated, to write): a `metric` step without a catalog row id fails the check.
+- T-E2-056a (anywhere, automated, written in project/tools/test_flow_steps.py): a `metric` step without a catalog row id fails the check.
 
 ### R-E2-057 The pillar map: each relationship has an id and a flow behind it
 
@@ -63,11 +66,14 @@ Source: DESIGN-2; the author, 2026-12-21: "The code or harness or agent should k
 - Given the Level 1 file of a pillar
 - When the harness or the lint reads it
 - Then the file holds the relationships as a list with an id, a from object, a to object and the question
-- And the lint fails when the chart and the list differ
-- And each `handoff` step of a flow between two objects names the id of its relationship
+- And the id of a relationship is the id of its from box, a hyphen and the id of its to box (`vm-esxi`), so the same pair twice is not possible and a renamed box renames its ids
+- And the file lists its boxes as `nodes` (id, name, object type) beside the `relationships`, and the Relationships table shows each id
+- And the lint fails when the chart, the Relationships table and the list differ: an arrow with no entry, an entry with no arrow, another question, a red arrow not marked `host_only`, a box with no entry
+- And each `handoff` step of a flow between two objects names the id of its relationship, which the Level 1 file of the flow's pillar lists and which runs from the object of this flow to the object of the next flow; a hand-off between two flows of the same object names none
 - And each object with a score has a "slow" flow ([R-E2-051](flow-naming.md)); an object with no score yet is listed as a gap
 - And a rename of a flow updates the Level 1 file in the same pull request
 
 Test scenarios:
-- T-E2-057a (anywhere, automated, to write): a `handoff` that names no relationship id fails the check.
+- T-E2-057a (anywhere, automated, written in project/tools/test_flow_steps.py): a `handoff` that names no relationship id fails the check.
+- T-E2-057c (anywhere, automated, written in project/tools/test_pillar_map.py): an arrow of the chart with no entry in the list, an entry with no arrow, a changed question, a repeated id and an id that does not follow the boxes each fail the check.
 - T-E2-057b (anywhere, manual review): the author reads the chart of each pillar's Level 1 file and the question on each arrow.

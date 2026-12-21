@@ -316,6 +316,7 @@ def main():
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_flow_map(bad, pdocs)
+    check_pillar_maps({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_scope(pdocs, bad)
     check_embedding_section(bad)
     for msg in lens_problems(open('KNOWLEDGE-ENGINEERING.md', encoding='utf-8').read(), allowed['retriever_guide']):
@@ -934,6 +935,15 @@ def check_scope(pdocs, bad):
         bad(path, msg)
 
 
+def check_pillar_maps(docs, bad):
+    """The Level 1 file of a pillar: chart, Relationships table and `relationships` list agree (R-E2-057)."""
+    import pillar_map
+    for i, (fm, body) in docs.items():
+        if re.fullmatch(r'sp5-framework/([a-z-]+)/\1-level-1', i):
+            for msg in pillar_map.problems(fm, body):
+                bad(f'{KB}/{i}.md', msg)
+
+
 def check_flows(docs, bad):
     """Flow files must parse into steps for the flow executor (harness/flow_executor.py); step references must exist."""
     import flow_executor
@@ -946,9 +956,33 @@ def check_flows(docs, bad):
     flow_docs = {i: _Doc(i, fm, body) for i, (fm, body) in docs.items()}
     for i, msg in flow_executor.check(flow_docs):
         bad(f'{KB}/{i}.md', msg)
+    import flow_steps
+    ctx = flow_steps_context(docs)
+    for i in flow_executor.flow_ids(flow_docs):
+        meta = docs[i][0]
+        if meta.get('steps') is not None:
+            charts = [c for c in MERMAID_BLOCK.findall(docs[i][1]) if re.match(r'\s*(flowchart|graph)\b', c)]
+            edges, boxes = chart_edges(charts[0]) if charts else (set(), set())
+            for msg in flow_steps.problems(i, meta, flow_executor.steps_of(flow_docs[i]), edges, boxes, ctx):
+                bad(f'{KB}/{i}.md', msg)
     for i in flow_executor.flow_ids(flow_docs):
         for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs))):
             bad(f'{KB}/{i}.md', msg)
+
+
+def flow_steps_context(docs):
+    """What the `steps` lint resolves names against: every flow's Metadata, the Level 1 file of each pillar, the catalog row ids, the file titles."""
+    import flow_steps
+    sections = []
+    for f in sorted(glob.glob(f'{KB}/catalog/thresholds-*.yaml')):
+        data = yaml.safe_load(open(f, encoding='utf-8')) or {}
+        sections += [v for k, v in data.items() if k != 'meta' and isinstance(v, list)]
+    return {
+        'flows': {i: fm for i, (fm, _) in docs.items()},
+        'level1': {i.split('/')[1]: fm for i, (fm, _) in docs.items() if re.fullmatch(r'sp5-framework/([a-z-]+)/\1-level-1', i)},
+        'rows': flow_steps.catalog_rows(sections),
+        'titles': {body.lstrip().split('\n', 1)[0].lstrip('# ').strip() for _, body in docs.values()},
+    }
 
 
 # The Mermaid chart of a flow is the master of its structure: the author edits the chart, Claude updates the numbered steps

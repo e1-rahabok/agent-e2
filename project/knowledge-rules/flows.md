@@ -38,6 +38,7 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
 - Each step states: the metric (exact name, matching the metric file title), the object, the threshold with its source, and the next step for each outcome.
   - Example: 1. Check VM CPU Ready (VirtualMachine). Above <threshold> (<source>) → step 2. Otherwise → step 4.
 - Every metric or flow named in a step is linked in `internal_derive`, so retrieval brings in the files with the flow.
+- Pillar map: the Level 1 file of a pillar (`sp5-framework/<pillar>/<pillar>-level-1`) lists its boxes as `nodes` and its arrows as `relationships` in its Metadata. A relationship id is the from box id, a hyphen and the to box id (`vm-esxi`). The chart, the Relationships table and the list must agree; [`project/tools/pillar_map.py`](../tools/pillar_map.py) checks it (R-E2-057). A hand-off step of a flow names the id.
 - Steps as data (Q-E2-166; to build). The numbered step stays the text the model reads. A `steps` list in the flow's `## Metadata` holds what code needs, one entry per step that code can compare:
   - `step`: the step number.
   - `object`: the object type.
@@ -46,6 +47,7 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
   - `then`: each band or outcome, and its next step.
   - A step code cannot compare (logs, the application team's reading, a known bug) has no entry; the model reads it.
   - Lint checks that each entry matches its numbered step: the metric is named in the text, the targets equal the `→ step N` arrows.
+  - Entry fields, in [`project/tools/flow_steps.py`](../tools/flow_steps.py): `step`, `kind` (metric, setting, event, log, alarm, known-bug, handoff), and by kind: metric `metric` and `test`; setting `object`, `path` and `expected` or `compare`; event `object`, `window` and `event_type` or `search`; log `file`, `object`, `keywords` and `unlikely: true`; alarm `alarm` and `object`; known-bug `terms` and `source`; handoff `flow` and `relationship`. `then` maps each outcome to a step or `end`. A flow with no `steps` block is not checked yet.
   - First flow: [`vm-cpu-contention-high`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) (steps 1, 2, 3 and 5 compare numbers). VM slow follows as the router: its step 4 picks the sub-flow from the counter that pulls VM Performance (%) down. Why not VM slow first: one numeric step; the rest is the application team, breadth, configuration, bugs and logs.
   - A value the case lacks: in a conversation the agent asks for it (one round, [harness/AGENT.md](../../harness/AGENT.md), 4.4). In a single-turn answer code stops at that step, and the model states both branches and what to read.
 - A step's box starts with the step key: `S1[1. VM CPU Ready above threshold?]`, or `Sa[a. Ballooning]` in a flow with lettered steps. Boxes without a key are outcomes or other flows. Step keys tie the chart to the text.
