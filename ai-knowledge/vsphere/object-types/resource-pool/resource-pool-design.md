@@ -28,6 +28,13 @@
 - Compare sibling pool values: if Gold should get 2x Silver, its shares must give 2x.
 - Default share values per level: [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
 
+## Reservation and overcommit on the host and the cluster
+- The Level 1 chart shows two values that no setting holds: the derived reservation of the host and of the cluster, and the overcommit of both. They come from the pools and VMs below them.
+- Derived reservation: a pool reservation is subtracted from the unreserved capacity of its parent, a host or a pool, whether or not VMs use it. The host or the cluster holds no reservation of its own; the sum of the reservations of the pools and VMs placed on it is what it holds, and its capacity minus that sum is what is left for new reservations and for admission control ([`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../cluster/concepts/admission-control-and-cluster-state.md)). The vSphere API reports it per pool as `reservationUsed` and `unreserved`.
+- Shares divide only what the derived reservation leaves. A large derived reservation shrinks the CPU and memory that the shares of every pool divide, on that host or cluster.
+- Overcommit of a pool: its share of the allocation, the configured vCPU and memory of its powered-on VMs, against the physical capacity of the hosts they run on ([`sp5-framework/capacity/overcommit`](../../../sp5-framework/capacity/overcommit.md)). The pool adds its allocation to the overcommit of the host and of the cluster. A reservation is a guarantee and cannot be overcommitted.
+- A limit changes what the pool may use, not what it is allocated: a pool whose VMs together are configured above its limit is overcommitted against its own limit, and its VMs compete for the limit, not for the host.
+
 ## Nested pools
 - Nested pools are often folders by mistake. Each level adds complexity to performance management; avoid sub-pools.
 

@@ -81,7 +81,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/esxi/esxi-slow
     entered_from: [vm-slow, esxi-health-check]
-    hands_off_to: [cluster-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
+    hands_off_to: [cluster-slow, resource-pool-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
     examples:
       - All the VMs on esx07 got slow this morning. Is the host the cause?
       - esx03 is slower than its twins and nothing waits. What differs?
@@ -93,7 +93,7 @@ answered_with_flow:
     object: ResourcePool
     kind: troubleshooting
     flow: vsphere/object-types/resource-pool/resource-pool-slow
-    entered_from: [vm-slow, vm-starved-in-drs-cluster]
+    entered_from: [vm-slow, esxi-slow, vm-starved-in-drs-cluster]
     hands_off_to: [esxi-slow, resource-pool-cpu-contention, vm-memory-latency]
     examples:
       - Every VM in pool Gold is slow and the hosts are idle. Is the pool the cause?
