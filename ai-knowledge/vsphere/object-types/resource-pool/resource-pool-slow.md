@@ -139,6 +139,7 @@ related:
 source:
   document: Knowledge base
 corrections: []
-review_notes: []
+review_notes:
+- 'To check: steps 3 and 4 read the pool reservation roll-up and the overcommit of a pool from resource-pool-design, section Reservation and overcommit on the host and the cluster. That section rests on vSphere 6.7 and 7.0 pages (Resource Pool Admission Control) and the Broadcom page https://developer.broadcom.com/xapis/virtual-infrastructure-json-api/9.0/data-structures/ResourcePoolResourceUsage/ only; check it against the vSphere 9.1 resource management documentation. The chart words derived reservation and overcommit have no vendor page; the reading of overcommit against a pool own limit has none either.'
 status: draft
 ```
