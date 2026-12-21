@@ -13,12 +13,12 @@
 ```mermaid
 %%{init: {"themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span, .labelBkg {background-color: transparent !important;} .edgeLabel rect {fill: transparent !important; opacity: 0 !important;}"}}%%
 flowchart TD
-  pillar["<b>Performance Management, Level 1</b>"]:::blue
   cluster["<b>Cluster</b>"]:::green
   dvs["<b>Distributed switch</b>"]:::thin
   esxi["<b>ESXi host</b>"]:::green
   rp["<b>Resource pool</b>"]:::green
   ds["<b>Datastore</b>"]:::thin
+  dsc["<b>Datastore cluster</b>"]:::thin
   pg["<b>Port group</b>"]:::thin
   vm["<b>VM (virtual motherboard)</b>"]:::green
   gos["<b>Guest OS</b>"]:::green
@@ -26,12 +26,12 @@ flowchart TD
   folder["<b>vSphere VM Folder</b>"]:::thin
   k8s["<b>Kubernetes</b>"]:::thin
   apps["<b>Applications</b>"]:::thin
-  cluster -->|"find the hot host"| esxi
-  cluster -->|"pool tree, shares"| rp
+  cluster -->|"Find hot spots"| esxi
+  cluster -->|"Victims, Villains"| rp
   esxi -->|"pools on this host"| rp
   esxi -->|"Victims, Villains"| vm
-  esxi -->|"latency"| ds
-  dvs -->|"host NICs side"| esxi
+  esxi -->|"Find hot spots"| ds
+  dvs -->|"Find hot spots"| esxi
   dvs -->|"Victims, Villains"| pg
   esxi -->|"Victims, Villains"| pg
   rp -->|"Victims, Villains"| vm
@@ -43,7 +43,7 @@ flowchart TD
   rp -->|"Sibling + Rules"| cluster
   rp -->|"limit set: room on hosts?"| esxi
   vm -->|"Parent Saturation, Sibling + Rules"| esxi
-  ds -->|"IOPS, throughput"| esxi
+  ds -->|"Victims, Villains"| esxi
   pg -->|"Sibling + Rules"| dvs
   pg -->|"hosts of its VMs"| esxi
   vm -->|"limits, shares"| rp
@@ -54,13 +54,13 @@ flowchart TD
   folder -->|"Is OS slow?"| gos
   k8s -->|"Is OS slow?"| gos
   apps -->|"Is OS slow?"| gos
+  dsc -->|"Find hot spots"| ds
   subgraph legend["Legend"]
     direction TB
     legend1["object with a score"]:::green
     legend2["object, no score yet"]:::thin
     legend3["red arrow: host only"]:::redkey
   end
-  pillar ~~~ cluster
   legend1 ~~~ legend2
   legend2 ~~~ legend3
   classDef redkey fill:#fff,stroke:#c62828,stroke-width:2.5px,color:#c62828
@@ -74,12 +74,12 @@ flowchart TD
 ## Relationships
 | ID | From | To | What you look for there | Host knows it, VCF Operations does not show it |
 |---|---|---|---|---|
-| `cluster-esxi` | Cluster | ESXi host | find the hot host | no |
-| `cluster-rp` | Cluster | Resource pool | pool tree, shares | no |
+| `cluster-esxi` | Cluster | ESXi host | Find hot spots | no |
+| `cluster-rp` | Cluster | Resource pool | Victims, Villains | no |
 | `esxi-rp` | ESXi host | Resource pool | pools on this host | yes |
 | `esxi-vm` | ESXi host | VM (virtual motherboard) | Victims, Villains | no |
-| `esxi-ds` | ESXi host | Datastore | latency | no |
-| `dvs-esxi` | Distributed switch | ESXi host | host NICs side | no |
+| `esxi-ds` | ESXi host | Datastore | Find hot spots | no |
+| `dvs-esxi` | Distributed switch | ESXi host | Find hot spots | no |
 | `dvs-pg` | Distributed switch | Port group | Victims, Villains | no |
 | `esxi-pg` | ESXi host | Port group | Victims, Villains | yes |
 | `rp-vm` | Resource pool | VM (virtual motherboard) | Victims, Villains | no |
@@ -91,7 +91,7 @@ flowchart TD
 | `rp-cluster` | Resource pool | Cluster | Sibling + Rules | no |
 | `rp-esxi` | Resource pool | ESXi host | limit set: room on hosts? | yes |
 | `vm-esxi` | VM (virtual motherboard) | ESXi host | Parent Saturation, Sibling + Rules | no |
-| `ds-esxi` | Datastore | ESXi host | IOPS, throughput | no |
+| `ds-esxi` | Datastore | ESXi host | Victims, Villains | no |
 | `pg-dvs` | Port group | Distributed switch | Sibling + Rules | no |
 | `pg-esxi` | Port group | ESXi host | hosts of its VMs | yes |
 | `vm-rp` | VM (virtual motherboard) | Resource pool | limits, shares | no |
@@ -102,6 +102,7 @@ flowchart TD
 | `folder-gos` | vSphere VM Folder | Guest OS | Is OS slow? | no |
 | `k8s-gos` | Kubernetes | Guest OS | Is OS slow? | no |
 | `apps-gos` | Applications | Guest OS | Is OS slow? | no |
+| `dsc-ds` | Datastore cluster | Datastore | Find hot spots | no |
 
 - Cluster to ESXi host: hosts get unequal load because of DRS balance settings, VM-host and VM-VM affinity rules, resource pools (shares, limits), EVC (CPU mode of the cluster), and hosts set up differently (BIOS, power policy, drivers, firmware).
 
@@ -117,6 +118,7 @@ The chart boxes show only the object name. Everything else about an object is in
 | Guest OS | Windows or Linux | Slow inside the OS, or caused by the VM |
 | Business Application | Business application | Tier score is the average of its members; the application score is the worst tier |
 | Datastore | Datastore | Disk latency reaches the VM |
+| Datastore cluster | StoragePod | In the model, no line yet: vSAN is the priority for VMware Cloud Foundation |
 | Port group | DistributedVirtualPortgroup | Spans the hosts of its VMs; Rx drops have their own flow |
 | Distributed switch | VmwareDistributedVirtualSwitch | Two sides: port groups (VM) and host NICs (ESXi) |
 | vSphere VM Folder | Folder | Groups VMs: unit, department, application, tier |
@@ -132,6 +134,7 @@ The chart boxes show only the object name. Everything else about an object is in
 | Guest OS | Guest OS Performance (%) | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
 | Business Application | Tier and application scores | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
 | Datastore | No score yet (gap) | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
+| Datastore cluster | No score yet | none yet |
 | Port group | No score yet (gap) | [`vsphere/technology/network/vnic-rx-drops`](../../vsphere/technology/network/vnic-rx-drops.md); `catalog/objects.yaml` (VM to port group: many-to-many) |
 | Distributed switch | No score, no charts | `catalog/objects.yaml` |
 | vSphere VM Folder | No score of its own | [`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md) |
@@ -171,6 +174,7 @@ nodes:
 - {id: esxi, name: "ESXi host", type: HostSystem}
 - {id: rp, name: "Resource pool", type: ResourcePool}
 - {id: ds, name: "Datastore", type: Datastore}
+- {id: dsc, name: "Datastore cluster", type: StoragePod}
 - {id: pg, name: "Port group", type: DistributedVirtualPortgroup}
 - {id: vm, name: "VM (virtual motherboard)", type: VirtualMachine}
 - {id: gos, name: "Guest OS", type: null}
@@ -179,12 +183,12 @@ nodes:
 - {id: k8s, name: "Kubernetes", type: null}
 - {id: apps, name: "Applications", type: null}
 relationships:
-- {id: cluster-esxi, from: cluster, to: esxi, question: "find the hot host", host_only: false}
-- {id: cluster-rp, from: cluster, to: rp, question: "pool tree, shares", host_only: false}
+- {id: cluster-esxi, from: cluster, to: esxi, question: "Find hot spots", host_only: false}
+- {id: cluster-rp, from: cluster, to: rp, question: "Victims, Villains", host_only: false}
 - {id: esxi-rp, from: esxi, to: rp, question: "pools on this host", host_only: true}
 - {id: esxi-vm, from: esxi, to: vm, question: "Victims, Villains", host_only: false}
-- {id: esxi-ds, from: esxi, to: ds, question: "latency", host_only: false}
-- {id: dvs-esxi, from: dvs, to: esxi, question: "host NICs side", host_only: false}
+- {id: esxi-ds, from: esxi, to: ds, question: "Find hot spots", host_only: false}
+- {id: dvs-esxi, from: dvs, to: esxi, question: "Find hot spots", host_only: false}
 - {id: dvs-pg, from: dvs, to: pg, question: "Victims, Villains", host_only: false}
 - {id: esxi-pg, from: esxi, to: pg, question: "Victims, Villains", host_only: true}
 - {id: rp-vm, from: rp, to: vm, question: "Victims, Villains", host_only: false}
@@ -196,7 +200,7 @@ relationships:
 - {id: rp-cluster, from: rp, to: cluster, question: "Sibling + Rules", host_only: false}
 - {id: rp-esxi, from: rp, to: esxi, question: "limit set: room on hosts?", host_only: true}
 - {id: vm-esxi, from: vm, to: esxi, question: "Parent Saturation, Sibling + Rules", host_only: false}
-- {id: ds-esxi, from: ds, to: esxi, question: "IOPS, throughput", host_only: false}
+- {id: ds-esxi, from: ds, to: esxi, question: "Victims, Villains", host_only: false}
 - {id: pg-dvs, from: pg, to: dvs, question: "Sibling + Rules", host_only: false}
 - {id: pg-esxi, from: pg, to: esxi, question: "hosts of its VMs", host_only: true}
 - {id: vm-rp, from: vm, to: rp, question: "limits, shares", host_only: false}
@@ -207,6 +211,7 @@ relationships:
 - {id: folder-gos, from: folder, to: gos, question: "Is OS slow?", host_only: false}
 - {id: k8s-gos, from: k8s, to: gos, question: "Is OS slow?", host_only: false}
 - {id: apps-gos, from: apps, to: gos, question: "Is OS slow?", host_only: false}
+- {id: dsc-ds, from: dsc, to: ds, question: "Find hot spots", host_only: false}
 internal_derive:
 - vsphere/architecture/provider-consumer
 - vsphere/object-types/cluster/cluster-slow
