@@ -34,11 +34,11 @@ Source: DESIGN-2; the author, 2026-12-21: "So it's a consistent English word."
 
 - Given an object type that users call slow (VM, cluster, ESXi host, resource pool, datastore, port group)
 - When its entry troubleshooting flow is named
-- Then the file is `ai-knowledge/vsphere/object-types/<object folder>/troubleshooting/<object>-slow.md`, and the scope id in `ai-knowledge/catalog/scope.yaml` is `<object>-slow`
+- Then the file is `ai-knowledge/vsphere/object-types/<object folder>/troubleshooting/<object>-slow.md`, and the scope id in [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml) is `<object>-slow`
 - And the exact names are `vm-slow`, `cluster-slow`, `esxi-slow`, `resource-pool-slow`, `datastore-slow`, `port-group-slow`; the Guest OS keeps `ms-windows-slow` and `linux-os-slow`
 - And the flow's first check separates contention from speed, so that a slow object with no contention is not sent away as healthy
 - And a technology flow (`*-contention-high`, latency, drops) stays as the detail that a "slow" flow hands off to, and is not renamed
-- And the rule is written in `project/knowledge-rules/flows.md`, with the rules check enforcing the file name against the object
+- And the rule is written in [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md), with the rules check enforcing the file name against the object
 
 Test scenarios:
 - T-E2-051a (anywhere, automated by the rules check, to write): a troubleshooting flow in an object folder whose file name does not match the rule fails the check.
@@ -58,11 +58,11 @@ Source: DESIGN-2; the author, 2026-12-21, as in the record.
 - And the configuration step names the host consistency check of R-E2-047 to R-E2-050, so a host whose power policy or BIOS differs from its peers shows as the group of one
 - And the flow's chart, steps and `internal_derive` list agree, with the Mermaid boxes linking the new files
 - And the misconception "Cluster Performance (%) is green, so the cluster is not slow" is added, marked up front
-- And no number is invented: a threshold appears only as a row of `ai-knowledge/catalog/thresholds-performance.yaml` that carries a source. The catalog holds no frequency row today (checked 2026-12-21). Until one exists, the step states the comparison to the CPU's base and maximum frequency in words and gives no limit.
+- And no number is invented: a threshold appears only as a row of [`ai-knowledge/catalog/thresholds-performance.yaml`](../../ai-knowledge/catalog/thresholds-performance.yaml) that carries a source. The catalog holds no frequency row today (checked 2026-12-21). Until one exists, the step states the comparison to the CPU's base and maximum frequency in words and gives no limit.
 
 Test scenarios:
 - T-E2-052a (anywhere, automated by the rules check): the flow's chart and steps agree, and every threshold it names has a catalog row.
-- T-E2-052b (anywhere, run on the real model): twenty wordings of "cluster slow, nothing contended" with their neighbours, in `benchmark/runner/screen_answer_check.yaml`; the table is reported before and after.
+- T-E2-052b (anywhere, run on the real model): twenty wordings of "cluster slow, nothing contended" with their neighbours, in [`benchmark/runner/screen_answer_check.yaml`](../../benchmark/runner/screen_answer_check.yaml); the table is reported before and after.
 
 ### R-E2-053 The other four "slow" flows are entry flows that hand off to the technology flows
 
@@ -76,7 +76,7 @@ Source: DESIGN-2; the author, 2026-12-21, as in the record.
 - When `esxi-slow`, `resource-pool-slow`, `datastore-slow` and `port-group-slow` are written
 - Then each holds a short flow of the same shape as `vm-slow`: symptom, contention or speed, consumption, configuration, known bug, log
 - And each step links the existing detail file instead of repeating it; no step states a VMware fact that no existing file states, and a fact that is missing is added to the right file in the same piece of work, with its source
-- And each file is a scope entry with examples, and an entry in `ai-knowledge/catalog/user-terms.yaml`
+- And each file is a scope entry with examples, and an entry in [`ai-knowledge/catalog/user-terms.yaml`](../../ai-knowledge/catalog/user-terms.yaml)
 
 Test scenarios:
 - T-E2-053a (anywhere, automated by the scope check): each new flow is in `scope.yaml`, in `user-terms.yaml` and linked from the health check of its object.
@@ -85,16 +85,16 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: a rename breaks links, the clickable boxes, the scope id, the old-id table and a benchmark question's main file. The retrieval check caps what the agent can answer, so a change to names needs its before and after number (`CLAUDE-PROJECT.md`, Validation).
+Why: a rename breaks links, the clickable boxes, the scope id, the old-id table and a benchmark question's main file. The retrieval check caps what the agent can answer, so a change to names needs its before and after number ([`CLAUDE-PROJECT.md`](../../CLAUDE-PROJECT.md), Validation).
 
 Source: DESIGN-2.
 
 - Given the plan below is approved
 - When the rename and the new files are built
 - Then each step is its own pull request, in this order, with `python3 project/tools/retrieval_check.py` run before the first and after each:
-  1. Baseline: run the retrieval check on the 291 run questions, with options and stem only. The number reported on 2026-12-21 is 252 of 291 complete with options; `project/plan.md` shows 253, so the run settles it.
+  1. Baseline: run the retrieval check on the 291 run questions, with options and stem only. The number reported on 2026-12-21 is 252 of 291 complete with options; [`project/plan.md`](../plan.md) shows 253, so the run settles it.
   2. Specification: the rule in `flows.md` and the rules check; the requirements here. No rename.
-  3. Rename `cluster-vm-contention` to `cluster-slow` and move it to `cluster/troubleshooting/`. One pull request updates: the file's `id`, title and metadata; the links and `internal_derive` entries in `vm-slow`, `cluster-alerts`, `cluster-health-check`, `cluster-utilization-vs-contention` and `vm-insufficient-resources-in-drs-cluster`; the chart link in `vm-slow` and `cluster-health-check`; `scope.yaml` (id, flow, `hands_off_to`, `entered_from`); `sp5-framework/performance/README.md`; `REPOSITORY-MAP.md`; the main-file line of benchmark question L4-113; `harness/test_flow_executor.py` and `project/tools/test_flow_map_diagram.py`; `project/plan.md`. A line in `project/tools/moved_ids.yaml` maps the old id to the new one, and its three older lines point to the new id.
+  3. Rename `cluster-vm-contention` to `cluster-slow` and move it to `cluster/troubleshooting/`. One pull request updates: the file's `id`, title and metadata; the links and `internal_derive` entries in `vm-slow`, `cluster-alerts`, `cluster-health-check`, `cluster-utilization-vs-contention` and `vm-insufficient-resources-in-drs-cluster`; the chart link in `vm-slow` and `cluster-health-check`; `scope.yaml` (id, flow, `hands_off_to`, `entered_from`); `sp5-framework/performance/README.md`; [`REPOSITORY-MAP.md`](../../REPOSITORY-MAP.md); the main-file line of benchmark question L4-113; [`harness/test_flow_executor.py`](../../harness/test_flow_executor.py) and [`project/tools/test_flow_map_diagram.py`](../tools/test_flow_map_diagram.py); [`project/plan.md`](../plan.md). A line in [`project/tools/moved_ids.yaml`](../tools/moved_ids.yaml) maps the old id to the new one, and its three older lines point to the new id.
   4. Add the speed path (R-E2-052).
   5. Add the four new flows (R-E2-053), one pull request each.
 - And the workspace's Level 1 drawing (`images/pillar-diagrams/performance-level1.py` and its SVG) and private-cloud-manager's `scenario-stories.yaml` name the old id: each gets its own pull request after step 3 merges. isvara's generated files (`search-terms.json`, the export records, `dashboard-files.json`) are not edited by hand: they refresh from Agent E2's export at the next pinned commit.
