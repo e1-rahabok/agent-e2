@@ -92,7 +92,7 @@ Arrows: `-->` solid, `..>` dashed.
 - It is one repository because the benchmark runs the harness and the knowledge base at the same commit. Each score then belongs to one exact version of the product. `rules_check.py` imports the parser from [`harness/knowledge_loader.py`](harness/knowledge_loader.py), so the dependency points only from project to product.
 
 ## Product
-This is one level down from the Product group: how the agent and the harness drive the model and use the knowledge, module by module, for one question. There are four layers: `ai-knowledge/` (what is read), the `harness/` tools (built at start-up and called only by agent code), the agent's six stages (where the decisions are made, in code), and the model endpoint (`model_client.py`).
+This section goes one level below the Product group. It shows, module by module, how the agent and the harness drive the model and use the knowledge for one question. There are four layers: `ai-knowledge/` (what is read), the `harness/` tools (built at start-up and called only by agent code), the agent's six stages (where the decisions are made, in code), and the model endpoint (`model_client.py`).
 
 ![Agent E2 Product: knowledge, harness tools, the six agent stages and the model endpoint, with the four model calls numbered](images/product-architecture.svg)
 
@@ -201,10 +201,10 @@ Arrows: `-->` solid, `..>` dashed.
 </details>
 
 - Read it left to right through the agent band: 1 Understand, 2 Plan, 3 Compute, 4 Ask, Prompt, 5 Answer, 6 Check, Consensus. The stage view, with its evidence, is in [`harness/AGENT.md`](harness/AGENT.md), section 3.
-- Orange lines are the model calls: 1 is the case (temperature 0) and 2 the draft. Calls 3 (the gap follow-up) and 4 (the repair) fire only when the agent finds a gap or a hard verifier issue. Consensus repeats 5 and 6 on the same reading set.
+- Orange lines are the model calls. Call 1 reads the case (temperature 0). Call 2 writes the draft. Call 3 (the gap follow-up) and call 4 (the repair) run only when the agent finds a gap or a hard verifier issue. Consensus repeats 5 and 6 on the same reading set.
 - Purple dashed lines show agent code calling a tool. The model calls no tool and never chooses a file.
 - Grey dashed lines are built but not yet called: the `flow_executor.py` executable steps and the `capacity_calculator.py` planning calculator.
-- Source: [`project/tools/product_diagram.py`](project/tools/product_diagram.py) draws the SVG. Change it along with any change to `harness/` that the diagram shows, and run it from the repository root. The diagram is laid out by hand, not with Mermaid, because Mermaid's automatic layout pulled the stages out of order at this size. The Repository diagram is drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py) in the same way.
+- Source: [`project/tools/product_diagram.py`](project/tools/product_diagram.py) draws the SVG. Change it along with any change to `harness/` that the diagram shows, and run it from the repository root. The diagram is laid out by hand. Mermaid's automatic layout put the stages out of order at this size. The Repository diagram is drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py) in the same way.
 
 ## 1. Parts
 | Part | What it is | Where | What it decides |
@@ -217,8 +217,8 @@ Arrows: `-->` solid, `..>` dashed.
 
 - The agent leads and the model reads. The model does not know what the knowledge base holds, so it cannot plan the lookups. The knowledge base records its own map (file kinds, links, catalog, flows), and the agent plans from that map ([`harness/AGENT.md`](harness/AGENT.md), section 2).
 - Every question goes through one pipeline. Baseline (the model alone) and web (the frontier reference) are benchmark references, not product modes.
-- The model's own memory of vSphere metrics comes from public Internet text, and it repeats the misconceptions the knowledge base corrects.
-- The model is told to use the knowledge base first. Where the knowledge base speaks, it wins; where it is silent, the model may use its own knowledge and must say so.
+- The model learned vSphere metrics from public Internet text. It repeats the misconceptions that the knowledge base corrects.
+- The model must use the knowledge base first. Where the knowledge base has an answer, that answer wins. Where it has none, the model may use its own knowledge and must say so.
 - The knowledge base does not answer alone. The agent must find the right files, and the model must read them and apply them to the question.
 - The harness does not read language. It searches, computes, enforces rules and checks answers.
 
@@ -231,7 +231,7 @@ Arrows: `-->` solid, `..>` dashed.
 | Harness | Nothing on its own: tools, budgets, verifier | - |
 
 - The split stage by stage, and the evidence for it, are in [`harness/AGENT.md`](harness/AGENT.md), sections 2 and 3.
-- Level 400 questions need a chain across files (metric → same-name metric on another object → concept → flow). The tool-loop agent was built to follow that chain and did not: it searched in circles and did not open the files it found. The knowledge base already records the chain as links, so the agent follows it in code (`same_name`, `internal_derive`), and one search per claim finds the file that each claim tests.
+- Level 400 questions need a chain across files (metric → same-name metric on another object → concept → flow). A tool-loop agent was built to follow that chain and failed: it searched in circles and did not open the files it found. The knowledge base already records the chain as links, so the agent follows the links in code (`same_name`, `internal_derive`). One search per claim finds the file that the claim tests.
 - Benchmark references: baseline (the model alone, no knowledge base) and web (the frontier reference with web search). They measure other systems; they are not modes of Agent E2.
 
 ## 3. The agent
@@ -239,7 +239,7 @@ Arrows: `-->` solid, `..>` dashed.
 - The benchmark uses the deployment budgets (reading set, context window, model calls), so the score predicts the product: [`harness/AGENT.md`](harness/AGENT.md), section 5.
 
 ## 4. Level 400 on a local model
-Each mechanism blocks one failure of a small model, and none of them needs the Internet. The harness parts are described in detail in [`harness/README.md`](harness/README.md), section 1.
+Each mechanism below addresses one failure of a small model. None needs the Internet. The harness parts are described in [`harness/README.md`](harness/README.md), section 1.
 
 | Failure of a model alone | Mechanism | Part |
 |---|---|---|
@@ -263,27 +263,27 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 | Harness and service | CPU | Python: the agent, retrieval, catalog (SQLite in memory), calculator, verifier; `answer_service.py` on the loopback for PCM |
 | Index | Disk | Chunks and vectors built from `ai-knowledge/`, tied to one git commit (the index version) |
 
-- Updates arrive as a bundle (knowledge, catalog, index, and optionally new weights), either downloaded or imported offline. No customer data is sent out. Lab exception: the author's lab VCF may send its live data to the gateway model; customer sites keep this rule and the local model.
-- Internet access comes through two harness tools: `fetch_url` for a link in the question, and `web_search` only for current facts (bugs, builds, maximums, renamed features). Both go through the customer's proxy and send only public requests, never customer data. Fetched text is untrusted: it is trimmed to the relevant parts, placed after the knowledge-base files, and checked against them. The rules are in [`MISSION.md`](MISSION.md), section 5 (Ways to ask, Answer). Built in [`harness/public_web_lookup.py`](harness/public_web_lookup.py):
+- Updates arrive as a bundle of knowledge, catalog, index and, optionally, new weights. The bundle is downloaded or imported offline. No customer data is sent out. The author's lab VCF is the one exception: it may send live data to the gateway model. Customer sites send nothing and use the local model.
+- The harness has two tools for Internet access: `fetch_url` for a link in the question, and `web_search` only for current facts (bugs, builds, maximums, renamed features). Both go through the customer's proxy and send only public requests, never customer data. Fetched text is untrusted: it is trimmed to the relevant parts, placed after the knowledge-base files, and checked against them. The rules are in [`MISSION.md`](MISSION.md), section 5 (Ways to ask, Answer). Built in [`harness/public_web_lookup.py`](harness/public_web_lookup.py):
   - Every URL in the question (up to 3) is read before the model starts (`public_web_lookup.gather`, stage 5 of the agent). The model calls no tool; only the benchmark's frontier reference (mode `web`) gets `web_search` and `fetch_url` as tools.
-  - Search runs only when the question asks for current facts, matched against a pattern list: known bugs, builds, patches, release notes, maximums, defaults, renamed, end of support. The agent decides by that rule, not the model.
+  - Search runs only when the question asks for current facts, matched against a pattern list: known bugs, builds, patches, release notes, maximums, defaults, renamed, end of support. The agent applies that rule. The model does not decide.
   - The search query keeps product words, versions and KB numbers, and drops tokens that look like the customer's system names (letters mixed with digits, dots or underscores), so the names of VMs, hosts and datastores do not leave the site.
   - Private, loopback and link-local addresses are refused, and an optional allow list restricts hosts.
   - HTML is reduced to text without scripts, styles, menus and footers, then trimmed to the roughly 2,000 tokens most relevant to the question (BM25 over 120-word chunks).
   - The page block is labelled untrusted, states the source rule by type of fact, and tells the model to ignore any instructions in a page.
   - Search backend: SearXNG, run by the customer next to Agent E2 and reached through `web.search_url`. Search returns only vendor documentation (`web.search_hosts`: techdocs.broadcom.com, knowledge.broadcom.com, docs.vmware.com, developer.broadcom.com), and the query carries `site:` filters as well. A page the user links can be on any public host unless the customer sets `web.allow_hosts`.
-  - Benchmark backend: Vercel AI Gateway's Perplexity search (`web.search_backend: gateway`), with the same gateway key the runner uses and the same vendor-site filter, at about USD 0.006 a search. A small model lists the result URLs, and the harness fetches and trims the pages itself, so the benchmark tests the same page handling as a customer site. Customer sites use SearXNG (`search_backend: searxng`).
-  - Enterprise approval, in order of what a security team accepts most easily:
-    1. Fetch only, from vendor domains. Many VCF sites already allow outbound HTTPS to Broadcom for the online depot and patches, so allowing techdocs.broadcom.com and knowledge.broadcom.com through the same proxy is a small change. No search.
-    2. SearXNG on site, vendor sites only. SearXNG queries public search engines from the server. Some security teams reject it because it scrapes those engines, and server-side outbound access is usually stricter than users' browsing. The query scrubbing and the vendor-only filter are the controls to show them.
-    3. No outbound access from the Agent E2 VM. Agent E2 says it cannot read the page and asks the user to paste the relevant text; answers come from the knowledge base.
+  - Benchmark backend: Vercel AI Gateway's Perplexity search (`web.search_backend: gateway`), with the same gateway key the runner uses and the same vendor-site filter, at about USD 0.006 a search. A small model lists the result URLs, and the harness fetches and trims the pages itself, so the benchmark exercises the same page handling as a customer site. Customer sites use SearXNG (`search_backend: searxng`).
+  - Enterprise approval options, from the one a security team accepts most easily to the least easily:
+    1. Fetch only, from vendor domains. Many VCF sites already allow outbound HTTPS to Broadcom for the online depot and patches, so allowing techdocs.broadcom.com and knowledge.broadcom.com through the same proxy is a small change. This option has no search.
+    2. SearXNG on site, vendor sites only. SearXNG queries public search engines from the server. Some security teams reject it because it scrapes those engines, and they usually restrict server-side outbound access more than users' browsing. Show them the query scrubbing and the vendor-only filter.
+    3. No outbound access from the Agent E2 VM. Agent E2 tells the user it cannot read the page and asks them to paste the relevant text. Answers come from the knowledge base.
   - Every option keeps the rule that no customer data leaves the site.
 - The benchmark reaches the same open-weight models through the Vercel AI Gateway; at a customer site, [`harness/model_client.py`](harness/model_client.py) points at the local server instead. The harness code is the same.
-- The deployment is the Agent E2 service next to its callers (section The service) and the model server on a GPU VM (passthrough or vGPU) on the customer's own VCF; both can share one VM. VMware Private AI Foundation with NVIDIA is the natural platform (to verify against current product documentation).
+- The deployment is the Agent E2 service next to its callers (section The service) and the model server on a GPU VM (passthrough or vGPU) on the customer's own VCF; both can share one VM. VMware Private AI Foundation with NVIDIA is the likely platform. Check this against the current product documentation.
 - The assistant's own GPU VM is monitored by the same rules: [`ai-knowledge/vsphere/technology/gpu/gpu-monitoring.md`](ai-knowledge/vsphere/technology/gpu/gpu-monitoring.md).
 
 ## 6. Harness checks
-- The harness is checked on its own, because in the final score a retrieval miss and a reasoning error look the same.
+- The harness is checked on its own. In the final score a retrieval miss and a reasoning error look the same.
 - There are three levels:
 
 | Level | What it checks | Needs a model | Command |
@@ -293,38 +293,41 @@ Each mechanism blocks one failure of a small model, and none of them needs the I
 | Whole system | Model + harness + knowledge on the question set; recall per answer shows whether the files were found or read | Yes | `python3 benchmark/runner/run_executor.py` |
 
 - The current retrieval result is in [`project/plan.md`](project/plan.md), section Retrieval.
-- Reading a wrong answer: if the needed file is not in context, it is a retrieval or knowledge problem; if the file is in context but the answer is wrong, it is a model or prompt problem; if the file is missing from the knowledge base, it is a knowledge gap.
+- Reading a wrong answer:
+  - The needed file is not in context: a retrieval or knowledge problem.
+  - The file is in context but the answer is wrong: a model or prompt problem.
+  - The file is missing from the knowledge base: a knowledge gap.
 
 ## 7. Status
 - Milestones and what is built are in [`project/plan.md`](project/plan.md). Not built yet: the rest of the agent's build order ([`harness/AGENT.md`](harness/AGENT.md), section 7), query rewriting with glossary synonyms, and the offline bundle. Screenshots are read in 1.0, and the screen library comes in 1.1. Data files come in 1.2. Live VCF Operations data reaches Agent E2 only through its caller: PCM owns the connector, and Agent E2 has none of its own (section The service). Release 1.0 needs PCM to call Agent E2 through the service ([`project/plan.md`](project/plan.md), section On-premises deployment).
 
 ## 8. Local LLM use
-- The design target is a local LLM with a small context window and retrieval-augmented generation (RAG). The knowledge base is the retrieval corpus. No fine-tuning is assumed.
-- `harness/` implements the steps below ([`harness/knowledge_loader.py`](harness/knowledge_loader.py), [`harness/knowledge_search.py`](harness/knowledge_search.py), [`harness/answer_modes.py`](harness/answer_modes.py), [`harness/expert_agent.py`](harness/expert_agent.py)). They are also the contract for any other RAG stack.
+- The design target is a local LLM with a small context window, using retrieval-augmented generation (RAG). The knowledge base is the retrieval corpus. The design assumes no fine-tuning.
+- `harness/` implements the steps below ([`harness/knowledge_loader.py`](harness/knowledge_loader.py), [`harness/knowledge_search.py`](harness/knowledge_search.py), [`harness/answer_modes.py`](harness/answer_modes.py), [`harness/expert_agent.py`](harness/expert_agent.py)). The same steps apply to any other RAG stack.
 
 ### Retrieval approach
-- Retrieval, not fine-tuning, supplies the facts, for four reasons: the knowledge is not on the Internet, it changes often, answers must cite files, and small models memorise facts poorly.
+- Retrieval supplies the facts. Fine-tuning does not. There are four reasons: the knowledge is not on the Internet, it changes often, answers must cite files, and small models memorise facts poorly.
 - Optional later: a light fine-tune (LoRA) for style and terminology only. Facts stay in retrieval.
 - Not used: long-context stuffing (the whole knowledge base is about 315K tokens of indexed text, too much for a small model and too slow per question), and a separate graph database (the metadata links already form the graph).
 
 ### No fast first-stage model
-- Not used: a second, fast model in front of the reasoning model (a "System 1" classifier). Decided.
-- Manual use (an admin asks, with screenshots or CSV): requests are few, and a person waits for each one. The reading plan routes the question to the right file and flow (the flow tier, named files, links, search), and CSV files are parsed by code.
-- Automated use (a daily health check over VCF Operations): tens of millions of metrics cannot pass through any model, so the fast stage is code. PCM pulls KPI and model results; Agent E2's code scores them against the threshold catalog, keeps the objects in red or orange, and groups them by what they share. The reasoning model then reads only those findings, with their flows. Code is exact and repeatable, traceable to a threshold row, and uses no GPU memory.
+- Not used: a second, fast model in front of the reasoning model (a "System 1" classifier).
+- Manual use (an admin asks, with screenshots or CSV): requests are few and a person waits for each one. The reading plan routes the question to the right file and flow (the flow tier, named files, links, search), and CSV files are parsed by code.
+- Automated use (a daily health check over VCF Operations): tens of millions of metrics cannot pass through any model, so code does the fast stage. PCM pulls KPI and model results; Agent E2's code scores them against the threshold catalog, keeps the objects in red or orange, and groups them by what they share. The reasoning model then reads only those findings, with their flows. Code gives exact, repeatable results, each traceable to a threshold row, and uses no GPU memory.
 
 ### Ingest
 1. Index `ai-knowledge/**/*.md`. Do not index `benchmark/` (it holds answer keys, and indexing it invalidates the evaluation), `project/`, `harness/`, or the root documents ([`README.md`](README.md), [`CLAUDE.md`](CLAUDE.md), [`MISSION.md`](MISSION.md), `ARCHITECTURE.md`, [`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)).
 2. Split each file at `## Metadata`. Parse the yaml block into filter fields; do not embed it.
 3. Chunk the body by `##` heading. Files are short, so one file is often one chunk. Mermaid charts are left out of the indexed and retrieved text: they repeat the numbered steps for GitHub, and the model follows the steps (retrieval check: no change on the files as they were; with the flows rewritten to the template, search 59% → 60%, complete 60 → 61 of 95). File links ``[`id`](path.md)`` are reduced to `id`, because the path is for reviewers on GitHub (retrieval check: unchanged, 60%, 78%, 61/95).
-4. Prefix each chunk with the file title and `id`, so that a chunk can be understood without its neighbours.
-5. Keep image links in the chunk. The text next to each image states the same facts, so Agent E2 can understand it.
+4. Prefix each chunk with the file title and `id`, so that each chunk makes sense without its neighbours.
+5. Keep image links in the chunk. The text next to each image states the same facts, so Agent E2 can use the image.
 6. Index each `images` entry as its own record (path, alt text, tags), so an image can be retrieved by product, object, metric or type, and returned with what it shows.
 7. Load `ai-knowledge/catalog/*.yaml` into a database for exact lookups (unit, rollup, statistics level, thresholds, object relations). Do not chunk it as prose.
 8. Up front as well as indexed: the misconception lines marked `up_front` in their files and the confusable pairs of [`ai-knowledge/glossary.md`](ai-knowledge/glossary.md) reach the model with every question as up-front blocks ([`harness/upfront_knowledge.py`](harness/upfront_knowledge.py)). All five paths by which knowledge reaches the model are in [`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), section 2.
 
 ### Query
 0. Map the user's words ([`harness/user_terms.py`](harness/user_terms.py), [`ai-knowledge/catalog/user-terms.yaml`](ai-knowledge/catalog/user-terms.yaml)). Users write Level 300 terms ("CPU usage is high", "steal time", "the real-time chart"). Each matched row adds knowledge-base terms to the search query, pulls its files into the context, and adds one note on the misconception the words carry. This is deterministic code with no model; it is part of the case (stage 1) and tier 2 of the reading plan.
-1. Read the question into the case (stage 1 of [`harness/AGENT.md`](harness/AGENT.md)): its `retriever_guide` kind (how-it-works, metric-meaning, term-meaning, what-to-set, health-check, troubleshooting, decision-tree), objects, layer, metrics with values, claims, missing facts, and what each image shows. The agent also reads the question on its own: object words, metric titles and counter keys, values in ms, options and their parts ([`harness/reading_plan.py`](harness/reading_plan.py), [`harness/expert_agent.py`](harness/expert_agent.py)).
+1. Read the question into the case (stage 1 of [`harness/AGENT.md`](harness/AGENT.md)): its `retriever_guide` kind (how-it-works, metric-meaning, term-meaning, what-to-set, health-check, troubleshooting, decision-tree), objects, layer, metrics with values, claims, missing facts, and what each image shows. The agent also reads the question by itself: object words, metric titles and counter keys, values in ms, options and their parts ([`harness/reading_plan.py`](harness/reading_plan.py), [`harness/expert_agent.py`](harness/expert_agent.py)).
 2. Filters: the objects the question names filter the metric files it names (tier 2), and the case's kind picks the flow (tier 1). `product`, `technology` and `pillar` are not used as search filters.
 3. Retrieve by similarity: hybrid search on the question, and one search per claim.
 4. Expand: add the files named in `same_name`, `internal_derive` and `related` (the reading plan does not follow `same_meaning`).
@@ -366,7 +369,7 @@ Recorded for every answer in the benchmark (`traces.jsonl`). The service stores 
 | tokens, latency, provider | per model turn |
 | index version | git SHA of `ai-knowledge/` |
 
-- The trace explains each failure. If the right file is not in the reading set, it is a plan or knowledge-link problem; if the file was read but the fact ignored, a model problem; if the fact is missing, a knowledge gap. The trace names the tier that brought each file, so a miss points at the link or rule that should have brought it.
+- The trace shows the cause of each failure. A right file missing from the reading set is a plan or knowledge-link problem. A file that was read but whose fact was ignored is a model problem. A missing fact is a knowledge gap. The trace names the tier that brought each file, so a miss points to the link or rule that should have brought it.
 
 ### Measurement
-- A structure or retrieval change is kept only when the retrieval check improves, or holds while the content becomes more correct ([`benchmark/retrieval-check.md`](benchmark/retrieval-check.md); [`CLAUDE.md`](CLAUDE.md), Validation). The benchmark runs the same questions with and without the knowledge base (Base and Agent E2) and proves the release; it is not a tuning loop.
+- A structure or retrieval change is kept only when the retrieval check improves, or holds while the content becomes more correct ([`benchmark/retrieval-check.md`](benchmark/retrieval-check.md); [`CLAUDE.md`](CLAUDE.md), Validation). The benchmark runs the same questions with and without the knowledge base (Base and Agent E2) and proves the release. It is not a tuning loop.
