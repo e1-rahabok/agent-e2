@@ -655,3 +655,76 @@ asks:
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  # --- Distributed switch slow (flow naming plan): T01-T10 wordings the switch flow answers; T11-T12 neighbours that stay on host contention.
+  - id: T01
+    page: sg-esx-110 Performance
+    question: Three port groups on one distributed switch drop packets at the same time. What could it be?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+  - id: T02
+    page: sg-esx-110 Performance
+    question: Is the distributed switch the cause when every port group of it is slow?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+  - id: T03
+    page: sg-esx-110 Performance
+    question: Network I/O Control on the distributed switch seems to starve the VM traffic. What do I check?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+  - id: T04
+    page: sg-esx-110 Performance
+    question: A distributed switch got slow after the upgrade. What changed?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+  - id: T05
+    page: sg-esx-110 Performance
+    question: Which port group of the switch is the noisy one that slows the others?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+  - id: T06
+    page: sg-esx-110 Performance
+    question: Explain how a distributed switch can slow its VMs without showing any dropped packets.
+    page_values: false
+    shape: [explain, general]
+    must_some: {n: 1, of: ['physical switch', 'MTU', 'Network I/O Control', 'NetIOC', 'traffic shaping', 'limit', 'uplink']}
+  - id: T07
+    page: sg-esx-110 Performance
+    question: Explain where to start when the VMs of several port groups of one distributed switch time out.
+    page_values: false
+    shape: [explain, diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+  - id: T08
+    page: sg-esx-110 Performance
+    question: Is the link aggregation group of the distributed switch spreading the traffic?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'port group', 'uplink', 'distributed switch', 'LACP', 'link aggregation', 'dropped packets']}
+  - id: T09
+    page: sg-esx-110 Performance
+    question: A distributed switch has many broadcast packets and the VMs drop receive packets. What is it?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['broadcast', 'multicast', 'receive ring', 'rx drops']}
+  - id: T10
+    page: sg-esx-110 Performance
+    question: vMotion traffic makes the VM port groups of a switch slow. How do I check it?
+    page_values: false
+    shape: [explain, diagnose, general]
+    must_some: {n: 1, of: ['Network I/O Control', 'NetIOC', 'shares', 'uplink', 'vMotion']}
+  - id: T11
+    page: sg-esx-110 Performance
+    question: The host shows high CPU Ready. What is the cause?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: T12
+    page: sg-esx-110 Performance
+    question: The VMs on this host wait for CPU. What could it be?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
