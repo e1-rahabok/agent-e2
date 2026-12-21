@@ -117,16 +117,16 @@ steps:
   search: path changes, lost connectivity, snapshot and replication tasks
   then: {nothing found: end}
 internal_derive:
+- vsphere/technology/storage/metrics/virtual-motherboard/iops
+- vsphere/object-types/vm/vm-performance
+- vsphere/technology/storage/troubleshooting/host-storage-latency
 - vsphere/architecture/object-relationships
 - vsphere/architecture/provider-consumer
 - vsphere/architecture/resource-controls
 - vsphere/object-types/datastore/datastore-alerts
 - vsphere/object-types/esxi/esxi-slow
-- vsphere/object-types/vm/vm-performance
 - vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
-- vsphere/technology/storage/troubleshooting/host-storage-latency
 - vsphere/technology/storage/metrics/host/datastore
-- vsphere/technology/storage/metrics/virtual-motherboard/iops
 - sp5-framework/performance/performance-level-1
 - vsphere/technology/storage/metrics/datastore/storage-io-control
 - vsphere/technology/storage/concepts/snapshot-impact
