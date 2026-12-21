@@ -728,74 +728,74 @@ asks:
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
-  # --- VM folder slow (flow naming plan): T01-T10 wordings the folder flow answers; T11-T12 neighbours that stay on host contention.
-  - id: T01
+  # --- VM folder slow (flow naming plan): F01-F10 wordings the folder flow answers; F11-F12 neighbours that stay on host contention.
+  - id: F01
     page: sg-esx-110 Performance
     question: All the web servers in one VM folder are slow. Is the folder the cause?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T02
+  - id: F02
     page: sg-esx-110 Performance
     question: Every VM in our Internet Banking folder is sluggish since this morning. What could it be?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T03
+  - id: F03
     page: sg-esx-110 Performance
     question: The vSphere folder for corporate banking feels slow. Where do I start?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T04
+  - id: F04
     page: sg-esx-110 Performance
     question: Is a VM folder able to slow the VMs in it?
-    page_values: true
-    shape: [diagnose, general]
+    page_values: false
+    shape: [explain]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T05
+  - id: F05
     page: sg-esx-110 Performance
     question: Most VMs of one application folder time out at the same hour. What do they share?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T06
+  - id: F06
     page: sg-esx-110 Performance
     question: A folder of VMs is slow but the hosts look fine. What do I check?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T07
+  - id: F07
     page: sg-esx-110 Performance
     question: All VMs in this folder run the same app and all are slow. Is it vSphere or the guest?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T08
+  - id: F08
     page: sg-esx-110 Performance
     question: Can the folder settings explain why every VM in it is slow?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T09
+  - id: F09
     page: sg-esx-110 Performance
     question: One tier folder is slow and the other tier folders are fine. Why?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T10
+  - id: F10
     page: sg-esx-110 Performance
     question: The VMs of a department folder are all slow after a patch. Where do I look?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Guest OS', 'application', 'folder', 'share', 'in common', 'VM Performance']}
-  - id: T11
+  - id: F11
     page: sg-esx-110 Performance
     question: The host shows high CPU Ready. What is the cause?
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
-  - id: T12
+  - id: F12
     page: sg-esx-110 Performance
     question: The VMs on this host wait for CPU. What could it be?
     page_values: true
