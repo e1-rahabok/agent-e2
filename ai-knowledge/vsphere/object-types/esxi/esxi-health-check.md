@@ -20,6 +20,7 @@ flowchart TD
   S4 --> S5[5. Consumption: memory]
   S5 --> S6[6. Consumption: storage, network, GPU]
   S5 -.-> T5[ESXi memory pressure reclaims memory from VMs]
+  S3 -.->|a complaint about the host| T3d["ESXi host is slow"]
   S6 --> S7[7. Configuration review]
   S7 --> S8[8. Capacity: memory state, hot host, then the cluster]
   S8 -.->|CPU headroom| D8["Does this ESXi host have CPU headroom?"]
@@ -27,6 +28,7 @@ flowchart TD
   click T3a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high.md" "ESXi CPU contention is high" _blank
   click T3b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
   click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-pressure.md" "ESXi memory pressure reclaims memory from VMs" _blank
+  click T3d "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click T3c "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
   click D8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
   click H8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank
@@ -47,6 +49,7 @@ Order: availability, performance, security, capacity; within each pillar the wha
    - Memory latency → [`vsphere/technology/memory/vm-memory-latency-high`](../../technology/memory/vm-memory-latency-high.md). Host memory Latency is an average of VMs: use the worst VM ([`vsphere/technology/memory/metrics/host/latency`](../../technology/memory/metrics/host/latency.md)).
    - Disk latency → [`vsphere/technology/storage/troubleshooting/host-storage-latency`](../../technology/storage/troubleshooting/host-storage-latency.md): split KAVG (kernel), DAVG (device), QAVG (queue) ([`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../../technology/storage/concepts/esxi-storage-latency-stack.md)).
    - Bad network packets → [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md) and [`vsphere/technology/network/metrics/host/errors`](../../technology/network/metrics/host/errors.md).
+   - A complaint about the host with no failed check, or a green score and slow VMs → [`vsphere/object-types/esxi/esxi-slow`](esxi-slow.md), which also reads the host's speed.
    - → step 4.
 4. Performance, consumption: CPU (HostSystem). Core Utilization and Thread Utilization are primary; complement with Usage (MHz) ([`vsphere/technology/cpu/metrics/host/core-utilization`](../../technology/cpu/metrics/host/core-utilization.md), [`vsphere/technology/cpu/metrics/host/utilization`](../../technology/cpu/metrics/host/utilization.md)). Usage and Demand can exceed 100% (Turbo; Demand sums VM demand): not an overload signal on their own ([`vsphere/technology/cpu/metrics/comparisons/host-consumption-metrics`](../../technology/cpu/metrics/comparisons/host-consumption-metrics.md)). Hot cores and NUMA nodes: Peak Core Usage and Imbalance ([`vsphere/technology/cpu/metrics/host/peak-core-usage`](../../technology/cpu/metrics/host/peak-core-usage.md)). → step 5.
 5. Performance, consumption: memory (HostSystem). Capacity reads ESXi Memory Consumed, conservative, with ballooned, compressed and swapped memory as saturation; ESXi Memory Utilization mixes in Guest OS counters ([`vsphere/technology/memory/metrics/host/utilization`](../../technology/memory/metrics/host/utilization.md), section Reason). Consumed holds guest cache, so high Consumed alone is not a problem ([`vsphere/technology/memory/metrics/host/consumed`](../../technology/memory/metrics/host/consumed.md)). Leading warnings: Balloon and State. Past contention: Swap and Compressed ([`vsphere/technology/memory/metrics/comparisons/host-memory-metrics`](../../technology/memory/metrics/comparisons/host-memory-metrics.md)). Memory tiering hosts: active memory against DRAM, NVMe latency ([`vsphere/technology/memory/concepts/memory-tiering`](../../technology/memory/concepts/memory-tiering.md)). State Soft or worse → [`vsphere/technology/memory/esxi-memory-pressure`](../../technology/memory/esxi-memory-pressure.md). → step 6.
@@ -103,6 +106,7 @@ object:
 - HostSystem
 internal_derive:
 - vsphere/object-types/esxi/esxi-performance
+- vsphere/object-types/esxi/esxi-slow
 - sp5-framework/concepts/health-risk-efficiency
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics
 - vsphere/technology/cpu/metrics/comparisons/host-consumption-metrics
