@@ -7,7 +7,7 @@
 - Performance is contention: a consumer waiting for a resource. A pair has two arrows when each way asks a different question. Example: ESXi slow drills down to its VMs to find the villain VM; a slow VM drills up to its host to look for saturation.
 - Drill down runs from the top of the stack to the bottom: Business Application, then Guest OS, then VM.
 - Green boxes have a performance score. Grey dashed boxes are in the model and have no score yet. Red arrows are relationships the host knows and VCF Operations does not expose.
-- Level 2 flows (one per object and technology) open from a box here; see the question map in [`sp5-framework/performance/performance-management`](performance-management.md).
+- Level 2 flows (one per object and technology) open from a box here; see the question map in [`sp5-framework/performance/performance-management`](README.md).
 
 ## Diagram
 ```mermaid
