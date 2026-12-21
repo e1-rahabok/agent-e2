@@ -56,6 +56,7 @@ Source: DESIGN-2; the author, 2026-12-21: "yes. Minimally, add the list of setti
 - When the catalog file is built
 - Then it is `ai-knowledge/catalog/host-consistency.yaml`, with one row for each setting: its name, the object it reads (HostSystem), the rule, the impact level, the source and the knowledge file that explains it
 - And a row whose source is the Internet holds the URL and the date it was read, and stays marked `unverified` until the author reviews it
+- And the file sits in `ai-knowledge/`, where the author reviews it, and the calculator in `harness/` reads it and holds no copy of the list
 - And a rule is stated as "identical" until a source names a difference that is allowed
 
 Impact levels, proposed here for the author to confirm:
