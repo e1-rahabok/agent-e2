@@ -71,7 +71,7 @@ else:
 - Keep [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Cutting Agent E2 into skills and answer quality
-- Measured at commit a2a8480 with `python3 project/tools/flow_closure.py --table --commit a2a8480`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
+- Measured at commit 06d4a04 with `python3 project/tools/flow_closure.py --table --commit 06d4a04`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
 
 <!-- flow_closure:start -->
@@ -82,10 +82,10 @@ else:
 | files each flow reaches, all links, fewest | 287 |
 | files each flow reaches, all links, most | 288 |
 | files all flows reach together, all links | 291 |
-| flows in the largest group with the same mechanism-link block | 13 |
-| files in that block | 160 |
+| flows in the largest group with the same mechanism-link block | 14 |
+| files in that block | 168 |
 | flows that reach at least one file of that block | 27 |
-| core files under 10 or more flows, mechanism links | 160 |
+| core files under 10 or more flows, mechanism links | 168 |
 | most flows that reach one file, mechanism links | 23 |
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
