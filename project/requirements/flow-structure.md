@@ -90,11 +90,13 @@ Source: DESIGN-2; the author, 2026-12-21: "The Level 2 is for 1 instance of the 
 - When its symptom, steps and chart are written
 - Then it is about one instance of that object: one VM, one host, one cluster
 - And a symptom, an entry point or a step that asks how many children are slow (many VMs on one host, many members of one pool, many port groups of one switch) is not in it
-- And the question about many children is answered in the flow of the parent object, which reads the children's counters as its own checks (the worst VM and the 90th percentile of its VMs)
-- And the parent flow then hands off to the flow of one child, for the instance that stands out
-- And a flow reads a population only as a counter of its own object: the 90th percentile rows of Cluster Performance (%) are counters of the cluster
-- And the Level 1 file reads the same way: a relationship from a child to its parent is a hand-off for one instance up, and the group question belongs to the parent's flow
-- And a flow that has such a step is listed in a review report, and the author decides whether the step moves to the parent flow
+- And the question about many children is answered in the flow of the parent object
+
+Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
+- The parent flow reads the children's counters as its own checks (the worst VM and the 90th percentile of its VMs), and then hands off to the flow of one child, for the instance that stands out.
+- A flow reads a population only as a counter of its own object: the 90th percentile rows of Cluster Performance (%) are counters of the cluster.
+- The Level 1 file reads the same way: a relationship from a child to its parent is a hand-off for one instance up.
+- A flow that has a step about a group of children is listed in a review report, and the author decides whether the step moves to the parent flow.
 
 Test scenarios:
 - T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children.
