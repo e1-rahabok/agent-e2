@@ -17,10 +17,10 @@ class PillarMapTest(unittest.TestCase):
     def test_the_real_file_passes(self):
         self.assertEqual(pillar_map.problems(META, BODY), [])
 
-    def test_twenty_eight_arrows_twenty_eight_ids(self):
+    def test_twenty_nine_arrows_twenty_nine_ids(self):
         rels = pillar_map.relationships(META)
-        self.assertEqual(len(rels), 28)
-        self.assertEqual(len(pillar_map.chart_arrows(pillar_map.chart_of(BODY))), 28)
+        self.assertEqual(len(rels), 29)
+        self.assertEqual(len(pillar_map.chart_arrows(pillar_map.chart_of(BODY))), 29)
 
     def test_host_only_arrows_are_the_red_ones(self):
         red = sorted(i for i, r in pillar_map.relationships(META).items() if r['host_only'])
@@ -55,7 +55,7 @@ class PillarMapTest(unittest.TestCase):
         self.assertTrue(any('used twice' in m for m in pillar_map.problems(meta, BODY)))
 
     def test_table_row_differs(self):
-        body = BODY.replace('| `cluster-esxi` | Cluster | ESXi host | find the hot host |', '| `cluster-esxi` | Cluster | ESXi host | find the cold host |')
+        body = BODY.replace('| `cluster-esxi` | Cluster | ESXi host | Find hot spots |', '| `cluster-esxi` | Cluster | ESXi host | Find cold spots |')
         self.assertTrue(any('row cluster-esxi' in m for m in pillar_map.problems(META, body)))
 
     def test_red_arrow_flag(self):
