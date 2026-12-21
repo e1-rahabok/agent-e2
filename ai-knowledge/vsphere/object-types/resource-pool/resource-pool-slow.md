@@ -74,6 +74,46 @@ product:
 - vcf-operations
 object:
 - ResourcePool
+steps:
+- step: 1
+  kind: handoff
+  flow: vsphere/object-types/vm/troubleshooting/vm-slow
+  relationship: rp-vm
+  handoffs:
+  - flow: vsphere/object-types/esxi/esxi-slow
+    relationship: rp-esxi
+  then: {follows the pool: 2}
+- step: 2
+  kind: handoff
+  flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high
+  handoffs:
+  - flow: vsphere/technology/memory/vm-memory-latency-high
+    relationship: rp-vm
+  then: {cpu or memory: 3}
+- step: 3
+  kind: setting
+  object: ResourcePool
+  path: Edit Settings, CPU and Memory, Limit, on the pool and every parent
+  expected: Unlimited
+  then: {otherwise: 4}
+- step: 4
+  kind: setting
+  object: ResourcePool
+  path: Edit Settings, CPU and Memory, Shares and Reservation, against the sibling pools
+  compare: sibling pools
+  then: {otherwise: 5}
+- step: 5
+  kind: setting
+  object: ResourcePool
+  path: Pool tree, Scalable Shares, nesting, VMs beside pools
+  compare: resource-pool-design
+  then: {otherwise: 6}
+- step: 6
+  kind: event
+  object: ResourcePool
+  window: the slow window
+  search: limit, shares or reservation change; VMs moved into or out of the pool
+  then: {nothing found: end}
 internal_derive:
 - vsphere/architecture/provider-consumer
 - vsphere/architecture/resource-controls
