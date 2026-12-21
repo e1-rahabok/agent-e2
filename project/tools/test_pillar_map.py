@@ -17,10 +17,10 @@ class PillarMapTest(unittest.TestCase):
     def test_the_real_file_passes(self):
         self.assertEqual(pillar_map.problems(META, BODY), [])
 
-    def test_twenty_nine_arrows_twenty_nine_ids(self):
+    def test_twenty_eight_arrows_twenty_eight_ids(self):
         rels = pillar_map.relationships(META)
-        self.assertEqual(len(rels), 29)
-        self.assertEqual(len(pillar_map.chart_arrows(pillar_map.chart_of(BODY))), 29)
+        self.assertEqual(len(rels), 28)
+        self.assertEqual(len(pillar_map.chart_arrows(pillar_map.chart_of(BODY))), 28)
 
     def test_host_only_arrows_are_the_red_ones(self):
         red = sorted(i for i, r in pillar_map.relationships(META).items() if r['host_only'])
@@ -59,7 +59,7 @@ class PillarMapTest(unittest.TestCase):
         self.assertTrue(any('row cluster-esxi' in m for m in pillar_map.problems(META, body)))
 
     def test_red_arrow_flag(self):
-        body = BODY.replace('linkStyle 2,7,16,20', 'linkStyle 2,7,16')
+        body = BODY.replace('linkStyle 2,7,15,19', 'linkStyle 2,7,15')
         self.assertTrue(any('pg → esxi' in m for m in pillar_map.problems(META, body)))
 
     def test_box_renamed(self):
