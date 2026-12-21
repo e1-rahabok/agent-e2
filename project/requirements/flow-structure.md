@@ -1,6 +1,6 @@
 # Requirements: one master for each flow, and the pillar map
 
-Specification only. Nothing is built until these are reviewed by a thread other than the one that wrote them. These requirements belong to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The author's words are in the workspace's [2026-12-21-level-1-in-agent-e2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-level-1-in-agent-e2.md).
+Specification only. Nothing is built until these are reviewed by a thread other than the one that wrote them. These requirements belong to milestone M4.5 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The author's words are in the workspace's [2026-12-21-level-1-in-agent-e2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-level-1-in-agent-e2.md).
 
 ## Opinion
 
@@ -13,7 +13,7 @@ The author's shape holds, with three changes.
 
 ### R-E2-055 One master for each flow: Markdown with its steps as data
 
-Milestone: M4.
+Milestone: M4.5.
 
 Why: code needs fields, the expert needs a chart, and two files for one flow drift.
 
@@ -30,7 +30,7 @@ Test scenarios:
 
 ### R-E2-056 Each step names what it checks, by kind
 
-Milestone: M4.
+Milestone: M4.5.
 
 Why: a step that reads a metric, a setting, a log, an alarm or a known bug needs different data for code to run it.
 
@@ -54,7 +54,7 @@ Test scenarios:
 
 ### R-E2-057 The pillar map: each relationship has an id and a flow behind it
 
-Milestone: M4.
+Milestone: M4.5.
 
 Why: the harness needs to know that Performance is one pillar and which object to look at next; a relationship with no flow behind it is a gap to show, not to hide.
 

@@ -11,7 +11,7 @@
 
 ## Diagram
 ```mermaid
-flowchart BT
+flowchart TD
   pillar["<b>Performance Management (pillar: performance), Level 1: object types</b><br/>Level 1 is a relationship diagram, not a flow. Arrow: from the object you look at to the object you look at next; the label says what you look for there.<br/>Cluster and ESXi Performance (%) are scored from the contention of their VMs. That is how they are read, not how they impact.<br/>Performance is contention: a consumer waiting for a resource. A pair has two arrows when each way asks a different question."]:::blue
   cluster["<b>Cluster</b><br/>ClusterComputeResource<br/>Places the load of its hosts and pools (DRS).<br/>src: vsphere/object-types/cluster/cluster-slow.md"]:::green
   dvs["<b>Distributed switch</b><br/>VmwareDistributedVirtualSwitch. No score, no charts.<br/>Two sides: port groups (VM), host NICs (ESXi).<br/>src: catalog/objects.yaml"]:::thin
@@ -56,6 +56,14 @@ flowchart BT
   k8s -->|"Is OS slow?"| gos
   apps -->|"Is OS slow?"| gos
   rp -->|"sibling pools: shares, across hosts"| rp
+  legend1["object with a performance score"]:::green
+  legend2["object in the model, no score yet"]:::thin
+  legend3["relationship the host knows, not exposed in VCF Operations: red arrow"]:::redkey
+  pillar ~~~ cluster
+  causes ~~~ cluster
+  legend1 ~~~ legend2
+  legend2 ~~~ legend3
+  classDef redkey fill:#fff,stroke:#c62828,stroke-width:2.5px,color:#c62828
   classDef green fill:#e4f2e0,stroke:#2e7d32,stroke-width:2px,color:#14331a
   classDef thin fill:#f1f1f1,stroke:#8a8a8a,stroke-width:2px,stroke-dasharray:7 5,color:#333333
   classDef blue fill:#e3edf9,stroke:#2a62b0,stroke-width:2px,color:#10264a

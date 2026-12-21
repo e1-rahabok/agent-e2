@@ -1,4 +1,4 @@
-# Requirements: name each troubleshooting flow by the object that is slow
+# Requirements: name each flow by its slow object
 
 Specification only. Nothing is renamed or built until the author approves this plan. These requirements belong to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The author's words are in the workspace's [record of 2026-12-21](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-slow-naming.md).
 
