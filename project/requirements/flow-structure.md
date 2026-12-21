@@ -77,3 +77,24 @@ Test scenarios:
 - T-E2-057a (anywhere, automated, written in project/tools/test_flow_steps.py): a `handoff` that names no relationship id fails the check.
 - T-E2-057c (anywhere, automated, written in project/tools/test_pillar_map.py): an arrow of the chart with no entry in the list, an entry with no arrow, a changed question, a repeated id and an id that does not follow the boxes each fail the check.
 - T-E2-057b (anywhere, manual review): the author reads the chart of each pillar's Level 1 file and the question on each arrow.
+
+### R-E2-058 A Level 2 flow is for one instance of its object
+
+Milestone: M4.5.
+
+Why: a flow that mixes one object with a group of them has two entry points and two answers, and the parent's flow already holds the group.
+
+Source: DESIGN-2; the author, 2026-12-21: "The Level 2 is for 1 instance of the object. So VM slow means 1 VM. Cluster slow means 1 cluster. It's never about population. Things like "Many children slow" is part of the parent flow." Recorded in the workspace's [2026-12-21-one-instance-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-one-instance-flows.md).
+
+- Given a Level 2 flow of an object, such as VM slow, ESXi host is slow or Cluster is slow
+- When its symptom, steps and chart are written
+- Then it is about one instance of that object: one VM, one host, one cluster
+- And a symptom, an entry point or a step that asks how many children are slow (many VMs on one host, many members of one pool, many port groups of one switch) is not in it
+- And the question about many children is answered in the flow of the parent object, which reads the children's counters as its own checks (the worst VM and the 90th percentile of its VMs)
+- And the parent flow then hands off to the flow of one child, for the instance that stands out
+- And a flow reads a population only as a counter of its own object: the 90th percentile rows of Cluster Performance (%) are counters of the cluster
+- And the Level 1 file reads the same way: a relationship from a child to its parent is a hand-off for one instance up, and the group question belongs to the parent's flow
+- And a flow that has such a step is listed in a review report, and the author decides whether the step moves to the parent flow
+
+Test scenarios:
+- T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children.
