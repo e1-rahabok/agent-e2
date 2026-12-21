@@ -121,13 +121,26 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/distributed-port-group/port-group-slow
     entered_from: [vm-slow, esxi-slow]
-    hands_off_to: [vm-slow, esxi-slow, vm-rx-drops]
+    hands_off_to: [vm-slow, esxi-slow, vm-rx-drops, distributed-switch-slow]
     examples:
       - Every VM on port group Prod-Web drops packets. Is the port group the cause?
       - The uplinks are idle and the VMs of one port group still get a fraction of the bandwidth. What caps them?
       - Is traffic shaping on this port group making it slow?
       - One port group is slow on every host that runs its VMs.
 
+  - id: distributed-switch-slow
+    question: The VMs of several port groups of one distributed switch show dropped packets or slow transfers in the same window.
+    object: VmwareDistributedVirtualSwitch
+    kind: troubleshooting
+    flow: vsphere/object-types/distributed-switch/distributed-switch-slow
+    entered_from: [port-group-slow]
+    hands_off_to: [port-group-slow, esxi-slow]
+    examples:
+      - Three port groups on dvs-prod drop packets at the same time. Is the switch the cause?
+      - Is Network I/O Control on the distributed switch starving the VM traffic?
+      - Which port group of the switch is the noisy one?
+      - Every port group of one distributed switch got slow after the upgrade.
+    not_this: "One port group only: see port-group-slow. NSX or a vSAN network: see outside_scope."
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
     object: VirtualMachine, ClusterComputeResource, ResourcePool
