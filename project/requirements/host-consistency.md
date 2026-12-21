@@ -67,11 +67,11 @@ Settings to compare. "AE" means a file of Agent E2 holds the statement. "Interne
 
 | Setting | Rule | Impact | Source | Knowledge file |
 |---|---|---|---|---|
-| CPU model, generation and frequency | identical | High | AE | `vsphere/object-types/esxi/configuration/esxi-configuration-review`, section Consistency within a cluster |
+| CPU model, generation and frequency | identical | High | AE | [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../ai-knowledge/vsphere/object-types/esxi/configuration/esxi-configuration-review.md), section Consistency within a cluster |
 | Memory size and speed | identical | Medium | AE | same section |
 | BIOS version | identical | Medium | AE | same section, and `bios-settings` ("Run the latest BIOS version") |
-| BIOS settings: hyper-threading, turbo, node interleaving, snoop mode, C-states, sub-NUMA clustering | identical | High | AE | `vsphere/object-types/esxi/configuration/bios-settings` |
-| BIOS power policy | identical | High | AE | `esxi-configuration-review`, and `vsphere/technology/cpu/configuration/host-power-management` |
+| BIOS settings: hyper-threading, turbo, node interleaving, snoop mode, C-states, sub-NUMA clustering | identical | High | AE | [`vsphere/object-types/esxi/configuration/bios-settings`](../../ai-knowledge/vsphere/object-types/esxi/configuration/bios-settings.md) |
+| BIOS power policy | identical | High | AE | `esxi-configuration-review`, and [`vsphere/technology/cpu/configuration/host-power-management`](../../ai-knowledge/vsphere/technology/cpu/configuration/host-power-management.md) |
 | ESXi power policy | identical | High | AE | same files |
 | ESXi version and build | identical, except while a rolling upgrade runs | Medium | AE | `esxi-configuration-review`, section Hardware and versions ("consistent update and patch levels") |
 | Driver version of each device model (network card, storage adapter) | identical for the same device model | Medium | AE; cross-check on the Internet | `esxi-configuration-review`; Broadcom article 315329, "Supported drivers and firmware versions for I/O devices" |
@@ -79,7 +79,7 @@ Settings to compare. "AE" means a file of Agent E2 holds the statement. "Interne
 | Storage paths: number of paths to each device | identical | Medium | AE | `esxi-configuration-review`, sections Consistency within a cluster and Storage connectivity |
 | Storage path policy | identical | Medium | AE | same |
 | Bus and slot of each device type | identical | Low | AE | `esxi-configuration-review`, section Consistency within a cluster |
-| Highest EVC mode of the host's CPU | identical, and not below the cluster's EVC mode | Medium | AE | `vsphere/object-types/cluster/configuration/cluster-configuration-review`, section DRS (EVC mode) |
+| Highest EVC mode of the host's CPU | identical, and not below the cluster's EVC mode | Medium | AE | [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](../../ai-knowledge/vsphere/object-types/cluster/configuration/cluster-configuration-review.md), section DRS (EVC mode) |
 | Time servers and name servers | identical set | Medium | AE states that both are configured; "identical" is this design's rule | `esxi-configuration-review`, section Advanced settings and management |
 | Advanced system settings | identical, except a setting the standard lists as per host | Medium | AE ("as few as possible, each per the standard") | `esxi-configuration-review`, same section |
 | Installed packages (VIBs) and their versions | identical | Medium | Internet | vSphere Lifecycle Manager, Broadcom articles 402978 and 403277 |
