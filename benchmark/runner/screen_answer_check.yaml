@@ -582,3 +582,76 @@ asks:
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  # --- Port group slow (flow naming plan): Q01-Q10 wordings the port group flow answers; Q11-Q12 neighbours that stay on host contention.
+  - id: Q01
+    page: sg-esx-110 Performance
+    question: The VMs on one port group are slow on every host. What could it be?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q02
+    page: sg-esx-110 Performance
+    question: Port group Prod-Web is slow and the uplinks look idle. What caps the VMs?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q03
+    page: sg-esx-110 Performance
+    question: Every VM on one port group drops packets. Where do I start?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q04
+    page: sg-esx-110 Performance
+    question: Could traffic shaping on a port group make its VMs slow?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q05
+    page: sg-esx-110 Performance
+    question: Is a port group slow when one VM sends at 10 Gb?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q06
+    page: sg-esx-110 Performance
+    question: What makes one port group slow while others are fine?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q07
+    page: sg-esx-110 Performance
+    question: Our VM network feels sluggish and nothing alarms. What do I check?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q08
+    page: sg-esx-110 Performance
+    question: Why is one port group slower than the others?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q09
+    page: sg-esx-110 Performance
+    question: Dropped packets are zero at the switch but the VMs of one port group complain. Why?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q10
+    page: sg-esx-110 Performance
+    question: The network team says the physical switch is fine, but the VMs of one port group are slow.
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['traffic shaping', 'Network I/O Control', 'NetIOC', 'uplink', 'teaming', 'vmnic', 'port group']}
+  - id: Q11
+    page: sg-esx-110 Performance
+    question: Why do many VMs on this host wait for CPU?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: Q12
+    page: sg-esx-110 Performance
+    question: The host shows high CPU Ready. What is the cause?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}

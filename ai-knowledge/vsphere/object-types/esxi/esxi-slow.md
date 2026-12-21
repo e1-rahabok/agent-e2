@@ -15,6 +15,7 @@ flowchart TD
   S2 -->|memory latency| T2d[VM memory latency is high]
   S2 -->|storage| T2c[ESXi storage latency is high]
   S2 -.->|storage, many hosts of one datastore| E2d[Datastore flow]
+  S2 -.->|network, one port group across hosts| E2g[Port group flow]
   S2 -->|network| S2n[Bad network packets]
   S2 -->|none or all green| S3[3. Speed: frequency]
   T2a & T2b & T2c & T2d & S2n --> S3
@@ -25,6 +26,7 @@ flowchart TD
   S6 --> E6[Cause and action]
   click E4p "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
   click E2d "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
+  click E2g "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
   click E1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
   click T2a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high.md" "ESXi CPU contention is high" _blank
   click T2b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-pressure.md" "ESXi memory pressure reclaims memory from VMs" _blank
@@ -40,6 +42,7 @@ flowchart TD
    - Disk latency → [`vsphere/technology/storage/troubleshooting/host-storage-latency`](../../technology/storage/troubleshooting/host-storage-latency.md).
    - Disk latency on one datastore across the hosts that mount it → [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md).
    - Bad network packets → [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md) and [`vsphere/technology/network/metrics/host/errors`](../../technology/network/metrics/host/errors.md).
+   - Dropped packets on the VMs of one port group across the hosts that run them → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
    - No row is not green and the VMs are still slow → step 3.
 3. Speed (HostSystem). The actual frequency of each physical CPU against the CPU's base and maximum frequency: esxtop %A/MPERF ([`vsphere/tools/esxtop/cpu`](../../tools/esxtop/cpu.md)), and the VM's Run against Used ([`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](../../technology/cpu/troubleshooting/run-vs-used-gap.md)). A host held well below its base frequency runs every VM on it slower with no contention. Causes, in order: the ESXi power policy (Low Power, or a Custom policy that lowers frequency; Balanced is the default and usually costs little or no performance, so it is a cause only for a latency-sensitive workload that needs High Performance, [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md)); the BIOS power profile and C-state settings ([`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md), [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md)). → step 4.
 4. Consumption (HostSystem). Core Utilization and Thread Utilization, memory state, device and path throughput ([`vsphere/technology/cpu/metrics/host/core-utilization`](../../technology/cpu/metrics/host/core-utilization.md), [`vsphere/technology/memory/metrics/host/state`](../../technology/memory/metrics/host/state.md)). A full host explains contention found in step 2; a hot host against its cluster belongs to the cluster flow. The VMs of one pool wait while the others on the host do not: the limit, shares and reservations of the pool explain the wait → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md). → step 5.
@@ -88,6 +91,7 @@ internal_derive:
 - vsphere/object-types/cluster/cluster-slow
 - vsphere/object-types/resource-pool/resource-pool-slow
 - vsphere/object-types/datastore/datastore-slow
+- vsphere/object-types/distributed-port-group/port-group-slow
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics
 - vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high

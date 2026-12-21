@@ -17,6 +17,7 @@ flowchart TD
   S3 -->|yes, on one host| E3h[ESXi host flow]
   S3 -->|yes, in one resource pool| E3p[Resource pool flow]
   S3 -->|yes, on one datastore| E3d[Datastore flow]
+  S3 -->|yes, on one port group| E3g[Port group flow]
   S3 -->|no| S4[4. VM contention in the window?]
   S4 -->|CPU| E4a[CPU flow]
   S4 -->|memory| E4b[Memory flow]
@@ -33,6 +34,7 @@ flowchart TD
   click E3h "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click E3p "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
   click E3d "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
+  click E3g "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
   click E3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
   click E4a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
   click E4b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
@@ -43,7 +45,7 @@ flowchart TD
 ## Checks, in order
 1. Quantify in the Guest OS (Guest OS layer). Ask the application team to quantify the slowness in the counters they can see: Windows or Linux, not vSphere or Kubernetes. Which transaction, how slow, and when. Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md); Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). The Guest OS flow returns the time window and one of two verdicts: the wait is inside the Guest OS (the Guest OS or the application; this flow stops after a check of VM contention in step 4) or it points to the VM → step 2.
 2. Time window (VirtualMachine). Use the window from step 1. Read every VM counter below at the 20-second peak within that window, not the 5-minute or daily average ([`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md)). → step 3.
-3. Breadth (ClusterComputeResource). Several VMs slow in the same window → the cause is likely shared. All on one host → [`vsphere/object-types/esxi/esxi-slow`](../../esxi/esxi-slow.md); across the cluster → [`vsphere/object-types/cluster/cluster-slow`](../../cluster/cluster-slow.md); all in one resource pool, other pools fine → [`vsphere/object-types/resource-pool/resource-pool-slow`](../../resource-pool/resource-pool-slow.md); all on one datastore, other datastores fine → [`vsphere/object-types/datastore/datastore-slow`](../../datastore/datastore-slow.md). One VM → step 4.
+3. Breadth (ClusterComputeResource). Several VMs slow in the same window → the cause is likely shared. All on one host → [`vsphere/object-types/esxi/esxi-slow`](../../esxi/esxi-slow.md); across the cluster → [`vsphere/object-types/cluster/cluster-slow`](../../cluster/cluster-slow.md); all in one resource pool, other pools fine → [`vsphere/object-types/resource-pool/resource-pool-slow`](../../resource-pool/resource-pool-slow.md); all on one datastore, other datastores fine → [`vsphere/object-types/datastore/datastore-slow`](../../datastore/datastore-slow.md); all on one port group, other port groups fine → [`vsphere/object-types/distributed-port-group/port-group-slow`](../../distributed-port-group/port-group-slow.md). One VM → step 4.
 4. Contention (VirtualMachine), the what. Start from the KPI: VM Performance (%) and its colour bands ([`vsphere/object-types/vm/vm-performance`](../vm-performance.md)). Then the counter that pulls it down:
    - CPU: Ready and Co-stop, read against Run → [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
    - Memory: Latency (VCF Operations: Memory Contention) → [`vsphere/technology/memory/vm-memory-latency-high`](../../../technology/memory/vm-memory-latency-high.md).
@@ -107,6 +109,7 @@ internal_derive:
 - vsphere/object-types/esxi/esxi-slow
 - vsphere/object-types/resource-pool/resource-pool-slow
 - vsphere/object-types/datastore/datastore-slow
+- vsphere/object-types/distributed-port-group/port-group-slow
 - vsphere/object-types/vm/vm-performance
 - vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
 - vsphere/technology/memory/vm-memory-latency-high
