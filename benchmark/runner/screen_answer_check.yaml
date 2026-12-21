@@ -363,3 +363,76 @@ asks:
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  # --- ESXi host slow without contention (flow naming plan): H01-H10 wordings the speed check answers; H11-H12 neighbours that stay on contention.
+  - id: H01
+    page: sg-esx-110 Performance
+    question: Our ESXi host is slow but no VM waits. What could it be?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H02
+    page: sg-esx-110 Performance
+    question: All VMs on one host feel slow and ESXi Performance is green. Why?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H03
+    page: sg-esx-110 Performance
+    question: This host is slower than its twin with the same VMs. What differs?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H04
+    page: sg-esx-110 Performance
+    question: Can a host be slow without CPU contention?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H05
+    page: sg-esx-110 Performance
+    question: The VMs on this host got slower after the BIOS update. Is that possible?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H06
+    page: sg-esx-110 Performance
+    question: How do I check whether power management is slowing my host?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H07
+    page: sg-esx-110 Performance
+    question: Host esx07 is sluggish and nothing alarms. Where do I start?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H08
+    page: sg-esx-110 Performance
+    question: Could a Low Power policy make every VM on a host slower?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H09
+    page: sg-esx-110 Performance
+    question: Which setting lowers the CPU speed of a whole host?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H10
+    page: sg-esx-110 Performance
+    question: ESXi host slow, Ready is low. What next?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['frequen', 'power (polic|manag|sav)', 'C-state', 'BIOS']}
+  - id: H11
+    page: sg-esx-110 Performance
+    question: Why do many VMs on this host wait for CPU?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: H12
+    page: sg-esx-110 Performance
+    question: The host shows high CPU Ready. What is the cause?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
