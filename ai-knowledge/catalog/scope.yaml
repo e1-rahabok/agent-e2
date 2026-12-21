@@ -30,7 +30,7 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-slow
-    hands_off_to: [windows-slow, linux-slow, cluster-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
     entered_from: []
     examples:
       - Why is VM ACB001 slow?
@@ -74,6 +74,19 @@ answered_with_flow:
       - Cluster Performance dropped to orange. Which VMs suffer and why?
       - The cluster feels slow but Cluster Performance is green and nothing waits. What else slows it?
       - Our VMs run slower since the host power policy changed. Is the cluster slow?
+
+  - id: esxi-slow
+    question: The VMs of one ESXi host are slow, with or without contention, or ESXi Performance (%) is yellow or worse.
+    object: HostSystem
+    kind: troubleshooting
+    flow: vsphere/object-types/esxi/esxi-slow
+    entered_from: [vm-slow, esxi-health-check]
+    hands_off_to: [cluster-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
+    examples:
+      - All the VMs on esx07 got slow this morning. Is the host the cause?
+      - esx03 is slower than its twins and nothing waits. What differs?
+      - ESXi Performance is green but the VMs on this host feel slow.
+      - Did the BIOS update make this host slow?
 
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
