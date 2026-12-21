@@ -49,7 +49,6 @@
   1. The same business application. Its tiers and VMs are the owner's own grouping of the stack, so the nearest siblings are here.
   2. If nothing is found there, the same vSphere VM folder. The folder tree is the structure the applications are built on (section vSphere folder structure), so the folder widens the search to VMs that the application does not list.
 - Both groupings are sets of VMs; the Guest OS of each VM is read through its VirtualMachine object ([`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md)).
-- The order is a search method the author set for the diagram. Agent E2 holds no VCF Operations feature or document for it.
 
 ## Misconceptions
 - "Mirror the full organisation chart in vSphere folders" → every reorganisation becomes folder renames, moves and deletions. Two levels give enough context.
@@ -95,7 +94,7 @@ images:
     image_type: diagram
 source:
   document: Knowledge base; VCF 9.1, Add Business Application (Broadcom TechDocs, last updated 2026-11-12); VCF 9.1, Custom Object Groups Workspace to Create a New Group (Broadcom TechDocs, last updated 2026-11-12)
-  path: 'Proactive Operations > Business Applications (The Crown Jewel, vSphere Folder Structure, Objects Design); section Finding sibling Guest OS: the author, 2026-12-21, ruling on the Guest OS loop of the Level 1 performance diagram (private-cloud-workspace, spec/author-input/2026-12-21-performance-level-1-diagram.md)'
+  path: 'Proactive Operations > Business Applications (The Crown Jewel, vSphere Folder Structure, Objects Design)'
 corrections: []
 review_notes:
 - 'To check: Section ''Objects in VCF Operations'': that one custom group rule matches VMs of several vCenter adapter instances; the VCF 9.1 custom group page does not mention adapter instances; a live VCF Operations 9.1 instance.'
