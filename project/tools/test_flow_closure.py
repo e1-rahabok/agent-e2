@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import flow_closure  # noqa: E402
 import rules_check  # noqa: E402
 
-COMMIT = 'd0d15d3'
+COMMIT = '91451a0'
 
 
 def has_commit(rev):
@@ -129,7 +129,7 @@ class ShippedSectionTest(unittest.TestCase):
         text = self.section()
         start = text.index('<!-- flow_closure:start -->')
         end = text.index('<!-- flow_closure:end -->')
-        changed = text[:start] + text[start:end].replace('| 183 |', '| 290 |', 1) + text[end:]
+        changed = text[:start] + text[start:end].replace('| 190 |', '| 290 |', 1) + text[end:]
         self.assertTrue(rules_check.embedding_problems(changed, flow_closure.run_tool(COMMIT)))
 
 
