@@ -42,6 +42,12 @@ rows:
   means: resource pool slow troubleshooting flow limit shares reservation CPU memory
   note: 'A slow pool is contention of its VMs, often from a limit on the pool or a parent. The hosts can have spare CPU and memory, so host KPIs stay green.'
   files: [vsphere/object-types/resource-pool/resource-pool-slow, vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high]
+- id: datastore-slow
+  match: ['\bdatastores?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow datastores?\b', '\b(luns?|storage)\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
+  unless: '\bvsan\b'
+  means: datastore slow troubleshooting flow disk latency IOPS limit array queue depth
+  note: 'A slow datastore is read from the latency of its VMs on every host that mounts it. An IOPS limit on a virtual disk throttles a VM with the array idle.'
+  files: [vsphere/object-types/datastore/datastore-slow, vsphere/technology/storage/troubleshooting/host-storage-latency]
 - id: cpu-usage-high
   match: ['cpu (usage|utili[sz]ation|util|load|busy)\b[^.?\n]{0,30}\b(high|9\d ?%|100 ?%|maxed|pegged|spike)', '\bhigh cpu (usage|utili[sz]ation|load)']
   unless: '\b(esxi?|host)\b'

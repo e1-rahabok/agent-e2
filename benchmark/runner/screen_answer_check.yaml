@@ -509,3 +509,76 @@ asks:
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  # --- Datastore slow (flow naming plan): D01-D10 wordings the datastore flow answers; D11-D12 neighbours that stay on host contention.
+  - id: D01
+    page: sg-esx-110 Performance
+    question: The VMs on one datastore are slow on every host. What could it be?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D02
+    page: sg-esx-110 Performance
+    question: Datastore DS-12 is slow and the array looks idle. What throttles the VMs?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D03
+    page: sg-esx-110 Performance
+    question: Every VM on one datastore waits for disk. Where do I start?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D04
+    page: sg-esx-110 Performance
+    question: Could an IOPS limit on virtual disks make a datastore slow?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D05
+    page: sg-esx-110 Performance
+    question: Is a datastore slow when its LUN is busy with replication?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D06
+    page: sg-esx-110 Performance
+    question: What makes one datastore slow while others are fine?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D07
+    page: sg-esx-110 Performance
+    question: Our datastore feels sluggish and nothing alarms. What do I check?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D08
+    page: sg-esx-110 Performance
+    question: Why is one datastore slower than the others?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D09
+    page: sg-esx-110 Performance
+    question: Datastore latency is low on one host but the VMs complain. Why?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D10
+    page: sg-esx-110 Performance
+    question: The storage team says the array is fine, but the VMs of one datastore are slow.
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['IOPS limit', 'Limit IOPs', 'array', 'LUN', 'queue']}
+  - id: D11
+    page: sg-esx-110 Performance
+    question: Why do many VMs on this host wait for CPU?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: D12
+    page: sg-esx-110 Performance
+    question: The host shows high CPU Ready. What is the cause?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
