@@ -44,7 +44,7 @@ answered_with_flow:
     object: VirtualMachine (Guest OS layer)
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/ms-windows-slow
-    entered_from: [vm-slow]
+    entered_from: [vm-slow, vm-folder-slow]
     hands_off_to: [guest-os-cpu-queue-high, guest-os-memory-pressure]
     examples:
       - Task Manager shows 100% CPU on our Windows VM. Is vSphere the cause?
@@ -56,7 +56,7 @@ answered_with_flow:
     object: VirtualMachine (Guest OS layer)
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/linux-os-slow
-    entered_from: [vm-slow]
+    entered_from: [vm-slow, vm-folder-slow]
     hands_off_to: [guest-os-cpu-queue-high, guest-os-memory-pressure]
     examples:
       - top shows a high load average on app02. Is ESXi starving it?
@@ -141,6 +141,20 @@ answered_with_flow:
       - Which port group of the switch is the noisy one?
       - Every port group of one distributed switch got slow after the upgrade.
     not_this: "One port group only: see port-group-slow. NSX or a vSAN network: see outside_scope."
+  - id: vm-folder-slow
+    question: All or most VMs of one vSphere VM folder, usually one application or tier, are slow in the same window.
+    object: Folder
+    kind: troubleshooting
+    flow: vsphere/object-types/vm-folder/vm-folder-slow
+    entered_from: []
+    hands_off_to: [windows-slow, linux-slow]
+    examples:
+      - All the Internet Banking web servers in one folder are slow. Is the folder the cause?
+      - Every VM of the corporate banking folder got sluggish at the same hour. What do they share?
+      - The VMs of one application folder are slow and the hosts look fine. Where do I start?
+      - Is the VM folder making the VMs in it slow?
+    not_this: "One VM of the folder only: see vm-slow. A folder is a group, not a resource pool: see resource-pool-slow."
+
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
     object: VirtualMachine, ClusterComputeResource, ResourcePool
