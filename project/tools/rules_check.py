@@ -316,6 +316,7 @@ def main():
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_flow_map(bad, pdocs)
+    check_pillar_maps({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_scope(pdocs, bad)
     check_embedding_section(bad)
     for msg in lens_problems(open('KNOWLEDGE-ENGINEERING.md', encoding='utf-8').read(), allowed['retriever_guide']):
@@ -932,6 +933,15 @@ def check_scope(pdocs, bad):
         return
     for msg in scope_check.check_file(path, pdocs, KB):
         bad(path, msg)
+
+
+def check_pillar_maps(docs, bad):
+    """The Level 1 file of a pillar: chart, Relationships table and `relationships` list agree (R-E2-057)."""
+    import pillar_map
+    for i, (fm, body) in docs.items():
+        if re.fullmatch(r'sp5-framework/([a-z-]+)/\1-level-1', i):
+            for msg in pillar_map.problems(fm, body):
+                bad(f'{KB}/{i}.md', msg)
 
 
 def check_flows(docs, bad):

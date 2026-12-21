@@ -63,11 +63,14 @@ Source: DESIGN-2; the author, 2026-12-21: "The code or harness or agent should k
 - Given the Level 1 file of a pillar
 - When the harness or the lint reads it
 - Then the file holds the relationships as a list with an id, a from object, a to object and the question
-- And the lint fails when the chart and the list differ
+- And the id of a relationship is the id of its from box, a hyphen and the id of its to box (`vm-esxi`), so the same pair twice is not possible and a renamed box renames its ids
+- And the file lists its boxes as `nodes` (id, name, object type) beside the `relationships`, and the Relationships table shows each id
+- And the lint fails when the chart, the Relationships table and the list differ: an arrow with no entry, an entry with no arrow, another question, a red arrow not marked `host_only`, a box with no entry
 - And each `handoff` step of a flow between two objects names the id of its relationship
 - And each object with a score has a "slow" flow ([R-E2-051](flow-naming.md)); an object with no score yet is listed as a gap
 - And a rename of a flow updates the Level 1 file in the same pull request
 
 Test scenarios:
 - T-E2-057a (anywhere, automated, to write): a `handoff` that names no relationship id fails the check.
+- T-E2-057c (anywhere, automated, written in project/tools/test_pillar_map.py): an arrow of the chart with no entry in the list, an entry with no arrow, a changed question, a repeated id and an id that does not follow the boxes each fail the check.
 - T-E2-057b (anywhere, manual review): the author reads the chart of each pillar's Level 1 file and the question on each arrow.

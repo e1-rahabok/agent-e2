@@ -75,38 +75,38 @@ flowchart TD
 ```
 
 ## Relationships
-| From | To | What you look for there | Host knows it, VCF Operations does not show it |
-|---|---|---|---|
-| Cluster | ESXi host | find the hot host | no |
-| Cluster | Resource pool | pool tree, shares | no |
-| ESXi host | Resource pool | pools on this host | yes |
-| ESXi host | VM (virtual motherboard) | Victims, Villains | no |
-| ESXi host | Datastore | latency | no |
-| Distributed switch | ESXi host | host NICs side | no |
-| Distributed switch | Port group | Sibling + Rules | no |
-| ESXi host | Port group | port groups on this host | yes |
-| Resource pool | VM (virtual motherboard) | Victims, Villains | no |
-| Datastore | VM (virtual motherboard) | Victims, Villains | no |
-| Port group | VM (virtual motherboard) | Victims, Villains | no |
-| VM (virtual motherboard) | Guest OS | Is OS slow? | no |
-| Guest OS | Business Application | Siblings | no |
-| Guest OS | Kubernetes | which object is hit | no |
-| ESXi host | Cluster | Sibling + Rules | no |
-| Resource pool | Cluster | Sibling + Rules | no |
-| Resource pool | ESXi host | limit set: room on hosts? | yes |
-| VM (virtual motherboard) | ESXi host | Parent Saturation, Sibling + Rules | no |
-| Datastore | ESXi host | IOPS, throughput | no |
-| Port group | Distributed switch | Sibling + Rules | no |
-| Port group | ESXi host | hosts of its VMs | yes |
-| VM (virtual motherboard) | Resource pool | limits, shares | no |
-| VM (virtual motherboard) | Datastore | disk latency | no |
-| VM (virtual motherboard) | Port group | Sibling + Rules | no |
-| Guest OS | VM (virtual motherboard) | Is VM slow? | no |
-| Business Application | Guest OS | Is OS slow? | no |
-| vSphere VM Folder | Guest OS | Is OS slow? | no |
-| Kubernetes | Guest OS | Is OS slow? | no |
-| Applications | Guest OS | Is OS slow? | no |
-| Resource pool | Resource pool (loop) | sibling pools: shares, across hosts | no |
+| ID | From | To | What you look for there | Host knows it, VCF Operations does not show it |
+|---|---|---|---|---|
+| `cluster-esxi` | Cluster | ESXi host | find the hot host | no |
+| `cluster-rp` | Cluster | Resource pool | pool tree, shares | no |
+| `esxi-rp` | ESXi host | Resource pool | pools on this host | yes |
+| `esxi-vm` | ESXi host | VM (virtual motherboard) | Victims, Villains | no |
+| `esxi-ds` | ESXi host | Datastore | latency | no |
+| `dvs-esxi` | Distributed switch | ESXi host | host NICs side | no |
+| `dvs-pg` | Distributed switch | Port group | Sibling + Rules | no |
+| `esxi-pg` | ESXi host | Port group | port groups on this host | yes |
+| `rp-vm` | Resource pool | VM (virtual motherboard) | Victims, Villains | no |
+| `ds-vm` | Datastore | VM (virtual motherboard) | Victims, Villains | no |
+| `pg-vm` | Port group | VM (virtual motherboard) | Victims, Villains | no |
+| `vm-gos` | VM (virtual motherboard) | Guest OS | Is OS slow? | no |
+| `gos-app` | Guest OS | Business Application | Siblings | no |
+| `gos-k8s` | Guest OS | Kubernetes | which object is hit | no |
+| `esxi-cluster` | ESXi host | Cluster | Sibling + Rules | no |
+| `rp-cluster` | Resource pool | Cluster | Sibling + Rules | no |
+| `rp-esxi` | Resource pool | ESXi host | limit set: room on hosts? | yes |
+| `vm-esxi` | VM (virtual motherboard) | ESXi host | Parent Saturation, Sibling + Rules | no |
+| `ds-esxi` | Datastore | ESXi host | IOPS, throughput | no |
+| `pg-dvs` | Port group | Distributed switch | Sibling + Rules | no |
+| `pg-esxi` | Port group | ESXi host | hosts of its VMs | yes |
+| `vm-rp` | VM (virtual motherboard) | Resource pool | limits, shares | no |
+| `vm-ds` | VM (virtual motherboard) | Datastore | disk latency | no |
+| `vm-pg` | VM (virtual motherboard) | Port group | Sibling + Rules | no |
+| `gos-vm` | Guest OS | VM (virtual motherboard) | Is VM slow? | no |
+| `app-gos` | Business Application | Guest OS | Is OS slow? | no |
+| `folder-gos` | vSphere VM Folder | Guest OS | Is OS slow? | no |
+| `k8s-gos` | Kubernetes | Guest OS | Is OS slow? | no |
+| `apps-gos` | Applications | Guest OS | Is OS slow? | no |
+| `rp-rp` | Resource pool | Resource pool (loop) | sibling pools: shares, across hosts | no |
 
 - Cluster to ESXi host: hosts get unequal load because of DRS balance settings, VM-host and VM-VM affinity rules, resource pools (shares, limits), EVC (CPU mode of the cluster), and hosts set up differently (BIOS, power policy, drivers, firmware).
 
@@ -153,6 +153,50 @@ object:
 - DistributedVirtualPortgroup
 - VmwareDistributedVirtualSwitch
 - Folder
+nodes:
+- {id: cluster, name: "Cluster", type: ClusterComputeResource}
+- {id: dvs, name: "Distributed switch", type: VmwareDistributedVirtualSwitch}
+- {id: esxi, name: "ESXi host", type: HostSystem}
+- {id: rp, name: "Resource pool", type: ResourcePool}
+- {id: ds, name: "Datastore", type: Datastore}
+- {id: pg, name: "Port group", type: DistributedVirtualPortgroup}
+- {id: vm, name: "VM (virtual motherboard)", type: VirtualMachine}
+- {id: gos, name: "Guest OS", type: null}
+- {id: app, name: "Business Application", type: null}
+- {id: folder, name: "vSphere VM Folder", type: Folder}
+- {id: k8s, name: "Kubernetes", type: null}
+- {id: apps, name: "Applications", type: null}
+relationships:
+- {id: cluster-esxi, from: cluster, to: esxi, question: "find the hot host", host_only: false}
+- {id: cluster-rp, from: cluster, to: rp, question: "pool tree, shares", host_only: false}
+- {id: esxi-rp, from: esxi, to: rp, question: "pools on this host", host_only: true}
+- {id: esxi-vm, from: esxi, to: vm, question: "Victims, Villains", host_only: false}
+- {id: esxi-ds, from: esxi, to: ds, question: "latency", host_only: false}
+- {id: dvs-esxi, from: dvs, to: esxi, question: "host NICs side", host_only: false}
+- {id: dvs-pg, from: dvs, to: pg, question: "Sibling + Rules", host_only: false}
+- {id: esxi-pg, from: esxi, to: pg, question: "port groups on this host", host_only: true}
+- {id: rp-vm, from: rp, to: vm, question: "Victims, Villains", host_only: false}
+- {id: ds-vm, from: ds, to: vm, question: "Victims, Villains", host_only: false}
+- {id: pg-vm, from: pg, to: vm, question: "Victims, Villains", host_only: false}
+- {id: vm-gos, from: vm, to: gos, question: "Is OS slow?", host_only: false}
+- {id: gos-app, from: gos, to: app, question: "Siblings", host_only: false}
+- {id: gos-k8s, from: gos, to: k8s, question: "which object is hit", host_only: false}
+- {id: esxi-cluster, from: esxi, to: cluster, question: "Sibling + Rules", host_only: false}
+- {id: rp-cluster, from: rp, to: cluster, question: "Sibling + Rules", host_only: false}
+- {id: rp-esxi, from: rp, to: esxi, question: "limit set: room on hosts?", host_only: true}
+- {id: vm-esxi, from: vm, to: esxi, question: "Parent Saturation, Sibling + Rules", host_only: false}
+- {id: ds-esxi, from: ds, to: esxi, question: "IOPS, throughput", host_only: false}
+- {id: pg-dvs, from: pg, to: dvs, question: "Sibling + Rules", host_only: false}
+- {id: pg-esxi, from: pg, to: esxi, question: "hosts of its VMs", host_only: true}
+- {id: vm-rp, from: vm, to: rp, question: "limits, shares", host_only: false}
+- {id: vm-ds, from: vm, to: ds, question: "disk latency", host_only: false}
+- {id: vm-pg, from: vm, to: pg, question: "Sibling + Rules", host_only: false}
+- {id: gos-vm, from: gos, to: vm, question: "Is VM slow?", host_only: false}
+- {id: app-gos, from: app, to: gos, question: "Is OS slow?", host_only: false}
+- {id: folder-gos, from: folder, to: gos, question: "Is OS slow?", host_only: false}
+- {id: k8s-gos, from: k8s, to: gos, question: "Is OS slow?", host_only: false}
+- {id: apps-gos, from: apps, to: gos, question: "Is OS slow?", host_only: false}
+- {id: rp-rp, from: rp, to: rp, question: "sibling pools: shares, across hosts", host_only: false}
 internal_derive:
 - vsphere/architecture/provider-consumer
 - vsphere/object-types/cluster/cluster-slow
