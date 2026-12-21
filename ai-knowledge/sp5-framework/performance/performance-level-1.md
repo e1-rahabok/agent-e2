@@ -26,7 +26,6 @@ flowchart TD
   folder["<b>vSphere VM Folder</b>"]:::thin
   k8s["<b>Kubernetes</b>"]:::thin
   apps["<b>Applications</b>"]:::thin
-  causes["Cluster to ESXi host, unequal load:<br/>DRS balance<br/>Affinity rules<br/>Resource pools<br/>EVC<br/>Hosts set up differently"]:::note
   cluster -->|"find the hot host"| esxi
   cluster -->|"pool tree, shares"| rp
   esxi -->|"pools on this host"| rp
@@ -34,13 +33,12 @@ flowchart TD
   esxi -->|"latency"| ds
   dvs -->|"host NICs side"| esxi
   dvs -->|"Victims, Villains"| pg
-  esxi -->|"port groups on this host"| pg
+  esxi -->|"Victims, Villains"| pg
   rp -->|"Victims, Villains"| vm
   ds -->|"Victims, Villains"| vm
   pg -->|"Victims, Villains"| vm
   vm -->|"Is OS slow?"| gos
   gos -->|"Siblings"| app
-  gos -->|"which object is hit"| k8s
   esxi -->|"Sibling + Rules"| cluster
   rp -->|"Sibling + Rules"| cluster
   rp -->|"limit set: room on hosts?"| esxi
@@ -63,7 +61,6 @@ flowchart TD
     legend3["red arrow: host only"]:::redkey
   end
   pillar ~~~ cluster
-  causes ~~~ cluster
   legend1 ~~~ legend2
   legend2 ~~~ legend3
   classDef redkey fill:#fff,stroke:#c62828,stroke-width:2.5px,color:#c62828
@@ -71,7 +68,7 @@ flowchart TD
   classDef thin fill:#f1f1f1,stroke:#8a8a8a,stroke-width:2px,stroke-dasharray:7 5,color:#333333
   classDef blue fill:#e3edf9,stroke:#2a62b0,stroke-width:2px,color:#10264a
   classDef note fill:none,stroke:none,color:#222222
-  linkStyle 2,7,16,20 stroke:#c62828,stroke-width:2.5px,color:#c62828
+  linkStyle 2,7,15,19 stroke:#c62828,stroke-width:2.5px,color:#c62828
 ```
 
 ## Relationships
@@ -84,13 +81,12 @@ flowchart TD
 | `esxi-ds` | ESXi host | Datastore | latency | no |
 | `dvs-esxi` | Distributed switch | ESXi host | host NICs side | no |
 | `dvs-pg` | Distributed switch | Port group | Victims, Villains | no |
-| `esxi-pg` | ESXi host | Port group | port groups on this host | yes |
+| `esxi-pg` | ESXi host | Port group | Victims, Villains | yes |
 | `rp-vm` | Resource pool | VM (virtual motherboard) | Victims, Villains | no |
 | `ds-vm` | Datastore | VM (virtual motherboard) | Victims, Villains | no |
 | `pg-vm` | Port group | VM (virtual motherboard) | Victims, Villains | no |
 | `vm-gos` | VM (virtual motherboard) | Guest OS | Is OS slow? | no |
 | `gos-app` | Guest OS | Business Application | Siblings | no |
-| `gos-k8s` | Guest OS | Kubernetes | which object is hit | no |
 | `esxi-cluster` | ESXi host | Cluster | Sibling + Rules | no |
 | `rp-cluster` | Resource pool | Cluster | Sibling + Rules | no |
 | `rp-esxi` | Resource pool | ESXi host | limit set: room on hosts? | yes |
@@ -190,13 +186,12 @@ relationships:
 - {id: esxi-ds, from: esxi, to: ds, question: "latency", host_only: false}
 - {id: dvs-esxi, from: dvs, to: esxi, question: "host NICs side", host_only: false}
 - {id: dvs-pg, from: dvs, to: pg, question: "Victims, Villains", host_only: false}
-- {id: esxi-pg, from: esxi, to: pg, question: "port groups on this host", host_only: true}
+- {id: esxi-pg, from: esxi, to: pg, question: "Victims, Villains", host_only: true}
 - {id: rp-vm, from: rp, to: vm, question: "Victims, Villains", host_only: false}
 - {id: ds-vm, from: ds, to: vm, question: "Victims, Villains", host_only: false}
 - {id: pg-vm, from: pg, to: vm, question: "Victims, Villains", host_only: false}
 - {id: vm-gos, from: vm, to: gos, question: "Is OS slow?", host_only: false}
 - {id: gos-app, from: gos, to: app, question: "Siblings", host_only: false}
-- {id: gos-k8s, from: gos, to: k8s, question: "which object is hit", host_only: false}
 - {id: esxi-cluster, from: esxi, to: cluster, question: "Sibling + Rules", host_only: false}
 - {id: rp-cluster, from: rp, to: cluster, question: "Sibling + Rules", host_only: false}
 - {id: rp-esxi, from: rp, to: esxi, question: "limit set: room on hosts?", host_only: true}
