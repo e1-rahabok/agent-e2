@@ -40,6 +40,7 @@
 | Provider | Cluster | Cluster Performance (%) | Worst VM and 90th percentile; worst host bad packets | [`vsphere/object-types/cluster/cluster-performance`](../../vsphere/object-types/cluster/cluster-performance.md) |
 
 - Design shared by every KPI (which metrics qualify, 20-second peaks, scoring, the daily actual): [`sp5-framework/performance/performance-kpi-design`](performance-kpi-design.md). Limits: `catalog/thresholds-performance`, section `kpi`.
+- The map of the objects and what you look for from one to the next, the start of every performance troubleshooting: [`sp5-framework/performance/performance-level-1`](performance-level-1.md).
 - KPI vs SLA, and KPIs per layer of the business: [`sp5-framework/performance/kpi-vs-sla`](kpi-vs-sla.md).
 - Not built yet: a datastore KPI, a vSAN KPI (disk latency of every VM on the vSAN datastore), an NSX KPI.
 
