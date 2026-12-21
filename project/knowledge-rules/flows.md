@@ -38,7 +38,7 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
 - Each step states: the metric (exact name, matching the metric file title), the object, the threshold with its source, and the next step for each outcome.
   - Example: 1. Check VM CPU Ready (VirtualMachine). Above <threshold> (<source>) → step 2. Otherwise → step 4.
 - Every metric or flow named in a step is linked in `internal_derive`, so retrieval brings in the files with the flow.
-- Pillar map: the Level 1 file of a pillar (`sp5-framework/<pillar>/<pillar>-level-1`) lists its boxes as `nodes` and its arrows as `relationships` in its Metadata. A relationship id is the from box id, a hyphen and the to box id (`vm-esxi`). The chart, the Relationships table and the list must agree; `project/tools/pillar_map.py` checks it (R-E2-057). A hand-off step of a flow names the id.
+- Pillar map: the Level 1 file of a pillar (`sp5-framework/<pillar>/<pillar>-level-1`) lists its boxes as `nodes` and its arrows as `relationships` in its Metadata. A relationship id is the from box id, a hyphen and the to box id (`vm-esxi`). The chart, the Relationships table and the list must agree; [`project/tools/pillar_map.py`](../tools/pillar_map.py) checks it (R-E2-057). A hand-off step of a flow names the id.
 - Steps as data (Q-E2-166; to build). The numbered step stays the text the model reads. A `steps` list in the flow's `## Metadata` holds what code needs, one entry per step that code can compare:
   - `step`: the step number.
   - `object`: the object type.
