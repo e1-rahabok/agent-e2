@@ -113,20 +113,35 @@ flowchart TD
 ## Boxes
 The chart boxes show only the object name. Everything else about an object is in this table.
 
-| Box | Object type | Role | Score | Source |
-|---|---|---|---|---|
-| Cluster | ClusterComputeResource | Places the load of its hosts and pools (DRS) | Cluster Performance (%) | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
-| ESXi host | HostSystem | Provider with no contention of its own; a hot host or bad physical network hurts VMs | ESXi Performance (%) | [`vsphere/architecture/provider-consumer`](../../vsphere/architecture/provider-consumer.md) |
-| Resource pool | ResourcePool | Spans the hosts of its VMs; limits and shares starve VMs while room is left | Yes | [`vsphere/object-types/resource-pool/resource-pool-design`](../../vsphere/object-types/resource-pool/resource-pool-design.md) |
-| VM (virtual motherboard) | VirtualMachine | Contention of vCPU, memory, disk and network | VM Performance (%) | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
-| Guest OS | Windows or Linux | Slow inside the OS, or caused by the VM | Guest OS Performance (%) | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
-| Business Application | Business application | Tier score is the average of its members; the application score is the worst tier | Tier and application scores | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
-| Datastore | Datastore | Disk latency reaches the VM | No score yet (gap) | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
-| Port group | DistributedVirtualPortgroup | Spans the hosts of its VMs; Rx drops have their own flow | No score yet (gap) | [`vsphere/technology/network/vnic-rx-drops`](../../vsphere/technology/network/vnic-rx-drops.md); `catalog/objects.yaml` (VM to port group: many-to-many) |
-| Distributed switch | VmwareDistributedVirtualSwitch | Two sides: port groups (VM) and host NICs (ESXi) | No score, no charts | `catalog/objects.yaml` |
-| vSphere VM Folder | Folder | Groups VMs: unit, department, application, tier | No score of its own | [`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md) |
-| Kubernetes | Kubernetes cluster and its objects | Kubernetes cluster and its objects | No score yet | none yet |
-| Applications | Applications on VMs and Kubernetes | Applications on VMs and Kubernetes | No score yet | none yet |
+| Box | Object type | Role |
+|---|---|---|
+| Cluster | ClusterComputeResource | Places the load of its hosts and pools (DRS) |
+| ESXi host | HostSystem | Provider with no contention of its own; a hot host or bad physical network hurts VMs |
+| Resource pool | ResourcePool | Spans the hosts of its VMs; limits and shares starve VMs while room is left |
+| VM (virtual motherboard) | VirtualMachine | Contention of vCPU, memory, disk and network |
+| Guest OS | Windows or Linux | Slow inside the OS, or caused by the VM |
+| Business Application | Business application | Tier score is the average of its members; the application score is the worst tier |
+| Datastore | Datastore | Disk latency reaches the VM |
+| Port group | DistributedVirtualPortgroup | Spans the hosts of its VMs; Rx drops have their own flow |
+| Distributed switch | VmwareDistributedVirtualSwitch | Two sides: port groups (VM) and host NICs (ESXi) |
+| vSphere VM Folder | Folder | Groups VMs: unit, department, application, tier |
+| Kubernetes | Kubernetes cluster and its objects | Kubernetes cluster and its objects |
+| Applications | Applications on VMs and Kubernetes | Applications on VMs and Kubernetes |
+
+| Box | Score | Source |
+|---|---|---|
+| Cluster | Cluster Performance (%) | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
+| ESXi host | ESXi Performance (%) | [`vsphere/architecture/provider-consumer`](../../vsphere/architecture/provider-consumer.md) |
+| Resource pool | Yes | [`vsphere/object-types/resource-pool/resource-pool-design`](../../vsphere/object-types/resource-pool/resource-pool-design.md) |
+| VM (virtual motherboard) | VM Performance (%) | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
+| Guest OS | Guest OS Performance (%) | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
+| Business Application | Tier and application scores | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
+| Datastore | No score yet (gap) | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
+| Port group | No score yet (gap) | [`vsphere/technology/network/vnic-rx-drops`](../../vsphere/technology/network/vnic-rx-drops.md); `catalog/objects.yaml` (VM to port group: many-to-many) |
+| Distributed switch | No score, no charts | `catalog/objects.yaml` |
+| vSphere VM Folder | No score of its own | [`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md) |
+| Kubernetes | No score yet | none yet |
+| Applications | No score yet | none yet |
 
 ## Misconceptions
 - "Read the diagram top to bottom as one flow" → it is a map of relationships; each arrow is one question you ask next, and a pair has two arrows because each way asks a different one.
