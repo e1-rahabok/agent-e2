@@ -19,8 +19,10 @@ flowchart TD
   T2a & T2b & T2c & T2d & S2n --> S3
   S3 --> S4[4. Consumption and hot host]
   S4 --> S5[5. Configuration: host against its peers]
+  S4 -.->|VMs of one pool wait| E4p[Resource pool flow]
   S5 --> S6[6. Known bug and log]
   S6 --> E6[Cause and action]
+  click E4p "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
   click E1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
   click T2a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high.md" "ESXi CPU contention is high" _blank
   click T2b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-pressure.md" "ESXi memory pressure reclaims memory from VMs" _blank
@@ -37,7 +39,7 @@ flowchart TD
    - Bad network packets → [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md) and [`vsphere/technology/network/metrics/host/errors`](../../technology/network/metrics/host/errors.md).
    - No row is not green and the VMs are still slow → step 3.
 3. Speed (HostSystem). The actual frequency of each physical CPU against the CPU's base and maximum frequency: esxtop %A/MPERF ([`vsphere/tools/esxtop/cpu`](../../tools/esxtop/cpu.md)), and the VM's Run against Used ([`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](../../technology/cpu/troubleshooting/run-vs-used-gap.md)). A host held well below its base frequency runs every VM on it slower with no contention. Causes, in order: the ESXi power policy (Low Power, or a Custom policy that lowers frequency; Balanced is the default and usually costs little or no performance, so it is a cause only for a latency-sensitive workload that needs High Performance, [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md)); the BIOS power profile and C-state settings ([`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md), [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md)). → step 4.
-4. Consumption (HostSystem). Core Utilization and Thread Utilization, memory state, device and path throughput ([`vsphere/technology/cpu/metrics/host/core-utilization`](../../technology/cpu/metrics/host/core-utilization.md), [`vsphere/technology/memory/metrics/host/state`](../../technology/memory/metrics/host/state.md)). A full host explains contention found in step 2; a hot host against its cluster belongs to the cluster flow. → step 5.
+4. Consumption (HostSystem). Core Utilization and Thread Utilization, memory state, device and path throughput ([`vsphere/technology/cpu/metrics/host/core-utilization`](../../technology/cpu/metrics/host/core-utilization.md), [`vsphere/technology/memory/metrics/host/state`](../../technology/memory/metrics/host/state.md)). A full host explains contention found in step 2; a hot host against its cluster belongs to the cluster flow. The VMs of one pool wait while the others on the host do not: the limit, shares and reservations of the pool explain the wait → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md). → step 5.
 5. Configuration (HostSystem). The host against its peers in the cluster: BIOS version and power settings, ESXi power policy, drivers and firmware ([`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md)). A host that differs from its peers makes the same VM perform differently after a move. → step 6.
 6. Known bug and log (HostSystem). Driver, firmware and ESXi build in the window against known issues, and the events of the window ([`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md), its known bug and log checks). Nothing found → the cause is outside the host: say so.
 
@@ -81,6 +83,7 @@ internal_derive:
 - vsphere/architecture/provider-consumer
 - vsphere/object-types/esxi/esxi-performance
 - vsphere/object-types/cluster/cluster-slow
+- vsphere/object-types/resource-pool/resource-pool-slow
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics
 - vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high

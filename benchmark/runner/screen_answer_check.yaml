@@ -436,3 +436,76 @@ asks:
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  # --- Resource pool slow (flow naming plan): R01-R10 wordings the limit check answers; R11-R12 neighbours that stay on host contention.
+  - id: R01
+    page: sg-esx-110 Performance
+    question: The VMs of one resource pool are slow and the hosts are idle. What could it be?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R02
+    page: sg-esx-110 Performance
+    question: Resource pool Gold is slow but other pools on the same hosts are fine. Why?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R03
+    page: sg-esx-110 Performance
+    question: Every VM in our tenant pool is sluggish with free host CPU. What do I check?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R04
+    page: sg-esx-110 Performance
+    question: Could a limit on a resource pool make its VMs slow?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R05
+    page: sg-esx-110 Performance
+    question: VMs in one pool balloon and swap while the host has free memory. Why?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R06
+    page: sg-esx-110 Performance
+    question: Is a resource pool with a CPU limit slow when the host is idle?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R07
+    page: sg-esx-110 Performance
+    question: Pool Silver feels slow and nothing alarms on the hosts. Where do I start?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R08
+    page: sg-esx-110 Performance
+    question: What makes a resource pool slow without any host contention?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R09
+    page: sg-esx-110 Performance
+    question: A VM shows Unlimited but is capped. Where can the limit sit?
+    page_values: false
+    shape: [explain, advise, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R10
+    page: sg-esx-110 Performance
+    question: Our resource pool is slow. What do I read first?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['limit']}
+  - id: R11
+    page: sg-esx-110 Performance
+    question: Why do many VMs on this host wait for CPU?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  - id: R12
+    page: sg-esx-110 Performance
+    question: The host shows high CPU Ready. What is the cause?
+    page_values: true
+    shape: [diagnose, general]
+    must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
