@@ -11,28 +11,29 @@
 
 ## Diagram
 ```mermaid
+%%{init: {"themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span, .labelBkg {background-color: transparent !important;} .edgeLabel rect {fill: transparent !important; opacity: 0 !important;}"}}%%
 flowchart TD
-  pillar["<b>Performance Management (pillar: performance), Level 1: object types</b><br/>Level 1 is a relationship diagram, not a flow. Arrow: from the object you look at to the object you look at next; the label says what you look for there.<br/>Cluster and ESXi Performance (%) are scored from the contention of their VMs. That is how they are read, not how they impact.<br/>Performance is contention: a consumer waiting for a resource. A pair has two arrows when each way asks a different question."]:::blue
-  cluster["<b>Cluster</b><br/>ClusterComputeResource<br/>Places the load of its hosts and pools (DRS).<br/>src: vsphere/object-types/cluster/cluster-slow.md"]:::green
-  dvs["<b>Distributed switch</b><br/>VmwareDistributedVirtualSwitch. No score, no charts.<br/>Two sides: port groups (VM), host NICs (ESXi).<br/>src: catalog/objects.yaml"]:::thin
-  esxi["<b>ESXi host</b><br/>HostSystem. Provider: no contention of its own.<br/>A hot host or bad physical network hurts VMs.<br/>src: vsphere/architecture/provider-consumer.md"]:::green
-  rp["<b>Resource pool</b><br/>ResourcePool. Spans the hosts of its VMs.<br/>Limits and shares starve VMs; room is left.<br/>src: vsphere/object-types/resource-pool/resource-pool-design.md"]:::green
-  ds["<b>Datastore</b><br/>Datastore. No performance score yet (gap).<br/>Disk latency reaches the VM.<br/>src: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md"]:::thin
-  pg["<b>Port group</b><br/>DistributedVirtualPortgroup. No score yet (gap).<br/>Spans the hosts of its VMs. Rx drops: own flow.<br/>src: vsphere/technology/network/vnic-rx-drops.md<br/>catalog/objects.yaml (VM to port group: many-to-many)"]:::thin
-  vm["<b>VM (virtual motherboard)</b><br/>VirtualMachine. VM Performance (%).<br/>Contention of vCPU, memory, disk and network.<br/>src: vsphere/object-types/vm/vm-performance.md"]:::green
-  gos["<b>Guest OS</b><br/>Windows or Linux. Guest OS Performance (%).<br/>Slow inside the OS, or caused by the VM.<br/>src: guest-os/system/guest-os-performance.md"]:::green
-  app["<b>Business Application</b><br/>Business application KPI.<br/>Tier: average of members. Business Application: worst tier.<br/>src: sp5-framework/performance/business-application-kpi.md"]:::green
-  folder["<b>vSphere VM Folder</b><br/>Folder. No performance score of its own.<br/>Groups VMs: unit, department, application, tier.<br/>src: vcf-operations/dashboards/business-applications.md"]:::thin
-  k8s["<b>Kubernetes</b><br/>Kubernetes cluster and its objects.<br/>No performance score yet."]:::thin
-  apps["<b>Applications</b><br/>Applications on VMs and Kubernetes.<br/>No performance score yet."]:::thin
-  causes["Cluster to ESXi host. Hosts get unequal load because of:<br/>DRS balance settings<br/>VM-host and VM-VM affinity rules<br/>Resource pools (shares, limits)<br/>EVC (CPU mode of the cluster)<br/>Hosts set up differently (BIOS, power policy, drivers, firmware)"]:::note
+  pillar["<b>Performance Management, Level 1</b>"]:::blue
+  cluster["<b>Cluster</b>"]:::green
+  dvs["<b>Distributed switch</b>"]:::thin
+  esxi["<b>ESXi host</b>"]:::green
+  rp["<b>Resource pool</b>"]:::green
+  ds["<b>Datastore</b>"]:::thin
+  pg["<b>Port group</b>"]:::thin
+  vm["<b>VM (virtual motherboard)</b>"]:::green
+  gos["<b>Guest OS</b>"]:::green
+  app["<b>Business Application</b>"]:::green
+  folder["<b>vSphere VM Folder</b>"]:::thin
+  k8s["<b>Kubernetes</b>"]:::thin
+  apps["<b>Applications</b>"]:::thin
+  causes["Cluster to ESXi host, unequal load:<br/>DRS balance<br/>Affinity rules<br/>Resource pools<br/>EVC<br/>Hosts set up differently"]:::note
   cluster -->|"find the hot host"| esxi
   cluster -->|"pool tree, shares"| rp
   esxi -->|"pools on this host"| rp
   esxi -->|"Victims, Villains"| vm
   esxi -->|"latency"| ds
   dvs -->|"host NICs side"| esxi
-  dvs -->|"Sibling + Rules"| pg
+  dvs -->|"Victims, Villains"| pg
   esxi -->|"port groups on this host"| pg
   rp -->|"Victims, Villains"| vm
   ds -->|"Victims, Villains"| vm
@@ -55,12 +56,11 @@ flowchart TD
   folder -->|"Is OS slow?"| gos
   k8s -->|"Is OS slow?"| gos
   apps -->|"Is OS slow?"| gos
-  rp -->|"sibling pools: shares, across hosts"| rp
   subgraph legend["Legend"]
     direction TB
-    legend1["object with a performance score"]:::green
-    legend2["object in the model, no score yet"]:::thin
-    legend3["relationship the host knows, not exposed in VCF Operations: red arrow"]:::redkey
+    legend1["object with a score"]:::green
+    legend2["object, no score yet"]:::thin
+    legend3["red arrow: host only"]:::redkey
   end
   pillar ~~~ cluster
   causes ~~~ cluster
@@ -83,7 +83,7 @@ flowchart TD
 | `esxi-vm` | ESXi host | VM (virtual motherboard) | Victims, Villains | no |
 | `esxi-ds` | ESXi host | Datastore | latency | no |
 | `dvs-esxi` | Distributed switch | ESXi host | host NICs side | no |
-| `dvs-pg` | Distributed switch | Port group | Sibling + Rules | no |
+| `dvs-pg` | Distributed switch | Port group | Victims, Villains | no |
 | `esxi-pg` | ESXi host | Port group | port groups on this host | yes |
 | `rp-vm` | Resource pool | VM (virtual motherboard) | Victims, Villains | no |
 | `ds-vm` | Datastore | VM (virtual motherboard) | Victims, Villains | no |
@@ -106,25 +106,41 @@ flowchart TD
 | `folder-gos` | vSphere VM Folder | Guest OS | Is OS slow? | no |
 | `k8s-gos` | Kubernetes | Guest OS | Is OS slow? | no |
 | `apps-gos` | Applications | Guest OS | Is OS slow? | no |
-| `rp-rp` | Resource pool | Resource pool (loop) | sibling pools: shares, across hosts | no |
 
 - Cluster to ESXi host: hosts get unequal load because of DRS balance settings, VM-host and VM-VM affinity rules, resource pools (shares, limits), EVC (CPU mode of the cluster), and hosts set up differently (BIOS, power policy, drivers, firmware).
 
 ## Boxes
-| Box | Object type | Score | Source |
-|---|---|---|---|
-| Cluster | ClusterComputeResource | Cluster Performance (%) | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
-| ESXi host | HostSystem | ESXi Performance (%); a provider with no contention of its own | [`vsphere/architecture/provider-consumer`](../../vsphere/architecture/provider-consumer.md) |
-| Resource pool | ResourcePool | Yes | [`vsphere/object-types/resource-pool/resource-pool-design`](../../vsphere/object-types/resource-pool/resource-pool-design.md) |
-| VM (virtual motherboard) | VirtualMachine | VM Performance (%) | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
-| Guest OS | Windows or Linux | Guest OS Performance (%) | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
-| Business Application | Business application | Tier: average of members; application: worst tier | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
-| Datastore | Datastore | No score yet (gap) | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
-| Port group | DistributedVirtualPortgroup | No score yet (gap); spans the hosts of its VMs | [`vsphere/technology/network/vnic-rx-drops`](../../vsphere/technology/network/vnic-rx-drops.md); `catalog/objects.yaml` (VM to port group: many-to-many) |
-| Distributed switch | VmwareDistributedVirtualSwitch | No score, no charts; two sides: port groups (VM), host NICs (ESXi) | `catalog/objects.yaml` |
-| vSphere VM Folder | Folder | No score of its own; groups VMs: unit, department, application, tier | [`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md) |
-| Kubernetes | Kubernetes cluster and its objects | No score yet | none yet |
-| Applications | Applications on VMs and Kubernetes | No score yet | none yet |
+The chart boxes show only the object name. Everything else about an object is in this table.
+
+| Box | Object type | Role |
+|---|---|---|
+| Cluster | ClusterComputeResource | Places the load of its hosts and pools (DRS) |
+| ESXi host | HostSystem | Provider with no contention of its own; a hot host or bad physical network hurts VMs |
+| Resource pool | ResourcePool | Spans the hosts of its VMs; limits and shares starve VMs while room is left |
+| VM (virtual motherboard) | VirtualMachine | Contention of vCPU, memory, disk and network |
+| Guest OS | Windows or Linux | Slow inside the OS, or caused by the VM |
+| Business Application | Business application | Tier score is the average of its members; the application score is the worst tier |
+| Datastore | Datastore | Disk latency reaches the VM |
+| Port group | DistributedVirtualPortgroup | Spans the hosts of its VMs; Rx drops have their own flow |
+| Distributed switch | VmwareDistributedVirtualSwitch | Two sides: port groups (VM) and host NICs (ESXi) |
+| vSphere VM Folder | Folder | Groups VMs: unit, department, application, tier |
+| Kubernetes | Kubernetes cluster and its objects | Kubernetes cluster and its objects |
+| Applications | Applications on VMs and Kubernetes | Applications on VMs and Kubernetes |
+
+| Box | Score | Source |
+|---|---|---|
+| Cluster | Cluster Performance (%) | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
+| ESXi host | ESXi Performance (%) | [`vsphere/architecture/provider-consumer`](../../vsphere/architecture/provider-consumer.md) |
+| Resource pool | Yes | [`vsphere/object-types/resource-pool/resource-pool-design`](../../vsphere/object-types/resource-pool/resource-pool-design.md) |
+| VM (virtual motherboard) | VM Performance (%) | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
+| Guest OS | Guest OS Performance (%) | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
+| Business Application | Tier and application scores | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
+| Datastore | No score yet (gap) | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
+| Port group | No score yet (gap) | [`vsphere/technology/network/vnic-rx-drops`](../../vsphere/technology/network/vnic-rx-drops.md); `catalog/objects.yaml` (VM to port group: many-to-many) |
+| Distributed switch | No score, no charts | `catalog/objects.yaml` |
+| vSphere VM Folder | No score of its own | [`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md) |
+| Kubernetes | No score yet | none yet |
+| Applications | No score yet | none yet |
 
 ## Misconceptions
 - "Read the diagram top to bottom as one flow" → it is a map of relationships; each arrow is one question you ask next, and a pair has two arrows because each way asks a different one.
@@ -173,7 +189,7 @@ relationships:
 - {id: esxi-vm, from: esxi, to: vm, question: "Victims, Villains", host_only: false}
 - {id: esxi-ds, from: esxi, to: ds, question: "latency", host_only: false}
 - {id: dvs-esxi, from: dvs, to: esxi, question: "host NICs side", host_only: false}
-- {id: dvs-pg, from: dvs, to: pg, question: "Sibling + Rules", host_only: false}
+- {id: dvs-pg, from: dvs, to: pg, question: "Victims, Villains", host_only: false}
 - {id: esxi-pg, from: esxi, to: pg, question: "port groups on this host", host_only: true}
 - {id: rp-vm, from: rp, to: vm, question: "Victims, Villains", host_only: false}
 - {id: ds-vm, from: ds, to: vm, question: "Victims, Villains", host_only: false}
@@ -196,7 +212,6 @@ relationships:
 - {id: folder-gos, from: folder, to: gos, question: "Is OS slow?", host_only: false}
 - {id: k8s-gos, from: k8s, to: gos, question: "Is OS slow?", host_only: false}
 - {id: apps-gos, from: apps, to: gos, question: "Is OS slow?", host_only: false}
-- {id: rp-rp, from: rp, to: rp, question: "sibling pools: shares, across hosts", host_only: false}
 internal_derive:
 - vsphere/architecture/provider-consumer
 - vsphere/object-types/cluster/cluster-slow
