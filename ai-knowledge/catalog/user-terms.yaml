@@ -37,6 +37,11 @@ rows:
   means: ESXi host slow troubleshooting flow contention speed CPU frequency power management
   note: 'A slow host is contention (VMs wait) or speed (VMs run slower). ESXi Performance (%) reads contention only, so it can be green while the host runs at a low frequency.'
   files: [vsphere/object-types/esxi/esxi-slow, vsphere/technology/cpu/configuration/host-power-management]
+- id: resource-pool-slow
+  match: ['\bresource pools?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow resource pools?\b', '\bpool\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
+  means: resource pool slow troubleshooting flow limit shares reservation CPU memory
+  note: 'A slow pool is contention of its VMs, often from a limit on the pool or a parent. The hosts can have spare CPU and memory, so host KPIs stay green.'
+  files: [vsphere/object-types/resource-pool/resource-pool-slow, vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high]
 - id: cpu-usage-high
   match: ['cpu (usage|utili[sz]ation|util|load|busy)\b[^.?\n]{0,30}\b(high|9\d ?%|100 ?%|maxed|pegged|spike)', '\bhigh cpu (usage|utili[sz]ation|load)']
   unless: '\b(esxi?|host)\b'

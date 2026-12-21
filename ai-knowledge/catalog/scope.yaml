@@ -30,7 +30,7 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/object-types/vm/troubleshooting/vm-slow
-    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
+    hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, resource-pool-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
     entered_from: []
     examples:
       - Why is VM ACB001 slow?
@@ -87,6 +87,19 @@ answered_with_flow:
       - esx03 is slower than its twins and nothing waits. What differs?
       - ESXi Performance is green but the VMs on this host feel slow.
       - Did the BIOS update make this host slow?
+
+  - id: resource-pool-slow
+    question: The VMs of one resource pool are slow, with or without host contention, or the resource pool contention alert fired.
+    object: ResourcePool
+    kind: troubleshooting
+    flow: vsphere/object-types/resource-pool/resource-pool-slow
+    entered_from: [vm-slow, vm-starved-in-drs-cluster]
+    hands_off_to: [esxi-slow, resource-pool-cpu-contention, vm-memory-latency]
+    examples:
+      - Every VM in pool Gold is slow and the hosts are idle. Is the pool the cause?
+      - The VMs of one tenant pool balloon while the host has free memory.
+      - Is the resource pool slow because of a limit?
+      - Pool Silver is fine and pool Gold is slow on the same hosts.
 
   - id: vm-starved-in-drs-cluster
     question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.

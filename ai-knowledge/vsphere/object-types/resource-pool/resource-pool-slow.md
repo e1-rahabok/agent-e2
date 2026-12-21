@@ -1,0 +1,95 @@
+# Resource pool is slow
+
+## Symptom
+- The VMs of one resource pool are slow, or the resource pool CPU or memory contention alert fired ([`vsphere/object-types/resource-pool/resource-pool-alerts`](resource-pool-alerts.md)). VMs of other pools on the same hosts are fine.
+- A resource pool is a provider that divides CPU and memory: its contention is the contention of its VMs ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md)). The pool has no disk and no network of its own.
+- A pool can be slow while its hosts have spare CPU and memory. A limit is enforced at all times, so the VMs wait or reclaim memory with the host green.
+- Every VM of the host or cluster is slow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md) or [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md).
+
+## Flow
+```mermaid
+flowchart TD
+  S1[1. Breadth: the pool's VMs against other pools on the same hosts] -->|one VM| E1[That VM's flow]
+  S1 -->|other pools wait too| E2[ESXi host flow]
+  S1 -->|the wait follows the pool| S2[2. Which resource: CPU or memory]
+  S2 -->|CPU| T2a[Resource pool CPU contention]
+  S2 -->|memory| T2b[VM memory latency is high]
+  T2a & T2b --> S3[3. Limits on the pool and its parents]
+  S3 --> S4[4. Shares and reservations against siblings]
+  S4 --> S5[5. Pool structure: nesting and siblings of VMs]
+  S5 --> S6[6. Known bug and log]
+  S6 --> E6[Cause and action]
+  click E1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click E2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
+  click T2a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md" "Resource pool limit or shares hold back VMs" _blank
+  click T2b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
+```
+
+## Checks, in order
+1. Breadth (ResourcePool, VirtualMachine). Are all the VMs of the pool slow in the same window, and are the VMs of other pools on the same hosts fine? One VM → that VM's flow ([`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md)). Other pools wait too → the host is the cause ([`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md)). The wait follows the pool across hosts → step 2.
+2. Which resource (ResourcePool, VirtualMachine). CPU Ready of the pool's VMs, or memory contention, each against its row in `catalog/thresholds-performance`.
+   - CPU Ready with spare host CPU → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high`](../../technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md).
+   - Memory contention, balloon, compression or swap with free host memory → [`vsphere/technology/memory/vm-memory-latency-high`](../../technology/memory/vm-memory-latency-high.md).
+   - Then → step 3.
+3. Limits (ResourcePool). The CPU and memory Limit of the pool and of every parent up to the cluster. A CPU limit shows as Ready with spare host CPU, and the pool's total CPU Usage stays flat near a round number. A memory limit is enforced at all times: the VMs balloon, compress and swap while the host has free memory ([`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md)). A VM that shows Unlimited can sit under a limit on a parent. → step 4.
+4. Shares and reservations (ResourcePool). Shares act only under contention, and only on what reservations leave. Compare the pool with its sibling pools: a Gold pool that should get twice a Silver pool needs twice the shares. A large reservation on a sibling or a parent shrinks what is left ([`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md)). → step 5.
+5. Pool structure (ResourcePool). Pools and VMs side by side at one level, nested pools, and Scalable Shares off with many VMs in the pool dilute the shares of each VM ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 6.
+6. Known bug and log (ResourcePool). The vCenter events of the window for a change of limit, shares or reservation and for VMs moved into or out of the pool, then Broadcom KB articles for the vSphere build. The pool has no log of its own.
+
+## Order rationale
+- Breadth first: a pool problem follows the pool across hosts, and a host problem follows the host. One read picks the flow.
+- Resource before limits: the sign of a CPU limit and of a memory limit differ, and each has its own detail flow.
+- Limits before shares: a limit explains a wait with spare host capacity on one read; shares need a busy host.
+- Shares before structure: shares are the setting that is wrong most often; structure explains why the same values act differently.
+- Known bug and log last: they add what the counters do not show.
+
+## Interpretation
+| Finding | Possible cause | Action |
+|---|---|---|
+| Ready in the pool only, host CPU spare, pool CPU Usage flat at a round number | CPU limit on the pool or a parent | Raise or remove the limit. |
+| Balloon, compression or swap in the pool only, host memory free | Memory limit on the pool or a parent | Raise or remove the limit. |
+| Ready in a busy host, a High pool with many VMs | Dilution of shares inside the pool | Turn Scalable Shares on, or give the pool shares that follow its VMs. |
+| Ready in many pools on the same hosts | The host is busy | The ESXi host flow. |
+| Sibling pool waits, this pool does not | Limit on the sibling pool itself | Read the sibling's limit. |
+
+## Misconceptions
+- "The hosts have spare CPU and memory, so the resource pool is not slow" → a limit holds back the pool's VMs with spare host CPU and memory. The host KPI cannot show it.
+- "A limit on one pool starves its sibling pool" → a limit caps only its own pool and frees capacity for the others.
+- "A pool with High shares protects each of its VMs" → without Scalable Shares the pool's shares are divided among its VMs; a crowded High pool can give each VM less than a sibling VM.
+- "Unlimited on the VM means no limit" → a parent pool can hold the limit.
+
+## Metadata
+```yaml
+id: vsphere/object-types/resource-pool/resource-pool-slow
+retriever_guide: troubleshooting
+up_front: 'The hosts have spare CPU and memory, so the resource pool is not slow'
+scope: vsphere
+technology:
+- cpu
+- memory
+pillar:
+- performance
+product:
+- vsphere
+- vcf-operations
+object:
+- ResourcePool
+internal_derive:
+- vsphere/architecture/provider-consumer
+- vsphere/architecture/resource-controls
+- vsphere/object-types/resource-pool/resource-pool-alerts
+- vsphere/object-types/resource-pool/resource-pool-design
+- vsphere/object-types/esxi/esxi-slow
+- vsphere/object-types/cluster/cluster-slow
+- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high
+- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/memory/concepts/memory-limit
+related:
+- sp5-framework/performance/performance-management
+source:
+  document: Knowledge base
+corrections: []
+review_notes: []
+status: draft
+```
