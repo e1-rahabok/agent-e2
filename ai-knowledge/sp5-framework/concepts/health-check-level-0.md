@@ -1,11 +1,11 @@
 # Health check Level 0: the starting line
 
 ## Definition
-- Level 0 is the starting line of every health check. It sits above the pillars: it names the two aspects of health and the four questions that cover them, in the order they are asked. Level 1 (one map for each pillar) and Level 2 (one flow for each object) come after it.
-- The author's words for the whole diagram: "There are 2 aspects of health. The present time, and the future. Real and Risk. Actual and Potential. You need to manage both as you need to be proactive."
-- Arrow: from the question you ask first to the one you ask next. The label on the arrow from Present Health to Future Health is the author's: Risk.
-- Present Health holds three questions in a fixed order: is it up, is it fast, is it safe. Future Health holds one: capacity. The order is the order of [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks.
-- Claude's reading, for the author to confirm: the three questions under Present Health are availability, performance and security, and Capacity is the pillar of Future Health. Configuration and Compliance, which [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md) also puts under risk, are not drawn here because the author's drawing does not show them. Efficiency is not drawn either.
+- Health has two aspects: the present and the future. The present is real and actual. The future is risk and potential. Manage both to be proactive.
+- Level 0 is the concept map of health. It names no task and no actor. It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
+- Present Health has three questions, asked in this order: is it up, is it fast, is it safe. Future Health has one: capacity. The order matches [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks.
+- Arrow: from one question to the next one asked. The one label is Risk, on the arrow from Present Health to Future Health: a good present does not make a good future.
+- Mapping to pillars (Claude's reading, to confirm): Is it up? is availability, Is it fast? is performance, Is it safe? is security, Capacity is capacity. Configuration, Compliance and Efficiency are not drawn; [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md) places the first two under risk.
 
 ## Diagram
 ```mermaid
@@ -35,16 +35,16 @@ flowchart TD
 | `future-capacity` | Future Health | Capacity | none |
 
 ## Boxes
-The chart boxes show only the name. The author's words for each box are here, unchanged.
+The chart boxes show only the name. This table gives each box its pillar, its question and its meaning.
 
-| Box | The author's words |
-|---|---|
-| Present Health | No text of its own in the drawing. The sentence over the whole drawing, "There are 2 aspects of health. The present time, and the future. Real and Risk. Actual and Potential. You need to manage both as you need to be proactive.", is quoted in Definition. Claude's reading: Present Health is the real, actual aspect. |
-| Future Health | "Just because all is good today, doesn't mean it will be good tomorrow. Is there a risk?" |
-| Is it up? | "This is the basic. If system is down, you do not have performance or security problem. The hacker cannot enter your company as your gateway is dead." |
-| Is it fast? | "Just because a system is up, does not mean it's performing. Performance troubleshooting is different to availability troubleshooting. Performance uses 3 types of metrics (contention as primary, consumption as secondary, and context as informational)" |
-| Is it safe? | "Just because it's up and running well, doesn't mean it's secure. While you may not be hacked yet, it's a real and present danger." |
-| Capacity | "Is it sufficiently resourced for future, as demand can change faster than supply." |
+| Box | Pillar | Question | Meaning |
+|---|---|---|---|
+| Present Health | none | Is the environment healthy now? | Real, actual problems at this time. |
+| Future Health | none | Is there a risk? | Good today does not mean good tomorrow. Potential problems that have not happened yet. |
+| Is it up? | Availability | Is the system up? | The basic check. A system that is down has no performance or security problem, and an attacker cannot enter through a dead gateway. |
+| Is it fast? | Performance | Is the system performing? | Up does not mean performing. Performance troubleshooting differs from availability troubleshooting. Performance reads three metric types: contention (primary), consumption (secondary), context (informational). |
+| Is it safe? | Security | Is the system secure? | Up and running well does not mean secure. Not being hacked yet is still a real and present danger. |
+| Capacity | Capacity | Is there enough resource for the future? | Demand can change faster than supply. |
 
 ## Next flow of each box
 - Is it up?: availability flows ([`sp5-framework/concepts/health-check`](health-check.md), Availability checks).
@@ -92,6 +92,6 @@ source:
   path: 'Health Check.drawio, the author, 2026-12-22'
 corrections: []
 review_notes:
-- "Definition, Claude's reading: confirm that Present Health is availability, performance and security, and that Configuration, Compliance and Efficiency stay out of Level 0."
+- "Definition, mapping to pillars (Claude's reading): confirm that Present Health is availability, performance and security, and that Configuration, Compliance and Efficiency stay out of Level 0."
 status: draft
 ```
