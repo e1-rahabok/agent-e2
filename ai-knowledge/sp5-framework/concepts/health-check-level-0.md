@@ -9,6 +9,7 @@
 
 ## Diagram
 ```mermaid
+%%{init: {"themeVariables": {"edgeLabelBackground": "#ffffff"}, "themeCSS": ".edgeLabel rect, .edgeLabel .labelBkg {fill: #ffffff !important; background-color: #ffffff !important; opacity: 1 !important;}"}}%%
 block-beta
   columns 3
   present["<b>Present Health</b>"] space future["<b>Future Health</b>"]
