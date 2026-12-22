@@ -7,7 +7,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Split GAVG into KAVG and DAVG] -->|KAVG high| S2[2. QAVG and queue depths]
+  S1[1. Worst VM disk latency, split GAVG into KAVG and DAVG] -->|KAVG high| S2[2. QAVG and queue depths]
   S1 -->|DAVG high| S3[3. Array, fabric, HBA]
   S2 --> S4[4. Per adapter and path, read and write]
   S3 --> S4
@@ -18,7 +18,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Split GAVG into KAVG and DAVG (HostSystem) ([`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md)). KAVG above its flow test (catalog row flow-esxi-disk-kernel-latency) → step 2. DAVG above its flow test (flow-esxi-disk-device-latency) → step 3.
+1. Worst VM disk latency, then split GAVG into KAVG and DAVG (HostSystem). Read the rows Worst VM Disk Latency and 90th Percentile VM Disk Latency of HostSystem in `catalog/thresholds-performance`: depth is the worst peak among the VMs, never the host average, which hides the VM that suffers; breadth is the 90th percentile of the peaks, and its limit is lower than the depth limit. Read the throughput of each datastore and path of the host too ([`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md)). Split GAVG into KAVG and DAVG ([`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md)). KAVG above its flow test (catalog row flow-esxi-disk-kernel-latency) → step 2. DAVG above its flow test (flow-esxi-disk-device-latency) → step 3.
 2. Kernel queue (HostSystem). QAVG and the queue depths at each level of the stack ([`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path). High QAVG with normal DAVG on the disks of one VM can be an IOPS limit on its virtual disks ([`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit). → step 4.
 3. Device (HostSystem). DAVG high: check the array. Array latency low: the fabric or HBA configuration. → step 4.
 4. Per adapter and path (HostSystem) ([`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md)). Read and write latency separately. Use the 95th or 99th percentile, not the maximum. → step 5.
