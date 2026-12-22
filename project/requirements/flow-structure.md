@@ -105,3 +105,31 @@ Claude's reading, pending the author's word. It is not the author's rule until t
 Test scenarios:
 - T-E2-058b (anywhere, manual review): the author reads each parent flow (cluster, host, pool, datastore, switch) and finds a step that looks for what the affected children share, before the hand-off to a child, and finds no step order that checks depth first or breadth first.
 - T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children.
+
+### R-E2-059 The steps of a Level 2 flow run in one order: the problem, the cause, then logs and the knowledge base
+
+Milestone: M4.5.
+
+Why: a cause looked for before the problem is measured has nothing to explain, and a flow whose last steps differ by object cannot be read or run the same way.
+
+Source: DESIGN-2; the author, 2026-12-22. Recorded in the workspace's [2026-12-22-level-2-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-step-order.md).
+
+The author's ruling (2026-12-22): "For the level 2 drawing, where it is per object, standardize the flow. First steps, determine the problem, the what. This is typically matrix, a set of matrix. It is never an event because the matrix quantifies the problems. 1 step per metric. It can be parallel as the metrics are independent. Once we know the problems, then we can look for the cause. This is where step 2 onwards are. The cause can be settings, can be events, can be property. The last steps are always always the same regardless of object types. We're checking for logs and known bugs, the knowledge base. Obviously the log entries and queries are different for each type, and obviously the KB article query search are different per object." (The author wrote "matrix" where the flow files say metric.)
+
+- Given a Level 2 flow of an object
+- When its steps are written
+- Then the first steps determine the problem: each reads one metric, and none reads an event
+- And the metric steps may run in parallel, because the metrics are independent
+- And the steps after them look for the cause: a setting, an event or a property
+- And the last steps are the same for every object type: a search of the object's logs, then a search of the knowledge base for known bugs
+- And the log files, the keywords and the search terms differ by object type
+
+Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
+- The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
+- Events are cause steps. The author's review of 2026-12-20 put the events search in the last steps with logs and the knowledge base. This ruling lists events among the causes, and Claude reads it as replacing that placement.
+- An object with no log of its own (resource pool, cluster, VM folder, port group, distributed switch) still ends with a log step that names the nearest logs, the ESXi logs of its hosts.
+- Independent metric steps are marked as one parallel group in the chart and in the `steps` list, and each step of the group leads to the first cause step.
+- The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files. No flow is changed until the author has read it.
+
+Test scenarios:
+- T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the metric steps first, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
