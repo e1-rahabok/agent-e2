@@ -12,12 +12,12 @@ A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, 
    - **Problem.** The first steps measure the problem, the what. One step for each metric, never an event. The steps are independent, so they run in parallel and may be many.
    - **Cause.** The steps after them look for the cause. The first is the active alerts (a vCenter alarm or a VCF Operations alert), because the platform has already drawn a conclusion. Then the technology flows to hand off to, and what the affected children share. Then settings and properties, one for each step. Then the events, tasks and logs of known, documented impact.
    - **Closing.** The last steps are the same for every object type: the catch-all events and tasks (VCF changes whose impact an expert must read), the object's log, and the known bugs in the Broadcom knowledge base. The log files, the keywords and the search terms differ by object type; the order does not.
-4. The parallel group is data (R-E2-060). The chart draws the problem steps as one subgraph named `Problem` with one arrow out. A line before step 1 says that steps 1 to N are independent. Each entry of `steps` carries `phase`.
-5. One cause, setting or source for each step. A step that names two splits in two.
-6. A risk is not a cause. Use the measured counter of the window.
-7. A step belongs to the object the flow troubleshoots. A check on another object goes to that object's flow.
+4. The parallel group is data (R-E2-060). This is Claude's recommendation, built on the author's "Go ahead and build" (the author left the marker to Claude). The chart draws the problem steps as one subgraph named `Problem` with one arrow out. A line before step 1 says that steps 1 to N are independent. Each entry of `steps` carries `phase`.
+5. One cause, setting or source for each step. A step that names two splits in two. (Rule of the author's earlier reviews, in [flows.md](flows.md).)
+6. A risk is not a cause. Use the measured counter of the window. (Same source.)
+7. A step belongs to the object the flow troubleshoots. A check on another object goes to that object's flow. (Same source.)
 
-The author's words for rules 1 to 3 are quoted in [flow-structure.md](../requirements/flow-structure.md). The closing order and the placement of alerts and tasks in rule 3 beyond the author's answers are Claude's design, open to the author's correction.
+The author's words for rules 1 to 3 are quoted in [flow-structure.md](../requirements/flow-structure.md). The order of the cause steps after the alerts (technology flows, what the children share, settings, then events and logs of known impact) and the closing order are Claude's design, open to the author's correction. The author's words fix only: metrics first, an alert first among the causes, known-impact events and logs in the flow, catch-all ones and the knowledge base last.
 
 ## Steps to build the flow of an object
 

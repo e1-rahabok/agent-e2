@@ -171,7 +171,7 @@ Milestone: M4.5.
 
 Why: the rules of a flow's order sit in four requirements and a review list; a new author or a model that builds the flow of a ninth object needs one page that says what to write, in what order, and shows an example.
 
-Source: DESIGN-2; the author, 2026-12-22: "Document this standard or approach. Add to Agent E2 and Isvara.io." (the Isvara.io part is R-CONTENT-034 in isvara's requirements).
+Source: DESIGN-2; the author, 2026-12-22: "Document this standard or approach. Add to Agent E2 and Isvara.io." (the Isvara.io part is a requirement of isvara's, written after the author confirms its placement).
 
 - Given the rules of R-E2-058 to R-E2-060
 - When a writer or a model builds or reviews a Level 2 flow
