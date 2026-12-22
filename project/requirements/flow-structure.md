@@ -165,3 +165,20 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 Test scenarios:
 - T-E2-060a (anywhere, automated, written in project/tools/test_flow_steps.py): each fault in the list above fails the check.
 
+### R-E2-061 The standard of a Level 2 flow is written in one place
+
+Milestone: M4.5.
+
+Why: the rules of a flow's order sit in four requirements and a review list; a new author or a model that builds the flow of a ninth object needs one page that says what to write, in what order, and shows an example.
+
+Source: DESIGN-2; the author, 2026-12-22: "Document this standard or approach. Add to Agent E2 and Isvara.io." (the Isvara.io part is R-CONTENT-034 in isvara's requirements).
+
+- Given the rules of R-E2-058 to R-E2-060
+- When a writer or a model builds or reviews a Level 2 flow
+- Then [flow-standard.md](../knowledge-rules/flow-standard.md) states the rules once, with the steps to build a flow of an object and a worked example drawn from a real flow
+- And it links to R-E2-058 to R-E2-060 for the author's words and marks Claude's design as Claude's
+- And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
+
+Test scenarios:
+- T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
+- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the author's words.

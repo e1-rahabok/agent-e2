@@ -1,5 +1,7 @@
 # <Symptom: what is down or slow, on which object>
 
+<!-- A Level 2 flow of an object follows the standard of project/knowledge-rules/flow-standard.md: a Problem group of metric steps, then the causes with alerts first, then the same closing steps. -->
+
 ## Symptom
 - What is observed, on which object. The known problem that starts it: a user complaint, an alert, or a failed health check step.
 
