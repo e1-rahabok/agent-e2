@@ -12,7 +12,7 @@
 - Shared infrastructure looks at the population, not one VM. The share can mean hundreds of VMs, so the per-VM values are lower than in the VM alert ([`sp5-framework/outputs/alert-design`](../../../sp5-framework/outputs/alert-design.md), section Application team vs infrastructure team).
 - VM Peak vCPU Ready, 20-second: the acute part ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../../technology/cpu/metrics/virtual-motherboard/ready.md)).
 - VM CPU Contention, 5-minute: the sustained part ([`vsphere/technology/cpu/metrics/virtual-motherboard/contention`](../../technology/cpu/metrics/virtual-motherboard/contention.md)).
-- Remediation: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high`](../../technology/cpu/troubleshooting/esxi-cpu-contention-high.md) for the host, and [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md) for each VM hit.
+- Remediation: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md) for the host, and [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md) for each VM hit.
 
 ## ESXi CPU consumption
 - Detects: the host runs out of CPU capacity.
@@ -24,7 +24,7 @@
 - Detects: VMs on the host waited for memory pages.
 - Detects it on a share of the host's VMs, as ESXi CPU contention: the VM's 20-second Peak Memory Contention (acute) and its 5-minute Memory Contention (sustained) together, with lower per-VM values than the VM alert because the share can mean hundreds of VMs.
 - Not the host's own Memory Latency: it is a normalized average of its running VMs and hides the victim ([`vsphere/technology/memory/metrics/host/latency`](../../technology/memory/metrics/host/latency.md)).
-- Remediation: the VMs hit, by [`vsphere/technology/memory/vm-memory-latency-high`](../../technology/memory/vm-memory-latency-high.md).
+- Remediation: the VMs hit, by [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
 
 ## ESXi memory consumption
 - Detects: the host is short of memory and has started to reclaim it.
@@ -87,8 +87,8 @@ related:
 - vsphere/object-types/vm/vm-alerts
 - vsphere/object-types/cluster/cluster-alerts
 - vsphere/object-types/resource-pool/resource-pool-alerts
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
 source:
   document: Knowledge base
   path: 'Proactive Operations > Alert > CPU Alerts (Infrastructure Contention, Infrastructure Consumption); Memory Alerts (Infrastructure Contention, Infrastructure Consumption); Network Alerts > Contention Alerts'

@@ -81,7 +81,7 @@ same_meaning: []
 related:
 - vsphere/tools/esxtop/overview
 - vsphere/technology/network/metrics/host/packets-dropped
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 - vsphere/tools/esxtop/network-units-vs-vsphere-client
 - vsphere/technology/network/concepts/nic-teaming
 source:

@@ -36,9 +36,9 @@ A, D, E, F, H, J
 - E true: Ready near 0 rules out ESXi starving the vCPU; the bottleneck is the guest's spread of receive work.
 - F true: with no free descriptor in the ring, the hypervisor cannot copy the frame into guest memory and discards it (tail drop).
 - G false: a larger ring absorbs bursts; it cannot fix a vCPU that drains too slowly. KB 440347: raising the rings to their maximum did not stop the drops.
-- H true: RSS in the guest with several receive queues spreads receive processing over several vCPUs (vnic-rx-drops, section Single receive queue; KB 440347).
-- I false: the number of receive queues a VM can use is capped by its vCPU count (vnic-rx-drops; KB 440347).
-- J true: with a single receive queue the ring fills because one vCPU inside the guest drains it; another host changes nothing in the guest, so the drops stay (vnic-rx-drops, Single receive queue; KB 440347).
+- H true: RSS in the guest with several receive queues spreads receive processing over several vCPUs (vm-network-slow, section Single receive queue; KB 440347).
+- I false: the number of receive queues a VM can use is capped by its vCPU count (vm-network-slow; KB 440347).
+- J true: with a single receive queue the ring fills because one vCPU inside the guest drains it; another host changes nothing in the guest, so the drops stay (vm-network-slow, Single receive queue; KB 440347).
 - Misconception: B: "The VM is short of CPU: give it 8 more vCPUs." - C: "The physical network drops the packets: ask the network team."
 
 ## Notes
@@ -46,7 +46,7 @@ A, D, E, F, H, J
 - Broadcom KB 440347, Mitigating VMXNET3 adapter packet drops due to single receive queue (all interrupts on one vCPU; a maximum ring does not fix it; enable RSS, queues capped by the vCPU count): https://knowledge.broadcom.com/external/article/440347
 - Host-side RSS on the physical NIC needs the NIC driver's RSS on and `ethernetX.pNicFeatures = "4"` in the VM's configuration (rss-and-interrupt-coalescing).
 - 2026-11-14: option G (the ring-full drop invisible to ESXi) removed: it was the negation of F. Options relettered; key changed from A, D, E, F, I, K to A, D, E, F, H, J (same facts).
-- Review 2026-11-15: F no longer says that vCenter counts the drop (ring-drop visibility is tested in 0039 and 0420). Options H and I rested on Broadcom KB 440347 alone; its facts (single receive queue, maximum ring does not fix it, RSS in the guest, queues capped by the vCPU count) were added to vnic-rx-drops. Key unchanged.
+- Review 2026-11-15: F no longer says that vCenter counts the drop (ring-drop visibility is tested in 0039 and 0420). Options H and I rested on Broadcom KB 440347 alone; its facts (single receive queue, maximum ring does not fix it, RSS in the guest, queues capped by the vCPU count) were added to vm-network-slow. Key unchanged.
 - Audit 2026-11-15: the stem states the raised statistics level (at the default level a VM keeps no network drop history, vcenter-statistics); the Windows counter Packets Received Discarded (not confirmed to carry the ring-full count, packet-drop-accounting) replaced with the host's vsish rxSummary; J (the Guest OS owner fixes a full ring) was over the two-question cap (0345, 0060 keep it) and was replaced with the single-queue symptom "moving the VM to another host does not help"; the hedge "can hide" in D made plain.
 
 ## Metadata
@@ -64,7 +64,7 @@ misconception: [B, C]
 input: [text]
 knowledge:
   - vsphere/technology/network/configuration/rss-and-interrupt-coalescing
-  - vsphere/technology/network/vnic-rx-drops
+  - vsphere/technology/network/vm-network-slow
   - vsphere/technology/network/concepts/packet-drop-accounting
   - guest-os/cpu/metrics/processor-time
   - vsphere/technology/cpu/metrics/virtual-motherboard/usage-disparity

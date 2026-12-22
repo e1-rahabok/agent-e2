@@ -46,7 +46,7 @@ object: [esxi]
 tool: [esxtop]
 knowledge:
   - vsphere/tools/esxtop/storage
-  - vsphere/technology/storage/troubleshooting/host-storage-latency
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
   - vsphere/technology/storage/concepts/esxi-storage-latency-stack
   - vsphere/technology/storage/storage-configuration-review
   - vsphere/technology/storage/concepts/esxi-storage-io-path

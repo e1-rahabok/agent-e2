@@ -37,7 +37,7 @@ flowchart TD
   S17 --> S18[18. Log]
   S18 --> S19[19. Known bug]
   S19 --> END[Stop: the cause is outside the port group, say so]
-  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
   click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
@@ -54,7 +54,7 @@ Steps 1 to 7 are independent: read them in any order, then read every result bef
 6. vmnic dropped packets (HostSystem). Read ESXi Network Packets Dropped. The dropped packets of each vmnic, per host that runs the VMs ([`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md)). Row `HostSystem/ESXi Bad Network Packets`. → step 8.
 7. vmnic throughput (HostSystem). Read ESXi Network Throughput and Packets. The throughput of each vmnic against the link speed ([`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md)). Usage is receive plus transmit, so it can pass the link speed with full duplex. With every teaming algorithm except IP hash, a vNIC never gets more than one uplink's speed ([`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md)). → step 8.
 8. Active alerts (DistributedVirtualPortgroup). The vCenter alarms and the VCF Operations alerts on the port group, its switch, its hosts and its VMs in the window. The platform has already drawn a conclusion; read it before the settings. → step 9.
-9. Technology flows (DistributedVirtualPortgroup). Receive drops at one vNIC with the ring full → [`vsphere/technology/network/vnic-rx-drops`](../../technology/network/vnic-rx-drops.md). One host only slow: the host or its uplinks are the cause → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md). Several port groups of the switch slow in the same window → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md). Before the hand-off to a child, look for what the slow VMs share. One VM stands out in step 5 → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 10.
+9. Technology flows (DistributedVirtualPortgroup). Receive drops at one vNIC with the ring full → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md). One host only slow: the host or its uplinks are the cause → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md). Several port groups of the switch slow in the same window → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md). Before the hand-off to a child, look for what the slow VMs share. One VM stands out in step 5 → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 10.
 10. Traffic shaping (DistributedVirtualPortgroup). Average bandwidth, peak bandwidth and burst size, in both directions on a distributed switch. Throughput flat at the shaping average, with spare uplink capacity, points here. → step 11.
 11. Network I/O Control version 3 (VirtualMachine). Each vNIC has shares, a reservation and a limit, and it controls transmit traffic only ([`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md)). The lower of the vNIC limit and the shaping average wins: a 200 Mbps limit under a 100 Mbps average gives 100 Mbps. Network I/O Control is off when Network Offloads compatibility is on. → step 12.
 12. Teaming policy (DistributedVirtualPortgroup). The teaming policy of the port group and whether the uplinks are balanced ([`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md)). → step 13.
@@ -162,7 +162,7 @@ steps:
 - step: 9
   phase: cause
   kind: handoff
-  flow: vsphere/technology/network/vnic-rx-drops
+  flow: vsphere/technology/network/vm-network-slow
   relationship: pg-esxi
   handoffs:
   - {flow: vsphere/object-types/esxi/esxi-slow, relationship: pg-esxi}
@@ -246,7 +246,7 @@ internal_derive:
 - vsphere/object-types/distributed-port-group/distributed-port-group-alerts
 - vsphere/object-types/esxi/esxi-slow
 - vsphere/object-types/vm/troubleshooting/vm-slow
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 - vsphere/technology/network/concepts/network-characteristics
 - vsphere/technology/network/concepts/netioc
 - vsphere/technology/network/concepts/nic-teaming

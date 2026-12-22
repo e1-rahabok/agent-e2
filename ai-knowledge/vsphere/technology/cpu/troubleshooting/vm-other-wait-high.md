@@ -61,6 +61,7 @@ source:
   document: Knowledge base; Broadcom KB 338438
   path: CPU > VM > Wait Metrics > Other Wait; KB 338438 (legacy 85393), Symptoms, Cause, Resolution
 corrections: []
-review_notes: []
+review_notes:
+- 'To check: the title. A symptom sub-flow of VM CPU slow (Other Wait). Not renamed on 2026-12-22: VM CPU slow is taken by the flow it hands off from.'
 status: draft
 ```

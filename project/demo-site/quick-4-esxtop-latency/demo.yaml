@@ -25,7 +25,7 @@ claims:
 knowledge:
 - {id: vsphere/technology/storage/concepts/esxi-storage-latency-stack, what: 'GAVG = KAVG + DAVG; QAVG is part of KAVG; KAVG near 0 on a healthy host.'}
 - {id: vsphere/tools/esxtop/storage, what: 'The esxtop storage counters.'}
-- {id: vsphere/technology/storage/troubleshooting/host-storage-latency, what: 'Where to look when the time is in the host.'}
+- {id: vsphere/technology/storage/troubleshooting/esxi-storage-slow, what: 'Where to look when the time is in the host.'}
 twin: {title: 'How the esxtop storage latencies add up', url: 'https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/questions/L3-020-gavg-formula.md', models: [Muse Glimmer 30B, Gemma 31B, Qwen 27B], e2: [5, 5, 5], alone: [0, 1, 0]}
 key:
   must_say:

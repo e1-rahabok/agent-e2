@@ -1,4 +1,4 @@
-# VM disk latency is high
+# VM Storage slow
 
 ## Symptom
 - VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
@@ -13,8 +13,8 @@ flowchart TD
   S4 --> S5[5. Snapshots and host storage stack]
   S5 --> S6[6. Known bug and log]
   S6 --> E6[Layer and cause]
-  S5 -.->|many VMs of one host or datastore| T5["ESXi storage latency is high"]
-  click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
+  S5 -.->|many VMs of one host or datastore| T5["ESXi Storage slow"]
+  click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
 ```
 
 ## Checks, in order
@@ -22,7 +22,7 @@ flowchart TD
 2. Errors (VirtualMachine, Datastore). Packet loss for IP storage, dropped frames for FC, aborted SCSI commands for block storage: signs of contention on a shared datastore. Bus resets and commands aborted should be 0 all the time; track them at higher-level objects with a super metric (max or sum) and expect a flat line. → step 3.
 3. Consumption (VirtualMachine). IOPS and throughput, with outstanding IO ([`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), [`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../metrics/virtual-motherboard/outstanding-io.md)). Latency with low IOPS: queues in one of the layers. → step 4.
 4. Backing device ratio (Datastore): LUN IOPS / datastore IOPS. Above 1: array-side IO (replication, snapshots). → step 5.
-5. Configuration (VirtualMachine, HostSystem). Snapshots on the VM add IO and latency ([`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md)). Latency on many VMs of one host or datastore → [`vsphere/technology/storage/troubleshooting/host-storage-latency`](host-storage-latency.md) to split kernel and device latency. → step 6.
+5. Configuration (VirtualMachine, HostSystem). Snapshots on the VM add IO and latency ([`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md)). Latency on many VMs of one host or datastore → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md) to split kernel and device latency. → step 6.
 6. Known bug and log (VirtualMachine, HostSystem): [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), its known bug and log checks.
 
 ## Order rationale
@@ -43,7 +43,7 @@ flowchart TD
 
 ## Metadata
 ```yaml
-id: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+id: vsphere/technology/storage/troubleshooting/vm-storage-slow
 retriever_guide: troubleshooting
 scope: vsphere
 technology:
@@ -62,7 +62,7 @@ internal_derive:
 - vsphere/technology/storage/metrics/virtual-motherboard/iops
 - vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io
 - vsphere/technology/storage/concepts/snapshot-impact
-- vsphere/technology/storage/troubleshooting/host-storage-latency
+- vsphere/technology/storage/troubleshooting/esxi-storage-slow
 - vsphere/object-types/vm/troubleshooting/vm-slow
 related:
 - sp5-framework/performance/performance-management

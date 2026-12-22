@@ -139,7 +139,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_flow_tests_come_with_their_flow(self):
         # A flow row is shown with its flow file, labelled with the step that compares it (thresholds-performance.yaml, flow).
-        f = CAT.facts_for(['vsphere/technology/storage/troubleshooting/host-storage-latency'])
+        f = CAT.facts_for(['vsphere/technology/storage/troubleshooting/esxi-storage-slow'])
         self.assertIn('- Flow test, step 1: ESXi Disk Kernel Latency (KAVG) > 0.5 ms', f)
         self.assertIn('- Flow test, step 1: ESXi Disk Device Latency (DAVG) > 5 ms', f)
         self.assertNotIn('Flow test', CAT.facts_for(['vsphere/object-types/vm/vm-alerts']))

@@ -48,7 +48,7 @@
 - esxtop network panel: TEAM-PNIC on a VM or VMkernel row is the uplink that port uses now ([`vsphere/tools/esxtop/network`](../../../tools/esxtop/network.md)). Sum MbTX/s of the ports on each vmnic to see which ports load it.
 - One uplink near line rate while the others idle, with one large flow on it: the mapping, not the team size, caps the flow. The fix is more vNICs, more flows, LBT (it moves the other ports away, not the big flow), or a faster uplink.
 - The team average hides a saturated uplink: four uplinks at 95%, 4%, 4% and 3% average 26%. Read each vmnic.
-- Receive drops on a vNIC are not a teaming problem: the vSwitch does not balance receive ([`vsphere/technology/network/vnic-rx-drops`](../vnic-rx-drops.md)).
+- Receive drops on a vNIC are not a teaming problem: the vSwitch does not balance receive ([`vsphere/technology/network/vm-network-slow`](../vm-network-slow.md)).
 
 ## Misconceptions
 - "Four 10 GbE uplinks in a team give a VM 40 Gb/s" → each vNIC maps to one uplink; only IP hash spreads one vNIC, and only across different IP pairs.
@@ -78,7 +78,7 @@ related:
 - vsphere/technology/network/concepts/netioc
 - vsphere/tools/esxtop/network
 - vsphere/technology/network/configuration/network-configuration-review
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 - vsphere/technology/network/concepts/network-characteristics
 source:
   document: VMware vSphere 9.1 documentation (PDF, project/sources/vmware-vsphere-9-1.pdf)

@@ -14,7 +14,7 @@ flowchart TD
   S3 --> S4[4. Is the VM taking memory from the guest?]
   S4 -->|no| E4[Cause inside the Guest OS or the application]
   S4 -.->|ballooned or host-swapped| D4[VM memory latency high]
-  click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
+  click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
 ```
 
 ## Checks, in order
@@ -24,7 +24,7 @@ flowchart TD
    - Linux: pressure stall information, `/proc/pressure/memory`, gives the share of time tasks stalled on memory (reclaim, swap-in, refault). Linux measures this wait; VMware Tools does not collect it, so VCF Operations does not show it. Read MemAvailable, not MemFree: low free memory alone is normal, because Linux uses it as page cache. MemAvailable estimates the memory available for new applications without swapping, counting the page cache that can be reclaimed.
    - → step 3.
 3. Application (Guest OS). In Use growing steadily is a leak. An application that reserves a contiguous block up front (a Java heap, a database) counts all of it as used ([`vsphere/technology/memory/concepts/guest-os-vs-vm-memory`](../../vsphere/technology/memory/concepts/guest-os-vs-vm-memory.md), section Example: VM more accurate; database: [`guest-os/memory/sql-server-memory`](sql-server-memory.md)). → step 4.
-4. Memory taken by the VM (VirtualMachine). The balloon driver runs inside the guest and takes Free pages first, then Cache, then Modified, then In Use, so the guest pages out ([`vsphere/technology/memory/concepts/ballooning`](../../vsphere/technology/memory/concepts/ballooning.md), section Mechanism). Read VM Memory Ballooned (row Memory Ballooned in the threshold catalog). VM Memory Latency excludes the balloon, so a low Latency does not clear the VM. VM Memory Ballooned above the first level of its row, or pages swapped by the host (double paging) → [`vsphere/technology/memory/vm-memory-latency-high`](../../vsphere/technology/memory/vm-memory-latency-high.md). None of these: the cause is inside the Guest OS or the application; size it ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)).
+4. Memory taken by the VM (VirtualMachine). The balloon driver runs inside the guest and takes Free pages first, then Cache, then Modified, then In Use, so the guest pages out ([`vsphere/technology/memory/concepts/ballooning`](../../vsphere/technology/memory/concepts/ballooning.md), section Mechanism). Read VM Memory Ballooned (row Memory Ballooned in the threshold catalog). VM Memory Latency excludes the balloon, so a low Latency does not clear the VM. VM Memory Ballooned above the first level of its row, or pages swapped by the host (double paging) → [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md). None of these: the cause is inside the Guest OS or the application; size it ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)).
 
 ## Order rationale
 - Paging first: it is the one sign that memory costs the application time.
@@ -62,7 +62,7 @@ internal_derive:
 - guest-os/system/guest-os-sizing
 - vsphere/technology/memory/concepts/ballooning
 - vsphere/technology/memory/concepts/guest-os-vs-vm-memory
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/memory/vm-memory-slow
 related:
 - guest-os/system/troubleshooting/ms-windows-slow
 - guest-os/system/troubleshooting/linux-os-slow

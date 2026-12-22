@@ -41,19 +41,19 @@ rows:
   match: ['\bresource pools?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow resource pools?\b', '\bpool\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
   means: resource pool slow troubleshooting flow limit shares reservation CPU memory
   note: 'A slow pool is contention of its VMs, often from a limit on the pool or a parent. The hosts can have spare CPU and memory, so host KPIs stay green.'
-  files: [vsphere/object-types/resource-pool/resource-pool-slow, vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high]
+  files: [vsphere/object-types/resource-pool/resource-pool-slow, vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow]
 - id: datastore-slow
   match: ['\bdatastores?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow datastores?\b', '\b(luns?|storage)\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
   unless: '\bvsan\b'
   means: datastore slow troubleshooting flow disk latency IOPS limit array queue depth
   note: 'A slow datastore is read from the latency of its VMs on every host that mounts it. An IOPS limit on a virtual disk throttles a VM with the array idle.'
-  files: [vsphere/object-types/datastore/datastore-slow, vsphere/technology/storage/troubleshooting/host-storage-latency]
+  files: [vsphere/object-types/datastore/datastore-slow, vsphere/technology/storage/troubleshooting/esxi-storage-slow]
 - id: port-group-slow
   match: ['\bport ?groups?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow port ?groups?\b', '\b(vm )?network\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
   unless: '\b(nsx|vsan|kubernetes|k8s|wan|internet)\b'
   means: port group slow troubleshooting flow dropped packets traffic shaping Network I/O Control uplink
   note: 'A slow port group is read from dropped packets, the only network contention counter of a VM or a port. Traffic shaping or a vNIC limit caps the bandwidth with the uplinks idle.'
-  files: [vsphere/object-types/distributed-port-group/port-group-slow, vsphere/technology/network/vnic-rx-drops]
+  files: [vsphere/object-types/distributed-port-group/port-group-slow, vsphere/technology/network/vm-network-slow]
 - id: distributed-switch-slow
   match: ['\b(distributed|virtual) switch(es)?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow (distributed |virtual )?switch(es)?\b', '\bdvs\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
   unless: '\b(nsx|vsan|kubernetes|k8s|wan|internet|physical|top of rack|tor)\b'
@@ -96,7 +96,7 @@ rows:
   match: ['(add|more|increase|give it|bump)( more)? (v ?cpus?|cores?|processors?|cpu)\b', '(upsize|scale up) the (vm|cpu)']
   means: rightsizing Ready Co-stop Guest OS run queue NUMA
   note: 'More vCPUs can raise CPU Ready and Co-stop and break NUMA fit. Add vCPUs only when the Guest OS run queue shows a CPU bottleneck and the VM has no contention.'
-  files: [sp5-framework/capacity/rightsizing, vsphere/technology/cpu/metrics/virtual-motherboard/co-stop, vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high]
+  files: [sp5-framework/capacity/rightsizing, vsphere/technology/cpu/metrics/virtual-motherboard/co-stop, vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
 - id: add-memory
   premise: true
   match: ['(add|more|increase|give it)( more)? (ram|memory)\b', 'needs? more (ram|memory)']

@@ -43,7 +43,7 @@ internal_derive:
 related:
 - vsphere/object-types/vm/vm-alerts
 - vsphere/object-types/datastore-cluster/datastore-cluster-alerts
-- vsphere/technology/storage/troubleshooting/host-storage-latency
+- vsphere/technology/storage/troubleshooting/esxi-storage-slow
 - vsphere/technology/storage/metrics/host/datastore
 source:
   document: Knowledge base

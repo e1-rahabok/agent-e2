@@ -1,8 +1,8 @@
-# Cluster CPU contention is high
+# Cluster CPU slow
 
 ## Symptom
 - Many VMs of one cluster wait for CPU: the Worst or 90th Percentile VM CPU Ready or Co-Stop rows of Cluster Performance (%) are yellow or worse.
-- Started from step 2 of [`vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high`](esxi-cpu-contention-high.md) (the host is busy, or busier than its peers) or from step 3 of [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high`](resource-pool-cpu-contention-high.md).
+- Started from step 2 of [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) (the host is busy, or busier than its peers) or from step 3 of [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md).
 - A cluster is a provider, and its contention is the contention of its VMs. Cluster metrics average over hosts and VMs, so one suffering VM or one hot host is hidden ([`vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention`](../../../object-types/cluster/concepts/cluster-utilization-vs-contention.md)). The cluster is the lowest layer of this drill down: no flow follows it.
 
 ## Flow
@@ -18,7 +18,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Worst and 90th percentile VM CPU Ready and Co-stop (ClusterComputeResource, VirtualMachine). The rows Worst VM CPU Ready, Worst VM CPU Co-Stop, 90th Percentile VM CPU Ready and 90th Percentile VM CPU Co-Stop of ClusterComputeResource in `catalog/thresholds-performance` (kb [`vsphere/object-types/cluster/cluster-performance`](../../../object-types/cluster/cluster-performance.md)). All green → stop: the cluster is not the cause. The worst VM not green and the 90th percentile green: one VM or a few wait, and the cluster is not the cause → stop; that VM's own flow is [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](vm-cpu-contention-high.md). The 90th percentile not green: many VMs wait → step 2.
+1. Worst and 90th percentile VM CPU Ready and Co-stop (ClusterComputeResource, VirtualMachine). The rows Worst VM CPU Ready, Worst VM CPU Co-Stop, 90th Percentile VM CPU Ready and 90th Percentile VM CPU Co-Stop of ClusterComputeResource in `catalog/thresholds-performance` (kb [`vsphere/object-types/cluster/cluster-performance`](../../../object-types/cluster/cluster-performance.md)). All green → stop: the cluster is not the cause. The worst VM not green and the 90th percentile green: one VM or a few wait, and the cluster is not the cause → stop; that VM's own flow is [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md). The 90th percentile not green: many VMs wait → step 2.
 2. Hot hosts (ClusterComputeResource, HostSystem). Cluster Inter-Host Imbalance: the count of high hosts divided by the count of low hosts, with the definitions of high and low in the metric file ([`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md)). Red: a high host and no low host to move VMs to, so VMs may have to leave the cluster. More high hosts than low hosts: maybe not enough capacity to balance. Fewer high hosts than low hosts: DRS can still balance. The rows Highest ESXi CPU Thread Utilization and Worst ESXi CPU Imbalance in `catalog/thresholds-risk` read the same hosts ([`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md)). → step 3.
 3. Cluster-wide Thread Utilization against usable capacity (ClusterComputeResource). The row Cluster-wide ESXi CPU Thread Utilization in `catalog/thresholds-capacity` (kb [`vsphere/object-types/cluster/models/cluster-consumption`](../../../object-types/cluster/models/cluster-consumption.md)). Usable capacity is the total less the capacity that HA and the buffer keep for a host failure, so a cluster can be full below its total. A cluster with room in this row and VMs that wait: the cause is a hot host, DRS or a VM that does not fit, because one full host stays hidden in the cluster total. A cluster out of room in this row: the cluster needs capacity. → step 4.
 4. DRS (ClusterComputeResource). The Cluster DRS Score and the lowest VM DRS Scores; the migration threshold level (level 1 moves VMs only for rules and maintenance) and the automation level ([`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md)). Blockers of migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device attached to a VM, powered-on idle VMs ([`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md)). A busy host beside idle hosts, and DRS not moving VMs → the cause. → step 5.
@@ -45,7 +45,7 @@ flowchart TD
 
 ## Metadata
 ```yaml
-id: vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high
+id: vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
 retriever_guide: troubleshooting
 scope: vsphere
 technology:

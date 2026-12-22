@@ -50,7 +50,7 @@
 - A VM's network trouble can come from its port group. Two contexts to check, in this order:
   1. Siblings: the other VMs on the same port group, especially those on the same ESXi hosts. They share the host's uplinks, so a busy sibling on a host takes uplink capacity from the VM.
   2. Rules: the port group's own policies, which cap or steer the VM's traffic. Traffic shaping (average, peak and burst, [`netioc`](netioc.md)) and the NIC teaming that maps its vNICs to uplinks ([`nic-teaming`](nic-teaming.md)). A port group setting overrides the switch's.
-- Drops seen on the vNIC itself have their own flow: [`vnic-rx-drops`](../vnic-rx-drops.md).
+- Drops seen on the vNIC itself have their own flow: [`vm-network-slow`](../vm-network-slow.md).
 - A port group spans the hosts of its VMs, and a VM can use several port groups, so the sibling set differs per host.
 
 ## Contention metrics
@@ -96,7 +96,7 @@ internal_derive: []
 related:
 - vsphere/technology/network/concepts/netioc
 - vsphere/technology/network/concepts/nic-teaming
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 - vsphere/technology/network/concepts/network-observability
 images:
   - path: ../images/nioc-vm-traffic-100-of-500-shares.png

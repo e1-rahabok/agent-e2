@@ -38,8 +38,8 @@ flowchart TD
   S19 --> S20[20. Log]
   S20 --> S21[21. Known bug]
   S21 --> END[Stop: the cause is outside the pool, say so]
-  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md" "Resource pool limit or shares hold back VMs" _blank
-  click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
+  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
+  click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
   click H5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
@@ -57,7 +57,7 @@ Steps 1 to 8 are independent: read them in any order, then read every result bef
 7. Spare CPU of the hosts (HostSystem). Read ESXi CPU Core Utilization. The core utilization of the hosts the pool's VMs run on ([`vsphere/technology/cpu/metrics/host/core-utilization`](../../technology/cpu/metrics/host/core-utilization.md)). Ready with spare host CPU is a pool problem; Ready with a full host is a host problem. → step 9.
 8. Free memory of the hosts (HostSystem). Read ESXi Memory State. The memory state of the hosts the pool's VMs run on ([`vsphere/technology/memory/metrics/host/state`](../../technology/memory/metrics/host/state.md)). Balloon, compression or swap with a free host is a limit of the pool. → step 9.
 9. Active alerts (ResourcePool). The vCenter alarms and the VCF Operations alerts on the pool and its VMs in the window, including the resource pool CPU and memory contention alerts ([`vsphere/object-types/resource-pool/resource-pool-alerts`](resource-pool-alerts.md)). The platform has already drawn a conclusion; read it before the settings. → step 10.
-10. Technology flows (ResourcePool). CPU Ready with spare host CPU → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high`](../../technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md). Memory contention, balloon, compression or swap with free host memory → [`vsphere/technology/memory/vm-memory-latency-high`](../../technology/memory/vm-memory-latency-high.md). Before the hand-off to a child, look for what the slow VMs share. Other pools on the same hosts wait too: the host is the cause → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md). Every host of the cluster slow → [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md). One VM of the pool stands out → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 11.
+10. Technology flows (ResourcePool). CPU Ready with spare host CPU → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md). Memory contention, balloon, compression or swap with free host memory → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md). Before the hand-off to a child, look for what the slow VMs share. Other pools on the same hosts wait too: the host is the cause → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md). Every host of the cluster slow → [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md). One VM of the pool stands out → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 11.
 11. CPU limit (ResourcePool). The CPU Limit of the pool and of every parent up to the cluster. A CPU limit shows as Ready with spare host CPU. A VM that shows Unlimited can sit under a limit on a parent. → step 12.
 12. Memory limit (ResourcePool). The memory Limit of the pool and of every parent. A memory limit is enforced at all times: the VMs balloon, compress and swap while the host has free memory ([`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md)). → step 13.
 13. Shares (ResourcePool). Shares act only under contention, and only on what reservations leave. Compare the pool with its sibling pools: a Gold pool that should get twice a Silver pool needs twice the shares ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 14.
@@ -176,9 +176,9 @@ steps:
 - step: 10
   phase: cause
   kind: handoff
-  flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high
+  flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
   handoffs:
-  - {flow: vsphere/technology/memory/vm-memory-latency-high, relationship: rp-vm}
+  - {flow: vsphere/technology/memory/vm-memory-slow, relationship: rp-vm}
   - {flow: vsphere/object-types/esxi/esxi-slow, relationship: rp-esxi}
   - {flow: vsphere/object-types/cluster/cluster-slow, relationship: rp-cluster}
   - {flow: vsphere/object-types/vm/troubleshooting/vm-slow, relationship: rp-vm}
@@ -268,8 +268,8 @@ internal_derive:
 - vsphere/object-types/esxi/esxi-slow
 - vsphere/object-types/cluster/cluster-slow
 - vsphere/object-types/vm/troubleshooting/vm-slow
-- vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
 - vsphere/technology/memory/concepts/memory-limit
 - vsphere/object-types/cluster/concepts/admission-control-and-cluster-state
 - sp5-framework/capacity/overcommit

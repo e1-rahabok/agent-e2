@@ -81,7 +81,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/esxi/esxi-slow
     entered_from: [vm-slow, esxi-health-check]
-    hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, port-group-slow, esxi-cpu-contention, esxi-memory-pressure, host-disk-latency, vm-memory-latency]
+    hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, port-group-slow, esxi-cpu-contention, esxi-memory-slow, host-disk-latency, vm-memory-latency]
     examples:
       - All the VMs on esx07 got slow this morning. Is the host the cause?
       - esx03 is slower than its twins and nothing waits. What differs?
@@ -170,7 +170,7 @@ answered_with_flow:
     question: VM CPU Contention or CPU Latency is high, or the CPU rows of VM Performance (%) are yellow or worse.
     object: VirtualMachine
     kind: troubleshooting
-    flow: vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+    flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
     entered_from: [vm-slow, vm-health-check, vm-starved-in-drs-cluster, guest-os-cpu-queue-high, esxi-cpu-contention, resource-pool-cpu-contention]
     hands_off_to: [esxi-cpu-contention, resource-pool-cpu-contention]
     examples:
@@ -194,7 +194,7 @@ answered_with_flow:
     question: Several VMs of one host wait for CPU, or the ESXi CPU contention alert fired.
     object: HostSystem
     kind: troubleshooting
-    flow: vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high
+    flow: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
     entered_from: [esxi-health-check, vm-cpu-contention, resource-pool-cpu-contention]
     hands_off_to: [cluster-cpu-contention]
     examples:
@@ -205,7 +205,7 @@ answered_with_flow:
     question: The VMs of one resource pool wait for CPU while other pools on the same hosts do not.
     object: ResourcePool
     kind: troubleshooting
-    flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high
+    flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
     entered_from: [vm-cpu-contention]
     hands_off_to: [esxi-cpu-contention, cluster-cpu-contention]
     examples:
@@ -216,7 +216,7 @@ answered_with_flow:
     question: Many VMs of one cluster wait for CPU, and the host and pool flows point to the cluster.
     object: ClusterComputeResource
     kind: troubleshooting
-    flow: vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high
+    flow: vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
     entered_from: [esxi-cpu-contention, resource-pool-cpu-contention]
     hands_off_to: []
     examples:
@@ -248,9 +248,9 @@ answered_with_flow:
     question: VM memory Latency (Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.
     object: VirtualMachine
     kind: troubleshooting
-    flow: vsphere/technology/memory/vm-memory-latency-high
+    flow: vsphere/technology/memory/vm-memory-slow
     entered_from: [vm-slow, vm-health-check, esxi-health-check, guest-os-memory-pressure]
-    hands_off_to: [memory-tiering-slowing-host, esxi-memory-pressure]
+    hands_off_to: [memory-tiering-slowing-host, esxi-memory-slow]
     examples:
       - Memory Contention is 3% on ACB001. Why?
       - The VM is swapping at the host level. What is the cause?
@@ -266,11 +266,11 @@ answered_with_flow:
       - Windows shows high page-out and a long disk queue. Is it memory?
       - Linux swaps on app02 while the host has free memory. Why?
 
-  - id: esxi-memory-pressure
+  - id: esxi-memory-slow
     question: The worst VM Memory Latency on a host is high, or the host memory State is Soft or worse.
     object: HostSystem
     kind: troubleshooting
-    flow: vsphere/technology/memory/esxi-memory-pressure
+    flow: vsphere/technology/memory/esxi-memory-slow
     entered_from: [vm-memory-latency, esxi-health-check]
     hands_off_to: [memory-tiering-slowing-host, host-disk-latency, cluster-health-check]
     examples:
@@ -281,7 +281,7 @@ answered_with_flow:
     question: VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
     object: VirtualMachine, Datastore
     kind: troubleshooting
-    flow: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+    flow: vsphere/technology/storage/troubleshooting/vm-storage-slow
     entered_from: [vm-slow, vm-health-check]
     hands_off_to: [host-disk-latency]
     examples:
@@ -292,7 +292,7 @@ answered_with_flow:
     question: ESXi disk latency (GAVG) is high on a host, or many VMs on one host or datastore show disk latency.
     object: HostSystem
     kind: troubleshooting
-    flow: vsphere/technology/storage/troubleshooting/host-storage-latency
+    flow: vsphere/technology/storage/troubleshooting/esxi-storage-slow
     entered_from: [esxi-health-check, vm-disk-latency]
     hands_off_to: []
     examples:
@@ -303,7 +303,7 @@ answered_with_flow:
     question: A VM vNIC drops received packets, or the Guest OS reports packet loss.
     object: VirtualMachine, HostSystem
     kind: troubleshooting
-    flow: vsphere/technology/network/vnic-rx-drops
+    flow: vsphere/technology/network/vm-network-slow
     entered_from: [vm-slow, vm-health-check]
     hands_off_to: []
     examples:
@@ -327,7 +327,7 @@ answered_with_flow:
     kind: health-check
     flow: vsphere/object-types/esxi/esxi-health-check
     entered_from: []
-    hands_off_to: [esxi-cpu-contention, esxi-memory-pressure]
+    hands_off_to: [esxi-cpu-contention, esxi-memory-slow]
     examples:
       - Check the health of esx05.
       - Give me a health check of every host in PROD-CL02.

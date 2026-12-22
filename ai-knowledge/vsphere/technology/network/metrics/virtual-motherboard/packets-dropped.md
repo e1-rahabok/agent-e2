@@ -5,7 +5,7 @@
 - Received packets are dropped before reaching the Guest OS. Transmitted packets are dropped after leaving the Guest OS. So values do not match Guest OS counters.
 - ESXi drops packets not destined for the guest or violating security settings.
 - TCP retransmits dropped packets: the application sees higher latency.
-- Relevance for operations: performance KPI and alerting on transmit drops: the peak transmit dropped % is a row of the VM Performance KPI and drives the VM dropped packets alert ([`vsphere/object-types/vm/vm-performance`](../../../../object-types/vm/vm-performance.md), [`vsphere/object-types/vm/vm-alerts`](../../../../object-types/vm/vm-alerts.md)). Receive drops serve troubleshooting only, because their cause is often in the Guest OS ([`vsphere/technology/network/vnic-rx-drops`](../../vnic-rx-drops.md)).
+- Relevance for operations: performance KPI and alerting on transmit drops: the peak transmit dropped % is a row of the VM Performance KPI and drives the VM dropped packets alert ([`vsphere/object-types/vm/vm-performance`](../../../../object-types/vm/vm-performance.md), [`vsphere/object-types/vm/vm-alerts`](../../../../object-types/vm/vm-alerts.md)). Receive drops serve troubleshooting only, because their cause is often in the Guest OS ([`vsphere/technology/network/vm-network-slow`](../../vm-network-slow.md)).
 
 ## Formula (VCF Operations)
 ```text

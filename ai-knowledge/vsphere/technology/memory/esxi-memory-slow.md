@@ -1,8 +1,8 @@
-# ESXi memory pressure reclaims memory from VMs
+# ESXi Memory slow
 
 ## Symptom
 - The worst VM Memory Latency on a host is high, the host memory State is Soft or worse, or VMs on the host show ballooned, compressed or swapped memory.
-- Started from step 5 of [`vsphere/technology/memory/vm-memory-latency-high`](vm-memory-latency-high.md), or from steps 3, 5 and 8 of [`vsphere/object-types/esxi/esxi-health-check`](../../object-types/esxi/esxi-health-check.md).
+- Started from step 5 of [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md), or from steps 3, 5 and 8 of [`vsphere/object-types/esxi/esxi-health-check`](../../object-types/esxi/esxi-health-check.md).
 - ESXi has no memory contention of its own: its memory wait is the wait of its VMs. The drill down goes below the host: tiering, swap storage, hardware, then the cluster.
 
 ## Flow
@@ -18,10 +18,10 @@ flowchart TD
   S6 --> S7[7. DIMM population and BIOS]
   S7 --> S8[8. Cluster headroom and balance]
   S5 -.-> D5[Is memory tiering slowing this host?]
-  S6 -.-> D6[ESXi storage latency is high]
+  S6 -.-> D6[ESXi Storage slow]
   S8 -.-> D8[Cluster health check]
   click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
-  click D6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
+  click D6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click D8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "Cluster health check" _blank
 ```
 
@@ -31,7 +31,7 @@ flowchart TD
 3. Ballooned, compressed and swapped (HostSystem, VirtualMachine). The host totals, then the VMs that hold them. Swap out without swap in: past pressure, no wait yet. Swap in: the guest asks for pages back, so the wait is real ([`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md)). → step 4.
 4. ESXi Memory Consumed (HostSystem) ([`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md)). It is VM pages plus the kernel, vSAN, NSX and VM overhead, so it exceeds the sum of the VMs ([`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md)). High Consumed alone is not a problem: it holds guest cache. Reservations cannot be overcommitted: read Reservation available ([`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md)). → step 5.
 5. Memory tiering (HostSystem). On a tiered host, a fetch from NVMe is a wait that VM Memory Latency does not count → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md). Otherwise → step 6.
-6. Swap file placement and host cache (HostSystem, Datastore). The swap file lives on a datastore, and a slow datastore turns every swap in into a long wait. Preferred: local SSD, then remote SSD, then the fastest storage; swap to host cache on SSD helps ([`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md)). A slow swap datastore → [`vsphere/technology/storage/troubleshooting/host-storage-latency`](../storage/troubleshooting/host-storage-latency.md). → step 7.
+6. Swap file placement and host cache (HostSystem, Datastore). The swap file lives on a datastore, and a slow datastore turns every swap in into a long wait. Preferred: local SSD, then remote SSD, then the fastest storage; swap to host cache on SSD helps ([`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md)). A slow swap datastore → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../storage/troubleshooting/esxi-storage-slow.md). → step 7.
 7. DIMM population and BIOS (HostSystem). DIMMs balanced across channels, no asymmetry across sockets ([`vsphere/technology/memory/configuration/memory-hardware`](configuration/memory-hardware.md)); BIOS memory settings ([`vsphere/object-types/esxi/configuration/bios-settings`](../../object-types/esxi/configuration/bios-settings.md)). → step 8.
 8. Cluster headroom and balance (ClusterComputeResource). A host sized for HA runs below the ballooning point in normal operation ([`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom). A host hotter than its peers → [`vsphere/object-types/cluster/cluster-health-check`](../../object-types/cluster/cluster-health-check.md).
 
@@ -54,7 +54,7 @@ flowchart TD
 
 ## Metadata
 ```yaml
-id: vsphere/technology/memory/esxi-memory-pressure
+id: vsphere/technology/memory/esxi-memory-slow
 retriever_guide: troubleshooting
 scope: vsphere
 technology:
@@ -78,11 +78,11 @@ internal_derive:
 - vsphere/technology/memory/configuration/host-level-swapping
 - vsphere/technology/memory/configuration/memory-hardware
 - vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
-- vsphere/technology/storage/troubleshooting/host-storage-latency
+- vsphere/technology/storage/troubleshooting/esxi-storage-slow
 - vsphere/object-types/esxi/configuration/bios-settings
 - vsphere/object-types/cluster/cluster-health-check
 related:
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/memory/vm-memory-slow
 - vsphere/object-types/esxi/esxi-health-check
 - vsphere/object-types/esxi/esxi-performance
 source:

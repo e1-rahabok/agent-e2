@@ -49,7 +49,7 @@ object: [datastore, esxi, vm]
 tool: [esxtop, vcenter]
 knowledge:
   - vsphere/tools/vsphere-client/performance-guidance
-  - vsphere/technology/storage/troubleshooting/host-storage-latency
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
   - vsphere/architecture/resource-controls
 knowledge_main: vsphere/tools/vsphere-client/performance-guidance
 attachments: []
