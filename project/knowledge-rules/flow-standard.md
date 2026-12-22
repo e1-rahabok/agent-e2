@@ -17,11 +17,16 @@ The author's answers of the same day (recorded in [2026-12-22-four-levels.md](ht
 
 The author's words (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)): "Level 2 is mixing with "Level 3". A VM Slow is level 2. It then call the 4 tech slow: VM CPU Slow, VM Memory Slow, VM Storage Slow, and VM Network Slow."
 
-Claude's reading, pending the author's word:
-- Level 3 flows call a technology of an object. The detailed metrics of a technology (CPU Ready, disk latency and the like) belong to its Level 3 flow. A Level 2 flow does not repeat them, and calls the Level 3 flow instead.
-- The phases below apply to a Level 2 flow. What its problem steps measure is open: they read the metrics that tell which Level 3 flow to call.
-- A Level 3 flow names its object and its technology, so ESXi CPU slow and VM CPU slow are two flows. The author ruled the renaming of today's technology files ("BTW, go ahead rename them"); another change does it. Windows slow and Linux slow are Level 2 flows and are not yet in the list above.
-- This page does not yet state the shape of a Level 3 flow.
+The author's ruling on the shape (2026-12-22, recorded in [2026-12-22-level-2-calls-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-calls-level-3.md)): "Level 2: VM slow. 1 file. Level 3: VM CPU slow, VM Memory slow, VM Storage slow, VM Network slow. 4 files. Level 2 file has links to the level 3 files. So in VM slow, there is 1 step called (CPU Slow). If I click it, it opens VM CPU slow. If you do that, you logically will not have 15 technology metrics right?"
+
+Claude's reading of it, open to the author's correction:
+- A Level 2 flow has one step for each technology of its object, and the step opens the Level 3 flow of that object and technology. VM slow has four: CPU slow, Memory slow, Storage slow and Network slow. The four steps read in parallel, so they are the problem group of the flow.
+- The technology metrics (CPU Ready, disk latency and the like) are the first steps of the Level 3 flow, one step for each metric. A Level 2 flow does not repeat them.
+- A metric that is no technology's (VM Performance (%)) stays a problem step of the Level 2 flow.
+- A Level 3 flow names its object and its technology, so ESXi CPU slow and VM CPU slow are two flows. The author ruled the renaming of today's technology files ("BTW, go ahead rename them"); another change does it (R-E2-062).
+- Windows slow and Linux slow are Level 2 flows. A Level 2 flow can open them as a side step.
+- Open: a Level 2 flow of an object with no technology of its own (datastore, port group, distributed switch, VM folder) keeps its metrics until the author says otherwise.
+- Not built yet: the flows on main still hold the technology metrics (VM slow has 15 problem steps). The rebuild follows the renaming, in a later change.
 
 ## The rules
 
