@@ -120,7 +120,53 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
         out.append(f'steps: `then` of step {a} goes to step {b}, but the numbered step {a} has no "→ step {b}"')
     for a, b in sorted(text_edges - edges):
         out.append(f'steps: the numbered step {a} says "→ step {b}", but `then` of step {a} has no outcome to step {b}')
+    out += phase_problems(entries)
     out += handoff_problems(flow_id, meta, entries, steps_text, ctx)
+    return out
+
+
+PHASES = ('problem', 'cause', 'closing')
+
+
+def phase_problems(entries):
+    """R-E2-060: the order of the author's ruling (R-E2-059) as data. A flow whose entries carry `phase` is checked; any entry with it makes it
+    required on all. Order: problem, cause, closing. A problem step is a metric and leads to the one step after the problem group. The first
+    cause step is an alarm. The closing steps end with a log step and then a known-bug step; the others are events or logs."""
+    if not any('phase' in e for e in entries):
+        return []
+    out = []
+    for e in entries:
+        if e.get('phase') not in PHASES:
+            out.append(f'steps: step {e.get("step")} has phase "{e.get("phase")}"; use {", ".join(PHASES)}')
+    if out:
+        return out
+    ph = [e['phase'] for e in entries]
+    rank = [PHASES.index(p) for p in ph]
+    if rank != sorted(rank):
+        out.append('steps: the phases must run problem, then cause, then closing')
+    problem = [e for e in entries if e['phase'] == 'problem']
+    cause = [e for e in entries if e['phase'] == 'cause']
+    closing = [e for e in entries if e['phase'] == 'closing']
+    for e in problem:
+        if e.get('kind') != 'metric':
+            out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is metric, not {e.get("kind")}')
+    targets = {tuple(sorted({str(t).lower() for t in (e.get('then') or {}).values()})) for e in problem}
+    if len(targets) > 1:
+        out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
+    if not problem:
+        out.append('steps: a flow has problem steps first')
+    if cause and cause[0].get('kind') != 'alarm':
+        out.append(f'steps: the first cause step ({cause[0]["step"]}) reads the active alerts: kind alarm')
+    if len(closing) < 3:
+        out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
+    else:
+        if closing[-1].get('kind') != 'known-bug':
+            out.append(f'steps: the last step ({closing[-1]["step"]}) is the known-bug search')
+        if closing[-2].get('kind') != 'log':
+            out.append(f'steps: the step before the last ({closing[-2]["step"]}) is the log search')
+        for e in closing[:-2]:
+            if e.get('kind') != 'event':
+                out.append(f'steps: closing step {e["step"]} is a catch-all event and task search (kind event)')
     return out
 
 

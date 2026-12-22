@@ -132,10 +132,33 @@ The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-
 Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
 - The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
 - A vCenter task follows the same split as an event: known impact in the flow, catch-all at the end.
-- An alert (a vCenter alarm or a VCF Operations alert) is the first cause step: the platform has reached a conclusion the expert reads before the settings. It is not a problem step, because it is not a metric.
 - The closing order is: catch-all events and tasks, catch-all logs, then the knowledge base.
-- The marker for parallel metric steps and the rebuilt order of the eight flows are proposals in the project files (`proposals/2026-12-22-level-2-rebuilt-step-order.md`), waiting for the author. No flow is changed until the author has read them.
+- The rebuilt order of the eight flows is the proposal `proposals/2026-12-22-level-2-rebuilt-step-order.md` in the project files, built on the author's go-ahead (see below).
 - The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
 
+The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-alerts-and-build.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-alerts-and-build.md)): asked whether an alert is the first cause step, "Yes". Asked whether to keep the 15 problem steps of VM slow, "no limit. Can be 100 if needed." And: "Go ahead and build".
+- So an alert, a vCenter alarm or a VCF Operations alert, is the first cause step, and the number of problem steps has no limit.
+
 Test scenarios:
+- T-E2-059b (anywhere, automated, written in project/tools/test_flow_steps.py): a flow whose steps carry `phase` fails the check when a problem step is not a metric, the phases are out of order, the first cause step is not an alarm, or the closing steps do not end with a log search and a known-bug search.
 - T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the metric steps first, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
+
+### R-E2-060 The parallel metric steps of a flow are marked as one group
+
+Milestone: M4.5.
+
+Why: the model reads numbered steps as a chain unless told that the metric steps are independent, and the harness can read them in one call only if the group is data.
+
+Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are independent." and "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." Recommended by Claude and built on the author's "Go ahead and build" (workspace [2026-12-22-level-2-alerts-and-build.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-alerts-and-build.md)).
+
+- Given a Level 2 flow with several problem steps
+- When the chart, the numbered steps and the `steps` list are written
+- Then the chart holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
+- And a line before step 1 says that steps 1 to N are independent, are read in any order, and that every result is read before step N+1
+- And each entry of `steps` has a `phase`: `problem`, `cause` or `closing`
+- And the lint fails when the phases are out of order, a problem step is not a metric, the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log search and the known-bug search
+- And the chart's limit of about 15 nodes counts the Problem group as one node
+
+Test scenarios:
+- T-E2-060a (anywhere, automated, written in project/tools/test_flow_steps.py): each fault in the list above fails the check.
+
