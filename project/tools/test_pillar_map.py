@@ -26,6 +26,13 @@ class PillarMapTest(unittest.TestCase):
         red = sorted(i for i, r in pillar_map.relationships(META).items() if r['host_only'])
         self.assertEqual(red, ['esxi-pg', 'esxi-rp', 'pg-esxi', 'rp-esxi'])
 
+    def test_child_to_parent_labels_use_the_reasons(self):
+        reasons = {'Saturation', 'Rules', 'Health', 'Contention'}
+        rels = pillar_map.relationships(META)
+        for i in ('esxi-cluster', 'rp-cluster', 'rp-esxi', 'vm-esxi', 'vm-rp', 'vm-ds', 'vm-pg', 'pg-dvs', 'gos-vm'):
+            words = {w.strip() for w in rels[i]['question'].split(',')}
+            self.assertTrue(words <= reasons, i)
+
     def test_arrow_missing_from_list(self):  # T-E2-057c
         meta = copy.deepcopy(META)
         meta['relationships'] = [r for r in meta['relationships'] if r['id'] != 'vm-esxi']
