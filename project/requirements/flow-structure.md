@@ -121,15 +121,21 @@ The author's ruling (2026-12-22): "For the level 2 drawing, where it is per obje
 - Then the first steps determine the problem: each reads one metric, and none reads an event
 - And the metric steps may run in parallel, because the metrics are independent
 - And the steps after them look for the cause: a setting, an event or a property
-- And the last steps are the same for every object type: a search of the object's logs, then a search of the knowledge base for known bugs
+- And the last steps are the same for every object type: a search of the catch-all events and tasks, a search of the object's logs, then a search of the knowledge base for known bugs
 - And the log files, the keywords and the search terms differ by object type
+
+The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-events-logs-tasks.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-events-logs-tasks.md)): "We classify events into 2: The first one is we know exactly what to search and know their impact. The impact is known and documented. Put these as part of the flow. The second one is a catch all. VMware VCF product changes, and they may add or update events. Human expert is needed to interpret if their impact on performance is real. Put these at the last. Same thing with logs." On the log step of an object with no log: "Yes. Also, vCenter server should have log entries for cluster. I think Folder has no log, only event and task? I'm unsure." On the parallel marker: "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." And: "Other than events, logs, there is also vCenter Tasks and Alerts (vCenter Alarm, VCF Operations Alerts)."
+- So an event or a log whose impact is known and documented is a cause step. A catch-all event or log, read by an expert, is a closing step before the knowledge base search.
+- An object with no log of its own still ends with a log step. The vCenter Server log holds entries for a cluster.
+- A folder has tasks and no events: the vSphere event base type has no folder field, and a folder's creation or deletion leaves a task, not an event ([API](https://developer.broadcom.com/xapis/vsphere-web-services-api/8.0U3/vim.event.GeneralEvent.html), [William Lam, 2019-02-11](https://williamlam.com/tag/task)). Not yet in an Agent E2 file.
 
 Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
 - The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
-- Events are cause steps. The author's review of 2026-12-20 put the events search in the last steps with logs and the knowledge base. This ruling lists events among the causes, and Claude reads it as replacing that placement.
-- An object with no log of its own (resource pool, cluster, VM folder, port group, distributed switch) still ends with a log step that names the nearest logs, the ESXi logs of its hosts.
-- Independent metric steps are marked as one parallel group in the chart and in the `steps` list, and each step of the group leads to the first cause step.
-- The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files. No flow is changed until the author has read it.
+- A vCenter task follows the same split as an event: known impact in the flow, catch-all at the end.
+- An alert (a vCenter alarm or a VCF Operations alert) is the first cause step: the platform has reached a conclusion the expert reads before the settings. It is not a problem step, because it is not a metric.
+- The closing order is: catch-all events and tasks, catch-all logs, then the knowledge base.
+- The marker for parallel metric steps and the rebuilt order of the eight flows are proposals in the project files (`proposals/2026-12-22-level-2-rebuilt-step-order.md`), waiting for the author. No flow is changed until the author has read them.
+- The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
 
 Test scenarios:
 - T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the metric steps first, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
