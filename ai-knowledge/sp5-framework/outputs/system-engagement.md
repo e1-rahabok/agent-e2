@@ -87,6 +87,7 @@ source:
   document: Knowledge base
   path: 'Proactive Operations > System Engagement (with its two Heading 4 sections, the table of alerts, dashboards and reports, and Timeline)'
 corrections: []
-review_notes: []
+review_notes:
+- "Table row Use, daily dashboard: twice a day, start and end of day, matches the check by a human; the author's two types (2026-12-22) put the daily check by the system beside it. Pending the author."
 status: draft
 ```
