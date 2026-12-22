@@ -61,6 +61,7 @@ same_name:
 - vsphere/technology/cpu/metrics/virtual-motherboard/demand
 same_meaning: []
 related:
+- vsphere/technology/cpu/metrics/host/usage
 - vsphere/architecture/resource-controls
 - vsphere/technology/cpu/metrics/comparisons/consumption-metrics
 - vsphere/technology/cpu/concepts/hyper-threading

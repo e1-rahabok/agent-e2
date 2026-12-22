@@ -14,7 +14,8 @@ flowchart TD
   S3 --> S4[4. DRS: score, threshold, rules]
   S4 --> S5[5. Monster VMs]
   S5 --> S6[6. vCenter events]
-  S6 --> S7[7. Broadcom KB articles]
+  S6 --> S7[7. Logs of vCenter and the hosts]
+  S7 --> S8[8. Broadcom KB articles]
 ```
 
 ## Checks, in order
@@ -23,14 +24,15 @@ flowchart TD
 3. Cluster-wide Thread Utilization against usable capacity (ClusterComputeResource). The row Cluster-wide ESXi CPU Thread Utilization in `catalog/thresholds-capacity` (kb [`vsphere/object-types/cluster/models/cluster-consumption`](../../../object-types/cluster/models/cluster-consumption.md)). Usable capacity is the total less the capacity that HA and the buffer keep for a host failure, so a cluster can be full below its total. A cluster with room in this row and VMs that wait: the cause is a hot host, DRS or a VM that does not fit, because one full host stays hidden in the cluster total. A cluster out of room in this row: the cluster needs capacity. → step 4.
 4. DRS (ClusterComputeResource). The Cluster DRS Score and the lowest VM DRS Scores; the migration threshold level (level 1 moves VMs only for rules and maintenance) and the automation level ([`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md)). Blockers of migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device attached to a VM, powered-on idle VMs ([`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md)). A busy host beside idle hosts, and DRS not moving VMs → the cause. → step 5.
 5. Monster VMs (VirtualMachine, ClusterComputeResource). The row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`: a VM above half the physical cores of its host. A monster VM causes contention despite low utilization. A few wide VMs can each fill a host, so both the size and the count count ([`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM; [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU). → step 6.
-6. vCenter events (ClusterComputeResource). Search the events of the cluster in the window for performance entries, especially CPU: DRS migrations, a change of the DRS settings or rules, hosts entering maintenance mode or disconnecting, HA restarts. The chance of a hit is low, because slowness does not typically cause an event. A cluster writes no log of its own. → step 7.
-7. Broadcom KB articles (ClusterComputeResource). Search for known bugs of the vCenter and ESXi builds with DRS balancing and CPU compatibility. Search term: "intermittent VM performance differences in a cluster". The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+6. vCenter events (ClusterComputeResource). Search the events of the cluster in the window for performance entries, especially CPU: DRS migrations, a change of the DRS settings or rules, hosts entering maintenance mode or disconnecting, HA restarts. The chance of a hit is low, because slowness does not typically cause an event. → step 7.
+7. Logs of vCenter and the hosts (ClusterComputeResource, HostSystem). A cluster writes no log of its own. Search vpxd.log of the vCenter Server for the migrations that DRS ran and for a change of its automation level, and fdm.log of the hosts for an HA restart ([`vsphere/architecture/log-files`](../../../architecture/log-files.md)). The chance of a hit is low, because slowness rarely leaves a log line. → step 8.
+8. Broadcom KB articles (ClusterComputeResource). Search for known bugs of the vCenter and ESXi builds with DRS balancing and CPU compatibility. Search term: "intermittent VM performance differences in a cluster". The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
 
 ## Order rationale
 - The VMs first: the cluster has no wait of its own, so its VMs score it, at the worst VM and the 90th percentile.
 - Hot hosts before the cluster total: the total stays low while one host is full.
 - DRS before monster VMs: DRS fixes placement at no cost, and a monster VM needs a change of the VM.
-- Events and KB last: they add what the counters do not show. A cluster has no log, so the log step is absent.
+- Events, logs and KB last: they add what the counters do not show. A cluster has no log of its own, so the log step reads vCenter and the hosts.
 
 ## Interpretation
 - Many VMs wait, one host high and hosts low: DRS does not move VMs. Read the blockers.
@@ -66,12 +68,13 @@ internal_derive:
 - vsphere/object-types/cluster/configuration/drs-migration-levels
 - vsphere/object-types/cluster/concepts/drs-overview
 - sp5-framework/performance/noisy-neighbour
+- vsphere/architecture/log-files
 related: []
 source:
   document: Knowledge base synthesis of the files in internal_derive
-  path: 'project/sources/technology-slow-flows.md > CPU: open points of the four existing flows'
+  path: 'project/sources/technology-slow-flows.md > CPU: open points of the four existing flows; project/sources/technology-slow-flows.md > Log lines'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'', steps 6 and 7: the cluster events worth searching, against field practice; in step 7, the search terms come from project/sources/technology-slow-flows.md, section CPU: open points of the four existing flows, which rests on search summaries of Broadcom KB articles, not read in full.'
+- 'To check: Section ''Checks, in order'', steps 6 to 8: the cluster events and log words worth searching, against field practice; the log words of step 7 and the search term of step 8 come from project/sources/technology-slow-flows.md, sections Log lines and CPU: open points of the four existing flows, which rest on search summaries of Broadcom KB articles, not read in full.'
 status: draft
 ```

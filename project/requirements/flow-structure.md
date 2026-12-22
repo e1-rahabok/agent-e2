@@ -225,10 +225,11 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 - And a resource pool has no storage flow and no network flow, because a pool controls CPU and memory only
 - And one note in [project/sources/](../sources) holds the facts from the Internet and the vendor documents: written in Claude's own words, each claim tagged to an entry of its Evidence section with a link, and an article that was read only as a search summary marked as such
 - And each fact that a flow takes from outside the knowledge base is in that note, and the flow names the note in `source.path`
-- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then events, the log and the Broadcom knowledge base, each of which says that the chance of a hit is low
+- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then events, the log and the Broadcom knowledge base. The event step and the log step say that the chance of a hit is low. The knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
+- And a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts, as the author answered for objects without a log (2026-12-22, R-E2-059)
 - And a flow takes a threshold only from the catalog; a different number in a source is reported in the note, and the flow does not use it
 - And each Level 2 flow of the ESXi host, cluster and resource pool opens the technology flow of each of its technologies
-- And the four CPU flows keep their steps and their order
+- And the four CPU flows keep their steps and their order; Cluster CPU slow and Resource pool CPU slow gain one step, the log, between the events and the knowledge base
 
 Test scenarios:
 - T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.

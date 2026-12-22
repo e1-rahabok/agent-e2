@@ -64,7 +64,7 @@ Steps 1 to 5 are independent: read them in any order, then read every result bef
 - The Guest OS flows come next, for a wait inside the Guest OS with the technology steps green. They are flows of their own.
 - The VM settings that cut across technologies follow, one for each: Tools, hardware version, Guest OS version. Events and tasks of known impact come after the settings, because the settings are cheaper to read.
 - Catch-all events, the log and the knowledge base come last, the same for every object. Their chance of a hit is low, and an expert reads them.
-- Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), not of this flow: this flow is for one VM.
+- Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
 
 ## Interpretation
 - Contention on one resource → that resource's flow, then configuration, known bug and log for the cause.

@@ -49,6 +49,8 @@
 - VMs with 3D graphics or vGPU reserve memory that DRS counts and the consumed memory view does not show, so DRS and the screen disagree [E39] [E42].
 - Reservations that commit the whole cluster stop DRS from moving VMs. The vendor advises to leave at least 10% unreserved [E1].
 - A failed host removes its memory: a cluster can turn overcommitted (yellow) after it [E9].
+- Hosts with different memory sizes: the smaller host runs short first under the same VMs, and a large VM fits on fewer hosts. This follows from the size and has no source of its own.
+- Hosts that keep the VM swap files in different places: the swap-in time then depends on the host. The location is a setting of the cluster or of each host [E3], and slow storage makes the wait long [E20].
 - Large VMs limit DRS. DRS counts the total memory of a VM when it judges its demand, so oversized VMs also hurt the balance [E22].
 
 ## Memory: causes at the resource pool
@@ -110,9 +112,9 @@
 ## Network: causes at the ESXi host
 - The physical adapter is full: compare each adapter with its link speed. VMs, vMotion, vSAN and NFS share it, and one can slow the others [E30].
 - Link at the wrong speed or duplex: an adapter can come up at a lower speed than its port allows [E13]. `esxcli network nic list` shows the speed of each link [E17].
-- Receive ring of the physical adapter: missed and FIFO errors mean the adapter cannot hand over packets fast enough at its ring size. The counters reset only at a reboot, so read the change, not the total [E53].
+- Receive ring of the physical adapter: missed and FIFO errors mean the adapter cannot hand over packets fast enough at its ring size. The counters reset only at a reboot, so read them twice and use the difference [E53].
 - Receive discards per queue: short bursts, or a busy host CPU, fill one queue while the others are empty [E54].
-- Teaming: route based on physical load moves a port when an uplink stays at 75% or more for 30 seconds. The other policies do not look at load, so one uplink can be full beside an idle one [E16].
+- Teaming: with route based on physical load, the distributed switch tests the uplinks every 30 seconds, and moves the busiest port off an uplink whose load exceeds 75 percent. The other policies do not look at load, so one uplink can be full beside an idle one [E16].
 - IP hash without a matching EtherChannel on the physical switch: packets can go missing, and one port is overloaded [E16].
 - Host CPU: the processor can be the limit of network throughput [E30].
 - Many broadcast or multicast packets to several VMs: SplitRx mode spreads the work [E30].
@@ -159,13 +161,15 @@
 - vmkernel.log, network: a transmit queue reported as "stuck, resetting the device" [E60].
 - vmkernel.log, memory: `MemSchedAdmit` admission failures, and memory error lines of a DIMM [E37] [E38].
 - vmware.log of the VM: the "stunned" line of a snapshot [E43].
+- vpxd.log of the vCenter Server: the start of each migration that DRS recommends, and a `drmLogger` line when the automation level of a cluster changes [E71].
 - vobd.log: the observations behind the events above [E60] [E64].
 
 ## Known bug search terms
-- The list of bugs changes, so a flow gives the words to search and not the bugs.
-- Memory: "ballooning swapping free memory limit", "memory admission check failed", "DRS memory imbalance", "correctable ECC", with the ESXi build.
-- Storage: "performance has deteriorated", "queue depth", "path failover latency", "snapshot consolidation stun", with the adapter driver and firmware versions.
-- Network: "receive discards", "vmnic flapping", "vmxnet3 out of buffers", with the adapter driver and firmware versions.
+- The list of bugs changes, so a flow gives the words to search and leaves the bugs out.
+- The words are Claude's own. The tag names an article that a search with those words returned on 2026-12-22.
+- Memory: "ballooning swapping free memory limit" [E34], "memory admission check failed" [E37] [E70], "DRS memory imbalance" [E39] [E40], "correctable ECC" [E37], with the ESXi build.
+- Storage: "performance has deteriorated" [E65], "queue depth" [E44], "path failover latency" [E69], "snapshot consolidation stun" [E43], with the adapter driver and firmware versions.
+- Network: "receive discards" [E54], "vmnic flapping" [E60], "vmxnet3 out of buffers" [E68], with the adapter driver and firmware versions.
 - Cluster: "DRS load balancing issues VM overrides" [E40], "LUN queue depth throttling" [E44], "storage performance at set times of the day" [E47], "network packet loss DRS workload concentration" [E48], "MTU mismatch vMotion network" [E61], "packet loss top-of-rack switch" [E62].
 - Resource pool: "resource pool limit", "parent resource pool are insufficient". One article ties the second to a wrong estimate of VM overhead after a power cycle [E67].
 
@@ -255,3 +259,7 @@
 - E65: Search summary. Broadcom KB 318927, device performance has deteriorated. https://knowledge.broadcom.com/external/article/318927
 - E66: Search summary. Broadcom KB 1022026 (legacy number), commands in doubt. https://knowledge.broadcom.com/external/article?legacyId=1022026
 - E67: Search summary. Broadcom KB 426967, frequent DRS warnings on the parent resource pool. https://knowledge.broadcom.com/external/article/426967
+- E68: Search summary. Broadcom KB 437897, VMXNET3 "out of buffers" packet drops on Windows VMs in ESXi 8.0. https://knowledge.broadcom.com/external/article/437897
+- E69: Search summary. Broadcom KB 445614, storage latency causes VM timeouts due to the ESXi Round Robin evaluation timer. https://knowledge.broadcom.com/external/article/445614
+- E70: Search summary. Broadcom KB 317957, memory admission control issue for Storage IO Control. https://knowledge.broadcom.com/external/article/317957
+- E71: Search summary. Broadcom KB 411915, KB 386904 and KB 312194, DRS lines in vpxd.log and the location of the vCenter Server log files. https://knowledge.broadcom.com/external/article/411915, https://knowledge.broadcom.com/external/article/386904 and https://knowledge.broadcom.com/external/article/312194
