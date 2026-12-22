@@ -129,7 +129,7 @@ steps:
 - step: 7
   phase: closing
   kind: event
-  object: VirtualMachine
+  object: Folder
   window: the slow window
   search: a change after a vCenter or ESXi update, a folder reorganization, a bulk operation on the VMs
   then: {otherwise: 8}

@@ -272,6 +272,7 @@ source:
   document: Knowledge base
 corrections: []
 review_notes:
+- 'To check: the flow has no step for the expandable reservation of a pool, which decides whether a child pool can borrow from its parent. The flow on main before the rebuild had none either. Add one cause step with its source (vSphere resource management documentation) in a later change; it renumbers the steps.'
 - 'To check: steps 3 and 4 read the pool reservation roll-up and the overcommit of a pool from resource-pool-design, section Reservation and overcommit on the host and the cluster. That section rests on vSphere 6.7 and 7.0 pages (Resource Pool Admission Control) and the Broadcom page https://developer.broadcom.com/xapis/virtual-infrastructure-json-api/9.0/data-structures/ResourcePoolResourceUsage/ only; check it against the vSphere 9.1 resource management documentation. The chart words derived reservation and overcommit have no vendor page; the reading of overcommit against a pool own limit has none either.'
 - 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft

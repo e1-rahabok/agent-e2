@@ -11,38 +11,66 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Breadth: one VM, one host or all hosts] -->|one VM| E1[VM flow]
-  S1 -->|one host| E2[ESXi host flow]
-  S1 -->|all hosts| S2[2. Where the packets drop]
-  S2 -.->|receive drops at one vNIC| T2[vNIC receive drops]
-  S2 --> S3[3. The VMs that drive the load]
-  S3 -.->|several port groups of the switch| E3d[Distributed switch flow]
-  S3 --> S4[4. Throttles: traffic shaping and Network I/O Control]
-  S4 --> S5[5. Uplinks and the physical network]
-  S5 --> S6[6. Configuration: teaming, MTU, drivers and firmware]
-  S6 --> S7[7. Known bug and log]
-  S7 --> E7[Cause and action]
-  click E1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
-  click E2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
-  click E3d "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
-  click T2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  subgraph Problem
+    S1[1. Transmit drops per port]
+    S2[2. Receive drops per port]
+    S3[3. Drops per link aggregation group]
+    S4[4. Packet rate]
+    S5[5. Throughput of the top VMs]
+    S6[6. vmnic dropped packets]
+    S7[7. vmnic throughput]
+  end
+  S1 & S2 & S3 & S4 & S5 & S6 & S7 --> S8[8. Active alerts]
+  S8 --> S9[9. Technology flows and the neighbours]
+  S9 -.-> H1[Receive drops flow]
+  S9 -.-> H2[ESXi host flow]
+  S9 -.-> H3[Distributed switch flow]
+  S9 -.-> H4[VM flow]
+  S9 --> S10[10. Traffic shaping]
+  S10 --> S11[11. Network I/O Control limits of the vNICs]
+  S11 --> S12[12. Teaming policy]
+  S12 --> S13[13. MTU and jumbo frames]
+  S13 --> S14[14. Security policy]
+  S14 --> S15[15. vmnic drivers and firmware]
+  S15 --> S16[16. Events and tasks of known impact]
+  S16 --> S17[17. Catch-all events and tasks]
+  S17 --> S18[18. Log]
+  S18 --> S19[19. Known bug]
+  S19 --> END[Stop: the cause is outside the port group, say so]
+  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
+  click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
+  click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
 ```
 
 ## Checks, in order
-1. Breadth (DistributedVirtualPortgroup, VirtualMachine). Are the VMs of the port group slow in the same window, on every host that runs them? One VM → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). One host only → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), because the host or its uplinks are the cause. Every host → step 2.
-2. Where the packets drop (DistributedVirtualPortgroup, VirtualMachine). Dropped packets per distributed port and per link aggregation group, transmit and receive, as a share of the packets of the same scope ([`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md), [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md)). The counters are statistics level 3 and read through the API: no history at the default level. The switch total hides one port, so read per port and per vNIC. Each component counts its own drops ([`vsphere/technology/network/concepts/packet-drop-accounting`](../../technology/network/concepts/packet-drop-accounting.md)). Receive drops at one vNIC with the ring full are caused and fixed in the Guest OS → [`vsphere/technology/network/vnic-rx-drops`](../../technology/network/vnic-rx-drops.md). Transmit drops, or drops at many ports → step 3.
-3. Load (DistributedVirtualPortgroup, VirtualMachine). The VMs with the highest throughput and packet rate on the port group in the window ([`vsphere/technology/network/metrics/virtual-motherboard/throughput`](../../technology/network/metrics/virtual-motherboard/throughput.md)): one villain VM can leave the others a fraction of the link ([`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network), and the network has no fixed upper limit per workload: the limit of each VM changes with the host, with the traffic of the other VMs and with the vMotion and storage traffic that share the uplinks ([`vsphere/technology/network/concepts/network-characteristics`](../../technology/network/concepts/network-characteristics.md), section No fixed upper limit). The other port groups of the same distributed switch share its uplinks too: read their dropped packets and throughput in the same window ([`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md)). A sibling port group with high throughput is the villain and this port group the victim; a sibling with drops and low load is a second victim of the same uplinks, so the cause is below the port group, in step 5. Several port groups of the switch slow in the same window → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md). A VM that stands out → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 4.
-4. Throttles (DistributedVirtualPortgroup, VirtualMachine). Traffic shaping on the port group: average bandwidth, peak bandwidth and burst size, in both directions on a distributed switch. Network I/O Control version 3 on the switch: each vNIC has shares, a reservation and a limit, and it controls transmit traffic only ([`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md)). The lower of the vNIC limit and the shaping average wins: a 200 Mbps limit under a 100 Mbps average gives 100 Mbps. Network I/O Control is off when Network Offloads compatibility is on. Throughput flat at the shaping average or at a vNIC limit, with spare uplink capacity, points here. → step 5.
-5. Uplinks and the physical network (HostSystem). Per host that runs the VMs: vmnic dropped packets and throughput against the link speed; usage is receive plus transmit, so it can pass the link speed with full duplex ([`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md), [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md)). With every teaming algorithm except IP hash, a vNIC never gets more than one uplink's speed, and a team of four 10 GbE uplinks is four 10 Gb/s pipes ([`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md)). A frame dropped by a congested top-of-rack switch is counted only in that switch: ask the network team. → step 6.
-6. Configuration (DistributedVirtualPortgroup, HostSystem). The teaming policy of the port group and whether the uplinks are balanced; MTU and jumbo frames end to end; security policy; the vmnic drivers and firmware of the hosts against the compatibility guide ([`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md)). → step 7.
-7. Known bug and log (DistributedVirtualPortgroup, HostSystem). The vCenter events of the window for the port group and the ESXi log of the hosts for link and driver lines. The chance of a hit is low because slowness rarely leaves a log line. Then Broadcom KB articles for the vmnic driver, firmware and ESXi build.
+Steps 1 to 7 are independent: read them in any order, then read every result before step 8. Each metric step names the `kpi` row of `catalog/thresholds-performance` it is read against.
+
+1. Transmit drops per port (DistributedVirtualPortgroup). Read Distributed Switch Packets Dropped (switch, port and LAG). Dropped packets per distributed port, transmit, as a share of the packets of the same scope ([`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md)). The counters are statistics level 3 and read through the API: no history at the default level. The switch total hides one port, so read per port and per vNIC. Each component counts its own drops ([`vsphere/technology/network/concepts/packet-drop-accounting`](../../technology/network/concepts/packet-drop-accounting.md)). → step 8.
+2. Receive drops per port (DistributedVirtualPortgroup). Read Distributed Switch Packets Dropped (switch, port and LAG). Dropped packets per distributed port, receive, as a share of the packets of the same scope. Receive drops at one vNIC with the ring full are caused and fixed in the Guest OS: step 9 hands them off. → step 8.
+3. Drops per link aggregation group (DistributedVirtualPortgroup). Read Distributed Switch Packets Dropped (switch, port and LAG). Dropped packets per link aggregation group, transmit and receive, as a share of the packets of the same scope. → step 8.
+4. Packet rate (DistributedVirtualPortgroup). Read Distributed Switch Packets (switch, port and LAG). The packet rate of the port group ([`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md)), with the other port groups of the same switch in the same window: a sibling with high load is the villain and this port group the victim. → step 8.
+5. Throughput of the top VMs (VirtualMachine). Read VM Network Throughput. The VMs with the highest throughput on the port group in the window ([`vsphere/technology/network/metrics/virtual-motherboard/throughput`](../../technology/network/metrics/virtual-motherboard/throughput.md)): one villain VM can leave the others a fraction of the link ([`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network). The network has no fixed upper limit per workload ([`vsphere/technology/network/concepts/network-characteristics`](../../technology/network/concepts/network-characteristics.md), section No fixed upper limit). → step 8.
+6. vmnic dropped packets (HostSystem). Read ESXi Network Packets Dropped. The dropped packets of each vmnic, per host that runs the VMs ([`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md)). Row `HostSystem/ESXi Bad Network Packets`. → step 8.
+7. vmnic throughput (HostSystem). Read ESXi Network Throughput and Packets. The throughput of each vmnic against the link speed ([`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md)). Usage is receive plus transmit, so it can pass the link speed with full duplex. With every teaming algorithm except IP hash, a vNIC never gets more than one uplink's speed ([`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md)). → step 8.
+8. Active alerts (DistributedVirtualPortgroup). The vCenter alarms and the VCF Operations alerts on the port group, its switch, its hosts and its VMs in the window. The platform has already drawn a conclusion; read it before the settings. → step 9.
+9. Technology flows (DistributedVirtualPortgroup). Receive drops at one vNIC with the ring full → [`vsphere/technology/network/vnic-rx-drops`](../../technology/network/vnic-rx-drops.md). One host only slow: the host or its uplinks are the cause → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md). Several port groups of the switch slow in the same window → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md). Before the hand-off to a child, look for what the slow VMs share. One VM stands out in step 5 → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 10.
+10. Traffic shaping (DistributedVirtualPortgroup). Average bandwidth, peak bandwidth and burst size, in both directions on a distributed switch. Throughput flat at the shaping average, with spare uplink capacity, points here. → step 11.
+11. Network I/O Control version 3 (VirtualMachine). Each vNIC has shares, a reservation and a limit, and it controls transmit traffic only ([`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md)). The lower of the vNIC limit and the shaping average wins: a 200 Mbps limit under a 100 Mbps average gives 100 Mbps. Network I/O Control is off when Network Offloads compatibility is on. → step 12.
+12. Teaming policy (DistributedVirtualPortgroup). The teaming policy of the port group and whether the uplinks are balanced ([`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md)). → step 13.
+13. MTU (DistributedVirtualPortgroup, HostSystem). MTU and jumbo frames end to end ([`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md)). → step 14.
+14. Security policy (DistributedVirtualPortgroup). Promiscuous Mode, MAC Address Changes and Forged Transmits ([`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md)). → step 15.
+15. vmnic drivers and firmware (HostSystem). The drivers and firmware of the vmnics of the hosts against the compatibility guide. A frame dropped by a congested top-of-rack switch is counted only in that switch: ask the network team. → step 16.
+16. Events and tasks of known impact (DistributedVirtualPortgroup). Link down, an uplink failover, and a change of the port group or its policies. Each has a documented impact; read it against the time of the slowness. → step 17.
+17. Catch-all events and tasks (DistributedVirtualPortgroup). Search the vCenter events and tasks of the window for changes no step above covers: a change after a vCenter or ESXi update, a switch upgrade, a port group reconfiguration. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 18.
+18. Log (DistributedVirtualPortgroup). Search the vmkernel log of the hosts that run the VMs for link, driver and uplink lines in the window. A port group has no log of its own. The chance of a hit is low because slowness rarely leaves a log line. → step 19.
+19. Known bug (DistributedVirtualPortgroup). Search Broadcom knowledge base articles for known bugs of the vmnic driver, the firmware and the ESXi build, with the symptom words. Nothing found in any step → the cause is outside the port group: the physical network. Say so.
 
 ## Order rationale
-- Breadth first: one VM or one host is not a port group problem, and the port group has no score to tell the two apart.
-- Where the packets drop before load: a Guest OS receive ring has another owner than the uplinks.
-- Load before throttles: a villain VM explains drops across the port group at once; a throttle explains a flat throughput line.
-- Uplinks after the VMs: a drop in the physical switch shows in no vSphere counter.
-- Configuration, then known bug and log: a setting that differs between hosts is cheaper to find than a bug.
+- The drops, the packet rate, the load of the VMs and the uplinks are the problem steps. Each reads one metric and the steps are independent.
+- Alerts first among the causes, then the technology flows and the look for what the slow VMs share, before the hand-off to a child.
+- Throttles come first among the settings: a limit explains throughput flat at a round number with spare uplinks. Teaming, MTU, security policy and the vmnic drivers follow.
+- Catch-all events, the log and the knowledge base come last, the same for every object.
 
 ## Interpretation
 | Finding | Possible cause | Action |
@@ -77,49 +105,139 @@ object:
 - DistributedVirtualPortgroup
 steps:
 - step: 1
-  kind: handoff
-  flow: vsphere/object-types/vm/troubleshooting/vm-slow
-  relationship: pg-vm
-  handoffs:
-  - flow: vsphere/object-types/esxi/esxi-slow
-    relationship: pg-esxi
-  then: {every host: 2}
+  phase: problem
+  kind: metric
+  object: DistributedVirtualPortgroup
+  metric: Distributed Switch Packets Dropped (switch, port and LAG)
+  test: {compare: the packets of the same port}
+  then: {done: 8}
 - step: 2
+  phase: problem
+  kind: metric
+  object: DistributedVirtualPortgroup
+  metric: Distributed Switch Packets Dropped (switch, port and LAG)
+  test: {compare: the packets of the same port}
+  then: {done: 8}
+- step: 3
+  phase: problem
+  kind: metric
+  object: DistributedVirtualPortgroup
+  metric: Distributed Switch Packets Dropped (switch, port and LAG)
+  test: {compare: the packets of the same group}
+  then: {done: 8}
+- step: 4
+  phase: problem
+  kind: metric
+  object: DistributedVirtualPortgroup
+  metric: Distributed Switch Packets (switch, port and LAG)
+  test: {compare: the sibling port groups of the switch}
+  then: {done: 8}
+- step: 5
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Network Throughput
+  test: {compare: the other VMs on the port group}
+  then: {done: 8}
+- step: 6
+  phase: problem
+  kind: metric
+  object: HostSystem
+  metric: ESXi Network Packets Dropped
+  test: HostSystem/ESXi Bad Network Packets
+  then: {done: 8}
+- step: 7
+  phase: problem
+  kind: metric
+  object: HostSystem
+  metric: ESXi Network Throughput and Packets
+  test: {compare: the link speed of the vmnic}
+  then: {done: 8}
+- step: 8
+  phase: cause
+  kind: alarm
+  alarm: Alerts and alarms of the port group, its switch, its hosts and its VMs in the window
+  object: DistributedVirtualPortgroup
+  then: {otherwise: 9}
+- step: 9
+  phase: cause
   kind: handoff
   flow: vsphere/technology/network/vnic-rx-drops
-  relationship: pg-vm
-  then: {otherwise: 3}
-- step: 3
-  kind: handoff
-  flow: vsphere/object-types/vm/troubleshooting/vm-slow
-  relationship: pg-vm
+  relationship: pg-esxi
   handoffs:
-  - flow: vsphere/object-types/distributed-switch/distributed-switch-slow
-    relationship: pg-dvs
-  then: {otherwise: 4}
-- step: 4
+  - {flow: vsphere/object-types/esxi/esxi-slow, relationship: pg-esxi}
+  - {flow: vsphere/object-types/distributed-switch/distributed-switch-slow, relationship: pg-dvs}
+  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow, relationship: pg-vm}
+  then: {otherwise: 10}
+- step: 10
+  phase: cause
   kind: setting
   object: DistributedVirtualPortgroup
-  path: Port group policies, Traffic shaping; vNIC Network I/O Control limit
-  expected: Disabled and unlimited
-  then: {otherwise: 5}
-- step: 5
+  path: Port group policies, Traffic shaping
+  expected: Disabled
+  then: {otherwise: 11}
+- step: 11
+  phase: cause
+  kind: setting
+  object: VirtualMachine
+  path: vNIC Network I/O Control shares, reservation and limit
+  expected: Unlimited
+  then: {otherwise: 12}
+- step: 12
+  phase: cause
+  kind: setting
+  object: DistributedVirtualPortgroup
+  path: Teaming and failover policy
+  compare: the other port groups of the switch and the load of the uplinks
+  then: {otherwise: 13}
+- step: 13
+  phase: cause
+  kind: setting
+  object: DistributedVirtualPortgroup
+  path: MTU of the switch, the VMkernel adapters and the physical network
+  compare: the MTU end to end
+  then: {otherwise: 14}
+- step: 14
+  phase: cause
+  kind: setting
+  object: DistributedVirtualPortgroup
+  path: Port group policies, Security
+  compare: the other port groups of the switch
+  then: {otherwise: 15}
+- step: 15
+  phase: cause
   kind: setting
   object: HostSystem
-  path: vmnic dropped packets and throughput against the link speed, on each host of the VMs
-  compare: the link speed and the other hosts
-  then: {otherwise: 6}
-- step: 6
-  kind: setting
-  object: DistributedVirtualPortgroup
-  path: Teaming policy, MTU, vmnic drivers and firmware
+  path: vmnic driver and firmware versions of each host
   compare: the compatibility guide and the other hosts
-  then: {otherwise: 7}
-- step: 7
+  then: {otherwise: 16}
+- step: 16
+  phase: cause
   kind: event
   object: DistributedVirtualPortgroup
   window: the slow window
-  search: link down, driver and firmware lines, port group changes
+  search: link down, uplink failover, port group or policy change
+  then: {otherwise: 17}
+- step: 17
+  phase: closing
+  kind: event
+  object: DistributedVirtualPortgroup
+  window: the slow window
+  search: a change after a vCenter or ESXi update, a switch upgrade, a port group reconfiguration
+  then: {otherwise: 18}
+- step: 18
+  phase: closing
+  kind: log
+  file: the vmkernel log of the hosts that run the VMs
+  object: DistributedVirtualPortgroup
+  keywords: link, driver and uplink lines, in the window
+  unlikely: true
+  then: {otherwise: 19}
+- step: 19
+  phase: closing
+  kind: known-bug
+  terms: vmnic driver, firmware, ESXi build, symptom words
+  source: Broadcom knowledge base articles (knowledge.broadcom.com)
   then: {nothing found: end}
 internal_derive:
 - vsphere/architecture/object-relationships
@@ -151,5 +269,6 @@ review_notes:
 - 'To check: step 4 and the first misconception say that traffic shaping or a vNIC limit caps the bandwidth at any uplink load, and that throughput flat at a round number points to it. The cap and the lower value that wins are in resource-controls; the flat line is a reading with no vendor page. Traffic shaping (average, peak, burst, both directions, applied per port): vSphere 7.0 page https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.networking.doc/GUID-964F5A21-0B53-468A-8A05-B71AA91F8A31.html and the Broadcom API page https://developer.broadcom.com/xapis/vsan-management-api/latest/vim.dvs.DistributedVirtualPort.TrafficShapingPolicy.html. Internet only, to check against 9.1 (the shaping applies per port, not as a pool for the whole port group).'
 - 'To check: step 3 reads sibling port groups of the same distributed switch as victims and villains, from the Level 1 arrow of the switch to the port group. The reading of drops with low load as a second victim has no vendor page. The hand-off to the distributed switch flow uses the arrow from the port group to the switch.'
 - 'To check: the diagram of the author names Network I/O Control and ESXi Drivers and Firmware as loose boxes with no arrows. Steps 4 and 6 place them; no vendor page was used for where they sit in the order.'
+- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```
