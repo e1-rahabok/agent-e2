@@ -9,20 +9,22 @@
 
 ## Diagram
 ```mermaid
-%%{init: {"themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span, .labelBkg {background-color: transparent !important;} .edgeLabel rect {fill: transparent !important; opacity: 0 !important;}"}}%%
-flowchart TD
-  present["<b>Present Health</b>"]:::blue
-  future["<b>Future Health</b>"]:::blue
-  up["<b>Is it up?</b>"]:::blue
-  fast["<b>Is it fast?</b>"]:::blue
-  safe["<b>Is it safe?</b>"]:::blue
-  capacity["<b>Capacity</b>"]:::blue
-  present -->|"Risk"| future
+block-beta
+  columns 3
+  present["<b>Present Health</b>"] space future["<b>Future Health</b>"]
+  space space space
+  up["<b>Is it up?</b>"] space capacity["<b>Capacity</b>"]
+  space space space
+  fast["<b>Is it fast?</b>"] space:2
+  space space space
+  safe["<b>Is it safe?</b>"] space:2
+  present -- "Risk" --> future
   present --> up
   up --> fast
   fast --> safe
   future --> capacity
   classDef blue fill:#e3edf9,stroke:#2a62b0,stroke-width:2px,color:#10264a
+  class present,future,up,fast,safe,capacity blue
 ```
 
 ## Relationships
