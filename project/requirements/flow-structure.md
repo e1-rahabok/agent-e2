@@ -179,7 +179,7 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - Given the rules of R-E2-058 to R-E2-060
 - When a writer or a model builds or reviews a Level 2 flow
 - Then [flow-standard.md](../knowledge-rules/flow-standard.md) states the rules once, with the steps to build a flow of an object and a worked example drawn from a real flow
-- And it states the levels (Level 1, Level 2, Level 3) and that a Level 2 flow calls the Level 3 flows
+- And it states the author's definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow calls the Level 3 flows
 - And it links to R-E2-058 to R-E2-060 for the author's words and marks Claude's design as Claude's
 - And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
 

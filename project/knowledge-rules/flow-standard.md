@@ -2,18 +2,21 @@
 
 Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers, reviewers and any model that writes or reads a flow. Not indexed. The requirements behind it are R-E2-055 to R-E2-060 in [flow-structure.md](../requirements/flow-structure.md), which quote the author word for word; this page states the result as one standard and does not replace them.
 
-A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder. Level 1 is the map of how the objects relate ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md)). Every Level 2 flow follows the same shape, so a reader, a model and the lint all know where to look. The Level 3 flows it calls are separate flows.
+A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder. Level 1 is the pillar, here performance management, and its map of how the objects relate ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md)). Every Level 2 flow follows the same shape, so a reader, a model and the lint all know where to look. The Level 3 flows it calls (the technologies) are separate flows.
 
 ## The levels
 
-- Level 1 is the map of how the objects relate.
-- Level 2 is the slow flow of one object, such as VM slow.
-- Level 3 is a technology flow that a Level 2 flow calls. For a VM they are VM CPU slow, VM memory slow, VM storage slow and VM network slow.
+The author's definition (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)):
+
+- L0: Overall. Concept.
+- L1: Pillars of Operations. Example: Performance Management.
+- L2: Object Type. Example: VM Slow.
+- L3: Technology. Example: VM CPU Slow.
 
 The author's words (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)): "Level 2 is mixing with "Level 3". A VM Slow is level 2. It then call the 4 tech slow: VM CPU Slow, VM Memory Slow, VM Storage Slow, and VM Network Slow."
 
 Claude's reading, pending the author's word:
-- The detailed metrics of a technology (CPU Ready, disk latency and the like) belong to its Level 3 flow. A Level 2 flow does not repeat them, and calls the Level 3 flow instead.
+- Level 3 flows call a technology of an object. The detailed metrics of a technology (CPU Ready, disk latency and the like) belong to its Level 3 flow. A Level 2 flow does not repeat them, and calls the Level 3 flow instead.
 - The phases below apply to a Level 2 flow. What its problem steps measure is open: they read the metrics that tell which Level 3 flow to call.
 - Whether the Windows and Linux flows are Level 3 is open.
 - This page does not yet state the shape of a Level 3 flow.
