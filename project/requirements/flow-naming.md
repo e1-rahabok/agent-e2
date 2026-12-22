@@ -8,7 +8,7 @@ Agree. Reasons:
 - A user reports a symptom: "the cluster is slow". Contention is one cause among several, and the file name `cluster-vm-contention` states a cause before the check has found it. Flows start from the symptom ([project/knowledge-rules/flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md)).
 - The author's case is right and the current file cannot show it. A host that power management holds at a low frequency keeps its VMs running, with no Ready or Co-stop, at a lower speed. Cluster Performance (%) is built from contention, so it stays green. The VM flow already knows this pattern ([run-vs-used-gap](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md)); the cluster flow has no step for it.
 - One word, "slow", makes the names predictable for the reader, for the retriever and for the Level 1 drawing.
-- Not every object has a "slow" flow today, and some named flows are not entry flows. The technology flows were first kept under their cause names. The author's ruling of 2026-12-22 renames them: see R-E2-061 in [flow-structure.md](flow-structure.md).
+- Not every object has a "slow" flow today, and some named flows are not entry flows. The technology flows were first kept under their cause names. The author's ruling of 2026-12-22 renames them: see R-E2-062 in [flow-structure.md](flow-structure.md).
 
 ## What exists today
 
@@ -38,7 +38,7 @@ Source: DESIGN-2; the author, 2026-12-21: "So it's a consistent English word."
 - Then the file is `ai-knowledge/vsphere/object-types/<object folder>/<object>-slow.md` (the rules check allows a `troubleshooting` kind folder only with two or more files, so a lone flow sits in the object folder, as `cluster-slow` does; `vm-slow` stays in the `troubleshooting` folder of the VM), and the scope id in [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml) is `<object>-slow`
 - And the exact names are `vm-slow`, `cluster-slow`, `esxi-slow`, `resource-pool-slow`, `datastore-slow`, `port-group-slow`, `vm-folder-slow`; the Guest OS keeps `ms-windows-slow` and `linux-os-slow`
 - And the flow's first check separates contention from speed, so that a slow object with no contention is not sent away as healthy
-- And a technology flow stays as the detail that a "slow" flow hands off to; its name follows R-E2-061 (object, technology, "slow")
+- And a technology flow stays as the detail that a "slow" flow hands off to; its name follows R-E2-062 (object, technology, "slow")
 - And the rule is written in [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md), with the rules check enforcing the file name against the object
 
 Test scenarios:

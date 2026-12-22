@@ -148,6 +148,19 @@ The chart boxes show only the object name. Everything else about an object is in
 | Kubernetes | No score yet | none yet |
 | Applications | No score yet | none yet |
 
+## Next flow of each box
+- Each box with a Level 2 flow opens it. A box with no Level 2 flow stays plain.
+- Cluster: [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md).
+- ESXi host: [`vsphere/object-types/esxi/esxi-slow`](../../vsphere/object-types/esxi/esxi-slow.md).
+- Resource pool: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../vsphere/object-types/resource-pool/resource-pool-slow.md).
+- VM (virtual motherboard): [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md).
+- Guest OS: two flows, one for each operating system. [`guest-os/system/troubleshooting/ms-windows-slow`](../../guest-os/system/troubleshooting/ms-windows-slow.md) and [`guest-os/system/troubleshooting/linux-os-slow`](../../guest-os/system/troubleshooting/linux-os-slow.md).
+- Datastore: [`vsphere/object-types/datastore/datastore-slow`](../../vsphere/object-types/datastore/datastore-slow.md).
+- Port group: [`vsphere/object-types/distributed-port-group/port-group-slow`](../../vsphere/object-types/distributed-port-group/port-group-slow.md).
+- Distributed switch: [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../vsphere/object-types/distributed-switch/distributed-switch-slow.md).
+- vSphere VM Folder: [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md).
+- Datastore cluster, Business Application, Kubernetes, Applications: no Level 2 flow yet.
+
 ## Misconceptions
 - "Read the diagram top to bottom as one flow" → it is a map of relationships; each arrow is one question you ask next, and a pair has two arrows because each way asks a different one.
 - "A host or cluster has its own contention" → their Performance (%) is scored from the contention of their VMs.

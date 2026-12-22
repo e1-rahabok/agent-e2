@@ -53,6 +53,7 @@ Arrows: `-->` solid, `..>` dashed.
 | This file | The design: the problem, where knowledge lives, forms, Level 400 and misconceptions, why the structure is so, workflow, releases and health |
 | [placement.md](project/knowledge-rules/placement.md) | Which folder a file goes in; the `ai-knowledge/` tree |
 | [flows.md](project/knowledge-rules/flows.md) | Health checks, troubleshooting flows, decision trees: vocabulary, order, step format |
+| [flow-standard.md](project/knowledge-rules/flow-standard.md) | Level 2 flow standard: phases, build steps, example |
 | [metadata.md](project/knowledge-rules/metadata.md) | `retriever_guide` values, every metadata field, the dimensions not to mix |
 | [thresholds.md](project/knowledge-rules/thresholds.md) | What a threshold is, the catalog files, one place per number |
 | [writing.md](project/knowledge-rules/writing.md) | Writing rules, the author's editing checklist, format choices, images, versions |
