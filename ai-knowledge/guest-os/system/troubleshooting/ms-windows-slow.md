@@ -3,7 +3,7 @@
 ## Symptom
 - The application team says an application on Windows is slow. They see Windows counters (Task Manager, PerfMon), not vSphere or Kubernetes metrics, and they usually do not tell the Guest OS from the VM.
 - First quantify the slowness in counters they can see. The Guest OS is a separate realm: it cannot see the VM's waits, and the VM cannot see Windows' queues.
-- Started from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step 1, or from [`vsphere/object-types/vm-folder/vm-folder-slow`](../../../vsphere/object-types/vm-folder/vm-folder-slow.md) for one VM of a folder whose VMs are all slow. It ends with one of two verdicts: the wait is inside Windows, or it points below Windows to the VM.
+- Started from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step 17, or from [`vsphere/object-types/vm-folder/vm-folder-slow`](../../../vsphere/object-types/vm-folder/vm-folder-slow.md) for one VM of a folder whose VMs are all slow. It ends with one of two verdicts: the wait is inside Windows, or it points below Windows to the VM.
 
 ## Flow
 ```mermaid
@@ -18,7 +18,7 @@ flowchart TD
   S3 -.-> G3[Guest OS CPU queue is high]
   S4 -.-> G4[Guest OS memory is under pressure]
   S7 -->|yes| E7a[Guest OS or application: sizing, configuration]
-  S7 -->|no, or points down| E7b[VM: vm-slow, step 2]
+  S7 -->|no, or points down| E7b[VM: vm-slow]
   click G3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click G4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click E7b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
@@ -36,7 +36,7 @@ flowchart TD
 6. Network (Guest OS). VM receive drops on the VMXNET3 vNIC (VM Network Packets Dropped, receive; at the host, vsish `rxSummary`, running out of buffers): the guest's receive ring is full, caused and fixed inside Windows (ring size, the CPU that drains the ring). No Windows counter is confirmed to carry the ring-full count ([`vsphere/technology/network/concepts/packet-drop-accounting`](../../../vsphere/technology/network/concepts/packet-drop-accounting.md); flow [`vsphere/technology/network/vnic-rx-drops`](../../../vsphere/technology/network/vnic-rx-drops.md)). → step 7.
 7. Verdict.
    - A wait found inside Windows (queue, paging, disk wait with low VM disk latency, ring full) → the cause is in the Guest OS or the application: Guest OS sizing ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)). Still confirm the VM has no contention in the window: a VM wait makes Windows queues worse.
-   - No wait inside Windows, or the signs point down (every vCPU busy, disk queue with high VM latency) → the VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step 2, with the window from step 1.
+   - No wait inside Windows, or the signs point down (every vCPU busy, disk queue with high VM latency) → the VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), with the window from step 1.
 
 ## Order rationale
 - Quantify first: the application team describes the symptom in Windows terms; the time window and the slow transaction steer every later check.

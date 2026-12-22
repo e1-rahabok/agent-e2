@@ -8,69 +8,87 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Quantify in the Guest OS] -->|Windows| G1[Windows flow]
-  S1 -->|Linux| G2[Linux flow]
-  G1 & G2 -->|wait inside the Guest OS| E1[Guest OS or application]
-  G1 & G2 -->|points to the VM| S2[2. Time window from step 1]
-  S2 --> S3[3. Many VMs slow?]
-  S3 -->|yes, across the cluster| E3[Cluster flow]
-  S3 -->|yes, on one host| E3h[ESXi host flow]
-  S3 -->|yes, in one resource pool| E3p[Resource pool flow]
-  S3 -->|yes, on one datastore| E3d[Datastore flow]
-  S3 -->|yes, on one port group| E3g[Port group flow]
-  S3 -->|no| S4[4. VM contention in the window?]
-  S4 -->|CPU| E4a[CPU flow]
-  S4 -->|memory| E4b[Memory flow]
-  S4 -->|storage| E4c[Storage flow]
-  S4 -->|network| E4d[Network flow]
-  S4 -->|none| S5[5. VM consumption]
-  E4a & E4b & E4c & E4d --> S5
-  S5 --> S6[6. Configuration]
-  S6 --> S7[7. Known bug]
-  S7 --> S8[8. Log: events in the window]
-  S8 -->|nothing found| E8[Cause outside the VM: say so]
-  click G1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
-  click G2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
-  click E3h "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
-  click E3p "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
-  click E3d "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
-  click E3g "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
-  click E3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
-  click E4a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
-  click E4b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
-  click E4c "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md" "VM disk latency is high" _blank
-  click E4d "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  subgraph Problem
+    S1[1. VM Performance (%)]
+    S2[2. CPU Ready]
+    S3[3. CPU Co-stop]
+    S4[4. Memory latency]
+    S5[5. Disk read latency]
+    S6[6. Disk write latency]
+    S7[7. Outstanding IO]
+    S8[8. Network transmit drops]
+    S9[9. Network receive drops]
+    S10[10. CPU Run]
+    S11[11. CPU Usage]
+    S12[12. Memory Consumed]
+    S13[13. Disk IOPS]
+    S14[14. Disk throughput]
+    S15[15. Network throughput]
+  end
+  S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10 & S11 & S12 & S13 & S14 & S15 --> S16[16. Active alerts]
+  S16 --> S17[17. Technology flows for the metrics that are not green]
+  S17 -.-> H1[CPU flow]
+  S17 -.-> H2[Memory flow]
+  S17 -.-> H3[Storage flow]
+  S17 -.-> H4[Network flow]
+  S17 -.-> H5[Windows flow]
+  S17 -.-> H6[Linux flow]
+  S17 --> S18[18. VMware Tools]
+  S18 --> S19[19. Virtual hardware version]
+  S19 --> S20[20. Guest OS version]
+  S20 --> S21[21. Events and tasks of known impact]
+  S21 --> S22[22. Catch-all events and tasks]
+  S22 --> S23[23. Log]
+  S23 --> S24[24. Known bug]
+  S24 --> END[Stop: the cause is outside the VM, say so]
+  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
+  click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
+  click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md" "VM disk latency is high" _blank
+  click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  click H5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
+  click H6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
 ```
 
 ## Checks, in order
-1. Quantify in the Guest OS (Guest OS layer). Ask the application team to quantify the slowness in the counters they can see: Windows or Linux, not vSphere or Kubernetes. Which transaction, how slow, and when. Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md); Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). The Guest OS flow returns the time window and one of two verdicts: the wait is inside the Guest OS (the Guest OS or the application; this flow stops after a check of VM contention in step 4) or it points to the VM → step 2.
-2. Time window (VirtualMachine). Use the window from step 1. Read every VM counter below at the 20-second peak within that window, not the 5-minute or daily average ([`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md)). → step 3.
-3. Breadth (ClusterComputeResource). Several VMs slow in the same window → the cause is likely shared. All on one host → [`vsphere/object-types/esxi/esxi-slow`](../../esxi/esxi-slow.md); across the cluster → [`vsphere/object-types/cluster/cluster-slow`](../../cluster/cluster-slow.md); all in one resource pool, other pools fine → [`vsphere/object-types/resource-pool/resource-pool-slow`](../../resource-pool/resource-pool-slow.md); all on one datastore, other datastores fine → [`vsphere/object-types/datastore/datastore-slow`](../../datastore/datastore-slow.md); all on one port group, other port groups fine → [`vsphere/object-types/distributed-port-group/port-group-slow`](../../distributed-port-group/port-group-slow.md). One VM → step 4.
-4. Contention (VirtualMachine), the what. Start from the KPI: VM Performance (%) and its colour bands ([`vsphere/object-types/vm/vm-performance`](../vm-performance.md)). Then the counter that pulls it down:
-   - CPU: Ready and Co-stop, read against Run → [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
-   - Memory: Latency (VCF Operations: Memory Contention) → [`vsphere/technology/memory/vm-memory-latency-high`](../../../technology/memory/vm-memory-latency-high.md).
-   - Storage: disk latency per virtual disk, read and write, with outstanding IO → [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../../technology/storage/troubleshooting/vm-storage-performance-checks.md).
-   - Network: dropped packets. The KPI reads transmit drops; receive drops are left out of the KPI (too many false positives) and have their own flow → [`vsphere/technology/network/vnic-rx-drops`](../../../technology/network/vnic-rx-drops.md).
-   - Contention or not → step 5: consumption tells whether the VM's own demand explains it.
-5. Consumption (VirtualMachine). CPU Run and Usage, memory Consumed, disk IOPS and throughput, network throughput ([`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../../../technology/cpu/metrics/comparisons/consumption-metrics.md)). Very high consumption can cause the contention found in step 4. Guest OS counters are not read here: the Guest OS is a separate realm, read in step 1. → step 6.
-6. Configuration (VirtualMachine), the first why. Always checked, also when contention was found: a setting can cause the contention or the slowness. A CPU or memory limit, shares and reservations ([`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md)); VMware Tools, virtual hardware and Guest OS versions; settings that are outdated or incompatible ([`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md)). → step 7.
-7. Known bug (VirtualMachine, HostSystem). Check the versions in the window against known issues of that release: VMware Tools, virtual hardware, ESXi build, drivers. Known bugs are mostly configuration (an older version, an incompatible setting); the current list is outside the knowledge base, so search vendor documentation and KB articles. → step 8.
-8. Log (VirtualMachine). Events in the window that counters do not show: a snapshot taken or consolidated ([`vsphere/technology/storage/concepts/snapshot-impact`](../../../technology/storage/concepts/snapshot-impact.md)), a vMotion and its stun ([`vsphere/object-types/vm/vmotion`](../vmotion.md)), VMware Tools or Guest OS errors, an HA restart. Nothing in steps 4-8 → the cause is outside the VM and its host: the application, a dependency, or the network beyond the host. Say so; vSphere has no counter for it.
+Steps 1 to 15 are independent: read them in any order, then read every result before step 16. Each metric step names the `kpi` row of `catalog/thresholds-performance` it is read against.
+
+1. VM Performance (%) (VirtualMachine). Read VM Performance (%). Start from the KPI and its colour bands ([`vsphere/object-types/vm/vm-performance`](../vm-performance.md)): it shows how bad the VM is, and which counter pulls it down. → step 16.
+2. CPU Ready (VirtualMachine). Read VM CPU Ready. Peak of the window, at the 20-second peak, not the 5-minute or daily average ([`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md)). Row `VirtualMachine/CPU Ready`. → step 16.
+3. CPU Co-stop (VirtualMachine). Read VM CPU Co-stop. Peak of the window, read against VM CPU Run. Row `VirtualMachine/CPU Co-Stop`. → step 16.
+4. Memory latency (VirtualMachine). Read VM Memory Latency. VCF Operations calls it Memory Contention. Row `VirtualMachine/Memory Wait`. → step 16.
+5. Disk read latency (VirtualMachine). Read VM Disk Latency. The read latency of each virtual disk, at the peak ([`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../../../technology/storage/metrics/virtual-motherboard/disk-latency.md)). Row `VirtualMachine/Disk Latency`. → step 16.
+6. Disk write latency (VirtualMachine). Read VM Disk Latency. The write latency of each virtual disk, at the peak. Row `VirtualMachine/Disk Latency`. → step 16.
+7. Outstanding IO (VirtualMachine). Read VM Virtual Disk Outstanding IO. Outstanding IO of each virtual disk ([`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../../../technology/storage/metrics/virtual-motherboard/outstanding-io.md)). Read it with the latency of steps 5 and 6: a long queue with high latency means the disk cannot keep up. → step 16.
+8. Network transmit drops (VirtualMachine). Read VM Network Packets Dropped. The transmit drops. The KPI reads transmit drops ([`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](../../../technology/network/metrics/virtual-motherboard/packets-dropped.md)). Row `VirtualMachine/Network Dropped Tx`. → step 16.
+9. Network receive drops (VirtualMachine). Read VM Network Packets Dropped. The receive drops. The KPI leaves them out (too many false positives), so they have no row. → step 16.
+10. CPU Run (VirtualMachine). Read VM CPU Run. The time the VM ran on a CPU, the work done. Row `VirtualMachine/CPU Run`. → step 16.
+11. CPU Usage (VirtualMachine). Read VM CPU Usage. Consumption, which includes Turbo ([`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../../../technology/cpu/metrics/comparisons/consumption-metrics.md)). Very high consumption can cause the contention of steps 2 and 3. → step 16.
+12. Memory Consumed (VirtualMachine). Read VM Memory Consumed. Memory the VM holds on the host. Very high consumption can cause the memory latency of step 4. → step 16.
+13. Disk IOPS (VirtualMachine). Read VM Disk IOPS. The IO rate of each virtual disk. A rate flat at a round number points to an IOPS limit. → step 16.
+14. Disk throughput (VirtualMachine). Read VM Disk (device level). The data rate of the VM at the device. → step 16.
+15. Network throughput (VirtualMachine). Read VM Network Throughput. The data rate of each vNIC. → step 16.
+16. Active alerts (VirtualMachine). The vCenter alarms and the VCF Operations alerts on the VM, its host and its datastores in the window. The platform has already drawn a conclusion; read it before the settings. An alert on the VM is a symptom, and its text may name the cause. → step 17.
+17. Technology flows (VirtualMachine). Open the flow of each metric that is not green. CPU Ready, Co-stop, Run or Usage → [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../../technology/cpu/troubleshooting/vm-cpu-contention-high.md). Memory latency or Memory Consumed → [`vsphere/technology/memory/vm-memory-latency-high`](../../../technology/memory/vm-memory-latency-high.md). Disk latency, outstanding IO, IOPS or throughput → [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../../technology/storage/troubleshooting/vm-storage-performance-checks.md). Network receive drops → [`vsphere/technology/network/vnic-rx-drops`](../../../technology/network/vnic-rx-drops.md). A wait inside the Guest OS, with the VM counters green on Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md); on Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). Those flows hold the limits, shares, reservations and the other causes of their technology. → step 18.
+18. VMware Tools (VirtualMachine). Version and running status against the version the ESXi build supports ([`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md)). An old or stopped Tools slows the virtual devices and the memory reclaim. → step 19.
+19. Virtual hardware version (VirtualMachine). The version of the VM against the ESXi version and the other VMs of the cluster ([`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md)). A VM on an old version misses the newer virtual devices; a version above the host's stops the VM from moving. → step 20.
+20. Guest OS version (VirtualMachine). The guest OS type and its version against the VMware compatibility guide ([`vsphere/architecture/vm-vs-guest-os`](../../../architecture/vm-vs-guest-os.md)). An unsupported Guest OS can run without the drivers the virtual hardware needs. → step 21.
+21. Events and tasks of known impact (VirtualMachine). A snapshot taken or consolidated ([`vsphere/technology/storage/concepts/snapshot-impact`](../../../technology/storage/concepts/snapshot-impact.md)), a vMotion and its stun ([`vsphere/object-types/vm/vmotion`](../vmotion.md)), an HA restart, a VMware Tools or hardware upgrade. Each has a documented impact; read it against the time of the slowness. → step 22.
+22. Catch-all events and tasks (VirtualMachine). Search the vCenter events and tasks of the window for changes no step above covers: a change after a vCenter or ESXi update, a reconfiguration, a power operation. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 23.
+23. Log (VirtualMachine). Search the log of the VM (vmware.log, in the VM folder on its datastore) and the vmkernel log of its host for errors and warnings with the name of the VM, in the window. The log of the Guest OS is another realm, read in its own flow, and the vCenter Server log is not read: vCenter runs no VM. The chance of a hit is low because slowness rarely leaves a log line. → step 24.
+24. Known bug (VirtualMachine). Search Broadcom knowledge base articles for known bugs of the VMware Tools, virtual hardware and ESXi build versions, with the symptom words of the complaint. Known bugs are mostly configuration, an older version or an incompatible setting. Nothing found in any step → the cause is outside the VM and its host: the application, a dependency or the network beyond the host. Say so; vSphere has no counter for it.
 
 ## Order rationale
-- The Guest OS first: the application team sees Windows or Linux counters, not vSphere. Quantifying the slowness in their terms gives the time window and tells whether the wait is inside the Guest OS at all.
-- The window next: a counter read outside the complaint window, or averaged over a day, misses the wait.
-- Breadth before depth: many slow VMs point to a shared cause; tuning one VM would not help.
-- The what before the why: contention and consumption establish what happened; configuration, known bugs and logs explain it. This is the order of the performance step of every health check.
-- Contention before consumption: contention is the performance metric; consumption explains it or rules out the platform.
-- VM counters only after step 1: the Guest OS and the VM are separate realms, so each is read in its own flow.
-- The KPI: it has the 20-second view and shows how bad. A contract number, if the customer has one, is monthly, lagging and often on the wrong object.
-- Configuration always: a limit or an outdated setting can cause the contention itself.
-- Log last: logs explain short events (snapshots, stuns) once the counters have placed the problem in time.
+- The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
+- The problem steps are metrics only, one for each, and independent. Contention (steps 1 to 9) says how bad and where; consumption (steps 10 to 15) says whether the VM's own demand explains it.
+- Alerts come first among the causes: the platform has already reached a conclusion, which is cheaper to read than to rebuild.
+- The technology flows come next, for the metrics that are not green. They hold the limits, shares, reservations and the other causes of one technology.
+- The VM settings that cut across technologies follow, one for each: Tools, hardware version, Guest OS version. Events and tasks of known impact come after the settings, because the settings are cheaper to read.
+- Catch-all events, the log and the knowledge base come last, the same for every object. Their chance of a hit is low, and an expert reads them.
+- Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), not of this flow: a Level 2 flow is for one instance.
 
 ## Interpretation
 - Contention on one resource → that resource's flow, then configuration, known bug and log for the cause.
-- No VM contention, and step 1 found a wait inside the Guest OS → the Guest OS is short of vCPU or memory, or the application is the bottleneck.
+- No VM contention, and the Guest OS flow found a wait inside the Guest OS → the Guest OS is short of vCPU or memory, or the application is the bottleneck.
 - Contention and a configuration finding (a limit, an old version) → fix the configuration first.
 - No contention, queues normal, configuration clean, no known bug, nothing in the logs → not a vSphere cause.
 
@@ -102,6 +120,178 @@ product:
 - linux
 object:
 - VirtualMachine
+steps:
+- step: 1
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Performance (%)
+  test: {compare: the colour bands of VM Performance (%)}
+  then: {done: 16}
+- step: 2
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM CPU Ready
+  test: VirtualMachine/CPU Ready
+  then: {done: 16}
+- step: 3
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM CPU Co-stop
+  test: VirtualMachine/CPU Co-Stop
+  then: {done: 16}
+- step: 4
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Memory Latency
+  test: VirtualMachine/Memory Wait
+  then: {done: 16}
+- step: 5
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Disk Latency
+  test: VirtualMachine/Disk Latency
+  then: {done: 16}
+- step: 6
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Disk Latency
+  test: VirtualMachine/Disk Latency
+  then: {done: 16}
+- step: 7
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Virtual Disk Outstanding IO
+  test: {compare: the other virtual disks of the VM and the latency of steps 5 and 6}
+  then: {done: 16}
+- step: 8
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Network Packets Dropped
+  test: VirtualMachine/Network Dropped Tx
+  then: {done: 16}
+- step: 9
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Network Packets Dropped
+  test: {compare: the packets received on the same vNIC}
+  then: {done: 16}
+- step: 10
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM CPU Run
+  test: VirtualMachine/CPU Run
+  then: {done: 16}
+- step: 11
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM CPU Usage
+  test: {compare: VM CPU Run and the CPU limit of the VM}
+  then: {done: 16}
+- step: 12
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Memory Consumed
+  test: {compare: the configured memory of the VM}
+  then: {done: 16}
+- step: 13
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Disk IOPS
+  test: {compare: the IOPS limit of the virtual disk and the other VMs on the datastore}
+  then: {done: 16}
+- step: 14
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Disk (device level)
+  test: {compare: the other VMs on the datastore}
+  then: {done: 16}
+- step: 15
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Network Throughput
+  test: {compare: the link speed of the vNIC and of the uplinks}
+  then: {done: 16}
+- step: 16
+  phase: cause
+  kind: alarm
+  alarm: Alerts and alarms of the VM, its host and its datastores in the window
+  object: VirtualMachine
+  then: {otherwise: 17}
+- step: 17
+  phase: cause
+  kind: handoff
+  flow: vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+  handoffs:
+  - {flow: vsphere/technology/memory/vm-memory-latency-high}
+  - {flow: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks, relationship: vm-ds}
+  - {flow: vsphere/technology/network/vnic-rx-drops, relationship: vm-esxi}
+  - {flow: guest-os/system/troubleshooting/ms-windows-slow, relationship: vm-gos}
+  - {flow: guest-os/system/troubleshooting/linux-os-slow, relationship: vm-gos}
+  then: {otherwise: 18}
+- step: 18
+  phase: cause
+  kind: setting
+  object: VirtualMachine
+  path: guest.toolsVersionStatus2 and guest.toolsRunningStatus
+  compare: the version supported by the ESXi build
+  then: {otherwise: 19}
+- step: 19
+  phase: cause
+  kind: setting
+  object: VirtualMachine
+  path: config.version
+  compare: the ESXi version and the other VMs of the cluster
+  then: {otherwise: 20}
+- step: 20
+  phase: cause
+  kind: setting
+  object: VirtualMachine
+  path: config.guestId and guest.guestFullName
+  compare: the VMware compatibility guide
+  then: {otherwise: 21}
+- step: 21
+  phase: cause
+  kind: event
+  object: VirtualMachine
+  window: the slow window
+  search: snapshot created or consolidated, vMotion, HA restart, VMware Tools or virtual hardware upgrade
+  then: {otherwise: 22}
+- step: 22
+  phase: closing
+  kind: event
+  object: VirtualMachine
+  window: the slow window
+  search: a change after a vCenter or ESXi update, a reconfiguration, a power operation
+  then: {otherwise: 23}
+- step: 23
+  phase: closing
+  kind: log
+  file: vmware.log of the VM and the vmkernel log of its host
+  object: VirtualMachine
+  keywords: errors and warnings with the VM name, in the window
+  unlikely: true
+  then: {otherwise: 24}
+- step: 24
+  phase: closing
+  kind: known-bug
+  terms: VMware Tools, virtual hardware, ESXi build, symptom words
+  source: Broadcom knowledge base articles (knowledge.broadcom.com)
+  then: {nothing found: end}
 internal_derive:
 - vsphere/object-types/vm/configuration/vm-configuration-review
 - vcf-operations/features/peak-20-second-metrics
@@ -121,6 +311,10 @@ internal_derive:
 - vsphere/architecture/resource-controls
 - vsphere/technology/storage/concepts/snapshot-impact
 - vsphere/object-types/vm/vmotion
+- vsphere/architecture/vm-vs-guest-os
+- vsphere/technology/network/metrics/virtual-motherboard/packets-dropped
+- vsphere/technology/storage/metrics/virtual-motherboard/disk-latency
+- vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io
 related:
 - vsphere/object-types/vm/vm-health-check
 - vsphere/architecture/vm-vs-guest-os
@@ -128,6 +322,7 @@ source:
   document: Knowledge base
   path: n/a
 corrections: []
-review_notes: []
+review_notes:
+- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```

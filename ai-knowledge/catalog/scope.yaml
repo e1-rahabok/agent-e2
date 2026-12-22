@@ -586,12 +586,12 @@ outside_scope:
   - id: application-internals
     what: Tuning inside an application or database, beyond its memory and CPU sizing in a VM
     examples: ["How do I tune this SQL query?", "Which JVM flags should I set for this application?", "Why is my Oracle redo log slow?"]
-    source: "draft, inferred: vm-slow step 8 hands it to the application team"
+    source: "draft, inferred: vm-slow, the last step, hands it to the application team"
     answer: "Agent E2 shows that the VM and its host are healthy, then hands the question to the application team."
   - id: live-bug-list
     what: The current list of known bugs for a release
     examples: ["Which known bugs does vSphere 9.1 have?", "Is there a bug in this ESXi build that causes purple screens?", "What is fixed in the latest VCF patch?"]
-    source: "vm-slow, step 7: the list is outside the knowledge base"
+    source: "vm-slow, the known-bug step: the list is outside the knowledge base"
     answer: "Agent E2 names the versions to check and points to Broadcom's knowledge base articles."
   - id: vsan
     what: vSAN performance and capacity
