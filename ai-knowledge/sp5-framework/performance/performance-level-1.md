@@ -7,6 +7,13 @@
 - Performance is contention: a consumer waiting for a resource. A pair has two arrows when each way asks a different question. Example: ESXi slow drills down to its VMs to find the villain VM; a slow VM drills up to its host to look for saturation.
 - Drill down runs from the top of the stack to the bottom: Business Application, then Guest OS, then VM.
 - Green boxes have a performance score. Grey dashed boxes are in the model and have no score yet. Red arrows are relationships the host knows and VCF Operations does not expose.
+- An arrow from a child up to its parent says why the child goes up. The label lists only the reasons that apply, in this order:
+  - Saturation: the parent struggles and slows its children; sibling children that demand more and get more cause it.
+  - Rules: a setting or configuration of the parent.
+  - Health: instability of the parent; for CPU, a drop in frequency.
+- A parent has an engine, rules, or neither. A parent with an engine (ESXi host, Datastore) gives Saturation and Health, and may give Rules. A parent with rules and no engine of its own (Cluster, Resource pool, Port group, Distributed switch) gives Rules; Cluster and Resource pool also give Saturation, because they share out the demand of their children. A group parent (Business Application, vSphere VM Folder) gives no reason; its upward arrow looks up siblings.
+- Guest OS and VM map one to one: the VM is not the parent of the Guest OS, so the arrow from Guest OS to VM reads Contention, Rules.
+- Resource pool to ESXi host is child to parent: the pool's limit is a rule, and the hosts' room is their saturation. Port group to ESXi host spans the hosts of the port group's VMs and is not child to parent.
 - Level 2 flows (one per object and technology) open from a box here; see the question map in [`sp5-framework/performance/performance-management`](README.md).
 
 ## Diagram
@@ -39,17 +46,17 @@ flowchart TD
   pg -->|"Victims, Villains"| vm
   vm -->|"Is OS slow?"| gos
   gos -->|"Siblings"| app
-  esxi -->|"Sibling + Rules"| cluster
-  rp -->|"Sibling + Rules"| cluster
-  rp -->|"limit set: room on hosts?"| esxi
-  vm -->|"Parent Saturation, Sibling + Rules"| esxi
+  esxi -->|"Saturation, Rules"| cluster
+  rp -->|"Saturation, Rules"| cluster
+  rp -->|"Saturation, Rules"| esxi
+  vm -->|"Saturation, Rules, Health"| esxi
   ds -->|"Victims, Villains"| esxi
-  pg -->|"Sibling + Rules"| dvs
+  pg -->|"Rules"| dvs
   pg -->|"hosts of its VMs"| esxi
-  vm -->|"limits, shares"| rp
-  vm -->|"disk latency"| ds
-  vm -->|"Sibling + Rules"| pg
-  gos -->|"Is VM slow?"| vm
+  vm -->|"Saturation, Rules"| rp
+  vm -->|"Saturation, Rules, Health"| ds
+  vm -->|"Rules"| pg
+  gos -->|"Contention, Rules"| vm
   app -->|"Is OS slow?"| gos
   folder -->|"Is OS slow?"| gos
   k8s -->|"Is OS slow?"| gos
@@ -87,17 +94,17 @@ flowchart TD
 | `pg-vm` | Port group | VM (virtual motherboard) | Victims, Villains | no |
 | `vm-gos` | VM (virtual motherboard) | Guest OS | Is OS slow? | no |
 | `gos-app` | Guest OS | Business Application | Siblings | no |
-| `esxi-cluster` | ESXi host | Cluster | Sibling + Rules | no |
-| `rp-cluster` | Resource pool | Cluster | Sibling + Rules | no |
-| `rp-esxi` | Resource pool | ESXi host | limit set: room on hosts? | yes |
-| `vm-esxi` | VM (virtual motherboard) | ESXi host | Parent Saturation, Sibling + Rules | no |
+| `esxi-cluster` | ESXi host | Cluster | Saturation, Rules | no |
+| `rp-cluster` | Resource pool | Cluster | Saturation, Rules | no |
+| `rp-esxi` | Resource pool | ESXi host | Saturation, Rules | yes |
+| `vm-esxi` | VM (virtual motherboard) | ESXi host | Saturation, Rules, Health | no |
 | `ds-esxi` | Datastore | ESXi host | Victims, Villains | no |
-| `pg-dvs` | Port group | Distributed switch | Sibling + Rules | no |
+| `pg-dvs` | Port group | Distributed switch | Rules | no |
 | `pg-esxi` | Port group | ESXi host | hosts of its VMs | yes |
-| `vm-rp` | VM (virtual motherboard) | Resource pool | limits, shares | no |
-| `vm-ds` | VM (virtual motherboard) | Datastore | disk latency | no |
-| `vm-pg` | VM (virtual motherboard) | Port group | Sibling + Rules | no |
-| `gos-vm` | Guest OS | VM (virtual motherboard) | Is VM slow? | no |
+| `vm-rp` | VM (virtual motherboard) | Resource pool | Saturation, Rules | no |
+| `vm-ds` | VM (virtual motherboard) | Datastore | Saturation, Rules, Health | no |
+| `vm-pg` | VM (virtual motherboard) | Port group | Rules | no |
+| `gos-vm` | Guest OS | VM (virtual motherboard) | Contention, Rules | no |
 | `app-gos` | Business Application | Guest OS | Is OS slow? | no |
 | `folder-gos` | vSphere VM Folder | Guest OS | Is OS slow? | no |
 | `k8s-gos` | Kubernetes | Guest OS | Is OS slow? | no |
@@ -117,7 +124,7 @@ The chart boxes show only the object name. Everything else about an object is in
 | VM (virtual motherboard) | VirtualMachine | Contention of vCPU, memory, disk and network |
 | Guest OS | Windows or Linux | Slow inside the OS, or caused by the VM |
 | Business Application | Business application | Tier score is the average of its members; the application score is the worst tier |
-| Datastore | Datastore | Disk latency reaches the VM |
+| Datastore | Datastore | Parent with an engine: the file system is passive, the engine is the array behind a LUN, or vSAN on its ESXi hosts; disk latency reaches the VM |
 | Datastore cluster | StoragePod | In the model, no line yet: vSAN is the priority for VMware Cloud Foundation |
 | Port group | DistributedVirtualPortgroup | Spans the hosts of its VMs; Rx drops have their own flow |
 | Distributed switch | VmwareDistributedVirtualSwitch | Two sides: port groups (VM) and host NICs (ESXi) |
@@ -196,17 +203,17 @@ relationships:
 - {id: pg-vm, from: pg, to: vm, question: "Victims, Villains", host_only: false}
 - {id: vm-gos, from: vm, to: gos, question: "Is OS slow?", host_only: false}
 - {id: gos-app, from: gos, to: app, question: "Siblings", host_only: false}
-- {id: esxi-cluster, from: esxi, to: cluster, question: "Sibling + Rules", host_only: false}
-- {id: rp-cluster, from: rp, to: cluster, question: "Sibling + Rules", host_only: false}
-- {id: rp-esxi, from: rp, to: esxi, question: "limit set: room on hosts?", host_only: true}
-- {id: vm-esxi, from: vm, to: esxi, question: "Parent Saturation, Sibling + Rules", host_only: false}
+- {id: esxi-cluster, from: esxi, to: cluster, question: "Saturation, Rules", host_only: false}
+- {id: rp-cluster, from: rp, to: cluster, question: "Saturation, Rules", host_only: false}
+- {id: rp-esxi, from: rp, to: esxi, question: "Saturation, Rules", host_only: true}
+- {id: vm-esxi, from: vm, to: esxi, question: "Saturation, Rules, Health", host_only: false}
 - {id: ds-esxi, from: ds, to: esxi, question: "Victims, Villains", host_only: false}
-- {id: pg-dvs, from: pg, to: dvs, question: "Sibling + Rules", host_only: false}
+- {id: pg-dvs, from: pg, to: dvs, question: "Rules", host_only: false}
 - {id: pg-esxi, from: pg, to: esxi, question: "hosts of its VMs", host_only: true}
-- {id: vm-rp, from: vm, to: rp, question: "limits, shares", host_only: false}
-- {id: vm-ds, from: vm, to: ds, question: "disk latency", host_only: false}
-- {id: vm-pg, from: vm, to: pg, question: "Sibling + Rules", host_only: false}
-- {id: gos-vm, from: gos, to: vm, question: "Is VM slow?", host_only: false}
+- {id: vm-rp, from: vm, to: rp, question: "Saturation, Rules", host_only: false}
+- {id: vm-ds, from: vm, to: ds, question: "Saturation, Rules, Health", host_only: false}
+- {id: vm-pg, from: vm, to: pg, question: "Rules", host_only: false}
+- {id: gos-vm, from: gos, to: vm, question: "Contention, Rules", host_only: false}
 - {id: app-gos, from: app, to: gos, question: "Is OS slow?", host_only: false}
 - {id: folder-gos, from: folder, to: gos, question: "Is OS slow?", host_only: false}
 - {id: k8s-gos, from: k8s, to: gos, question: "Is OS slow?", host_only: false}
