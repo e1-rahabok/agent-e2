@@ -47,7 +47,7 @@ The chart boxes show only the name. Meaning is the author's text of the box. The
 | Capacity | Capacity | Is there enough resource for the future? | Demand can change faster than supply. |
 
 ## Next flow of each box
-All links below are Claude's proposal, pending the author's confirmation.
+The author confirmed all six links on 2026-12-22 with the word "Confirm."
 - Present Health: the Health section of the Book, [`sp5-framework/concepts/health-check`](health-check.md).
 - Future Health: the Health section of the Book, [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md).
 - Is it up?: the Availability pillar, [`sp5-framework/concepts/health-check`](health-check.md), section Availability checks.
@@ -95,7 +95,6 @@ source:
   path: 'Health Check.drawio, the author, 2026-12-22'
 corrections: []
 review_notes:
-- "Next flow of each box, all six links: Claude's proposal, pending the author's confirmation."
 - "Boxes table, Pillar and Question columns, and Definition line on no task and no actor: Claude's reading, pending the author's confirmation."
 - "Definition, mapping to pillars (Claude's reading): confirm that Present Health is availability, performance and security, and that Configuration, Compliance and Efficiency stay out of Level 0."
 status: draft
