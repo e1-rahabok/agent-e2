@@ -1,0 +1,68 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="8GPp7qfvcTf6rnhK8nMj">
+    <mxGraphModel dx="2334" dy="1615" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-3" edge="1" parent="1" source="83iWL3FvmB6BaRMxQ9f3-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidEdgeSpacing=14;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="83iWL3FvmB6BaRMxQ9f3-2" value="Risk">
+          <mxGeometry relative="1" x="-0.2926" as="geometry">
+            <Array as="points">
+              <mxPoint x="41" y="-24" />
+              <mxPoint x="41" y="-21" />
+            </Array>
+            <mxPoint x="34" y="-24" as="sourcePoint" />
+            <mxPoint x="154" y="-24" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-5" edge="1" parent="1" source="83iWL3FvmB6BaRMxQ9f3-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidEdgeSpacing=14;" target="83iWL3FvmB6BaRMxQ9f3-4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=#9DB8F2;strokeWidth=1;arcSize=18;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Present Health" vertex="1">
+          <mxGeometry height="60" width="120" x="-348" y="-54" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-11" edge="1" parent="1" source="83iWL3FvmB6BaRMxQ9f3-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidEdgeSpacing=14;" target="83iWL3FvmB6BaRMxQ9f3-10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-2" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Future Health" vertex="1">
+          <mxGeometry height="60" width="120" x="309" y="-51" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-7" edge="1" parent="1" source="83iWL3FvmB6BaRMxQ9f3-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidEdgeSpacing=14;" target="83iWL3FvmB6BaRMxQ9f3-6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-4" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Is it up?" vertex="1">
+          <mxGeometry height="60" width="120" x="-348" y="126" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-9" edge="1" parent="1" source="83iWL3FvmB6BaRMxQ9f3-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=blockThin;endFill=1;endSize=7;libavoidRouting=1;libavoidEdgeSpacing=14;" target="83iWL3FvmB6BaRMxQ9f3-8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-6" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Is it fast?" vertex="1">
+          <mxGeometry height="60" width="120" x="-348" y="306" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-8" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Is it safe?" vertex="1">
+          <mxGeometry height="60" width="120" x="-348" y="486" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-10" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="Capacity" vertex="1">
+          <mxGeometry height="60" width="120" x="309" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=13;fontColor=#1B1F24;" value="Is it sufficiently resourced for future, as demand can change faster than supply." vertex="1">
+          <mxGeometry height="57" width="175" x="314" y="189" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=13;fontColor=#1B1F24;" value="This is the basic.&lt;div&gt;If system is down, you do not have performance or security problem. The hacker cannot enter your company as your gateway is dead.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="57" width="315" x="-265" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=13;fontColor=#1B1F24;" value="Just because a system is up, does not mean it&#39;s performing. Performance troubleshooting is different to availability troubleshooting. Performance uses 3 types of metrics (contention as primary, consumption as secondary, and context as informational)" vertex="1">
+          <mxGeometry height="70" width="295" x="-265" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-15" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=13;fontColor=#1B1F24;" value="Just because it&#39;s up and running well, doesn&#39;t mean it&#39;s secure. While you may not be hacked yet, it&#39;s a real and present danger.&amp;nbsp;" vertex="1">
+          <mxGeometry height="57" width="305" x="-265" y="546" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-17" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=13;fontColor=#1B1F24;" value="Just because all is good today, doesn&#39;t mean it will be good tomorrow. Is there a risk?" vertex="1">
+          <mxGeometry height="57" width="281" x="11" y="-7" as="geometry" />
+        </mxCell>
+        <mxCell id="83iWL3FvmB6BaRMxQ9f3-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;fontSize=13;fontColor=#1B1F24;" value="There are 2 aspects of health. The present time, and the future. Real and Risk. Actual and Potential. You need to manage both as you need to be proactive." vertex="1">
+          <mxGeometry height="57" width="660" x="-280" y="-200" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
