@@ -24,6 +24,7 @@
 - Down and slow are troubleshooting. Breached is a forensic investigation, not troubleshooting.
 - The three orders are the same as the availability, performance and security steps of the health check: reactive enters one pillar directly; proactive walks all four.
 - Proactive: the health check (its four questions in order: availability, performance, security, capacity). It is a superset of reactive, because nobody knows yet whether there is a problem.
+  - Two types of health check (the author, 2026-12-22): by the system, daily; by a human, a VMware System Admin, ideally twice a day (start of the working day, before leaving the office), and the human adds the weekly and monthly cadence.
   - Daily: a morning health check of configuration and state, with remediation by rules IT sets; important but not urgent symptoms, reviewed top down by someone who knows the environment.
   - Weekly: deeper analysis over a longer data range.
   - Monthly: overall performance analysis and baselining, covering consumer and provider.
@@ -35,7 +36,7 @@
 - The checks must cover every manual check done today: automate the whole checklist.
 - The rules are finite and known: the logic experts use to troubleshoot performance can be automated. Most remediation is moving VMs out of a cluster, which needs no AI and can be automated too.
 - Daily check plus remediation, verified by a human, leaves the team free for corner cases.
-- The check is short, a few minutes when there is no problem, so it runs twice a day: start and end of the day. A problem it finds turns into troubleshooting, which takes as long as the problem needs.
+- The check is short, a few minutes when there is no problem, so a human runs it twice a day, at the start of the working day and before leaving the office (the author, 2026-12-22); the system runs its own check daily. A problem it finds turns into troubleshooting, which takes as long as the problem needs.
 
 ## Day-to-day order
 - The day-to-day order is the order of the health check: availability, performance, security, capacity, with configuration and known bugs as the drill-down under each. The reasons: [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks.
@@ -54,7 +55,7 @@
   - 08:00-09:00: an automatic health optimization script runs and flags VCF components it cannot remediate.
   - 09:00-09:30: a human expert reviews the script outcome and the daily dashboard, including the alert trend.
   - 09:30-10:00: the team prepares the environment for the day's expected load, for example by approving rebalancing between clusters.
-- Cadence by item: critical business applications twice daily (minimum), tracked by both the application and infrastructure teams; daily check twice daily; NOC screens now; log analysis daily; alerts as they come.
+- Cadence by item: critical business applications twice daily (minimum), tracked by both the application and infrastructure teams; the human check twice daily and the system check daily; NOC screens now; log analysis daily; alerts as they come.
 - Week-to-year: deep analysis and long-term planning by the Level 2 team, covering capacity, performance and configuration.
 
 ## NOC live screen and daily check
@@ -168,6 +169,7 @@ source:
   document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)
   path: 'Your Private Cloud > SP5 Framework: Process (Proactive Operations, Day-to-day Operations, Real Time, Daily, Optimize, VM Life Cycle); SP5 Framework: Pillars (pillar per phase table). vSphere 9.1: Proactive HA Failures (p. 1964), Configure Proactive HA (p. 1987: a provider notifies vCenter of a host health degradation), health update provider privileges (p. 1784: hardware vendors notify vCenter of Proactive HA events)'
 corrections: []
-review_notes: []
+review_notes:
+- "Two types of health check, Daily line and Day-to-day order: the line 'the human adds the weekly and monthly cadence' maps the author's answer onto the Daily, Weekly and Monthly list; the mapping is Claude's reading, pending the author."
 status: draft
 ```
