@@ -3,7 +3,7 @@
 ## Definition
 - Level 1 of the performance pillar is a relationship diagram, not a flow. It is the map of the end to end performance troubleshooting: which object you look at, and which object you look at next.
 - Arrow: from the object you look at to the object you look at next. The label says what you look for there.
-- Cluster Performance (%) and ESXi Performance (%) are scored from the contention of their VMs. That is how they are read, not how they impact.
+- Cluster Performance (%), ESXi Performance (%) and Resource Pool Performance (%) are scored from the contention of their VMs. That is how they are read, not how they impact. Resource Pool Performance (%) is the average of the VM Performance (%) of the VMs in the pool and in its child pools.
 - Performance is contention: a consumer waiting for a resource. A pair has two arrows when each way asks a different question. Example: ESXi slow drills down to its VMs to find the villain VM; a slow VM drills up to its host to look for saturation.
 - Drill down runs from the top of the stack to the bottom: Business Application, then Guest OS, then VM.
 - Green boxes have a performance score. Grey dashed boxes are in the model and have no score yet. Red arrows are relationships the host knows and VCF Operations does not expose.
@@ -136,7 +136,7 @@ The chart boxes show only the object name. Everything else about an object is in
 |---|---|---|
 | Cluster | Cluster Performance (%) | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
 | ESXi host | ESXi Performance (%) | [`vsphere/architecture/provider-consumer`](../../vsphere/architecture/provider-consumer.md) |
-| Resource pool | Yes | [`vsphere/object-types/resource-pool/resource-pool-design`](../../vsphere/object-types/resource-pool/resource-pool-design.md) |
+| Resource pool | Resource Pool Performance (%) | [`vsphere/object-types/resource-pool/resource-pool-design`](../../vsphere/object-types/resource-pool/resource-pool-design.md) |
 | VM (virtual motherboard) | VM Performance (%) | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
 | Guest OS | Guest OS Performance (%) | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
 | Business Application | Tier and application scores | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
@@ -163,7 +163,7 @@ The chart boxes show only the object name. Everything else about an object is in
 
 ## Misconceptions
 - "Read the diagram top to bottom as one flow" → it is a map of relationships; each arrow is one question you ask next, and a pair has two arrows because each way asks a different one.
-- "A host or cluster has its own contention" → their Performance (%) is scored from the contention of their VMs.
+- "A host, cluster or resource pool has its own contention" → their Performance (%) is scored from the contention of their VMs.
 
 ## Metadata
 ```yaml
