@@ -10,10 +10,10 @@
 ```mermaid
 flowchart TD
   subgraph Problem
-    S1[1. Kernel latency (KAVG)]
-    S2[2. Queue latency (QAVG)]
-    S3[3. Device latency (DAVG)]
-    S4[4. Total latency (GAVG)]
+    S1["1. Kernel latency (KAVG)"]
+    S2["2. Queue latency (QAVG)"]
+    S3["3. Device latency (DAVG)"]
+    S4["4. Total latency (GAVG)"]
     S5[5. Normalized Latency]
     S6[6. IOPS of the top VMs]
     S7[7. Throughput of the top VMs]

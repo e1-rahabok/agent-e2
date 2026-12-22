@@ -9,7 +9,7 @@
 ```mermaid
 flowchart TD
   subgraph Problem
-    S1[1. VM Performance (%)]
+    S1["1. VM Performance (%)"]
     S2[2. CPU slow]
     S3[3. Memory slow]
     S4[4. Storage slow]

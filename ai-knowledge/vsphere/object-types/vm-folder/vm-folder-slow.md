@@ -12,7 +12,7 @@
 ```mermaid
 flowchart TD
   subgraph Problem
-    S1[1. VM Performance (%) of each member]
+    S1["1. VM Performance (%) of each member"]
     S2[2. Sub-metric of each member that is not green]
   end
   S1 & S2 --> S3[3. Active alerts]

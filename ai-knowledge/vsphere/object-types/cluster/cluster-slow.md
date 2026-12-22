@@ -9,7 +9,7 @@
 ```mermaid
 flowchart TD
   subgraph Problem
-    S1[1. Cluster Performance (%)]
+    S1["1. Cluster Performance (%)"]
     S2[2. CPU slow]
     S3[3. Depth: Worst VM memory latency]
     S4[4. Depth: Worst VM disk latency]
