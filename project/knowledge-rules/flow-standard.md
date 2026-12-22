@@ -8,17 +8,19 @@ A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, 
 
 The author's definition (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)):
 
-- L0: Overall. Concept.
+- L0: Overall. Concept
 - L1: Pillars of Operations. Example: Performance Management.
 - L2: Object Type. Example: VM Slow.
 - L3: Technology. Example: VM CPU Slow.
+
+The author's answers of the same day (recorded in [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)), word for word: a Level 3 flow is named "Object Technology slow" ("Agree"); on flows that point to each other, "Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3." (Claude's reading: Level 2 flows may point to each other and Level 3 flows to each other); Windows and Linux slow are Level 2 ("Level 2"); rename the technology files ("BTW, go ahead rename them").
 
 The author's words (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)): "Level 2 is mixing with "Level 3". A VM Slow is level 2. It then call the 4 tech slow: VM CPU Slow, VM Memory Slow, VM Storage Slow, and VM Network Slow."
 
 Claude's reading, pending the author's word:
 - Level 3 flows call a technology of an object. The detailed metrics of a technology (CPU Ready, disk latency and the like) belong to its Level 3 flow. A Level 2 flow does not repeat them, and calls the Level 3 flow instead.
 - The phases below apply to a Level 2 flow. What its problem steps measure is open: they read the metrics that tell which Level 3 flow to call.
-- Whether the Windows and Linux flows are Level 3 is open.
+- A Level 3 flow names its object and its technology, so ESXi CPU slow and VM CPU slow are two flows. The author ruled the renaming of today's technology files ("BTW, go ahead rename them"); another change does it. Windows slow and Linux slow are Level 2 flows and are not yet in the list above.
 - This page does not yet state the shape of a Level 3 flow.
 
 ## The rules

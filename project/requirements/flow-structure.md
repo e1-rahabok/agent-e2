@@ -174,7 +174,9 @@ Why: the rules of a flow's order sit in four requirements and a review list; a n
 Source: DESIGN-2; the author, 2026-12-22: "Document this standard or approach. Add to Agent E2 and Isvara.io." (the Isvara.io part is a requirement of isvara's, written after the author confirms its placement).
 
 The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)): "Level 2 is mixing with "Level 3". A VM Slow is level 2. It then call the 4 tech slow: VM CPU Slow, VM Memory Slow, VM Storage Slow, and VM Network Slow."
-- So the standard states the three levels and that a Level 2 flow calls the Level 3 flows without repeating their metrics. Claude's reading, pending the author's word: what a Level 2 flow measures first is open, and so is whether the Windows and Linux flows are Level 3. The VM slow flow on main still holds the technology metrics as problem steps (15), which is the mix the author names; it changes after the author's answer.
+- So the standard states the three levels and that a Level 2 flow calls the Level 3 flows without repeating their metrics.
+- The author's answers (recorded in the workspace's [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)): a Level 3 flow is named "Object Technology slow" ("Agree"); on flows that point to each other, "Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3."; Windows and Linux slow are Level 2 ("Level 2"); the technology files are renamed ("BTW, go ahead rename them"), by another change.
+- Claude's reading, pending the author's word: what the problem steps of a Level 2 flow measure is open; the VM slow flow on main still holds the technology metrics as 15 problem steps, which is the mix the author names, and it changes after the author answers that.
 
 - Given the rules of R-E2-058 to R-E2-060
 - When a writer or a model builds or reviews a Level 2 flow
