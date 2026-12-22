@@ -13,7 +13,7 @@ The author's definition (2026-12-22, recorded in the workspace's [2026-12-22-lev
 - L2: Object Type. Example: VM Slow.
 - L3: Technology. Example: VM CPU Slow.
 
-The author's answers of the same day (recorded in [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)), word for word: a Level 3 flow is named "Object Technology slow" ("Agree"); hand-offs between flows of the same level are allowed ("Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3."); Windows and Linux slow are Level 2 ("Level 2"); rename the technology files ("BTW, go ahead rename them").
+The author's answers of the same day (recorded in [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)), word for word: a Level 3 flow is named "Object Technology slow" ("Agree"); on flows that point to each other, "Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3." (Claude's reading: Level 2 flows may point to each other and Level 3 flows to each other); Windows and Linux slow are Level 2 ("Level 2"); rename the technology files ("BTW, go ahead rename them").
 
 The author's words (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)): "Level 2 is mixing with "Level 3". A VM Slow is level 2. It then call the 4 tech slow: VM CPU Slow, VM Memory Slow, VM Storage Slow, and VM Network Slow."
 
