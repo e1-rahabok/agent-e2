@@ -77,7 +77,7 @@ else:
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 305 |
+| knowledge files | 306 |
 | flow files | 34 |
 | files each flow reaches, all links, fewest | 295 |
 | files each flow reaches, all links, most | 296 |
