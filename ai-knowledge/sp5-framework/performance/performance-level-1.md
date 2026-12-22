@@ -13,7 +13,7 @@
   - Health: instability of the parent; for CPU, a drop in frequency.
 - A parent has an engine, rules, or neither. A parent with an engine (ESXi host, Datastore) gives Saturation and Health, and may give Rules. A parent with rules and no engine of its own (Cluster, Resource pool, Port group, Distributed switch) gives Rules; Cluster and Resource pool also give Saturation, because they share out the demand of their children. A group parent (Business Application, vSphere VM Folder) gives no reason; its upward arrow looks up siblings.
 - Guest OS and VM map one to one: the VM is not the parent of the Guest OS, so the arrow from Guest OS to VM reads Contention, Rules.
-- Resource pool to ESXi host and Port group to ESXi host span hosts; they are not child to parent.
+- Resource pool to ESXi host is child to parent: the pool's limit is a rule, and the hosts' room is their saturation. Port group to ESXi host spans the hosts of the port group's VMs and is not child to parent.
 - Level 2 flows (one per object and technology) open from a box here; see the question map in [`sp5-framework/performance/performance-management`](README.md).
 
 ## Diagram
