@@ -90,7 +90,7 @@ else:
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
 | flow files that name a threshold id | 3 |
-| flow files that name a metric key | 21 |
+| flow files that name a metric key | 22 |
 <!-- flow_closure:end -->
 
 - What a cut into one skill for each flow meets, by the measure in the table:
