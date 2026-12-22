@@ -139,6 +139,9 @@ Claude's reading, pending the author's word. It is not the author's rule until t
 The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-alerts-and-build.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-alerts-and-build.md)): asked whether an alert is the first cause step, "Yes". Asked whether to keep the 15 problem steps of VM slow, "no limit. Can be 100 if needed." And: "Go ahead and build".
 - So an alert, a vCenter alarm or a VCF Operations alert, is the first cause step, and the number of problem steps has no limit.
 
+The author's answer (2026-12-22, recorded in the workspace's [2026-12-22-expandable-reservation-step.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-expandable-reservation-step.md)): asked whether to add the expandable reservation step to the resource pool flow, "Yes. Expandable reservation is a setting".
+- So resource pool slow has one setting step for the Fixed or Expandable setting of the pool and its parents, after the reservations step.
+
 Test scenarios:
 - T-E2-059b (anywhere, automated, written in project/tools/test_flow_steps.py): a flow whose steps carry `phase` fails the check when a problem step is not a metric, the phases are out of order, the first cause step is not an alarm, or the closing steps do not end with a log search and a known-bug search.
 - T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the metric steps first, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
