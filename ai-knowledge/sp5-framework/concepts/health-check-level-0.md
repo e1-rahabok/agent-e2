@@ -39,7 +39,7 @@ The chart boxes show only the name. The author's words for each box are here, un
 
 | Box | The author's words |
 |---|---|
-| Present Health | "There are 2 aspects of health. The present time, and the future. Real and Risk. Actual and Potential. You need to manage both as you need to be proactive." |
+| Present Health | No text of its own in the drawing. The sentence over the whole drawing, "There are 2 aspects of health. The present time, and the future. Real and Risk. Actual and Potential. You need to manage both as you need to be proactive.", is quoted in Definition. Claude's reading: Present Health is the real, actual aspect. |
 | Future Health | "Just because all is good today, doesn't mean it will be good tomorrow. Is there a risk?" |
 | Is it up? | "This is the basic. If system is down, you do not have performance or security problem. The hacker cannot enter your company as your gateway is dead." |
 | Is it fast? | "Just because a system is up, does not mean it's performing. Performance troubleshooting is different to availability troubleshooting. Performance uses 3 types of metrics (contention as primary, consumption as secondary, and context as informational)" |
