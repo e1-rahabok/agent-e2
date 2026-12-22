@@ -71,13 +71,13 @@ else:
 - Keep [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Cutting Agent E2 into skills and answer quality
-- Measured at commit a2ae3f6 with `python3 project/tools/flow_closure.py --table --commit a2ae3f6`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
+- Measured at commit 385bafc with `python3 project/tools/flow_closure.py --table --commit 385bafc`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
 
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 307 |
+| knowledge files | 308 |
 | flow files | 34 |
 | files each flow reaches, all links, fewest | 298 |
 | files each flow reaches, all links, most | 299 |
