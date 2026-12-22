@@ -165,3 +165,24 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 Test scenarios:
 - T-E2-060a (anywhere, automated, written in project/tools/test_flow_steps.py): each fault in the list above fails the check.
 
+### R-E2-061 The standard of a Level 2 flow is written in one place
+
+Milestone: M4.5.
+
+Why: the rules of a flow's order sit in four requirements and a review list; a new author or a model that builds the flow of a ninth object needs one page that says what to write, in what order, and shows an example.
+
+Source: DESIGN-2; the author, 2026-12-22: "Document this standard or approach. Add to Agent E2 and Isvara.io." (the Isvara.io part is a requirement of isvara's, written after the author confirms its placement).
+
+The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)): "Level 2 is mixing with "Level 3". A VM Slow is level 2. It then call the 4 tech slow: VM CPU Slow, VM Memory Slow, VM Storage Slow, and VM Network Slow."
+- So the standard states the three levels and that a Level 2 flow calls the Level 3 flows without repeating their metrics. Claude's reading, pending the author's word: what a Level 2 flow measures first is open, and so is whether the Windows and Linux flows are Level 3. The VM slow flow on main still holds the technology metrics as problem steps (15), which is the mix the author names; it changes after the author's answer.
+
+- Given the rules of R-E2-058 to R-E2-060
+- When a writer or a model builds or reviews a Level 2 flow
+- Then [flow-standard.md](../knowledge-rules/flow-standard.md) states the rules once, with the steps to build a flow of an object and a worked example drawn from a real flow
+- And it states the author's definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow calls the Level 3 flows
+- And it links to R-E2-058 to R-E2-060 for the author's words and marks Claude's design as Claude's
+- And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
+
+Test scenarios:
+- T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
+- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the author's words.
