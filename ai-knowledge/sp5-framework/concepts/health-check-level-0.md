@@ -1,10 +1,10 @@
 # Health check Level 0: the starting line
 
 ## Definition
-- Health has two aspects: the present and the future. The present is real and actual. The future is risk and potential. Manage both to be proactive.
-- Level 0 is the concept map of health. It names no task and no actor. It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
+- Author's words: there are 2 aspects of health, the present time and the future. Real and Risk. Actual and Potential. Manage both to be proactive.
+- Level 0 is the concept map of health. It names no task and no actor (Claude's reading). It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
 - Present Health has three questions, asked in this order: is it up, is it fast, is it safe. Future Health has one: capacity. The order matches [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks.
-- Arrow: from one question to the next one asked. The one label is Risk, on the arrow from Present Health to Future Health: a good present does not make a good future.
+- Arrow: from one question to the next one asked. The one label is Risk, on the arrow from Present Health to Future Health: the author's box text reads "just because all is good today, doesn't mean it will be good tomorrow".
 - Mapping to pillars (Claude's reading, to confirm): Is it up? is availability, Is it fast? is performance, Is it safe? is security, Capacity is capacity. Configuration, Compliance and Efficiency are not drawn; [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md) places the first two under risk.
 
 ## Diagram
@@ -35,22 +35,25 @@ flowchart TD
 | `future-capacity` | Future Health | Capacity | none |
 
 ## Boxes
-The chart boxes show only the name. This table gives each box its pillar, its question and its meaning.
+The chart boxes show only the name. Meaning is the author's text of the box. The Pillar and Question columns are Claude's reading, to confirm with the author.
 
-| Box | Pillar | Question | Meaning |
+| Box | Pillar (Claude's reading) | Question (Claude's reading) | Meaning (author's text) |
 |---|---|---|---|
-| Present Health | none | Is the environment healthy now? | Real, actual problems at this time. |
-| Future Health | none | Is there a risk? | Good today does not mean good tomorrow. Potential problems that have not happened yet. |
+| Present Health | none | Is the environment healthy now? | Real. Actual. The present time. |
+| Future Health | none | Is there a risk? | Just because all is good today, it does not mean it will be good tomorrow. Is there a risk? Risk and potential. |
 | Is it up? | Availability | Is the system up? | The basic check. A system that is down has no performance or security problem, and an attacker cannot enter through a dead gateway. |
 | Is it fast? | Performance | Is the system performing? | Up does not mean performing. Performance troubleshooting differs from availability troubleshooting. Performance reads three metric types: contention (primary), consumption (secondary), context (informational). |
 | Is it safe? | Security | Is the system secure? | Up and running well does not mean secure. Not being hacked yet is still a real and present danger. |
 | Capacity | Capacity | Is there enough resource for the future? | Demand can change faster than supply. |
 
 ## Next flow of each box
-- Is it up?: availability flows ([`sp5-framework/concepts/health-check`](health-check.md), Availability checks).
-- Is it fast?: the Level 1 map of the performance pillar, [`sp5-framework/performance/performance-level-1`](../performance/performance-level-1.md).
-- Is it safe?: the security checks of the health check; no map yet.
-- Capacity: [`sp5-framework/capacity/capacity-management`](../capacity/README.md).
+All links below are Claude's proposal, pending the author's confirmation.
+- Present Health: the Health section of the Book, [`sp5-framework/concepts/health-check`](health-check.md).
+- Future Health: the Health section of the Book, [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md).
+- Is it up?: the Availability pillar, [`sp5-framework/concepts/health-check`](health-check.md), section Availability checks.
+- Is it fast?: the Performance pillar, [`sp5-framework/performance/performance-level-1`](../performance/performance-level-1.md).
+- Is it safe?: the Security checks of [`sp5-framework/concepts/health-check`](health-check.md).
+- Capacity: the Capacity pillar, [`sp5-framework/capacity/capacity-management`](../capacity/README.md).
 
 ## Metadata
 ```yaml
@@ -92,6 +95,8 @@ source:
   path: 'Health Check.drawio, the author, 2026-12-22'
 corrections: []
 review_notes:
+- "Next flow of each box, all six links: Claude's proposal, pending the author's confirmation."
+- "Boxes table, Pillar and Question columns, and Definition line on no task and no actor: Claude's reading, pending the author's confirmation."
 - "Definition, mapping to pillars (Claude's reading): confirm that Present Health is availability, performance and security, and that Configuration, Compliance and Efficiency stay out of Level 0."
 status: draft
 ```
