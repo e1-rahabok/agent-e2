@@ -8,7 +8,7 @@
 ## Files
 | File | Where | What it holds | Source |
 |---|---|---|---|
-| `vmkernel.log` | ESXi host, `/var/log/vmkernel.log` | VMkernel activity of the VMs and the host: device discovery, storage and network devices and drivers, VM start | vSphere 9.0 documentation, ESX Log File Locations; Broadcom KB 306962 |
+| `vmkernel.log` | ESXi host, `/var/log/vmkernel.log` | VMkernel activity related to the VMs and the host | vSphere 9.0 documentation, ESX Log File Locations; Broadcom KB 306962 |
 | `vmkwarning.log` | ESXi host, `/var/log/vmkwarning.log` | The warning lines of the VMkernel | vSphere 9.0 documentation, ESX Log File Locations |
 | `hostd.log` | ESXi host, `/var/log/hostd.log` | The host agent that manages the host and its VMs: tasks and events of the host, requests from vCenter and the vSphere Client | vSphere 9.0 documentation, ESX Log File Locations; Broadcom KB 306962 |
 | `vpxa.log` | ESXi host, `/var/log/vpxa.log` | The agent that talks to vCenter Server, on a managed host | vSphere 9.0 documentation, ESX Log File Locations |
@@ -51,6 +51,7 @@ source:
   path: ESX Log File Locations (https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-0/vsphere-security/securing-esxi-hosts/managing-esxi-log-files/esxi-log-file-locations.html)
 corrections: []
 review_notes:
+- 'To check: the description of vmkernel.log is the 9.0 page text, "activities related to virtual machines and ESXi". KB 306962 may list more (devices, drivers, VM start); it was not readable.'
 - 'To check: the rows vobd.log, fdm.log and vpxd.log rest on Broadcom KB articles 306962, 318936, 324992 and 312194, read as search summaries on 2026-12-22. The articles need a Broadcom sign-in, so the pages were not read in full. They name no vSphere 9.1 revision. The vSphere 9.0 documentation page names none of the three files. Read the articles with a sign-in, and add the revision date.'
 status: draft
 ```
