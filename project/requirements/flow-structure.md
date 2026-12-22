@@ -210,3 +210,27 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-062a (anywhere, automated by the rules check): no active file uses an old id.
 - T-E2-062b (anywhere, automated by `retrieval_check.py`): complete reading sets are not lower than before the rename.
+
+### R-E2-063 The technology flows are complete, and one source document supports them
+
+Milestone: M4.5.
+
+Why: a Level 2 flow opens one technology flow for each technology of its object. Five of those flows did not exist, and five stopped after a few metric checks, with no causes, events, logs or known bugs. The author reviews the facts in one document before reading the charts.
+
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams."
+
+- Given the objects VM, ESXi host, cluster and resource pool, and the technologies CPU, memory, storage and network
+- When the technology flows are complete
+- Then 14 flows exist: the nine of R-E2-062, and `esxi-network-slow`, `cluster-memory-slow`, `cluster-storage-slow`, `cluster-network-slow` and `resource-pool-memory-slow`
+- And a resource pool has no storage flow and no network flow, because a pool controls CPU and memory only
+- And one note in [project/sources/](../sources) holds the facts from the Internet and the vendor documents: written in Claude's own words, each claim tagged to an entry of its Evidence section with a link, and an article that was read only as a search summary marked as such
+- And each fact that a flow takes from outside the knowledge base is in that note, and the flow names the note in `source.path`
+- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then events, the log and the Broadcom knowledge base, each of which says that the chance of a hit is low
+- And a flow takes a threshold only from the catalog; a different number in a source is reported in the note, and the flow does not use it
+- And each Level 2 flow of the ESXi host, cluster and resource pool opens the technology flow of each of its technologies
+- And the four CPU flows keep their steps and their order
+
+Test scenarios:
+- T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.
+- T-E2-063b (anywhere, automated by `retrieval_check.py`): complete reading sets are not lower than before the change.
+- T-E2-063c (anywhere, manual review): for each step taken from the note, the reviewer finds the claim in the note and opens its link.
