@@ -279,12 +279,12 @@ internal_derive:
 - vsphere/technology/storage/datastore-space-headroom
 - sp5-framework/performance/noisy-neighbour
 related:
+- vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
 source:
   document: Knowledge base
 corrections: []
 review_notes:
 - 'To check: the diagram of the author names Storage I/O Control and ESXi Drivers and Firmware as loose boxes with no arrows. Steps 4 and 6 place them; no vendor page was used for where they sit in the order.'
-- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```
