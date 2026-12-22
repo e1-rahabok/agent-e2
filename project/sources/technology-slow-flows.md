@@ -87,7 +87,7 @@
 ## Storage: causes at the cluster
 - Many hosts on one datastore or one array: too many LUNs or hosts together fill the queue of the array, while no single host looks busy [E24].
 - Hosts need the same queue settings. A host without throttling takes the slots that the others give up [E44].
-- Locks: a datastore that falls back from hardware-assisted locking to SCSI reservations locks the whole device for each metadata change. Every host waits [E4].
+- Locks: a datastore that falls back from hardware-assisted locking to SCSI reservations locks the whole device for each metadata change. Every host waits. `esxcli storage vmfs lockmode list` shows the mode of each datastore [E4].
 - Path or zoning differences between hosts: with an active-passive array, a host that does not reach every storage processor can cause path thrashing after a VM moves to it [E5].
 - Array background work, backup and replication at fixed hours: the latency repeats at the same time each day [E47].
 - Datastore cluster: if most datastores in it are slow at peak, the cluster has no spare IO left. A new datastore helps only if it brings new disks [E27].
@@ -109,7 +109,7 @@
 
 ## Network: causes at the ESXi host
 - The physical adapter is full: compare each adapter with its link speed. VMs, vMotion, vSAN and NFS share it, and one can slow the others [E30].
-- Link at the wrong speed or duplex: an adapter can come up at a lower speed than its port allows [E13].
+- Link at the wrong speed or duplex: an adapter can come up at a lower speed than its port allows [E13]. `esxcli network nic list` shows the speed of each link [E17].
 - Receive ring of the physical adapter: missed and FIFO errors mean the adapter cannot hand over packets fast enough at its ring size. The counters reset only at a reboot, so read the change, not the total [E53].
 - Receive discards per queue: short bursts, or a busy host CPU, fill one queue while the others are empty [E54].
 - Teaming: route based on physical load moves a port when an uplink stays at 75% or more for 30 seconds. The other policies do not look at load, so one uplink can be full beside an idle one [E16].
@@ -166,6 +166,7 @@
 - Memory: "ballooning swapping free memory limit", "memory admission check failed", "DRS memory imbalance", "correctable ECC", with the ESXi build.
 - Storage: "performance has deteriorated", "queue depth", "path failover latency", "snapshot consolidation stun", with the adapter driver and firmware versions.
 - Network: "receive discards", "vmnic flapping", "vmxnet3 out of buffers", with the adapter driver and firmware versions.
+- Cluster: "DRS load balancing issues VM overrides" [E40], "LUN queue depth throttling" [E44], "storage performance at set times of the day" [E47], "network packet loss DRS workload concentration" [E48], "MTU mismatch vMotion network" [E61], "packet loss top-of-rack switch" [E62].
 - Resource pool: "resource pool limit", "parent resource pool are insufficient". One article ties the second to a wrong estimate of VM overhead after a power cycle [E67].
 
 ## Numbers that differ from the catalog
@@ -203,7 +204,7 @@
 - E14: Read. vSphere 9.1 documentation, p. 1170 (traffic shaping). Same PDF as E1.
 - E15: Read. vSphere 9.1 documentation, Troubleshoot MAC Address Allocation, from p. 1275. Same PDF as E1.
 - E16: Read. vSphere 9.1 documentation, p. 1161 and 1164 (load balancing algorithms). Same PDF as E1.
-- E17: Read. vSphere 9.1 documentation, p. 1254 to 1257 (`pktcap-uw`, dropped packets). Same PDF as E1.
+- E17: Read. vSphere 9.1 documentation, p. 1251 (`esxcli network nic list`) and p. 1254 to 1257 (`pktcap-uw`, dropped packets). Same PDF as E1.
 - E18: Read. vSphere 9.1 documentation, p. 1265 to 1267 (distributed switch health check). Same PDF as E1.
 - E19: Read. Performance Best Practices for VMware vSphere 9.1 (revision 20260624), p. 33 to 34 (memory overcommit). PDF: `project/sources/vsphere-esxi-vcenter-server-91-performance-best-practices.pdf`
 - E20: Read. Performance Best Practices for VMware vSphere 9.1, p. 35 to 37 (swapping). Same PDF as E19.

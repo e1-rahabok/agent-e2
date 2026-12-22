@@ -27,7 +27,7 @@ Claude's reading of it, open to the author's correction:
 - Windows slow and Linux slow are Level 2 flows. A Level 2 flow can open them as a side step.
 - Open: a Level 2 flow of an object with no technology of its own (datastore, port group, distributed switch, VM folder) keeps its metrics until the author says otherwise.
 - Built for VM slow: it has the VM Performance (%) step and four technology steps (CPU, Memory, Storage, Network slow) in its problem group, and the VM metrics sit in the first steps of the four Level 3 flows.
-- Built for ESXi host, cluster and resource pool: each opens its CPU slow flow, and the ESXi host also opens its Memory slow and Storage slow flows. Where no Level 3 flow exists (cluster and pool memory and disk, ESXi network), the metric steps stay in the Level 2 flow. Open for the author.
+- Built for ESXi host, cluster and resource pool: each opens the slow flow of each of its technologies. The ESXi host and the cluster have four (CPU, Memory, Storage, Network); a resource pool has two (CPU, Memory), because it divides nothing else. The 14 technology flows are written from one source note, [technology-slow-flows.md](../sources/technology-slow-flows.md) (R-E2-063).
 - Not yet changed: datastore, port group, distributed switch and VM folder keep their metrics.
 
 ## The rules

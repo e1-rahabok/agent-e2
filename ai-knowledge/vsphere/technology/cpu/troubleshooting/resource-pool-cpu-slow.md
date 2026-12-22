@@ -25,7 +25,7 @@ flowchart TD
 3. Shares against sibling pools (ResourcePool). Shares act only under contention, and only on the CPU that reservations leave ([`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares); a host that is not busy makes them irrelevant. Compare the shares of the pool with its siblings: if Gold should get twice the CPU of Silver, its shares must give twice. With Scalable Shares off, a pool has one fixed value divided among all its VMs: the more VMs in the pool, the less each gets, while a sibling VM keeps its full shares. With Scalable Shares on, the pool's shares follow its VMs. Pools and VMs on one level are siblings by mistake: each level holds only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM. The settings apply across the cluster, so capacity and balance are read in the cluster flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md); then → step 4.
 4. Reservations of siblings and parents (ResourcePool). Shares divide only what the reservations leave. A large reservation on a sibling pool or a parent shrinks the CPU left for this pool. A reservation matters only under contention. Fixed against expandable: one expandable child pool can take all of the parent's spare reservation. → step 5.
 5. vCenter events (ResourcePool). Search the events of the cluster in the window for a change of the pool's limit, shares or reservation, and for VMs moved into or out of the pool. The chance of a hit is low, because slowness does not typically cause an event. A resource pool writes no log of its own: the logs of its VMs and hosts are read where those VMs and hosts are. → step 6.
-6. Broadcom KB articles (ResourcePool). Search for known bugs of the vSphere build with resource pool limits and shares. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+6. Broadcom KB articles (ResourcePool). Search for known bugs of the vSphere build with resource pool limits and shares. Search terms: "resource pool limit", "parent resource pool are insufficient". The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
 
 ## Order rationale
 - Where the wait sits first: a pool problem follows the pool across hosts, and a host problem follows the host. This one read picks the flow.
@@ -67,9 +67,9 @@ internal_derive:
 related: []
 source:
   document: Knowledge base synthesis of the files in internal_derive
-  path: n/a
+  path: 'project/sources/technology-slow-flows.md > CPU: open points of the four existing flows'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'', steps 5 and 6: the events about a pool change worth searching, and the Broadcom KB search terms, against field practice.'
+- 'To check: Section ''Checks, in order'', steps 5 and 6: the events about a pool change worth searching, against field practice; in step 6, the search terms come from project/sources/technology-slow-flows.md, section Known bug search terms, which rests on search summaries of Broadcom KB articles, not read in full.'
 status: draft
 ```

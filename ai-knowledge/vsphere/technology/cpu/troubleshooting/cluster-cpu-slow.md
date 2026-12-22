@@ -24,7 +24,7 @@ flowchart TD
 4. DRS (ClusterComputeResource). The Cluster DRS Score and the lowest VM DRS Scores; the migration threshold level (level 1 moves VMs only for rules and maintenance) and the automation level ([`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md)). Blockers of migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device attached to a VM, powered-on idle VMs ([`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md)). A busy host beside idle hosts, and DRS not moving VMs → the cause. → step 5.
 5. Monster VMs (VirtualMachine, ClusterComputeResource). The row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`: a VM above half the physical cores of its host. A monster VM causes contention despite low utilization. A few wide VMs can each fill a host, so both the size and the count count ([`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM; [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU). → step 6.
 6. vCenter events (ClusterComputeResource). Search the events of the cluster in the window for performance entries, especially CPU: DRS migrations, a change of the DRS settings or rules, hosts entering maintenance mode or disconnecting, HA restarts. The chance of a hit is low, because slowness does not typically cause an event. A cluster writes no log of its own. → step 7.
-7. Broadcom KB articles (ClusterComputeResource). Search for known bugs of the vCenter and ESXi builds with DRS balancing and CPU compatibility. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+7. Broadcom KB articles (ClusterComputeResource). Search for known bugs of the vCenter and ESXi builds with DRS balancing and CPU compatibility. Search term: "intermittent VM performance differences in a cluster". The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
 
 ## Order rationale
 - The VMs first: the cluster has no wait of its own, so its VMs score it, at the worst VM and the 90th percentile.
@@ -69,9 +69,9 @@ internal_derive:
 related: []
 source:
   document: Knowledge base synthesis of the files in internal_derive
-  path: n/a
+  path: 'project/sources/technology-slow-flows.md > CPU: open points of the four existing flows'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'', steps 6 and 7: the cluster events worth searching and the Broadcom KB search terms, against field practice.'
+- 'To check: Section ''Checks, in order'', steps 6 and 7: the cluster events worth searching, against field practice; in step 7, the search terms come from project/sources/technology-slow-flows.md, section CPU: open points of the four existing flows, which rests on search summaries of Broadcom KB articles, not read in full.'
 status: draft
 ```
