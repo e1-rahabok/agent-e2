@@ -42,11 +42,11 @@ The chart boxes show only the name. The table gives the pillar, the question and
 
 | Box | Pillar | Question | Meaning |
 |---|---|---|---|
-| Present Health | none | Is the environment healthy now? | Real. Actual. The present time. |
-| Future Health | none | Is there a risk? | Just because all is good today, it does not mean it will be good tomorrow. Is there a risk? Risk and potential. |
+| Present Health | none | Is the environment healthy now? | The real, actual state at this time. |
+| Future Health | none | Is there a risk? | Good today does not mean good tomorrow. This is risk and potential. |
 | Is it up? | Availability | Is the system up? | The basic check. A system that is down has no performance or security problem, and an attacker cannot enter through a dead gateway. |
-| Is it fast? | Performance | Is the system performing? | Up does not mean performing. Performance troubleshooting differs from availability troubleshooting. Performance reads three metric types: contention (primary), consumption (secondary), context (informational). |
-| Is it safe? | Security | Is the system secure? | Up and running well does not mean secure. Not being hacked yet is still a real and present danger. |
+| Is it fast? | Performance | Is the system performing? | Up does not mean performing. It is troubleshot differently from availability, and reads three metric types: contention (primary), consumption (secondary), context (informational). |
+| Is it safe? | Security | Is the system secure? | Running well does not mean secure. Not hacked yet is still a danger. |
 | Capacity | Capacity | Is there enough resource for the future? | Demand can change faster than supply. |
 
 ## Next flow of each box
