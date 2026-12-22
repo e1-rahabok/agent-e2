@@ -71,26 +71,26 @@ else:
 - Keep [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Cutting Agent E2 into skills and answer quality
-- Measured at commit 64e95aa with `python3 project/tools/flow_closure.py --table --commit 64e95aa`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
+- Measured at commit 5392375 with `python3 project/tools/flow_closure.py --table --commit 5392375`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
 
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 308 |
-| flow files | 34 |
-| files each flow reaches, all links, fewest | 298 |
-| files each flow reaches, all links, most | 299 |
-| files all flows reach together, all links | 300 |
-| flows in the largest group with the same mechanism-link block | 19 |
-| files in that block | 205 |
-| flows that reach at least one file of that block | 33 |
-| core files under 10 or more flows, mechanism links | 205 |
-| most flows that reach one file, mechanism links | 29 |
+| knowledge files | 313 |
+| flow files | 39 |
+| files each flow reaches, all links, fewest | 303 |
+| files each flow reaches, all links, most | 304 |
+| files all flows reach together, all links | 305 |
+| flows in the largest group with the same mechanism-link block | 22 |
+| files in that block | 196 |
+| flows that reach at least one file of that block | 38 |
+| core files under 10 or more flows, mechanism links | 196 |
+| most flows that reach one file, mechanism links | 34 |
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
 | flow files that name a threshold id | 3 |
-| flow files that name a metric key | 23 |
+| flow files that name a metric key | 28 |
 <!-- flow_closure:end -->
 
 - What a cut into one skill for each flow meets, by the measure in the table:
