@@ -4,7 +4,7 @@
 - A check of one object across every pillar: is it up, is it fast, is it secure, will it be enough. The what: is the object healthy, at risk, or wasteful.
 - Always on an object type: VM, ESXi host, cluster, datastore, vSAN cluster, VCF Operations itself. Never on a technology: CPU, memory, storage and network are parts of an object, read inside its health check (VM CPU contention is a step of the VM health check).
 - Never on one pillar. Health is a property of the object; a pillar is one aspect of it. A capacity-only check misses a cluster that has room for 50 VMs and has lost HA; a performance-only check misses a host that runs fast on an unsupported version.
-- Proactive: no complaint and no alert starts it. It runs on a schedule (daily, twice a day; weekly and monthly with a longer data range) or on request (before a change, after a migration, on an estate seen for the first time). Cadence: [`sp5-framework/concepts/proactive-operations`](proactive-operations.md).
+- Proactive: no complaint and no alert starts it. Two types: the check by the system, daily, not weekly; and the check by a human, a VMware System Admin, ideally twice a day (start of the working day, before leaving the office), who adds a weekly and a monthly cadence with a longer data range. A check also runs on request (before a change, after a migration, on an estate seen for the first time). Cadence: [`sp5-framework/concepts/proactive-operations`](proactive-operations.md).
 
 ## Parent and children
 - The health of a parent includes the health of its children. A cluster is not healthy when its VMs wait, whatever the cluster totals say: Cluster Performance (%) and ESXi Performance (%) are built from the contention of their VMs, at the worst VM and the 90th percentile.
@@ -121,6 +121,8 @@ source:
   document: Knowledge base
   path: 'Your Private Cloud > SP5 Framework > Health; Monitor | Troubleshoot; Proactive Operations'
 corrections: []
-review_notes: []
+review_notes:
+- "Definition, Proactive: the two types are the author's answer of 2026-12-22. The author said the health check is not on-demand (2026-12-22). The on-request clause (before a change, after a migration, on an estate seen for the first time) is Claude's earlier reading, kept until the author rules whether it stays."
+- "Definition, Proactive: that the weekly and monthly checks read a longer data range is Claude's reading, kept from the earlier text, pending the author."
 status: draft
 ```

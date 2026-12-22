@@ -132,6 +132,7 @@ source:
   document: Knowledge base; vSphere 9.1 documentation
   path: Linked files in each section
 corrections: []
-review_notes: []
+review_notes:
+- "Definition, first line: 'scheduled or on-demand check'. The author said the health check is not on-demand (2026-12-22); the on-request clause of sp5-framework/concepts/health-check is open for the author. Change this line with it."
 status: draft
 ```
