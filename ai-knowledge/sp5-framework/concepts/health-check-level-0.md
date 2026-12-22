@@ -1,11 +1,11 @@
 # Health check Level 0: the starting line
 
 ## Definition
-- Author's words: there are 2 aspects of health, the present time and the future. Real and Risk. Actual and Potential. Manage both to be proactive.
-- Level 0 is the concept map of health. It names no task and no actor (Claude's reading). It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
+- There are 2 aspects of health, the present time and the future. Real and Risk. Actual and Potential. Manage both to be proactive.
+- Level 0 is the concept map of health. It names no task and no actor. It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
 - Present Health has three questions, asked in this order: is it up, is it fast, is it safe. Future Health has one: capacity. The order matches [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks.
 - Arrow: from one question to the next one asked. The one label is Risk, on the arrow from Present Health to Future Health: the author's box text reads "just because all is good today, doesn't mean it will be good tomorrow".
-- Mapping to pillars (Claude's reading, to confirm): Is it up? is availability, Is it fast? is performance, Is it safe? is security, Capacity is capacity. Configuration, Compliance and Efficiency are not drawn; [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md) places the first two under risk.
+- Mapping to pillars: Is it up? is availability, Is it fast? is performance, Is it safe? is security, Capacity is capacity. Configuration, Compliance and Efficiency are not drawn; [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md) places the first two under risk.
 
 ## Diagram
 ```mermaid
@@ -35,9 +35,9 @@ flowchart TD
 | `future-capacity` | Future Health | Capacity | none |
 
 ## Boxes
-The chart boxes show only the name. Meaning is the author's text of the box. The Pillar and Question columns are Claude's reading, to confirm with the author.
+The chart boxes show only the name. The Meaning column holds the text of the box as the author wrote it.
 
-| Box | Pillar (Claude's reading) | Question (Claude's reading) | Meaning (author's text) |
+| Box | Pillar | Question | Meaning |
 |---|---|---|---|
 | Present Health | none | Is the environment healthy now? | Real. Actual. The present time. |
 | Future Health | none | Is there a risk? | Just because all is good today, it does not mean it will be good tomorrow. Is there a risk? Risk and potential. |
@@ -95,6 +95,7 @@ source:
   path: 'Health Check.drawio, the author, 2026-12-22'
 corrections: []
 review_notes:
+- "Definition, first bullet, and the Meaning column of the Boxes table: the author's words, kept as written. Everything else in the file is Claude's reading."
 - "Boxes table, Pillar and Question columns, and Definition line on no task and no actor: Claude's reading, pending the author's confirmation."
 - "Definition, mapping to pillars (Claude's reading): confirm that Present Health is availability, performance and security, and that Configuration, Compliance and Efficiency stay out of Level 0."
 status: draft
