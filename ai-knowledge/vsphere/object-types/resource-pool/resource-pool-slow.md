@@ -30,13 +30,14 @@ flowchart TD
   S11 --> S12[12. Memory limit of the pool and its parents]
   S12 --> S13[13. Shares against the sibling pools]
   S13 --> S14[14. Reservations of the siblings and parents]
-  S14 --> S15[15. Pool structure]
-  S15 --> S16[16. Scalable Shares]
-  S16 --> S17[17. Tasks and events of known impact]
-  S17 --> S18[18. Catch-all events and tasks]
-  S18 --> S19[19. Log]
-  S19 --> S20[20. Known bug]
-  S20 --> END[Stop: the cause is outside the pool, say so]
+  S14 --> S15[15. Expandable reservation]
+  S15 --> S16[16. Pool structure]
+  S16 --> S17[17. Scalable Shares]
+  S17 --> S18[18. Tasks and events of known impact]
+  S18 --> S19[19. Catch-all events and tasks]
+  S19 --> S20[20. Log]
+  S20 --> S21[21. Known bug]
+  S21 --> END[Stop: the cause is outside the pool, say so]
   click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md" "Resource pool limit or shares hold back VMs" _blank
   click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
@@ -61,17 +62,18 @@ Steps 1 to 8 are independent: read them in any order, then read every result bef
 12. Memory limit (ResourcePool). The memory Limit of the pool and of every parent. A memory limit is enforced at all times: the VMs balloon, compress and swap while the host has free memory ([`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md)). → step 13.
 13. Shares (ResourcePool). Shares act only under contention, and only on what reservations leave. Compare the pool with its sibling pools: a Gold pool that should get twice a Silver pool needs twice the shares ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 14.
 14. Reservations (ResourcePool, HostSystem, ClusterComputeResource). A large reservation on a sibling or a parent shrinks what is left. The reservations of all pools and VMs add up on each host and on the cluster as the derived reservation ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster). → step 15.
-15. Pool structure (ResourcePool). Pools and VMs side by side at one level, and nested pools, dilute the shares of each VM ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 16.
-16. Scalable Shares (ResourcePool). With Scalable Shares off and many VMs in the pool, the shares of each VM are diluted ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 17.
-17. Tasks and events of known impact (ResourcePool). A change of limit, shares or reservation on the pool or a parent, and VMs moved into or out of the pool. Each changes the share the pool gets; read it against the time of the slowness. → step 18.
-18. Catch-all events and tasks (ResourcePool). Search the vCenter events and tasks of the window for changes no step above covers: a change after a vCenter or ESXi update, a pool created or removed, a cluster reconfiguration. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 19.
-19. Log (ResourcePool). Search the vCenter Server log for the pool changes and the hosts' vmkernel log in the window. A pool has no log of its own, and its changes are vCenter operations. The chance of a hit is low because slowness rarely leaves a log line. → step 20.
-20. Known bug (ResourcePool). Search Broadcom knowledge base articles for known bugs of the vCenter and ESXi builds, resource pools and Scalable Shares, with the symptom words. Nothing found in any step → the cause is outside the pool: say so.
+15. Expandable reservation (ResourcePool). Whether the pool and each parent is Expandable or Fixed, for CPU and for memory. An expandable pool borrows reservation from its parent, and one expandable child pool can take all of the parent's spare reservation and leave none for its siblings. A Fixed pool is isolated, and holds back only its own reservation ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 16.
+16. Pool structure (ResourcePool). Pools and VMs side by side at one level, and nested pools, dilute the shares of each VM ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 17.
+17. Scalable Shares (ResourcePool). With Scalable Shares off and many VMs in the pool, the shares of each VM are diluted ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)). → step 18.
+18. Tasks and events of known impact (ResourcePool). A change of limit, shares or reservation on the pool or a parent, and VMs moved into or out of the pool. Each changes the share the pool gets; read it against the time of the slowness. → step 19.
+19. Catch-all events and tasks (ResourcePool). Search the vCenter events and tasks of the window for changes no step above covers: a change after a vCenter or ESXi update, a pool created or removed, a cluster reconfiguration. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 20.
+20. Log (ResourcePool). Search the vCenter Server log for the pool changes and the hosts' vmkernel log in the window. A pool has no log of its own, and its changes are vCenter operations. The chance of a hit is low because slowness rarely leaves a log line. → step 21.
+21. Known bug (ResourcePool). Search Broadcom knowledge base articles for known bugs of the vCenter and ESXi builds, resource pools and Scalable Shares, with the symptom words. Nothing found in any step → the cause is outside the pool: say so.
 
 ## Order rationale
 - The metrics of the pool's VMs and of the hosts are the problem steps: the host steps tell a pool problem (spare host) from a host problem (full host). Each reads one metric and the steps are independent.
 - Alerts first among the causes, then the technology flows and the look for what the slow VMs share, before the hand-off to a child.
-- Limits first among the settings: a limit is enforced at all times and explains Ready with spare host CPU. Shares and reservations follow, and then the structure. The overcommit of the hosts is a risk, not a cause, and is left out.
+- Limits first among the settings: a limit is enforced at all times and explains Ready with spare host CPU. Shares and reservations follow, then whether a pool is expandable, and then the structure. The overcommit of the hosts is a risk, not a cause, and is left out.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
 ## Interpretation
@@ -213,39 +215,46 @@ steps:
   phase: cause
   kind: setting
   object: ResourcePool
-  path: Pools and VMs at one level, nesting depth
-  compare: the design of the resource pool
+  path: config.cpuAllocation.expandableReservation and config.memoryAllocation.expandableReservation of the pool and its parents
+  compare: the reservation the pool needs against the unreserved capacity of its parent
   then: {otherwise: 16}
 - step: 16
   phase: cause
   kind: setting
   object: ResourcePool
-  path: Scalable Shares of the cluster
-  expected: On, where the pool holds many VMs
+  path: Pools and VMs at one level, nesting depth
+  compare: the design of the resource pool
   then: {otherwise: 17}
 - step: 17
+  phase: cause
+  kind: setting
+  object: ResourcePool
+  path: Scalable Shares of the cluster
+  expected: On, where the pool holds many VMs
+  then: {otherwise: 18}
+- step: 18
   phase: cause
   kind: event
   object: ResourcePool
   window: the slow window
   search: pool limit, shares or reservation changed; VM moved into or out of the pool
-  then: {otherwise: 18}
-- step: 18
+  then: {otherwise: 19}
+- step: 19
   phase: closing
   kind: event
   object: ResourcePool
   window: the slow window
   search: a change after a vCenter or ESXi update, a pool created or removed, a cluster reconfiguration
-  then: {otherwise: 19}
-- step: 19
+  then: {otherwise: 20}
+- step: 20
   phase: closing
   kind: log
   file: the vCenter Server log (vpxd) for the pool and the vmkernel log of its hosts
   object: ResourcePool
   keywords: pool name, resource allocation changes, in the window
   unlikely: true
-  then: {otherwise: 20}
-- step: 20
+  then: {otherwise: 21}
+- step: 21
   phase: closing
   kind: known-bug
   terms: vCenter and ESXi build, resource pool, Scalable Shares
@@ -273,7 +282,6 @@ source:
   document: Knowledge base
 corrections: []
 review_notes:
-- 'To check: the flow has no step for the expandable reservation of a pool, which decides whether a child pool can borrow from its parent. The flow on main before the rebuild had none either. Add one cause step with its source (vSphere resource management documentation) in a later change; it renumbers the steps.'
-- 'To check: steps 3 and 4 read the pool reservation roll-up and the overcommit of a pool from resource-pool-design, section Reservation and overcommit on the host and the cluster. That section rests on vSphere 6.7 and 7.0 pages (Resource Pool Admission Control) and the Broadcom page https://developer.broadcom.com/xapis/virtual-infrastructure-json-api/9.0/data-structures/ResourcePoolResourceUsage/ only; check it against the vSphere 9.1 resource management documentation. The chart words derived reservation and overcommit have no vendor page; the reading of overcommit against a pool own limit has none either.'
+- 'To check: steps 14 and 15 read the pool reservation roll-up, the Fixed against Expandable setting and the overcommit of a pool from resource-pool-design, section Reservation and overcommit on the host and the cluster. That section rests on vSphere 6.7 and 7.0 pages (Resource Pool Admission Control) and the Broadcom page https://developer.broadcom.com/xapis/virtual-infrastructure-json-api/9.0/data-structures/ResourcePoolResourceUsage/ only; check it against the vSphere 9.1 resource management documentation. The chart words derived reservation and overcommit have no vendor page; the reading of overcommit against a pool own limit has none either.'
 status: draft
 ```
