@@ -53,7 +53,7 @@ tool: [esxtop]
 knowledge:
   - vsphere/technology/storage/concepts/esxi-storage-latency-stack
   - vsphere/tools/esxtop/storage
-  - vsphere/technology/storage/troubleshooting/host-storage-latency
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
 knowledge_main: vsphere/technology/storage/concepts/esxi-storage-latency-stack
 attachments: []
 origin: synthetic

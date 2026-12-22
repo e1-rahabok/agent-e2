@@ -51,7 +51,7 @@ tool: [vcf-operations]
 knowledge:
   - vsphere/technology/storage/metrics/host/adapter-and-path
   - sp5-framework/observability/aggregation
-  - vsphere/technology/storage/troubleshooting/host-storage-latency
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
 knowledge_main: sp5-framework/observability/aggregation
 attachments: []
 origin: synthetic

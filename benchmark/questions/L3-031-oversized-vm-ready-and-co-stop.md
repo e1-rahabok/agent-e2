@@ -47,7 +47,7 @@ tool: [vcenter, vcf-operations, guest-os-tools]
 knowledge:
   - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
   - vsphere/technology/cpu/metrics/virtual-motherboard/ready
-  - vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 knowledge_main: vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
 attachments: []
 origin: synthetic

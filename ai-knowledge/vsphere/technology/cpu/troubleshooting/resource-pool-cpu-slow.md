@@ -1,8 +1,8 @@
-# Resource pool limit or shares hold back VMs
+# Resource pool CPU slow
 
 ## Symptom
 - The VMs of one resource pool show CPU Ready on every host they run on, while VMs of other pools on the same hosts show little or none; or the resource pool CPU contention alert fired.
-- Started from step 2 or step 4 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](vm-cpu-contention-high.md), or from the resource pool CPU contention alert ([`vsphere/object-types/resource-pool/resource-pool-alerts`](../../../object-types/resource-pool/resource-pool-alerts.md)).
+- Started from step 2 or step 4 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), or from the resource pool CPU contention alert ([`vsphere/object-types/resource-pool/resource-pool-alerts`](../../../object-types/resource-pool/resource-pool-alerts.md)).
 - A resource pool is a provider of CPU for its VMs: its contention is the contention of its VMs. The drill down goes below the pool: the host where its VMs wait, and the cluster that holds the pool.
 
 ## Flow
@@ -15,14 +15,14 @@ flowchart TD
   S4 --> S5[5. vCenter events]
   S5 --> S6[6. Broadcom KB articles]
   S3 -.-> TC[Cluster CPU contention]
-  click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high.md" "ESXi CPU contention is high" _blank
-  click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high.md" "Cluster CPU contention is high" _blank
+  click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
 ```
 
 ## Checks, in order
-1. Where the wait sits (ResourcePool, VirtualMachine). The row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host they run on, against the VMs of other pools on the same hosts ([`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set). The wait follows the pool, and other pools on the same hosts wait little → step 2. Other pools on the same hosts wait too → the cause is the host: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high`](esxi-cpu-contention-high.md).
+1. Where the wait sits (ResourcePool, VirtualMachine). The row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host they run on, against the VMs of other pools on the same hosts ([`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set). The wait follows the pool, and other pools on the same hosts wait little → step 2. Other pools on the same hosts wait too → the cause is the host: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
 2. Limit on the pool or a parent (ResourcePool). Read the CPU Limit of the pool and of every parent pool up to the cluster. A pool at its limit shows its total CPU Usage flat over time, near a round number, while its hosts have spare CPU; a pool that is not capped varies with its load. Ready includes the time a limit holds back: vCenter reports it as Max Limited, and esxtop counts %MLMTD inside %RDY. A limit caps only its own pool and the pools and VMs below it. It cannot cause contention in a sibling pool, and it frees CPU for the siblings. Ready in a sibling pool with spare host CPU points to a limit on that pool itself. The limit applies across the cluster, so a VM on one host can be capped by load elsewhere in the pool. A limit found → the cause. → step 3.
-3. Shares against sibling pools (ResourcePool). Shares act only under contention, and only on the CPU that reservations leave ([`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares); a host that is not busy makes them irrelevant. Compare the shares of the pool with its siblings: if Gold should get twice the CPU of Silver, its shares must give twice. With Scalable Shares off, a pool has one fixed value divided among all its VMs: the more VMs in the pool, the less each gets, while a sibling VM keeps its full shares. With Scalable Shares on, the pool's shares follow its VMs. Pools and VMs on one level are siblings by mistake: each level holds only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM. The settings apply across the cluster, so capacity and balance are read in the cluster flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high`](cluster-cpu-contention-high.md); then → step 4.
+3. Shares against sibling pools (ResourcePool). Shares act only under contention, and only on the CPU that reservations leave ([`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares); a host that is not busy makes them irrelevant. Compare the shares of the pool with its siblings: if Gold should get twice the CPU of Silver, its shares must give twice. With Scalable Shares off, a pool has one fixed value divided among all its VMs: the more VMs in the pool, the less each gets, while a sibling VM keeps its full shares. With Scalable Shares on, the pool's shares follow its VMs. Pools and VMs on one level are siblings by mistake: each level holds only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM. The settings apply across the cluster, so capacity and balance are read in the cluster flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md); then → step 4.
 4. Reservations of siblings and parents (ResourcePool). Shares divide only what the reservations leave. A large reservation on a sibling pool or a parent shrinks the CPU left for this pool. A reservation matters only under contention. Fixed against expandable: one expandable child pool can take all of the parent's spare reservation. → step 5.
 5. vCenter events (ResourcePool). Search the events of the cluster in the window for a change of the pool's limit, shares or reservation, and for VMs moved into or out of the pool. The chance of a hit is low, because slowness does not typically cause an event. A resource pool writes no log of its own: the logs of its VMs and hosts are read where those VMs and hosts are. → step 6.
 6. Broadcom KB articles (ResourcePool). Search for known bugs of the vSphere build with resource pool limits and shares. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
@@ -48,7 +48,7 @@ flowchart TD
 
 ## Metadata
 ```yaml
-id: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high
+id: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
 retriever_guide: troubleshooting
 scope: vsphere
 technology:

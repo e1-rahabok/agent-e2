@@ -50,19 +50,19 @@ Started by a known problem: a complaint, an alert, or a failed health check step
 | Users say the VM is slow | [`vsphere/object-types/vm/troubleshooting/vm-slow`](ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md) |
 | Windows is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/ms-windows-slow`](ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) |
 | Linux is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/linux-os-slow`](ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md) |
-| VM CPU Contention or Latency is high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) |
-| ESXi CPU contention is high | [`vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high.md) |
-| Resource pool limit or shares hold back VMs | [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md) |
-| Cluster CPU contention is high | [`vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high.md) |
+| VM CPU slow | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
+| ESXi CPU slow | [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md) |
+| Resource pool CPU slow | [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md) |
+| Cluster CPU slow | [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md) |
 | Guest OS CPU queue is high | [`guest-os/cpu/guest-os-cpu-queue-high`](ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) |
 | VM CPU Other Wait is high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
 | VM CPU Run and Used differ | [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md) |
-| VM memory latency (contention) is high | [`vsphere/technology/memory/vm-memory-latency-high`](ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md) |
-| ESXi memory pressure reclaims memory from VMs | [`vsphere/technology/memory/esxi-memory-pressure`](ai-knowledge/vsphere/technology/memory/esxi-memory-pressure.md) |
+| VM Memory slow | [`vsphere/technology/memory/vm-memory-slow`](ai-knowledge/vsphere/technology/memory/vm-memory-slow.md) |
+| ESXi Memory slow | [`vsphere/technology/memory/esxi-memory-slow`](ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md) |
 | Guest OS memory is under pressure | [`guest-os/memory/guest-os-memory-pressure`](ai-knowledge/guest-os/memory/guest-os-memory-pressure.md) |
-| VM storage performance: what to check | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
-| ESXi storage latency is high | [`vsphere/technology/storage/troubleshooting/host-storage-latency`](ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md) |
-| vNIC receive drops | [`vsphere/technology/network/vnic-rx-drops`](ai-knowledge/vsphere/technology/network/vnic-rx-drops.md) |
+| VM storage performance: what to check | [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md) |
+| ESXi Storage slow | [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md) |
+| VM Network slow | [`vsphere/technology/network/vm-network-slow`](ai-knowledge/vsphere/technology/network/vm-network-slow.md) |
 | Cluster is slow | [`vsphere/object-types/cluster/cluster-slow`](ai-knowledge/vsphere/object-types/cluster/cluster-slow.md) |
 | ESXi host is slow | [`vsphere/object-types/esxi/esxi-slow`](ai-knowledge/vsphere/object-types/esxi/esxi-slow.md) |
 | Resource pool is slow | [`vsphere/object-types/resource-pool/resource-pool-slow`](ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md) |
@@ -109,17 +109,17 @@ flowchart LR
     F14["vm-folder-slow"]
     F15["vm-insufficient-resources-in-drs-cluster"]
     F16["vm-slow"]
-    F20["cluster-cpu-contention-high"]
-    F21["esxi-cpu-contention-high"]
-    F22["resource-pool-cpu-contention-high"]
+    F20["cluster-cpu-slow"]
+    F21["esxi-cpu-slow"]
+    F22["resource-pool-cpu-slow"]
     F23["run-vs-used-gap"]
-    F24["vm-cpu-contention-high"]
+    F24["vm-cpu-slow"]
     F25["vm-other-wait-high"]
-    F28["esxi-memory-pressure"]
-    F29["vm-memory-latency-high"]
-    F30["vnic-rx-drops"]
-    F32["host-storage-latency"]
-    F33["vm-storage-performance-checks"]
+    F28["esxi-memory-slow"]
+    F29["vm-memory-slow"]
+    F30["vm-network-slow"]
+    F32["esxi-storage-slow"]
+    F33["vm-storage-slow"]
   end
   subgraph decision_tree["Decision trees"]
     F6["can-cluster-take-a-host-out"]
@@ -220,20 +220,20 @@ flowchart LR
   click F17 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-health-check.md" "VM: health check" _blank
   click F18 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
   click F19 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
-  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-contention-high.md" "Cluster CPU contention is high" _blank
-  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-contention-high.md" "ESXi CPU contention is high" _blank
-  click F22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-contention-high.md" "Resource pool limit or shares hold back VMs" _blank
+  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
+  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click F22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
   click F23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
-  click F24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
+  click F24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
   click F25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
   click F26 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
   click F27 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md" "Is memory overcommit affecting this VM?" _blank
-  click F28 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-pressure.md" "ESXi memory pressure reclaims memory from VMs" _blank
-  click F29 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
-  click F30 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  click F28 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
+  click F29 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  click F30 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click F31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/datastore-space-headroom.md" "Will this datastore run out of space?" _blank
-  click F32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
-  click F33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md" "VM disk latency is high" _blank
+  click F32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
+  click F33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
 ```
 
 ## Proof: not deployed

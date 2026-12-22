@@ -61,7 +61,7 @@ object: [datastore, esxi]
 tool: [vcenter, esxtop]
 knowledge:
   - vsphere/technology/storage/concepts/storage-layers
-  - vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
   - vsphere/technology/storage/concepts/esxi-storage-latency-stack
   - vsphere/architecture/provider-consumer
   - vsphere/technology/storage/concepts/snapshot-impact

@@ -165,3 +165,24 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 Test scenarios:
 - T-E2-060a (anywhere, automated, written in project/tools/test_flow_steps.py): each fault in the list above fails the check.
 
+
+### R-E2-061 A Level 3 flow is named by its object, its technology and "slow"
+
+Milestone: M4.5.
+
+Why: Level 2 is one object type (VM slow); Level 3 is one technology of that object (VM CPU slow). A name built the same way lets a reader, the retriever and the Level 2 drawing find the flow without a lookup table. ESXi CPU slow and VM CPU slow are different flows.
+
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md): "Gap 1: Level 3 is object plus technology, not technology alone. ESXi CPU slow and VM CPU slow are different flows. Name each \"Object Technology slow\". Agree" and "BTW, go ahead rename them".
+
+- Given a troubleshooting flow of one technology (CPU, Memory, Storage, Network) of one object
+- When it is named
+- Then its title is "<Object> <Technology> slow" and its file is `<object>-<technology>-slow.md`, in the folder it already sits in
+- And the nine flows are: `vm-cpu-slow`, `esxi-cpu-slow`, `cluster-cpu-slow`, `resource-pool-cpu-slow`, `vm-memory-slow`, `esxi-memory-slow`, `vm-storage-slow`, `esxi-storage-slow`, `vm-network-slow`
+- And each old id has a line in [moved_ids.yaml](../tools/moved_ids.yaml), and every link, chart box, click line, `internal_derive` entry, scope entry, benchmark needed-files line, test and the REPOSITORY-MAP use the new id and title
+- And the text of a flow changes only in its title: a flow that covers part of its technology (`vm-network-slow` covers receive drops only) is not merged or split, and says so in `review_notes`
+- And flows that are symptom sub-flows (`run-vs-used-gap`, `vm-other-wait-high`), the Level 2 flows, Windows and Linux slow and the Guest OS flows keep their names
+- And Level 3 flows may link to each other
+
+Test scenarios:
+- T-E2-061a (anywhere, automated by the rules check): no active file uses an old id.
+- T-E2-061b (anywhere, automated by `retrieval_check.py`): complete reading sets are not lower than before the rename.

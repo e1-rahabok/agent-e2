@@ -66,7 +66,7 @@ tool: [vcf-operations]
 knowledge:
   - vsphere/technology/memory/concepts/swap-and-compression
   - vsphere/technology/memory/concepts/memory-limit
-  - vsphere/technology/memory/vm-memory-latency-high
+  - vsphere/technology/memory/vm-memory-slow
   - vsphere/technology/memory/metrics/virtual-motherboard/granted
   - vsphere/technology/memory/metrics/virtual-motherboard/overhead
   - vsphere/architecture/resource-controls

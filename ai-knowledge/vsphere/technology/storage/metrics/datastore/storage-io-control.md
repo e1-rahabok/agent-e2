@@ -61,7 +61,7 @@ same_meaning: []
 related:
 - vsphere/technology/storage/metrics/host/datastore
 - vsphere/technology/storage/metrics/virtual-motherboard/datastore
-- vsphere/technology/storage/troubleshooting/host-storage-latency
+- vsphere/technology/storage/troubleshooting/esxi-storage-slow
 - vsphere/tools/vsphere-client/vcenter-statistics
 source:
   document: VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); Broadcom KB 385396

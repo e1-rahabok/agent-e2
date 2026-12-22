@@ -65,12 +65,12 @@ input: [text]
 object: [vm, esxi]
 tool: [vcf-operations, esxtop]
 knowledge:
-  - vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
-  - vsphere/technology/storage/troubleshooting/host-storage-latency
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
   - vsphere/technology/storage/metrics/virtual-motherboard/disk-latency
   - vsphere/technology/storage/concepts/esxi-storage-latency-stack
   - vsphere/technology/storage/concepts/esxi-storage-io-path
-knowledge_main: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+knowledge_main: vsphere/technology/storage/troubleshooting/vm-storage-slow
 attachments: []
 origin: synthetic
 source_path: "Synthetic, 2026-11-05"

@@ -16,7 +16,7 @@
 - VM CPU Usage: the activity gate.
 - No VM CPU Contention symptom. Contention is Ready plus Co-stop, Overlap and small Other Wait, so it is never below Ready; tested at the Ready value it adds nothing ([`vsphere/technology/cpu/metrics/virtual-motherboard/contention`](../../technology/cpu/metrics/virtual-motherboard/contention.md)). Co-stop is read as insight and in the flow.
 - Use it with VM CPU consumption. A consumer can be given capacity at a moment's notice, but adding vCPUs while the VM has contention makes its performance worse.
-- Remediation: [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
+- Remediation: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md).
 
 ## VM CPU consumption
 - Detects: the VM uses all its CPU and work queues inside the Guest OS. High utilization slows the business, above all online workloads where users expect a real-time response.
@@ -34,7 +34,7 @@
 - VM Peak Memory Contention, 20-second: the acute part.
 - VM Memory Contention, 5-minute: the sustained part ([`vsphere/technology/memory/metrics/virtual-motherboard/latency`](../../technology/memory/metrics/virtual-motherboard/latency.md)).
 - VM CPU Usage: the activity gate.
-- Remediation: [`vsphere/technology/memory/vm-memory-latency-high`](../../technology/memory/vm-memory-latency-high.md).
+- Remediation: [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
 
 ## Memory contention: mixed causes
 - A limit, swap-in, decompression and low shares can act at once. The metric gives the total wait, not each cause's share, so the flow checks each cause.
@@ -46,7 +46,7 @@
 - VM Peak Disk Latency, 20-second: the acute part. It covers read and write together, a known limit of the 20-second peak ([`vcf-operations/features/peak-20-second-metrics`](../../../vcf-operations/features/peak-20-second-metrics.md)).
 - VM CPU Usage and the IOPS of the direction: activity gates. They cut alerts during low activity, where business impact is likely negligible ([`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../../technology/storage/metrics/virtual-motherboard/iops.md)).
 - The values are higher and the wait longer than vendor best practice. Lower values are right in theory, but they draw hardly any complaints, and investment is hard to justify without complaints ([`sp5-framework/observability/thresholds`](../../../sp5-framework/observability/thresholds.md)).
-- Remediation: [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../technology/storage/troubleshooting/vm-storage-performance-checks.md).
+- Remediation: [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md).
 
 ## VM dropped packets
 - Detects: transmitted packets the VM dropped, as a share of the packets it transmitted ([`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](../../technology/network/metrics/virtual-motherboard/packets-dropped.md)).
@@ -109,9 +109,9 @@ internal_derive:
 - vsphere/technology/network/metrics/virtual-motherboard/packets-dropped
 - vsphere/technology/network/concepts/packet-drop-accounting
 related:
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
-- vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
+- vsphere/technology/storage/troubleshooting/vm-storage-slow
 - vsphere/technology/cpu/configuration/numa-settings
 - guest-os/guest-os-alerts
 - vsphere/object-types/esxi/esxi-alerts

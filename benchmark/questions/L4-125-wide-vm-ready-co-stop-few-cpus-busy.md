@@ -103,7 +103,7 @@ knowledge:
   - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
   - vsphere/technology/cpu/metrics/virtual-motherboard/ready
   - vsphere/technology/cpu/concepts/vcpu-states
-  - vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 knowledge_main: vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
 attachments:
   - 0373/app-java-04-cpu-hourly-7-days.csv

@@ -90,7 +90,7 @@ knowledge:
   - vsphere/technology/cpu/metrics/virtual-motherboard/other-wait
   - vsphere/technology/cpu/concepts/numa
   - vsphere/tools/esxtop/memory
-  - vsphere/technology/network/vnic-rx-drops
+  - vsphere/technology/network/vm-network-slow
   - vsphere/technology/storage/metrics/virtual-motherboard/datastore
   - vsphere/technology/cpu/metrics/host/core-utilization
 knowledge_main: vsphere/technology/storage/concepts/snapshot-impact

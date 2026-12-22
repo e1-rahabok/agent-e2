@@ -41,10 +41,10 @@ flowchart TD
   S22 --> S23[23. Log]
   S23 --> S24[24. Known bug]
   S24 --> END[Stop: the cause is outside the VM, say so]
-  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
-  click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
-  click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md" "VM disk latency is high" _blank
-  click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
+  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
+  click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click H5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click H6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
 ```
@@ -68,7 +68,7 @@ Steps 1 to 15 are independent: read them in any order, then read every result be
 14. Disk throughput (VirtualMachine). Read VM Disk (device level). The data rate of the VM at the device. → step 16.
 15. Network throughput (VirtualMachine). Read VM Network Throughput. The data rate of each vNIC. → step 16.
 16. Active alerts (VirtualMachine). The vCenter alarms and the VCF Operations alerts on the VM, its host and its datastores in the window. The platform has already drawn a conclusion; read it before the settings. An alert on the VM is a symptom, and its text may name the cause. → step 17.
-17. Technology flows (VirtualMachine). Open the flow of each metric that is not green. CPU Ready, Co-stop, Run or Usage → [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../../technology/cpu/troubleshooting/vm-cpu-contention-high.md). Memory latency or Memory Consumed → [`vsphere/technology/memory/vm-memory-latency-high`](../../../technology/memory/vm-memory-latency-high.md). Disk latency, outstanding IO, IOPS or throughput → [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../../technology/storage/troubleshooting/vm-storage-performance-checks.md). Network receive drops → [`vsphere/technology/network/vnic-rx-drops`](../../../technology/network/vnic-rx-drops.md). A wait inside the Guest OS, with the VM counters green on Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md); on Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). Those flows hold the limits, shares, reservations and the other causes of their technology. → step 18.
+17. Technology flows (VirtualMachine). Open the flow of each metric that is not green. CPU Ready, Co-stop, Run or Usage → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). Memory latency or Memory Consumed → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md). Disk latency, outstanding IO, IOPS or throughput → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../../technology/storage/troubleshooting/vm-storage-slow.md). Network receive drops → [`vsphere/technology/network/vm-network-slow`](../../../technology/network/vm-network-slow.md). A wait inside the Guest OS, with the VM counters green on Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md); on Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). Those flows hold the limits, shares, reservations and the other causes of their technology. → step 18.
 18. VMware Tools (VirtualMachine). Version and running status against the version the ESXi build supports ([`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md)). An old or stopped Tools slows the virtual devices and the memory reclaim. → step 19.
 19. Virtual hardware version (VirtualMachine). The version of the VM against the ESXi version and the other VMs of the cluster ([`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md)). A VM on an old version misses the newer virtual devices; a version above the host's stops the VM from moving. → step 20.
 20. Guest OS version (VirtualMachine). The guest OS type and its version against the VMware compatibility guide ([`vsphere/architecture/vm-vs-guest-os`](../../../architecture/vm-vs-guest-os.md)). An unsupported Guest OS can run without the drivers the virtual hardware needs. → step 21.
@@ -235,11 +235,11 @@ steps:
 - step: 17
   phase: cause
   kind: handoff
-  flow: vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+  flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   handoffs:
-  - {flow: vsphere/technology/memory/vm-memory-latency-high}
-  - {flow: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks, relationship: vm-ds}
-  - {flow: vsphere/technology/network/vnic-rx-drops, relationship: vm-esxi}
+  - {flow: vsphere/technology/memory/vm-memory-slow}
+  - {flow: vsphere/technology/storage/troubleshooting/vm-storage-slow, relationship: vm-ds}
+  - {flow: vsphere/technology/network/vm-network-slow, relationship: vm-esxi}
   - {flow: guest-os/system/troubleshooting/ms-windows-slow, relationship: vm-gos}
   - {flow: guest-os/system/troubleshooting/linux-os-slow, relationship: vm-gos}
   then: {otherwise: 18}
@@ -301,10 +301,10 @@ internal_derive:
 - vsphere/object-types/datastore/datastore-slow
 - vsphere/object-types/distributed-port-group/port-group-slow
 - vsphere/object-types/vm/vm-performance
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
-- vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
+- vsphere/technology/storage/troubleshooting/vm-storage-slow
+- vsphere/technology/network/vm-network-slow
 - vsphere/technology/cpu/metrics/comparisons/consumption-metrics
 - guest-os/system/troubleshooting/ms-windows-slow
 - guest-os/system/troubleshooting/linux-os-slow

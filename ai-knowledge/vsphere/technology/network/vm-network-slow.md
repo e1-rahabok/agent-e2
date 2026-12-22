@@ -1,4 +1,4 @@
-# vNIC receive drops
+# VM Network slow
 
 ## Symptom
 - Receive drops on a VM vNIC: droppedRx above 0 on its port, packet loss reported inside the Guest OS, or a network VM (firewall, router) losing traffic.
@@ -64,7 +64,7 @@ vsish -e get /net/portsets/DvsPortset-0/ports/<port>/vmxnet3/rxSummary
 
 ## Metadata
 ```yaml
-id: vsphere/technology/network/vnic-rx-drops
+id: vsphere/technology/network/vm-network-slow
 retriever_guide: troubleshooting
 scope: vsphere
 technology:
@@ -91,6 +91,7 @@ source:
   document: Knowledge base; Broadcom KB 440347 (Mitigating VMXNET3 adapter packet drops due to single receive queue, all ESXi versions); Broadcom KB 312565 (dropped receive packets at the virtual switch port, all ESXi versions); Broadcom KB 324556 (legacy 2039495); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)
   path: 'Network > ESXi > Contention Metrics > Dropped Packet > vsish; section Single receive queue from Broadcom KB 440347; vSphere 9.1 documentation, Network Adapter Basics, VMXNET 3 multiqueue (RSS in Windows) (p. 981)'
 corrections: []
-review_notes: []
+review_notes:
+- 'To check: the whole flow: it covers receive drops only, which is part of VM Network slow. Renamed on 2026-12-22 by the author''s ruling; not merged or split. Other network causes (transmit drops, latency, bandwidth) have no Level 3 flow yet.'
 status: draft
 ```

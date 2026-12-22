@@ -12,11 +12,11 @@ flowchart TD
   S2 --> S3[3. Power management and frequency]
   S3 --> S4[4. Sibling threads busy?]
   S4 --> E4[Frequency, Hyper-Threading or System: not vCPU count]
-  click E1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
+  click E1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
 ```
 
 ## Checks, in order
-1. Contention (VirtualMachine): Ready, Co-stop, Overlap. High → [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](vm-cpu-contention-high.md). Low → step 2.
+1. Contention (VirtualMachine): Ready, Co-stop, Overlap. High → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md). Low → step 2.
 2. System (ms) and Overlap (ms) (VirtualMachine): they move Used away from Run ([`vsphere/technology/cpu/metrics/virtual-motherboard/system`](../metrics/virtual-motherboard/system.md)). → step 3.
 3. Configuration, host (HostSystem). The host power management policy and the actual frequency (esxtop %A/MPERF) ([`vsphere/technology/cpu/concepts/power-states`](../concepts/power-states.md)). → step 4.
 4. Hyper-Threading (HostSystem). Whether sibling threads are busy ([`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md)).
@@ -57,7 +57,7 @@ object:
 internal_derive:
 - vsphere/technology/cpu/metrics/virtual-motherboard/run
 - vsphere/technology/cpu/metrics/virtual-motherboard/used
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 - vsphere/technology/cpu/metrics/virtual-motherboard/system
 - vsphere/technology/cpu/concepts/power-states
 - vsphere/technology/cpu/concepts/hyper-threading
@@ -69,6 +69,7 @@ source:
   document: Knowledge base
   path: CPU > VM > When Run is lower than Used; When Run is higher than Used
 corrections: []
-review_notes: []
+review_notes:
+- 'To check: the title. A symptom sub-flow of VM CPU slow (Run and Used differ). Not renamed on 2026-12-22: VM CPU slow is taken by the flow it hands off from.'
 status: draft
 ```

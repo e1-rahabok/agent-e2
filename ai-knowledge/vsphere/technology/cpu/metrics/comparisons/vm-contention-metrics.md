@@ -70,7 +70,7 @@ related:
 - vsphere/technology/cpu/metrics/virtual-motherboard/swap-wait
 - vsphere/technology/cpu/metrics/virtual-motherboard/latency
 - vsphere/technology/cpu/metrics/virtual-motherboard/contention
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 images:
   - path: ../../images/vcenter-vm-cpu-contention-counters-table.png
     product: [vsphere]

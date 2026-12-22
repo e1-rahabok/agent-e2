@@ -55,7 +55,7 @@ tool: [vcenter]
 knowledge:
   - vsphere/technology/cpu/metrics/virtual-motherboard/ready
   - vsphere/technology/cpu/concepts/vcpu-states
-  - vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - vsphere/architecture/resource-controls
 knowledge_main: vsphere/technology/cpu/metrics/virtual-motherboard/ready
 attachments: []

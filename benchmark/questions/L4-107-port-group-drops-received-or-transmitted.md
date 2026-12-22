@@ -51,7 +51,7 @@ tool: [vcf-operations, guest-os-tools]
 knowledge:
   - vsphere/object-types/distributed-port-group/distributed-port-group-alerts
   - vsphere/technology/network/concepts/packet-drop-accounting
-  - vsphere/technology/network/vnic-rx-drops
+  - vsphere/technology/network/vm-network-slow
 knowledge_main: vsphere/object-types/distributed-port-group/distributed-port-group-alerts
 attachments: []
 origin: synthetic

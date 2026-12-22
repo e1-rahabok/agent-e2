@@ -33,7 +33,7 @@ flowchart TD
    - Avg. Disk sec/Transfer high and the VM's virtual disk latency low → the IO waits inside Windows (filter driver, antivirus, application) before it reaches the VM. A queue at low IOPS means a long time per IO (queue = IOPS × latency).
    - High queue with high VM disk latency → the wait is below Windows: the VM and its storage.
    - → step 6.
-6. Network (Guest OS). VM receive drops on the VMXNET3 vNIC (VM Network Packets Dropped, receive; at the host, vsish `rxSummary`, running out of buffers): the guest's receive ring is full, caused and fixed inside Windows (ring size, the CPU that drains the ring). No Windows counter is confirmed to carry the ring-full count ([`vsphere/technology/network/concepts/packet-drop-accounting`](../../../vsphere/technology/network/concepts/packet-drop-accounting.md); flow [`vsphere/technology/network/vnic-rx-drops`](../../../vsphere/technology/network/vnic-rx-drops.md)). → step 7.
+6. Network (Guest OS). VM receive drops on the VMXNET3 vNIC (VM Network Packets Dropped, receive; at the host, vsish `rxSummary`, running out of buffers): the guest's receive ring is full, caused and fixed inside Windows (ring size, the CPU that drains the ring). No Windows counter is confirmed to carry the ring-full count ([`vsphere/technology/network/concepts/packet-drop-accounting`](../../../vsphere/technology/network/concepts/packet-drop-accounting.md); flow [`vsphere/technology/network/vm-network-slow`](../../../vsphere/technology/network/vm-network-slow.md)). → step 7.
 7. Verdict.
    - A wait found inside Windows (queue, paging, disk wait with low VM disk latency, ring full) → the cause is in the Guest OS or the application: Guest OS sizing ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)). Still confirm the VM has no contention in the window: a VM wait makes Windows queues worse.
    - No wait inside Windows, or the signs point down (every vCPU busy, disk queue with high VM latency) → the VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), with the window from step 1.
@@ -86,7 +86,7 @@ internal_derive:
 - guest-os/cpu/metrics/processor-time
 - guest-os/memory/windows-memory
 - guest-os/storage/disk-queue
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 - guest-os/system/guest-os-sizing
 - guest-os/system/guest-os-configuration-review
 related:

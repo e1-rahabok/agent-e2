@@ -42,7 +42,7 @@ related:
 - vsphere/technology/storage/metrics/virtual-motherboard/virtual-disk
 - vsphere/technology/storage/metrics/virtual-motherboard/datastore
 - vsphere/technology/storage/metrics/virtual-motherboard/disk-latency
-- vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+- vsphere/technology/storage/troubleshooting/vm-storage-slow
 source:
   document: Knowledge base
   path: Storage > VM > Overview > Disk; Performance Metrics > Disk

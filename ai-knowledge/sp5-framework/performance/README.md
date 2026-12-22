@@ -53,15 +53,15 @@
 | ESXi Performance (%) yellow or worse | [`vsphere/object-types/esxi/esxi-health-check`](../../vsphere/object-types/esxi/esxi-health-check.md), step 3 |
 | Cluster Performance (%) yellow or worse | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
 | A VM gets less than it demands in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
-| CPU Ready, Co-stop or Contention high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) |
+| CPU Ready, Co-stop or Contention high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
 | CPU Other Wait high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](../../vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
 | CPU Run and Used differ | [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](../../vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md) |
-| Memory latency high | [`vsphere/technology/memory/vm-memory-latency-high`](../../vsphere/technology/memory/vm-memory-latency-high.md) |
+| Memory latency high | [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md) |
 | Is memory tiering slowing this host? | [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](../../vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md) |
 | Is memory overcommit hurting this VM? | [`vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm`](../../vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md) |
-| VM disk latency high | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
-| ESXi storage latency high | [`vsphere/technology/storage/troubleshooting/host-storage-latency`](../../vsphere/technology/storage/troubleshooting/host-storage-latency.md) |
-| vNIC receive drops | [`vsphere/technology/network/vnic-rx-drops`](../../vsphere/technology/network/vnic-rx-drops.md) |
+| VM disk latency high | [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../vsphere/technology/storage/troubleshooting/vm-storage-slow.md) |
+| ESXi storage latency high | [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../vsphere/technology/storage/troubleshooting/esxi-storage-slow.md) |
+| VM Network slow | [`vsphere/technology/network/vm-network-slow`](../../vsphere/technology/network/vm-network-slow.md) |
 | One VM hurts the others | [`sp5-framework/performance/noisy-neighbour`](noisy-neighbour.md) |
 | Which metric is primary, which secondary? | [`sp5-framework/observability/triple-see-method`](../observability/triple-see-method.md) |
 | How the results are shown and alerted | [`sp5-framework/outputs/performance-dashboards`](../outputs/performance-dashboards.md), [`sp5-framework/outputs/alert-design`](../outputs/alert-design.md) |

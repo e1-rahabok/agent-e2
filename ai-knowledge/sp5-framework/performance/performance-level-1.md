@@ -140,9 +140,9 @@ The chart boxes show only the object name. Everything else about an object is in
 | VM (virtual motherboard) | VM Performance (%) | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
 | Guest OS | Guest OS Performance (%) | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
 | Business Application | Tier and application scores | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
-| Datastore | No score yet (gap) | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](../../vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
+| Datastore | No score yet (gap) | [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../vsphere/technology/storage/troubleshooting/vm-storage-slow.md) |
 | Datastore cluster | No score yet | none yet |
-| Port group | No score yet (gap) | [`vsphere/technology/network/vnic-rx-drops`](../../vsphere/technology/network/vnic-rx-drops.md); `catalog/objects.yaml` (VM to port group: many-to-many) |
+| Port group | No score yet (gap) | [`vsphere/technology/network/vm-network-slow`](../../vsphere/technology/network/vm-network-slow.md); `catalog/objects.yaml` (VM to port group: many-to-many) |
 | Distributed switch | No score, no charts | `catalog/objects.yaml` |
 | vSphere VM Folder | No score of its own | [`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md) |
 | Kubernetes | No score yet | none yet |
@@ -226,8 +226,8 @@ internal_derive:
 - vsphere/object-types/vm/vm-performance
 - guest-os/system/guest-os-performance
 - sp5-framework/performance/business-application-kpi
-- vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/storage/troubleshooting/vm-storage-slow
+- vsphere/technology/network/vm-network-slow
 related:
 - sp5-framework/performance/performance-management
 source:

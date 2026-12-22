@@ -8,7 +8,7 @@ Agree. Reasons:
 - A user reports a symptom: "the cluster is slow". Contention is one cause among several, and the file name `cluster-vm-contention` states a cause before the check has found it. Flows start from the symptom ([project/knowledge-rules/flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md)).
 - The author's case is right and the current file cannot show it. A host that power management holds at a low frequency keeps its VMs running, with no Ready or Co-stop, at a lower speed. Cluster Performance (%) is built from contention, so it stays green. The VM flow already knows this pattern ([run-vs-used-gap](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md)); the cluster flow has no step for it.
 - One word, "slow", makes the names predictable for the reader, for the retriever and for the Level 1 drawing.
-- Not every object has a "slow" flow today, and some named flows are not entry flows. The rule below keeps the technology flows (`*-contention-high`) as the detail that a "slow" flow hands off to.
+- Not every object has a "slow" flow today, and some named flows are not entry flows. The technology flows were first kept under their cause names. The author's ruling of 2026-12-22 renames them: see R-E2-061 in [flow-structure.md](flow-structure.md).
 
 ## What exists today
 
@@ -17,10 +17,10 @@ Agree. Reasons:
 | VM | `vm/troubleshooting/vm-slow` | Stays. |
 | Guest OS | `ms-windows-slow`, `linux-os-slow` | Stay. The VM flow's step 1 picks one; no `guest-os-slow` file. |
 | Cluster | `cluster/cluster-vm-contention` | Rename to `cluster-slow`; add the speed path. |
-| ESXi host | none (`esxi-health-check`, `esxi-cpu-contention-high`, `esxi-memory-pressure`, `host-storage-latency` are separate flows) | New `esxi-slow`. |
-| Resource pool | none (`resource-pool-cpu-contention-high`, `resource-pool-design`) | New `resource-pool-slow`. |
-| Datastore | none (`host-storage-latency`, `datastore-space-headroom`) | New `datastore-slow`. |
-| Port group | none (`vnic-rx-drops`, ESXi error packets) | New `port-group-slow`. |
+| ESXi host | none (`esxi-health-check`, `esxi-cpu-slow`, `esxi-memory-slow`, `esxi-storage-slow` are separate flows) | New `esxi-slow`. |
+| Resource pool | none (`resource-pool-cpu-slow`, `resource-pool-design`) | New `resource-pool-slow`. |
+| Datastore | none (`esxi-storage-slow`, `datastore-space-headroom`) | New `datastore-slow`. |
+| Port group | none (`vm-network-slow`, ESXi error packets) | New `port-group-slow`. |
 | VM folder | none | New `vm-folder-slow` in `vm-folder/`: a folder has no counter and no control, so the flow reads the counters of its VMs, finds what they share, and hands off to the Guest OS flow (the author, 2026-12-21, recorded in the workspace's [2026-12-21-vm-folder-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-vm-folder-slow.md)). |
 
 ## Requirements
@@ -38,7 +38,7 @@ Source: DESIGN-2; the author, 2026-12-21: "So it's a consistent English word."
 - Then the file is `ai-knowledge/vsphere/object-types/<object folder>/<object>-slow.md` (the rules check allows a `troubleshooting` kind folder only with two or more files, so a lone flow sits in the object folder, as `cluster-slow` does; `vm-slow` stays in the `troubleshooting` folder of the VM), and the scope id in [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml) is `<object>-slow`
 - And the exact names are `vm-slow`, `cluster-slow`, `esxi-slow`, `resource-pool-slow`, `datastore-slow`, `port-group-slow`, `vm-folder-slow`; the Guest OS keeps `ms-windows-slow` and `linux-os-slow`
 - And the flow's first check separates contention from speed, so that a slow object with no contention is not sent away as healthy
-- And a technology flow (`*-contention-high`, latency, drops) stays as the detail that a "slow" flow hands off to, and is not renamed
+- And a technology flow stays as the detail that a "slow" flow hands off to; its name follows R-E2-061 (object, technology, "slow")
 - And the rule is written in [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md), with the rules check enforcing the file name against the object
 
 Test scenarios:

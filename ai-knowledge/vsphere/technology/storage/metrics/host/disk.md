@@ -4,7 +4,7 @@
 - One of 4 ESXi storage metric groups: Datastore, Disk, Storage adapter, Storage path.
 - Disk = device (LUN). More metrics than adapter or path: includes capacity.
 - No breakdown per VM.
-- Relevance for operations: performance troubleshooting: the split into device, kernel and queue latency decides where a host's storage latency sits ([`vsphere/technology/storage/troubleshooting/host-storage-latency`](../../troubleshooting/host-storage-latency.md), step 1); Bus Resets and Commands Aborted belong at 0. Maximum Queue Depth is configuration, for the review of queue depths.
+- Relevance for operations: performance troubleshooting: the split into device, kernel and queue latency decides where a host's storage latency sits ([`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../troubleshooting/esxi-storage-slow.md), step 1); Bus Resets and Commands Aborted belong at 0. Maximum Queue Depth is configuration, for the review of queue depths.
 
 ## Contention counters
 - Device, kernel, queue and guest latency, each as read, write and command. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../../concepts/esxi-storage-latency-stack.md).

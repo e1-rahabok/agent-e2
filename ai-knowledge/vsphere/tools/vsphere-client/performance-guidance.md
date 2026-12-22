@@ -45,7 +45,7 @@
 | queueLatency | QAVG | Must always be 0. Above 0: workload too high; the array cannot process data fast enough. |
 | totalReadLatency, totalWriteLatency | GAVG | kernelLatency + deviceLatency. |
 
-- The knowledge base uses lower values: the flow tests of [`vsphere/technology/storage/troubleshooting/host-storage-latency`](../../technology/storage/troubleshooting/host-storage-latency.md), step 1.
+- The knowledge base uses lower values: the flow tests of [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md), step 1.
 - The documentation's device remedy names spindles (move the VMDK to a volume with more spindles, add disks to the LUN): the 15 ms guidance dates from spinning-disk arrays. Flash arrays run far lower; compare with the array's own baseline.
 - Documentation actions: more VM memory for guest caching (less IO); antivirus on-demand scans off for VMDK and VMEM files; array-side statistics; Storage vMotion to spread IO-heavy VMs; spread busy LUNs across adapters; adequate HBA and RAID controller queue depth (Disk.SchedNumReqOutstanding); multipathing when IO exceeds one HBA; preallocated virtual disks.
 
@@ -56,7 +56,7 @@
 
 ## Network
 - Dropped packets indicate a network bottleneck. Check droppedTx and droppedRx in vCenter, or %DRPTX and %DRPRX in esxtop.
-- Drops at the virtual switch port: the documentation says to increase the vNIC driver ring buffers. Check the CPU of the vCPU that drains the ring first (Guest OS CPU, VM CPU Ready, Co-stop): when that vCPU is starved, a larger ring only delays the drops (Broadcom KB 312565). Order of checks: [`vsphere/technology/network/vnic-rx-drops`](../../technology/network/vnic-rx-drops.md).
+- Drops at the virtual switch port: the documentation says to increase the vNIC driver ring buffers. Check the CPU of the vCPU that drains the ring first (Guest OS CPU, VM CPU Ready, Co-stop): when that vCPU is starved, a larger ring only delays the drops (Broadcom KB 312565). Order of checks: [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md).
 - No drops but a slow receive rate: host or VM CPU cannot keep up with the packet rate.
 - Small packets: more packets per byte, so more CPU per byte. Large packets: fewer packets and less CPU, but possibly higher latency.
 - vSphere has no network latency counter. The documentation points to VMware AppSpeed, a discontinued product, or a third-party application: an external tool. See [`vsphere/technology/network/concepts/network-observability`](../../technology/network/concepts/network-observability.md).
@@ -92,13 +92,13 @@ internal_derive:
 - vsphere/technology/cpu/metrics/virtual-motherboard/ready
 - vsphere/technology/memory/metrics/host/usage
 - vsphere/technology/memory/concepts/swap-and-compression
-- vsphere/technology/storage/troubleshooting/host-storage-latency
+- vsphere/technology/storage/troubleshooting/esxi-storage-slow
 related:
 - vsphere/tools/vsphere-client/vcenter-statistics
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
 - vsphere/technology/storage/concepts/esxi-storage-latency-stack
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 - sp5-framework/observability/thresholds
 source:
   document: VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)

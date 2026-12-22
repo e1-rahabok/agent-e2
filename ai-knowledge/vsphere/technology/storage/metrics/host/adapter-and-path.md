@@ -4,7 +4,7 @@
 - Adapter and path share the latency, IOPS and throughput counters. The path also has Bus Resets and Command Terminations (storagePath.busResets, commandsAborted); the adapter has the queue counters below.
 - Path object names are not friendly names: they can look like devices, but the object is the path.
 - No commands aborted counter at adapter level. Queue counters (queued, outstanding IOs, queue depth, queue latency) exist in the vSphere API at statistics level 2 or higher (vSphere Web Services API 9.1, storage adapter counters); the default adapter chart does not show them.
-- Relevance for operations: performance troubleshooting: read and write latency per adapter and per path locate a bad HBA or path that the host total hides ([`vsphere/technology/storage/troubleshooting/host-storage-latency`](../../troubleshooting/host-storage-latency.md), step 4); IOPS and throughput per adapter show how the load spreads over the HBAs. Not in the alert set.
+- Relevance for operations: performance troubleshooting: read and write latency per adapter and per path locate a bad HBA or path that the host total hides ([`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../troubleshooting/esxi-storage-slow.md), step 4); IOPS and throughput per adapter show how the load spreads over the HBAs. Not in the alert set.
 
 ## Contention counters
 - Read latency, write latency, highest latency.
@@ -47,7 +47,7 @@ same_name: []
 same_meaning: []
 related:
 - vsphere/technology/storage/metrics/host/disk
-- vsphere/technology/storage/troubleshooting/host-storage-latency
+- vsphere/technology/storage/troubleshooting/esxi-storage-slow
 images:
   - path: ../../images/esxi-storage-adapter-latency-99th-vs-95th-percentile-sorted.png
     product: [vcf-operations]

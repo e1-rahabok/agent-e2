@@ -52,7 +52,7 @@ knowledge:
   - vsphere/technology/memory/metrics/virtual-motherboard/compressed
   - vsphere/technology/memory/metrics/virtual-motherboard/swap-in-rate
   - vsphere/technology/memory/concepts/swap-and-compression
-  - vsphere/technology/memory/vm-memory-latency-high
+  - vsphere/technology/memory/vm-memory-slow
 object: [vm]
 tool: [vcenter]
 knowledge_main: vsphere/technology/memory/metrics/virtual-motherboard/latency

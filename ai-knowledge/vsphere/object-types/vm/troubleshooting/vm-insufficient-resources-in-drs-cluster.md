@@ -16,10 +16,10 @@ flowchart TD
   S4 -->|no| S6[6. Check VM sizing and in-guest causes]
   S4 -->|yes| S5[5. Why does DRS not move VMs off the host?]
   S5 --> E5[Remove the blocker or lower the threshold]
-  S6 -->|CPU| T6a["VM CPU Contention or Latency is high"]
-  S6 -->|memory| T6b["VM memory latency (contention) is high"]
-  click T6a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
-  click T6b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
+  S6 -->|CPU| T6a["VM CPU slow"]
+  S6 -->|memory| T6b["VM Memory slow"]
+  click T6a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click T6b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
 ```
 
 ## Checks, in order
@@ -37,7 +37,7 @@ flowchart TD
    - the migration threshold is conservative, so only mandatory moves happen;
    - the load is unstable or vMotion cost exceeds the expected gain.
    Remove the blocker, or move the migration threshold toward Aggressive and check again. If no blocker exists for this VM, look for the same blockers on the other VMs of the host.
-6. No cluster-level cause. Check the VM itself: vCPU or memory size, NUMA placement, in-guest load. CPU → [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../../technology/cpu/troubleshooting/vm-cpu-contention-high.md); memory → [`vsphere/technology/memory/vm-memory-latency-high`](../../../technology/memory/vm-memory-latency-high.md).
+6. No cluster-level cause. Check the VM itself: vCPU or memory size, NUMA placement, in-guest load. CPU → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md); memory → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md).
 
 ## Order rationale
 - Cluster state first: in yellow or red, reservations themselves are not met, so the rest of the analysis is built on wrong assumptions.
@@ -77,12 +77,12 @@ internal_derive:
 - vsphere/object-types/cluster/concepts/admission-control-and-cluster-state
 - vsphere/architecture/resource-controls
 - vsphere/object-types/cluster/configuration/drs-migration-levels
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
 related:
 - vsphere/object-types/cluster/concepts/drs-overview
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
 - vsphere/object-types/cluster/cluster-slow
 source:
   document: VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)
