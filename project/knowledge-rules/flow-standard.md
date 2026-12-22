@@ -19,7 +19,7 @@ A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, 
 
 The author's words for rules 1 to 3 are quoted in [flow-structure.md](../requirements/flow-structure.md). The closing order and the placement of alerts and tasks in rule 3 beyond the author's answers are Claude's design, open to the author's correction.
 
-## How to build the flow of an object
+## Steps to build the flow of an object
 
 1. Find the object's metrics: the KPI or model rows of [`catalog/thresholds-performance`](../../ai-knowledge/catalog/thresholds-performance.yaml) that quantify its slowness. Each becomes one problem step. An object with no counters of its own (a folder) reads its members.
 2. List the cause steps in this order: alerts; technology flows; what the affected children share; settings and properties of this object, one for each; tasks and events of known impact.
@@ -57,5 +57,5 @@ flowchart TD
 
 In the `steps` data, step 1 reads `phase: problem`, `kind: metric`, a `metric` and a `test`; step 3 reads `phase: cause`, `kind: alarm`; step 9 reads `phase: closing`, `kind: known-bug`. Every entry's `then` equals the arrows of the chart.
 
-## Where the standard is used
+## Flows that follow the standard
 - The eight flows: VM, ESXi host, cluster, resource pool, datastore, VM folder, port group, distributed switch.
