@@ -288,6 +288,7 @@ internal_derive:
 - vsphere/object-types/esxi/esxi-slow
 - vsphere/object-types/resource-pool/resource-pool-slow
 related:
+- vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
 source:
   document: Knowledge base
@@ -295,6 +296,5 @@ source:
 corrections: []
 review_notes:
 - 'To check: step 3, a power cap in the host''s management controller. Source to read in full and cite: Broadcom KB article "All hosts are running at a reduced CPU clock speed" (https://knowledge.broadcom.com/external/article/431738, found by search on 2026-12-21; the page did not load for the fetch, so it is not read). Then add the cause to vsphere/technology/cpu/configuration/host-power-management with its version and date.'
-- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```

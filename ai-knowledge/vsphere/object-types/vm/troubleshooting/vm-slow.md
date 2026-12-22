@@ -316,6 +316,7 @@ internal_derive:
 - vsphere/technology/storage/metrics/virtual-motherboard/disk-latency
 - vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io
 related:
+- vsphere/architecture/log-files
 - vsphere/object-types/vm/vm-health-check
 - vsphere/architecture/vm-vs-guest-os
 source:
@@ -323,6 +324,5 @@ source:
   path: n/a
 corrections: []
 review_notes:
-- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```

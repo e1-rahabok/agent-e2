@@ -269,6 +269,7 @@ internal_derive:
 - sp5-framework/performance/noisy-neighbour
 - sp5-framework/performance/performance-level-1
 related:
+- vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
 source:
   document: Knowledge base
@@ -276,6 +277,5 @@ corrections: []
 review_notes:
 - 'To check: step 5 reads the throughput of a port group from the distributed ports of its VMs, because vCenter keeps no counters on the port group. The reading of villains and victims comes from the Level 1 arrow of the switch to the port group; no vendor page was used.'
 - 'To check: step 11 lists the review of the network configuration; the order of the checks has no vendor page.'
-- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```
