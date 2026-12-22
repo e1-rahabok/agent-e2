@@ -38,6 +38,7 @@ layer:
 - virtual-motherboard
 metric_class: consumption
 internal_derive:
+- vsphere/technology/network/metrics/vm-network-metrics
 - vsphere/technology/network/concepts/network-characteristics
 - sp5-framework/observability/units
 same_name:

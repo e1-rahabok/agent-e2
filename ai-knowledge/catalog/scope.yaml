@@ -68,7 +68,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/cluster/cluster-slow
     entered_from: [vm-slow, cluster-health-check]
-    hands_off_to: []
+    hands_off_to: [cluster-memory-slow, cluster-storage-slow, cluster-network-slow]
     examples:
       - Many VMs in PROD-CL02 got slow at 10 am. Why?
       - Cluster Performance dropped to orange. Which VMs suffer and why?
@@ -81,7 +81,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/esxi/esxi-slow
     entered_from: [vm-slow, esxi-health-check]
-    hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, port-group-slow, esxi-cpu-contention, esxi-memory-slow, host-disk-latency, vm-memory-latency]
+    hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, port-group-slow, esxi-cpu-contention, esxi-memory-slow, host-disk-latency, vm-memory-latency, esxi-network-slow]
     examples:
       - All the VMs on esx07 got slow this morning. Is the host the cause?
       - esx03 is slower than its twins and nothing waits. What differs?
@@ -94,7 +94,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/object-types/resource-pool/resource-pool-slow
     entered_from: [vm-slow, esxi-slow, vm-starved-in-drs-cluster]
-    hands_off_to: [esxi-slow, resource-pool-cpu-contention, vm-memory-latency]
+    hands_off_to: [esxi-slow, resource-pool-cpu-contention, vm-memory-latency, resource-pool-memory-slow]
     examples:
       - Every VM in pool Gold is slow and the hosts are idle. Is the pool the cause?
       - The VMs of one tenant pool balloon while the host has free memory.
@@ -106,7 +106,7 @@ answered_with_flow:
     object: Datastore
     kind: troubleshooting
     flow: vsphere/object-types/datastore/datastore-slow
-    entered_from: [vm-slow, esxi-slow]
+    entered_from: [vm-slow, esxi-slow, cluster-storage-slow]
     hands_off_to: [esxi-slow, host-disk-latency, vm-disk-latency]
     examples:
       - Every VM on datastore DS-12 is slow since 9 am. Is the datastore the cause?
@@ -120,7 +120,7 @@ answered_with_flow:
     object: DistributedVirtualPortgroup
     kind: troubleshooting
     flow: vsphere/object-types/distributed-port-group/port-group-slow
-    entered_from: [vm-slow, esxi-slow]
+    entered_from: [vm-slow, esxi-slow, cluster-network-slow]
     hands_off_to: [vm-slow, esxi-slow, vm-rx-drops, distributed-switch-slow]
     examples:
       - Every VM on port group Prod-Web drops packets. Is the port group the cause?
@@ -133,7 +133,7 @@ answered_with_flow:
     object: VmwareDistributedVirtualSwitch
     kind: troubleshooting
     flow: vsphere/object-types/distributed-switch/distributed-switch-slow
-    entered_from: [port-group-slow]
+    entered_from: [port-group-slow, cluster-network-slow]
     hands_off_to: [port-group-slow, esxi-slow]
     examples:
       - Three port groups on dvs-prod drop packets at the same time. Is the switch the cause?
@@ -249,8 +249,8 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/memory/vm-memory-slow
-    entered_from: [vm-slow, vm-health-check, esxi-health-check, guest-os-memory-pressure]
-    hands_off_to: [memory-tiering-slowing-host, esxi-memory-slow]
+    entered_from: [vm-slow, vm-health-check, esxi-health-check, guest-os-memory-pressure, cluster-memory-slow, resource-pool-slow, esxi-slow]
+    hands_off_to: [memory-tiering-slowing-host, esxi-memory-slow, resource-pool-memory-slow]
     examples:
       - Memory Contention is 3% on ACB001. Why?
       - The VM is swapping at the host level. What is the cause?
@@ -260,7 +260,7 @@ answered_with_flow:
     object: VirtualMachine
     kind: troubleshooting
     flow: guest-os/memory/guest-os-memory-pressure
-    entered_from: [windows-slow, linux-slow]
+    entered_from: [windows-slow, linux-slow, vm-disk-latency]
     hands_off_to: [vm-memory-latency]
     examples:
       - Windows shows high page-out and a long disk queue. Is it memory?
@@ -271,8 +271,8 @@ answered_with_flow:
     object: HostSystem
     kind: troubleshooting
     flow: vsphere/technology/memory/esxi-memory-slow
-    entered_from: [vm-memory-latency, esxi-health-check]
-    hands_off_to: [memory-tiering-slowing-host, host-disk-latency, cluster-health-check]
+    entered_from: [vm-memory-latency, esxi-health-check, esxi-slow, cluster-memory-slow, resource-pool-memory-slow]
+    hands_off_to: [memory-tiering-slowing-host, host-disk-latency, cluster-memory-slow]
     examples:
       - Several VMs on esx07 are ballooned. Is the host short of memory?
       - Is the memory State of this host Soft because of VM limits or real pressure?
@@ -282,8 +282,8 @@ answered_with_flow:
     object: VirtualMachine, Datastore
     kind: troubleshooting
     flow: vsphere/technology/storage/troubleshooting/vm-storage-slow
-    entered_from: [vm-slow, vm-health-check]
-    hands_off_to: [host-disk-latency]
+    entered_from: [vm-slow, vm-health-check, datastore-slow, cluster-storage-slow]
+    hands_off_to: [host-disk-latency, guest-os-memory-pressure]
     examples:
       - The VM shows 40 ms disk latency. Is it the array?
       - Write latency on db01's log disk is high at night.
@@ -293,22 +293,78 @@ answered_with_flow:
     object: HostSystem
     kind: troubleshooting
     flow: vsphere/technology/storage/troubleshooting/esxi-storage-slow
-    entered_from: [esxi-health-check, vm-disk-latency]
-    hands_off_to: []
+    entered_from: [esxi-health-check, vm-disk-latency, esxi-slow, datastore-slow, esxi-memory-slow, cluster-storage-slow]
+    hands_off_to: [cluster-storage-slow, esxi-network-slow]
     examples:
       - DAVG is 25 ms on esx05. Where is the delay?
       - All VMs on datastore DS-07 show latency. Host or array?
 
   - id: vm-rx-drops
-    question: A VM vNIC drops received packets, or the Guest OS reports packet loss.
+    question: A VM drops sent or received packets, gets less bandwidth than it needs, or the Guest OS reports packet loss.
     object: VirtualMachine, HostSystem
     kind: troubleshooting
     flow: vsphere/technology/network/vm-network-slow
-    entered_from: [vm-slow, vm-health-check]
-    hands_off_to: []
+    entered_from: [vm-slow, vm-health-check, port-group-slow, cluster-network-slow]
+    hands_off_to: [esxi-network-slow, cluster-network-slow]
     examples:
       - droppedRx keeps rising on our firewall VM. Why?
       - The Guest OS reports packet loss but the physical switch is clean.
+      - web03 drops packets it sends. What drops them?
+
+  - id: resource-pool-memory-slow
+    question: The VMs of one resource pool wait for memory, or show ballooned, compressed or swapped memory, while other pools do not.
+    object: ResourcePool
+    kind: troubleshooting
+    flow: vsphere/technology/memory/resource-pool-memory-slow
+    entered_from: [resource-pool-slow, vm-memory-latency, cluster-memory-slow]
+    hands_off_to: [esxi-memory-slow, cluster-memory-slow]
+    examples:
+      - The VMs of pool Gold are swapping and the hosts have free memory. Why?
+      - Which pool setting makes these VMs balloon?
+
+  - id: cluster-memory-slow
+    question: Many VMs of one cluster wait for memory, or the memory rows of Cluster Performance (%) are yellow or worse.
+    object: ClusterComputeResource
+    kind: troubleshooting
+    flow: vsphere/technology/memory/cluster-memory-slow
+    entered_from: [cluster-slow, esxi-memory-slow, resource-pool-memory-slow]
+    hands_off_to: [esxi-memory-slow, resource-pool-memory-slow, vm-memory-latency]
+    examples:
+      - Several hosts of PROD-CL02 are ballooning. Is the cluster out of memory?
+      - One host swaps and the others have free memory. Why does DRS not fix it?
+
+  - id: cluster-storage-slow
+    question: Many VMs of one cluster show high disk latency across hosts or datastores.
+    object: ClusterComputeResource
+    kind: troubleshooting
+    flow: vsphere/technology/storage/troubleshooting/cluster-storage-slow
+    entered_from: [cluster-slow, host-disk-latency]
+    hands_off_to: [host-disk-latency, datastore-slow, vm-disk-latency, cluster-network-slow]
+    examples:
+      - DAVG is high on every host of the cluster at the same time. Where is the delay?
+      - Disk latency rises on all datastores at 2 am every night. Why?
+
+  - id: esxi-network-slow
+    question: The physical adapters of one ESXi host drop packets, report errors or run near their link speed.
+    object: HostSystem
+    kind: troubleshooting
+    flow: vsphere/technology/network/esxi-network-slow
+    entered_from: [esxi-slow, vm-rx-drops, host-disk-latency, cluster-network-slow]
+    hands_off_to: [cluster-network-slow]
+    examples:
+      - vmnic3 on esx05 shows receive errors. What do I check?
+      - One uplink of this host is full and the others are idle. Why?
+
+  - id: cluster-network-slow
+    question: VMs on several hosts of one cluster lose packets or get low throughput, or traffic between the hosts is slow.
+    object: ClusterComputeResource
+    kind: troubleshooting
+    flow: vsphere/technology/network/cluster-network-slow
+    entered_from: [cluster-slow, esxi-network-slow, cluster-storage-slow, vm-rx-drops]
+    hands_off_to: [esxi-network-slow, port-group-slow, distributed-switch-slow, vm-rx-drops]
+    examples:
+      - VMs on several hosts lose packets and no vmnic drops anything. Where do they go?
+      - vMotion between two hosts stalls but ping works. Why?
 
   - id: vm-health-check
     question: Is this VM healthy, at risk or wasteful? A check with no known problem.

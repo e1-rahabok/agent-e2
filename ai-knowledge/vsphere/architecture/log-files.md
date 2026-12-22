@@ -3,7 +3,7 @@
 ## Definition
 - Each log file belongs to one component. The component that ran the operation writes the line, so the search starts at the file of that component.
 - A vSphere object that is not a process (cluster, datastore, port group, resource pool, folder, distributed switch) has no log of its own. Its lines sit in the files of the components that act for it.
-- The files below are those named by the closing log step of the Level 2 flows.
+- The files below are those named by the closing log step of the slow flows of each object, and by the log step of the technology flows.
 
 ## Files
 | File | Where | What it holds | Source |

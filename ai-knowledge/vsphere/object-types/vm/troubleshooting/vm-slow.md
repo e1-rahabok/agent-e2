@@ -40,7 +40,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Steps 1 to 5 are independent: read them in any order, then read every result before step 6. Step 1 is a metric. Steps 2 to 5 each open the Level 3 flow of one technology, where the metrics of that technology are read.
+Steps 1 to 5 are independent: read them in any order, then read every result before step 6. Step 1 is a metric. Steps 2 to 5 each open the flow of one technology, where the metrics of that technology are read.
 
 1. VM Performance (%) (VirtualMachine). Read VM Performance (%). Start from the KPI and its colour bands ([`vsphere/object-types/vm/vm-performance`](../vm-performance.md)): it shows how bad the VM is, and which counter pulls it down. → step 6.
 2. CPU slow (VirtualMachine). Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads CPU Ready, Co-stop, Run and Usage, and holds the limits, shares and the other CPU causes. → step 6.
@@ -48,7 +48,7 @@ Steps 1 to 5 are independent: read them in any order, then read every result bef
 4. Storage slow (VirtualMachine). Open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../../technology/storage/troubleshooting/vm-storage-slow.md). It reads disk latency, outstanding IO, IOPS and throughput, and holds the other storage causes. → step 6.
 5. Network slow (VirtualMachine). Open the flow → [`vsphere/technology/network/vm-network-slow`](../../../technology/network/vm-network-slow.md). It reads transmit drops, receive drops and throughput, and holds the other network causes. → step 6.
 6. Active alerts (VirtualMachine). The vCenter alarms and the VCF Operations alerts on the VM, its host and its datastores in the window. The platform has already drawn a conclusion; read it before the settings. An alert on the VM is a symptom, and its text may name the cause. → step 7.
-7. Guest OS flows (VirtualMachine). A wait inside the Guest OS, with the counters of the four technology steps green: on Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md); on Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). These are Level 2 flows of their own, opened from here as a side step. → step 8.
+7. Guest OS flows (VirtualMachine). A wait inside the Guest OS, with the counters of the four technology steps green: on Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md); on Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). These are flows of their own, opened from here as a side step. → step 8.
 8. VMware Tools (VirtualMachine). Version and running status against the version the ESXi build supports ([`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md)). An old or stopped Tools slows the virtual devices and the memory reclaim. → step 9.
 9. Virtual hardware version (VirtualMachine). The version of the VM against the ESXi version and the other VMs of the cluster ([`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md)). A VM on an old version misses the newer virtual devices; a version above the host's stops the VM from moving. → step 10.
 10. Guest OS version (VirtualMachine). The guest OS type and its version against the VMware compatibility guide ([`vsphere/architecture/vm-vs-guest-os`](../../../architecture/vm-vs-guest-os.md)). An unsupported Guest OS can run without the drivers the virtual hardware needs. → step 11.
@@ -59,12 +59,12 @@ Steps 1 to 5 are independent: read them in any order, then read every result bef
 
 ## Order rationale
 - The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
-- The problem steps are independent: the VM's own score, and one step for each technology. Each technology step opens its Level 3 flow, which reads the metrics of that technology, from contention to consumption.
+- The problem steps are independent: the VM's own score, and one step for each technology. Each technology step opens its technology flow, which reads the metrics of that technology, from contention to consumption.
 - Alerts come first among the causes: the platform has already reached a conclusion, which is cheaper to read than to rebuild.
-- The Guest OS flows come next, for a wait inside the Guest OS with the technology steps green. They are Level 2 flows of their own.
+- The Guest OS flows come next, for a wait inside the Guest OS with the technology steps green. They are flows of their own.
 - The VM settings that cut across technologies follow, one for each: Tools, hardware version, Guest OS version. Events and tasks of known impact come after the settings, because the settings are cheaper to read.
 - Catch-all events, the log and the knowledge base come last, the same for every object. Their chance of a hit is low, and an expert reads them.
-- Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), not of this flow: a Level 2 flow is for one instance.
+- Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
 
 ## Interpretation
 - Contention on one resource → that resource's flow, then configuration, known bug and log for the cause.
