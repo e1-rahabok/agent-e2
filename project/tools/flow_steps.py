@@ -130,7 +130,7 @@ PHASES = ('problem', 'cause', 'closing')
 
 def phase_problems(entries):
     """R-E2-060: the order of the author's ruling (R-E2-059) as data. A flow whose entries carry `phase` is checked; any entry with it makes it
-    required on all. Order: problem, cause, closing. A problem step is a metric and leads to the one step after the problem group. The first
+    required on all. Order: problem, cause, closing. A problem step is a metric, or a hand-off to the Level 3 flow of one technology (R-E2-061), and leads to the one step after the problem group. The first
     cause step is an alarm. The closing steps end with a log step and then a known-bug step; the others are events or logs."""
     if not any('phase' in e for e in entries):
         return []
@@ -148,8 +148,8 @@ def phase_problems(entries):
     cause = [e for e in entries if e['phase'] == 'cause']
     closing = [e for e in entries if e['phase'] == 'closing']
     for e in problem:
-        if e.get('kind') != 'metric':
-            out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is metric, not {e.get("kind")}')
+        if e.get('kind') not in ('metric', 'handoff'):
+            out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is metric or handoff (a technology flow), not {e.get("kind")}')
     targets = {tuple(sorted({str(t).lower() for t in (e.get('then') or {}).values()})) for e in problem}
     if len(targets) > 1:
         out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
