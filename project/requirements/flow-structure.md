@@ -234,3 +234,20 @@ Test scenarios:
 - T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.
 - T-E2-063b (anywhere, automated by `retrieval_check.py`): complete reading sets are not lower than before the change.
 - T-E2-063c (anywhere, manual review): for each step taken from the note, the reviewer finds the claim in the note and opens its link.
+
+### R-E2-064 The Resource pool box of the Performance Level 1 file names its metric
+
+Milestone: M4.5.
+
+Why: the Resource pool box said it has a score and named none, so a reader and the retriever could not find the number. The pool's contention is the contention of its VMs, so its score is the average of theirs, as the Business Application tier score is the average of its members.
+
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-resource-pool-performance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-resource-pool-performance.md): "No metric yet. We need to build. Use the average performance of VMs. Update PCM Adapter accordingly."; R-ADP-029 in PCM-Adapter's [adapter.md](https://github.com/e1-rahabok/PCM-Adapter/blob/main/spec/requirements/adapter.md).
+
+- Given the Level 1 file of the performance pillar ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md))
+- When a reader looks at the Resource pool box
+- Then the Score table names Resource Pool Performance (%), and the file says it is the average of the VM Performance (%) of the VMs in the pool, with the VMs of its child pools
+- And the Definition lists it with Cluster Performance (%) and ESXi Performance (%) as a score read from the VMs
+
+Test scenarios:
+- T-E2-064a (anywhere, automated by the rules check): the Resource pool row of the Score table holds no "Yes" and names a score.
+- T-E2-064b (anywhere, manual review): the author reads the box and the Definition line.
