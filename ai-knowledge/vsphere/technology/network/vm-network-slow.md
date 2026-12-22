@@ -17,7 +17,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Port statistics for the vNIC port (VirtualMachine, HostSystem) ([`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](metrics/virtual-motherboard/packets-dropped.md)):
+1. Drops and throughput of the vNIC (VirtualMachine, HostSystem). Read VM Network Packets Dropped for the transmit drops (the KPI reads them: row `VirtualMachine/Network Dropped Tx`) and the receive drops (the KPI leaves them out, too many false positives, so they have no row), and VM Network Throughput for the data rate of each vNIC. Transmit drops have no cause flow of their own yet. Receive drops: port statistics for the vNIC port ([`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](metrics/virtual-motherboard/packets-dropped.md)):
 ```text
 vsish -e get /net/portsets/DvsPortset-0/ports/<port>/clientStats
 ```
@@ -92,6 +92,7 @@ source:
   path: 'Network > ESXi > Contention Metrics > Dropped Packet > vsish; section Single receive queue from Broadcom KB 440347; vSphere 9.1 documentation, Network Adapter Basics, VMXNET 3 multiqueue (RSS in Windows) (p. 981)'
 corrections: []
 review_notes:
+- 'To check: transmit drops (step 1) have no cause flow of their own; the cause steps cover receive drops only. A transmit drop flow is a gap, written when the author names its causes.'
 - 'To check: the whole flow: it covers receive drops only, which is part of VM Network slow. Renamed on 2026-12-22 by the author''s ruling; not merged or split. Other network causes (transmit drops, latency, bandwidth) have no Level 3 flow yet.'
 status: draft
 ```

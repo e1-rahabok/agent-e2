@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md) (step 17), a health check performance step, or an alert.
+- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md) (step 4), a health check performance step, or an alert.
 
 ## Flow
 ```mermaid
@@ -20,7 +20,7 @@ flowchart TD
 ## Checks, in order
 1. Latency (VirtualMachine) ([`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../metrics/virtual-motherboard/disk-latency.md)). Per virtual disk, not only the VM aggregate; read latency and write latency separately. Only read or only write affected is common: look at that side only. → step 2.
 2. Errors (VirtualMachine, Datastore). Packet loss for IP storage, dropped frames for FC, aborted SCSI commands for block storage: signs of contention on a shared datastore. Bus resets and commands aborted should be 0 all the time; track them at higher-level objects with a super metric (max or sum) and expect a flat line. → step 3.
-3. Consumption (VirtualMachine). IOPS and throughput, with outstanding IO ([`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), [`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../metrics/virtual-motherboard/outstanding-io.md)). Latency with low IOPS: queues in one of the layers. → step 4.
+3. Consumption (VirtualMachine). IOPS and throughput, with outstanding IO. IOPS is the IO rate of each virtual disk: a rate flat at a round number points to an IOPS limit. Throughput is VM Disk (device level), the data rate of the VM at the device. Outstanding IO read with the latency of step 1: a long queue with high latency means the disk cannot keep up ([`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), [`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../metrics/virtual-motherboard/outstanding-io.md)). Latency with low IOPS: queues in one of the layers. → step 4.
 4. Backing device ratio (Datastore): LUN IOPS / datastore IOPS. Above 1: array-side IO (replication, snapshots). → step 5.
 5. Configuration (VirtualMachine, HostSystem). Snapshots on the VM add IO and latency ([`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md)). Latency on many VMs of one host or datastore → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md) to split kernel and device latency. → step 6.
 6. Known bug and log (VirtualMachine, HostSystem): [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), its known bug and log checks.

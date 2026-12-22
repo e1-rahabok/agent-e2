@@ -161,6 +161,13 @@ class PhaseTest(unittest.TestCase):  # T-E2-060a
         s[1].update({'kind': 'event', 'search': 'x', 'object': 'VirtualMachine', 'window': 'w'})
         self.assertTrue(any('problem phase' in m for m in self.run_phased(s)))
 
+    def test_problem_step_may_be_a_handoff_to_a_technology_flow(self):  # R-E2-061
+        s = copy.deepcopy(PHASED)
+        s[1] = {'step': 2, 'phase': 'problem', 'kind': 'handoff', 'flow': 'esxi-flow', 'relationship': 'vm-esxi', 'then': {'done': 3}}
+        text = list(PHASED_TEXT)
+        text[1] = ('2', 'CPU slow. Open the flow → `esxi-flow`. → step 3.')
+        self.assertEqual(run(s, text=text, chart=PHASED_CHART), [])
+
     def test_cause_before_problem_fails(self):
         s = copy.deepcopy(PHASED)
         s[0]['phase'] = 'cause'
