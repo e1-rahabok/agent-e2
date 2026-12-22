@@ -131,5 +131,56 @@ class FlowStepsTest(unittest.TestCase):
         self.assertEqual(rows, {'a', 'VirtualMachine/CPU Ready'})
 
 
+PHASED = [
+    {'step': 1, 'phase': 'problem', 'kind': 'metric', 'object': 'VirtualMachine', 'metric': 'CPU Ready', 'test': 'row-1', 'then': {'done': 3}},
+    {'step': 2, 'phase': 'problem', 'kind': 'metric', 'object': 'VirtualMachine', 'metric': 'CPU Ready', 'test': 'row-1', 'then': {'done': 3}},
+    {'step': 3, 'phase': 'cause', 'kind': 'alarm', 'alarm': 'any', 'object': 'VirtualMachine', 'then': {'any': 4}},
+    {'step': 4, 'phase': 'closing', 'kind': 'event', 'object': 'VirtualMachine', 'window': 'w', 'search': 'x', 'then': {'any': 5}},
+    {'step': 5, 'phase': 'closing', 'kind': 'log', 'file': 'f', 'object': 'VirtualMachine', 'keywords': 'k', 'unlikely': True, 'then': {'any': 6}},
+    {'step': 6, 'phase': 'closing', 'kind': 'known-bug', 'terms': 't', 'source': 's', 'then': {'none': 'end'}},
+]
+PHASED_CHART = """flowchart TD
+  S1[1. CPU Ready A] & S2[2. CPU Ready B] --> S3[3. Alerts]
+  S3 --> S4[4. Events]
+  S4 --> S5[5. Log]
+  S5 --> S6[6. Known bug]
+"""
+PHASED_TEXT = [('1', 'CPU Ready (VirtualMachine). → step 3.'), ('2', 'CPU Ready (VirtualMachine). → step 3.'), ('3', 'Alerts. → step 4.'),
+               ('4', 'Events. → step 5.'), ('5', 'Log. → step 6.'), ('6', 'Known bug.')]
+
+
+class PhaseTest(unittest.TestCase):  # T-E2-060a
+    def run_phased(self, steps):
+        return run(steps, text=PHASED_TEXT, chart=PHASED_CHART)
+
+    def test_phased_flow_passes(self):
+        self.assertEqual(self.run_phased(copy.deepcopy(PHASED)), [])
+
+    def test_problem_step_must_be_metric(self):
+        s = copy.deepcopy(PHASED)
+        s[1].update({'kind': 'event', 'search': 'x', 'object': 'VirtualMachine', 'window': 'w'})
+        self.assertTrue(any('problem phase' in m for m in self.run_phased(s)))
+
+    def test_cause_before_problem_fails(self):
+        s = copy.deepcopy(PHASED)
+        s[0]['phase'] = 'cause'
+        self.assertTrue(any('problem, then cause' in m for m in self.run_phased(s)))
+
+    def test_first_cause_must_be_alarm(self):
+        s = copy.deepcopy(PHASED)
+        s[2].update({'kind': 'setting', 'path': 'p', 'expected': 'e'})
+        self.assertTrue(any('active alerts' in m for m in self.run_phased(s)))
+
+    def test_closing_order(self):
+        s = copy.deepcopy(PHASED)
+        s[4]['kind'], s[5]['kind'] = 'known-bug', 'log'
+        self.assertTrue(any('known-bug search' in m or 'log search' in m for m in self.run_phased(s)))
+
+    def test_phase_on_some_entries_only(self):
+        s = copy.deepcopy(PHASED)
+        del s[0]['phase']
+        self.assertTrue(any('phase "None"' in m for m in self.run_phased(s)))
+
+
 if __name__ == '__main__':
     unittest.main()
