@@ -346,11 +346,11 @@ internal_derive:
 - vsphere/technology/storage/metrics/host/adapter-and-path
 - vsphere/technology/storage/metrics/host/datastore
 related:
+- vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
 source:
   document: Knowledge base
 corrections: []
 review_notes:
-- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```

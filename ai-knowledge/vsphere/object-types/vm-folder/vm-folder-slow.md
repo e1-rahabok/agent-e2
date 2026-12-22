@@ -37,7 +37,7 @@ Steps 1 to 2 are independent: read them in any order, then read every result bef
 3. Active alerts (Folder, VirtualMachine). The vCenter alarms and the VCF Operations alerts on the VMs of the folder in the window. A folder has no alert of its own. The platform has already drawn a conclusion; read it before the settings. → step 4.
 4. Shared object below the Guest OS (VirtualMachine, HostSystem, Datastore, DistributedVirtualPortgroup, ResourcePool). For the slow VMs, the host, the datastore, the port group and the resource pool of each, side by side. One of them shared by all the slow VMs, while VMs of the folder outside it are fine: stop, that object is the cause and the folder only happens to hold its VMs. Read the flow of that object: [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md), [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md) or [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md). → step 5.
 5. Shared factor inside the VMs (Guest OS). What the slow VMs have in common that the other VMs of the vCenter do not: the same operating system and patch level, the same application and release, the same agents (antivirus, backup, monitoring), the same schedule (batch, backup, scan), the same surge of users, or the same dependency outside vSphere such as a database, a directory or a load balancer. The folder is where the shared factor is found: ask the application team what changed or peaked in the window. Then open the Guest OS flow for one slow VM, with the window: Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md), Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md). A fix found there is applied to every VM of the folder. → step 6.
-6. Tasks and events of known impact (Folder, VirtualMachine). A folder has tasks and no events: creating, moving into and out of, renaming and deleting a folder leave a task. The events are those of its VMs: reconfigured, upgraded (VMware Tools, hardware version), migrated or restored from a snapshot. A change that touched all the VMs at once is the cause to check first. → step 7.
+6. Tasks and events of known impact (Folder, VirtualMachine). A folder has tasks and no event type of its own (the event model has no folder field, [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md)): creating, moving into and out of, renaming and deleting a folder leave a task. The events are those of its VMs: reconfigured, upgraded (VMware Tools, hardware version), migrated or restored from a snapshot. A change that touched all the VMs at once is the cause to check first. → step 7.
 7. Catch-all events and tasks (Folder). Search the vCenter events and tasks of the window for changes no step above covers: a change after a vCenter or ESXi update, a folder reorganization, a bulk operation on the VMs. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 8.
 8. Log (Folder). Search the vCenter Server log for the tasks on the folder and the log of the slow VMs (vmware.log) in the window. A folder has no log of its own; its tasks are vCenter operations. The chance of a hit is low because slowness rarely leaves a log line. → step 9.
 9. Known bug (Folder). Search Broadcom knowledge base articles for known bugs of the vCenter and ESXi builds, with the symptom words. A known bug rarely depends on a folder, so a hit is unlikely. Nothing found in any step → the cause is outside vSphere: the application or a dependency. Say so.
@@ -45,7 +45,7 @@ Steps 1 to 2 are independent: read them in any order, then read every result bef
 ## Order rationale
 - The folder has no counters, so the problem steps read each member: the score, then the sub-metric of each member that is not green. The member list is the symptom's input.
 - Alerts first among the causes, then what the slow VMs share below the Guest OS, then inside it. The folder is where the shared factor is found.
-- Tasks come with the events, because a folder has tasks and no events.
+- Tasks come with the events, because a folder has tasks and no event type of its own.
 - Catch-all events, the log and the knowledge base come last, the same for every object. The knowledge base search is unlikely to hit for a folder, and the step says so.
 
 ## Interpretation
@@ -160,6 +160,8 @@ internal_derive:
 - guest-os/system/troubleshooting/ms-windows-slow
 - guest-os/system/troubleshooting/linux-os-slow
 related:
+- vsphere/architecture/log-files
+- vsphere/architecture/tasks-and-events
 - sp5-framework/performance/performance-management
 - vsphere/architecture/vm-vs-guest-os
 source:
@@ -168,6 +170,5 @@ corrections: []
 review_notes:
 - 'To check: the statements that a folder has no resource control and carries only permissions and a grouping rest on the vSphere documentation for folders, https://docs.vmware.com/en/VMware-vSphere/8.0/vsphere-vcenter-esxi-management/GUID-031BDB12-D3B2-4E2D-80E6-604F304B4D0C.html (now redirected to Broadcom TechDocs), read as a search summary only, and on the contrast of a resource pool with a folder in resource-pool-design. Check the folder page of the vSphere 9.1 documentation.'
 - 'To check: step 4 lists the factors the slow VMs of a folder share (patch level, application release, agents, schedule, user surge, outside dependency). The list comes from the author, 2026-12-21, in the workspace record spec/author-input/2026-12-21-vm-folder-slow.md (a folder groups the VMs of one application, so a common problem points to the Guest OS); the individual factors have no vendor page.'
-- 'To check: the log file names of the closing log step (vmware.log, vmkernel, hostd, vobd, vpxd and the HA agent log) and the log sources of each object, against Broadcom TechDocs, section vSphere log files. No Agent E2 file names them yet; they are the usual files and have not been verified from a vendor page.'
 status: draft
 ```
