@@ -249,5 +249,5 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 - And the Definition lists it with Cluster Performance (%) and ESXi Performance (%) as a score read from the VMs
 
 Test scenarios:
-- T-E2-063a (anywhere, automated by the rules check): the Resource pool row of the Score table holds no "Yes" and names a score.
-- T-E2-063b (anywhere, manual review): the author reads the box and the Definition line.
+- T-E2-064a (anywhere, automated by the rules check): the Resource pool row of the Score table holds no "Yes" and names a score.
+- T-E2-064b (anywhere, manual review): the author reads the box and the Definition line.
