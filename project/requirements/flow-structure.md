@@ -159,7 +159,7 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 - Then the chart holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
 - And a line before step 1 says that steps 1 to N are independent, are read in any order, and that every result is read before step N+1
 - And each entry of `steps` has a `phase`: `problem`, `cause` or `closing`
-- And the lint fails when the phases are out of order, a problem step is not a metric, the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log search and the known-bug search
+- And the lint fails when the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log search and the known-bug search
 - And the chart's limit of about 15 nodes counts the Problem group as one node
 
 Test scenarios:
@@ -177,7 +177,7 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - So the standard states the three levels and that a Level 2 flow calls the Level 3 flows without repeating their metrics.
 - The author's answers (recorded in the workspace's [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)): a Level 3 flow is named "Object Technology slow" ("Agree"); on flows that point to each other, "Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3."; Windows and Linux slow are Level 2 ("Level 2"); the technology files are renamed ("BTW, go ahead rename them"), by another change.
 - The author's ruling on the shape (recorded in the workspace's [2026-12-22-level-2-calls-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-calls-level-3.md)): "Level 2: VM slow. 1 file. Level 3: VM CPU slow, VM Memory slow, VM Storage slow, VM Network slow. 4 files. Level 2 file has links to the level 3 files. So in VM slow, there is 1 step called (CPU Slow). If I click it, it opens VM CPU slow. If you do that, you logically will not have 15 technology metrics right?"
-- Claude's reading, open to the author's correction: a Level 2 flow has one problem step for each technology of its object, and each opens a Level 3 flow; the technology metrics are the first steps of the Level 3 flow. flow-standard.md states it. The rebuild of the flows follows the renaming (R-E2-062) in a later change, and the flows on main stay as they are until then.
+- Claude's reading, open to the author's correction: a Level 2 flow has one problem step for each technology of its object, and each opens a Level 3 flow; the technology metrics are read in the first step or steps of the Level 3 flow. flow-standard.md states it. VM slow is rebuilt this way; ESXi host, cluster and resource pool follow in a later change.
 
 - Given the rules of R-E2-058 to R-E2-060
 - When a writer or a model builds or reviews a Level 2 flow
