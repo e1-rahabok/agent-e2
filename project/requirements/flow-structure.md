@@ -311,3 +311,4 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 
 Test scenarios:
 - T-E2-067a (anywhere, manual by QA): search `ai-knowledge/` for `-.->`; it finds no flow chart.
+- T-E2-067b (anywhere, automated by test_flow_steps.py): a hand-off arrow drawn solid is read like a dotted one.
