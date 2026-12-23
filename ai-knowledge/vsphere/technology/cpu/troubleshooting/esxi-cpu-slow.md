@@ -68,7 +68,7 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
    - Do the checks of self configuration: → step 5, → step 6, → step 7, → step 8.
    - Do the checks of children configuration: → step 9, → step 10, → step 11.
 5. ESXi power policy (HostSystem).
-   - If ESXi CPU Usage is below ESXi CPU Core Utilization, the kernel lowered the frequency of the cores.
+   - If ESXi CPU Usage (%) is below ESXi CPU Core Utilization (%), the clock speed has dropped. Throughput falls with it. The power policy of ESXi asks for a lower frequency, and the power controller of the processor sets it.
    - Read the power policy of the host. See [`vsphere/technology/cpu/configuration/host-power-management`](../configuration/host-power-management.md). The policy High Performance prevents frequency scaling.
    - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed from step 1. A host speed below the base frequency shows that the policy held the host back.
    - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
@@ -91,7 +91,7 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
    - Find the VMs of the host with NUMA settings that pin vCPUs to a node: `numa.nodeAffinity` and `numa.vcpu.maxPerMachineNode`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
    - If a VM has them, it can only run in its node, and the other cores of the host stay idle for it. This is a cause of imbalance.
 11. Large VMs (VirtualMachine).
-   - Find the VMs of the host whose vCPU count is above the row monster-vm-cpu in `catalog/thresholds-capacity`. Count the cores. Do not count the threads.
+   - Find the VMs of the host whose vCPU count is above the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. A VM is counted in vCPUs, and the host in physical threads.
    - If the host has one, check its VM CPU Co-Stop against the rows in `catalog/thresholds-performance`. Reason: VM CPU Co-stop rises with the vCPU count, because a vCPU waits for its siblings. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
    - If a large VM has Ready or Co-stop that is not green, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md) and do its size check.
 

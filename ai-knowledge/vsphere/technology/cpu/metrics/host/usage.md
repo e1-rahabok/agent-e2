@@ -34,7 +34,7 @@ ESXi Usage = sum over physical cores (not sum of VMs + kernel)
 - Usage relates to Utilization as VM Usage relates to VM Run. A physical thread has no Overlap; System does not apply.
 - Volatile: Turbo pushes it up, power saving pulls it down.
 - High-load example: Usage (%) stayed above 100% because it is measured against base frequency. Less volatile than Thread Utilization: a second thread on a busy core doubles that core's Thread Utilization and leaves its Usage unchanged.
-- Low-load example: Core Utilization 48%, Usage lower. The kernel clocked cores down to save power.
+- Low-load example: Core Utilization 48%, Usage lower. The clock speed dropped to save power: ESXi asked for a lower frequency and the processor set it.
 
 ## Names and units
 - Used (ms), Used (%), Usage (%), Usage (MHz). esxtop uses Used (%). vSphere Client uses the other 3.
