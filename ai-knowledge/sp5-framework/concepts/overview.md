@@ -175,7 +175,6 @@ related:
 - sp5-framework/concepts/why-a-new-framework
 - sp5-framework/observability/triple-see-method
 - sp5-framework/concepts/purpose-driven-architecture
-- sp5-framework/concepts/health-risk-efficiency
 - sp5-framework/concepts/proactive-operations
 - sp5-framework/concepts/class-of-service
 - sp5-framework/observability/input-types

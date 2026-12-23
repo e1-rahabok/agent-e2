@@ -63,7 +63,7 @@ related:
 - vsphere/object-types/cluster/concepts/drs-overview
 - vsphere/object-types/cluster/concepts/dpm
 - sp5-framework/capacity/supply
-- sp5-framework/concepts/health-risk-efficiency
+- sp5-framework/concepts/health-check
 source:
   document: Knowledge base
   path: 'Configuration Management > Review List > Cluster; vSphere Cluster Variation'

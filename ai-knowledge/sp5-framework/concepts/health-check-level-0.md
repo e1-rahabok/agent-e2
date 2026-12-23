@@ -53,7 +53,7 @@ Risk is associated with the present despite being in the future as we want to be
 
 ## Next flow of each step
 - Present Health: the Health section of the Book, [`sp5-framework/concepts/health-check`](health-check.md).
-- Future Health: the Health section of the Book, [`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md).
+- Future Health: the Health section of the Book, [`sp5-framework/concepts/health-check`](health-check.md).
 - Is it up?: the Availability pillar, [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks, step Is it up.
 - Is it fast?: the Performance pillar, [`sp5-framework/performance/performance-level-1`](../performance/performance-level-1.md).
 - Is it safe?: the Security pillar, [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks, step Is it safe. A future phase in release 1.0.
@@ -86,7 +86,6 @@ relationships:
 - {id: present-future, from: present, to: future, question: "", host_only: false}
 internal_derive:
 - sp5-framework/concepts/health-check
-- sp5-framework/concepts/health-risk-efficiency
 related:
 - sp5-framework/performance/performance-level-1
 - sp5-framework/capacity/capacity-management

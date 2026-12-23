@@ -5,7 +5,7 @@
 - It scores the VM as a virtual motherboard: is ESXi giving it the CPU, memory, disk and network it asks for? What happens inside Windows or Linux is scored by Guest OS Performance (%) ([`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md)).
 - Not a built-in VCF Operations metric. Scored on every powered-on VM; a powered-off VM gets no score: its stats are old.
 - VM Guest OS KPI: the average of VM Performance (%) and Guest OS Performance (%), one score per VM for the application team. A VM without VMware Tools has no Guest OS Performance, so its VM Guest OS KPI is its VM Performance alone.
-- Use: step 2 of the VM health check ([`vsphere/object-types/vm/vm-health-check`](vm-health-check.md)); when it drops, open the sub-metric that pulls it down.
+- Use: the performance step of the VM health check ([`vsphere/object-types/vm/vm-health-check`](vm-health-check.md)); when it drops, open the sub-metric that pulls it down.
 
 ## Sub-metrics
 | Group | Sub-metric | Source (VCF Operations) | Catalog row (KPI) |
@@ -70,6 +70,29 @@
 - CPU Run 98%: halfway through orange (97 to 99) scores 37.5, weight 5.66. KPI ≈ 69.67.
 - 0.25% dropped packets: halfway through yellow (0 to 0.5) scores 62.5, weight 2.83. KPI ≈ 87.99.
 - Missing data: a sub-metric with no data, or a stat older than 10 minutes, is left out, never counted as perfect. A VM without VMware Tools has no Zip Swap (it needs `guest|used_memory`). With no data at all, the KPI is not published.
+
+## Reading order when the score is not green
+- Read only the resources whose sub-metric fails. Contention first, then consumption.
+```mermaid
+flowchart TD
+  P1[1. CPU contention] --> P2[2. Memory contention]
+  P2 --> P3[3. Storage contention]
+  P3 --> P4[4. Network contention]
+  P4 --> P5[5. Consumption]
+  P1 -.->|not green| T1["VM CPU slow"]
+  P2 -.->|not green| T2["VM Memory slow"]
+  P3 -.->|not green| T3["VM Storage slow"]
+  P4 -.->|receive drops| T4["VM Network slow"]
+  click T1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click T2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  click T3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
+  click T4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
+```
+1. CPU contention (VirtualMachine). Ready and Co-stop are the main counters; Overlap and Other Wait usually read much lower ([`vsphere/technology/cpu/metrics/comparisons/vm-contention-metrics`](../../technology/cpu/metrics/comparisons/vm-contention-metrics.md)). Read Ready against Run: 2% Ready on 10% Run is bad; 2% Ready on 98% Run is fine ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../../technology/cpu/metrics/virtual-motherboard/ready.md)). Co-stop: [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../../technology/cpu/metrics/virtual-motherboard/co-stop.md). Contention (VCF Operations) includes limit time ([`vsphere/technology/cpu/metrics/virtual-motherboard/contention`](../../technology/cpu/metrics/virtual-motherboard/contention.md)). Latency includes Hyper-Threading and frequency effects: not a pure wait ([`vsphere/technology/cpu/metrics/virtual-motherboard/latency`](../../technology/cpu/metrics/virtual-motherboard/latency.md)). Peak CPU Ready among any vCPU (%), Peak CPU Co-stop among any vCPU (%) or Peak CPU Overlap (%) not green on its `kpi` row in `catalog/thresholds-performance` → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md). → step 2.
+2. Memory contention (VirtualMachine). Latency is the contention counter for reclaimed pages ([`vsphere/technology/memory/metrics/virtual-motherboard/latency`](../../technology/memory/metrics/virtual-motherboard/latency.md)). On a tiered host also NVMe wait, which Latency does not count ([`vsphere/object-types/cluster/cluster-performance`](../cluster/cluster-performance.md)). Then, in order: swap-in, decompression, host cache, balloon. Ballooned, swapped and compressed memory are past reclamation, not current waiting ([`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md)). Peak RAM Contention (%) not green on its `kpi` row → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md). → step 3.
+3. Storage contention (VirtualMachine). Disk latency per virtual disk, read and write separately ([`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../../technology/storage/metrics/virtual-motherboard/disk-latency.md)). Outstanding IO: queued IO adds latency at any load ([`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../../technology/storage/metrics/virtual-motherboard/outstanding-io.md)). Bus resets and commands aborted should stay at 0. Peak read/write latency among vDisks (ms) not green on its `kpi` row → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md). → step 4.
+4. Network contention (VirtualMachine). Dropped packets are the only network contention metric of a VM; vSphere has no network latency or retransmit counter ([`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](../../technology/network/metrics/virtual-motherboard/packets-dropped.md)). Transmit drops: Peak network TX dropped packets (%) against its `kpi` row. Receive drops, which the KPI leaves out → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md). → step 5.
+5. Consumption (VirtualMachine). CPU Run and Usage, memory Consumed, disk IOPS and throughput, network throughput ([`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../../technology/cpu/metrics/comparisons/consumption-metrics.md)). Very high consumption can cause the contention of steps 1-4; with no contention, it explains the load. The same order as [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md), steps 2 to 5, which open the Level 3 flows that read these metrics.
 
 ## Misconceptions
 - "CPU Run 70% lowers the score" → below 95% the row is left out of the KPI; only a VM busy above 95% is scored on it.

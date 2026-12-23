@@ -20,7 +20,7 @@ Where each thing lives. For people; not indexed. How the parts work together: [A
 | `ai-knowledge/` | What Agent E2 reads. The only indexed folder. Placement rules: [project/knowledge-rules/placement.md](project/knowledge-rules/placement.md) |
 | [`human-knowledge/`](human-knowledge/README.md) | The author's own text, shown on isvara.io. Never indexed |
 | [`ai-knowledge/catalog/`](ai-knowledge/catalog) | Exact data in YAML, read by code: vCenter counters, esxtop fields, object model, thresholds (performance KPI, capacity models and decisions, alerts), user terms |
-| [`ai-knowledge/sp5-framework/`](ai-knowledge/sp5-framework) | The method: how to operate VCF, the SP5 Framework (source: Private Cloud Management by Iwan Rahabok). `concepts/`: across pillars (overview, health check, health-risk-efficiency, class of service, modelling). `observability/`: how to read telemetry. `outputs/`: alerts, dashboards, reports, NOC live screen. `performance/`, `capacity/`: one pillar each |
+| [`ai-knowledge/sp5-framework/`](ai-knowledge/sp5-framework) | The method: how to operate VCF, the SP5 Framework (source: Private Cloud Management by Iwan Rahabok). `concepts/`: across pillars (overview, health check, class of service, modelling). `observability/`: how to read telemetry. `outputs/`: alerts, dashboards, reports, NOC live screen. `performance/`, `capacity/`: one pillar each |
 | [`ai-knowledge/vsphere/architecture/`](ai-knowledge/vsphere/architecture) | vSphere design every metric follows from: provider and consumer, VM vs Guest OS realms, overhead, resource controls |
 | [`ai-knowledge/vsphere/technology/`](ai-knowledge/vsphere/technology) | One technology at a time (`cpu`, `memory`, `storage`, `network`, `gpu`): how it works, metrics per object, what to set, troubleshooting and decision trees within that technology |
 | [`ai-knowledge/vsphere/object-types/`](ai-knowledge/vsphere/object-types) | One folder per object type (`vm`, `esxi`, `cluster`, `resource-pool`, `datastore`, `datastore-cluster`, `distributed-switch`, `distributed-port-group`): what combines technologies, KPIs, models, the object's alerts (`<object>-alerts`), its health check (`<object>-health-check`), troubleshooting and decision trees on that object |
@@ -168,12 +168,7 @@ flowchart LR
   F10 --> F9
   F10 --> F12
   F11 --> F4
-  F11 --> F12
   F11 --> F18
-  F11 --> F21
-  F11 --> F29
-  F11 --> F31
-  F11 --> F37
   F12 --> F8
   F12 --> F9
   F12 --> F13
@@ -200,10 +195,6 @@ flowchart LR
   F16 --> F34
   F16 --> F38
   F17 --> F19
-  F17 --> F24
-  F17 --> F31
-  F17 --> F34
-  F17 --> F38
   F21 --> F20
   F22 --> F20
   F22 --> F21

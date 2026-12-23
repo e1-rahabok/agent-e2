@@ -17,7 +17,7 @@ flowchart TD
     S1[Configuration] --> S2[Known bug] --> S3[Log]
   end
   subgraph CP["Capacity, future health"]
-    C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Efficiency]
+    C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Waste]
   end
   A4 --> P1
   P5 --> S1
@@ -31,11 +31,11 @@ Order: availability, performance, safe; capacity is read as future health, not a
 2. Performance: <KPI> (<object>). Green → step 3. Otherwise → `<troubleshooting id>`.
 3. Capacity: <model> (<object>). <Band, with source> → step 4.
 4. Configuration: `<configuration review id>`. Also the drill-down when step 1 or 2 failed: configuration can cause both.
-5. Efficiency: <waste check>.
+5. Waste, read inside capacity: <waste check>.
 - Not checked in 1.0: security and compliance (future phase).
 
 ## Order rationale
-- Availability first: a system that is down has no performance problem. Then performance, then capacity, then efficiency.
+- Availability first: a system that is down has no performance problem. Then performance, then capacity, then waste.
 
 ## Interpretation
 - Present health and future health are read separately, never as one score.
