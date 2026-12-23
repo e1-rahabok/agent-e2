@@ -55,7 +55,7 @@
 
 - Solutions span snapshots, backup, redundancy, fault tolerance, clustering and site recovery. Most consume resources (load balancers, replication), so they go into capacity planning; then they do not hurt performance.
 - Include the load of a DR event in capacity planning.
-- Two metrics: Actual Availability (%) ignores HA design and scheduled downtime; Operational Availability (%) accounts for them, is higher, and is the SLA number ([`sp5-framework/concepts/sla-metrics`](sla-metrics.md)).
+- Two metrics: Actual Availability (%) ignores HA design and counts scheduled downtime; Operational Availability (%) accounts for HA design, excludes scheduled downtime, is higher, and is the SLA number. VCF Operations has no input for the approved downtime, so its operational availability metric counts it; take it out by hand before the SLA figure is reported ([`sp5-framework/concepts/sla-metrics`](sla-metrics.md)).
 - Each extra nine shrinks the margin of error 10x. Five nines cost about 10x four nines.
 
 ## Performance
