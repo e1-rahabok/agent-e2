@@ -322,6 +322,7 @@ def main():
     for msg in lens_problems(open('KNOWLEDGE-ENGINEERING.md', encoding='utf-8').read(), allowed['retriever_guide']):
         bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -887,6 +888,28 @@ def check_source_document(docs, bad):
             for n in (fm or {}).get(k) or []:
                 if isinstance(n, str) and re.search(r'(?i)the source document|\bthe book\b', n):
                     bad(f'{KB}/{i}.md', f'{k}: "the book" or "the source document": state the fact (project/knowledge-rules/vocabulary.md)')
+
+
+DATE = re.compile(r'\b\d{4}-\d{2}-\d{2}\b')
+PAREN = re.compile(r'\([^()]*\)')
+
+
+def date_problems(body):
+    """Dates written inside the sentences of a knowledge file's body. A date used as a source label ("the author's drawing of
+    2026-12-23") says nothing the model needs and adds noise. Allowed: a date inside parentheses (a cited reference, such as a
+    vendor document read on a day), and everything after the body: metadata, review notes and source fields.
+    Rule: the workspace's writing/README.md, in the paragraph on who ruled it or when."""
+    out = []
+    for n, line in enumerate(body.split('\n'), 1):
+        if DATE.search(PAREN.sub('', line)):
+            out.append((n, line.strip()[:90]))
+    return out
+
+
+def check_dates_in_sentences(docs, bad):
+    for i, (_, body) in docs.items():
+        for n, text in date_problems(body):
+            bad(f'{KB}/{i}.md', f'line {n} has a date inside a sentence ("{text}"): drop it; a ruling and its date live in the workspace\'s spec/author-input')
 
 
 COPYING_TITLE = 'Copying Agent E2'
