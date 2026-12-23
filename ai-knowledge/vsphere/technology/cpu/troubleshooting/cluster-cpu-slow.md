@@ -8,7 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Worst and 90th percentile VM Ready and Co-stop, host speed, vSAN CPU Ready] -->|green, or one VM only| E1[Stop: the cluster is not the cause]
+  S1[1. Worst and 90th percentile VM Ready and Co-stop, host speed, vSAN CPU Ready]
   S1 -->|many VMs wait| S2[2. Hot hosts: inter-host imbalance]
   S2 --> S3[3. Cluster-wide Thread Utilization against usable capacity]
   S3 --> S4[4. DRS: score, threshold, rules]

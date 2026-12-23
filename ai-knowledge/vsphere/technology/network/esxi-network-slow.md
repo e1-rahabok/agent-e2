@@ -8,7 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Dropped packets, error packets and throughput of each vmnic] -->|clean, no vmnic near its speed| E1[Stop: the host is not the cause]
+  S1[1. Dropped packets, error packets and throughput of each vmnic]
   S1 -->|errors or drops| S2[2. Which counter: cable, ring or driver]
   S1 -->|near link speed| S5
   S2 --> S3[3. Link speed and duplex]

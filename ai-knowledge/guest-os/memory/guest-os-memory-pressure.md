@@ -8,7 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Paging with a high disk queue?] -->|no| E1[Stop: paging alone is not a shortage]
+  S1[1. Paging with a high disk queue?]
   S1 -->|yes| S2[2. Commit, page file, available memory]
   S2 --> S3[3. Application: leak or reserved block]
   S3 --> S4[4. Is the VM taking memory from the guest?]

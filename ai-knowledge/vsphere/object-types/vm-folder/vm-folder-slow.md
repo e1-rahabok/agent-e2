@@ -24,7 +24,6 @@ flowchart TD
   S6 --> S7[7. Catch-all events and tasks]
   S7 --> S8[8. Log]
   S8 --> S9[9. Known bug]
-  S9 --> END[Stop: the cause is outside the folder, say so]
   click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
 ```

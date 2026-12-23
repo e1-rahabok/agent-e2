@@ -8,7 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Worst and 90th percentile VM Ready and Co-stop, host speed] -->|green, or one VM only| E1[Stop: the host is not the cause]
+  S1[1. Worst and 90th percentile VM Ready and Co-stop, host speed]
   S1 -->|many VMs wait| S2[2. Thread and Core Utilization, and against the peers]
   S2 --> S3[3. Imbalance and hot core]
   S3 --> S4[4. Frequency and Hyper-Threading]
