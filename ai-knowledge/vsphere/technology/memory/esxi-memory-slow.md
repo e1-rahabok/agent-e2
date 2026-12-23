@@ -2,7 +2,7 @@
 
 ## Symptom
 - The worst VM Memory Latency on a host is high, the host memory State is Soft or worse, or VMs on the host show ballooned, compressed or swapped memory.
-- Started from step 5 of [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md), or from steps 2 and 4 of [`vsphere/object-types/esxi/esxi-health-check`](../../object-types/esxi/esxi-health-check.md).
+- Started from step 5 of [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md), or from step 2 of [`vsphere/object-types/esxi/esxi-health-check`](../../object-types/esxi/esxi-health-check.md).
 - ESXi has no memory contention of its own: its memory wait is the wait of its VMs. The drill down goes below the host: tiering, swap storage, hardware, then the cluster.
 
 ## Flow
