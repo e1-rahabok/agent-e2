@@ -8,109 +8,108 @@
 ## Flow
 ```mermaid
 flowchart TD
-  subgraph Problem
-    S1["1. VM Performance (%)"]
-    S2[2. CPU slow]
-    S3[3. Memory slow]
-    S4[4. Storage slow]
-    S5[5. Network slow]
+  S1[1. Active alerts] --> S2[2. Guest OS flows]
+  S2 -.-> H5[Windows flow]
+  S2 -.-> H6[Linux flow]
+  S2 --> S3["3. VM Performance (%)"]
+  S3 --> S4
+  S3 --> S5
+  S3 --> S6
+  S3 --> S7
+  S3 --> S8
+  S3 --> S9
+  subgraph Parallel["Checked in parallel"]
+    S4[4. CPU slow]
+    S5[5. Memory slow]
+    S6[6. Storage slow]
+    S7[7. Network slow]
+    subgraph Others["Others, in this file"]
+      S8[8. VMware Tools]
+      S9[9. Virtual hardware version]
+    end
   end
-  S1 & S2 & S3 & S4 & S5 --> S6[6. Active alerts]
-  S2 -.-> H1[VM CPU slow]
-  S3 -.-> H2[VM Memory slow]
-  S4 -.-> H3[VM Storage slow]
-  S5 -.-> H4[VM Network slow]
-  S6 --> S7[7. Guest OS flows]
-  S7 -.-> H5[Windows flow]
-  S7 -.-> H6[Linux flow]
-  S7 --> S8[8. VMware Tools]
-  S8 --> S9[9. Virtual hardware version]
-  S9 --> S10[10. Guest OS version]
-  S10 --> S11[11. Events and tasks of known impact]
-  S11 --> S12[12. Catch-all events and tasks]
-  S12 --> S13[13. Log]
-  S13 --> S14[14. Known bug]
-  S14 --> END[Stop: the cause is outside the VM, say so]
-  click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
-  click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
-  click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
-  click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
+  S4 & S5 & S6 & S7 & S8 & S9 --> S10[10. Known bugs]
+  S10 --> S11[11. Known vCenter events and tasks]
+  S11 --> S12[12. Known logs]
+  S12 --> S13[13. Unknown: bugs, events, tasks, logs]
+  click S4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click S5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  click S6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
+  click S7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click H5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click H6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
 ```
 
 ## Checks, in order
-Do steps 1 to 5 in any order, because no step depends on another. Read all their results before you start step 6. Step 1 reads a metric. Steps 2 to 5 each open the flow of one technology, and that flow reads the metrics of the technology.
+Steps 1 to 3 run in order. Steps 4 to 9 are independent: do them in any order and read all their results before step 10. Steps 4 to 7 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 8 and 9 are the other checks of the VM, kept in this file.
 
-1. VM Performance (%) (VirtualMachine).
-   - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](../vm-performance.md). The band shows how bad the VM is.
-   - Find which of its counters makes the score low.
-   - After steps 1 to 5, go to → step 6.
-2. CPU slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads VM CPU Ready, Co-stop, Run and Usage. It also checks the limits, the shares and the other CPU causes.
-   - After steps 1 to 5, go to → step 6.
-3. Memory slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md). It reads VM Memory Latency and VM Memory Consumed. It also checks the other memory causes.
-   - After steps 1 to 5, go to → step 6.
-4. Storage slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../../technology/storage/troubleshooting/vm-storage-slow.md). It reads the disk latency, the outstanding IO, the IOPS and the throughput. It also checks the other storage causes.
-   - After steps 1 to 5, go to → step 6.
-5. Network slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/network/vm-network-slow`](../../../technology/network/vm-network-slow.md). It reads the transmit drops, the receive drops and the throughput. It also checks the other network causes.
-   - After steps 1 to 5, go to → step 6.
-6. Active alerts (VirtualMachine).
+1. Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VM, its host and its datastores.
    - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
    - An alert on the VM is a symptom. Its text can name the cause.
-   - Go to → step 7.
-7. Guest OS flows (VirtualMachine).
-   - Do this step only if the counters of the four technology steps are green. Reason: the wait can then be inside the Guest OS.
-   - If the counters are green and the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
-   - If the counters are green and the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
-   - Each of these two flows is a side step. After that flow, continue with step 8 of this flow.
-   - Go to → step 8.
+   - Go to → step 2.
+2. Guest OS flows (VirtualMachine).
+   - The slowness is checked from the top, and the VM and its Guest OS are one thing to the user. Each Guest OS has a flow of its own.
+   - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
+   - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
+   - Each of these two flows is a side step. After that flow, continue with step 3 of this flow.
+   - Go to → step 3.
+3. VM Performance (%) (VirtualMachine).
+   - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](../vm-performance.md). The band shows how bad the VM is.
+   - This is the overall monitoring, so it does not end the flow. Find which of its counters makes the score low, and note them. Give the flow of that technology the most attention in steps 4 to 7.
+   - Go to → step 4, → step 5, → step 6, → step 7, → step 8 and → step 9.
+4. CPU slow (VirtualMachine).
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads VM CPU Ready, Co-stop, Run and Usage. It also checks the limits, the shares and the other CPU causes.
+   - After steps 4 to 9, go to → step 10.
+5. Memory slow (VirtualMachine).
+   - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md). It reads VM Memory Latency and VM Memory Consumed. It also checks the other memory causes.
+   - After steps 4 to 9, go to → step 10.
+6. Storage slow (VirtualMachine).
+   - Open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../../technology/storage/troubleshooting/vm-storage-slow.md). It reads the disk latency, the outstanding IO, the IOPS and the throughput. It also checks the other storage causes.
+   - After steps 4 to 9, go to → step 10.
+7. Network slow (VirtualMachine).
+   - Open the flow → [`vsphere/technology/network/vm-network-slow`](../../../technology/network/vm-network-slow.md). It reads the transmit drops, the receive drops and the throughput. It also checks the other network causes.
+   - After steps 4 to 9, go to → step 10.
 8. VMware Tools (VirtualMachine).
    - Read the version and the running status of VMware Tools.
    - Compare the version with the version that the ESXi build supports. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md).
    - Reason: an old or stopped VMware Tools slows the virtual devices and the memory reclaim.
-   - Go to → step 9.
+   - After steps 4 to 9, go to → step 10.
 9. Virtual hardware version (VirtualMachine).
    - Read the virtual hardware version of the VM. Compare it with the ESXi version and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md).
    - Reason: a VM on an old version does not have the newer virtual devices. A VM with a version above the version of the host cannot move to that host.
-   - Go to → step 10.
-10. Guest OS version (VirtualMachine).
-   - Read the type and the version of the Guest OS. Compare them with the VMware compatibility guide. See [`vsphere/architecture/vm-vs-guest-os`](../../../architecture/vm-vs-guest-os.md).
-   - Reason: a Guest OS that is not supported can run without the drivers that the virtual hardware needs.
-   - Go to → step 11.
-11. Events and tasks of known impact (VirtualMachine).
-   - Search the events and tasks of the VM for a snapshot that was taken or consolidated ([`vsphere/technology/storage/concepts/snapshot-impact`](../../../technology/storage/concepts/snapshot-impact.md)).
-   - Search for a vMotion and its stun time ([`vsphere/object-types/vm/vmotion`](../vmotion.md)), an HA restart, and an upgrade of VMware Tools or the virtual hardware.
-   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
-   - Go to → step 12.
-12. Catch-all events and tasks (VirtualMachine).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a reconfiguration, a power operation.
-   - Ask an expert to read the impact of each change.
-   - The chance of a hit is low, because slowness rarely leaves an event.
-   - Go to → step 13.
-13. Log (VirtualMachine).
-   - Search the log of the VM for errors and warnings in the slow period. The log is vmware.log, in the VM folder on its datastore.
-   - Search the vmkernel log of its host for errors and warnings in the slow period that contain the name of the VM.
-   - Do not read the vCenter Server log. Reason: vCenter runs no VM.
-   - Do not read the log of the Guest OS here. The Guest OS flows read it.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 14.
-14. Known bug (VirtualMachine).
+   - After steps 4 to 9, go to → step 10.
+10. Known bugs (VirtualMachine).
    - Search the Broadcom knowledge base for known bugs of the VMware Tools version, the virtual hardware version and the ESXi build. Add the words of the complaint.
    - Most known bugs are about configuration: an older version or an incompatible setting.
+   - A known bug has a documented remediation. Give it with the finding.
+   - Go to → step 11.
+11. Known vCenter events and tasks (VirtualMachine).
+   - Search the vCenter events and tasks of the VM in the slow period for a snapshot that was taken or consolidated ([`vsphere/technology/storage/concepts/snapshot-impact`](../../../technology/storage/concepts/snapshot-impact.md)).
+   - Search for a vMotion and its stun time ([`vsphere/object-types/vm/vmotion`](../vmotion.md)), an HA restart, and an upgrade of VMware Tools or the virtual hardware.
+   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance, and so a documented remediation.
+   - Go to → step 12.
+12. Known logs (VirtualMachine).
+   - Search vmware.log of the VM, in its folder on the datastore, and the vmkernel log of its host, for the log entries that the known bugs of step 10 name, in the slow period.
+   - Do not read the vCenter Server log. Reason: vCenter runs no VM.
+   - Do not read the log of the Guest OS here. The Guest OS flows read it.
+   - A known log entry has a documented remediation. Give it with the finding.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 13.
+13. Unknown: bugs, events, tasks, logs (VirtualMachine).
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a reconfiguration, a power operation.
+   - Search vmware.log of the VM and the vmkernel log of its host for errors and warnings in the slow period that contain the name of the VM.
+   - Search for bugs that no known-bug article names.
+   - Present what you found to the VMware admin, who interprets it. The Agent E2 has no remediation for it. The chance of a hit is low, because slowness rarely leaves an event or a log line.
    - If no step found a cause, say that the cause is outside the VM and its host: the application, a dependency, or the network beyond the host. vSphere has no counter for these.
 
 ## Order rationale
 - The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
-- The problem steps are independent: the VM's own score, and one step for each technology. Each technology step opens its technology flow, which reads the metrics of that technology, from contention to consumption.
-- Alerts come first among the causes: the platform has already reached a conclusion, which is cheaper to read than to rebuild.
-- The Guest OS flows come next, for a wait inside the Guest OS with the technology steps green. They are flows of their own.
-- The VM settings that cut across technologies follow, one for each: Tools, hardware version, Guest OS version. Events and tasks of known impact come after the settings, because the settings are cheaper to read.
-- Catch-all events, the log and the knowledge base come last, the same for every object. Their chance of a hit is low, and an expert reads them.
+- Alerts come first: they are event based and already analysed, so they are the cheapest way to see the past, and the platform has already reached a conclusion.
+- The Guest OS flows come second, because the user sees the VM and its Guest OS as one thing, and the issue is checked from the top down.
+- VM Performance (%) comes third. It is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
+- The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version).
+- Known and unknown are split (the author, 2026-12-23). A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.
 - Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
 
 ## Interpretation
@@ -149,71 +148,70 @@ object:
 - VirtualMachine
 steps:
 - step: 1
-  phase: problem
-  kind: metric
-  object: VirtualMachine
-  metric: VM Performance (%)
-  test: {compare: the colour bands of VM Performance (%)}
-  then: {done: 6}
-- step: 2
-  phase: problem
-  kind: handoff
-  flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
-  then: {done: 6}
-- step: 3
-  phase: problem
-  kind: handoff
-  flow: vsphere/technology/memory/vm-memory-slow
-  then: {done: 6}
-- step: 4
-  phase: problem
-  kind: handoff
-  flow: vsphere/technology/storage/troubleshooting/vm-storage-slow
-  relationship: vm-ds
-  then: {done: 6}
-- step: 5
-  phase: problem
-  kind: handoff
-  flow: vsphere/technology/network/vm-network-slow
-  relationship: vm-esxi
-  then: {done: 6}
-- step: 6
-  phase: cause
+  phase: entry
   kind: alarm
   alarm: Alerts and alarms of the VM, its host and its datastores in the window
   object: VirtualMachine
-  then: {otherwise: 7}
-- step: 7
-  phase: cause
+  then: {otherwise: 2}
+- step: 2
+  phase: entry
   kind: handoff
   flow: guest-os/system/troubleshooting/ms-windows-slow
   relationship: vm-gos
   handoffs:
   - {flow: guest-os/system/troubleshooting/linux-os-slow, relationship: vm-gos}
-  then: {otherwise: 8}
+  then: {otherwise: 3}
+- step: 3
+  phase: entry
+  kind: metric
+  object: VirtualMachine
+  metric: VM Performance (%)
+  test: {compare: the colour bands of VM Performance (%)}
+  then: {cpu: 4, memory: 5, storage: 6, network: 7, tools: 8, hardware: 9}
+- step: 4
+  phase: problem
+  kind: handoff
+  flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  then: {done: 10}
+- step: 5
+  phase: problem
+  kind: handoff
+  flow: vsphere/technology/memory/vm-memory-slow
+  then: {done: 10}
+- step: 6
+  phase: problem
+  kind: handoff
+  flow: vsphere/technology/storage/troubleshooting/vm-storage-slow
+  relationship: vm-ds
+  then: {done: 10}
+- step: 7
+  phase: problem
+  kind: handoff
+  flow: vsphere/technology/network/vm-network-slow
+  relationship: vm-esxi
+  then: {done: 10}
 - step: 8
-  phase: cause
+  phase: problem
   kind: setting
   object: VirtualMachine
   path: guest.toolsVersionStatus2 and guest.toolsRunningStatus
   compare: the version supported by the ESXi build
-  then: {otherwise: 9}
+  then: {done: 10}
 - step: 9
-  phase: cause
+  phase: problem
   kind: setting
   object: VirtualMachine
   path: config.version
   compare: the ESXi version and the other VMs of the cluster
-  then: {otherwise: 10}
+  then: {done: 10}
 - step: 10
-  phase: cause
-  kind: setting
-  object: VirtualMachine
-  path: config.guestId and guest.guestFullName
-  compare: the VMware compatibility guide
+  phase: closing
+  kind: known-bug
+  terms: VMware Tools, virtual hardware, ESXi build, symptom words
+  source: Broadcom knowledge base articles (knowledge.broadcom.com)
   then: {otherwise: 11}
 - step: 11
-  phase: cause
+  phase: closing
   kind: event
   object: VirtualMachine
   window: the slow window
@@ -221,24 +219,18 @@ steps:
   then: {otherwise: 12}
 - step: 12
   phase: closing
-  kind: event
-  object: VirtualMachine
-  window: the slow window
-  search: a change after a vCenter or ESXi update, a reconfiguration, a power operation
-  then: {otherwise: 13}
-- step: 13
-  phase: closing
   kind: log
   file: vmware.log of the VM and the vmkernel log of its host
   object: VirtualMachine
-  keywords: errors and warnings with the VM name, in the window
+  keywords: the log entries that the known bugs name, in the window
   unlikely: true
-  then: {otherwise: 14}
-- step: 14
+  then: {otherwise: 13}
+- step: 13
   phase: closing
-  kind: known-bug
-  terms: VMware Tools, virtual hardware, ESXi build, symptom words
-  source: Broadcom knowledge base articles (knowledge.broadcom.com)
+  kind: unknown
+  object: VirtualMachine
+  window: the slow window
+  search: a change no other step covers, errors and warnings with the VM name in vmware.log and the vmkernel log, bugs no known article names
   then: {nothing found: end}
 internal_derive:
 - vsphere/object-types/vm/configuration/vm-configuration-review

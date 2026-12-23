@@ -168,6 +168,25 @@ class PhaseTest(unittest.TestCase):  # T-E2-060a
         text[1] = ('2', 'CPU slow. Open the flow → `esxi-flow`. → step 3.')
         self.assertEqual(run(s, text=text, chart=PHASED_CHART), [])
 
+    def test_setting_in_problem_phase_needs_an_entry_phase(self):  # author's ruling of 2026-12-23
+        s = copy.deepcopy(PHASED)
+        s[1] = {'step': 2, 'phase': 'problem', 'kind': 'setting', 'object': 'VirtualMachine', 'path': 'p', 'compare': 'c', 'then': {'done': 3}}
+        self.assertTrue(any('problem phase' in m for m in self.run_phased(s)))
+
+    def test_entry_phase_takes_only_metric_handoff_or_alarm(self):
+        s = copy.deepcopy(PHASED)
+        s[0]['phase'] = 'entry'
+        s[0].update({'kind': 'event', 'search': 'x', 'window': 'w'})
+        self.assertTrue(any('entry phase' in m for m in self.run_phased(s)))
+
+    def test_entry_flow_closes_with_known_bug_then_unknown(self):  # author's ruling of 2026-12-23
+        s = copy.deepcopy(PHASED)
+        for e in s[:2]:
+            e['phase'] = 'entry'
+        s[0].update({'kind': 'alarm', 'alarm': 'any', 'then': {'any': 2}})
+        s[0].pop('metric'); s[0].pop('test')
+        self.assertTrue(any('four closing steps' in m for m in self.run_phased(s)))
+
     def test_cause_before_problem_fails(self):
         s = copy.deepcopy(PHASED)
         s[0]['phase'] = 'cause'

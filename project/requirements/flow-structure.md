@@ -274,3 +274,25 @@ Test scenarios:
 - T-E2-065b (anywhere, manual by QA): for each step, QA compares the old text with the new text. No fact or condition is lost, added or made stronger.
 - T-E2-065c (anywhere, a fresh reader): the reader follows each step without a guess (T-WS-050a).
 - T-E2-065d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+### R-E2-066 VM slow starts with the alerts, the Guest OS flows and VM Performance (%)
+
+Milestone: M4.
+
+Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts, Guest OS, then the counters.
+
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
+
+- Given the flow `vm-slow`
+- When a person or the model reads its steps
+- Then step 1 reads the active alerts, step 2 opens the Windows or the Linux flow, and step 3 reads VM Performance (%) and notes the counters that are bad
+- And steps 4 to 9 run in parallel: CPU, Memory, Storage and Network slow (each is clickable and opens its Level 3 flow, with no separate box), then the other checks of the VM in this file (VMware Tools, Virtual hardware version)
+- And the closing steps follow, the known first, each in its own step, with a documented remediation: 10 known bugs, 11 known vCenter events and tasks, 12 known logs; then 13, the unknown (bugs, events, tasks, logs), which the flow presents to the VMware admin to interpret
+- And the flow has no Guest OS version step and no Stop box
+- And the chart has no box for a Level 3 flow: the step itself opens the flow
+- And the steps data uses the phase `entry` for steps 1 to 3
+
+Test scenarios:
+- T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in a flow that has an entry phase.
+- T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
+

@@ -45,6 +45,8 @@ Claude's reading of it, open to the author's correction:
 
 The author's words for rules 1 to 3 are quoted in [flow-structure.md](../requirements/flow-structure.md). The order of the cause steps after the alerts (technology flows, what the children share, settings, then events and logs of known impact) and the closing order are Claude's design, open to the author's correction. The author's words fix only: metrics first, an alert first among the causes, known-impact events and logs in the flow, catch-all ones and the knowledge base last.
 
+Exception, VM slow (R-E2-066, the author's ruling of 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md)): an `entry` phase comes before the problem phase. It holds the active alerts, the Guest OS flows and VM Performance (%), in that order. The parallel group that follows also holds the other checks of the VM (settings and events of known impact). Its closing steps are the known bugs, the known events and tasks, the known logs, then one step for the unknown (kind `unknown`). The other seven flows keep the three phases and their closing order until the author rules on them.
+
 ## Steps to build the flow of an object
 
 1. Find the object's metrics: the KPI or model rows of [`catalog/thresholds-performance`](../../ai-knowledge/catalog/thresholds-performance.yaml) that quantify its slowness. Each becomes one problem step. An object with no counters of its own (a folder) reads its members.
