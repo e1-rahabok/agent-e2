@@ -13,7 +13,7 @@ flowchart TD
   S2 --> S3[3. Imbalance and hot core]
   S3 --> S4[4. Frequency and Hyper-Threading]
   S4 --> S5[5. Hypervisor CPU: vSAN, NSX, kernel]
-  S2 -.-> TC[Cluster CPU contention]
+  S2 --> TC[Cluster CPU contention]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
 ```
 

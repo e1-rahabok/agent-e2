@@ -17,8 +17,8 @@ flowchart TD
   S6 --> S7
   S7 --> S8[8. Physical adapter of the host]
   S8 --> S9[9. Latency without drops]
-  S8 -.->|errors, drops or a full vmnic| TE[ESXi Network slow]
-  S9 -.->|TCP retransmits, clean counters| TC[Cluster Network slow]
+  S8 -->|errors, drops or a full vmnic| TE[ESXi Network slow]
+  S9 -->|TCP retransmits, clean counters| TC[Cluster Network slow]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
 ```

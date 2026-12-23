@@ -17,7 +17,7 @@ flowchart TD
   S5 --> S6[6. Balance of the team]
   S6 --> S7[7. Host CPU for network work]
   S7 --> S8[8. Driver, firmware and slot]
-  S6 -.->|several hosts| TC[Cluster Network slow]
+  S6 -->|several hosts| TC[Cluster Network slow]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
 ```
 

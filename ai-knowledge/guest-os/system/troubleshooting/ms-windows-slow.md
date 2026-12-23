@@ -15,8 +15,8 @@ flowchart TD
   S4 --> S5[5. Disk: queue inside Windows]
   S5 --> S6[6. Network: receive discards]
   S6 --> S7{7. Wait inside Windows?}
-  S3 -.-> G3[Guest OS CPU queue is high]
-  S4 -.-> G4[Guest OS memory is under pressure]
+  S3 --> G3[Guest OS CPU queue is high]
+  S4 --> G4[Guest OS memory is under pressure]
   S7 -->|yes| E7a[Guest OS or application: sizing, configuration]
   S7 -->|no, or points down| E7b[VM: vm-slow]
   click G3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank

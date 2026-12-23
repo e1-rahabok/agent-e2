@@ -10,16 +10,16 @@
 flowchart TD
   S1[1. Worst and 90th percentile VM disk latency] -->|green| E1[Stop: the cluster is not the cause]
   S1 -->|not green| S2[2. What the slow VMs share]
-  S2 -.->|one host| TE[ESXi Storage slow]
-  S2 -.->|one datastore| TD[Datastore is slow]
-  S2 -.->|one VM| TV[VM Storage slow]
+  S2 -->|one host| TE[ESXi Storage slow]
+  S2 -->|one datastore| TD[Datastore is slow]
+  S2 -->|one VM| TV[VM Storage slow]
   S2 --> S3[3. Load of all hosts on the array]
   S3 --> S4[4. Queue settings equal on every host]
   S4 --> S5[5. Paths and zoning equal on every host]
   S5 --> S6[6. VMFS locking]
   S6 --> S7[7. Work at fixed hours]
   S7 --> S8[8. Storage network: vSAN, NFS, iSCSI]
-  S8 -.-> TN[Cluster Network slow]
+  S8 --> TN[Cluster Network slow]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank

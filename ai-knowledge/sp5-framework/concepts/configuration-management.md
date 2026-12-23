@@ -118,7 +118,7 @@ object:
 internal_derive:
 - sp5-framework/concepts/overview
 related:
-- sp5-framework/concepts/health-risk-efficiency
+- sp5-framework/concepts/health-check
 - guest-os/system/guest-os-configuration-review
 - vsphere/object-types/vm/configuration/vm-configuration-review
 - vsphere/object-types/vm/configuration/resource-settings-guidance

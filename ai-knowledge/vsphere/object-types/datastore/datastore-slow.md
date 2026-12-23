@@ -24,9 +24,9 @@ flowchart TD
   end
   S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10 & S11 --> S12[12. Active alerts]
   S12 --> S13[13. Technology flows and the children]
-  S13 -.-> H1[Storage latency flow]
-  S13 -.-> H2[ESXi host flow]
-  S13 -.-> H3[VM disk latency flow]
+  S13 --> H1[Storage latency flow]
+  S13 --> H2[ESXi host flow]
+  S13 --> H3[VM disk latency flow]
   S13 --> S14[14. IOPS limit of the virtual disks]
   S14 --> S15[15. Queue depth of the datastore]
   S15 --> S16[16. Storage I/O Control]

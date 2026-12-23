@@ -319,7 +319,7 @@ operations-management/performance/purpose-driven-architecture: sp5-framework/con
 operations-management/performance/alerts-and-insights: sp5-framework/outputs/alerts-and-insights
 operations-management/performance/sla-metrics: sp5-framework/concepts/sla-metrics
 operations-management/performance/class-of-service: sp5-framework/concepts/class-of-service
-operations-management/performance/health-risk-efficiency: sp5-framework/concepts/health-risk-efficiency
+operations-management/performance/health-risk-efficiency: sp5-framework/concepts/health-check
 operations-management/performance/monitoring-vs-troubleshooting: sp5-framework/concepts/monitoring-vs-troubleshooting
 operations-management/performance/proactive-operations: sp5-framework/concepts/proactive-operations
 operations-management/performance/configuration-management: sp5-framework/concepts/configuration-management
@@ -350,7 +350,7 @@ operations-management/purpose-driven-architecture: sp5-framework/concepts/purpos
 operations-management/alerts-and-insights: sp5-framework/outputs/alerts-and-insights
 operations-management/sla-metrics: sp5-framework/concepts/sla-metrics
 operations-management/class-of-service: sp5-framework/concepts/class-of-service
-operations-management/health-risk-efficiency: sp5-framework/concepts/health-risk-efficiency
+operations-management/health-risk-efficiency: sp5-framework/concepts/health-check
 operations-management/monitoring-vs-troubleshooting: sp5-framework/concepts/monitoring-vs-troubleshooting
 operations-management/proactive-operations: sp5-framework/concepts/proactive-operations
 operations-management/configuration-management: sp5-framework/concepts/configuration-management
@@ -406,7 +406,7 @@ operations-management/sp5-framework/alert-design: sp5-framework/outputs/alert-de
 operations-management/sp5-framework/alerts-and-insights: sp5-framework/outputs/alerts-and-insights
 operations-management/sp5-framework/class-of-service: sp5-framework/concepts/class-of-service
 operations-management/sp5-framework/configuration-management: sp5-framework/concepts/configuration-management
-operations-management/sp5-framework/health-risk-efficiency: sp5-framework/concepts/health-risk-efficiency
+operations-management/sp5-framework/health-risk-efficiency: sp5-framework/concepts/health-check
 operations-management/sp5-framework/iaas-business: sp5-framework/concepts/iaas-business
 operations-management/sp5-framework/modelling: sp5-framework/concepts/modelling
 operations-management/sp5-framework/monitoring-vs-troubleshooting: sp5-framework/concepts/monitoring-vs-troubleshooting
@@ -525,3 +525,4 @@ vsphere/technology/memory/esxi-memory-pressure: vsphere/technology/memory/esxi-m
 vsphere/technology/storage/troubleshooting/vm-storage-performance-checks: vsphere/technology/storage/troubleshooting/vm-storage-slow
 vsphere/technology/storage/troubleshooting/host-storage-latency: vsphere/technology/storage/troubleshooting/esxi-storage-slow
 vsphere/technology/network/vnic-rx-drops: vsphere/technology/network/vm-network-slow
+sp5-framework/concepts/health-risk-efficiency: sp5-framework/concepts/health-check

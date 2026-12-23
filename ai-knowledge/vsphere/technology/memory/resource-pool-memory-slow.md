@@ -9,13 +9,13 @@
 ```mermaid
 flowchart TD
   S1[1. Memory wait and reclaimed memory of the pool's VMs, memory State of their hosts] -->|the wait follows the pool| S2[2. Memory limit on the pool or a parent]
-  S1 -.->|other pools wait too| TE[ESXi Memory slow]
+  S1 -->|other pools wait too| TE[ESXi Memory slow]
   S2 --> S3[3. Shares against sibling pools]
   S3 --> S4[4. Pools and VMs at one level]
   S4 --> S5[5. Crowded pool]
   S5 --> S6[6. Reservations of siblings and parents]
   S6 --> S7[7. Expandable reservation]
-  S6 -.-> TC[Cluster Memory slow]
+  S6 --> TC[Cluster Memory slow]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
 ```

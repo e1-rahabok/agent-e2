@@ -9,10 +9,10 @@
 ```mermaid
 flowchart TD
   S1[1. Highest bad network packets among the hosts, and throughput per host] --> S2[2. What the affected hosts share]
-  S2 -.->|one host| TE[ESXi Network slow]
-  S2 -.->|one port group| TP[Port group is slow]
-  S2 -.->|whole switch| TS[Distributed switch is slow]
-  S2 -.->|one VM| TV[VM Network slow]
+  S2 -->|one host| TE[ESXi Network slow]
+  S2 -->|one port group| TP[Port group is slow]
+  S2 -->|whole switch| TS[Distributed switch is slow]
+  S2 -->|one VM| TV[VM Network slow]
   S2 -->|hosts of one rack| S8
   S2 --> S3[3. Traffic piled on few hosts]
   S3 --> S4[4. vMotion, vSAN and backup bursts]

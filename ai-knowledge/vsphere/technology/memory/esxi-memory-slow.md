@@ -18,9 +18,9 @@ flowchart TD
   S6 --> S7[7. DIMM population and BIOS]
   S7 --> S8[8. Failing DIMM]
   S8 --> S9[9. Cluster headroom and balance]
-  S5 -.-> D5[Is memory tiering slowing this host?]
-  S6 -.-> D6[ESXi Storage slow]
-  S9 -.-> D8[Cluster Memory slow]
+  S5 --> D5[Is memory tiering slowing this host?]
+  S6 --> D6[ESXi Storage slow]
+  S9 --> D8[Cluster Memory slow]
   click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
   click D6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click D8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank

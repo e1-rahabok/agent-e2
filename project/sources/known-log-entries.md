@@ -13,57 +13,43 @@
 - To review fastest: read the column Remediation, and fill each "To supply".
 
 ## VM slow
-| File | Entry | Meaning | Remediation | Status |
-|---|---|---|---|---|
-| vmware.log of the VM | A "stunned" line during snapshot removal [E1] | The VM paused during snapshot consolidation. Heavy IO or slow storage lengthens the pause | To supply | Lead |
-| vmkernel.log of the host | `performance has deteriorated` with the average and the new latency of a device [E2] | A storage device has become slower. ESXi reports the slowness and does not cause it | To supply | Lead |
-| vmkernel.log of the host | Packet larger than the MTU of the virtual adapter, vmxnet3, 6.7 Update 2 and later [E3] | The packet is dropped | To supply | Lead |
-| vmkernel.log of the host | `MemSchedAdmit` admission failure [E4] | A memory admission check failed | To supply | Lead |
+- `vmware.log` of the VM: A "stunned" line during snapshot removal [E1]. Meaning: The VM paused during snapshot consolidation. Heavy IO or slow storage lengthens the pause. Remediation: To supply. Status: lead.
+- `vmkernel.log` of the host: `performance has deteriorated` with the average and the new latency of a device [E2]. Meaning: A storage device has become slower. ESXi reports the slowness and does not cause it. Remediation: To supply. Status: lead.
+- `vmkernel.log` of the host: Packet larger than the MTU of the virtual adapter, vmxnet3, 6.7 Update 2 and later [E3]. Meaning: The packet is dropped. Remediation: To supply. Status: lead.
+- `vmkernel.log` of the host: `MemSchedAdmit` admission failure [E4]. Meaning: A memory admission check failed. Remediation: To supply. Status: lead.
 
 ## ESXi host slow
-| File | Entry | Meaning | Remediation | Status |
-|---|---|---|---|---|
-| vmkernel.log | `performance has deteriorated`, closed by `performance has improved` [E2] | The latency of a device is about 30 times its average, or has doubled since the last line | To supply | Lead |
-| vmkernel.log | Device status `D:0x28` (queue full) and `D:0x8` (busy) [E5] | The device queue is full or the device is busy | To supply | Lead |
-| vmkernel.log | `RESERVATION CONFLICT` with `D:0x18` [E5] [E6] | A SCSI reservation by another host blocks the command | To supply | Lead |
-| vmkernel.log | `state in doubt` [E7] | A command got no answer in time | To supply | Lead |
-| vmkernel.log | `H:0x0 D:0x2 P:0x0 Valid sense data: 0x5 0x25 0x0` [E8] | The device is permanently lost | To supply | Read |
-| vmkernel.log | A transmit queue "stuck, resetting the device" [E9] | An adapter transmit queue is stuck. Link flaps and stuck queues follow a mismatch of driver and firmware | Match the driver and the firmware of the adapter [E9] | Lead |
-| vmkernel.log | Memory error lines of a DIMM, correctable error storms, page retirement [E10] | A failing DIMM can slow or hang a host before it fails | To supply | Lead |
-| vmkernel.log | `MemSchedAdmit` admission failure of a management agent [E4] | The agent leaks memory or has exhausted its memory group. The host disconnects or stops answering | To supply | Lead |
-| vobd.log | `vob.net.vmnic.linkstate.down` [E9] | An adapter link went down | To supply | Lead |
-| vobd.log | The observations behind the storage entries above [E9] [E11] | Datastore heartbeat and path events | To supply | Lead |
-| hostd.log, vpxa.log | None collected | | To supply | |
+- `vmkernel.log`: `performance has deteriorated`, closed by `performance has improved` [E2]. Meaning: The latency of a device is about 30 times its average, or has doubled since the last line. Remediation: To supply. Status: lead.
+- `vmkernel.log`: Device status `D:0x28` (queue full) and `D:0x8` (busy) [E5]. Meaning: The device queue is full or the device is busy. Remediation: To supply. Status: lead.
+- `vmkernel.log`: `RESERVATION CONFLICT` with `D:0x18` [E5] [E6]. Meaning: A SCSI reservation by another host blocks the command. Remediation: To supply. Status: lead.
+- `vmkernel.log`: `state in doubt` [E7]. Meaning: A command got no answer in time. Remediation: To supply. Status: lead.
+- `vmkernel.log`: `H:0x0 D:0x2 P:0x0 Valid sense data: 0x5 0x25 0x0` [E8]. Meaning: The device is permanently lost. Remediation: To supply. Status: read.
+- `vmkernel.log`: A transmit queue "stuck, resetting the device" [E9]. Meaning: An adapter transmit queue is stuck. Link flaps and stuck queues follow a mismatch of driver and firmware. Remediation: Match the driver and the firmware of the adapter [E9]. Status: lead.
+- `vmkernel.log`: Memory error lines of a DIMM, correctable error storms, page retirement [E10]. Meaning: A failing DIMM can slow or hang a host before it fails. Remediation: To supply. Status: lead.
+- `vmkernel.log`: `MemSchedAdmit` admission failure of a management agent [E4]. Meaning: The agent leaks memory or has exhausted its memory group. The host disconnects or stops answering. Remediation: To supply. Status: lead.
+- `vobd.log`: `vob.net.vmnic.linkstate.down` [E9]. Meaning: An adapter link went down. Remediation: To supply. Status: lead.
+- `vobd.log`: The observations behind the storage entries above [E9] [E11]. Meaning: Datastore heartbeat and path events. Remediation: To supply. Status: lead.
+- `hostd.log, vpxa.log`: None collected. Remediation: To supply.
 
 ## Cluster slow
-| File | Entry | Meaning | Remediation | Status |
-|---|---|---|---|---|
-| vpxd.log of the vCenter Server | The start of each migration that DRS recommends [E12] | DRS moved a VM | None needed: it is information | Lead |
-| vpxd.log of the vCenter Server | A `drmLogger` line when the automation level of a cluster changes [E12] | DRS automation changed | None needed: it is information | Lead |
-| fdm.log of the hosts | None collected: election, heartbeats, isolation, restarts | | To supply | |
-| The hosts' logs | Every entry of ESXi host slow, read on each host | | | |
+- `vpxd.log` of the vCenter Server: The start of each migration that DRS recommends [E12]. Meaning: DRS moved a VM. Remediation: None needed: it is information. Status: lead.
+- `vpxd.log` of the vCenter Server: A `drmLogger` line when the automation level of a cluster changes [E12]. Meaning: DRS automation changed. Remediation: None needed: it is information. Status: lead.
+- `fdm.log` of the hosts: None collected: election, heartbeats, isolation, restarts. Remediation: To supply.
+- `The hosts' logs`: Every entry of ESXi host slow, read on each host.
 
 ## Resource pool slow
-| File | Entry | Meaning | Remediation | Status |
-|---|---|---|---|---|
-| vpxd.log of the vCenter Server | None collected | | To supply | |
+- `vpxd.log` of the vCenter Server: None collected. Remediation: To supply.
 
 ## Datastore slow
-| File | Entry | Meaning | Remediation | Status |
-|---|---|---|---|---|
-| vmkernel.log of the hosts | The storage entries of ESXi host slow: `performance has deteriorated`, `D:0x28`, `D:0x8`, `RESERVATION CONFLICT`, `state in doubt`, device lost | See ESXi host slow | See ESXi host slow | Lead |
-| vobd.log of the hosts | Datastore heartbeat and path events [E11] | | To supply | Lead |
+- `vmkernel.log` of the hosts: The storage entries of ESXi host slow: `performance has deteriorated`, `D:0x28`, `D:0x8`, `RESERVATION CONFLICT`, `state in doubt`, device lost. Meaning: See ESXi host slow. Remediation: See ESXi host slow. Status: lead.
+- `vobd.log` of the hosts: Datastore heartbeat and path events [E11]. Remediation: To supply. Status: lead.
 
 ## Distributed port group slow and distributed switch slow
-| File | Entry | Meaning | Remediation | Status |
-|---|---|---|---|---|
-| vmkernel.log of the hosts | A transmit queue "stuck, resetting the device"; a packet larger than the MTU [E3] [E9] | See ESXi host slow | See ESXi host slow | Lead |
-| vobd.log of the hosts | `vob.net.vmnic.linkstate.down` [E9] | An adapter link went down | To supply | Lead |
+- `vmkernel.log` of the hosts: A transmit queue "stuck, resetting the device"; a packet larger than the MTU [E3] [E9]. Meaning: See ESXi host slow. Remediation: See ESXi host slow. Status: lead.
+- `vobd.log` of the hosts: `vob.net.vmnic.linkstate.down` [E9]. Meaning: An adapter link went down. Remediation: To supply. Status: lead.
 
 ## VM folder slow
-| File | Entry | Meaning | Remediation | Status |
-|---|---|---|---|---|
-| vpxd.log of the vCenter Server | None collected. A folder has no log of its own | | To supply | |
+- `vpxd.log` of the vCenter Server: None collected. A folder has no log of its own. Remediation: To supply.
 
 ## Gaps for the author
 - Every "To supply" in the column Remediation.

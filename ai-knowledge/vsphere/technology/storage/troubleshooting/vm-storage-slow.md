@@ -15,8 +15,8 @@ flowchart TD
   S6 --> S7[7. IO from Guest OS paging]
   S7 --> S8[8. LUN IOPS above datastore IOPS?]
   S8 --> S9[9. Host storage stack]
-  S7 -.->|the guest pages| T7[Guest OS memory is under pressure]
-  S9 -.->|many VMs of one host or datastore| T5["ESXi Storage slow"]
+  S7 -->|the guest pages| T7[Guest OS memory is under pressure]
+  S9 -->|many VMs of one host or datastore| T5["ESXi Storage slow"]
   click T7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
 ```

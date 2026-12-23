@@ -296,3 +296,19 @@ Test scenarios:
 - T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in a flow that has an entry phase.
 - T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
 
+
+### R-E2-067 Every arrow in a flow chart is solid
+
+Milestone: M4.5.
+
+Why: a box that opens another flow already shows the link, so a dotted line and a legend add nothing.
+
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-solid-lines-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-solid-lines-in-flows.md): "No need. It's obvious there is a link, so having dotted is unnecessary. Make the lines same. Solid line."
+
+- Given any Level 2 or Level 3 flow file
+- When its Mermaid chart is read
+- Then every arrow is `-->`, with no `-.->` arrow and no legend
+
+Test scenarios:
+- T-E2-067a (anywhere, manual by QA): search `ai-knowledge/` for `-.->`; it finds no flow chart.
+- T-E2-067b (anywhere, automated by test_flow_steps.py): a hand-off arrow drawn solid is read like a dotted one.

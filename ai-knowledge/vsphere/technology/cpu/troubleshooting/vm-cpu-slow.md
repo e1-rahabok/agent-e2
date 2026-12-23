@@ -17,12 +17,12 @@ flowchart TD
   S5 --> S6[6. NUMA]
   S6 --> S7[7. Latency Sensitivity]
   S7 --> S8[8. CPU affinity]
-  S1 -.->|Overlap| TV[VM slow: VMware Tools and virtual hardware]
-  S1 -.->|all green, Latency high| TE[ESXi CPU slow]
-  S3 -.-> TE
-  S7 -.-> TE
-  S2 -.-> TP[Resource pool CPU slow]
-  S4 -.-> TP
+  S1 -->|Overlap| TV[VM slow: VMware Tools and virtual hardware]
+  S1 -->|all green, Latency high| TE[ESXi CPU slow]
+  S3 --> TE
+  S7 --> TE
+  S2 --> TP[Resource pool CPU slow]
+  S4 --> TP
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "VM slow" _blank
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank

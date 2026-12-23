@@ -16,8 +16,8 @@ flowchart TD
   S6 --> S7[7. Path policy and lost paths]
   S7 --> S8[8. Fabric errors and lost packets]
   S8 --> S9[9. Driver, firmware and slot]
-  S3 -.->|several hosts| TC[Cluster Storage slow]
-  S8 -.->|IP storage| TN[ESXi Network slow]
+  S3 -->|several hosts| TC[Cluster Storage slow]
+  S8 -->|IP storage| TN[ESXi Network slow]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
 ```
