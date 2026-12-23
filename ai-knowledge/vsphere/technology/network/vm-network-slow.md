@@ -28,30 +28,79 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Transmit drops, receive drops and throughput of each vNIC (VirtualMachine). Read VM Network Packets Dropped for the transmit drops (the KPI reads them: row `VirtualMachine/Network Dropped Tx`) and the receive drops (the KPI leaves them out, too many false positives, so they have no row), and VM Network Throughput for the data rate ([`vsphere/technology/network/metrics/virtual-motherboard/throughput`](metrics/virtual-motherboard/throughput.md)). Transmit drops → step 6. Receive drops: port statistics for the vNIC port ([`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](metrics/virtual-motherboard/packets-dropped.md)):
-```text
-vsish -e get /net/portsets/DvsPortset-0/ports/<port>/clientStats
-```
-   - droppedRx above 0 confirms receive drops (example: 2,620) → step 2.
-   - No drops in either direction, and the VM is still slow → step 7.
-2. Reason, from the vmxnet3 receive queue summary (VirtualMachine):
-```text
-vsish -e get /net/portsets/DvsPortset-0/ports/<port>/vmxnet3/rxSummary
-```
-   - running out of buffers: matches the drop count (example: 2,620).
-   - # of times the 1st ring is full: example 354.
-   - 1st ring size and 2nd ring size: example 512 each.
-   - Other reasons (fail to map, rx queue stopped, copy failures, large headers, MTU exceeded) at 0 rule them out. → step 3.
-3. Consumption (VirtualMachine). Network VMs (firewalls, routers) or VMs expecting high packet rates ([`vsphere/technology/network/metrics/virtual-motherboard/packets`](metrics/virtual-motherboard/packets.md)). → step 4.
-4. CPU (VirtualMachine). The vCPU that drains the receive ring: Guest OS CPU busy on that vCPU, or VM CPU Ready and Co-stop holding it back, leave the ring full ([`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Receive drop; [`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../cpu/metrics/virtual-motherboard/ready.md); [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../cpu/metrics/virtual-motherboard/co-stop.md); Broadcom KB 312565). One vCPU busy while the others idle: one receive queue (section Single receive queue). → step 5.
-5. Configuration (VirtualMachine). Receive ring size in the Guest OS driver; whether the VM requests NetQ RSS ([`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md)). → step 10.
-6. Reason of the transmit drop (HostSystem). vCenter counts the drop and does not say why. On the host, `pktcap-uw --capture Drop` prints where the packet was dropped and the reason: a firewall rule, a VLAN mismatch, a checksum fault or the physical adapter. A Distributed Firewall rule that rejects traffic adds to the VM's dropped packets with no fault in the network ([`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Drop by an NSX Distributed Firewall rule). A rule that works as intended → no action. Too little CPU in the VM or the host also drops packets on the way out. → step 7.
-7. Bandwidth limit (VirtualMachine, DistributedVirtualPortgroup). Throughput flat at a round number while the physical adapter has room. Traffic shaping caps the port group at its average and peak bandwidth: both directions on a distributed switch, outbound only on a standard switch. A Network I/O Control limit on the vNIC holds even when the adapter has spare capacity, for transmit only ([`vsphere/technology/network/concepts/netioc`](concepts/netioc.md)). The lower of the two wins ([`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md)). → step 8.
-8. Physical adapter of the host (HostSystem). The vmnic that carries the VM, found in esxtop ([`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md)). A vmnic near its link speed, or one that drops packets or counts errors → [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md). Clean and with room → step 9.
-9. Latency without drops (VirtualMachine). Read the adapter type: VMXNET3 is the advised one. Interrupt coalescing saves CPU and adds latency, from hundreds of microseconds to a few milliseconds; only a latency-sensitive workload notices it ([`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md)). VM CPU Ready or Co-stop delays each packet too. Two VMs with one MAC address on one network lose packets at random. TCP retransmits in the Guest OS while every vSphere counter is clean: the loss is in a physical switch → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md). → step 10.
-10. vCenter events (VirtualMachine). Search the events of the VM in the window for a move to another host, a change of its port group or adapter, a duplicate MAC address, and a change of a firewall rule. The chance of a hit is low, because slowness does not typically cause an event. → step 11.
-11. VM log and ESXi log (VirtualMachine, HostSystem). Search the vmkernel.log of the host for the port or the name of the VM: a packet longer than the MTU of the virtual adapter is dropped, and a line says so. Search the vmware.log of the VM for changes of its network adapter ([`vsphere/architecture/log-files`](../../architecture/log-files.md)). The chance of a hit is low, because slowness rarely leaves a log line. → step 12.
-12. Broadcom KB articles (VirtualMachine). Search for "vmxnet3 out of buffers", with the ESXi build and the VMware Tools version. VMXNET3 can lose packets in very high bursts when buffers run out (Broadcom KB 324556, legacy 2039495). A counter fault reports small drops on distributed switch ports that did not happen (Broadcom KB 414976), so check the build before a hunt for a few drops. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+
+1. Transmit drops, receive drops and throughput of each vNIC (VirtualMachine).
+   - Read the transmit drops in VM Network Packets Dropped. The limit is the row `VirtualMachine/Network Dropped Tx`, which the KPI also uses.
+   - Read the receive drops in VM Network Packets Dropped. They have no row. Reason: the KPI leaves them out, because they give too many false positives.
+   - Read the data rate in VM Network Throughput. See [`vsphere/technology/network/metrics/virtual-motherboard/throughput`](metrics/virtual-motherboard/throughput.md).
+   - If there are transmit drops, → step 6.
+   - If there are receive drops, read the port statistics of the vNIC port. See [`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](metrics/virtual-motherboard/packets-dropped.md).
+   ```text
+   vsish -e get /net/portsets/DvsPortset-0/ports/<port>/clientStats
+   ```
+   - If droppedRx is above 0 (example: 2,620), the receive drops are confirmed. → step 2.
+   - If there are no transmit drops and no receive drops, and the VM is still slow, → step 7.
+2. Reason, from the vmxnet3 receive queue summary (VirtualMachine).
+   - Read the receive queue summary of the vNIC port.
+   ```text
+   vsish -e get /net/portsets/DvsPortset-0/ports/<port>/vmxnet3/rxSummary
+   ```
+   - Compare "running out of buffers" with the drop count of step 1. If they match (example: 2,620), running out of buffers is the reason for the drops.
+   - Read "# of times the 1st ring is full" (example: 354).
+   - Read "1st ring size" and "2nd ring size" (example: 512 each).
+   - Read the other reasons: fail to map, rx queue stopped, copy failures, large headers, MTU exceeded. If they are 0, they are not the reason.
+   - Go to → step 3.
+3. Consumption (VirtualMachine).
+   - Find out if the VM is a network VM (firewall, router), or a VM that expects high packet rates. See [`vsphere/technology/network/metrics/virtual-motherboard/packets`](metrics/virtual-motherboard/packets.md).
+   - Go to → step 4.
+4. CPU (VirtualMachine).
+   - Find the vCPU that drains the receive ring. Read the Guest OS CPU use of that vCPU, VM CPU Ready ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../cpu/metrics/virtual-motherboard/ready.md)) and VM CPU Co-stop ([`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../cpu/metrics/virtual-motherboard/co-stop.md)).
+   - If that vCPU is busy, or if VM CPU Ready or VM CPU Co-stop holds it back, the ring stays full. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Receive drop, and Broadcom KB 312565.
+   - If one vCPU is busy and the others are idle, the VM uses one receive queue. See the section Single receive queue of the same file.
+   - Go to → step 5.
+5. Configuration (VirtualMachine).
+   - Read the size of the receive ring in the Guest OS driver.
+   - Find out if the VM requests NetQ RSS. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
+   - Go to → step 10.
+6. Reason of the transmit drop (HostSystem).
+   - Run `pktcap-uw --capture Drop` on the host. It shows where the packet was dropped and the reason: a firewall rule, a VLAN mismatch, a checksum fault or the physical adapter. vCenter counts the drop and does not give the reason.
+   - If a Distributed Firewall rule rejected the traffic, the drops of the VM increase and the network has no fault. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Drop by an NSX Distributed Firewall rule. If the rule works as intended, no action is necessary.
+   - Too little CPU in the VM or in the host also drops packets on the way out.
+   - Go to → step 7.
+7. Bandwidth limit (VirtualMachine, DistributedVirtualPortgroup).
+   - If the throughput stays flat at a round number and the physical adapter has room, look for a limit.
+   - Read the traffic shaping of the port group. It caps the port group at its average and peak bandwidth. It applies to both directions on a distributed switch, and only to outbound traffic on a standard switch.
+   - Read the Network I/O Control limit of the vNIC. It applies even when the adapter has spare capacity, for transmit only. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
+   - If both limits exist, the lower one applies. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
+   - Go to → step 8.
+8. Physical adapter of the host (HostSystem).
+   - In esxtop, find the vmnic that carries the VM. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md).
+   - If the vmnic is near its link speed, drops packets or counts errors, open the flow → [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md).
+   - If the vmnic is clean and has room, → step 9.
+9. Latency without drops (VirtualMachine).
+   - Read the type of the virtual adapter. VMXNET3 is the recommended type.
+   - Read the interrupt coalescing setting. Interrupt coalescing saves CPU and adds latency, from hundreds of microseconds to a few milliseconds. Only a latency-sensitive workload notices this. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
+   - Read VM CPU Ready and VM CPU Co-stop. Each of them delays packets too.
+   - Look for a second VM with the same MAC address on the same network. Two such VMs lose packets at random.
+   - If the Guest OS has TCP retransmits and every vSphere counter is clean, a physical switch loses the packets. Open the flow → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
+   - Go to → step 10.
+10. vCenter events (VirtualMachine).
+   - Search the events of the VM in the slow period for a move to another host, and for a change of its port group or adapter.
+   - Search for a duplicate MAC address, and for a change of a firewall rule.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 11.
+11. VM log and ESXi log (VirtualMachine, HostSystem).
+   - Search the vmkernel.log of the host for the port or the name of the VM. A line shows when a packet was dropped because it was longer than the MTU of the virtual adapter. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
+   - Search the vmware.log of the VM for changes of its network adapter.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 12.
+12. Broadcom KB articles (VirtualMachine).
+   - Search for "vmxnet3 out of buffers". Add the ESXi build and the VMware Tools version.
+   - VMXNET3 can lose packets in very high bursts when the buffers run out (Broadcom KB 324556, legacy 2039495).
+   - Compare the build with Broadcom KB 414976 before you look for a few drops. Reason: a counter fault reports small drops on distributed switch ports that did not happen.
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The three metrics together first: the direction of the drop picks the branch, because receive and transmit drops have different causes and owners.

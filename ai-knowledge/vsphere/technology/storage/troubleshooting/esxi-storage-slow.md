@@ -26,18 +26,70 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Worst VM disk latency, then split GAVG into KAVG and DAVG (HostSystem). Read the rows Worst VM Disk Latency and 90th Percentile VM Disk Latency of HostSystem in `catalog/thresholds-performance`: depth is the worst peak among the VMs, never the host average, which hides the VM that suffers; breadth is the 90th percentile of the peaks, and its limit is lower than the depth limit. Read the throughput of each datastore and path of the host too ([`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md)). Split GAVG into KAVG and DAVG ([`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md)). KAVG above its flow test (catalog row flow-esxi-disk-kernel-latency) → step 2. DAVG above its flow test (flow-esxi-disk-device-latency) → step 3.
-2. Kernel queue (HostSystem). QAVG and the queue depths at each level of the stack ([`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path). High QAVG with normal DAVG on the disks of one VM can be an IOPS limit on its virtual disks ([`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit). → step 4.
-3. Device (HostSystem). DAVG high: check the array. Array latency low: the fabric or HBA configuration. Several hosts show the same device latency at the same time: the array or the fabric they share → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](cluster-storage-slow.md). → step 4.
-4. Per adapter and path (HostSystem) ([`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md)). Read and write latency separately. Use the 95th or 99th percentile, not the maximum. → step 5.
-5. Read vs write (HostSystem). Write-only latency is expected when reads hit cache. → step 6.
-6. NVMe memory-tier device (HostSystem). High latency at near-zero IO is a wake-up from a power-saving state: the cause, not a reason to discard the reading. The VMs that read then did wait; their NVMe Wait shows how much. → step 7.
-7. Path policy and lost paths (HostSystem). The policy of each LUN against the advice of the array vendor. Fixed on an active-passive array can make hosts pull the LUN from one controller to the other, and every change of path costs time. A lost path leaves its load on the others. When every path to a device is down, ESXi retries for 140 seconds by default, and the host can answer slowly in that time. A dead device that is still mounted can slow the other datastores of the host. → step 8.
-8. Fabric errors and lost packets (HostSystem). Fibre Channel: invalid words and CRC errors that rise on an adapter point to a cable, a transceiver or a port. IP storage (NFS, iSCSI, vSAN): a lost packet costs far more than its share, because the recovery is slow ([`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md)); drops or errors on the storage uplinks → [`vsphere/technology/network/esxi-network-slow`](../../network/esxi-network-slow.md). → step 9.
-9. Driver, firmware and slot (HostSystem). The driver and the firmware of the storage adapter as a pair, against the compatibility guide and the peers in the cluster ([`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md)). A slot with too little bandwidth, or mixed link speeds along the fabric, lowers the ceiling. Deep C-states and low power modes add latency to small IO ([`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md)). → step 10.
-10. vCenter events (HostSystem). Search the events of the host in the window for a lost path (`esx.problem.storage.redundancy.degraded`), a lost datastore heartbeat (`esx.problem.vmfs.heartbeat.timedout`) and its recovery, and a rescan or a new LUN. The chance of a hit is low, because slowness does not typically cause an event. → step 11.
-11. ESXi log (HostSystem). Search vmkernel.log for "performance has deteriorated", which gives the average and the new latency of a device; device status `D:0x28` (queue full) or `D:0x8` (busy); and "state in doubt", a command with no answer in time ([`vsphere/architecture/log-files`](../../../architecture/log-files.md)). ESXi reports the slow device in these lines; it does not cause it. The chance of a hit is low, because slowness rarely leaves a log line. → step 12.
-12. Broadcom KB articles (HostSystem). Search for "performance has deteriorated", "queue depth" and "path failover latency", with the adapter driver, the firmware and the array model. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+
+1. Worst VM disk latency, then split GAVG into KAVG and DAVG (HostSystem).
+   - Read the rows Worst VM Disk Latency and 90th Percentile VM Disk Latency of HostSystem in `catalog/thresholds-performance`.
+   - For the depth, use the worst peak among the VMs. Never use the average of the host, because it hides the VM that is slow.
+   - For the breadth, use the 90th percentile of the peaks. This limit is lower than the depth limit.
+   - Read the throughput of each datastore and each path of the host. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
+   - Split the total latency (GAVG) into the kernel latency (KAVG) and the device latency (DAVG). See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
+   - If KAVG is above the catalog row flow-esxi-disk-kernel-latency, → step 2.
+   - If DAVG is above the catalog row flow-esxi-disk-device-latency, → step 3.
+2. Kernel queue (HostSystem).
+   - Read the queue latency (QAVG) and the queue depth at each level of the stack. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
+   - If QAVG is high and DAVG is normal on the disks of one VM, an IOPS limit on its virtual disks is a possible cause. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
+   - Go to → step 4.
+3. Device (HostSystem).
+   - If DAVG is high, read the latency on the array.
+   - If the latency on the array is low, the cause is the fabric or the HBA configuration.
+   - If several hosts have the same high device latency at the same time, the cause is the array or the fabric that they share. Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](cluster-storage-slow.md).
+   - Go to → step 4.
+4. Per adapter and path (HostSystem).
+   - Read the latency of each adapter and each path. Read the read latency and the write latency separately. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
+   - Use the 95th or 99th percentile. Do not use the maximum.
+   - Go to → step 5.
+5. Read vs write (HostSystem).
+   - If only the write latency is high, this is as expected when the reads hit the cache.
+   - Go to → step 6.
+6. NVMe memory-tier device (HostSystem).
+   - If the latency is high and the IO is near zero, the device wakes up from a power-saving state. This wake-up is the cause.
+   - Do not discard the reading. Reason: the VMs that read at that time did wait. The NVMe Wait of those VMs shows how much.
+   - Go to → step 7.
+7. Path policy and lost paths (HostSystem).
+   - Read the path policy of each LUN. Compare it with the advice of the array vendor.
+   - If the policy is Fixed on an active-passive array, the hosts can pull the LUN from one controller to the other. Every change of path costs time.
+   - Find the lost paths. A lost path leaves its load on the other paths.
+   - If every path to a device is down, ESXi retries for 140 seconds by default. The host can answer slowly during that time.
+   - Find the dead devices that are still mounted. Such a device can slow the other datastores of the host.
+   - Go to → step 8.
+8. Fabric errors and lost packets (HostSystem).
+   - For Fibre Channel, read the invalid words and the CRC errors of each adapter. If they increase on an adapter, suspect a cable, a transceiver or a port.
+   - For IP storage (NFS, iSCSI, vSAN), read the drops and errors on the storage uplinks. If there are any, open the flow → [`vsphere/technology/network/esxi-network-slow`](../../network/esxi-network-slow.md).
+   - Reason: on IP storage the recovery from a lost packet is slow, so a small loss costs much more than its share. See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
+   - Go to → step 9.
+9. Driver, firmware and slot (HostSystem).
+   - Read the driver and the firmware of the storage adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
+   - Read the bandwidth of the slot and the link speeds along the fabric. A slot with too little bandwidth, or mixed link speeds, lowers the maximum throughput.
+   - Read the power settings in the BIOS. Deep C-states and low power modes add latency to small IO. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md).
+   - Go to → step 10.
+10. vCenter events (HostSystem).
+   - Search the events of the host in the slow period for a lost path (`esx.problem.storage.redundancy.degraded`).
+   - Search for a lost datastore heartbeat (`esx.problem.vmfs.heartbeat.timedout`) and its recovery.
+   - Search for a rescan and for a new LUN.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 11.
+11. ESXi log (HostSystem).
+   - Search vmkernel.log for "performance has deteriorated". The line gives the average latency and the new latency of a device. See [`vsphere/architecture/log-files`](../../../architecture/log-files.md).
+   - Search for the device status `D:0x28` (queue full) or `D:0x8` (busy).
+   - Search for "state in doubt", which means that a command got no answer in time.
+   - These lines report a slow device. ESXi is not the cause of the slow device.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 12.
+12. Broadcom KB articles (HostSystem).
+   - Search for "performance has deteriorated", "queue depth" and "path failover latency". Add the adapter driver, the firmware and the array model.
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The split first: kernel and device latency have different owners, the ESXi host and the array.

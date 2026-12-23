@@ -40,7 +40,13 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
   - A vMotion is a finding only with a long downtime or a long stun time after the memory precopy, read against the catalog rows; most vMotions are fast.
   - The cause is written in the step that finds it. A box that only names the cause ("Cause: limit, size or placement") is left out. An end box names a stop: "Stop: X is not the cause".
 - Each step states: the metric (exact name, matching the metric file title), the object, the threshold with its source, and the next step for each outcome.
-  - Example: 1. Check VM CPU Ready (VirtualMachine). Above <threshold> (<source>) → step 2. Otherwise → step 4.
+- The steps are written in Voice B of the workspace's [voices.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/voices.md), section Procedure (R-E2-065): the name of the step and its object type on the first line, then one bullet for each instruction, result or reason. Each outcome has its own bullet, with its next step. The performance troubleshooting flows (the files named `*-slow`) follow it.
+  - Example:
+    - 1. VM CPU Ready (VirtualMachine).
+    - Read VM CPU Ready in the slow period. The limit is the row <row> of <catalog file>.
+    - If VM CPU Ready is above the limit, → step 2.
+    - If VM CPU Ready is not above the limit, → step 4.
+  - The slow period is the time when the user had the problem. A flow uses this name and no other.
 - Every metric or flow named in a step is linked in `internal_derive`, so retrieval brings in the files with the flow.
 - Pillar map: the Level 1 file of a pillar (`sp5-framework/<pillar>/<pillar>-level-1`) lists its boxes as `nodes` and its arrows as `relationships` in its Metadata. A relationship id is the from box id, a hyphen and the to box id (`vm-esxi`). The chart, the Relationships table and the list must agree; [`project/tools/pillar_map.py`](../tools/pillar_map.py) checks it (R-E2-057). A hand-off step of a flow names the id.
 - Steps as data (Q-E2-166; to build). The numbered step stays the text the model reads. A `steps` list in the flow's `## Metadata` holds what code needs, one entry per step that code can compare:

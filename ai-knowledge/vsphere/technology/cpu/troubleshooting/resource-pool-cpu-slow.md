@@ -21,13 +21,49 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Where the wait sits (ResourcePool, VirtualMachine, HostSystem). The pool VMs' peaks (rows `VirtualMachine/CPU Ready` and `VirtualMachine/CPU Co-Stop`), the pool's total CPU Usage and the core utilization of their hosts ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)): spare host CPU makes it a pool problem, a full host a host problem. A total flat near a round number points to a CPU limit. The row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host they run on, against the VMs of other pools on the same hosts ([`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set). The wait follows the pool, and other pools on the same hosts wait little → step 2. Other pools on the same hosts wait too → the cause is the host: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
-2. Limit on the pool or a parent (ResourcePool). Read the CPU Limit of the pool and of every parent pool up to the cluster. A pool at its limit shows its total CPU Usage flat over time, near a round number, while its hosts have spare CPU; a pool that is not capped varies with its load. Ready includes the time a limit holds back: vCenter reports it as Max Limited, and esxtop counts %MLMTD inside %RDY. A limit caps only its own pool and the pools and VMs below it. It cannot cause contention in a sibling pool, and it frees CPU for the siblings. Ready in a sibling pool with spare host CPU points to a limit on that pool itself. The limit applies across the cluster, so a VM on one host can be capped by load elsewhere in the pool. A limit found → the cause. → step 3.
-3. Shares against sibling pools (ResourcePool). Shares act only under contention, and only on the CPU that reservations leave ([`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares); a host that is not busy makes them irrelevant. Compare the shares of the pool with its siblings: if Gold should get twice the CPU of Silver, its shares must give twice. With Scalable Shares off, a pool has one fixed value divided among all its VMs: the more VMs in the pool, the less each gets, while a sibling VM keeps its full shares. With Scalable Shares on, the pool's shares follow its VMs. Pools and VMs on one level are siblings by mistake: each level holds only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM. The settings apply across the cluster, so capacity and balance are read in the cluster flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md); then → step 4.
-4. Reservations of siblings and parents (ResourcePool). Shares divide only what the reservations leave. A large reservation on a sibling pool or a parent shrinks the CPU left for this pool. A reservation matters only under contention. Fixed against expandable: one expandable child pool can take all of the parent's spare reservation. → step 5.
-5. vCenter events (ResourcePool). Search the events of the cluster in the window for a change of the pool's limit, shares or reservation, and for VMs moved into or out of the pool. The chance of a hit is low, because slowness does not typically cause an event. → step 6.
-6. Logs of vCenter and the hosts (ResourcePool, HostSystem). A resource pool writes no log of its own, and a change of a pool is a vCenter operation. Search vpxd.log of the vCenter Server for the name of the pool, and vmkernel.log of the hosts of the slow VMs for warnings in the window ([`vsphere/architecture/log-files`](../../../architecture/log-files.md)). The chance of a hit is low, because slowness rarely leaves a log line. → step 7.
-7. Broadcom KB articles (ResourcePool). Search for known bugs of the vSphere build with resource pool limits and shares. Search terms: "resource pool limit", "parent resource pool are insufficient". The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+
+1. Where the wait sits (ResourcePool, VirtualMachine, HostSystem).
+   - Read the peaks of the VMs in the pool (rows `VirtualMachine/CPU Ready` and `VirtualMachine/CPU Co-Stop`), the total CPU Usage of the pool, and the ESXi CPU Core Utilization of their hosts ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
+   - If the hosts have spare CPU, the problem is in the pool. If a host is full, the problem is in the host.
+   - If the total CPU Usage of the pool stays flat near a round number, suspect a CPU limit.
+   - Read the row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host that they run on. Compare them with the VMs of other pools on the same hosts. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set.
+   - If the VMs of this pool wait and the other pools on the same hosts wait little, → step 2.
+   - If the other pools on the same hosts also wait, the host is the cause. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
+2. Limit on the pool or a parent (ResourcePool).
+   - Read the CPU Limit of the pool and of every parent pool up to the cluster.
+   - If the pool or a parent pool has a limit, the limit is the cause. A pool at its limit has a flat total CPU Usage, near a round number, while its hosts have spare CPU. The total CPU Usage of a pool that is not capped varies with its load.
+   - Reason: VM CPU Ready includes the time that a limit holds the VM back. vCenter reports this time as Max Limited, and esxtop counts it as %MLMTD inside %RDY.
+   - A limit caps only its own pool and the pools and VMs below it. It cannot cause contention in a sibling pool, because it frees CPU for the siblings.
+   - If a sibling pool has VM CPU Ready while the hosts have spare CPU, look for a limit on that sibling pool.
+   - The limit applies across the cluster. The load of the pool on other hosts can thus cap a VM on this host.
+   - Go to → step 3.
+3. Shares against sibling pools (ResourcePool).
+   - If the hosts are not busy, the shares are not the cause. Reason: shares act only under contention, and only on the CPU that the reservations leave. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
+   - Compare the shares of the pool with its sibling pools. Example: if Gold must get twice the CPU of Silver, Gold needs twice the shares.
+   - Read the Scalable Shares setting. If it is off, the pool has one fixed value that all its VMs divide. Each VM gets less when the pool has more VMs, while a sibling VM keeps all its shares. If it is on, the shares of the pool follow its VMs.
+   - Look for pools and VMs at the same level. A level with both is a mistake. Each level must hold only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM gets.
+   - To read the capacity and the balance, open the cluster flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md). Reason: the settings of a pool apply across the cluster. Then → step 4.
+4. Reservations of siblings and parents (ResourcePool).
+   - Read the CPU reservations of the sibling pools and the parent pools. Reason: shares divide only the CPU that the reservations leave, so a large reservation leaves less for this pool.
+   - A reservation is important only under contention.
+   - Read the reservation type: fixed or expandable. One expandable child pool can take all the spare reservation of the parent.
+   - Go to → step 5.
+5. vCenter events (ResourcePool).
+   - Search the events of the cluster in the slow period for a change of the limit, the shares or the reservation of the pool.
+   - Search for VMs that moved into or out of the pool.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 6.
+6. Logs of vCenter and the hosts (ResourcePool, HostSystem).
+   - A resource pool has no log of its own, and a change of a pool is a vCenter operation. Search vpxd.log of the vCenter Server for the name of the pool. See [`vsphere/architecture/log-files`](../../../architecture/log-files.md).
+   - Search vmkernel.log of the hosts of the slow VMs for warnings in the slow period.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 7.
+7. Broadcom KB articles (ResourcePool).
+   - Search for known bugs of the vSphere build, with resource pool limits and shares.
+   - Use these search terms: "resource pool limit", "parent resource pool are insufficient".
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - Where the wait sits first: a pool problem follows the pool across hosts, and a host problem follows the host. This one read picks the flow.

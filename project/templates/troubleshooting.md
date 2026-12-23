@@ -14,7 +14,11 @@ flowchart TD
 ![<what the author's diagram shows>](../../images/<name>.png)
 
 ## Checks, in order
-1. <Metric> (<object>). <Threshold, with source> → step 2. Otherwise → step 4.
+1. <Metric> (<object>).
+   - Read <metric> in the slow period. The limit is the row <row> of <catalog file>.
+   - If <metric> is above the limit, → step 2.
+   - If <metric> is not above the limit, → step 4.
+   - Reason: <why this step finds the cause>.
 2. Performance troubleshooting: contention first, then consumption, then context (the Triple See Method; context is typically configuration). Availability troubleshooting: the availability order of [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md).
 
 ## Order rationale

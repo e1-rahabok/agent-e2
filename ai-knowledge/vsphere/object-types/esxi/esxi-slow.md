@@ -46,22 +46,65 @@ flowchart TD
 ```
 
 ## Checks, in order
-Steps 1 to 5 are independent: read them in any order, then read every result before step 6. Step 1 is a metric. Steps 2 to 5 each open the flow of one technology, where the metrics of that technology are read against the `kpi` rows of `catalog/thresholds-performance`.
+Do steps 1 to 5 in any order, because no step depends on another. Read all their results before you start step 6. Step 1 reads a metric. Steps 2 to 5 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`. When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
 
-1. ESXi Performance (%) (HostSystem). Read ESXi Performance (%). The score of the host and its colour bands ([`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md)). → step 6.
-2. CPU slow (HostSystem). Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and Co-stop, the host speed and the Core Utilization, and holds the other CPU causes. → step 6.
-3. Memory slow (HostSystem). Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile VM memory latency, the memory state and the memory reclaimed, and holds the other memory causes. → step 6.
-4. Storage slow (HostSystem). Open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md). It reads the worst and the 90th percentile VM disk latency, the kernel and device latency and the throughput, and holds the other storage causes. → step 6.
-5. Network slow (HostSystem). Open the flow → [`vsphere/technology/network/esxi-network-slow`](../../technology/network/esxi-network-slow.md). It reads the dropped packets, the error packets and the throughput of each physical adapter, and holds the network causes. → step 6.
-6. Active alerts (HostSystem). The vCenter alarms and the VCF Operations alerts on the host, its datastores and its network in the window, including the hardware alarms. The platform has already drawn a conclusion; read it before the settings. → step 7.
-7. What the affected VMs share, and the children (HostSystem). Before the hand-off to a child, look for what the affected VMs share (a resource pool, a datastore, a port group). Breadth points to the shared object: one pool → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md); one datastore across hosts → [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md); one port group across hosts → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md). Depth points to one VM: memory latency → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md); any other complaint → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 8.
-8. ESXi power policy (HostSystem). Low Power, or a Custom policy that lowers frequency, held the host below its base frequency, which the host speed of step 2 shows. Balanced is the default and usually costs little or no performance, so it is a cause only for a latency-sensitive workload that needs High Performance ([`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md)). → step 9.
-9. BIOS power profile and C-state settings (HostSystem). A profile that lowers frequency or sleeps cores adds latency ([`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md), [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md)). → step 10.
-10. The host against its peers in the cluster (HostSystem). BIOS version, drivers and firmware ([`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md)). A host that differs from its peers makes the same VM perform differently after a move. → step 11.
-11. Events and tasks of known impact (HostSystem). The host in or out of maintenance mode, a lost path or a lost datastore connection, a hardware sensor event, a driver or firmware change. Each has a documented impact; read it against the time of the slowness. → step 12.
-12. Catch-all events and tasks (HostSystem). Search the vCenter events and tasks of the window for changes no step above covers: a change after an ESXi update, a host reconfiguration, a hardware replacement. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 13.
-13. Log (HostSystem). Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings in the window. The chance of a hit is low because slowness rarely leaves a log line. → step 14.
-14. Known bug (HostSystem). Search Broadcom knowledge base articles for known bugs of the ESXi build, the drivers and the firmware, with the symptom words. Nothing found in any step → the cause is outside the host: say so.
+1. ESXi Performance (%) (HostSystem).
+   - Read ESXi Performance (%), the score of the host, and its colour band. See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md).
+   - After steps 1 to 5, go to → step 6.
+2. CPU slow (HostSystem).
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed and the ESXi CPU Core Utilization. It also checks the other CPU causes.
+   - After steps 1 to 5, go to → step 6.
+3. Memory slow (HostSystem).
+   - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
+   - After steps 1 to 5, go to → step 6.
+4. Storage slow (HostSystem).
+   - Open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md). It reads the worst and the 90th percentile VM Disk Latency, the kernel latency, the device latency and the throughput. It also checks the other storage causes.
+   - After steps 1 to 5, go to → step 6.
+5. Network slow (HostSystem).
+   - Open the flow → [`vsphere/technology/network/esxi-network-slow`](../../technology/network/esxi-network-slow.md). It reads the dropped packets, the error packets and the throughput of each physical adapter. It also checks the network causes.
+   - After steps 1 to 5, go to → step 6.
+6. Active alerts (HostSystem).
+   - Read the vCenter alarms and the VCF Operations alerts of the slow period on the host, its datastores and its network. Include the hardware alarms.
+   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
+   - Go to → step 7.
+7. What the affected VMs share, and the children (HostSystem).
+   - Before you open another flow, find what the affected VMs share: a resource pool, a datastore or a port group. Many affected VMs (breadth) point to an object that they share.
+   - If the affected VMs share one resource pool, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
+   - If they share one datastore and run on several hosts, open the flow → [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md).
+   - If they share one port group and run on several hosts, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
+   - If only one VM is affected (depth) and its memory latency is high, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
+   - If only one VM is affected and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
+   - Go to → step 8.
+8. ESXi power policy (HostSystem).
+   - Read the power policy of the host. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
+   - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed from step 2. A host speed below the base frequency shows that the policy held the host back.
+   - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
+   - Go to → step 9.
+9. BIOS power profile and C-state settings (HostSystem).
+   - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).
+   - Reason: a profile that lowers the frequency or puts cores to sleep adds latency.
+   - Go to → step 10.
+10. The host against its peers in the cluster (HostSystem).
+   - Compare the BIOS version, the drivers and the firmware of the host with the other hosts of the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
+   - Reason: on a host that differs from its peers, the same VM performs differently after a move.
+   - Go to → step 11.
+11. Events and tasks of known impact (HostSystem).
+   - Search the events and tasks of the host for a change into or out of maintenance mode, and for a lost path or a lost datastore connection.
+   - Search for a hardware sensor event, and for a change of a driver or the firmware.
+   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
+   - Go to → step 12.
+12. Catch-all events and tasks (HostSystem).
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after an ESXi update, a host reconfiguration, a hardware replacement.
+   - Ask an expert to read the impact of each change.
+   - The chance of a hit is low, because slowness rarely leaves an event.
+   - Go to → step 13.
+13. Log (HostSystem).
+   - Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings in the slow period.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 14.
+14. Known bug (HostSystem).
+   - Search the Broadcom knowledge base for known bugs of the ESXi build, the drivers and the firmware. Add the words of the complaint.
+   - If no step found a cause, say that the cause is outside the host.
 
 ## Order rationale
 - The problem steps are independent: the host score, and one step for each technology. The flow of a technology reads the depth rows (the worst VM) and the breadth rows (the 90th percentile of the VMs) together, with the host speed, utilization, memory state, device latency and adapter errors of that technology.

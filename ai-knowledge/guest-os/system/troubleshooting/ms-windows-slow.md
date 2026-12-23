@@ -25,18 +25,43 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Quantify (Guest OS). Ask which transaction is slow, how slow (response time against normal), and when (a time, a schedule, all the time). The window found here is the window of every later step, in Windows and in vSphere. Read PerfMon counters at their highest resolution in that window, not a daily average. → step 2.
-2. CPU queue (Guest OS). Processor Queue Length per processor ([`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md); bands with that file). Windows excludes running threads, so any sustained queue means threads wait for a vCPU. High → step 3. Low → step 4.
-3. Why the queue (Guest OS). Per vCPU time, kernel and driver work and the context switch rate are read in the Guest OS CPU flow, which also drills down to the VM when every vCPU is busy: a vCPU waiting for a physical thread is invisible to Windows → [`guest-os/cpu/guest-os-cpu-queue-high`](../../cpu/guest-os-cpu-queue-high.md). → step 4.
-4. Memory (Guest OS). Paging, % Committed and the page file are read in the Guest OS memory flow, which also drills down to the VM when the balloon takes guest memory → [`guest-os/memory/guest-os-memory-pressure`](../../memory/guest-os-memory-pressure.md). The Windows facts: [`guest-os/memory/windows-memory`](../../memory/windows-memory.md). → step 5.
-5. Disk (Guest OS). Current and average disk queue length ([`guest-os/storage/disk-queue`](../../storage/disk-queue.md)).
-   - Avg. Disk sec/Transfer high and the VM's virtual disk latency low → the IO waits inside Windows (filter driver, antivirus, application) before it reaches the VM. A queue at low IOPS means a long time per IO (queue = IOPS × latency).
-   - High queue with high VM disk latency → the wait is below Windows: the VM and its storage.
-   - → step 6.
-6. Network (Guest OS). VM receive drops on the VMXNET3 vNIC (VM Network Packets Dropped, receive; at the host, vsish `rxSummary`, running out of buffers): the guest's receive ring is full, caused and fixed inside Windows (ring size, the CPU that drains the ring). No Windows counter is confirmed to carry the ring-full count ([`vsphere/technology/network/concepts/packet-drop-accounting`](../../../vsphere/technology/network/concepts/packet-drop-accounting.md); flow [`vsphere/technology/network/vm-network-slow`](../../../vsphere/technology/network/vm-network-slow.md)). → step 7.
+When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+
+1. Quantify (Guest OS).
+   - Ask which transaction is slow.
+   - Ask how slow it is: the response time now, and the normal response time.
+   - Ask when it is slow: at one time, on a schedule, or all the time. This is the slow period. Use it in every later step, in Windows and in vSphere.
+   - Read the PerfMon counters of the slow period at their highest resolution. Do not use a daily average.
+   - Go to → step 2.
+2. CPU queue (Guest OS).
+   - Read Processor Queue Length for each processor. See [`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md), which also has the bands.
+   - If the queue is high, → step 3. Reason: Windows leaves the running threads out of the queue, so any queue that lasts means that threads wait for a vCPU.
+   - If the queue is low, → step 4.
+3. Why the queue (Guest OS).
+   - Open the Guest OS CPU flow → [`guest-os/cpu/guest-os-cpu-queue-high`](../../cpu/guest-os-cpu-queue-high.md). It reads the time of each vCPU, the kernel and driver work, and the context switch rate.
+   - If every vCPU is busy, that flow also opens the VM flow. Reason: Windows cannot see that a vCPU waits for a physical thread.
+   - Go to → step 4.
+4. Memory (Guest OS).
+   - Open the Guest OS memory flow → [`guest-os/memory/guest-os-memory-pressure`](../../memory/guest-os-memory-pressure.md). It reads paging, % Committed and the page file. For the Windows facts, see [`guest-os/memory/windows-memory`](../../memory/windows-memory.md).
+   - If the balloon takes guest memory, that flow also opens the VM flow.
+   - Go to → step 5.
+5. Disk (Guest OS).
+   - Read the current and the average disk queue length, and Avg. Disk sec/Transfer. See [`guest-os/storage/disk-queue`](../../storage/disk-queue.md).
+   - If Avg. Disk sec/Transfer is high and the virtual disk latency of the VM is low, the IO waits inside Windows: in a filter driver, the antivirus or the application. This wait is before the IO reaches the VM.
+   - If there is a queue and the IOPS is low, each IO takes a long time. Reason: queue = IOPS × latency.
+   - If the queue is high and the VM disk latency is high, the wait is below Windows: in the VM and its storage.
+   - Go to → step 6.
+6. Network (Guest OS).
+   - Read the receive drops of the VM on the VMXNET3 vNIC: VM Network Packets Dropped, receive. On the host, read the count of running out of buffers in vsish `rxSummary`.
+   - If there are receive drops, the receive ring of the guest is full. The cause and the fix are inside Windows: the ring size, or the CPU that drains the ring.
+   - No Windows counter is confirmed to have the ring-full count. See [`vsphere/technology/network/concepts/packet-drop-accounting`](../../../vsphere/technology/network/concepts/packet-drop-accounting.md) and the flow [`vsphere/technology/network/vm-network-slow`](../../../vsphere/technology/network/vm-network-slow.md).
+   - Go to → step 7.
 7. Verdict.
-   - A wait found inside Windows (queue, paging, disk wait with low VM disk latency, ring full) → the cause is in the Guest OS or the application: Guest OS sizing ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)). Still confirm the VM has no contention in the window: a VM wait makes Windows queues worse.
-   - No wait inside Windows, or the signs point down (every vCPU busy, disk queue with high VM latency) → the VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), with the window from step 1.
+   - If a step found a wait inside Windows, the cause is in the Guest OS or the application. Such a wait is a processor queue, paging, a disk wait with low VM disk latency, or a full ring.
+   - For that cause, check the size of the Guest OS ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and its configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)).
+   - Then make sure that the VM has no contention in the slow period. Reason: a VM that waits makes the Windows queues worse.
+   - If no step found a wait inside Windows, open the VM flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md). Use the slow period from step 1.
+   - If the signs point below Windows, open the same VM flow. These signs are: every vCPU is busy, or the disk queue is high and the VM disk latency is also high.
 
 ## Order rationale
 - Quantify first: the application team describes the symptom in Windows terms; the time window and the slow transaction steer every later check.

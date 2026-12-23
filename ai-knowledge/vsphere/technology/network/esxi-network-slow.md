@@ -25,17 +25,65 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Dropped packets, error packets and throughput of each vmnic (HostSystem). Read ESXi Network Packets Dropped ([`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md)) and ESXi Network Error Packets and Unknown Protocol Frames ([`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md)), row `HostSystem/ESXi Bad Network Packets`. Read ESXi Network Throughput and Packets for each vmnic and each direction against its link speed ([`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md)): the total of the team hides one full adapter. All clean and no vmnic near its speed → stop: the host is not the cause. Errors or drops → step 2. Only a vmnic near its speed → step 5.
-2. Which counter (HostSystem). `esxcli network nic stats get -n <vmnic>`, read twice, because the counters add up since the last boot. CRC errors: the cable, the transceiver or the port. Missed, FIFO or over errors: the adapter cannot hand over packets fast enough ([`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), section Detail with esxcli). Drops with no error: `pktcap-uw --capture Drop` prints where in the host the packet was dropped and the reason, such as a firewall rule, a VLAN mismatch or a checksum fault. CRC errors → the hardware or network team, then → step 3. Otherwise → step 3.
-3. Link speed and duplex (HostSystem). `esxcli network nic list` shows the speed that each link negotiated. An adapter that came up below the speed of its port, or that differs from its team or from the switch port, is a cause. → step 4.
-4. Receive ring and queues (HostSystem). Missed or FIFO errors that rise: compare the current ring with the maximum of the adapter. Discards on one receive queue while the others are quiet: bursts of one flow, or receive side scaling that is off ([`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md)). A larger ring absorbs a burst; it does not add capacity. Confirm the size with the hardware vendor. → step 5.
-5. Who fills the vmnic (HostSystem, VirtualMachine). VMs, vMotion, vSAN, NFS, iSCSI and backup share the adapter. esxtop shows which port uses which vmnic ([`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md)). One VM or one traffic type takes most of it: Network I/O Control shares decide who gets what when the adapter is full, for transmit only ([`vsphere/technology/network/concepts/netioc`](concepts/netioc.md)). The part that one VM can get changes with the traffic of the others ([`vsphere/technology/network/concepts/network-characteristics`](concepts/network-characteristics.md), section No fixed upper limit). → step 6.
-6. Balance of the team (HostSystem). One uplink full while the others idle. Only Route based on physical NIC load looks at the load: the distributed switch tests the uplinks every 30 seconds, and moves the busiest port off an uplink whose load exceeds 75 percent. With the other policies a port stays on its uplink. IP hash needs a matching EtherChannel on the physical switch, or packets go missing ([`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md)). All uplinks full: the host needs less traffic or more bandwidth. Other hosts of the cluster show the same → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md). → step 7.
-7. Host CPU for network work (HostSystem). Packet handling uses CPU of the host. A host short of CPU drops or delays packets with room left on the wire: read ESXi CPU Core Utilization ([`vsphere/technology/cpu/metrics/host/core-utilization`](../cpu/metrics/host/core-utilization.md)). Much broadcast or multicast to several VMs adds to it; SplitRx mode spreads that work ([`vsphere/technology/network/configuration/splitrx-mode`](configuration/splitrx-mode.md)). → step 8.
-8. Driver, firmware and slot (HostSystem). The driver and the firmware of the adapter as a pair, against the compatibility guide and against the peers in the cluster ([`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../object-types/esxi/configuration/esxi-configuration-review.md)). A slot with too little bandwidth, or on another NUMA node than the busy VMs, lowers the ceiling. → step 9.
-9. vCenter events (HostSystem). Search the events of the host in the window for a link that went down or up, lost uplink redundancy, an adapter taken out because its link was unstable, and a change of the switch or the team. The chance of a hit is low, because slowness does not typically cause an event. → step 10.
-10. Log (HostSystem). Search vobd.log for `vmnic.linkstate`, and vmkernel.log for the vmnic name with "link", "stuck" or "reset" ([`vsphere/architecture/log-files`](../../architecture/log-files.md)). The chance of a hit is low, because slowness rarely leaves a log line. → step 11.
-11. Broadcom KB articles (HostSystem). Search for "receive discards" and "vmnic flapping", with the adapter model, the driver and the firmware versions. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+
+1. Dropped packets, error packets and throughput of each vmnic (HostSystem).
+   - Read ESXi Network Packets Dropped ([`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md)) and ESXi Network Error Packets and Unknown Protocol Frames ([`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md)). The limit is the row `HostSystem/ESXi Bad Network Packets`.
+   - Read ESXi Network Throughput and Packets for each vmnic and each direction. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md). Reason: the total of the team hides one full adapter.
+   - If there are errors or drops, → step 2.
+   - If there are no errors or drops, and a vmnic is near its link speed, → step 5.
+   - If there are no errors or drops, and no vmnic is near its link speed, stop: the host is not the cause.
+2. Which counter (HostSystem).
+   - Run `esxcli network nic stats get -n <vmnic>` two times and compare the results. Reason: the counters add up since the last boot. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), section Detail with esxcli.
+   - If the CRC errors increase, the cause is the cable, the transceiver or the port. Tell the hardware team or the network team.
+   - If the missed, FIFO or over errors increase, the adapter cannot hand over the packets fast enough.
+   - If there are drops and no errors, run `pktcap-uw --capture Drop`. It shows where in the host the packet was dropped and the reason. Examples: a firewall rule, a VLAN mismatch, a checksum fault.
+   - Go to → step 3.
+3. Link speed and duplex (HostSystem).
+   - Run `esxcli network nic list`. It shows the speed that each link negotiated.
+   - If the speed of an adapter is below the speed of its port, this is a cause.
+   - If the speed or the duplex of an adapter is different from its team or from the switch port, this is a cause.
+   - Go to → step 4.
+4. Receive ring and queues (HostSystem).
+   - If the missed or FIFO errors increase, compare the current receive ring with the maximum of the adapter.
+   - A larger ring absorbs a burst. It does not add capacity. Confirm the size with the hardware vendor.
+   - If one receive queue has discards and the other queues are quiet, there are two possible causes: bursts of one flow, or receive side scaling that is off. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
+   - Go to → step 5.
+5. Who fills the vmnic (HostSystem, VirtualMachine).
+   - In esxtop, find the ports that use the vmnic. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md). VMs, vMotion, vSAN, NFS, iSCSI and backup share the adapter.
+   - If one VM or one traffic type uses most of the adapter, read the Network I/O Control shares. The shares decide how the traffic divides a full adapter, for transmit only. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
+   - The part that one VM can get changes with the traffic of the others. See [`vsphere/technology/network/concepts/network-characteristics`](concepts/network-characteristics.md), section No fixed upper limit.
+   - Go to → step 6.
+6. Balance of the team (HostSystem).
+   - Read the load of each uplink and the teaming policy. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
+   - If one uplink is full and the others are idle, examine the teaming policy. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink.
+   - If the policy is IP hash, make sure that the physical switch has a matching EtherChannel. Without it, packets are lost.
+   - If all the uplinks are full, the host needs less traffic or more bandwidth.
+   - If other hosts of the cluster have the same problem, open the flow → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
+   - Go to → step 7.
+7. Host CPU for network work (HostSystem).
+   - Read ESXi CPU Core Utilization. See [`vsphere/technology/cpu/metrics/host/core-utilization`](../cpu/metrics/host/core-utilization.md).
+   - Reason: the host uses CPU to process packets. A host that is short of CPU drops or delays packets while the link has room.
+   - If much broadcast or multicast traffic goes to several VMs, it adds to the CPU work. SplitRx mode spreads that work. See [`vsphere/technology/network/configuration/splitrx-mode`](configuration/splitrx-mode.md).
+   - Go to → step 8.
+8. Driver, firmware and slot (HostSystem).
+   - Read the driver and the firmware of the adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../object-types/esxi/configuration/esxi-configuration-review.md).
+   - Find the slot of the adapter. A slot with too little bandwidth, or on another NUMA node than the busy VMs, lowers the maximum throughput.
+   - Go to → step 9.
+9. vCenter events (HostSystem).
+   - Search the events of the host in the slow period for a link that went down or up, and for lost uplink redundancy.
+   - Search for an adapter that was taken out because its link was unstable, and for a change of the switch or the team.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 10.
+10. Log (HostSystem).
+   - Search vobd.log for `vmnic.linkstate`. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
+   - Search vmkernel.log for the name of the vmnic with "link", "stuck" or "reset".
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 11.
+11. Broadcom KB articles (HostSystem).
+   - Search for "receive discards" and "vmnic flapping". Add the adapter model, the driver and the firmware versions.
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - Drops, errors and throughput together first: they split a faulty link from a full one.
