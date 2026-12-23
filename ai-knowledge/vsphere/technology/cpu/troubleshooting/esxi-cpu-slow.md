@@ -10,7 +10,7 @@
 flowchart TD
   S1[1. Worst and 90th percentile VM Ready and Co-Stop, host speed] -->|many VMs wait| S2[2. Thread and Core Utilization, and against the peers]
   S1 -->|one VM only| TV[VM CPU slow]
-  S1 -->|all green| TH[ESXi slow]
+  S1 -->|all green, back to the parent| TH[Back to ESXi host is slow]
   S2 -->|utilization high| S3[3. Hypervisor CPU: vSAN, NSX, kernel]
   S2 -->|utilization high| TC[Cluster CPU slow]
   S2 -->|utilization not high| S4[4. Imbalance and hot core]
