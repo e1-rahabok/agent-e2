@@ -20,7 +20,7 @@
 
 - Capacity: Cluster Risk (%) is the leading indicator for both pillars ([`vsphere/object-types/cluster/models/cluster-risk`](../../vsphere/object-types/cluster/models/cluster-risk.md)). Capacity reads Cluster Performance (%) to close a cluster; the KPI design stays here.
 - Availability first: a system that is down has no performance problem. Unreachable or failing is down: the availability process, not a slow flow. Errors and drops are contention metrics with an availability impact ([`sp5-framework/observability/triple-see-method`](../observability/triple-see-method.md)).
-- Configuration is a drill-down under every pillar, not a pillar: a limit or an outdated version causes contention that load does not explain.
+- Configuration is the fifth check of a health check: a limit or an outdated version causes contention that load does not explain.
 - Value: one set of KPI levels for every class. A Gold VM scores higher because its design causes less contention, not because its target is lower. Performance has no SLA ([`sp5-framework/performance/kpi-vs-sla`](kpi-vs-sla.md)).
 - The Guest OS is a separate realm. Slowness inside Windows or Linux is not VM or host health; it has its own KPI and flows ([`sp5-framework/concepts/realms-and-layers`](../concepts/realms-and-layers.md)).
 

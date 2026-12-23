@@ -1,41 +1,27 @@
 # <Object>: health check
 
 ## Purpose
-- A scheduled or on-demand check of one object across every pillar: is it healthy, at risk, or wasteful? The what, not the why. What a health check is: [`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md).
+- A scheduled or on-demand check of one object across every pillar: is it healthy or at risk? The what, not the why. What a health check is: [`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md).
 
 ## Flow
 ```mermaid
 flowchart TD
-  S0([Health check]) --> A1
-  subgraph AV["1. Is it up? Availability"]
-    A1[Log] --> A2[Saturation] --> A3[Configuration] --> A4[Known bug]
-  end
-  subgraph PF["2. Is it fast? Performance"]
-    P1[Contention] --> P2[Consumption] --> P3[Configuration] --> P4[Known bug] --> P5[Log]
-  end
-  subgraph SC["3. Is it safe? Security and compliance"]
-    S1[Configuration] --> S2[Known bug] --> S3[Log]
-  end
-  subgraph CP["Capacity, future health"]
-    C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Waste]
-  end
-  A4 --> P1
-  P5 --> S1
-  A4 --> C1
-  C4 --> D([Done: a failed step opens its troubleshooting flow])
+  S1[1. Availability Check] --> S2[2. Performance Check]
+  S2 --> S3[3. Security and Compliance Check]
+  S3 --> S4[4. Capacity Check]
+  S4 --> S5[5. Configuration Check]
 ```
 
 ## Checks, in order
-Order: availability, performance, safe; capacity is read as future health, not as a step after safe; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)).
-1. Availability. <What is checked, or: future, after 1.0.> → step 2.
+Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)). Cost, value and sustainability are not part of a health check.
+1. Availability. <What is checked; read it in the object's availability file.> → step 2.
 2. Performance: <KPI> (<object>). Green → step 3. Otherwise → `<troubleshooting id>`.
-3. Capacity: <model> (<object>). <Band, with source> → step 4.
-4. Configuration: `<configuration review id>`. Also the drill-down when step 1 or 2 failed: configuration can cause both.
-5. Waste, read inside capacity: <waste check>.
-- Not checked in 1.0: security and compliance (future phase).
+3. Security and compliance. <What is checked, or: future, after 1.0.> → step 4.
+4. Capacity: <model> (<object>). <Band, with source; read it in the object's capacity file.> → step 5.
+5. Configuration: `<configuration review id>`. The minor items the first four checks do not cover; also read it when an earlier step failed.
 
 ## Order rationale
-- Availability first: a system that is down has no performance problem. Then performance, then capacity, then waste.
+- Availability first: a system that is down has no performance problem. Then performance, then security and compliance, then capacity, then configuration.
 
 ## Interpretation
 - Present health and future health are read separately, never as one score.
