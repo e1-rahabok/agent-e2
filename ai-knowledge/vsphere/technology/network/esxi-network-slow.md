@@ -113,7 +113,7 @@ internal_derive:
 - vsphere/technology/network/concepts/netioc
 - vsphere/technology/network/concepts/nic-teaming
 - vsphere/technology/network/cluster-network-slow
-- vsphere/technology/cpu/metrics/host/utilization
+- vsphere/technology/cpu/metrics/host/core-utilization
 - vsphere/technology/network/configuration/splitrx-mode
 - vsphere/object-types/esxi/configuration/esxi-configuration-review
 - vsphere/architecture/log-files

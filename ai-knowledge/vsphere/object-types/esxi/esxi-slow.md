@@ -228,6 +228,7 @@ internal_derive:
 - vsphere/technology/cpu/configuration/host-power-management
 - vsphere/object-types/esxi/configuration/bios-settings
 - vsphere/technology/cpu/concepts/power-states
+- vsphere/technology/cpu/metrics/host/core-utilization
 - vsphere/technology/memory/metrics/host/state
 - vsphere/object-types/esxi/configuration/esxi-configuration-review
 - vsphere/technology/memory/metrics/host/ballooned

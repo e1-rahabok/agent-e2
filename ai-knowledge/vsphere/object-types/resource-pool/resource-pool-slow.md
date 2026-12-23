@@ -266,6 +266,7 @@ internal_derive:
 - vsphere/technology/memory/concepts/memory-limit
 - vsphere/object-types/cluster/concepts/admission-control-and-cluster-state
 - sp5-framework/capacity/overcommit
+- vsphere/technology/cpu/metrics/host/core-utilization
 - vsphere/technology/memory/resource-pool-memory-slow
 related:
 - vsphere/architecture/log-files

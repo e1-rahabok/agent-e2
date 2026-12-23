@@ -133,6 +133,7 @@ object:
 internal_derive:
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics
 - vsphere/technology/cpu/metrics/host/utilization
+- vsphere/technology/cpu/metrics/host/core-utilization
 - vsphere/technology/cpu/metrics/host/imbalance
 - vsphere/technology/cpu/metrics/host/peak-core-usage
 - vsphere/technology/cpu/metrics/cluster/inter-host-imbalance

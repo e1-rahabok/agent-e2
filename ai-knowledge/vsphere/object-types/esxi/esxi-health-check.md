@@ -96,6 +96,7 @@ internal_derive:
 - vsphere/technology/memory/metrics/host/latency
 - vsphere/technology/network/metrics/host/packets-dropped
 - vsphere/technology/network/metrics/host/errors
+- vsphere/technology/cpu/metrics/host/core-utilization
 - vsphere/technology/cpu/metrics/host/utilization
 - vsphere/technology/cpu/metrics/host/peak-core-usage
 - vsphere/technology/memory/metrics/host/consumed
