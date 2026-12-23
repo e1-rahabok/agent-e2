@@ -34,9 +34,9 @@ flowchart TD
   S5 -.-> H2[VM Memory slow]
   S6 -.-> H3[VM Storage slow]
   S7 -.-> H4[VM Network slow]
-  S4 & S5 & S6 & S7 & S8 & S9 & S10 --> S11[11. Catch-all events and tasks]
-  S11 --> S12[12. Log]
-  S12 --> S13[13. Known bug]
+  S4 & S5 & S6 & S7 & S8 & S9 & S10 --> S11[11. Known bug]
+  S11 --> S12[12. Catch-all events and tasks]
+  S12 --> S13[13. Catch-all log]
   click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
   click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
@@ -89,21 +89,24 @@ Steps 1 to 3 run in order. Steps 4 to 10 are independent: do them in any order a
    - Search for a vMotion and its stun time ([`vsphere/object-types/vm/vmotion`](../vmotion.md)), an HA restart, and an upgrade of VMware Tools or the virtual hardware.
    - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
    - After steps 4 to 10, go to → step 11.
-11. Catch-all events and tasks (VirtualMachine).
+11. Known bug (VirtualMachine).
+   - Search the Broadcom knowledge base for known bugs of the VMware Tools version, the virtual hardware version and the ESXi build. Add the words of the complaint.
+   - Most known bugs are about configuration: an older version or an incompatible setting.
+   - A known bug has a documented remediation. Give it to the VMware admin with the finding.
+   - Go to → step 12.
+
+12. Catch-all events and tasks (VirtualMachine).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a reconfiguration, a power operation.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
-   - Go to → step 12.
-12. Log (VirtualMachine).
+   - Go to → step 13.
+13. Catch-all log (VirtualMachine).
    - Search the log of the VM for errors and warnings in the slow period. The log is vmware.log, in the VM folder on its datastore.
    - Search the vmkernel log of its host for errors and warnings in the slow period that contain the name of the VM.
    - Do not read the vCenter Server log. Reason: vCenter runs no VM.
    - Do not read the log of the Guest OS here. The Guest OS flows read it.
    - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 13.
-13. Known bug (VirtualMachine).
-   - Search the Broadcom knowledge base for known bugs of the VMware Tools version, the virtual hardware version and the ESXi build. Add the words of the complaint.
-   - Most known bugs are about configuration: an older version or an incompatible setting.
+   - Present what you found to the VMware admin, who interprets it. The cause may be a fix the Agent E2 cannot name.
    - If no step found a cause, say that the cause is outside the VM and its host: the application, a dependency, or the network beyond the host. vSphere has no counter for these.
 
 ## Order rationale
@@ -112,7 +115,7 @@ Steps 1 to 3 run in order. Steps 4 to 10 are independent: do them in any order a
 - The Guest OS flows come second, because the user sees the VM and its Guest OS as one thing, and the issue is checked from the top down.
 - VM Performance (%) comes third. It is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
 - The five parallel checks are independent: one for each technology, and the others of the VM (Tools, hardware version, events and tasks of known impact).
-- Catch-all events, the log and the knowledge base come last, the same for every object. Their chance of a hit is low, and an expert reads them.
+- Known and unknown are split (the author, 2026-12-23). A known bug has a documented remediation, so the flow can supply it. The catch-all events, tasks and log are unknown: the flow presents the results to the VMware admin to interpret, so they come last.
 - Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
 
 ## Interpretation
@@ -216,24 +219,24 @@ steps:
   then: {done: 11}
 - step: 11
   phase: closing
+  kind: known-bug
+  terms: VMware Tools, virtual hardware, ESXi build, symptom words
+  source: Broadcom knowledge base articles (knowledge.broadcom.com)
+  then: {otherwise: 12}
+- step: 12
+  phase: closing
   kind: event
   object: VirtualMachine
   window: the slow window
   search: a change after a vCenter or ESXi update, a reconfiguration, a power operation
-  then: {otherwise: 12}
-- step: 12
+  then: {otherwise: 13}
+- step: 13
   phase: closing
   kind: log
   file: vmware.log of the VM and the vmkernel log of its host
   object: VirtualMachine
   keywords: errors and warnings with the VM name, in the window
   unlikely: true
-  then: {otherwise: 13}
-- step: 13
-  phase: closing
-  kind: known-bug
-  terms: VMware Tools, virtual hardware, ESXi build, symptom words
-  source: Broadcom knowledge base articles (knowledge.broadcom.com)
   then: {nothing found: end}
 internal_derive:
 - vsphere/object-types/vm/configuration/vm-configuration-review

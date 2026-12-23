@@ -179,6 +179,14 @@ class PhaseTest(unittest.TestCase):  # T-E2-060a
         s[0].update({'kind': 'event', 'search': 'x', 'window': 'w'})
         self.assertTrue(any('entry phase' in m for m in self.run_phased(s)))
 
+    def test_entry_flow_closes_with_known_bug_then_unknown(self):  # author's ruling of 2026-12-23
+        s = copy.deepcopy(PHASED)
+        for e in s[:2]:
+            e['phase'] = 'entry'
+        s[0].update({'kind': 'alarm', 'alarm': 'any', 'then': {'any': 2}})
+        s[0].pop('metric'); s[0].pop('test')
+        self.assertTrue(any('known-bug search, the catch-all' in m for m in self.run_phased(s)))
+
     def test_cause_before_problem_fails(self):
         s = copy.deepcopy(PHASED)
         s[0]['phase'] = 'cause'

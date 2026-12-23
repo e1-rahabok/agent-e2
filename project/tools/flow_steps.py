@@ -165,9 +165,13 @@ def phase_problems(entries):
         out.append('steps: a flow with an entry phase reads the active alerts in it: kind alarm')
     if cause and not entry and cause[0].get('kind') != 'alarm':
         out.append(f'steps: the first cause step ({cause[0]["step"]}) reads the active alerts: kind alarm')
-    if len(closing) < 3:
+    if entry and len(closing) >= 3:
+        # The author's ruling of 2026-12-23: known first (a known bug has a remediation), unknown last (catch-all events and tasks, then the log, for the admin to read).
+        if [e.get('kind') for e in closing[-3:]] != ['known-bug', 'event', 'log']:
+            out.append('steps: in a flow with an entry phase the closing steps are the known-bug search, the catch-all events and tasks, then the catch-all log')
+    elif len(closing) < 3:
         out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
-    else:
+    if not entry and len(closing) >= 3:
         if closing[-1].get('kind') != 'known-bug':
             out.append(f'steps: the last step ({closing[-1]["step"]}) is the known-bug search')
         if closing[-2].get('kind') != 'log':

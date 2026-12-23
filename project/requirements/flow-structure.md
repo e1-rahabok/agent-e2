@@ -281,13 +281,13 @@ Milestone: M4.
 
 Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top, the Guest OS first.
 
-Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top." and "Step 3 checks 5 things in parallel".
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top." "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
 - Then step 1 reads the active alerts, step 2 opens the Windows or the Linux flow, and step 3 reads VM Performance (%) and notes the counters that are bad
 - And steps 4 to 10 run in parallel: CPU, Memory, Storage and Network slow (each opens its Level 3 flow), then the other checks of the VM in this file (VMware Tools, Virtual hardware version, events and tasks of known impact)
-- And the closing steps follow: catch-all events and tasks, log, known bug
+- And the closing steps follow: known bug first (it has a documented remediation), then the unknown, which the flow presents to the VMware admin to interpret: catch-all events and tasks, then the catch-all log
 - And the flow has no Guest OS version step and no Stop box
 - And the steps data uses the phase `entry` for steps 1 to 3
 
