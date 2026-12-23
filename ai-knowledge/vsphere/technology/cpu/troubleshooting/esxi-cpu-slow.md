@@ -10,7 +10,6 @@
 flowchart TD
   S1[1. Worst and 90th percentile VM Ready and Co-Stop, host speed] -->|many VMs wait| S2[2. Thread and Core Utilization, and against the peers]
   S1 -->|one VM only| TV[VM CPU slow]
-  S1 -->|all green, back to the parent| TH[Back to ESXi host is slow]
   S2 -->|utilization high| S3[3. Hypervisor CPU: vSAN, NSX, kernel]
   S2 -->|utilization high| TC[Cluster CPU slow]
   S2 -->|utilization not high| S4[4. Imbalance and hot core]
@@ -35,7 +34,6 @@ flowchart TD
   S9 --> TV
   S11 --> TV
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
-  click TH "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
 ```
 
@@ -47,7 +45,7 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
    - Reason: the contention counters of the host are an average of its VMs, and they hide the VM that waits. See [`vsphere/technology/cpu/metrics/comparisons/host-contention-metrics`](../metrics/comparisons/host-contention-metrics.md).
    - Read the host speed: the actual frequency of each physical CPU, against the base and the maximum frequency of the CPU. It shows as the gap between VM CPU Used and VM CPU Run, and as %A/MPERF in esxtop. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md) and [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](run-vs-used-gap.md).
    - If the host speed is far below the base frequency, every VM on the host runs slower with no contention. The score of the host does not measure this. Read steps 5 to 7.
-   - If all four rows are green, the host is not the cause. Return to the flow → [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md).
+   - If all four rows are green, the host is not the cause. Return to the parent flow, as the last line of this flow says.
    - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The host is not the cause. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
    - If a 90th percentile row is not green, many VMs wait. → step 2.
 2. Thread and Core Utilization, and against the peers (HostSystem).
@@ -155,7 +153,6 @@ internal_derive:
 - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
 - sp5-framework/capacity/vm-size
 - vsphere/object-types/esxi/esxi-performance
-- vsphere/object-types/esxi/esxi-slow
 related: []
 source:
   document: Knowledge base synthesis of the files in internal_derive
