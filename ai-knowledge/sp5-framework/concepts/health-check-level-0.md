@@ -5,8 +5,8 @@
 - Level 0 is the concept map of health. It names no task and no actor. It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
 - Present Health has three questions, asked in this order: is it up, is it fast, is it safe. Future Health has one: capacity. Capacity always sits under Future Health, in the efficiency group. It is not a fourth step after safe. The order and the reason for each step are in [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks; this file does not restate them.
 - Arrow: one meaning, reading order, from a box to the box read next. Present Health leads to its first question, each question leads to the next one in the same group, Future Health leads to its one question. The group a question belongs to is shown by its column, not by an arrow. No arrow runs from Is it safe? to Capacity. The one label is Risk, on the arrow from Present Health to Future Health: a good state today does not mean a good state tomorrow.
-- Mapping to pillars: Is it up? is availability, Is it fast? is performance, Is it safe? is risk, which is security with compliance, Capacity is capacity, and sits in the Efficiency group with Value. Configuration is not drawn: it is read inside each pillar ([`sp5-framework/concepts/health-check`](health-check.md)).
-- Risk belongs to the present time although it concerns the future: operations management must anticipate and prevent. So Is it safe? stays under Present Health. Present Health holds two groups, Health (availability, performance) and Risk (security, compliance); Future Health holds Efficiency (capacity, value).
+- Mapping to pillars: Is it up? is availability, Is it fast? is performance, Is it safe? is risk, which is security with compliance, Capacity is capacity, and sits in the Efficiency group. Configuration is not drawn: it is read inside each pillar ([`sp5-framework/concepts/health-check`](health-check.md)).
+- Risk belongs to the present time although it concerns the future: operations management must anticipate and prevent. So Is it safe? stays under Present Health. Present Health holds two groups, Health (availability, performance) and Risk (security, compliance); Future Health holds Efficiency (capacity).
 - Release 1.0 checks performance and capacity on every object, and availability on the cluster only. Security and compliance are a future phase.
 
 ## Diagram
@@ -45,7 +45,7 @@ The chart boxes show only the name. The table gives the pillar, the question and
 | Box | Pillar | Question | Meaning |
 |---|---|---|---|
 | Present Health | none | Is the environment healthy now? | The real, actual state at this time. |
-| Future Health | none | Is there enough for the future? | Good today does not mean good tomorrow. It holds Efficiency: capacity and value. |
+| Future Health | none | Is there enough for the future? | Good today does not mean good tomorrow. It holds Efficiency: capacity. |
 | Is it up? | Availability | Is the system up? | The basic check. A system that is down has no performance or security problem, and an attacker cannot enter through a dead gateway. It also covers a full system: with 0% capacity writes fail and the system goes down. |
 | Is it fast? | Performance | Is the system performing? | Up does not mean performing. It is troubleshot differently from availability. It reads contention first, then consumption, then context: configuration, known bug and log. Contention is measured here only. |
 | Is it safe? | Security | Is the system safe? | Running well does not mean safe. Safe is the question of risk: security and compliance. Not hacked yet is still a danger, and it is called out as the clear and present danger. |

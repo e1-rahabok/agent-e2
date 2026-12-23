@@ -216,7 +216,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
   - File: [`sp5-framework/concepts/health-check`](sp5-framework/concepts/health-check.md)
 - **Framework**: How IT operations are managed: policy, pillars, process, people, platform. The SP5 framework; ITIL and COBIT are other frameworks.
   - File: [`sp5-framework/concepts/overview`](sp5-framework/concepts/overview.md)
-- **Future health**: Health in the future time: Efficiency, which holds capacity and value. Risk is read at present time.
+- **Future health**: Health in the future time: Efficiency, which holds capacity. Risk is read at present time.
 - **Green zone**: The change window: the agreed time when approved changes, deployments and patches may enter production. Downtime inside it is excluded from Operational Availability.
   - Also called: Change window, maintenance window, authorized execution window
   - File: [`sp5-framework/concepts/sla-metrics`](sp5-framework/concepts/sla-metrics.md)

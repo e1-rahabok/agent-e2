@@ -7,8 +7,8 @@
 - So there is no single health score. The definition of health (present health, risk, efficiency, below) is separate from the action of checking it: the health check runs availability, performance and security on one object and reads capacity as future health, with configuration as the drill-down ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Health maps to the pillars of operations and splits into three metrics: health, risk and efficiency. Health and risk are read at present time, efficiency in the future time.
 - Inventory is left out: it describes the environment, not its health.
-![Health at present time: Health (availability, performance) and Risk (security, compliance). Health in the future time: Efficiency (capacity, value)](images/health-risk-efficiency-pillar-grouping-diagram.png)
-- The author's drawing sets two times. Health at present time holds Health (availability, performance) and Risk (security, compliance). Health in the future time holds Efficiency (capacity, value).
+![Health at present time: Health (availability, performance) and Risk (security, compliance). Health in the future time: Efficiency (capacity)](images/health-risk-efficiency-pillar-grouping-diagram.png)
+- The author's drawing sets two times. Health at present time holds Health (availability, performance) and Risk (security, compliance). Health in the future time holds Efficiency (capacity).
 
 ## Health at present time
 - Two groups, asked in this order: Health, then Risk. The three questions of the health check: is it up, is it fast, is it safe.
@@ -26,9 +26,8 @@
 - Example: a vSphere cluster without HA. While all hosts run, availability is 100% and performance is fine, but one host failure takes VMs down.
 
 ## Health in the future time
-- Efficiency, the group of the future time: capacity and value.
+- Efficiency, the group of the future time: capacity.
 - Capacity: will supply meet the demand to come. Rightsizing, reclamation and capacity planning (what-if, commitments), read as a trend: how much capacity is left, and should workloads be rebalanced? Capacity reads performance: a system that struggles with its current load has a practical capacity of 0.
-- Value: cost and price of the service.
 
 ## Efficiency
 - No problem and no risk; the same service could cost less. Efficiency covers cost, complexity, capacity footprint and application performance.
@@ -65,7 +64,6 @@ pillar:
 - performance
 - security
 - capacity
-- value
 product:
 - vsphere
 - vcf-operations
