@@ -19,8 +19,8 @@ flowchart TD
 
 ## Checks, in order
 1. Where the wait sits (ResourcePool, VirtualMachine, HostSystem).
-   - Read the peaks of the VMs in the pool (rows `VirtualMachine/CPU Ready` and `VirtualMachine/CPU Co-Stop`), the total CPU Usage of the pool, and the ESXi CPU Thread Utilization of their hosts ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)).
-   - Compare the Thread Utilization with the busy and free levels of a host in `catalog/thresholds-performance` (the rows that VM CPU slow step 4 reads). If the hosts are free, the problem is in the pool. If a host is busy, the problem is in the host.
+   - Read the peaks of the VMs in the pool (rows `VirtualMachine/CPU Ready` and `VirtualMachine/CPU Co-Stop`), the total CPU Usage of the pool, and the ESXi CPU Core Utilization of their hosts ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
+   - If the hosts have spare CPU, the problem is in the pool. If a host is full, the problem is in the host.
    - If the total CPU Usage of the pool stays flat near a round number, suspect a CPU limit.
    - Read the row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host that they run on. Compare them with the VMs of other pools on the same hosts. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set.
    - If the VMs of this pool wait and the other pools on the same hosts wait little, → step 2.
