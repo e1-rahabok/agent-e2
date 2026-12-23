@@ -7,7 +7,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Ready, Co-stop, Overlap high?] -->|yes| E1[Contention flow]
+  S1[1. Ready, Co-stop, Overlap high?] -->|yes| E1[VM CPU slow]
   S1 -->|no| S2[2. System and Overlap ms]
   S2 --> S3[3. Power management and frequency]
   S3 --> S4[4. Sibling threads busy?]

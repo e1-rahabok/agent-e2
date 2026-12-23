@@ -11,7 +11,7 @@
 ```mermaid
 flowchart TD
   S1[1. Availability Check] --> S2[2. Performance Check]
-  S2 -->|no| T2[Cluster contention flow]
+  S2 -->|no| T2[Cluster is slow]
   S2 -->|yes| S3[3. Security and Compliance Check]
   T2 --> S3
   S3 --> S4[4. Capacity Check]
