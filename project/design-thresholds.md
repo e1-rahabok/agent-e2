@@ -475,7 +475,7 @@ A question rarely gives all six parts of a threshold, and the customer's VCF Ope
 
 ### 15.2 Open to contributors
 - `thresholds-availability.yaml`: availability SLA and internal target per class; source: the vCommunity adapter's Operational Availability page.
-- `thresholds-security.yaml`: compliance and security targets and SLA; "is it secure?" covers security and compliance.
+- `thresholds-security.yaml`: compliance and security targets and SLA; "is it safe?" covers security and compliance.
 - `readings.yaml`: VCF Operations keys from the 9.1 metric reference; vCenter and esxtop columns from `vcenter-counters.yaml` and `esxtop-fields.yaml`.
 - Alert symptoms for configuration, compliance and inventory.
 

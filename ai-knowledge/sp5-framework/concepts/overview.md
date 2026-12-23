@@ -78,7 +78,7 @@
 
 ## Security and compliance
 
-- The question "is it secure?" covers both. They differ in urgency and in nature:
+- The question "is it safe?" covers both. They differ in urgency and in nature:
   - Security management is operational, proactive and dynamic. It keeps the confidentiality, integrity and availability (the CIA triad) of hosts, storage fabrics and workloads against zero-day exploits, unauthorized access and runtime threats.
   - Compliance management is structural, declarative and driven by governance. It enforces verifiable configuration baselines against internal policy, industry benchmarks (CIS Benchmarks, VMware security configuration guides) and regulation (PCI DSS, MAS Technology Risk Management, ISO 27001).
 - A security issue is more urgent: a non-compliant setting is being exploited, or it is exposed on a public network. That is present health.
