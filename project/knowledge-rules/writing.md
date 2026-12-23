@@ -2,21 +2,21 @@
 
 Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers and reviewers. Not indexed.
 
-This file holds Voice C: technical text for a model. It is the only home of these rules, because Agent E2 is the only repository with text for a model (R-WS-050 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). The rules for every text, such as one fact per bullet, plain sentences, noun-phrase headings, quotation marks and flagged phrases, are in the workspace's [writing rules](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/README.md) and are not repeated here. The steps of a flow take Voice B ([flows.md](flows.md)).
+This file holds Voice C: technical text for a model. It is the only home of these rules, because Agent E2 is the only repository with text for a model (R-WS-050 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md)). The rules for every text, such as one fact per bullet, plain sentences, noun-phrase headings, quotation marks and flagged phrases, are in the workspace's [writing rules](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/README.md) and are not repeated here. The steps of a flow take Voice B ([flows.md](flows.md)), because the author checks them; each bullet still stands alone, because the model follows them.
 
-## How the model reads a file
+## The pieces that the model gets
 - [`harness/knowledge_loader.py`](../../harness/knowledge_loader.py) cuts a file at every `##` heading. Each piece reaches the model alone, with only the file title and that heading in front.
 - The model does not see the page, so the order of the page explains nothing.
 
 ## Editing a knowledge file (author's checklist)
 1. Each bullet stands alone. No "it", "this" or "the above" pointing to another bullet or section; name the thing again. A person finds that repetitive, and the model needs it.
 2. The reason stands in the same bullet as its fact: "X, because Y". The reason lets the model apply the fact to a new case. State the mechanism, not only the definition.
-3. Metric and term names exactly as in the metric files and the glossary. A typo in a name breaks search; a typo in prose costs little.
+3. Check each metric and term name against the metric files and the glossary. A typo in a name breaks search; a typo in prose costs little.
 4. A new name needs the glossary first. Another name users say goes into the Also called line of its entry, not into the text.
 5. Misconceptions go in `## Misconceptions`, in the user's words: "wrong belief" → correct reading (format: KNOWLEDGE-ENGINEERING.md, section 4). Search finds a misconception through those words. Every metric file ends its body with this section.
 6. A number comes with unit, object, interval and source. A threshold in prose also needs a row in the threshold catalog.
-7. Grammar and elegance do not matter. Drop stories, personal asides and text aimed at human motivation; keep a one-line analogy only when it explains a mechanism a user may ask about.
-8. No introduction, transition or generic filler. They take up the model's context and state no fact.
+7. A small grammar mistake costs nothing, and elegance adds nothing. Drop stories, personal asides and text aimed at human motivation; keep a one-line analogy only when it explains a mechanism a user may ask about.
+8. No introduction and no transition. They take up the model's context and state no fact.
 9. Leave `## Metadata` to Claude: review notes, corrections and links are kept consistent there.
 10. After editing: commit, or tell Claude which files changed. Claude runs lint, updates the glossary, term map, threshold catalog and links, notes the source in the metadata, runs the retrieval check (Q-E2-206) and merges.
 
@@ -24,7 +24,7 @@ This file holds Voice C: technical text for a model. It is the only home of thes
 - The workspace's heading rules matter more here, because the harness puts the file title and the heading in front of every chunk. Words such as how, why, is and does name no topic, so they add nothing to search. A claim in a heading sits outside the bullets, where a review misses it.
 - The title names the scope of the whole file. A sub-topic that one section covers goes in that section's heading, not in the title: "Windows CPU scheduling", not "Windows CPU scheduling and thread states". Reason: the title repeats in every chunk, so a sub-topic in the title pulls the other chunks into searches they do not answer and spends the context budget.
 - No list of contents after a colon in a title.
-- Exceptions, because these titles are the words users type: a metric file title is the metric name; a troubleshooting title is the symptom ("VM Storage slow"); a decision tree title is the question as users ask it ("Can this cluster take more VMs?").
+- Exceptions to the noun phrase, because these titles are the words users type: a metric file title is the metric name; a troubleshooting title is the symptom ("VM Storage slow"); a decision tree title is the question as users ask it ("Can this cluster take more VMs?").
 - Fixed section names, from the templates in [`project/templates/`](../templates): metric `Meaning`, `Formula`, `Includes / excludes`, `Reason`; concept `Definition`, `Mechanism`, `Formula`; configuration `Setting`, `Reason`, `Exceptions`; flows `Purpose`, `Symptom` or `Question`, `Flow`, `Checks, in order` (read by [`harness/flow_executor.py`](../../harness/flow_executor.py)), `Order rationale`, `Interpretation`; alerts `Coverage and receivers`, `Not alerted, and why`; every file `Misconceptions`.
 - Lint checks the word limits, a list after a colon in a title, and the openers How, Why, What, When, Where, Which, Who (decision tree titles exempt). The review checks commands, claims and slogans: no pattern finds them.
 
@@ -71,7 +71,7 @@ This file holds Voice C: technical text for a model. It is the only home of thes
 - Third-party images (vendor diagrams, documentation screenshots) are not copied. Link the source in `review_notes`.
 
 ## Versions and sources
-- Write from the current release: vSphere 9.1, VCF 9.1.1 (the Versions section of [`CLAUDE.md`](../../CLAUDE.md) holds the current list).
+- Write from the current release: vSphere 9.1, VCF 9.1.1 (the Versions section of [`CLAUDE-PROJECT.md`](../../CLAUDE-PROJECT.md) holds the current list).
 - Before writing from a vendor document, check that it is the current version and read its revision date; record version and revision in `source.document`.
 - A file written from an older version gets a `review_notes` line naming the newer version, and is re-checked before `status: reviewed`.
 - The author's books and spreadsheets (and isvara.io, a product made from them) are never named in `ai-knowledge/`: `source.document` is `Knowledge base`, plus any vendor document with its version ([metadata.md](metadata.md); KNOWLEDGE-ENGINEERING.md, section 2). Their page numbers are not used.

@@ -56,7 +56,7 @@ Arrows: `-->` solid, `..>` dashed.
 | [flow-standard.md](project/knowledge-rules/flow-standard.md) | Level 2 flow standard: phases, build steps, example |
 | [metadata.md](project/knowledge-rules/metadata.md) | `retriever_guide` values, every metadata field, the dimensions not to mix |
 | [thresholds.md](project/knowledge-rules/thresholds.md) | What a threshold is, the catalog files, one place per number |
-| [writing.md](project/knowledge-rules/writing.md) | Writing rules for text for a model (Voice C), the author's editing checklist, format choices, images, versions |
+| [writing.md](project/knowledge-rules/writing.md) | Text for a model (Voice C), the author's checklist, format choices, images, versions |
 | [vocabulary.md](project/knowledge-rules/vocabulary.md) | Words to avoid, each with its replacement and reason |
 | [terminology.md](project/knowledge-rules/terminology.md) | Glossary entries, confusable pairs, up-front misconceptions, product labels, budget |
 | [project/sources/README.md](project/sources/README.md) | Source notes and their evidence |
