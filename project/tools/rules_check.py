@@ -991,6 +991,24 @@ def check_flows(docs, bad):
     for i in flow_executor.flow_ids(flow_docs):
         for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs))):
             bad(f'{KB}/{i}.md', msg)
+        for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs))):
+            bad(f'{KB}/{i}.md', msg)
+
+
+RETURN_LINE = re.compile(r'^Return to the parent flow: \[`([^`]+)`\]', re.M)
+
+
+def return_line_problems(flow_id, body, flows):
+    """A Level 3 flow (a technology flow named '<object> <technology> slow', under vsphere/technology/) ends with one line that returns
+    to its Level 2 flow, so the agent can follow back up (R-E2-068). The line names a Level 2 flow of an object type, not a drawn box."""
+    if not (flow_id.startswith('vsphere/technology/') and flow_id.endswith('-slow')):
+        return []
+    found = RETURN_LINE.findall(body)
+    if len(found) != 1:
+        return [f'a Level 3 flow ends with one line "Return to the parent flow: [`<flow id>`](...)" (R-E2-068); found {len(found)}']
+    if found[0] not in flows or '/object-types/' not in found[0]:
+        return [f'the return line names {found[0]}, which is not a Level 2 flow of an object type']
+    return []
 
 
 def flow_steps_context(docs):

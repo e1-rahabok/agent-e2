@@ -312,3 +312,22 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-067a (anywhere, manual by QA): search `ai-knowledge/` for `-.->`; it finds no flow chart.
 - T-E2-067b (anywhere, automated by test_flow_steps.py): a hand-off arrow drawn solid is read like a dotted one.
+
+
+### R-E2-068 A Level 3 flow ends with a line that returns to its parent flow
+
+Milestone: M4.5.
+
+Why: Agent E2 reads a flow file whole and keeps no record of which flow opened it, so a Level 3 flow that ends without a way back leaves the model at the end of a technology with no place to continue. The line names the parent and the step to resume. The harness does not do it by itself: the flow executor serves one step at a time and holds no parent (harness/flow_executor.py), and the reading plan reads one flow and its linked files.
+
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-return-to-parent-flow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-return-to-parent-flow.md): "Level 3 flow should end with a step that goes back to Level 2. This enables Agent E2 to follow back up." and, after the first wording was unclear: "Your earlier suggestion of going back to parent makes sense. Use that instead."
+
+- Given any Level 3 flow, a technology flow of an object such as VM CPU slow
+- When its text is read
+- Then its last lines hold one line "Return to the parent flow:" that links the Level 2 flow of its object and names the step to continue with, which is the step after the parallel checks
+- And the line tells the reader that a Level 3 flow that opened this flow comes first
+- And the chart has no box for it, no Stop box, and every arrow stays solid
+
+Test scenarios:
+- T-E2-068a (anywhere, automated by test_rules_check.py): the rules check fails a Level 3 flow with no return line, with two, or with a line that names another Level 3 flow.
+- T-E2-068b (anywhere, manual by QA): read the 14 Level 3 flows; each line names its own object's Level 2 flow and the step that follows that flow's parallel group.

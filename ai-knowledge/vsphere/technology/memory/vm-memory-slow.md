@@ -67,6 +67,8 @@ flowchart TD
    - Reason: memory of another NUMA node is slower than local memory, and VM Memory Latency does not show this.
    - A VM is at risk when it has more vCPUs or more memory than one node. A VM is also at risk when CPU Hot Add is on. On virtual hardware 19 and older, CPU Hot Add hides the NUMA layout from the guest. See [`vsphere/technology/cpu/concepts/numa`](../cpu/concepts/numa.md) and [`vsphere/technology/cpu/concepts/virtual-numa`](../cpu/concepts/virtual-numa.md).
 
+Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - Latency first: it is the memory wait from reclamation; ballooned, swapped and compressed memory are past reclamation, not a wait. On a tiered host, NVMe wait is the other memory wait, and Latency does not see it.
 - The source of the wait next: swap-in and decompression say which reclamation the VM now pays for.

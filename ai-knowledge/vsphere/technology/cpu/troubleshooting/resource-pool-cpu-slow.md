@@ -44,6 +44,8 @@ flowchart TD
    - A reservation is important only under contention.
    - Read the reservation type: fixed or expandable. One expandable child pool can take all the spare reservation of the parent.
 
+Return to the parent flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../../object-types/resource-pool/resource-pool-slow.md), the Resource pool slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - Where the wait sits first: a pool problem follows the pool across hosts, and a host problem follows the host. This one read picks the flow.
 - Limit before shares: a limit explains Ready with spare host CPU on one read; shares need a busy host.
@@ -81,6 +83,7 @@ internal_derive:
 - vsphere/architecture/resource-controls
 - vsphere/object-types/resource-pool/resource-pool-alerts
 - vsphere/architecture/log-files
+- vsphere/object-types/resource-pool/resource-pool-slow
 related: []
 source:
   document: Knowledge base synthesis of the files in internal_derive

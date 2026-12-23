@@ -68,6 +68,8 @@ flowchart TD
    - Read the bandwidth of the slot and the link speeds along the fabric. A slot with too little bandwidth, or mixed link speeds, lowers the maximum throughput.
    - Read the power settings in the BIOS. Deep C-states and low power modes add latency to small IO. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md).
 
+Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - The split first: kernel and device latency have different owners, the ESXi host and the array.
 - Per adapter and path after the split: one bad path hides in the host total.
@@ -111,6 +113,7 @@ internal_derive:
 - vsphere/object-types/esxi/configuration/esxi-configuration-review
 - vsphere/object-types/esxi/configuration/bios-settings
 - vsphere/architecture/log-files
+- vsphere/object-types/esxi/esxi-slow
 related:
 - vsphere/technology/storage/metrics/host/disk
 - vsphere/technology/storage/metrics/host/datastore

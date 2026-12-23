@@ -70,6 +70,8 @@ flowchart TD
    - Compare the memory use of the host with its peers. A host that is sized for HA stays below the ballooning point in normal operation. See [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom.
    - If the host is hotter than its peers, or if several hosts are short of memory, open the flow → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
 
+Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - The worst VM first: the host has no wait of its own, so its VMs score it.
 - State next: it separates host pressure from no host pressure, and ends the flow when the host does not reclaim.
@@ -118,6 +120,7 @@ internal_derive:
 - vsphere/object-types/esxi/configuration/bios-settings
 - vsphere/technology/memory/cluster-memory-slow
 - vsphere/architecture/log-files
+- vsphere/object-types/esxi/esxi-slow
 related:
 - vsphere/technology/memory/vm-memory-slow
 - vsphere/object-types/esxi/esxi-health-check

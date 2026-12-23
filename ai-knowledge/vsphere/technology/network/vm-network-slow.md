@@ -78,6 +78,8 @@ flowchart TD
    - Look for a second VM with the same MAC address on the same network. Two such VMs lose packets at random.
    - If the Guest OS has TCP retransmits and every vSphere counter is clean, a physical switch loses the packets. Open the flow → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
 
+Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - The three metrics together first: the direction of the drop picks the branch, because receive and transmit drops have different causes and owners.
 - Receive drops: the reason before any change, because only rxSummary tells a full ring from the other causes. Packet rate and CPU before ring size: a larger ring absorbs a burst; when the vCPU that drains it is starved, a larger ring only delays the drops (Broadcom KB 312565).

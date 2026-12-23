@@ -69,6 +69,29 @@ def links(path, text, waiting=()):
     return rules_check.link_problems(path, text, exists=PATHS.__contains__, waiting=waiting)
 
 
+class ReturnLineTest(unittest.TestCase):  # T-E2-068a
+    PARENT = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+    CHILD = 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow'
+    FLOWS = {PARENT, CHILD}
+    LINE = 'Return to the parent flow: [`' + PARENT + '`](x.md), the VM slow flow.'
+
+    def test_line_present_passes(self):
+        self.assertEqual(rules_check.return_line_problems(self.CHILD, 'text\n\n' + self.LINE + '\n', self.FLOWS), [])
+
+    def test_line_missing_fails(self):
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, 'text', self.FLOWS))
+
+    def test_line_twice_fails(self):
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, self.LINE + '\n' + self.LINE, self.FLOWS))
+
+    def test_parent_must_be_a_level_2_flow(self):
+        body = 'Return to the parent flow: [`' + self.CHILD + '`](x.md).'
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, body, self.FLOWS))
+
+    def test_level_2_flow_needs_no_line(self):
+        self.assertEqual(rules_check.return_line_problems(self.PARENT, 'text', self.FLOWS), [])
+
+
 class LinkCheckTest(unittest.TestCase):
     """The link search of R-REPO-004 (test T-REPO-004b): no file links to a path that does not exist."""
 
