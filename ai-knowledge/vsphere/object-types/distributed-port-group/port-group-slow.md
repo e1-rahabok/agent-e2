@@ -36,7 +36,6 @@ flowchart TD
   S16 --> S17[17. Catch-all events and tasks]
   S17 --> S18[18. Log]
   S18 --> S19[19. Known bug]
-  S19 --> END[Stop: the cause is outside the port group, say so]
   click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank

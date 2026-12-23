@@ -31,7 +31,6 @@ flowchart TD
   S12 --> S13[13. Catch-all events and tasks]
   S13 --> S14[14. Log]
   S14 --> S15[15. Known bug]
-  S15 --> END[Stop: the cause is outside the cluster, say so]
   click H0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
   click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank

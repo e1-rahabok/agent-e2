@@ -32,7 +32,6 @@ flowchart TD
   S12 --> S13[13. Catch-all events and tasks]
   S13 --> S14[14. Log]
   S14 --> S15[15. Known bug]
-  S15 --> END[Stop: the cause is outside the pool, say so]
   click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
   click H6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
   click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank

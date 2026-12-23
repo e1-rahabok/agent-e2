@@ -8,7 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Worst and 90th percentile VM disk latency] -->|green| E1[Stop: the cluster is not the cause]
+  S1[1. Worst and 90th percentile VM disk latency]
   S1 -->|not green| S2[2. What the slow VMs share]
   S2 -->|one host| TE[ESXi Storage slow]
   S2 -->|one datastore| TD[Datastore is slow]

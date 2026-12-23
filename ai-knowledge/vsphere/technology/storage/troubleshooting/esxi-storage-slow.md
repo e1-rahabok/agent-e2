@@ -2,7 +2,7 @@
 
 ## Symptom
 - ESXi disk latency (GAVG) is high on a host, the disk rows of ESXi Performance (%) are yellow or worse, or many VMs on one host or datastore show disk latency.
-- Entered from [`vsphere/object-types/esxi/esxi-health-check`](../../../object-types/esxi/esxi-health-check.md) (step 2) or [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](vm-storage-slow.md) (step 9).
+- Entered from [`vsphere/object-types/esxi/esxi-health-check`](../../../object-types/esxi/esxi-health-check.md) (step 2) or [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](vm-storage-slow.md) (step 8).
 
 ## Flow
 ```mermaid

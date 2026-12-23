@@ -200,7 +200,8 @@ flowchart LR
   F22 --> F20
   F22 --> F21
   F23 --> F24
-  F24 --> F16
+  F24 --> F2
+  F24 --> F3
   F24 --> F21
   F24 --> F22
   F26 --> F29
@@ -212,7 +213,6 @@ flowchart LR
   F30 --> F26
   F30 --> F29
   F31 --> F27
-  F31 --> F29
   F31 --> F30
   F32 --> F9
   F32 --> F10
@@ -227,7 +227,7 @@ flowchart LR
   F36 --> F38
   F37 --> F33
   F37 --> F36
-  F38 --> F1
+  F38 --> F16
   F38 --> F37
   click F0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click F1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank

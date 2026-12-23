@@ -8,7 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Queue per vCPU above the KPI level?] -->|no| E1[Stop: CPU is not the cause]
+  S1[1. Queue per vCPU above the KPI level?]
   S1 -->|yes| S2[2. Per vCPU time: every vCPU busy?]
   S2 -->|one or some busy| S3[3. In-guest cause: locks, kernel, driver]
   S2 -->|every vCPU busy| S4[4. Wait below the guest]

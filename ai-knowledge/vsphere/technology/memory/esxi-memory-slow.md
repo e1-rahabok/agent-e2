@@ -8,9 +8,8 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Worst VM Memory Latency of the host above threshold?] -->|no| E1[Stop: the host is not the cause]
+  S1[1. Worst VM Memory Latency of the host above threshold?]
   S1 -->|yes| S2[2. Memory State: High, Clear, Soft, Hard or Low?]
-  S2 -->|High or Clear| E2[Stop: the host is not the cause]
   S2 -->|Soft or worse| S3[3. Ballooned, compressed and swapped on the host]
   S3 --> S4[4. Who consumes: VMs, kernel, vSAN, NSX, overhead]
   S4 --> S5[5. Memory tiering: NVMe wait]

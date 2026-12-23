@@ -7,7 +7,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Latency high? On a tiered host, NVMe wait above 0?] -->|no| E1[Stop: memory is not the cause]
+  S1[1. Latency high? On a tiered host, NVMe wait above 0?]
   S1 -->|NVMe wait only| S5
   S1 -->|no, but ballooned| S3
   S1 -->|yes| S2[2. Swap-in or decompression?]
@@ -19,9 +19,7 @@ flowchart TD
   S7 --> S8[8. Remote memory across NUMA nodes]
   S3 -->|limit on the pool| D3[Resource pool Memory slow]
   S5 -->|tiered host| D5["Is memory tiering slowing this host?"]
-  S5 -->|host State Soft or worse| D5b["ESXi Memory slow"]
   click D3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
-  click D5b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
 ```
 
@@ -53,8 +51,7 @@ flowchart TD
    - Read the swap out, the compressed memory and the ballooned memory of the other VMs on the host. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
    - If there is swap out and no swap in, the pressure is in the past, and no VM waits yet.
    - If the host has memory tiering, read the NVMe read bandwidth of the VM. A fetch from NVMe is a wait that VM Memory Latency does not always count. Open the flow → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
-   - If the ESXi Memory State is Soft or worse, open the flow → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md).
-   - If the ESXi Memory State is not Soft or worse, → step 6.
+   - Go to → step 6.
 6. Balloon driver (VirtualMachine).
    - Find out if the balloon driver is installed and if VMware Tools runs. VMware Tools installs the driver. See [`vsphere/technology/memory/concepts/ballooning`](concepts/ballooning.md) and [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
    - If this VM has swap and no balloon, and the VMs beside it balloon, the missing driver is the cause.
