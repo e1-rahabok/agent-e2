@@ -13,9 +13,6 @@ flowchart TD
   S2 --> S3[3. Imbalance and hot core]
   S3 --> S4[4. Frequency and Hyper-Threading]
   S4 --> S5[5. Hypervisor CPU: vSAN, NSX, kernel]
-  S5 --> S6[6. vCenter events]
-  S6 --> S7[7. ESXi log]
-  S7 --> S8[8. Broadcom KB articles]
   S2 --> TC[Cluster CPU contention]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
 ```
@@ -57,29 +54,11 @@ flowchart TD
    - Reason: the VMs cannot use the CPU that the kernel, vSAN and NSX take.
    - Network packets and storage IOPS raise the CPU use of the kernel. NSX Enhanced Data Path polls the NIC and takes whole cores.
    - If the share of the hypervisor is high, size the host with the static values for its stack, or move VMs.
-   - Go to → step 6.
-6. vCenter events (HostSystem).
-   - Search the events of the host in the slow period for performance entries, especially about CPU.
-   - Search for a hardware or configuration event, a change of the power policy, and maintenance mode.
-   - Search for VMs that moved onto or off the host (vMotion, DRS migration, HA restart).
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 7.
-7. ESXi log (HostSystem).
-   - Search the ESXi logs of the host for CPU entries in the slow period. If you came from the flow of a VM, read the log on the host object of the host that runs that VM.
-   - Do not search the vCenter log. Reason: vCenter is the management plane and runs no VM.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 8.
-8. Broadcom KB articles (HostSystem).
-   - Search for known bugs of the ESXi build, the CPU microcode and the BIOS version, with the CPU symptom.
-   - Use these search terms: "CPU usage high Turbo Boost Hyperthreading counter", "imbalanced CPU AMD EPYC", "power management latency".
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The VMs first: the host has no wait of its own, so its VMs score it. A single VM that waits ends the flow here.
 - Utilization before the settings: it separates a host out of CPU from a host with free cores, and it places the host against its peers.
 - Imbalance, frequency and the hypervisor after utilization: each explains waiting with free cores, from the most to the least common cause.
-- Events, logs and KB last: they add what the counters do not show, and each has a low chance of a hit.
 - The cluster is the lower layer, and a drill down goes down.
 
 ## Interpretation
@@ -131,7 +110,6 @@ source:
   path: 'project/sources/technology-slow-flows.md > CPU: open points of the four existing flows'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'', steps 6 to 8: the host events and the ESXi log files and keywords worth searching for CPU, against field practice; in step 8, the search terms come from project/sources/technology-slow-flows.md, section CPU: open points of the four existing flows, which rests on search summaries of Broadcom KB articles, not read in full.'
 - 'To check: Section ''Checks, in order'', step 3: the order of imbalance causes (latency sensitivity, NUMA settings, the Side-Channel-Aware Scheduler) against field practice.'
 status: draft
 ```

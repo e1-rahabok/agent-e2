@@ -17,9 +17,6 @@ flowchart TD
   S5 --> S6[6. Balance of the team]
   S6 --> S7[7. Host CPU for network work]
   S7 --> S8[8. Driver, firmware and slot]
-  S8 --> S9[9. vCenter events]
-  S9 --> S10[10. Log]
-  S10 --> S11[11. Broadcom KB articles]
   S6 -->|several hosts| TC[Cluster Network slow]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
 ```
@@ -67,21 +64,6 @@ flowchart TD
 8. Driver, firmware and slot (HostSystem).
    - Read the driver and the firmware of the adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../object-types/esxi/configuration/esxi-configuration-review.md).
    - Find the slot of the adapter. A slot with too little bandwidth, or on another NUMA node than the busy VMs, lowers the maximum throughput.
-   - Go to → step 9.
-9. vCenter events (HostSystem).
-   - Search the events of the host in the slow period for a link that went down or up, and for lost uplink redundancy.
-   - Search for an adapter that was taken out because its link was unstable, and for a change of the switch or the team.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 10.
-10. Log (HostSystem).
-   - Search vobd.log for `vmnic.linkstate`. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Search vmkernel.log for the name of the vmnic with "link", "stuck" or "reset".
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 11.
-11. Broadcom KB articles (HostSystem).
-   - Search for "receive discards" and "vmnic flapping". Add the adapter model, the driver and the firmware versions.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - Drops, errors and throughput together first: they split a faulty link from a full one.
@@ -89,7 +71,6 @@ flowchart TD
 - The link and the ring before the traffic: a link at the wrong speed makes normal traffic look like too much.
 - Who fills the adapter, then how the team spreads it, then the CPU that moves it.
 - Driver, firmware and slot last among the causes, because they need maintenance.
-- Events, log and KB last.
 
 ## Interpretation
 - CRC errors: the cable, the transceiver or the switch port.
@@ -143,6 +124,6 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 2 to 8 is Claude''s judgment; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 4 (discards on one queue) and steps 9 and 10 (link events and log words) come from search summaries of Broadcom KB 436088, KB 415206, KB 324499 and KB 387420, not read in full (https://knowledge.broadcom.com/external/article/436088, https://knowledge.broadcom.com/external/article/324499).'
+- 'To check: Section ''Checks, in order'', step 4 (discards on one queue) comes from a search summary of Broadcom KB 436088, not read in full (https://knowledge.broadcom.com/external/article/436088).'
 status: draft
 ```
