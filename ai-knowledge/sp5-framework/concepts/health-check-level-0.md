@@ -4,7 +4,7 @@
 - There are 2 aspects of health, the present time and the future. Manage both to be proactive.
 - Level 0 is the concept map of health. It names no task and no actor. It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
 - Present Health has three questions, asked in this order: is it up, is it fast, is it safe. Future Health has one: capacity. Capacity always sits under Future Health, in the efficiency group. It is not a fourth step after safe. The order and the reason for each step are in [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks; this file does not restate them.
-- Arrow: one meaning, reading order, from a box to the box read next. Present Health leads to the Health group, which leads to Is it up? and Is it fast?; Is it fast? leads to the Risk group, which leads to Is it safe?. Future Health leads to the Efficiency group, which leads to Capacity and Value. No arrow runs from Is it safe? to Capacity. The one label is Risk, on the arrow from Present Health to Future Health: a good state today does not mean a good state tomorrow.
+- Arrow: one meaning, reading order, from a box to the box read next. Present Health leads to the Health group, which leads to Is it up? and Is it fast?; Is it fast? leads to the Risk group, which leads to Is it safe?. Future Health leads to the Efficiency group, which leads to Capacity, which leads to Value. No arrow runs from Is it safe? to Capacity. The one label is Risk, on the arrow from Present Health to Future Health: a good state today does not mean a good state tomorrow.
 - Mapping to pillars: Is it up? is availability, Is it fast? is performance, Is it safe? is risk, which is security with compliance, Capacity is capacity and Value is cost and price of the service; both sit in the Efficiency group. Configuration is not drawn: it is read inside each pillar ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Risk belongs to the present time although it concerns the future: operations management must anticipate and prevent. So Is it safe? stays under Present Health. Present Health holds two groups, Health (availability, performance) and Risk (security, compliance), drawn as boxes in the chain; Future Health holds Efficiency (capacity, value), drawn as a box above its two pillars.
 - Release 1.0 checks performance and capacity on every object, and availability on the cluster only. Security and compliance are a future phase.
@@ -33,7 +33,7 @@ block-beta
   risk --> safe
   future --> efficiency
   efficiency --> capacity
-  efficiency --> value
+  capacity --> value
   classDef blue fill:#e3edf9,stroke:#2a62b0,stroke-width:2px,color:#10264a
   class present,future,health,risk,efficiency,up,fast,safe,capacity,value blue
 ```
@@ -49,7 +49,7 @@ block-beta
 | `risk-safe` | Risk | Is it safe? | none |
 | `future-efficiency` | Future Health | Efficiency | none |
 | `efficiency-capacity` | Efficiency | Capacity | none |
-| `efficiency-value` | Efficiency | Value | none |
+| `capacity-value` | Capacity | Value | none |
 
 ## Boxes
 The chart boxes show only the name. The table gives the pillar, the question and the meaning of each box.
@@ -115,7 +115,7 @@ relationships:
 - {id: risk-safe, from: risk, to: safe, question: "", host_only: false}
 - {id: future-efficiency, from: future, to: efficiency, question: "", host_only: false}
 - {id: efficiency-capacity, from: efficiency, to: capacity, question: "", host_only: false}
-- {id: efficiency-value, from: efficiency, to: value, question: "", host_only: false}
+- {id: capacity-value, from: capacity, to: value, question: "", host_only: false}
 internal_derive:
 - sp5-framework/concepts/health-check
 - sp5-framework/concepts/health-risk-efficiency
