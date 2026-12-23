@@ -26,18 +26,45 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Quantify (Guest OS). Ask which transaction is slow, how slow (response time against normal), and when (a time, a schedule, all the time). The window found here is the window of every later step, in Linux and in vSphere. Read the counters at their highest resolution in that window (sar history, or vmstat and iostat at 1-5 seconds while it happens). → step 2.
-2. CPU queue (Guest OS). Run queue: `r` in vmstat ([`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md)). Linux includes running threads, so compare it with the vCPU count: above it, threads wait for a vCPU. Load average (`uptime`, `/proc/loadavg`) counts tasks running or runnable (state R) plus tasks in uninterruptible sleep (state D, usually waiting for disk IO): a high load with idle vCPUs points to IO, not CPU. It is a count for the whole Guest OS, not divided by the vCPU count, so read it against the vCPU count. The kernel samples that count every 5 seconds and keeps three exponentially decaying averages (1, 5 and 15 minutes): the 1-minute figure still carries older samples, and a burst shorter than 5 seconds can fall between two samples. Pressure stall information: `/proc/pressure/cpu` gives the share of time at least one task waited for a CPU. Queue above vCPU count → step 3. Otherwise → step 4.
-3. Why the queue (Guest OS). Per vCPU time, kernel and driver work and the context switch rate are read in the Guest OS CPU flow, which also drills down to the VM when every vCPU is busy: a vCPU waiting for a physical thread is invisible to Linux → [`guest-os/cpu/guest-os-cpu-queue-high`](../../cpu/guest-os-cpu-queue-high.md). → step 4.
-4. Memory (Guest OS). Swap, pressure stall information and MemAvailable are read in the Guest OS memory flow, which also drills down to the VM when the balloon takes guest memory → [`guest-os/memory/guest-os-memory-pressure`](../../memory/guest-os-memory-pressure.md). → step 5.
-5. Disk (Guest OS). Queue size (`aqu-sz`) and wait per request (`r_await`, `w_await`) in iostat; `/proc/pressure/io` ([`guest-os/storage/disk-queue`](../../storage/disk-queue.md)).
-   - Wait high in Linux, VM disk latency low → the IO waits inside Linux (queue, IO scheduler, filesystem): it never reached the VM.
-   - Wait high in Linux and VM disk latency high → the wait is below Linux: the VM and its storage.
-   - → step 6.
-6. Network (Guest OS). Ring-full drops on the vmxnet3 interface: `pkts rx OOB` per receive queue in `ethtool -S` (`ip -s link` RX dropped leaves them out): the guest's receive ring is full, caused and fixed inside Linux ([`vsphere/technology/network/vm-network-slow`](../../../vsphere/technology/network/vm-network-slow.md)). → step 7.
+1. Quantify (Guest OS).
+   - Ask which transaction is slow.
+   - Ask how slow it is: the response time now, and the normal response time.
+   - Ask when it is slow: at one time, on a schedule, or all the time. This is the slow period. Use it in every later step, in Linux and in vSphere.
+   - Read the counters of the slow period at their highest resolution: the sar history, or vmstat and iostat at 1-5 seconds while the problem occurs.
+   - Go to → step 2.
+2. CPU queue (Guest OS).
+   - Read the run queue: `r` in vmstat. See [`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md).
+   - Compare the run queue with the vCPU count. Reason: Linux includes the running threads in the run queue, so threads wait for a vCPU only when the run queue is above the vCPU count.
+   - Read the load average (`uptime`, `/proc/loadavg`) and compare it with the vCPU count. Reason: the load average is a count for the whole Guest OS, and Linux does not divide it by the vCPU count.
+   - The load average counts two kinds of task: tasks that run or are runnable (state R), and tasks in uninterruptible sleep (state D), which usually wait for disk IO.
+   - If the load average is high and the vCPUs are idle, suspect the IO and not the CPU.
+   - The kernel samples the load average every 5 seconds and keeps three exponentially decaying averages: 1, 5 and 15 minutes. The 1-minute average still contains older samples, and a burst shorter than 5 seconds can fall between two samples.
+   - Read the pressure stall information in `/proc/pressure/cpu`. It gives the share of time when at least one task waited for a CPU.
+   - If the run queue is above the vCPU count, → step 3.
+   - If the run queue is not above the vCPU count, → step 4.
+3. Why the queue (Guest OS).
+   - Open the Guest OS CPU flow → [`guest-os/cpu/guest-os-cpu-queue-high`](../../cpu/guest-os-cpu-queue-high.md). It reads the time of each vCPU, the kernel and driver work, and the context switch rate.
+   - If every vCPU is busy, that flow also opens the VM flow. Reason: Linux cannot see that a vCPU waits for a physical thread.
+   - Go to → step 4.
+4. Memory (Guest OS).
+   - Open the Guest OS memory flow → [`guest-os/memory/guest-os-memory-pressure`](../../memory/guest-os-memory-pressure.md). It reads swap, the pressure stall information and MemAvailable.
+   - If the balloon takes guest memory, that flow also opens the VM flow.
+   - Go to → step 5.
+5. Disk (Guest OS).
+   - Read the queue size (`aqu-sz`) and the wait of each request (`r_await`, `w_await`) in iostat. Read `/proc/pressure/io`. See [`guest-os/storage/disk-queue`](../../storage/disk-queue.md).
+   - If the wait is high in Linux and the VM disk latency is low, the IO waits inside Linux: in the queue, the IO scheduler or the filesystem. This wait is before the IO reaches the VM.
+   - If the wait is high in Linux and the VM disk latency is high, the wait is below Linux: in the VM and its storage.
+   - Go to → step 6.
+6. Network (Guest OS).
+   - Read the ring-full drops of the vmxnet3 interface: `pkts rx OOB` for each receive queue in `ethtool -S`. Do not use RX dropped in `ip -s link`, because it leaves these drops out.
+   - If there are ring-full drops, the receive ring of the guest is full. The cause and the fix are inside Linux. See [`vsphere/technology/network/vm-network-slow`](../../../vsphere/technology/network/vm-network-slow.md).
+   - Go to → step 7.
 7. Verdict.
-   - A wait found inside Linux (queue, memory stall, disk wait with low VM latency, ring full) → the cause is in the Guest OS or the application: Guest OS sizing ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)). Still confirm the VM has no contention in the window: a VM wait makes Linux queues worse.
-   - No wait inside Linux, or the signs point down (every vCPU busy, disk wait with high VM latency) → the VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), with the window from step 1.
+   - If a step found a wait inside Linux, the cause is in the Guest OS or the application. Such a wait is a run queue, a memory stall, a disk wait with low VM disk latency, or a full ring.
+   - For that cause, check the size of the Guest OS ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and its configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)).
+   - Then make sure that the VM has no contention in the slow period. Reason: a VM that waits makes the Linux queues worse.
+   - If no step found a wait inside Linux, open the VM flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md). Use the slow period from step 1.
+   - If the signs point below Linux, open the same VM flow. These signs are: every vCPU is busy, or the disk wait is high and the VM disk latency is also high.
 
 ## Order rationale
 - Quantify first: the application team describes the symptom in Linux terms; the time window and the slow transaction steer every later check.

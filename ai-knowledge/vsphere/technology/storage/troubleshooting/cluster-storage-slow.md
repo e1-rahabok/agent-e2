@@ -30,17 +30,64 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Worst and 90th percentile VM disk latency (ClusterComputeResource). Read VM Disk Latency among all the virtual disks of the cluster. Depth: row `ClusterComputeResource/Worst VM Disk Latency`. Breadth: row `ClusterComputeResource/90th Percentile VM Disk Latency`, whose limit is lower. Both rows green → stop: the cluster is not the cause. Otherwise note the worst VMs → step 2.
-2. What the slow VMs share (ClusterComputeResource). One VM only → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](vm-storage-slow.md). One host, several datastores → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md). One datastore, several hosts → [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md). Several datastores and several hosts: they share the array, the fabric or the storage network → step 3.
-3. Load of all hosts on the array (HostSystem, Datastore). Read the device latency (DAVG) of every host: high on all hosts at the same time points to the array ([`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md)). Add the IOPS and throughput of all hosts and datastores on that array ([`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md)). Too many hosts and LUNs together fill the queue of the array, while no single host looks busy. The array then answers busy or queue full, and ESXi must send the IO again. The storage team confirms with the array's own counters. → step 4.
-4. Queue settings equal on every host (HostSystem). Compare the queue depth of the adapter and the device, and the throttling that cuts the queue when the array is full. A host without throttling takes the array slots that the others give up. DSNRO also needs the same value on every host ([`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path). → step 5.
-5. Paths and zoning equal on every host (HostSystem). Every host reaches every LUN through the same number of paths, and with an active-passive array through every storage processor. A host that lacks some makes a VM slow after a move, and can make the LUN jump between processors ([`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md)). Compare the path policy too. → step 6.
-6. VMFS locking (Datastore). A datastore that cannot use hardware-assisted locking (ATS) falls back to SCSI reservations. A reservation locks the whole device for each metadata change, such as a snapshot, a power-on or a file that grows, and every other host waits. `esxcli storage vmfs lockmode list` shows the mode of each datastore. → step 7.
-7. Work at fixed hours (Datastore). Plot the latency over several days. A rise at the same time each day points to backup, replication or a background task of the array. Datastore IO that the VMs did not issue shows as LUN IOPS above datastore IOPS ([`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md)). → step 8.
-8. Storage network (ClusterComputeResource). vSAN, NFS and iSCSI run on Ethernet, so a lost packet is a slow IO. A small loss costs much, because the sender waits before it sends again ([`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md)). Error or dropped packets on the storage uplinks, or an MTU that does not match end to end → [`vsphere/technology/network/cluster-network-slow`](../../network/cluster-network-slow.md). Fibre Channel or no errors → step 9.
-9. vCenter events (ClusterComputeResource). Search the events of the cluster in the window for a lost path or lost path redundancy, a datastore that lost and restored access, storage migrations, a LUN added or removed, and a change of a storage policy. The chance of a hit is low, because slowness does not typically cause an event. → step 10.
-10. Logs of the hosts side by side (HostSystem). A cluster writes no log of its own. Search vmkernel.log of several hosts for the same minute: "performance has deteriorated", device status `D:0x28` (queue full) or `D:0x8` (busy), and `RESERVATION CONFLICT` ([`vsphere/architecture/log-files`](../../../architecture/log-files.md)). The same line on many hosts points to the array or the fabric; on one host, to that host. The chance of a hit is low, because slowness rarely leaves a log line. → step 11.
-11. Broadcom KB articles (ClusterComputeResource). Search for "LUN queue depth throttling", "performance has deteriorated" and "storage performance at set times of the day", with the array model, the adapter driver and the firmware versions. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+1. Worst and 90th percentile VM disk latency (ClusterComputeResource).
+   - Read VM Disk Latency of all the virtual disks of the cluster.
+   - For the depth, compare the worst VM with the row `ClusterComputeResource/Worst VM Disk Latency`.
+   - For the breadth, compare the 90th percentile with the row `ClusterComputeResource/90th Percentile VM Disk Latency`. This limit is lower than the depth limit.
+   - If both rows are green, stop: the cluster is not the cause.
+   - If one or both rows are not green, write down the worst VMs. → step 2.
+2. What the slow VMs share (ClusterComputeResource).
+   - If only one VM is slow, open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](vm-storage-slow.md).
+   - If the slow VMs share one host and use several datastores, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md).
+   - If the slow VMs share one datastore and run on several hosts, open the flow → [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md).
+   - If the slow VMs use several datastores and run on several hosts, they share the array, the fabric or the storage network. → step 3.
+3. Load of all hosts on the array (HostSystem, Datastore).
+   - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, suspect the array. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
+   - Add the IOPS and the throughput of all the hosts and datastores on that array. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
+   - Reason: many hosts and LUNs together can fill the queue of the array while no single host looks busy. The array then answers "busy" or "queue full", and ESXi must send the IO again.
+   - Ask the storage team to confirm this with the counters of the array.
+   - Go to → step 4.
+4. Queue settings equal on every host (HostSystem).
+   - Compare these settings on all the hosts: the queue depth of the adapter, the queue depth of the device, and the throttling that cuts the queue when the array is full. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
+   - If one host has no throttling, it takes the array slots that the other hosts give up.
+   - Make sure that DSNRO has the same value on every host.
+   - Go to → step 5.
+5. Paths and zoning equal on every host (HostSystem).
+   - Make sure that every host reaches every LUN through the same number of paths. With an active-passive array, make sure that every host reaches every LUN through every storage processor. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
+   - Compare the path policy of the hosts.
+   - Reason: a VM becomes slow after it moves to a host that lacks some paths. Such a host can also make the LUN jump between the storage processors.
+   - Go to → step 6.
+6. VMFS locking (Datastore).
+   - Run `esxcli storage vmfs lockmode list`. It shows the lock mode of each datastore.
+   - If a datastore cannot use hardware-assisted locking (ATS), it uses SCSI reservations.
+   - Reason: a reservation locks the whole device for each metadata change, and every other host waits. A snapshot, a power-on and a file that grows are metadata changes.
+   - Go to → step 7.
+7. Work at fixed hours (Datastore).
+   - Plot the latency over several days.
+   - If the latency rises at the same time each day, suspect a backup, a replication or a background task of the array.
+   - Compare the LUN IOPS with the datastore IOPS. If the LUN IOPS is higher, the datastore gets IO that the VMs did not issue. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
+   - Go to → step 8.
+8. Storage network (ClusterComputeResource).
+   - If the storage is vSAN, NFS or iSCSI, read the error packets and the dropped packets on the storage uplinks, and compare the MTU from end to end.
+   - If there are errors or drops, or if the MTU does not match, open the flow → [`vsphere/technology/network/cluster-network-slow`](../../network/cluster-network-slow.md).
+   - Reason: this storage runs on Ethernet, so a lost packet is a slow IO. A small loss costs much, because the sender waits before it sends again. See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
+   - If the storage is Fibre Channel, or if there are no errors, no drops and no MTU mismatch, → step 9.
+9. vCenter events (ClusterComputeResource).
+   - Search the events of the cluster in the slow period for a lost path or lost path redundancy, and for a datastore that lost and restored access.
+   - Search for storage migrations, a LUN that was added or removed, and a change of a storage policy.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 10.
+10. Logs of the hosts side by side (HostSystem).
+   - A cluster has no log of its own. Search vmkernel.log of several hosts for lines of the same minute. See [`vsphere/architecture/log-files`](../../../architecture/log-files.md).
+   - Search for "performance has deteriorated", the device status `D:0x28` (queue full) or `D:0x8` (busy), and `RESERVATION CONFLICT`.
+   - If many hosts have the same line, suspect the array or the fabric.
+   - If only one host has the line, suspect that host.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 11.
+11. Broadcom KB articles (ClusterComputeResource).
+   - Search for "LUN queue depth throttling", "performance has deteriorated" and "storage performance at set times of the day". Add the array model, the adapter driver and the firmware versions.
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The VMs' latency first, because it scores the cluster.

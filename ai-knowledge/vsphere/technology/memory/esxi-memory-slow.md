@@ -30,18 +30,65 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Worst VM Memory Latency (HostSystem, VirtualMachine). The worst VM on the host, because ESXi Memory Latency averages the VMs and hides the one that waits ([`vsphere/technology/memory/metrics/host/latency`](metrics/host/latency.md)). Limits: row Worst VM Memory Latency of HostSystem in the threshold catalog (`catalog/thresholds-performance`), and, for the breadth, the row 90th Percentile VM Memory Latency, whose limit is lower than the depth limit. Above → step 2. Otherwise → stop.
-2. ESXi Memory State and memory reclaimed (HostSystem) ([`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md)). Memory reclaimed is the memory the host takes from its VMs by ballooning ([`vsphere/technology/memory/metrics/host/ballooned`](metrics/host/ballooned.md)), with the compressed and swapped memory of the host ([`vsphere/technology/memory/metrics/host/swap-used`](metrics/host/swap-used.md)). High and Clear: the host does not reclaim → stop: the host is not the cause. Soft: ballooning starts. Hard and Low: compression and swapping start; Low blocks new VM memory allocations (levels of each State: [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), sections States and Ballooning start point). Soft or worse → step 3.
-3. Ballooned, compressed and swapped (HostSystem, VirtualMachine). The host totals, then the VMs that hold them. Swap out without swap in: past pressure, no wait yet. Swap in: the guest asks for pages back, so the wait is real ([`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md)). → step 4.
-4. ESXi Memory Consumed (HostSystem) ([`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md)). It is VM pages plus the kernel, vSAN, NSX and VM overhead, so it exceeds the sum of the VMs ([`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md)). High Consumed alone is not a problem: it holds guest cache. Reservations cannot be overcommitted: read Reservation available ([`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md)). → step 5.
-5. Memory tiering (HostSystem). On a tiered host, a fetch from NVMe is a wait that VM Memory Latency does not count → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md). Otherwise → step 6.
-6. Swap file placement and host cache (HostSystem, Datastore). The swap file lives on a datastore, and a slow datastore turns every swap in into a long wait. Preferred: local SSD, then remote SSD, then the fastest storage; swap to host cache on SSD helps ([`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md)). A slow swap datastore → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../storage/troubleshooting/esxi-storage-slow.md). → step 7.
-7. DIMM population and BIOS (HostSystem). DIMMs balanced across channels, no asymmetry across sockets ([`vsphere/technology/memory/configuration/memory-hardware`](configuration/memory-hardware.md)); BIOS memory settings ([`vsphere/object-types/esxi/configuration/bios-settings`](../../object-types/esxi/configuration/bios-settings.md)). → step 8.
-8. Failing DIMM (HostSystem). A DIMM that keeps correcting errors, or whose pages ESXi retires, can slow a host long before it fails. Read the hardware health of the host and the memory error lines in vmkernel.log. A storm of corrected errors in the window → the cause: replace the DIMM. → step 9.
-9. Cluster headroom and balance (ClusterComputeResource). A host sized for HA runs below the ballooning point in normal operation ([`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom). A host hotter than its peers, or several hosts short of memory → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md). → step 10.
-10. vCenter events (HostSystem). Search the events of the host in the window for VMs that moved onto it (DRS, HA restart), a peer in maintenance mode, a memory hardware alarm, and a change of a reservation. The chance of a hit is low, because slowness does not typically cause an event. No event marks ballooning or swapping. → step 11.
-11. ESXi log (HostSystem). Search vmkernel.log for memory error lines of a DIMM and for `MemSchedAdmit`, a memory request that the host refused; a management agent out of memory shows there too, and such a host answers slowly ([`vsphere/architecture/log-files`](../../architecture/log-files.md)). The chance of a hit is low, because slowness rarely leaves a log line. → step 12.
-12. Broadcom KB articles (HostSystem). Search for "correctable ECC" and "memory admission check failed", with the ESXi build and the server model. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+1. Worst VM Memory Latency (HostSystem, VirtualMachine).
+   - Read VM Memory Latency of the worst VM on the host. Reason: ESXi Memory Latency is an average of the VMs, and it hides the VM that waits. See [`vsphere/technology/memory/metrics/host/latency`](metrics/host/latency.md).
+   - Compare it with the row Worst VM Memory Latency of HostSystem in `catalog/thresholds-performance`. This row is the depth limit.
+   - Compare the 90th percentile with the row 90th Percentile VM Memory Latency. This row is the breadth limit, and it is lower than the depth limit.
+   - If a value is above its limit, → step 2.
+   - If no value is above its limit, stop.
+2. ESXi Memory State and memory reclaimed (HostSystem).
+   - Read ESXi Memory State. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md).
+   - Read the reclaimed memory: the ballooned memory that the host takes from its VMs ([`vsphere/technology/memory/metrics/host/ballooned`](metrics/host/ballooned.md)), and the compressed and swapped memory of the host ([`vsphere/technology/memory/metrics/host/swap-used`](metrics/host/swap-used.md)).
+   - If the state is High or Clear, the host does not reclaim memory. Stop: the host is not the cause.
+   - If the state is Soft, ballooning starts. → step 3.
+   - If the state is Hard or Low, compression and swapping start. In Low, the host also blocks new memory allocations of the VMs. → step 3.
+   - For the levels of each state, see [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), sections States and Ballooning start point.
+3. Ballooned, compressed and swapped (HostSystem, VirtualMachine).
+   - Read the totals of the host. Then find the VMs that hold this memory. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
+   - If there is swap out and no swap in, the pressure is in the past, and no VM waits yet.
+   - If there is swap in, the wait is real. Reason: the guest asks for its pages back.
+   - Go to → step 4.
+4. ESXi Memory Consumed (HostSystem).
+   - Read ESXi Memory Consumed. See [`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md). It contains the pages of the VMs, the kernel, vSAN, NSX and the VM overhead, so it is above the sum of the VMs. See [`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md).
+   - If only ESXi Memory Consumed is high, there is no problem. Reason: it also contains the cache of the guests.
+   - Read the reservation that is still available. Reason: a host cannot overcommit reservations. See [`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md).
+   - Go to → step 5.
+5. Memory tiering (HostSystem).
+   - If the host has memory tiering, open the flow → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md). Reason: a fetch from NVMe is a wait that VM Memory Latency does not count.
+   - If the host has no memory tiering, → step 6.
+6. Swap file placement and host cache (HostSystem, Datastore).
+   - Find the datastore of the swap files. Reason: on a slow datastore, every swap-in is a long wait.
+   - The order of preference is: local SSD, then remote SSD, then the fastest storage. Swap to host cache on SSD helps. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
+   - If the datastore of the swap files is slow, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../storage/troubleshooting/esxi-storage-slow.md).
+   - Go to → step 7.
+7. DIMM population and BIOS (HostSystem).
+   - Make sure that the DIMMs are balanced across the channels and are the same on all sockets. See [`vsphere/technology/memory/configuration/memory-hardware`](configuration/memory-hardware.md).
+   - Read the memory settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../object-types/esxi/configuration/bios-settings.md).
+   - Go to → step 8.
+8. Failing DIMM (HostSystem).
+   - Read the hardware health of the host, and the memory error lines in vmkernel.log.
+   - If there is a storm of corrected errors in the slow period, a DIMM is the cause. Replace the DIMM.
+   - Reason: a DIMM that continues to correct errors, or whose pages ESXi retires, can slow a host long before it fails.
+   - Go to → step 9.
+9. Cluster headroom and balance (ClusterComputeResource).
+   - Compare the memory use of the host with its peers. A host that is sized for HA stays below the ballooning point in normal operation. See [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom.
+   - If the host is hotter than its peers, or if several hosts are short of memory, open the flow → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
+   - Go to → step 10.
+10. vCenter events (HostSystem).
+   - Search the events of the host in the slow period for VMs that moved onto it (DRS, HA restart), and for a peer in maintenance mode.
+   - Search for a memory hardware alarm, and for a change of a reservation.
+   - No event shows ballooning or swapping.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 11.
+11. ESXi log (HostSystem).
+   - Search vmkernel.log for the memory error lines of a DIMM. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
+   - Search vmkernel.log for `MemSchedAdmit`, a memory request that the host refused. A management agent that is out of memory also shows there, and such a host answers slowly.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 12.
+12. Broadcom KB articles (HostSystem).
+   - Search for "correctable ECC" and "memory admission check failed". Add the ESXi build and the server model.
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The worst VM first: the host has no wait of its own, so its VMs score it.

@@ -252,3 +252,25 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-064a (anywhere, automated by the rules check): the Resource pool row of the Score table holds no "Yes" and names a score.
 - T-E2-064b (anywhere, manual review): the author reads the box and the Definition line.
+
+### R-E2-065 The steps of the performance troubleshooting flows are written as a technical procedure
+
+Milestone: M4.
+
+Why: the steps were notes. One line held the metric, the reason, two or three outcomes and a side fact, with the verb or the object left out. The author marked this style as generated text about ten times. A person could not follow a step on a first read, and the model had to guess what a fragment refers to.
+
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-writing-voices.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-writing-voices.md): "The flow flies should not be a conversation. It's closer to a step by step technical guide." and "Performance troubleshooting flow for Voice B"; R-WS-050 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md).
+
+- Given the 24 performance troubleshooting flows (the files named `*-slow` in `ai-knowledge/`)
+- When a person or the model reads the section `Checks, in order`
+- Then each step follows Voice B, section Procedure, of the workspace's [voices.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/voices.md): its name and object type, then one bullet for each instruction, result or reason
+- And each outcome has its own bullet with its next step, the flow it opens, or the word stop
+- And a bullet names the object and the metric in full, so that it makes sense when the model reads it alone
+- And the steps that all flows share (alerts, events, logs, knowledge base articles) use the same sentences in every flow
+- And the rewrite changes no fact, threshold, link, branch, step number or chart
+
+Test scenarios:
+- T-E2-065a (anywhere, automated by the rules check): every flow parses, and its steps agree with its chart and its `steps` data.
+- T-E2-065b (anywhere, manual by QA): for each step, QA compares the old text with the new text. No fact or condition is lost, added or made stronger.
+- T-E2-065c (anywhere, a fresh reader): the reader follows each step without a guess (T-WS-050a).
+- T-E2-065d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.

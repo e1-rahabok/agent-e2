@@ -41,23 +41,74 @@ flowchart TD
 ```
 
 ## Checks, in order
-Steps 1 to 5 are independent: read them in any order, then read every result before step 6. Step 1 is a metric. Steps 2 to 5 each open the flow of one technology, where the metrics of that technology are read against the `kpi` rows of `catalog/thresholds-performance`: the depth row is the worst VM, the breadth row is the 90th percentile of the VMs.
+Do steps 1 to 5 in any order, because no step depends on another. Read all their results before you start step 6. Step 1 reads a metric. Steps 2 to 5 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`. The depth row is the worst VM. The breadth row is the 90th percentile of the VMs.
 
-1. Cluster Performance (%) (ClusterComputeResource). Read Cluster Performance (%). The score of the cluster and its colour bands ([`vsphere/object-types/cluster/cluster-performance`](cluster-performance.md)). → step 6.
-2. CPU slow (ClusterComputeResource). Open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](../../technology/cpu/troubleshooting/cluster-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and Co-stop, the host speed, the inter-host imbalance and the vSAN CPU Ready, and holds the other CPU causes. → step 6.
-3. Memory slow (ClusterComputeResource). Open the flow → [`vsphere/technology/memory/cluster-memory-slow`](../../technology/memory/cluster-memory-slow.md). It reads the worst and the 90th percentile VM memory latency and the memory reclaimed on the hosts, and holds the memory causes. → step 6.
-4. Storage slow (ClusterComputeResource). Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../technology/storage/troubleshooting/cluster-storage-slow.md). It reads the worst and the 90th percentile VM disk latency and what the slow VMs share, and holds the storage causes. → step 6.
-5. Network slow (ClusterComputeResource). Open the flow → [`vsphere/technology/network/cluster-network-slow`](../../technology/network/cluster-network-slow.md). It reads the error and dropped packets of the hosts and their throughput, and holds the network causes. → step 6.
-6. Active alerts (ClusterComputeResource). The vCenter alarms and the VCF Operations alerts on the cluster, its hosts and its datastores in the window. The platform has already drawn a conclusion; read it before the settings. → step 7.
-7. What the affected VMs share (ClusterComputeResource). Breadth and depth are the two ends of one spectrum: read where the case falls. Depth rows not green with breadth rows green, under 10% of the VMs: the worst VMs are the cause, open the flow of their host → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md) or of their resource pool → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md). Breadth rows not green: look for what the slow VMs share before the hand-off: one host, one datastore, one resource pool, one port group, one setting. A shared host → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md); a shared pool → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md). No row not green and the VMs still slow: contention does not explain it, go on with the host speed, read in the CPU step 2. → step 8.
-8. ESXi power policy (HostSystem). Low Power, or a Custom policy that lowers frequency, held a host below its base frequency, which the host speed in the Cluster CPU slow flow shows. Balanced is the default and usually costs little or no performance, so it is a cause only for a latency-sensitive workload that needs High Performance ([`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md)). Hosts of one cluster that differ show as one host slower than its peers. → step 9.
-9. BIOS power profile and C-state settings (HostSystem). A profile that lowers frequency or sleeps cores adds latency ([`vsphere/object-types/esxi/configuration/bios-settings`](../esxi/configuration/bios-settings.md), [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md)). A power cap set in the management controller, possible when a power supply has failed, has the same effect (not yet confirmed from a vendor article, see review_notes). → step 10.
-10. DRS settings and rules (ClusterComputeResource). The automation level and migration threshold, VM-host and VM-VM affinity rules that pin VMs together or apart, and unbalanced shares of VMs that are siblings of a resource pool ([`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md)). → step 11.
-11. Host configuration differences (HostSystem). Storage or network not present on all hosts, and hosts that differ in BIOS, power policy, drivers or firmware ([`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md)). A VM performs differently after a move to a different host. → step 12.
-12. Events and tasks of known impact (ClusterComputeResource). An HA failover or restart, a burst of DRS migrations, a host in maintenance mode or disconnected, a host that lost a path. Each has a documented impact; read it against the time of the slowness. → step 13.
-13. Catch-all events and tasks (ClusterComputeResource). Search the vCenter events and tasks of the window for changes no step above covers: a change after a vCenter or ESXi update, a cluster reconfiguration, a host added or removed. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 14.
-14. Log (ClusterComputeResource). Search the vCenter Server log for the DRS and HA entries of the cluster, and the HA agent log of the hosts, in the window. A cluster has no log of its own. The chance of a hit is low because slowness rarely leaves a log line. → step 15.
-15. Known bug (ClusterComputeResource). Search Broadcom knowledge base articles for known bugs of the vCenter and ESXi builds, DRS and HA, with the symptom words, and the driver and firmware versions of the hosts. Nothing found in any step → the cause is outside the cluster: say so.
+1. Cluster Performance (%) (ClusterComputeResource).
+   - Read Cluster Performance (%), the score of the cluster, and its colour band. See [`vsphere/object-types/cluster/cluster-performance`](cluster-performance.md).
+   - After steps 1 to 5, go to → step 6.
+2. CPU slow (ClusterComputeResource).
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](../../technology/cpu/troubleshooting/cluster-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed, the inter-host imbalance and the vSAN CPU Ready. It also checks the other CPU causes.
+   - After steps 1 to 5, go to → step 6.
+3. Memory slow (ClusterComputeResource).
+   - Open the flow → [`vsphere/technology/memory/cluster-memory-slow`](../../technology/memory/cluster-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, and the memory that the hosts reclaimed. It also checks the memory causes.
+   - After steps 1 to 5, go to → step 6.
+4. Storage slow (ClusterComputeResource).
+   - Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../technology/storage/troubleshooting/cluster-storage-slow.md). It reads the worst and the 90th percentile VM Disk Latency, and finds what the slow VMs share. It also checks the storage causes.
+   - After steps 1 to 5, go to → step 6.
+5. Network slow (ClusterComputeResource).
+   - Open the flow → [`vsphere/technology/network/cluster-network-slow`](../../technology/network/cluster-network-slow.md). It reads the error packets, the dropped packets and the throughput of the hosts. It also checks the network causes.
+   - After steps 1 to 5, go to → step 6.
+6. Active alerts (ClusterComputeResource).
+   - Read the vCenter alarms and the VCF Operations alerts of the slow period on the cluster, its hosts and its datastores.
+   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
+   - Go to → step 7.
+7. What the affected VMs share (ClusterComputeResource).
+   - Find out if a few VMs are slow (depth) or many VMs are slow (breadth). Depth and breadth are the two ends of one scale, so a case can be between them.
+   - If the depth rows are not green and the breadth rows are green, less than 10% of the VMs are slow, and these worst VMs are the cause. Open the flow of their host → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), or of their resource pool → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
+   - If the breadth rows are not green, find what the slow VMs share before you open another flow: one host, one datastore, one resource pool, one port group or one setting.
+   - If the slow VMs share a host, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
+   - If the slow VMs share a resource pool, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
+   - If all the rows are green and the VMs are still slow, contention is not the reason. Read the host speed in the CPU flow of step 2.
+   - Go to → step 8.
+8. ESXi power policy (HostSystem).
+   - Read the power policy of each host. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
+   - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed in the Cluster CPU slow flow. A host speed below the base frequency shows that the policy held the host back.
+   - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
+   - Compare the policies of the hosts in the cluster. Hosts with different policies show as one host that is slower than its peers.
+   - Go to → step 9.
+9. BIOS power profile and C-state settings (HostSystem).
+   - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).
+   - Reason: a profile that lowers the frequency or puts cores to sleep adds latency.
+   - Read the power cap in the management controller. A power cap has the same effect, and it can be set when a power supply has failed. No vendor article confirms this yet (see review_notes).
+   - Go to → step 10.
+10. DRS settings and rules (ClusterComputeResource).
+   - Read the automation level and the migration threshold of DRS. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md).
+   - Read the VM-host and VM-VM affinity rules. Reason: a rule can hold VMs together or apart.
+   - Read the shares of the VMs that are siblings of a resource pool, and find out if the shares are unbalanced.
+   - Go to → step 11.
+11. Host configuration differences (HostSystem).
+   - Find storage or networks that are not present on all the hosts. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md).
+   - Compare the BIOS, the power policy, the drivers and the firmware of the hosts.
+   - Reason: when the hosts differ, a VM performs differently after a move to another host.
+   - Go to → step 12.
+12. Events and tasks of known impact (ClusterComputeResource).
+   - Search the events and tasks of the cluster for an HA failover or restart, and for a burst of DRS migrations.
+   - Search for a host that is in maintenance mode or disconnected, and for a host that lost a path.
+   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
+   - Go to → step 13.
+13. Catch-all events and tasks (ClusterComputeResource).
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a cluster reconfiguration, a host that was added or removed.
+   - Ask an expert to read the impact of each change.
+   - The chance of a hit is low, because slowness rarely leaves an event.
+   - Go to → step 14.
+14. Log (ClusterComputeResource).
+   - A cluster has no log of its own. Search the vCenter Server log for the DRS and HA entries of the cluster in the slow period.
+   - Search the HA agent log of the hosts in the slow period.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 15.
+15. Known bug (ClusterComputeResource).
+   - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, DRS and HA, and of the driver and firmware versions of the hosts. Add the words of the complaint.
+   - If no step found a cause, say that the cause is outside the cluster.
 
 ## Order rationale
 - The problem steps are independent: the cluster score, and one step for each technology. The flow of a technology reads its depth and breadth rows.

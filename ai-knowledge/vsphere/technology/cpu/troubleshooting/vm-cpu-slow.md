@@ -33,18 +33,92 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Ready, Co-stop, Overlap, Run and Usage (VirtualMachine): the 20-second peaks of Ready, Co-stop and Overlap against the rows CPU Ready, CPU Co-Stop and CPU Overlap of VM Performance (%) in `catalog/thresholds-performance` (group VM contention, kb [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md)). Read them with VM CPU Run (the time the VM ran on a CPU, the work done; row `VirtualMachine/CPU Run`) and VM CPU Usage (consumption, which includes Turbo: [`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../metrics/comparisons/consumption-metrics.md)). Very high consumption can cause the contention. All green and CPU Latency low → stop: CPU is not the cause. All green and CPU Latency high → frequency or Hyper-Threading, which Latency counts and Contention leaves out; both are host checks → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), its frequency and Hyper-Threading check. Ready not green → step 2. Co-stop not green → step 5. Overlap not green (kernel work for disk and network IO interrupts the vCPU: [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../metrics/virtual-motherboard/overlap.md)) → step 9.
-2. Limit (VirtualMachine). Read the CPU Limit in the VM settings. A limit caps CPU Usage (MHz) ([`vsphere/technology/cpu/metrics/virtual-motherboard/usage`](../metrics/virtual-motherboard/usage.md)), so Usage flat at or near the Limit in the Ready window → the limit caused Ready: Ready includes the time a limit holds back (vCenter calls it Max Limited; esxtop counts %MLMTD inside %RDY). Usage clearly below the Limit → the limit is only a possibility, because Usage is a 5-minute average that masks micro bursts. CPU Latency near 0% with high Ready also points to a limit, because Latency leaves it out. No limit on the VM: read the limits of its parent pools → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md), its limit check. → step 3.
-3. Host Thread and Core Utilization (HostSystem). The host that ran the VM, in the same window ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md), [`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)). Rows: the host CPU symptom rows in `catalog/thresholds-alerts` and the row host-cpu-cores-free in `catalog/thresholds-capacity`. Cores still free by that row → the host has CPU for the VM, and the cause is on the VM → step 5. Host busy by the symptom rows → other VMs compete, and shares decide who gets CPU → step 4. Why the host is busy: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
-4. Share (VirtualMachine). Shares act only under contention and only on the CPU that reservations leave ([`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares), so read them when step 3 found a busy host. Default shares scale with the vCPU count, so every vCPU gets the same runtime; shares set by hand keep their number after a resize. A VM's shares are shared among its vCPUs. Shares are charged against CPU Used, which includes System time from IO, so an IO-heavy VM with low Run can use its shares up and see Ready ([`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU). Low shares against busy neighbours → the cause. Shares of the VM's pool against its siblings → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md), its shares check. → step 5.
-5. VM size (VirtualMachine). A VM can be large and still sit within one NUMA node, and still see Ready and Co-stop: Co-stop rises with the vCPU count, because a vCPU waits for its siblings ([`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md), [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md)). Compare the vCPU count with the host's physical cores (not threads) against the row monster-vm-cpu in `catalog/thresholds-capacity`. Above the row, with Ready or Co-stop not green → the size is a cause: fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Below the row → size is not the cause. → step 6.
-6. NUMA (VirtualMachine). A VM within the size row can still span NUMA nodes, which makes Ready and Co-stop more severe. Compare the vCPU count with the cores of one NUMA node of the host, and the VM's memory with the memory of that node: above either → the VM is wide or reads remote memory ([`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md)). In the window, esxtop N%L below 100%, NRMEM above 0 and NMIG, the count of NUMA moves; two samples tell a steady placement from a migration ([`vsphere/tools/esxtop/memory`](../../../tools/esxtop/memory.md), section NUMA). Then the layout the guest sees: CPU Hot Add deactivates vNUMA, and vMotion keeps a layout built for larger nodes until the next power cycle ([`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md)); settings that change placement: `numa.vcpu.maxPerMachineNode`, `numa.nodeAffinity` ([`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md)). A wide VM, remote memory or a layout that does not fit the host → the cause: size the VM within one node, or rebuild the layout for the host. → step 7.
-7. Latency Sensitivity (VirtualMachine). Read Latency Sensitivity in the VM options: Normal, High or High with Hyperthreading ([`vsphere/technology/cpu/configuration/latency-sensitivity`](../configuration/latency-sensitivity.md)). Normal → not the cause. High → each vCPU should get a core of its own and Contention stays at 0%, so Contention above the row means the cores were not granted: High needs full memory and CPU reservations, and no node may have had enough non-exclusive cores at power-on. Other VMs of the host on High take cores from this VM, a host check → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), its imbalance check. → step 8.
-8. CPU affinity (VirtualMachine). Read Scheduling Affinity in the VM's CPU settings ([`vsphere/technology/cpu/configuration/cpu-affinity`](../configuration/cpu-affinity.md)). Empty → not the cause. A list → the vCPUs run only there, so Ready counts the time those processors are busy while other cores are free; affinity also blocks reservation and shares, and takes the VM out of NUMA management. Affinity set and Ready not green → the cause: remove it or widen the list. → step 9.
-9. VMware Tools and virtual devices (VirtualMachine). Read the adapter type of each virtual NIC and SCSI controller first: it is the test ([`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md)). An emulated adapter (E1000, E1000e, LSI Logic) where the guest supports VMXNET3 or PVSCSI → every IO costs more host CPU, most under high load and in Overlap. Then the Tools status (not installed, not running, out of date): Tools supplies the paravirtual drivers, so missing Tools matters when it leaves the guest on emulated adapters, and by itself it is not the cause. Overlap not green with emulated adapters → the cause: install or update Tools, then move to the paravirtual adapters. → step 10.
-10. vCenter events (VirtualMachine, HostSystem). Search the events of the VM and its host in the window for performance entries, especially CPU: a reconfiguration of the VM's CPU, a change of its CPU limit, shares or reservation, a DRS migration, a host in maintenance mode, and a vMotion that ended with a long downtime or a long stun time after the memory precopy. Most vMotions are fast, so a vMotion alone is no finding: read its Downtime and Stun time against the rows flow-vm-vmotion-downtime and flow-vm-vmotion-stun-time in `catalog/thresholds-performance` (VCF Operations Log Management: [`vsphere/object-types/vm/vmotion`](../../../object-types/vm/vmotion.md)). Above a row → the guest was frozen then, which explains a slow spell that starts there. The chance of a hit is low, because slowness does not typically cause an event. → step 11.
-11. VM log and ESXi log (VirtualMachine). Search the `vmware.log` of the VM and the ESXi logs of its host in the window for CPU and NUMA entries; "forcing UMA" shows that CPU Hot Add deactivated vNUMA ([`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md)). Not the vCenter log: vCenter is the management plane and runs no VM. The chance of a hit is low, because slowness seldom writes a log entry. → step 12.
-12. Broadcom KB articles (VirtualMachine, HostSystem). Search for known bugs of the ESXi build, the virtual hardware version and VMware Tools with the CPU symptom. Search terms: "CPU ready high I/O workload", "sched.cpu.affinity", "co-stop snapshot", "latency sensitivity upgrade". The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+1. Ready, Co-stop, Overlap, Run and Usage (VirtualMachine).
+   - Read the 20-second peaks of VM CPU Ready, VM CPU Co-stop and VM CPU Overlap. Compare them with the rows CPU Ready, CPU Co-Stop and CPU Overlap of VM Performance (%) in `catalog/thresholds-performance` (group VM contention, kb [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md)).
+   - Read VM CPU Run, the time that the VM ran on a CPU (row `VirtualMachine/CPU Run`). It is the work that was done.
+   - Read VM CPU Usage, the consumption, which includes Turbo. See [`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../metrics/comparisons/consumption-metrics.md). Very high consumption can cause the contention.
+   - If VM CPU Ready is not green, → step 2.
+   - If VM CPU Co-stop is not green, → step 5.
+   - If VM CPU Overlap is not green, → step 9. Reason: kernel work for disk and network IO interrupts the vCPU. See [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../metrics/virtual-motherboard/overlap.md).
+   - If all three are green and VM CPU Latency is low, stop: CPU is not the cause.
+   - If all three are green and VM CPU Latency is high, the cause is the frequency or Hyper-Threading. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) and do its frequency and Hyper-Threading check. Reason: VM CPU Latency counts both effects, and VM CPU Contention leaves them out.
+2. Limit (VirtualMachine).
+   - Read the CPU Limit in the VM settings.
+   - Compare VM CPU Usage (MHz) with the CPU Limit, for the time when VM CPU Ready was high. See [`vsphere/technology/cpu/metrics/virtual-motherboard/usage`](../metrics/virtual-motherboard/usage.md).
+   - If VM CPU Usage stays flat at or near the CPU Limit, the limit caused VM CPU Ready.
+   - Reason: VM CPU Ready includes the time that a limit holds the VM back. vCenter calls this time Max Limited, and esxtop counts it as %MLMTD inside %RDY.
+   - If VM CPU Usage is clearly below the CPU Limit, the limit is only a possible cause. Reason: VM CPU Usage is a 5-minute average that hides micro bursts.
+   - If VM CPU Latency is near 0% and VM CPU Ready is high, suspect a limit. Reason: VM CPU Latency leaves out the time that a limit holds back.
+   - If the VM has no limit, read the limits of its parent pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its limit check.
+   - Go to → step 3.
+3. Host Thread and Core Utilization (HostSystem).
+   - Find the host that ran the VM in the slow period. Read its ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)) and ESXi CPU Core Utilization ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
+   - Compare them with the host CPU symptom rows in `catalog/thresholds-alerts` and the row host-cpu-cores-free in `catalog/thresholds-capacity`.
+   - If the host still has free cores by the row host-cpu-cores-free, the host has CPU for the VM, and the cause is on the VM. → step 5.
+   - If the host is busy by the symptom rows, other VMs compete for CPU, and the shares decide which VM gets it. → step 4.
+   - To find why the host is busy, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
+4. Share (VirtualMachine).
+   - Read the CPU shares of the VM, and compare them with the other VMs of the host.
+   - If the shares of the VM are low and its neighbours are busy, the shares are the cause.
+   - Reason: shares act only under contention, and only on the CPU that the reservations leave. This is why you read them only after step 3 found a busy host. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
+   - The vCPUs of a VM divide the shares of the VM. Default shares increase with the vCPU count, so every vCPU gets the same runtime. Shares that a person set keep their number after a resize.
+   - An IO-heavy VM with low VM CPU Run can use up its shares and have VM CPU Ready. Reason: ESXi charges the shares against VM CPU Used, which includes the System time from IO. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
+   - If the VM is in a resource pool, compare the shares of the pool with its sibling pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its shares check.
+   - Go to → step 5.
+5. VM size (VirtualMachine).
+   - Compare the vCPU count with the physical cores of the host, with the row monster-vm-cpu in `catalog/thresholds-capacity`. Count the cores. Do not count the threads.
+   - If the vCPU count is above the row and VM CPU Ready or VM CPU Co-stop is not green, the size is a cause. Use fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md).
+   - If the vCPU count is below the row, the size is not the cause.
+   - Reason: VM CPU Co-stop rises with the vCPU count, because a vCPU waits for its siblings. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md). A large VM can have VM CPU Ready and VM CPU Co-stop even when it fits in one NUMA node.
+   - Go to → step 6.
+6. NUMA (VirtualMachine).
+   - Compare the vCPU count with the cores of one NUMA node of the host. Compare the memory of the VM with the memory of that node.
+   - If the VM is above one of them, the VM is wide or reads remote memory. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md). Reason: a VM that is below the size row can still span NUMA nodes, and this makes VM CPU Ready and VM CPU Co-stop worse.
+   - In esxtop, read N%L, NRMEM and NMIG in the slow period. See [`vsphere/tools/esxtop/memory`](../../../tools/esxtop/memory.md), section NUMA. N%L below 100% or NRMEM above 0 shows remote memory. NMIG is the count of NUMA moves. Take two samples to tell a steady placement from a migration.
+   - Read the layout that the guest sees. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA. A vMotion does not change the layout. A layout that was built for larger nodes stays until the next power cycle.
+   - Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
+   - If the VM is wide, reads remote memory or has a layout that does not fit the host, this is the cause. Size the VM within one node, or rebuild the layout for the host.
+   - Go to → step 7.
+7. Latency Sensitivity (VirtualMachine).
+   - Read Latency Sensitivity in the VM options: Normal, High or High with Hyperthreading. See [`vsphere/technology/cpu/configuration/latency-sensitivity`](../configuration/latency-sensitivity.md).
+   - If it is Normal, this setting is not the cause.
+   - If it is High, each vCPU is expected to get a core of its own, and VM CPU Contention is expected to stay at 0%. If VM CPU Contention is above its row, the VM did not get the cores.
+   - Reason: High needs full memory and CPU reservations. It is also possible that no node had enough non-exclusive cores at power-on.
+   - Other VMs of the host that are set to High take cores from this VM. This is a check on the host. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) and do its imbalance check.
+   - Go to → step 8.
+8. CPU affinity (VirtualMachine).
+   - Read Scheduling Affinity in the CPU settings of the VM. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../configuration/cpu-affinity.md).
+   - If it is empty, this setting is not the cause.
+   - If it has a list and VM CPU Ready is not green, the affinity is the cause. Remove the affinity, or make the list longer.
+   - Reason: the vCPUs run only on the processors in the list. VM CPU Ready counts the time when those processors are busy, even when other cores are free.
+   - Affinity also blocks the reservation and the shares, and takes the VM out of NUMA management.
+   - Go to → step 9.
+9. VMware Tools and virtual devices (VirtualMachine).
+   - First read the adapter type of each virtual NIC and SCSI controller. The adapter type is the test. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
+   - If an adapter is emulated (E1000, E1000e, LSI Logic) and the guest supports VMXNET3 or PVSCSI, every IO costs more host CPU. The cost is highest under high load, and it shows most in VM CPU Overlap.
+   - Then read the status of VMware Tools: not installed, not running or out of date. VMware Tools supplies the paravirtual drivers. If it is missing, it matters only when the guest stays on emulated adapters. A missing VMware Tools is not a cause by itself.
+   - If VM CPU Overlap is not green and the VM has emulated adapters, this is the cause. Install or update VMware Tools, then change to the paravirtual adapters.
+   - Go to → step 10.
+10. vCenter events (VirtualMachine, HostSystem).
+   - Search the events of the VM and its host in the slow period for performance entries, especially about CPU.
+   - Search for a reconfiguration of the CPU of the VM, a change of its CPU limit, shares or reservation, a DRS migration, and a host in maintenance mode.
+   - Search for a vMotion that ended with a long downtime or a long stun time after the memory precopy. Read its Downtime and Stun time in VCF Operations Log Management ([`vsphere/object-types/vm/vmotion`](../../../object-types/vm/vmotion.md)).
+   - Compare them with the rows flow-vm-vmotion-downtime and flow-vm-vmotion-stun-time in `catalog/thresholds-performance`.
+   - If one is above its row, the guest was frozen at that time. This explains a slow period that starts at the vMotion.
+   - If both are below their rows, the vMotion is not a finding. Reason: most vMotions are fast.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 11.
+11. VM log and ESXi log (VirtualMachine).
+   - Search the `vmware.log` of the VM and the ESXi logs of its host for CPU and NUMA entries in the slow period.
+   - If a line contains "forcing UMA", CPU Hot Add deactivated vNUMA. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md).
+   - Do not search the vCenter log. Reason: vCenter is the management plane and runs no VM.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 12.
+12. Broadcom KB articles (VirtualMachine, HostSystem).
+   - Search for known bugs of the ESXi build, the virtual hardware version and VMware Tools, with the CPU symptom.
+   - Use these search terms: "CPU ready high I/O workload", "sched.cpu.affinity", "co-stop snapshot", "latency sensitivity upgrade".
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The parts of Contention first: each names a different cause, so the part that is not green picks the branch.

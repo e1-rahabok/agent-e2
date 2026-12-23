@@ -30,17 +30,64 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Bad network packets and throughput per host (ClusterComputeResource, HostSystem). Row `ClusterComputeResource/Highest ESXi Bad Network Packets`: the error and dropped packets of the worst host ([`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), [`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md)). Read ESXi Network Throughput and Packets of each host against its link speed ([`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md)), and VM Network Packets Dropped for the transmit drops of the VMs (row `VirtualMachine/Network Dropped Tx`). A cluster can be clean in all of them and still lose packets in a physical switch, so a clean result does not end the flow. → step 2.
-2. What the affected hosts share (ClusterComputeResource). One VM only → [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md). One host only → [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md). One port group on several hosts → [`vsphere/object-types/distributed-port-group/port-group-slow`](../../object-types/distributed-port-group/port-group-slow.md). All port groups of one switch → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../object-types/distributed-switch/distributed-switch-slow.md). Several hosts of one rack: the physical switch → step 8. No pattern → step 3.
-3. Traffic piled on few hosts (ClusterComputeResource). The VMs with the most traffic sit on one or two hosts, whose adapters fill while others idle. DRS counts network bandwidth since vSphere 7.0, and the option Network Congestion sets how hard it balances it ([`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md)). It weighs CPU and memory too, so a pile-up can remain. A rule that keeps the heavy VMs apart removes it. → step 4.
-4. vMotion, vSAN and backup bursts (ClusterComputeResource). vMotion tries to use all the bandwidth it finds. A host that enters maintenance mode starts many at once. Compare the start of the slowness with the migrations, the vSAN resync and the backup window. On shared adapters, Network I/O Control shares keep one traffic type from starving the rest ([`vsphere/technology/network/concepts/netioc`](concepts/netioc.md)). → step 5.
-5. MTU end to end (HostSystem). The MTU of the VMkernel port, the virtual switch and every physical switch port on the path must match. With a mismatch, small packets pass and large ones are lost: a ping works, and vMotion, vSAN or NFS stalls. Test each pair of hosts with a full-size ping that must not be fragmented ([`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping). → step 6.
-6. VLAN on every trunk port (VmwareDistributedVirtualSwitch). A VLAN missing on one trunk port breaks only the traffic that lands on that uplink, so the loss looks random. The health check of the distributed switch finds VLAN, MTU and teaming mismatches on the access switch port. Turn it off after use. → step 7.
-7. Teaming against the physical switch (VmwareDistributedVirtualSwitch). IP hash without a matching EtherChannel on the physical switch loses packets and overloads one port ([`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md)). Compare the teaming policy of the port groups with the port configuration of the switch, host by host. → step 8.
-8. Physical switches (ClusterComputeResource). More traffic from the hosts than the uplinks of the top-of-rack switch carry: delay first, then drops, then slow recovery by the sender. No vSphere counter shows it ([`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch). Evidence: TCP retransmits of the hosts and of the Guest OS, and the discard counters of the switch, from the network team. Hosts of one cluster in different racks send their traffic through more switches. → step 9.
-9. vCenter events (ClusterComputeResource). Search the events of the cluster in the window for link and uplink redundancy events on several hosts, a change of a distributed switch or a port group, a burst of migrations, and hosts that enter maintenance mode. The chance of a hit is low, because slowness does not typically cause an event. → step 10.
-10. Logs of the hosts side by side (HostSystem). A cluster writes no log of its own. Search vobd.log and vmkernel.log of several hosts for link lines in the same minute ([`vsphere/architecture/log-files`](../../architecture/log-files.md)). The same minute on many hosts points to the physical switch; one host points to its cable or adapter. The chance of a hit is low, because slowness rarely leaves a log line. → step 11.
-11. Broadcom KB articles (ClusterComputeResource). Search for "network packet loss DRS workload concentration", "MTU mismatch vMotion network" and "packet loss top-of-rack switch", with the switch version and the ESXi build. The list changes, so it is outside the knowledge base. Broadcom's site holds more performance content than events or logs. It may or may not yield a result.
+1. Bad network packets and throughput per host (ClusterComputeResource, HostSystem).
+   - Read the row `ClusterComputeResource/Highest ESXi Bad Network Packets`: the error packets and the dropped packets of the worst host. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md) and [`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md).
+   - Read ESXi Network Throughput and Packets of each host. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md).
+   - Read VM Network Packets Dropped for the transmit drops of the VMs (row `VirtualMachine/Network Dropped Tx`).
+   - Continue with step 2 even when all these metrics are clean. Reason: a physical switch can lose packets, and these metrics do not show it.
+   - Go to → step 2.
+2. What the affected hosts share (ClusterComputeResource).
+   - If only one VM is affected, open the flow → [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md).
+   - If only one host is affected, open the flow → [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md).
+   - If one port group is affected on several hosts, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../../object-types/distributed-port-group/port-group-slow.md).
+   - If all the port groups of one switch are affected, open the flow → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../object-types/distributed-switch/distributed-switch-slow.md).
+   - If several hosts of one rack are affected, suspect the physical switch. → step 8.
+   - If there is no pattern, → step 3.
+3. Traffic piled on few hosts (ClusterComputeResource).
+   - Find the hosts that run the VMs with the most traffic.
+   - If these VMs are on one or two hosts, the adapters of those hosts fill while the adapters of the other hosts are idle.
+   - Read the DRS option Network Congestion. It sets how strongly DRS balances the network. DRS counts the network bandwidth since vSphere 7.0. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md).
+   - DRS also balances CPU and memory, so the traffic can stay on few hosts. A rule that keeps the VMs with the most traffic apart corrects this.
+   - Go to → step 4.
+4. vMotion, vSAN and backup bursts (ClusterComputeResource).
+   - Compare the start of the slow period with the migrations, the vSAN resync and the backup schedule.
+   - Reason: vMotion tries to use all the bandwidth that it finds. A host that enters maintenance mode starts many vMotions at the same time.
+   - If the traffic types share adapters, read the Network I/O Control shares. The shares prevent one traffic type from starving the others. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
+   - Go to → step 5.
+5. MTU end to end (HostSystem).
+   - Compare the MTU of the VMkernel port, the virtual switch and every physical switch port on the path. They must be the same.
+   - Test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping.
+   - Reason: with an MTU mismatch, small packets pass and large packets are lost. A ping works, and vMotion, vSAN or NFS stalls.
+   - Go to → step 6.
+6. VLAN on every trunk port (VmwareDistributedVirtualSwitch).
+   - Run the health check of the distributed switch. It finds VLAN, MTU and teaming mismatches on the access switch port. Turn the health check off after use.
+   - Reason: a VLAN that is missing on one trunk port stops only the traffic that uses that uplink, so the loss looks random.
+   - Go to → step 7.
+7. Teaming against the physical switch (VmwareDistributedVirtualSwitch).
+   - Compare the teaming policy of the port groups with the port configuration of the physical switch, host by host. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
+   - If the policy is IP hash and the physical switch has no matching EtherChannel, this is a cause. The team loses packets and one port is overloaded.
+   - Go to → step 8.
+8. Physical switches (ClusterComputeResource).
+   - Read the TCP retransmits of the hosts and of the Guest OS. Ask the network team for the discard counters of the switch.
+   - Reason: no vSphere counter shows a congested top-of-rack switch. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
+   - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
+   - If the hosts of the cluster are in different racks, their traffic goes through more switches.
+   - Go to → step 9.
+9. vCenter events (ClusterComputeResource).
+   - Search the events of the cluster in the slow period for link and uplink redundancy events on several hosts.
+   - Search for a change of a distributed switch or a port group, a burst of migrations, and hosts that enter maintenance mode.
+   - The chance of a hit is low, because slowness does not usually cause an event.
+   - Go to → step 10.
+10. Logs of the hosts side by side (HostSystem).
+   - A cluster has no log of its own. Search vobd.log and vmkernel.log of several hosts for link lines of the same minute. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
+   - If many hosts have link lines in the same minute, suspect the physical switch.
+   - If only one host has link lines, suspect its cable or adapter.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 11.
+11. Broadcom KB articles (ClusterComputeResource).
+   - Search for "network packet loss DRS workload concentration", "MTU mismatch vMotion network" and "packet loss top-of-rack switch". Add the switch version and the ESXi build.
+   - The list of articles changes, so it is not in the knowledge base.
+   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The hosts' counters first, though a clean result does not end the flow: a physical switch hides its drops from vSphere.

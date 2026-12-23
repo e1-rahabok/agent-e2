@@ -30,17 +30,58 @@ flowchart TD
 ```
 
 ## Checks, in order
-Steps 1 to 2 are independent: read them in any order, then read every result before step 3. Each metric step names the `kpi` row of `catalog/thresholds-performance` it is read against.
+Do steps 1 and 2 in any order, because they do not depend on each other. Read both results before you start step 3. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
-1. VM Performance (%) of each member (VirtualMachine). Read VM Performance (%). Read it for each VM of the folder in the slow window. The folder has no score; its breadth is the count of its VMs that are not green, in the same window ([`vsphere/object-types/vm/vm-performance`](../vm/vm-performance.md)). One VM, or a few VMs with different sub-metrics: the folder is not the cause, read the slow VM in [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). → step 3.
-2. Sub-metric of each member that is not green (VirtualMachine). Read VM Performance (%). For each VM that is not green, the sub-metric that pulls it down. All or most of the VMs not green with the same sub-metric points to a shared cause. VMs with every score green and users still slow: the wait is inside the Guest OS. → step 3.
-3. Active alerts (Folder, VirtualMachine). The vCenter alarms and the VCF Operations alerts on the VMs of the folder in the window. A folder has no alert of its own. The platform has already drawn a conclusion; read it before the settings. → step 4.
-4. Shared object below the Guest OS (VirtualMachine, HostSystem, Datastore, DistributedVirtualPortgroup, ResourcePool). For the slow VMs, the host, the datastore, the port group and the resource pool of each, side by side. One of them shared by all the slow VMs, while VMs of the folder outside it are fine: stop, that object is the cause and the folder only happens to hold its VMs. Read the flow of that object: [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md), [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md) or [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md). → step 5.
-5. Shared factor inside the VMs (Guest OS). What the slow VMs have in common that the other VMs of the vCenter do not: the same operating system and patch level, the same application and release, the same agents (antivirus, backup, monitoring), the same schedule (batch, backup, scan), the same surge of users, or the same dependency outside vSphere such as a database, a directory or a load balancer. The folder is where the shared factor is found: ask the application team what changed or peaked in the window. Then open the Guest OS flow for one slow VM, with the window: Windows → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md), Linux → [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md). A fix found there is applied to every VM of the folder. → step 6.
-6. Tasks and events of known impact (Folder, VirtualMachine). A folder has tasks and no event type of its own (the event model has no folder field, [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md)): creating, moving into and out of, renaming and deleting a folder leave a task. The events are those of its VMs: reconfigured, upgraded (VMware Tools, hardware version), migrated or restored from a snapshot. A change that touched all the VMs at once is the cause to check first. → step 7.
-7. Catch-all events and tasks (Folder). Search the vCenter events and tasks of the window for changes no step above covers: a change after a vCenter or ESXi update, a folder reorganization, a bulk operation on the VMs. An expert reads the impact. The chance of a hit is low because slowness rarely leaves an event. → step 8.
-8. Log (Folder). Search the vCenter Server log for the tasks on the folder and the log of the slow VMs (vmware.log) in the window. A folder has no log of its own; its tasks are vCenter operations. The chance of a hit is low because slowness rarely leaves a log line. → step 9.
-9. Known bug (Folder). Search Broadcom knowledge base articles for known bugs of the vCenter and ESXi builds, with the symptom words. A known bug rarely depends on a folder, so a hit is unlikely. Nothing found in any step → the cause is outside vSphere: the application or a dependency. Say so.
+1. VM Performance (%) of each member (VirtualMachine).
+   - Read VM Performance (%) of each VM of the folder in the slow period. See [`vsphere/object-types/vm/vm-performance`](../vm/vm-performance.md).
+   - Count the VMs of the folder that are not green in the same period. This count is the breadth of the folder, because a folder has no score.
+   - If only one VM is not green, the folder is not the cause. Open the flow of that VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
+   - If a few VMs are not green and their low sub-metrics are different, the folder is not the cause. Open the same flow for each slow VM.
+   - After steps 1 and 2, go to → step 3.
+2. Sub-metric of each member that is not green (VirtualMachine).
+   - For each VM that is not green, find the sub-metric that makes its VM Performance (%) low.
+   - If all or most of the VMs are not green because of the same sub-metric, look for a shared cause.
+   - If every score is green and the users still have slow VMs, the wait is inside the Guest OS.
+   - After steps 1 and 2, go to → step 3.
+3. Active alerts (Folder, VirtualMachine).
+   - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VMs of the folder. A folder has no alert of its own.
+   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
+   - Go to → step 4.
+4. Shared object below the Guest OS (VirtualMachine, HostSystem, Datastore, DistributedVirtualPortgroup, ResourcePool).
+   - Write down the host, the datastore, the port group and the resource pool of each slow VM, side by side.
+   - If all the slow VMs share one of these objects, and the VMs of the folder that do not use the object are fine, that object is the cause. The folder only contains the VMs. Stop this flow, and open the flow of that object: [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md), [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md) or [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
+   - In all other cases, → step 5.
+5. Shared factor inside the VMs (Guest OS).
+   - Find what the slow VMs have in common that the other VMs of the vCenter do not have. Examine each of these:
+     - The same operating system and patch level.
+     - The same application and release.
+     - The same agents: antivirus, backup or monitoring.
+     - The same schedule: batch, backup or scan.
+     - The same surge of users.
+     - The same dependency outside vSphere, such as a database, a directory or a load balancer.
+   - The folder is where you find the factor that the slow VMs share. Ask the application team what changed or had a peak in the slow period.
+   - Open the Guest OS flow for one slow VM and use the slow period. For Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md). For Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md).
+   - If that flow finds a fix, apply the fix to every VM of the folder.
+   - Go to → step 6.
+6. Tasks and events of known impact (Folder, VirtualMachine).
+   - Search the tasks of the folder. A task exists when a folder is created, renamed or deleted, and when something moves into or out of the folder. A folder has no event type of its own, because the event model has no folder field. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
+   - Search the events of the VMs of the folder: a VM that was reconfigured, upgraded (VMware Tools, hardware version), migrated or restored from a snapshot.
+   - If a change was made to all the VMs at the same time, examine that change first.
+   - Go to → step 7.
+7. Catch-all events and tasks (Folder).
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a reorganization of the folders, a bulk operation on the VMs.
+   - Ask an expert to read the impact of each change.
+   - The chance of a hit is low, because slowness rarely leaves an event.
+   - Go to → step 8.
+8. Log (Folder).
+   - A folder has no log of its own, and its tasks are vCenter operations. Search the vCenter Server log for the tasks on the folder in the slow period.
+   - Search the log of each slow VM (vmware.log) in the slow period.
+   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - Go to → step 9.
+9. Known bug (Folder).
+   - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds. Add the words of the complaint.
+   - A known bug rarely depends on a folder, so a result is not likely.
+   - If no step found a cause, say that the cause is outside vSphere: the application or a dependency.
 
 ## Order rationale
 - The folder has no counters, so the problem steps read each member: the score, then the sub-metric of each member that is not green. The member list is the symptom's input.
