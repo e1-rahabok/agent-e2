@@ -135,7 +135,6 @@ internal_derive:
 - vsphere/technology/cpu/metrics/comparisons/vm-contention-metrics
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics
 - vsphere/technology/cpu/metrics/virtual-motherboard/ready
-- vsphere/technology/cpu/metrics/virtual-motherboard/net-run
 - vsphere/technology/cpu/metrics/virtual-motherboard/usage
 - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
 - vsphere/technology/cpu/metrics/virtual-motherboard/overlap
@@ -154,6 +153,7 @@ internal_derive:
 - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
 - vsphere/object-types/vm/troubleshooting/vm-slow
 related:
+- vsphere/technology/cpu/metrics/virtual-motherboard/net-run
 - sp5-framework/performance/performance-management
 - vsphere/object-types/vm/vm-alerts
 source:
