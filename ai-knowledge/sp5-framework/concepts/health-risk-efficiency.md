@@ -7,8 +7,8 @@
 - So there is no single health score. The definition of health (present health, risk, efficiency, below) is separate from the action of checking it: the health check runs availability, performance and security on one object and reads capacity as future health, with configuration as the drill-down ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Health maps to the pillars of operations and splits into three metrics: health, risk and efficiency. Health and risk are read at present time, efficiency in the future time.
 - Inventory is left out: it describes the environment, not its health.
-![Environment: inventory. Health: performance, availability, security. Risk: capacity, configuration, compliance. Efficiency: cost, sustainability](images/health-risk-efficiency-pillar-grouping-diagram.png)
-- The author's drawing of 2026-12-23 sets two times. Health at present time holds Health (availability, performance) and Risk (security, compliance). Health in the future time holds Efficiency (capacity, value). The image above is older and differs: it puts capacity under risk.
+![Health at present time: Health (availability, performance) and Risk (security, compliance). Health in the future time: Efficiency (capacity, value)](images/health-risk-efficiency-pillar-grouping-diagram.png)
+- The author's drawing of 2026-12-23 sets two times. Health at present time holds Health (availability, performance) and Risk (security, compliance). Health in the future time holds Efficiency (capacity, value).
 
 ## Health at present time
 - Two groups, asked in this order: Health, then Risk. The three questions of the health check: is it up, is it fast, is it safe.
@@ -93,7 +93,6 @@ source:
   path: 'Your Private Cloud > SP5 Framework > Health'
 corrections: []
 review_notes:
-- "Image health-risk-efficiency-pillar-grouping-diagram: shows the older grouping (capacity under risk, security under health). Redraw it from the author's drawing of 2026-12-23: Health (availability, performance), Risk (security, compliance), Efficiency (capacity, value)."
 - "Configuration: the drawing of 2026-12-23 does not place it. It is read inside each pillar and feeds risk; confirm with the author."
 status: draft
 ```

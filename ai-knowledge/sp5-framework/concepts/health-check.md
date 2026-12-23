@@ -95,7 +95,7 @@ flowchart TD
 - "Health check and troubleshooting are the same thing" → troubleshooting starts from a known problem and asks why; the health check first finds out whether there is a problem.
 - "The VM is slow: run its health check" → a complaint is reactive. Start the troubleshooting flow ([`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md)).
 - "No alert fired, so the object is healthy" → alerts are guard rails for what humans miss; most risk and waste never raise one.
-- "Performance is green, so the object is healthy" → availability, security and capacity are checked separately; up and fast today is not safe, and says nothing about the risk ahead (capacity).
+- "Performance is green, so the object is healthy" → availability, security and capacity are checked separately; up and fast today is not safe, and says nothing about capacity in the future.
 
 ## Metadata
 ```yaml
