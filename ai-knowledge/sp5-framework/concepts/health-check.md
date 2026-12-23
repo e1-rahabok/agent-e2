@@ -31,11 +31,11 @@ flowchart TD
     subgraph PF["2. Is it fast? Performance"]
       P1[Contention] --> P2[Consumption] --> P3[Configuration] --> P4[Known bug] --> P5[Log]
     end
-    subgraph SC["3. Is it safe? Risk: security and compliance"]
+    subgraph SC["3. Is it safe? Security and compliance"]
       S1[Configuration] --> S2[Known bug] --> S3[Log]
     end
   end
-  subgraph FH["Health in the future time: efficiency"]
+  subgraph FH["Health in the future time: will it be enough?"]
     subgraph CP["Capacity"]
       C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Efficiency]
     end
@@ -53,7 +53,7 @@ flowchart TD
 - Is it up? Availability first: a system that is down has no performance problem and cannot be attacked.
 - Is it fast? Up does not mean fast. Contention belongs here, and only here.
 - Is it safe? Running well does not mean safe. Safe is the question of risk: security and compliance. Risk belongs to the present time although it concerns the future, because the check must anticipate and prevent; a check that only reacts is not management.
-- Capacity sits under future health, in the efficiency group. It is not a fourth step after "safe". A healthy present does not mean a healthy future. Efficiency (waste) is read here.
+- Capacity sits under future health. It is not a fourth step after "safe". A healthy present does not mean a healthy future. Efficiency (waste) is read here.
 - Capacity reads performance. If the object struggles to serve its current load, it cannot take more, so its practical capacity is 0. The contention itself is measured under Is it fast?; capacity does not measure it again.
 - Capacity at 0% means writes fail and the object goes down. That failure is an availability failure and is found under Is it up?; it is not a reason to put capacity before the other steps.
 - Within each pillar, the what before the why: establish the fact, then explain it.
@@ -72,7 +72,7 @@ flowchart TD
 - The VCF Operations dashboards for the daily check: after 1.0.
 
 ## Interpretation
-- Three verdicts, read separately: health (availability, performance), risk (security, compliance) and efficiency (capacity). Health and risk are read at present time, efficiency in the future time. Never one score ([`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md)).
+- Two times, read separately: present health (availability, performance, security and compliance) and future health (capacity). Never one score ([`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md)).
 - Each failed step names the KPI or model, its band, and the troubleshooting flow it opens.
 - Release 1.0 checks performance and capacity on every object, and availability on the cluster only (cluster state and HA failover capacity). VM and ESXi availability, the availability flows and every security step (compliance included) are a future phase: state them as not checked.
 

@@ -216,7 +216,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
   - File: [`sp5-framework/concepts/health-check`](sp5-framework/concepts/health-check.md)
 - **Framework**: How IT operations are managed: policy, pillars, process, people, platform. The SP5 framework; ITIL and COBIT are other frameworks.
   - File: [`sp5-framework/concepts/overview`](sp5-framework/concepts/overview.md)
-- **Future health**: Health in the future time: Efficiency, which holds capacity. Risk is read at present time.
+- **Future health**: Health in the future, the potential: will it be enough? Capacity.
 - **Green zone**: The change window: the agreed time when approved changes, deployments and patches may enter production. Downtime inside it is excluded from Operational Availability.
   - Also called: Change window, maintenance window, authorized execution window
   - File: [`sp5-framework/concepts/sla-metrics`](sp5-framework/concepts/sla-metrics.md)
@@ -230,7 +230,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
 - **Leading indicator, lagging indicator**: Leading: underlying metric read in insights. Lagging: customer-facing metric used in alerts.
 - **Notification**: How VCF Operations pushes an alert to a person at once, by email or mobile: red alerts only (urgent and important). An orange alert stays in the NOC alert list; an insight is read on a dashboard.
   - File: [`sp5-framework/outputs/alerts-and-insights`](sp5-framework/outputs/alerts-and-insights.md)
-- **Present health**: Health at present time: Health (availability, performance) and Risk (security, compliance).
+- **Present health**: Health now, the actual state: is it up, is it fast, is it safe.
   - Also called: Health
   - File: [`sp5-framework/concepts/health-risk-efficiency`](sp5-framework/concepts/health-risk-efficiency.md)
 - **Prevention window**: Time between the operations team knowing of a problem (insight) and customers noticing it (alert).

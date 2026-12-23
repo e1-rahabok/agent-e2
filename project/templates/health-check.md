@@ -16,7 +16,7 @@ flowchart TD
   subgraph SC["3. Is it safe? Security and compliance"]
     S1[Configuration] --> S2[Known bug] --> S3[Log]
   end
-  subgraph CP["Capacity, future health: efficiency"]
+  subgraph CP["Capacity, future health"]
     C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Efficiency]
   end
   A4 --> P1
@@ -38,7 +38,7 @@ Order: availability, performance, safe; capacity is read as future health, not a
 - Availability first: a system that is down has no performance problem. Then performance, then risk, then efficiency.
 
 ## Interpretation
-- Present health, risk and efficiency are read separately, never as one score.
+- Present health and future health are read separately, never as one score.
 
 ## Misconceptions
 - Wrong conclusion → correct conclusion.

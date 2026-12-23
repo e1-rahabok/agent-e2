@@ -56,7 +56,7 @@ Order: availability, performance, security, capacity; within each pillar the wha
 - Efficiency last: work done when there is no problem and no risk.
 
 ## Interpretation
-- Present health, risk and efficiency are read separately, never as one score.
+- Present health and future health are read separately, never as one score.
 - Cluster Performance red with low Cluster Consumption → contention from imbalance, limits, resource pools or storage; not from load. Step 5, then the cluster flow.
 - Cluster Risk red alone does not close the cluster: it is a leading indicator.
 

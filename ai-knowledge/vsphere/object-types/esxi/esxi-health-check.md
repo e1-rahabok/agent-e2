@@ -67,7 +67,7 @@ Order: availability, performance, security, capacity; within each pillar the wha
 - Capacity last and short: a host is sized as part of its cluster, so only the memory state and a hot host are read here.
 
 ## Interpretation
-- Present health, risk and efficiency are read separately, never as one score.
+- Present health and future health are read separately, never as one score.
 - ESXi Performance red with low utilization → contention from something other than load: limits, NUMA placement, a noisy VM, storage below the host.
 - ESXi Performance green with high utilization → the host works hard and serves its VMs; a capacity question, not a performance one.
 
