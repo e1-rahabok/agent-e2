@@ -35,7 +35,7 @@ Order: availability, performance, safe; capacity is read as future health, not a
 - Not checked in 1.0: security and compliance (future phase).
 
 ## Order rationale
-- Availability first: a system that is down has no performance problem. Then performance, then risk, then efficiency.
+- Availability first: a system that is down has no performance problem. Then performance, then capacity, then efficiency.
 
 ## Interpretation
 - Present health and future health are read separately, never as one score.

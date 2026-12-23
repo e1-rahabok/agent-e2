@@ -81,7 +81,7 @@ Order: availability, performance, security, capacity; within each pillar the wha
 - "Host Ready is low, so every VM is fine" → it is an average. Check the worst VM.
 - "Demand 130%, so the host is overloaded" → check Core Utilization, Thread Utilization and VM contention.
 - "Host memory Consumed at 95%, so add memory" → check balloon, swap-in and worst VM memory Latency.
-- "The host is up and ESXi Performance is green, so it is healthy" → health at present time only; risk (security, compliance, configuration) and capacity are read separately.
+- "The host is up and ESXi Performance is green, so it is healthy" → health at present time only; safety (security, compliance, configuration) is part of present health, and capacity is read separately under future health.
 - "Every host is below the 80% esxtop ceiling, so nothing to do" → the ceiling is for normal operation. Multiply by N / (N - 1) for the load after one host is lost; HA admission control does not warn, because it counts reservations, not usage.
 - "Hosts are busy, so add a host now" → high utilization with no VM waiting is not a defect; the reason to add capacity is the load after a failure, decided in the cluster check.
 

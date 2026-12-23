@@ -52,8 +52,8 @@ flowchart TD
 - The chart is the full design. Release 1.0 checks performance and capacity on every object and availability on the cluster only (see Interpretation).
 - Is it up? Availability first: a system that is down has no performance problem and cannot be attacked.
 - Is it fast? Up does not mean fast. Contention belongs here, and only here.
-- Is it safe? Running well does not mean safe. Safe is the question of risk: security and compliance. Risk belongs to the present time although it concerns the future, because the check must anticipate and prevent; a check that only reacts is not management.
-- Capacity sits under future health. It is not a fourth step after "safe". A healthy present does not mean a healthy future. Efficiency (waste) is read here.
+- Is it safe? Running well does not mean safe. Safe is the question of security and compliance. Risk belongs to the present time although it concerns the future, because the check must anticipate and prevent; a check that only reacts is not management.
+- Capacity sits under future health. It is not a fourth step after "safe". A healthy present does not mean a healthy future. Efficiency (waste) is read after capacity.
 - Capacity reads performance. If the object struggles to serve its current load, it cannot take more, so its practical capacity is 0. The contention itself is measured under Is it fast?; capacity does not measure it again.
 - Capacity at 0% means writes fail and the object goes down. That failure is an availability failure and is found under Is it up?; it is not a reason to put capacity before the other steps.
 - Within each pillar, the what before the why: establish the fact, then explain it.
