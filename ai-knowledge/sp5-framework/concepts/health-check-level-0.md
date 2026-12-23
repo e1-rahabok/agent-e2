@@ -8,7 +8,7 @@
 - Arrow: one arrow, from Now to Future.
 - Is it safe? stays under Present Health: see the Note.
 - The order and the reason for each step are in [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks; this file does not restate them.
-- Configuration is not drawn: it is read inside each pillar ([`sp5-framework/concepts/health-check`](health-check.md)).
+- Configuration is not drawn: it is the fifth check of a health check, below the drawing ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Release 1.0 checks performance and capacity on every object, and availability on the cluster only. Security and compliance are a future phase.
 
 ## Diagram
@@ -95,6 +95,6 @@ source:
 corrections: []
 review_notes:
 - "The drawing writes 'Is is up?'; the file reads 'Is it up?'. Confirm with the owner of the drawing."
-- "The drawing does not place Configuration. It is read inside each pillar; confirm with the owner of the drawing."
+- "The drawing does not place Configuration. It is the fifth check of a health check, after capacity."
 status: draft
 ```

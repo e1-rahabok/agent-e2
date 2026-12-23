@@ -12,8 +12,9 @@
 ```mermaid
 flowchart TD
   S1[1. Availability Check] --> S2[2. Performance Check]
-  S2 --> S3[3. Configuration]
+  S2 --> S3[3. Security and Compliance Check]
   S3 --> S4[4. Capacity Check]
+  S4 --> S5[5. Configuration Check]
 ```
 
 ## Principle
@@ -23,18 +24,18 @@ flowchart TD
 - The VM is the virtual motherboard. Run queue, page-outs and disk queue inside the guest belong to the Guest OS layer. See [`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md).
 
 ## Checks, in order
-Order: availability, performance, security, capacity; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
+Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
 1. Availability (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-availability`](vm-availability.md). → step 2.
 2. Performance: VM Performance (%) (VirtualMachine). Combines the VM contention metrics into one KPI with colour bands. Start here at scale ([`vsphere/object-types/vm/vm-performance`](vm-performance.md)). Green → step 3. Yellow or worse → read the sub-metrics in the reading order of that file (section Reading order when the score is not green): CPU, memory, storage and network contention, then consumption → [`vsphere/object-types/vm/vm-performance`](vm-performance.md). → step 3.
-3. Configuration (VirtualMachine). [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md). Also the drill-down when an earlier step failed: a configuration issue can cause an availability, performance or security problem, and known bugs are mostly configuration (older version, incompatible settings). Limits, shares and reservations explain contention the host does not cause ([`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md)). vMotion stun time: [`vsphere/object-types/vm/vmotion`](vmotion.md). → step 4.
-4. Capacity: sizing (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-capacity`](vm-capacity.md): consumption sizes the VM, and waste is read there.
-- Not checked in 1.0: security and compliance (future phase).
+3. Security and compliance (VirtualMachine). Future, after 1.0. State what was not checked. → step 4.
+4. Capacity: sizing (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-capacity`](vm-capacity.md): consumption sizes the VM, and waste is read there. → step 5.
+5. Configuration (VirtualMachine). [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md). The minor items the first four checks do not cover, for example a configured guest operating system that does not match the one installed. Also read it when an earlier step failed: a configuration issue can cause an availability, performance or security problem, and known bugs are mostly configuration (older version, incompatible settings). Limits, shares and reservations explain contention the host does not cause ([`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md)). vMotion stun time: [`vsphere/object-types/vm/vmotion`](vmotion.md).
 
 ## Order rationale
 - Availability first: a VM that is down has no performance problem.
 - Contention before consumption (read in the VM Performance file): consumption sizes the VM; it does not show whether the VM suffers.
 - No Guest OS step: the Guest OS is a separate realm. The hypervisor neither sees nor controls its run queue, disk queue or page-outs, so they do not decide the health of the VM. The Guest OS is checked as its own object.
-- Capacity last: sizing the VM is done when there is no problem.
+- Capacity after availability, performance and security: sizing the VM is done when there is no problem. Configuration last: the first four checks cover most of it.
 
 ## Interpretation
 - Present health and future health are read separately, never as one score.

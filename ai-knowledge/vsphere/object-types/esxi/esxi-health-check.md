@@ -11,8 +11,9 @@
 ```mermaid
 flowchart TD
   S1[1. Availability Check] --> S2[2. Performance Check]
-  S2 --> S3[3. Configuration review]
+  S2 --> S3[3. Security and Compliance Check]
   S3 --> S4[4. Capacity Check]
+  S4 --> S5[5. Configuration Check]
   S4 -.->|CPU headroom| D4["Does this ESXi host have CPU headroom?"]
   S4 -->|hand over| H4["vSphere cluster: health check"]
   click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
@@ -26,14 +27,14 @@ flowchart TD
 - Host utilization is capacity, not performance. A host can run at high utilization with no VM waiting, and VMs can wait on a lightly utilized host.
 
 ## Checks, in order
-Order: availability, performance, security, capacity; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
+Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
 1. Availability (HostSystem). Read it in [`vsphere/object-types/esxi/esxi-availability`](esxi-availability.md). → step 2.
 2. Performance: ESXi Performance (%) (HostSystem). One score from the 8 VM contention sub-metrics (worst VM and 90th percentile of Ready, Co-stop, memory latency, disk latency) and the host's bad network packets, each against its `kpi` row in `catalog/thresholds-performance` (rows with esxi-performance as `kb`). See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md). Then read the sub-metrics that fail, and consumption, in the reading order of that file (section Reading order when the score is not green) → [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md). → step 3.
-3. Configuration (HostSystem). [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md). Also the drill-down when an earlier step failed: a configuration issue can cause an availability, performance or security problem, and known bugs are mostly configuration (older version, incompatible settings). Power management and BIOS settings change what utilization means ([`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). Hypervisor overhead (vSAN, NSX, kernel): [`vsphere/architecture/overhead`](../../architecture/overhead.md). → step 4.
-4. Capacity (HostSystem). Read it in [`vsphere/object-types/esxi/esxi-capacity`](esxi-capacity.md): two host-level signals only. CPU headroom of this host → [`vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom`](../../technology/cpu/decision-tree/host-cpu-capacity-headroom.md). Then hand over to the cluster, because a host is sized as part of its cluster → [`vsphere/object-types/cluster/cluster-health-check`](../cluster/cluster-health-check.md), its capacity step (Cluster Consumption and Cluster Risk).
+3. Security and compliance (HostSystem). Future, after 1.0. State what was not checked. → step 4.
+4. Capacity (HostSystem). Read it in [`vsphere/object-types/esxi/esxi-capacity`](esxi-capacity.md): two host-level signals only. CPU headroom of this host → [`vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom`](../../technology/cpu/decision-tree/host-cpu-capacity-headroom.md). Then hand over to the cluster, because a host is sized as part of its cluster → [`vsphere/object-types/cluster/cluster-health-check`](../cluster/cluster-health-check.md), its capacity step (Cluster Consumption and Cluster Risk). → step 5.
+5. Configuration (HostSystem). [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md). The minor items the first four checks do not cover. Also read it when an earlier step failed: a configuration issue can cause an availability, performance or security problem, and known bugs are mostly configuration (older version, incompatible settings). Power management and BIOS settings change what utilization means ([`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). Hypervisor overhead (vSAN, NSX, kernel): [`vsphere/architecture/overhead`](../../architecture/overhead.md).
 
 - Waste (wastage, reclamation) is not part of the ESXi health check: VMs move between hosts by DRS and HA, so waste is read on the cluster and its VMs ([`vsphere/object-types/cluster/cluster-health-check`](../cluster/cluster-health-check.md)).
-- Not checked in 1.0: security and compliance (future phase).
 
 ## Order rationale
 - Availability first: a host that is down has no performance problem. Then performance, then capacity; waste is read on the cluster.
