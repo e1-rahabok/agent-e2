@@ -206,7 +206,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
 ### Operations management
 
 - **Compliance**: Settings measured against internal policy, industry benchmarks and regulation; binary.
-  - Not to confuse with Security: security covers live threats and activity, and a security issue is present and urgent; a non-compliant setting is risk (future health) until it is exploited or exposed.
+  - Not to confuse with Security: security covers live threats and activity, and a security issue is present and urgent; a non-compliant setting is risk until it is exploited or exposed.
   - File: [`sp5-framework/concepts/overview`](sp5-framework/concepts/overview.md)
 - **Decision tree**: A flow that answers one operational question (can it, should it, how much) and ends in a choice to act, with its reason. Folder `decision-tree/`.
   - Not to confuse with Health check: a decision tree answers one question, usually on one pillar; a health check covers every pillar of one object and may read a decision tree's result as one step.
@@ -216,8 +216,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
   - File: [`sp5-framework/concepts/health-check`](sp5-framework/concepts/health-check.md)
 - **Framework**: How IT operations are managed: policy, pillars, process, people, platform. The SP5 framework; ITIL and COBIT are other frameworks.
   - File: [`sp5-framework/concepts/overview`](sp5-framework/concepts/overview.md)
-- **Future health**: Risk: no problem yet; security exposure, compliance, configuration, capacity.
-  - Also called: Risk
+- **Future health**: Health in the future time: Efficiency, which holds capacity and value. Risk is read at present time.
 - **Green zone**: The change window: the agreed time when approved changes, deployments and patches may enter production. Downtime inside it is excluded from Operational Availability.
   - Also called: Change window, maintenance window, authorized execution window
   - File: [`sp5-framework/concepts/sla-metrics`](sp5-framework/concepts/sla-metrics.md)
@@ -231,7 +230,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
 - **Leading indicator, lagging indicator**: Leading: underlying metric read in insights. Lagging: customer-facing metric used in alerts.
 - **Notification**: How VCF Operations pushes an alert to a person at once, by email or mobile: red alerts only (urgent and important). An orange alert stays in the NOC alert list; an insight is read on a dashboard.
   - File: [`sp5-framework/outputs/alerts-and-insights`](sp5-framework/outputs/alerts-and-insights.md)
-- **Present health**: Real problems now: availability, performance, security incidents.
+- **Present health**: Health at present time: Health (availability, performance) and Risk (security, compliance).
   - Also called: Health
   - File: [`sp5-framework/concepts/health-risk-efficiency`](sp5-framework/concepts/health-risk-efficiency.md)
 - **Prevention window**: Time between the operations team knowing of a problem (insight) and customers noticing it (alert).

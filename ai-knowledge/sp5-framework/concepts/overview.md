@@ -82,7 +82,7 @@
   - Security management is operational, proactive and dynamic. It keeps the confidentiality, integrity and availability (the CIA triad) of hosts, storage fabrics and workloads against zero-day exploits, unauthorized access and runtime threats.
   - Compliance management is structural, declarative and driven by governance. It enforces verifiable configuration baselines against internal policy, industry benchmarks (CIS Benchmarks, VMware security configuration guides) and regulation (PCI DSS, MAS Technology Risk Management, ISO 27001).
 - A security issue is more urgent: a non-compliant setting is being exploited, or it is exposed on a public network. That is present health.
-- Not every non-compliant setting raises a security alert: that would flood the team. A non-compliant setting is risk (future health) until it is exploited or exposed.
+- Not every non-compliant setting raises a security alert: that would flood the team. A non-compliant setting is risk until it is exploited or exposed.
 - Security covers attacks, by insiders or outsiders: track malicious activity such as misuse of administrator accounts or denial of service.
 - Compliance covers settings that expose loopholes or must meet a standard. It is close to configuration: you comply by controlling configuration values.
 - Compliance is measured continuously, against internal and industry standards.

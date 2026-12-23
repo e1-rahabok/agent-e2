@@ -1,7 +1,7 @@
 # Health check
 
 ## Definition
-- A check of one object across every pillar: is it up, is it fast, is it safe (present health), then capacity (future health, a risk). The what: is the object healthy, at risk, or wasteful.
+- A check of one object across every pillar: is it up, is it fast, is it safe (health at present time; safe is the question of risk), then capacity (health in the future time). The what: is the object healthy, at risk, or wasteful.
 - Always on an object type: VM, ESXi host, cluster, datastore, vSAN cluster, VCF Operations itself. Never on a technology: CPU, memory, storage and network are parts of an object, read inside its health check (VM CPU contention is a step of the VM health check).
 - Never on one pillar. Health is a property of the object; a pillar is one aspect of it. A capacity-only check misses a cluster that has room for 50 VMs and has lost HA; a performance-only check misses a host that runs fast on an unsupported version.
 - Proactive: no complaint and no alert starts it. Two types: the check by the system, daily, not weekly; and the check by a human, a VMware System Admin, ideally twice a day (start of the working day, before leaving the office), who adds a weekly and a monthly cadence with a longer data range. A check also runs on request (before a change, after a migration, on an estate seen for the first time). Cadence: [`sp5-framework/concepts/proactive-operations`](proactive-operations.md).
@@ -24,18 +24,18 @@
 ```mermaid
 flowchart TD
   S0([Health check of one object]) --> A1
-  subgraph PH["Present health"]
+  subgraph PH["Health at present time"]
     subgraph AV["1. Is it up? Availability"]
       A1[Log] --> A2[Saturation] --> A3[Configuration] --> A4[Known bug]
     end
     subgraph PF["2. Is it fast? Performance"]
       P1[Contention] --> P2[Consumption] --> P3[Configuration] --> P4[Known bug] --> P5[Log]
     end
-    subgraph SC["3. Is it safe? Security and compliance"]
+    subgraph SC["3. Is it safe? Risk: security and compliance"]
       S1[Configuration] --> S2[Known bug] --> S3[Log]
     end
   end
-  subgraph FH["Future health: risk"]
+  subgraph FH["Health in the future time: efficiency"]
     subgraph CP["Capacity"]
       C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Efficiency]
     end
@@ -52,8 +52,8 @@ flowchart TD
 - The chart is the full design. Release 1.0 checks performance and capacity on every object and availability on the cluster only (see Interpretation).
 - Is it up? Availability first: a system that is down has no performance problem and cannot be attacked.
 - Is it fast? Up does not mean fast. Contention belongs here, and only here.
-- Is it safe? Running well does not mean safe. Safe covers security and compliance.
-- Capacity sits under future health, as a risk. It is not a fourth step after "safe". A healthy present does not mean a healthy future. Efficiency (waste) is read here.
+- Is it safe? Running well does not mean safe. Safe is the question of risk: security and compliance. Risk belongs to the present time although it concerns the future, because the check must anticipate and prevent; a check that only reacts is not management.
+- Capacity sits under future health, in the efficiency group with value. It is not a fourth step after "safe". A healthy present does not mean a healthy future. Efficiency (waste) is read here.
 - Capacity reads performance. If the object struggles to serve its current load, it cannot take more, so its practical capacity is 0. The contention itself is measured under Is it fast?; capacity does not measure it again.
 - Capacity at 0% means writes fail and the object goes down. That failure is an availability failure and is found under Is it up?; it is not a reason to put capacity before the other steps.
 - Within each pillar, the what before the why: establish the fact, then explain it.
@@ -66,13 +66,13 @@ flowchart TD
 
 ## Running the daily check
 - Top down: clusters first, worst first; then the hosts of a failing cluster; then its VMs. A parent's verdict tells where to look next.
-- Stop rule: an availability failure stops that object's check, because a down object has no performance or capacity to read. A performance failure opens its troubleshooting flow; the check then goes on to the other pillars. Capacity is read as future health, once the object is up.
+- Stop rule: an availability failure stops that object's check, because a down object has no performance or capacity to read. A performance failure opens its troubleshooting flow; the check then goes on to the other pillars. Capacity is read as health in the future time, once the object is up.
 - Inside performance, the same order on every object: the KPI, the failing sub-metric, consumption, configuration.
 - About 5 minutes when there is no problem.
 - The VCF Operations dashboards for the daily check: after 1.0.
 
 ## Interpretation
-- Three verdicts, read separately: present health, risk (future health) and efficiency. Never one score ([`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md)).
+- Three verdicts, read separately: health (availability, performance), risk (security, compliance) and efficiency (capacity, value). Health and risk are read at present time, efficiency in the future time. Never one score ([`sp5-framework/concepts/health-risk-efficiency`](health-risk-efficiency.md)).
 - Each failed step names the KPI or model, its band, and the troubleshooting flow it opens.
 - Release 1.0 checks performance and capacity on every object, and availability on the cluster only (cluster state and HA failover capacity). VM and ESXi availability, the availability flows and every security step (compliance included) are a future phase: state them as not checked.
 
