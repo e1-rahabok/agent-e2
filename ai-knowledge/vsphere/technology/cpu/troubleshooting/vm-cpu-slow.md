@@ -13,7 +13,7 @@ flowchart TD
   S2 -->|all green| TW[Windows slow]
   S2 -->|all green| TL[Linux slow]
   S2 -->|any not green| S3[3. Limit]
-  S3 --> S4[4. Host Thread and Core Utilization]
+  S3 --> S4[4. Host Thread Utilization]
   S4 -->|busy| TE
   S4 -->|busy| S5[5. Share]
   S4 -->|somewhat busy| S6[6. VM size and NUMA]
@@ -34,6 +34,7 @@ Step 1 and step 2 are the two readings of the VM. Do step 1, then step 2 also wh
 
 1. Consumption (VirtualMachine).
    - Read VM CPU Usage and VM CPU Run (the row `VirtualMachine/CPU Run`, VM CPU Net Run, 5-minute average) and compare them. See [`vsphere/technology/cpu/metrics/virtual-motherboard/net-run`](../metrics/virtual-motherboard/net-run.md) and [`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../metrics/comparisons/consumption-metrics.md).
+   - Run and Net Run are fairly similar: vSphere names it Run, VCF Operations names it Net Run.
    - If VM CPU Usage is far below VM CPU Run, the CPU clock speed is the issue: power saving and Hyper-Threading lower Usage. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). The example and the reading are in [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](run-vs-used-gap.md).
    - If VM CPU Run is above 95% (the row CPU Run of VM Performance (%)), the VM itself is too small.
    - Go to → step 2 in all cases, to read the contention.
@@ -51,12 +52,11 @@ Step 1 and step 2 are the two readings of the VM. Do step 1, then step 2 also wh
    - If VM CPU Latency is near 0% and VM CPU Ready is high, suspect a limit. Reason: VM CPU Latency leaves out the time that a limit holds back.
    - If the VM has no limit, read the limits of its parent pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its limit check.
    - Go to → step 4.
-4. Host Thread and Core Utilization (HostSystem).
-   - Find the host that ran the VM in the slow period. Read its ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)) and ESXi CPU Core Utilization ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
-   - Compare them with the host CPU symptom rows in `catalog/thresholds-alerts` and the row host-cpu-cores-free in `catalog/thresholds-capacity`.
-   - If the host is busy by the symptom rows, the host is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). Then → step 5.
-   - If the host has free cores by the row host-cpu-cores-free, the host is not the cause. The cause is in the resource pool or in the VM. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Then → step 6.
-   - If the host is between the two, it is somewhat busy: the imbalance or spread out pockets of free cores can be the cause. Free cores can sit on different compute tiles. Many large VMs relative to an AMD EPYC CCD or an Intel Xeon compute tile add to it. → step 6.
+4. Host Thread Utilization (HostSystem).
+   - Find the host that ran the VM in the slow period. Read its ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)) and compare it with the rows flow-vm-host-busy and flow-vm-host-free in `catalog/thresholds-performance`. Core Utilization is not used here.
+   - If the host is busy (the row flow-vm-host-busy), the host is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). Then → step 5.
+   - If the host is free (the row flow-vm-host-free), the host is not the cause. The cause can be in the resource pool or in the VM. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Then → step 6. Skip step 5: shares act only on a busy host.
+   - If the host is between the two rows, it is somewhat busy, which reads as grey: the imbalance or spread out pockets of free threads can be the cause. Free threads can sit on different compute tiles. Many large VMs relative to an AMD EPYC CCD or an Intel Xeon compute tile add to it. → step 6.
 5. Share (VirtualMachine).
    - Do this step only when step 4 found a busy host. Reason: shares act only under contention, and only on the CPU that the reservations leave. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
    - Read the CPU shares of the VM, and compare them with the other VMs of the host. The shares of a VM follow its configured size, so a much larger VM gets more CPU time.
@@ -105,7 +105,7 @@ Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](.
 - "Contention and Latency are the same" → only before Aria Operations 8.18.
 - "Use Latency as the KPI" → too volatile. Use Ready.
 - "High Ready, so add vCPUs" → more vCPUs make co-scheduling harder and can raise Ready and Co-stop.
-- "The host is overcommitted, so that is the cause" → overcommit is a ratio on paper. The host's Thread and Core Utilization and the Ready of its VMs show whether VMs waited.
+- "The host is overcommitted, so that is the cause" → overcommit is a ratio on paper. The host's Thread Utilization and the Ready of its VMs show whether VMs waited.
 - "Shares guarantee CPU" → shares act only under contention. A reservation is the guarantee.
 - "Within one NUMA node, so size is cleared" → a large VM within one node still sees Ready and Co-stop; spanning nodes makes it worse.
 - "CPU affinity gives the VM its own cores" → it limits where the VM runs and reserves nothing.
@@ -135,7 +135,6 @@ internal_derive:
 - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
 - vsphere/technology/cpu/metrics/virtual-motherboard/overlap
 - vsphere/technology/cpu/metrics/host/utilization
-- vsphere/technology/cpu/metrics/host/core-utilization
 - vsphere/object-types/vm/vm-performance
 - vsphere/architecture/resource-controls
 - sp5-framework/performance/noisy-neighbour
