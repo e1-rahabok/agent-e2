@@ -82,6 +82,10 @@
 - Monitor vMotion separately, with the other broad infrastructure capabilities: NSX Edge, vSAN resync, the physical network.
 - For vMotion, track the maximum stun time across all vMotions in the whole environment. A rising maximum is a leading indicator of performance degradation.
 
+## Reading order when the score is not green
+- Contention flow: [`vsphere/object-types/cluster/cluster-slow`](cluster-slow.md). Then read the balance between hosts.
+1. Performance, balance (ClusterComputeResource). Imbalance between hosts: a hot host causes contention while cluster totals stay low ([`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../../technology/cpu/metrics/cluster/inter-host-imbalance.md)). DRS Score measures execution efficiency (VM happiness), not contention ([`vsphere/object-types/cluster/configuration/drs-migration-levels`](configuration/drs-migration-levels.md)).
+
 ## Misconceptions
 - "Cluster KPI = average VM KPI" → different purpose and metrics: depth and breadth across VMs, plus the host network.
 - "Cluster Performance is green, so no VM suffers" → the worst-VM rows tolerate more than the percentile rows; open the sub-metrics.

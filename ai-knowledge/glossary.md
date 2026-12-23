@@ -232,7 +232,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
   - File: [`sp5-framework/outputs/alerts-and-insights`](sp5-framework/outputs/alerts-and-insights.md)
 - **Present health**: Health now, the actual state: is it up, is it fast, is it safe.
   - Also called: Health
-  - File: [`sp5-framework/concepts/health-risk-efficiency`](sp5-framework/concepts/health-risk-efficiency.md)
+  - File: [`sp5-framework/concepts/health-check`](sp5-framework/concepts/health-check.md)
 - **Prevention window**: Time between the operations team knowing of a problem (insight) and customers noticing it (alert).
 - **Primary metric, secondary metric**: Primary: the what of one use case, usually 0-100% and colour coded (VM Performance (%), Capacity Remaining (%)); read in monitoring. Secondary: the why, the possible causes of the primary value; read in troubleshooting.
   - File: [`sp5-framework/observability/triple-see-method`](sp5-framework/observability/triple-see-method.md)

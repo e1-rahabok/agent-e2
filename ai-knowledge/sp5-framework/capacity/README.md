@@ -16,13 +16,13 @@
 |---|---|---|---|
 | Availability | HA hosts, DR load, maintenance: taken out of supply | Room to lose a host | HA design, admission control, availability metrics |
 | Performance | Cluster Performance (%): the override | Overcommit, VM size, imbalance: the chance of contention | Contention metrics, KPI design, noisy neighbour |
-| Value | The price, which sets the overcommit ratio | Waste: efficiency work | Cost, price, chargeback |
+| Value | The price, which sets the overcommit ratio | Waste: read inside capacity | Cost, price, chargeback |
 
 - Availability: the planned part (HA host, DR, maintenance) is subtracted from total capacity as availability protection ([`sp5-framework/capacity/supply`](supply.md), section Usable capacity). Admission control and cluster state are availability mechanisms that capacity reads as a gate ([`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../vsphere/object-types/cluster/concepts/admission-control-and-cluster-state.md)). Actual and Operational Availability (%) are availability metrics ([`sp5-framework/concepts/sla-metrics`](../concepts/sla-metrics.md)).
 - Performance: a cluster that cannot serve its current VMs is full, whatever its utilization. Capacity reads the KPI; its design and its contention metrics stay in performance ([`sp5-framework/performance/performance-kpi-design`](../performance/performance-kpi-design.md), [`sp5-framework/performance/noisy-neighbour`](../performance/noisy-neighbour.md)).
 - How each of the two pillars reads the same utilization: [`sp5-framework/concepts/performance-vs-capacity`](../concepts/performance-vs-capacity.md).
 - Cluster Risk (%) is a leading indicator for both pillars: overcommit, monster VM, reservation, the hottest host ([`vsphere/object-types/cluster/models/cluster-risk`](../../vsphere/object-types/cluster/models/cluster-risk.md)).
-- Value: the class of service ties price to the overcommit ratio ([`sp5-framework/concepts/class-of-service`](../concepts/class-of-service.md)). Waste is read in the efficiency work ([`sp5-framework/concepts/health-risk-efficiency`](../concepts/health-risk-efficiency.md)).
+- Value: the class of service ties price to the overcommit ratio ([`sp5-framework/concepts/class-of-service`](../concepts/class-of-service.md)). Waste is read inside capacity ([`sp5-framework/concepts/health-check`](../concepts/health-check.md), section Future health).
 
 ## Two stages: planning and running
 | Aspect | Planning stage | Running stage |
@@ -184,7 +184,7 @@ related:
 - sp5-framework/concepts/performance-vs-capacity
 - sp5-framework/concepts/sla-metrics
 - sp5-framework/concepts/class-of-service
-- sp5-framework/concepts/health-risk-efficiency
+- sp5-framework/concepts/health-check
 - vsphere/object-types/cluster/models/cluster-risk
 - vsphere/object-types/cluster/models/close-for-business
 - vsphere/object-types/cluster/concepts/admission-control-and-cluster-state

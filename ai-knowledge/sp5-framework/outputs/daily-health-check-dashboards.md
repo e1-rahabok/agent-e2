@@ -4,7 +4,7 @@
 - The daily health check is the second proactive view, after the NOC live screen. It is read at the start of each day.
 - Level 2 and Level 1 run it at first. As Level 1 gains confidence, they run it at the start of each shift; 24/7 operations have 2-3 shifts, so the dashboard is used several times a day.
 - It aims to reduce alerts by finding the issues underneath them. Reading it needs knowledge of how the private cloud performs and of what happens that day that can affect performance and security.
-- Order of the check: [`sp5-framework/concepts/health-check`](../concepts/health-check.md), section Order of checks; present health and future health: [`sp5-framework/concepts/health-risk-efficiency`](../concepts/health-risk-efficiency.md); the steps: the object health checks, such as [`vsphere/object-types/cluster/cluster-health-check`](../../vsphere/object-types/cluster/cluster-health-check.md).
+- Order of the check: [`sp5-framework/concepts/health-check`](../concepts/health-check.md), section Order of checks; present health and future health: [`sp5-framework/concepts/health-check`](../concepts/health-check.md); the steps: the object health checks, such as [`vsphere/object-types/cluster/cluster-health-check`](../../vsphere/object-types/cluster/cluster-health-check.md).
 
 ## Morning routine
 - A list of alerts or complaints does not show the big picture.
@@ -53,7 +53,7 @@ internal_derive:
 - sp5-framework/outputs/system-engagement
 related:
 - sp5-framework/outputs/alerts-and-insights
-- sp5-framework/concepts/health-risk-efficiency
+- sp5-framework/concepts/health-check
 - vsphere/object-types/vm/vmotion
 - sp5-framework/observability/input-types
 source:

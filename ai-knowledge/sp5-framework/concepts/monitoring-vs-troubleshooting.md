@@ -104,7 +104,6 @@ related:
 - sp5-framework/performance/performance-management
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - sp5-framework/concepts/proactive-operations
-- sp5-framework/concepts/health-risk-efficiency
 - sp5-framework/observability/input-types
 - vsphere/object-types/vm/vmotion
 images:

@@ -151,7 +151,6 @@ internal_derive:
 related:
 - sp5-framework/concepts/health-check
 - sp5-framework/concepts/overview
-- sp5-framework/concepts/health-risk-efficiency
 - sp5-framework/capacity/rightsizing
 - vsphere/technology/storage/concepts/snapshot-impact
 images:

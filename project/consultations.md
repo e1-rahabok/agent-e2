@@ -144,7 +144,7 @@ Each entry has a status, the user's prompt, why a consultant beats a plain LLM, 
 - Checklist (code asks only for what is missing): what is sold; the tenants; availability target; maintenance windows; the teams.
 - Code computes: availability minutes per period for the target; the KPI levels per class.
 - The model explains: the SLA text, the KPIs behind it, and the daily and weekly routine.
-- Knowledge: [sla-metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/sla-metrics.md), [kpi-vs-sla](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/performance/kpi-vs-sla.md), [iaas-business](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/iaas-business.md), [proactive-operations](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/proactive-operations.md), [health-risk-efficiency](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/health-risk-efficiency.md)
+- Knowledge: [sla-metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/sla-metrics.md), [kpi-vs-sla](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/performance/kpi-vs-sla.md), [iaas-business](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/iaas-business.md), [proactive-operations](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/proactive-operations.md), [health-check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/health-check.md)
 - Gaps and blockers: Q-E2-222 (does a host in maintenance mode lower Operational Availability).
 - Author notes:
 
