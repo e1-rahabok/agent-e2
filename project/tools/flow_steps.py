@@ -125,12 +125,12 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
     return out
 
 
-PHASES = ('problem', 'cause', 'closing')
+PHASES = ('entry', 'problem', 'cause', 'closing')
 
 
 def phase_problems(entries):
     """R-E2-060: the order of the author's ruling (R-E2-059) as data. A flow whose entries carry `phase` is checked; any entry with it makes it
-    required on all. Order: problem, cause, closing. A problem step is a metric, or a hand-off to the Level 3 flow of one technology (R-E2-061), and leads to the one step after the problem group. The first
+    required on all. Order: problem, cause, closing. A problem step is a metric, or a hand-off to the Level 3 flow of one technology (R-E2-061); in a flow with an entry phase it is also a setting or a known-impact event; it leads to the one step after the problem group. The first
     cause step is an alarm. The closing steps end with a log step and then a known-bug step; the others are events or logs."""
     if not any('phase' in e for e in entries):
         return []
@@ -144,18 +144,26 @@ def phase_problems(entries):
     rank = [PHASES.index(p) for p in ph]
     if rank != sorted(rank):
         out.append('steps: the phases must run problem, then cause, then closing')
+    entry = [e for e in entries if e['phase'] == 'entry']
     problem = [e for e in entries if e['phase'] == 'problem']
     cause = [e for e in entries if e['phase'] == 'cause']
     closing = [e for e in entries if e['phase'] == 'closing']
+    for e in entry:
+        if e.get('kind') not in ('metric', 'handoff', 'alarm'):
+            out.append(f'steps: step {e["step"]} is in the entry phase, so its kind is metric, handoff or alarm, not {e.get("kind")}')
+    # With an entry phase (the author's ruling of 2026-12-23), the parallel group also holds the object's own checks of settings and known events.
+    problem_kinds = ('metric', 'handoff', 'setting', 'event') if entry else ('metric', 'handoff')
     for e in problem:
-        if e.get('kind') not in ('metric', 'handoff'):
-            out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is metric or handoff (a technology flow), not {e.get("kind")}')
+        if e.get('kind') not in problem_kinds:
+            out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is {" or ".join(problem_kinds)}, not {e.get("kind")}')
     targets = {tuple(sorted({str(t).lower() for t in (e.get('then') or {}).values()})) for e in problem}
     if len(targets) > 1:
         out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
     if not problem:
         out.append('steps: a flow has problem steps first')
-    if cause and cause[0].get('kind') != 'alarm':
+    if entry and not any(e.get('kind') == 'alarm' for e in entry):
+        out.append('steps: a flow with an entry phase reads the active alerts in it: kind alarm')
+    if cause and not entry and cause[0].get('kind') != 'alarm':
         out.append(f'steps: the first cause step ({cause[0]["step"]}) reads the active alerts: kind alarm')
     if len(closing) < 3:
         out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
