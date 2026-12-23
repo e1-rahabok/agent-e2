@@ -9,13 +9,13 @@
 ```mermaid
 flowchart TD
   S1[1. Ready of the pool's VMs against other pools on the same hosts] -->|the wait follows the pool| S2[2. Limit on the pool or a parent]
-  S1 -.->|other pools wait too| TE[ESXi CPU contention]
+  S1 -->|other pools wait too| TE[ESXi CPU contention]
   S2 --> S3[3. Shares against sibling pools]
   S3 --> S4[4. Reservations of siblings and parents]
   S4 --> S5[5. vCenter events]
   S5 --> S6[6. Logs of vCenter and the hosts]
   S6 --> S7[7. Broadcom KB articles]
-  S3 -.-> TC[Cluster CPU contention]
+  S3 --> TC[Cluster CPU contention]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
 ```

@@ -21,8 +21,8 @@ flowchart TD
   S9 --> S10
   S10 --> S11[11. VM log and ESXi log]
   S11 --> S12[12. Broadcom KB articles]
-  S8 -.->|errors, drops or a full vmnic| TE[ESXi Network slow]
-  S9 -.->|TCP retransmits, clean counters| TC[Cluster Network slow]
+  S8 -->|errors, drops or a full vmnic| TE[ESXi Network slow]
+  S9 -->|TCP retransmits, clean counters| TC[Cluster Network slow]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
 ```

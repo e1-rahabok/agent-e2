@@ -79,10 +79,10 @@ flowchart TD
   P2 --> P3[3. Storage contention]
   P3 --> P4[4. Network contention]
   P4 --> P5[5. Consumption]
-  P1 -.->|not green| T1["VM CPU slow"]
-  P2 -.->|not green| T2["VM Memory slow"]
-  P3 -.->|not green| T3["VM Storage slow"]
-  P4 -.->|receive drops| T4["VM Network slow"]
+  P1 -->|not green| T1["VM CPU slow"]
+  P2 -->|not green| T2["VM Memory slow"]
+  P3 -->|not green| T3["VM Storage slow"]
+  P4 -->|receive drops| T4["VM Network slow"]
   click T1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
   click T2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   click T3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank

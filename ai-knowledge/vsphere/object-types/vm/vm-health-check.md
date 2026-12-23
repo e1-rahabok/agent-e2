@@ -16,7 +16,7 @@ flowchart TD
   P --> S3[3. Configuration]
   S2 -->|yes| S3
   S3 --> S4[4. Capacity: sizing]
-  S4 -.->|oversized| D4["Downsizing a large, idle VM"]
+  S4 -->|oversized| D4["Downsizing a large, idle VM"]
   click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
 ```
 

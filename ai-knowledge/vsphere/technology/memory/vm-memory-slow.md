@@ -20,9 +20,9 @@ flowchart TD
   S8 --> S9[9. vCenter events]
   S9 --> S10[10. VM log and ESXi log]
   S10 --> S11[11. Broadcom KB articles]
-  S3 -.->|limit on the pool| D3[Resource pool Memory slow]
-  S5 -.->|tiered host| D5["Is memory tiering slowing this host?"]
-  S5 -.->|host State Soft or worse| D5b["ESXi Memory slow"]
+  S3 -->|limit on the pool| D3[Resource pool Memory slow]
+  S5 -->|tiered host| D5["Is memory tiering slowing this host?"]
+  S5 -->|host State Soft or worse| D5b["ESXi Memory slow"]
   click D3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
   click D5b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank

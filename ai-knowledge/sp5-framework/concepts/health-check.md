@@ -44,8 +44,8 @@ flowchart TD
   P5 --> S1
   A4 -->|up| C1
   A4 -->|down| X([Stop: report what failed])
-  P5 -.->|a step fails| T([Troubleshooting flow of that step])
-  S3 -.->|a step fails| T
+  P5 -->|a step fails| T([Troubleshooting flow of that step])
+  S3 -->|a step fails| T
   S3 --> D([Done])
   C4 --> D
 ```
