@@ -303,7 +303,7 @@ Milestone: M4.5.
 
 Why: a box that opens another flow already shows the link, so a dotted line and a legend add nothing.
 
-Source: the author, 2026-12-23, recorded in the workspace's [2026-12-23-solid-lines-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-solid-lines-in-flows.md): "No need. It's obvious there is a link, so having dotted is unnecessary. Make the lines same. Solid line."
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-solid-lines-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-solid-lines-in-flows.md): "No need. It's obvious there is a link, so having dotted is unnecessary. Make the lines same. Solid line."
 
 - Given any Level 2 or Level 3 flow file
 - When its Mermaid chart is read
