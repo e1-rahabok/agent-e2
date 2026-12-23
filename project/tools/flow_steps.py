@@ -6,7 +6,7 @@ relationship of the pillar's Level 1 file. A flow with no `steps` block is not c
 
 An entry:
     - step: 1                          # the number or letter of the numbered step
-      kind: metric                     # metric, setting, event, log, alarm, known-bug or handoff
+      kind: metric                     # metric, setting, event, log, alarm, known-bug, unknown or handoff
       object: VirtualMachine
       metric: CPU Ready                # kind fields: see KINDS
       test: flow-vm-vmotion-downtime   # a catalog row id, or <object>/<key> for a KPI row
@@ -32,6 +32,7 @@ KINDS = {
     'log': (('file', 'object', 'keywords'), ()),
     'alarm': (('alarm', 'object'), ()),
     'known-bug': (('terms', 'source'), ()),
+    'unknown': (('window', 'search'), ()),  # catch-all bugs, events, tasks and logs, presented to the VMware admin to interpret
     'handoff': (('flow',), ()),  # the relationship is checked with the hand-offs: it may be absent between two flows of one object
 }
 HAND_OFF_TEXT = re.compile(r'→[^→.;\n`]{0,30}?`([a-z0-9][a-z0-9/-]+)`')
@@ -165,10 +166,12 @@ def phase_problems(entries):
         out.append('steps: a flow with an entry phase reads the active alerts in it: kind alarm')
     if cause and not entry and cause[0].get('kind') != 'alarm':
         out.append(f'steps: the first cause step ({cause[0]["step"]}) reads the active alerts: kind alarm')
-    if entry and len(closing) >= 3:
-        # The author's ruling of 2026-12-23: known first (a known bug has a remediation), unknown last (catch-all events and tasks, then the log, for the admin to read).
-        if [e.get('kind') for e in closing[-3:]] != ['known-bug', 'event', 'log']:
-            out.append('steps: in a flow with an entry phase the closing steps are the known-bug search, the catch-all events and tasks, then the catch-all log')
+    if entry and len(closing) >= 4:
+        # The author's ruling of 2026-12-23: the known first, each in its own step (bugs, events and tasks, logs), then one step for the unknown, which the admin reads.
+        if [e.get('kind') for e in closing[-4:]] != ['known-bug', 'event', 'log', 'unknown']:
+            out.append('steps: in a flow with an entry phase the closing steps are the known bugs, the known events and tasks, the known logs, then the unknown (kind unknown)')
+    elif entry:
+        out.append('steps: a flow with an entry phase ends with four closing steps: known bugs, known events and tasks, known logs, unknown')
     elif len(closing) < 3:
         out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
     if not entry and len(closing) >= 3:

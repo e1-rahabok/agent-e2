@@ -185,7 +185,7 @@ class PhaseTest(unittest.TestCase):  # T-E2-060a
             e['phase'] = 'entry'
         s[0].update({'kind': 'alarm', 'alarm': 'any', 'then': {'any': 2}})
         s[0].pop('metric'); s[0].pop('test')
-        self.assertTrue(any('known-bug search, the catch-all' in m for m in self.run_phased(s)))
+        self.assertTrue(any('four closing steps' in m for m in self.run_phased(s)))
 
     def test_cause_before_problem_fails(self):
         s = copy.deepcopy(PHASED)

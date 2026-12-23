@@ -275,20 +275,21 @@ Test scenarios:
 - T-E2-065c (anywhere, a fresh reader): the reader follows each step without a guess (T-WS-050a).
 - T-E2-065d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
 
-### R-E2-066 VM slow starts with the Guest OS flows, the alerts and VM Performance (%)
+### R-E2-066 VM slow starts with the alerts, the Guest OS flows and VM Performance (%)
 
 Milestone: M4.
 
-Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top, the Guest OS first.
+Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts, Guest OS, then the counters.
 
-Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top." "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
 - Then step 1 reads the active alerts, step 2 opens the Windows or the Linux flow, and step 3 reads VM Performance (%) and notes the counters that are bad
-- And steps 4 to 10 run in parallel: CPU, Memory, Storage and Network slow (each opens its Level 3 flow), then the other checks of the VM in this file (VMware Tools, Virtual hardware version, events and tasks of known impact)
-- And the closing steps follow: known bug first (it has a documented remediation), then the unknown, which the flow presents to the VMware admin to interpret: catch-all events and tasks, then the catch-all log
+- And steps 4 to 9 run in parallel: CPU, Memory, Storage and Network slow (each is clickable and opens its Level 3 flow, with no separate box), then the other checks of the VM in this file (VMware Tools, Virtual hardware version)
+- And the closing steps follow, the known first, each in its own step, with a documented remediation: 10 known bugs, 11 known vCenter events and tasks, 12 known logs; then 13, the unknown (bugs, events, tasks, logs), which the flow presents to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
+- And the chart has no box for a Level 3 flow: the step itself opens the flow
 - And the steps data uses the phase `entry` for steps 1 to 3
 
 Test scenarios:
