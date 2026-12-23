@@ -10,8 +10,8 @@
 flowchart TD
   S1["1. Consumption: Usage against Run"] --> S2["2. Contention: Ready, Co-stop, Overlap"]
   S1 -->|Usage far below Run| TE[ESXi CPU slow]
-  S2 -->|all green| TW[Windows slow]
-  S2 -->|all green| TL[Linux slow]
+  S2 -->|all green| TW[Windows is slow]
+  S2 -->|all green| TL[Linux is slow]
   S2 -->|any not green| S3[3. Limit]
   S3 --> S4[4. Host Thread Utilization]
   S4 -->|busy| TE
