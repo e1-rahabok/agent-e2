@@ -30,8 +30,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Worst VM Memory Latency (HostSystem, VirtualMachine).
    - Read VM Memory Latency of the worst VM on the host. Reason: ESXi Memory Latency is an average of the VMs, and it hides the VM that waits. See [`vsphere/technology/memory/metrics/host/latency`](metrics/host/latency.md).
    - Compare it with the row Worst VM Memory Latency of HostSystem in `catalog/thresholds-performance`. This row is the depth limit.

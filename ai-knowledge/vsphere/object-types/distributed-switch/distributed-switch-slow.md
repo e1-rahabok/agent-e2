@@ -42,7 +42,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 to 8 in any order, because no step depends on another. Read all their results before you start step 9. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+Do steps 1 to 8 in any order, because no step depends on another. Read all their results before you start step 9. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
 1. Dropped packets of the switch (VmwareDistributedVirtualSwitch).
    - Read the dropped packets of the whole switch in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the switch. See [`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md).

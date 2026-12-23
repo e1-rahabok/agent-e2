@@ -25,8 +25,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Quantify (Guest OS).
    - Ask which transaction is slow.
    - Ask how slow it is: the response time now, and the normal response time.

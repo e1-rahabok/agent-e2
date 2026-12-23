@@ -21,8 +21,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Where the wait sits (ResourcePool, VirtualMachine, HostSystem).
    - Read the peaks of the VMs in the pool (rows `VirtualMachine/CPU Ready` and `VirtualMachine/CPU Co-Stop`), the total CPU Usage of the pool, and the ESXi CPU Core Utilization of their hosts ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
    - If the hosts have spare CPU, the problem is in the pool. If a host is full, the problem is in the host.
@@ -34,7 +32,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Read the CPU Limit of the pool and of every parent pool up to the cluster.
    - If the pool or a parent pool has a limit, the limit is the cause. A pool at its limit has a flat total CPU Usage, near a round number, while its hosts have spare CPU. The total CPU Usage of a pool that is not capped varies with its load.
    - Reason: VM CPU Ready includes the time that a limit holds the VM back. vCenter reports this time as Max Limited, and esxtop counts it as %MLMTD inside %RDY.
-   - A limit caps only its own pool and the pools and VMs below it. It cannot cause contention in a sibling pool, because it frees CPU for the siblings.
+   - A limit caps only its own pool and the pools and VMs below it. It cannot cause contention in a sibling pool, and it frees CPU for the siblings.
    - If a sibling pool has VM CPU Ready while the hosts have spare CPU, look for a limit on that sibling pool.
    - The limit applies across the cluster. The load of the pool on other hosts can thus cap a VM on this host.
    - Go to → step 3.

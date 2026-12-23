@@ -24,8 +24,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Where the wait sits (ResourcePool, VirtualMachine, HostSystem).
    - Read these metrics for each VM of the pool, on each host that it runs on:
      - VM Memory Latency (row `VirtualMachine/Memory Wait`).

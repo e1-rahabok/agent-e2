@@ -41,7 +41,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 to 5 in any order, because no step depends on another. Read all their results before you start step 6. Step 1 reads a metric. Steps 2 to 5 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`. The depth row is the worst VM. The breadth row is the 90th percentile of the VMs. When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+Do steps 1 to 5 in any order, because no step depends on another. Read all their results before you start step 6. Step 1 reads a metric. Steps 2 to 5 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`. The depth row is the worst VM. The breadth row is the 90th percentile of the VMs.
 
 1. Cluster Performance (%) (ClusterComputeResource).
    - Read Cluster Performance (%), the score of the cluster, and its colour band. See [`vsphere/object-types/cluster/cluster-performance`](cluster-performance.md).
@@ -74,7 +74,7 @@ Do steps 1 to 5 in any order, because no step depends on another. Read all their
    - Read the power policy of each host. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
    - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed in the Cluster CPU slow flow. A host speed below the base frequency shows that the policy held the host back.
    - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
-   - Compare the hosts of the cluster. If their policies differ, one host is slower than its peers.
+   - Compare the policies of the hosts in the cluster. Hosts with different policies show as one host that is slower than its peers.
    - Go to → step 9.
 9. BIOS power profile and C-state settings (HostSystem).
    - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).

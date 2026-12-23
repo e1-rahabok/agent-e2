@@ -30,7 +30,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 and 2 in any order, because they do not depend on each other. Read both results before you start step 3. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+Do steps 1 and 2 in any order, because they do not depend on each other. Read both results before you start step 3. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
 1. VM Performance (%) of each member (VirtualMachine).
    - Read VM Performance (%) of each VM of the folder in the slow period. See [`vsphere/object-types/vm/vm-performance`](../vm/vm-performance.md).
@@ -59,7 +59,7 @@ Do steps 1 and 2 in any order, because they do not depend on each other. Read bo
      - The same schedule: batch, backup or scan.
      - The same surge of users.
      - The same dependency outside vSphere, such as a database, a directory or a load balancer.
-   - Ask the application team what changed or had a peak in the slow period.
+   - The folder is where you find the factor that the slow VMs share. Ask the application team what changed or had a peak in the slow period.
    - Open the Guest OS flow for one slow VM and use the slow period. For Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md). For Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md).
    - If that flow finds a fix, apply the fix to every VM of the folder.
    - Go to → step 6.

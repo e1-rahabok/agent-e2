@@ -21,8 +21,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Worst and 90th percentile VM CPU Ready and Co-stop, and host speed (HostSystem, VirtualMachine).
    - Read the rows Worst VM CPU Ready, Worst VM CPU Co-Stop, 90th Percentile VM CPU Ready and 90th Percentile VM CPU Co-Stop of HostSystem in `catalog/thresholds-performance` (kb [`vsphere/object-types/esxi/esxi-performance`](../../../object-types/esxi/esxi-performance.md)).
    - Reason: the contention counters of the host are an average of its VMs, and they hide the VM that waits. See [`vsphere/technology/cpu/metrics/comparisons/host-contention-metrics`](../metrics/comparisons/host-contention-metrics.md).
@@ -52,7 +50,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Read the power policy ([`vsphere/technology/cpu/configuration/host-power-management`](../configuration/host-power-management.md), [`vsphere/technology/cpu/concepts/power-states`](../concepts/power-states.md)). The policy High Performance prevents frequency scaling.
    - Read the power settings in the BIOS. They can override the policy. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md).
    - If Hyper-Threading is on, two busy threads of one core each run slower than one thread alone. ESXi counts a gain of 1.25 for the core. It does not count 2. See [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md).
-   - VM CPU Latency counts both effects. VM CPU Contention leaves them out.
+   - CPU Latency counts both effects. CPU Contention leaves them out.
    - Go to → step 5.
 5. Hypervisor CPU (HostSystem).
    - Read the Usage of the resource groups system, vim and iofilters. Compare it with the group user. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
@@ -67,7 +65,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - The chance of a hit is low, because slowness does not usually cause an event.
    - Go to → step 7.
 7. ESXi log (HostSystem).
-   - Search the ESXi logs of the host for CPU entries in the slow period. If you came from the flow of a VM, use the host of that VM.
+   - Search the ESXi logs of the host for CPU entries in the slow period. If you came from the flow of a VM, read the log on the host object of the host that runs that VM.
    - Do not search the vCenter log. Reason: vCenter is the management plane and runs no VM.
    - The chance of a hit is low, because slowness rarely leaves a log line.
    - Go to → step 8.

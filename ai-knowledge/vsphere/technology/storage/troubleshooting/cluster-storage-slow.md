@@ -30,8 +30,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Worst and 90th percentile VM disk latency (ClusterComputeResource).
    - Read VM Disk Latency of all the virtual disks of the cluster.
    - For the depth, compare the worst VM with the row `ClusterComputeResource/Worst VM Disk Latency`.

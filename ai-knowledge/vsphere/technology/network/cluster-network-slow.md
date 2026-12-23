@@ -30,8 +30,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Bad network packets and throughput per host (ClusterComputeResource, HostSystem).
    - Read the row `ClusterComputeResource/Highest ESXi Bad Network Packets`: the error packets and the dropped packets of the worst host. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md) and [`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md).
    - Read ESXi Network Throughput and Packets of each host. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md).
@@ -47,9 +45,9 @@ When a step opens another flow and also gives a next step here, do the other flo
    - If there is no pattern, → step 3.
 3. Traffic piled on few hosts (ClusterComputeResource).
    - Find the hosts that run the VMs with the most traffic.
-   - If these VMs are on one or two hosts, the adapters of those hosts fill while the adapters of the other hosts are idle. Make a rule that keeps these VMs apart.
+   - If these VMs are on one or two hosts, the adapters of those hosts fill while the adapters of the other hosts are idle.
    - Read the DRS option Network Congestion. It sets how strongly DRS balances the network. DRS counts the network bandwidth since vSphere 7.0. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md).
-   - DRS also balances CPU and memory, so the traffic can stay on few hosts.
+   - DRS also balances CPU and memory, so the traffic can stay on few hosts. A rule that keeps the VMs with the most traffic apart corrects this.
    - Go to → step 4.
 4. vMotion, vSAN and backup bursts (ClusterComputeResource).
    - Compare the start of the slow period with the migrations, the vSAN resync and the backup schedule.

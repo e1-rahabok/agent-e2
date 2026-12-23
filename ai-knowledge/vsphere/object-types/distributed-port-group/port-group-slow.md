@@ -44,7 +44,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 to 7 in any order, because no step depends on another. Read all their results before you start step 8. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+Do steps 1 to 7 in any order, because no step depends on another. Read all their results before you start step 8. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
 1. Transmit drops per port (DistributedVirtualPortgroup).
    - Read the transmit drops of each distributed port in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope. See [`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md).

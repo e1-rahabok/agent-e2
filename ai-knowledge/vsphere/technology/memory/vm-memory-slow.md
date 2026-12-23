@@ -29,8 +29,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Latency (VirtualMachine).
    - Read VM Memory Latency. The limit is the row `VirtualMachine/Memory Wait`. See [`vsphere/technology/memory/metrics/virtual-motherboard/latency`](metrics/virtual-motherboard/latency.md).
    - VM Memory Latency shows that a VM waits for reclaimed pages. It leaves out the balloon. On a host with memory tiering, it does not count the fetches from NVMe.
@@ -46,7 +44,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Read VM Memory Consumed, the memory that the VM holds on the host. Very high consumption can cause the latency of step 1.
    - If VM Memory Consumed stays flat near the limit, the limit is the cause, even when the host has free memory. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md) and [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
    - After someone raises the limit, the wait ends slowly. Reason: a swapped page comes back only when the guest touches it.
-   - If the VM has no limit and VM Memory Consumed is still flat, or if other VMs of the pool also wait, look for the limit of the pool or of a parent pool. Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
+   - If the VM has no limit and VM Memory Consumed is still flat, or if other VMs of the pool also wait, the cause is the limit of the pool or of a parent pool. Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
    - Go to → step 4.
 4. Shares and reservation (VirtualMachine).
    - Compare the memory shares and the reservation of the VM with the other VMs of the host.
@@ -67,7 +65,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Go to → step 7.
 7. Storage of the swap file (Datastore).
    - If step 2 found no swap-in, the swap file is not the cause.
-   - If step 2 found swap-in, find the datastore of the swap file and read its latency. Reason: every swap-in is a read from the swap file, so a slow datastore makes each wait long.
+   - If step 2 found swap-in, each swap-in was a read from the swap file. A slow datastore makes that wait long.
    - The order of preference is: local SSD, then remote SSD, then the fastest storage that is left. Do not use a thin-provisioned LUN. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
    - Go to → step 8.
 8. Remote memory across NUMA nodes (VirtualMachine).

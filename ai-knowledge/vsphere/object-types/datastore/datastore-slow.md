@@ -43,7 +43,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 to 11 in any order, because no step depends on another. Read all their results before you start step 12. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+Do steps 1 to 11 in any order, because no step depends on another. Read all their results before you start step 12. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
 1. Kernel latency (KAVG) (HostSystem).
    - Read the kernel latency in ESXi Disk (device) metrics, for each host that mounts the datastore. Reason: the counters of a host show only the view of that host. See [`vsphere/technology/storage/metrics/host/datastore`](../../technology/storage/metrics/host/datastore.md).

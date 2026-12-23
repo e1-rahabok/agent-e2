@@ -25,8 +25,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Dropped packets, error packets and throughput of each vmnic (HostSystem).
    - Read ESXi Network Packets Dropped ([`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md)) and ESXi Network Error Packets and Unknown Protocol Frames ([`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md)). The limit is the row `HostSystem/ESXi Bad Network Packets`.
    - Read ESXi Network Throughput and Packets for each vmnic and each direction. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md). Reason: the total of the team hides one full adapter.

@@ -33,8 +33,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Ready, Co-stop, Overlap, Run and Usage (VirtualMachine).
    - Read the 20-second peaks of VM CPU Ready, VM CPU Co-stop and VM CPU Overlap. Compare them with the rows CPU Ready, CPU Co-Stop and CPU Overlap of VM Performance (%) in `catalog/thresholds-performance` (group VM contention, kb [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md)).
    - Read VM CPU Run, the time that the VM ran on a CPU (row `VirtualMachine/CPU Run`). It is the work that was done.
@@ -77,7 +75,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Compare the vCPU count with the cores of one NUMA node of the host. Compare the memory of the VM with the memory of that node.
    - If the VM is above one of them, the VM is wide or reads remote memory. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md). Reason: a VM that is below the size row can still span NUMA nodes, and this makes VM CPU Ready and VM CPU Co-stop worse.
    - In esxtop, read N%L, NRMEM and NMIG in the slow period. See [`vsphere/tools/esxtop/memory`](../../../tools/esxtop/memory.md), section NUMA. N%L below 100% or NRMEM above 0 shows remote memory. NMIG is the count of NUMA moves. Take two samples to tell a steady placement from a migration.
-   - Read the layout that the guest sees. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA. After a vMotion, the VM keeps a layout that was built for larger nodes until the next power cycle.
+   - Read the layout that the guest sees. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA. A vMotion does not change the layout. A layout that was built for larger nodes stays until the next power cycle.
    - Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
    - If the VM is wide, reads remote memory or has a layout that does not fit the host, this is the cause. Size the VM within one node, or rebuild the layout for the host.
    - Go to → step 7.
@@ -85,7 +83,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Read Latency Sensitivity in the VM options: Normal, High or High with Hyperthreading. See [`vsphere/technology/cpu/configuration/latency-sensitivity`](../configuration/latency-sensitivity.md).
    - If it is Normal, this setting is not the cause.
    - If it is High, each vCPU is expected to get a core of its own, and VM CPU Contention is expected to stay at 0%. If VM CPU Contention is above its row, the VM did not get the cores.
-   - Find the reason: the VM does not have the full memory and CPU reservations that High needs, or no node had enough non-exclusive cores at power-on.
+   - Reason: High needs full memory and CPU reservations. It is also possible that no node had enough non-exclusive cores at power-on.
    - Other VMs of the host that are set to High take cores from this VM. This is a check on the host. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) and do its imbalance check.
    - Go to → step 8.
 8. CPU affinity (VirtualMachine).

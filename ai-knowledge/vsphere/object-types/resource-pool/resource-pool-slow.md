@@ -42,7 +42,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 and 2 in any order, because they do not depend on each other. Read both results before you start step 3. Each of the two steps opens the flow of one technology, and that flow reads the metrics of the technology. A resource pool divides only CPU and memory, so this flow has no storage step and no network step. When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
+Do steps 1 and 2 in any order, because they do not depend on each other. Read both results before you start step 3. Each of the two steps opens the flow of one technology, and that flow reads the metrics of the technology. A resource pool divides only CPU and memory, so this flow has no storage step and no network step.
 
 1. CPU slow (ResourcePool).
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md). It reads the VM CPU Ready and VM CPU Co-stop of the VMs in the pool, the CPU Usage of the pool and the spare CPU of the hosts. It also checks the limit, the shares and the other CPU causes.

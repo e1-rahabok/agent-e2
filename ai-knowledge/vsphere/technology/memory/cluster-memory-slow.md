@@ -29,8 +29,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Worst and 90th percentile VM memory latency (ClusterComputeResource).
    - Read VM Memory Latency of all the VMs of the cluster.
    - For the depth, compare the worst VM with the row `ClusterComputeResource/Worst VM Memory Latency`.
@@ -70,7 +68,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Go to → step 8.
 8. Memory tiering on some hosts only (HostSystem).
    - Find out which hosts have memory tiering. See [`vsphere/technology/memory/concepts/memory-tiering`](concepts/memory-tiering.md).
-   - If only some hosts have it, the same VM can wait on one host and run well on another.
+   - If only some hosts have it, the same VM waits on one host and runs well on another.
    - A host with memory tiering can look better than it is. Reason: VM Memory Latency does not count the fetch from NVMe.
    - Go to → step 9.
 9. Swap file location of the hosts (HostSystem, Datastore).

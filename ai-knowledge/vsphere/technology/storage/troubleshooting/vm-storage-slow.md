@@ -25,15 +25,13 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Latency (VirtualMachine).
    - Read VM Disk Latency of each virtual disk. Do not read only the total of the VM. The limit is the row `VirtualMachine/Disk Latency`. See [`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../metrics/virtual-motherboard/disk-latency.md).
    - Read the read latency and the write latency separately. Often only one of them is high. Then examine only that side.
    - Go to → step 2.
 2. Errors (VirtualMachine, Datastore).
    - Read the errors of the storage type: the packet loss for IP storage, the dropped frames for FC, and the aborted SCSI commands for block storage. They are signs of contention on a shared datastore.
-   - Bus resets and aborted commands must be 0 all the time. Track them at higher-level objects with a super metric (max or sum), and expect a flat line.
+   - The expected value of bus resets and aborted commands is 0 all the time. Track them at higher-level objects with a super metric (max or sum), and expect a flat line.
    - Go to → step 3.
 3. IOPS and outstanding IO (VirtualMachine).
    - Read the IOPS of each virtual disk, which is its IO rate. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md).

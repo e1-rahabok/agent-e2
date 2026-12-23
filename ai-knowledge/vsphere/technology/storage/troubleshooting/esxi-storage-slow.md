@@ -26,8 +26,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Worst VM disk latency, then split GAVG into KAVG and DAVG (HostSystem).
    - Read the rows Worst VM Disk Latency and 90th Percentile VM Disk Latency of HostSystem in `catalog/thresholds-performance`.
    - For the depth, use the worst peak among the VMs. Never use the average of the host, because it hides the VM that is slow.

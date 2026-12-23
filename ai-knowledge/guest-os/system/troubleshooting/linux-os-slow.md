@@ -26,8 +26,6 @@ flowchart TD
 ```
 
 ## Checks, in order
-When a step opens another flow and also gives a next step here, do the other flow first. Then continue with the next step here.
-
 1. Quantify (Guest OS).
    - Ask which transaction is slow.
    - Ask how slow it is: the response time now, and the normal response time.
@@ -39,7 +37,7 @@ When a step opens another flow and also gives a next step here, do the other flo
    - Compare the run queue with the vCPU count. Reason: Linux includes the running threads in the run queue, so threads wait for a vCPU only when the run queue is above the vCPU count.
    - Read the load average (`uptime`, `/proc/loadavg`) and compare it with the vCPU count. Reason: the load average is a count for the whole Guest OS, and Linux does not divide it by the vCPU count.
    - The load average counts two kinds of task: tasks that run or are runnable (state R), and tasks in uninterruptible sleep (state D), which usually wait for disk IO.
-   - If the load average is high and the vCPUs are idle, suspect IO. The idle vCPUs show that the CPU is not the cause.
+   - If the load average is high and the vCPUs are idle, suspect the IO and not the CPU.
    - The kernel samples the load average every 5 seconds and keeps three exponentially decaying averages: 1, 5 and 15 minutes. The 1-minute average still contains older samples, and a burst shorter than 5 seconds can fall between two samples.
    - Read the pressure stall information in `/proc/pressure/cpu`. It gives the share of time when at least one task waited for a CPU.
    - If the run queue is above the vCPU count, → step 3.
