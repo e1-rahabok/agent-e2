@@ -21,6 +21,10 @@ flowchart TD
    - Reason: <why this step finds the cause>.
 2. Performance troubleshooting: contention first, then consumption, then context (the Triple See Method; context is typically configuration). Availability troubleshooting: the availability order of [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md).
 
+<!-- A Level 3 flow (a technology flow, <object> <technology> slow) ends with one line, after its last step:
+Return to the parent flow: [`<Level 2 flow id>`](<relative path>), the <Level 2 title> flow. Continue there at <step name>, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+No box in the chart, no Stop box (R-E2-068). -->
+
 ## Order rationale
 - <Reason for each step's position.>
 

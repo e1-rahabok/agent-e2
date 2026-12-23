@@ -60,6 +60,8 @@ flowchart TD
    - If many VMs of one host or one datastore have high latency, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md). It splits the latency into kernel latency and device latency.
    - If only this VM has high latency, the host storage stack is not the cause.
 
+Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - Latency per disk first: a VM aggregate hides the one slow disk, and read and write often have different causes.
 - Errors next: drops and aborts are contention with an availability impact, and they explain latency at any load.

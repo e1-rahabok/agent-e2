@@ -24,6 +24,7 @@ Claude's reading of it, open to the author's correction:
 - The technology metrics (CPU Ready, disk latency and the like) are read in the first step or steps of the Level 3 flow. A Level 2 flow does not repeat them. A Level 3 flow keeps its own order after them: the causes of that technology, then events, log and knowledge base.
 - A metric that is no technology's (VM Performance (%)) stays a problem step of the Level 2 flow.
 - A Level 3 flow names its object and its technology, so ESXi CPU slow and VM CPU slow are two flows. The author ruled the renaming of today's technology files ("BTW, go ahead rename them"); another change does it (R-E2-062).
+- A Level 3 flow ends with one line that returns to its Level 2 flow and names the step to continue with, so Agent E2 can follow back up (R-E2-068; the author, 2026-12-23, recorded in the workspace's [2026-12-23-return-to-parent-flow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-return-to-parent-flow.md)). It is text, not a drawn box.
 - Windows slow and Linux slow are Level 2 flows. A Level 2 flow can open them as a side step.
 - Open: a Level 2 flow of an object with no technology of its own (datastore, port group, distributed switch, VM folder) keeps its metrics until the author says otherwise.
 - Built for VM slow: it has the VM Performance (%) step and four technology steps (CPU, Memory, Storage, Network slow) in its problem group, and the VM metrics sit in the first steps of the four Level 3 flows.
@@ -53,7 +54,7 @@ Exception, VM slow (R-E2-066, the author's ruling of 2026-12-23, recorded in the
 2. List the cause steps in this order: alerts; technology flows; what the affected children share; settings and properties of this object, one for each; tasks and events of known impact.
 3. Write the closing steps with the object's own log source and knowledge base terms. An object with no log of its own names the log that records its changes (the vCenter Server log for a cluster, a pool or a folder; the hosts' logs for a pool).
 4. Draw the chart first, then number the steps to match, then write `steps` as data (R-E2-055). The chart is the master.
-5. Draw every arrow solid (`-->`). No dotted arrow, no legend (the author, 2026-12-23).
+5. Draw every arrow solid (`-->`). No dotted arrow, no legend (the author, 2026-12-23). A Level 3 flow adds its return line after the last step (R-E2-068) and draws nothing for it.
 6. Run `python3 project/tools/rules_check.py`. It fails when the phases are out of order, a problem step is not a metric, the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log and known-bug searches.
 7. Run the retrieval check ([`benchmark/runner/retrieval_check.py`](../../benchmark/runner/retrieval_check.py)) before and after. A new flow must not lower the reading-set recall or lose a main file.
 

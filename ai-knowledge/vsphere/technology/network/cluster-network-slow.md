@@ -70,6 +70,8 @@ flowchart TD
    - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
    - If the hosts of the cluster are in different racks, their traffic goes through more switches.
 
+Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - The hosts' counters first, though a clean result does not end the flow: a physical switch hides its drops from vSphere.
 - What the affected hosts share next: one host, one port group or one switch has a flow of its own.

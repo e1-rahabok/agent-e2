@@ -82,6 +82,8 @@ Step 1 and step 2 are the two readings of the VM. Do step 1, then step 2 also wh
    - Reason: the vCPUs run only on the processors in the list. VM CPU Ready counts the time when those processors are busy, even when other cores are free.
    - Affinity also blocks the reservation and the shares, and takes the VM out of NUMA management.
 
+Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - Consumption and contention first: they are the two readings of the VM. Usage far below Run points to the clock speed, which is a host check, and contention green ends the flow at the VM.
 - Limit before the host: one read of one setting. Host utilization before shares: shares act only under contention. Overcommit is a ratio on paper; the utilization of the host is what happened in the window.
