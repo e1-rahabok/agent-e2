@@ -36,7 +36,7 @@ flowchart TD
 - Conclusion: no CPU performance problem despite Demand 130% and Usage at the 100% cap.
 
 ## Example: lightly loaded host
-- Core Utilization 48%. Usage below Core Utilization: the kernel clocked cores down to save power.
+- Core Utilization 48%. Usage below Core Utilization: the clock speed dropped to save power: ESXi asked for a lower frequency and the processor set it.
 
 ## Misconceptions
 - "Demand 130% and Usage at or above 100%, so the host is overloaded" → Usage above 100% is Turbo against base frequency; check Core Utilization, Thread Utilization and Ready.

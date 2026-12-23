@@ -63,12 +63,12 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
 4. Imbalance and hot core (HostSystem).
    - Read ESXi CPU Imbalance, the count of running threads divided by the count of running cores. See [`vsphere/technology/cpu/metrics/host/imbalance`](../metrics/host/imbalance.md). The row Worst ESXi CPU Imbalance in `catalog/thresholds-risk` uses the same ratio for the hosts of a cluster. The adapter publishes it as `vCommunity|Cluster Risk|Worst ESXi CPU Imbalance`.
    - Read Peak Core Usage, the busiest core. Reason: the average hides this core. See [`vsphere/technology/cpu/metrics/host/peak-core-usage`](../metrics/host/peak-core-usage.md).
-   - If ESXi CPU Imbalance is high, some cores run two threads while other cores are idle.
+   - If ESXi CPU Core Utilization is below two times ESXi CPU Thread Utilization, some cores run two threads while other cores are idle. See [`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md).
    - The scheduler puts vCPUs on separate cores before it puts two threads on one core. If a host with idle cores has two threads on one core, the cause is in the settings of the host or of its VMs.
    - Do the checks of self configuration: → step 5, → step 6, → step 7, → step 8.
    - Do the checks of children configuration: → step 9, → step 10, → step 11.
 5. ESXi power policy (HostSystem).
-   - If the host speed from step 1 is below the base frequency, the kernel lowered the frequency of the cores.
+   - If ESXi CPU Usage (%) is below ESXi CPU Core Utilization (%), the clock speed has dropped. Throughput falls with it. The power policy of ESXi asks for a lower frequency, and the power controller of the processor sets it.
    - Read the power policy of the host. See [`vsphere/technology/cpu/configuration/host-power-management`](../configuration/host-power-management.md). The policy High Performance prevents frequency scaling.
    - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed from step 1. A host speed below the base frequency shows that the policy held the host back.
    - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
