@@ -47,7 +47,7 @@ The chart boxes show only the name. The table gives the pillar, the question and
 | Present Health | none | Is the environment healthy now? | The real, actual state at this time. |
 | Future Health | none | Is there enough for the future? | Good today does not mean good tomorrow. It holds Efficiency: capacity and value. |
 | Is it up? | Availability | Is the system up? | The basic check. A system that is down has no performance or security problem, and an attacker cannot enter through a dead gateway. It also covers a full system: with 0% capacity writes fail and the system goes down. |
-| Is it fast? | Performance | Is the system performing? | Up does not mean performing. It is troubleshot differently from availability. It reads contention first, then consumption, then context: configuration, known bug and log. Contention is measured here only ([`sp5-framework/concepts/health-check`](health-check.md)). |
+| Is it fast? | Performance | Is the system performing? | Up does not mean performing. It is troubleshot differently from availability. It reads contention first, then consumption, then context: configuration, known bug and log. Contention is measured here only. |
 | Is it safe? | Security | Is the system safe? | Running well does not mean safe. Safe is the question of risk: security and compliance. Not hacked yet is still a danger, and it is called out as the clear and present danger. |
 | Capacity | Capacity | Is there enough resource for the future? | Demand can change faster than supply. Capacity reads performance: a system that struggles with its current load cannot take more, so its practical capacity is 0. It sits under Future Health, in the efficiency group. |
 
