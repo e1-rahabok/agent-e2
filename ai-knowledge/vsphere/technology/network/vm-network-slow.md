@@ -14,13 +14,9 @@ flowchart TD
   S2 --> S3[3. High packet rate VM?]
   S3 --> S4[4. vCPU that drains the ring]
   S4 --> S5[5. Ring size and RSS]
-  S5 --> S10[10. vCenter events]
   S6 --> S7
   S7 --> S8[8. Physical adapter of the host]
   S8 --> S9[9. Latency without drops]
-  S9 --> S10
-  S10 --> S11[11. VM log and ESXi log]
-  S11 --> S12[12. Broadcom KB articles]
   S8 -->|errors, drops or a full vmnic| TE[ESXi Network slow]
   S9 -->|TCP retransmits, clean counters| TC[Cluster Network slow]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
@@ -60,7 +56,6 @@ flowchart TD
 5. Configuration (VirtualMachine).
    - Read the size of the receive ring in the Guest OS driver.
    - Find out if the VM requests NetQ RSS. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
-   - Go to → step 10.
 6. Reason of the transmit drop (HostSystem).
    - Run `pktcap-uw --capture Drop` on the host. It shows where the packet was dropped and the reason: a firewall rule, a VLAN mismatch, a checksum fault or the physical adapter. vCenter counts the drop and does not give the reason.
    - If a Distributed Firewall rule rejected the traffic, the drops of the VM increase and the network has no fault. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Drop by an NSX Distributed Firewall rule. If the rule works as intended, no action is necessary.
@@ -82,30 +77,12 @@ flowchart TD
    - Read VM CPU Ready and VM CPU Co-stop. Each of them delays packets too.
    - Look for a second VM with the same MAC address on the same network. Two such VMs lose packets at random.
    - If the Guest OS has TCP retransmits and every vSphere counter is clean, a physical switch loses the packets. Open the flow → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
-   - Go to → step 10.
-10. vCenter events (VirtualMachine).
-   - Search the events of the VM in the slow period for a move to another host, and for a change of its port group or adapter.
-   - Search for a duplicate MAC address, and for a change of a firewall rule.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 11.
-11. VM log and ESXi log (VirtualMachine, HostSystem).
-   - Search the vmkernel.log of the host for the port or the name of the VM. A line shows when a packet was dropped because it was longer than the MTU of the virtual adapter. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Search the vmware.log of the VM for changes of its network adapter.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 12.
-12. Broadcom KB articles (VirtualMachine).
-   - Search for "vmxnet3 out of buffers". Add the ESXi build and the VMware Tools version.
-   - VMXNET3 can lose packets in very high bursts when the buffers run out (Broadcom KB 324556, legacy 2039495).
-   - Compare the build with Broadcom KB 414976 before you look for a few drops. Reason: a counter fault reports small drops on distributed switch ports that did not happen.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The three metrics together first: the direction of the drop picks the branch, because receive and transmit drops have different causes and owners.
 - Receive drops: the reason before any change, because only rxSummary tells a full ring from the other causes. Packet rate and CPU before ring size: a larger ring absorbs a burst; when the vCPU that drains it is starved, a larger ring only delays the drops (Broadcom KB 312565).
 - Transmit drops: the reason, then the limits, then the physical adapter, in the order the packet meets them.
 - Latency without drops last among the causes, because it is what is left when no counter moves.
-- Events, log and KB last: they add what the counters do not show.
 
 ## Interpretation
 - Drops = running out of buffers and ring full, while the vCPU that drains the ring is not starved: the receive ring is too small for the bursts. A ring of 2K instead of 512 is a field suggestion.
@@ -172,6 +149,5 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 6 to 9 is Claude''s judgment; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 11 (the MTU line) and step 12 (the counter fault) come from search summaries of Broadcom KB 317479 and KB 414976, not read in full (https://knowledge.broadcom.com/external/article/317479, https://knowledge.broadcom.com/external/article/414976).'
 status: draft
 ```

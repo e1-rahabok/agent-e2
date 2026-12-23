@@ -18,9 +18,6 @@ flowchart TD
   S6 --> S7[7. DIMM population and BIOS]
   S7 --> S8[8. Failing DIMM]
   S8 --> S9[9. Cluster headroom and balance]
-  S9 --> S10[10. vCenter events]
-  S10 --> S11[11. ESXi log]
-  S11 --> S12[12. Broadcom KB articles]
   S5 --> D5[Is memory tiering slowing this host?]
   S6 --> D6[ESXi Storage slow]
   S9 --> D8[Cluster Memory slow]
@@ -73,22 +70,6 @@ flowchart TD
 9. Cluster headroom and balance (ClusterComputeResource).
    - Compare the memory use of the host with its peers. A host that is sized for HA stays below the ballooning point in normal operation. See [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom.
    - If the host is hotter than its peers, or if several hosts are short of memory, open the flow → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
-   - Go to → step 10.
-10. vCenter events (HostSystem).
-   - Search the events of the host in the slow period for VMs that moved onto it (DRS, HA restart), and for a peer in maintenance mode.
-   - Search for a memory hardware alarm, and for a change of a reservation.
-   - No event shows ballooning or swapping.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 11.
-11. ESXi log (HostSystem).
-   - Search vmkernel.log for the memory error lines of a DIMM. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Search vmkernel.log for `MemSchedAdmit`, a memory request that the host refused. A management agent that is out of memory also shows there, and such a host answers slowly.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 12.
-12. Broadcom KB articles (HostSystem).
-   - Search for "correctable ECC" and "memory admission check failed". Add the ESXi build and the server model.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The worst VM first: the host has no wait of its own, so its VMs score it.
@@ -96,7 +77,6 @@ flowchart TD
 - What was reclaimed, then who consumes: the what before the why.
 - Tiering before swap placement: a tiered host has a second wait that Latency misses.
 - Hardware and cluster last among the causes: slowest to change, and the cluster is the next layer down.
-- Events, log and KB last: they add what the counters do not show.
 
 ## Interpretation
 - State High with ballooned VMs: the host is not reclaiming, so the cause is not host pressure; the limit concept explains it ([`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md)).
@@ -149,6 +129,6 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 3 to 9 against field practice; step 2 (State separates host pressure from a limit) follows host-memory-states and memory-limit.'
-- 'To check: Section ''Checks, in order'', steps 8 and 11 (failing DIMM, `MemSchedAdmit`, agents) come from search summaries of Broadcom KB 434881, KB 441951, KB 318439 and KB 318664, not read in full (https://knowledge.broadcom.com/external/article/434881, https://knowledge.broadcom.com/external/article/318439).'
+- 'To check: Section ''Checks, in order'', step 8 (failing DIMM) comes from search summaries of Broadcom KB 434881 and KB 441951, not read in full (https://knowledge.broadcom.com/external/article/434881).'
 status: draft
 ```

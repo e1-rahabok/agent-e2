@@ -13,9 +13,6 @@ flowchart TD
   S2 --> S3[3. Cluster-wide Thread Utilization against usable capacity]
   S3 --> S4[4. DRS: score, threshold, rules]
   S4 --> S5[5. Monster VMs]
-  S5 --> S6[6. vCenter events]
-  S6 --> S7[7. Logs of vCenter and the hosts]
-  S7 --> S8[8. Broadcom KB articles]
 ```
 
 ## Checks, in order
@@ -50,28 +47,11 @@ flowchart TD
    - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the physical cores of its host. See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.
    - Count the monster VMs. Reason: a few wide VMs can each fill a host, so the size and the count are both important.
    - A monster VM causes contention even when the utilization is low. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
-   - Go to → step 6.
-6. vCenter events (ClusterComputeResource).
-   - Search the events of the cluster in the slow period for performance entries, especially about CPU.
-   - Search for DRS migrations, a change of the DRS settings or rules, hosts that enter maintenance mode or disconnect, and HA restarts.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 7.
-7. Logs of vCenter and the hosts (ClusterComputeResource, HostSystem).
-   - A cluster has no log of its own. Search vpxd.log of the vCenter Server for the migrations that DRS ran and for a change of its automation level. See [`vsphere/architecture/log-files`](../../../architecture/log-files.md).
-   - Search fdm.log of the hosts for an HA restart.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 8.
-8. Broadcom KB articles (ClusterComputeResource).
-   - Search for known bugs of the vCenter and ESXi builds, with DRS balancing and CPU compatibility.
-   - Use this search term: "intermittent VM performance differences in a cluster".
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The VMs first: the cluster has no wait of its own, so its VMs score it, at the worst VM and the 90th percentile.
 - Hot hosts before the cluster total: the total stays low while one host is full.
 - DRS before monster VMs: DRS fixes placement at no cost, and a monster VM needs a change of the VM.
-- Events, logs and KB last: they add what the counters do not show. A cluster has no log of its own, so the log step reads vCenter and the hosts.
 
 ## Interpretation
 - Many VMs wait, one host high and hosts low: DRS does not move VMs. Read the blockers.
@@ -114,6 +94,5 @@ source:
   path: 'project/sources/technology-slow-flows.md > CPU: open points of the four existing flows; project/sources/technology-slow-flows.md > Log lines'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'', steps 6 to 8: the cluster events and log words worth searching, against field practice; the log words of step 7 and the search term of step 8 come from project/sources/technology-slow-flows.md, sections Log lines and CPU: open points of the four existing flows, which rest on search summaries of Broadcom KB articles, not read in full.'
 status: draft
 ```
