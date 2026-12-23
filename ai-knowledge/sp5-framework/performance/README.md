@@ -49,8 +49,8 @@
 |---|---|
 | Users say the VM is slow | [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md) |
 | Windows or Linux is slow | [`guest-os/system/troubleshooting/ms-windows-slow`](../../guest-os/system/troubleshooting/ms-windows-slow.md), [`guest-os/system/troubleshooting/linux-os-slow`](../../guest-os/system/troubleshooting/linux-os-slow.md) |
-| VM Performance (%) yellow or worse | [`vsphere/object-types/vm/vm-health-check`](../../vsphere/object-types/vm/vm-health-check.md), steps 2-6 |
-| ESXi Performance (%) yellow or worse | [`vsphere/object-types/esxi/esxi-health-check`](../../vsphere/object-types/esxi/esxi-health-check.md), step 3 |
+| VM Performance (%) yellow or worse | [`vsphere/object-types/vm/vm-health-check`](../../vsphere/object-types/vm/vm-health-check.md), step 2 |
+| ESXi Performance (%) yellow or worse | [`vsphere/object-types/esxi/esxi-health-check`](../../vsphere/object-types/esxi/esxi-health-check.md), step 2 |
 | Cluster Performance (%) yellow or worse | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
 | A VM gets less than it demands in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
 | CPU Ready, Co-stop or Contention high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
