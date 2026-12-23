@@ -15,7 +15,7 @@ flowchart TD
   S2 -->|yes| P
   P --> S3[3. Configuration review]
   S3 --> S4[4. Capacity: memory state, hot host, then the cluster]
-  S4 -.->|CPU headroom| D4["Does this ESXi host have CPU headroom?"]
+  S4 -->|CPU headroom| D4["Does this ESXi host have CPU headroom?"]
   S4 -->|hand over| H4["vSphere cluster: health check"]
   click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
   click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank

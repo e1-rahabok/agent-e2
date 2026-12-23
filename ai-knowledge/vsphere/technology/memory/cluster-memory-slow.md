@@ -10,9 +10,9 @@
 flowchart TD
   S1[1. Worst and 90th percentile VM memory latency] -->|green| E1[Stop: the cluster is not the cause]
   S1 -->|not green| S2[2. What the slow VMs share, and the worst host]
-  S2 -.->|one host| TE[ESXi Memory slow]
-  S2 -.->|one pool| TR[Resource pool Memory slow]
-  S2 -.->|one VM| TV[VM Memory slow]
+  S2 -->|one host| TE[ESXi Memory slow]
+  S2 -->|one pool| TR[Resource pool Memory slow]
+  S2 -->|one VM| TV[VM Memory slow]
   S2 --> S3[3. Cluster-wide memory against usable capacity]
   S3 --> S4[4. DRS settings and rules]
   S4 --> S5[5. VMs that DRS cannot move]

@@ -23,8 +23,8 @@ flowchart TD
   end
   S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 --> S9[9. Active alerts]
   S9 --> S10[10. Technology flows and the neighbours]
-  S10 -.-> H1[Port group flow]
-  S10 -.-> H2[ESXi host flow]
+  S10 --> H1[Port group flow]
+  S10 --> H2[ESXi host flow]
   S10 --> S11[11. Network I/O Control]
   S11 --> S12[12. Traffic shaping on the port groups]
   S12 --> S13[13. Version of the switch]

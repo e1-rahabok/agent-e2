@@ -20,7 +20,7 @@ flowchart TD
   S8 --> S9[9. vCenter events]
   S9 --> S10[10. Log]
   S10 --> S11[11. Broadcom KB articles]
-  S6 -.->|several hosts| TC[Cluster Network slow]
+  S6 -->|several hosts| TC[Cluster Network slow]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
 ```
 

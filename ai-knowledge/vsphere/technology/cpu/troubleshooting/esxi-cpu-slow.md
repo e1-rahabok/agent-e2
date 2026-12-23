@@ -16,7 +16,7 @@ flowchart TD
   S5 --> S6[6. vCenter events]
   S6 --> S7[7. ESXi log]
   S7 --> S8[8. Broadcom KB articles]
-  S2 -.-> TC[Cluster CPU contention]
+  S2 --> TC[Cluster CPU contention]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
 ```
 

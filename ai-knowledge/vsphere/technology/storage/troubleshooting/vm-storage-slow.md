@@ -18,8 +18,8 @@ flowchart TD
   S9 --> S10[10. vCenter events]
   S10 --> S11[11. VM log and ESXi log]
   S11 --> S12[12. Broadcom KB articles]
-  S7 -.->|the guest pages| T7[Guest OS memory is under pressure]
-  S9 -.->|many VMs of one host or datastore| T5["ESXi Storage slow"]
+  S7 -->|the guest pages| T7[Guest OS memory is under pressure]
+  S9 -->|many VMs of one host or datastore| T5["ESXi Storage slow"]
   click T7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
 ```

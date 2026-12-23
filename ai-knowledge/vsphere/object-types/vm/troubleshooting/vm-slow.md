@@ -9,8 +9,8 @@
 ```mermaid
 flowchart TD
   S1[1. Active alerts] --> S2[2. Guest OS flows]
-  S2 -.-> H5[Windows flow]
-  S2 -.-> H6[Linux flow]
+  S2 --> H5[Windows flow]
+  S2 --> H6[Linux flow]
   S2 --> S3["3. VM Performance (%)"]
   S3 --> S4
   S3 --> S5

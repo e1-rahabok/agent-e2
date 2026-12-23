@@ -53,7 +53,8 @@ Exception, VM slow (R-E2-066, the author's ruling of 2026-12-23, recorded in the
 2. List the cause steps in this order: alerts; technology flows; what the affected children share; settings and properties of this object, one for each; tasks and events of known impact.
 3. Write the closing steps with the object's own log source and knowledge base terms. An object with no log of its own names the log that records its changes (the vCenter Server log for a cluster, a pool or a folder; the hosts' logs for a pool).
 4. Draw the chart first, then number the steps to match, then write `steps` as data (R-E2-055). The chart is the master.
-5. Run `python3 project/tools/rules_check.py`. It fails when the phases are out of order, a problem step is not a metric, the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log and known-bug searches.
+5. Draw every arrow solid (`-->`). No dotted arrow, no legend (the author, 2026-12-23).
+6. Run `python3 project/tools/rules_check.py`. It fails when the phases are out of order, a problem step is not a metric, the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log and known-bug searches.
 6. Run the retrieval check ([`benchmark/runner/retrieval_check.py`](../../benchmark/runner/retrieval_check.py)) before and after. A new flow must not lower the reading-set recall or lose a main file.
 
 ## Worked example
