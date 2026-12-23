@@ -17,7 +17,7 @@
 | + not in quarantine | +25% |
 | + connected to vCenter | +25% |
 
-- VCF Operations super metric: 1 point per condition met (0-4), × 25.
+- Calculation: 0% when the host is not powered on. Otherwise 25% × the number of conditions met, 1 to 4. The other three conditions count only on a powered-on host: a powered-off host can run no VM, and its properties can still hold their last values, such as connected.
 ![ESXi operational availability states](../images/esxi-operational-availability-scoring-states.png)
 
 ## Restarts: sys.uptime
