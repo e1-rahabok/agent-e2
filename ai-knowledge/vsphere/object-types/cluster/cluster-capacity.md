@@ -2,7 +2,7 @@
 
 ## Definition
 - Capacity of one cluster is read in three parts: Cluster Consumption (%) and Cluster Risk (%), the closure decision, and inventory and waste.
-- Used as the capacity steps of the cluster health check ([`vsphere/object-types/cluster/cluster-health-check`](cluster-health-check.md)).
+- Used as step 4 of the cluster health check ([`vsphere/object-types/cluster/cluster-health-check`](cluster-health-check.md)).
 
 ## Cluster Consumption and Cluster Risk
 - Cluster Consumption: utilization and saturation ([`vsphere/object-types/cluster/models/cluster-consumption`](models/cluster-consumption.md)). Limits: `catalog/thresholds-capacity`, sections `model` and `score`.
@@ -45,7 +45,7 @@ related:
 images:
 source:
   document: Knowledge base
-  path: Steps 4 to 6 of the cluster health check
+  path: Step 4 of the cluster health check
 corrections: []
 review_notes:
 status: draft
