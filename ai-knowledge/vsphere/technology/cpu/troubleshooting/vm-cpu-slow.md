@@ -34,6 +34,7 @@ Step 1 and step 2 are the two readings of the VM. Do step 1, then step 2 also wh
 
 1. Consumption (VirtualMachine).
    - Read VM CPU Usage and VM CPU Run (the row `VirtualMachine/CPU Run`, VM CPU Net Run, 5-minute average) and compare them. See [`vsphere/technology/cpu/metrics/virtual-motherboard/net-run`](../metrics/virtual-motherboard/net-run.md) and [`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../metrics/comparisons/consumption-metrics.md).
+   - Run and Net Run are close to the same reading: vSphere names it Run, VCF Operations names it Net Run.
    - If VM CPU Usage is far below VM CPU Run, the CPU clock speed is the issue: power saving and Hyper-Threading lower Usage. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). The example and the reading are in [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](run-vs-used-gap.md).
    - If VM CPU Run is above 95% (the row CPU Run of VM Performance (%)), the VM itself is too small.
    - Go to → step 2 in all cases, to read the contention.
