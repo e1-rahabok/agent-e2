@@ -22,6 +22,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'harness'))
 from knowledge_loader import knowledge_dir  # noqa: E402
+from rules_check import MOVED  # noqa: E402
 
 REPO = 'https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/'
 KB_URL = 'https://knowledge.broadcom.com/external/article/'
@@ -197,6 +198,10 @@ def knowledge_ids():
 
 def sources(text, ids):
     found, seen = [], set()
+    # A recorded answer may name an id that has moved since. The text stays as recorded; only the match uses the current id.
+    for old, new in sorted(MOVED.items(), key=lambda kv: -len(kv[0])):
+        text = text.replace(old, new)
+        text = re.sub(r'(?<![\w/-])' + re.escape(old.rsplit('/', 1)[-1]) + r'(?![\w-])', new.rsplit('/', 1)[-1], text)
     leaf = {}
     for i in ids:
         leaf.setdefault(i.split('/')[-1], []).append(i)

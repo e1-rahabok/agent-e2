@@ -5,7 +5,7 @@
 - Packets transmitted counts only packets sent successfully. Dropped packets are excluded.
 - Includes broadcast and multicast.
 - Per vNIC and per VM; with one vNIC the two values are equal ([`vsphere/technology/network/metrics/vm-network-metrics`](../vm-network-metrics.md), section Instances).
-- Relevance for operations: performance troubleshooting: the packet rate, not the bandwidth, sets the CPU cost of network work, as in network VMs (firewalls, routers) and broadcast storms ([`vsphere/technology/network/vnic-rx-drops`](../../vnic-rx-drops.md), step 3). Not alerted: a packet rate has no clear 100%.
+- Relevance for operations: performance troubleshooting: the packet rate, not the bandwidth, sets the CPU cost of network work, as in network VMs (firewalls, routers) and broadcast storms ([`vsphere/technology/network/vm-network-slow`](../../vm-network-slow.md), step 3). Not alerted: a packet rate has no clear 100%.
 
 ## Formula
 ```text
@@ -38,6 +38,7 @@ layer:
 - virtual-motherboard
 metric_class: consumption
 internal_derive:
+- vsphere/technology/network/metrics/vm-network-metrics
 - vsphere/technology/network/concepts/network-characteristics
 - sp5-framework/observability/units
 same_name:

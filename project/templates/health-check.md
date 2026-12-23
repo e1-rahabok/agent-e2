@@ -13,20 +13,20 @@ flowchart TD
   subgraph PF["2. Is it fast? Performance"]
     P1[Contention] --> P2[Consumption] --> P3[Configuration] --> P4[Known bug] --> P5[Log]
   end
-  subgraph SC["3. Is it secure? Security"]
+  subgraph SC["3. Is it safe? Security and compliance"]
     S1[Configuration] --> S2[Known bug] --> S3[Log]
   end
-  subgraph CP["4. Will it be enough? Capacity"]
-    C1[Consumption] --> C2[Configuration] --> C3[Contention] --> C4[Inventory]
+  subgraph CP["Capacity, future health: efficiency"]
+    C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Efficiency]
   end
   A4 --> P1
   P5 --> S1
-  S3 --> C1
+  A4 --> C1
   C4 --> D([Done: a failed step opens its troubleshooting flow])
 ```
 
 ## Checks, in order
-Order: availability, performance, security, capacity; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)).
+Order: availability, performance, safe; capacity is read as future health, not as a step after safe; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)).
 1. Availability. <What is checked, or: future, after 1.0.> → step 2.
 2. Performance: <KPI> (<object>). Green → step 3. Otherwise → `<troubleshooting id>`.
 3. Capacity: <model> (<object>). <Band, with source> → step 4.

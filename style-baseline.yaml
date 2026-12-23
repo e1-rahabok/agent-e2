@@ -1,6 +1,6 @@
 # Known style debt: file -> number of problems found by the workspace's tools/style.py (R-WS-006).
 # May only shrink: lower a number, or remove a clean file, in the pull request that fixes it. Q-E2-272 in project/author-questions-resolved.md.
-ARCHITECTURE.md: 16
+ARCHITECTURE.md: 14
 KNOWLEDGE-ENGINEERING.md: 18
 MISSION.md: 27
 README.md: 6
@@ -14,7 +14,7 @@ benchmark/models.md: 22
 benchmark/retrieval-check.md: 14
 benchmark/runner/README.md: 6
 harness/AGENT.md: 16
-harness/README.md: 22
+harness/README.md: 21
 project/consultations.md: 6
 project/demo-site/quick-2-esxi-cpu-demand/gate.md: 1
 project/demo-site/quick-5-drs-score/gate.md: 1

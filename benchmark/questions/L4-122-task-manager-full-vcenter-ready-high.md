@@ -62,7 +62,7 @@ knowledge:
   - vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu
   - vsphere/technology/cpu/metrics/virtual-motherboard/ready
   - vsphere/technology/cpu/concepts/vcpu-states
-  - vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 knowledge_main: vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu
 attachments:
   - 0368/typeperf-processor.csv

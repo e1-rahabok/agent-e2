@@ -1,0 +1,276 @@
+# Requirements: one master for each flow, and the pillar map
+
+Specification only. Nothing is built until these are reviewed by a thread other than the one that wrote them. These requirements belong to milestone M4.5 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The author's words are in the workspace's [2026-12-21-level-1-in-agent-e2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-level-1-in-agent-e2.md).
+
+## Opinion
+
+The author's shape holds, with three changes.
+- Pillars, then objects, then one "slow" file for each object, then detail flows: the shape matches what exists ([`performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md), [R-E2-051](flow-naming.md)). The detail flows sit in the technology folders and are linked by id, so one CPU flow serves the VM, the host and the resource pool. A folder under each object would copy them.
+- Two files for one flow, a YAML file for code and a Markdown file for review, drift. The Markdown file stays the one master and carries its YAML as a block in its Metadata, the way [Q-E2-166](../author-questions.md) already plans. The author reviews the chart, as today; the lint checks that chart, steps and YAML agree.
+- The relations between objects are the same questions as the hand-offs between flows. Kept in a separate file without a link, an edge and a hand-off say the same thing twice and one of them goes stale when a flow is renamed. So an edge has an id, and a hand-off names it.
+
+## Requirements
+
+### R-E2-055 One master for each flow: Markdown with its steps as data
+
+Milestone: M4.5.
+
+Why: code needs fields, the expert needs a chart, and two files for one flow drift.
+
+Source: DESIGN-2; Q-E2-166; the author, 2026-12-21; [flows.md](../knowledge-rules/flows.md); Q-E2-166.
+
+- Given a troubleshooting flow
+- When the harness runs it
+- Then it reads the `steps` list of the flow's Metadata, and the numbered text is what the model reads
+- And no flow has a second file of the same content
+- And the rules check fails when the chart, the numbered steps and the `steps` list differ: a numbered step with no entry, an entry with no numbered step, an outcome (`then`) that has no arrow in the chart or no "→ step N" in the text, and the reverse
+- And a flow with no `steps` block is not checked yet; the check starts for each flow when its block is added
+
+Test scenarios:
+- T-E2-055a (anywhere, automated, written in project/tools/test_flow_steps.py): a `steps` entry whose `then` target is not an arrow of the chart fails the check.
+
+### R-E2-056 Each step names what it checks, by kind
+
+Milestone: M4.5.
+
+Why: a step that reads a metric, a setting, a log, an alarm or a known bug needs different data for code to run it.
+
+Source: DESIGN-2; the author, 2026-12-21: "Within each file, there is check on actual settings, metrics, logs, alarms, etc."
+
+- Given a `steps` entry
+- When code runs it
+- Then it has a `kind` and the fields of that kind:
+  - `metric`: the metric file title and a catalog row id for the test
+  - `setting`: the object, the property path and the expected value or the comparison among peers
+  - `event`: the event type or the search text, the object and the window
+  - `log`: the log file, the object whose log it is, the keywords, and the note that a hit is unlikely
+  - `alarm`: the alarm definition and the object
+  - `known-bug`: the search terms and the source, such as a Broadcom KB article
+  - `handoff`: the id of the next flow and the id of the Level 1 relationship it follows
+- And a step that code cannot run has `kind` and no test; the model reads it
+- And every value a step compares comes from a catalog row, never typed in the flow
+- And a `metric` step names its metric in its numbered step, the name is a metric file title, and `test` is the `id` of a catalog row, or `<object>/<key>` for a KPI row, which has no `id`
+- And a hand-off may also sit on a step of another kind, as an entry of its `handoffs` list; the hand-offs of the entries and the "→ `flow id`" of the numbered steps are the same set
+
+Test scenarios:
+- T-E2-056a (anywhere, automated, written in project/tools/test_flow_steps.py): a `metric` step without a catalog row id fails the check.
+
+### R-E2-057 The pillar map: each relationship has an id and a flow behind it
+
+Milestone: M4.5.
+
+Why: the harness needs to know that Performance is one pillar and which object to look at next; a relationship with no flow behind it is a gap to show, not to hide.
+
+Source: DESIGN-2; the author, 2026-12-21: "The code or harness or agent should know that there are different pillars of operations."
+
+- Given the Level 1 file of a pillar
+- When the harness or the lint reads it
+- Then the file holds the relationships as a list with an id, a from object, a to object and the question
+- And the id of a relationship is the id of its from box, a hyphen and the id of its to box (`vm-esxi`), so the same pair twice is not possible and a renamed box renames its ids
+- And the file lists its boxes as `nodes` (id, name, object type) beside the `relationships`, and the Relationships table shows each id
+- And the lint fails when the chart, the Relationships table and the list differ: an arrow with no entry, an entry with no arrow, another question, a red arrow not marked `host_only`, a box with no entry
+- And each `handoff` step of a flow between two objects names the id of its relationship, which the Level 1 file of the flow's pillar lists and which runs from the object of this flow to the object of the next flow; a hand-off between two flows of the same object names none
+- And each object with a score has a "slow" flow ([R-E2-051](flow-naming.md)); an object with no score yet is listed as a gap
+- And a rename of a flow updates the Level 1 file in the same pull request
+
+Test scenarios:
+- T-E2-057a (anywhere, automated, written in project/tools/test_flow_steps.py): a `handoff` that names no relationship id fails the check.
+- T-E2-057c (anywhere, automated, written in project/tools/test_pillar_map.py): an arrow of the chart with no entry in the list, an entry with no arrow, a changed question, a repeated id and an id that does not follow the boxes each fail the check.
+- T-E2-057b (anywhere, manual review): the author reads the chart of each pillar's Level 1 file and the question on each arrow.
+
+### R-E2-058 A Level 2 flow is for one instance of its object
+
+Milestone: M4.5.
+
+Why: a flow that mixes one object with a group of them has two entry points and two answers, and the parent's flow already holds the group.
+
+Source: DESIGN-2; the author, 2026-12-21: "The Level 2 is for 1 instance of the object. So VM slow means 1 VM. Cluster slow means 1 cluster. It's never about population. Things like "Many children slow" is part of the parent flow." Recorded in the workspace's [2026-12-21-one-instance-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-one-instance-flows.md).
+
+- Given a Level 2 flow of an object, such as VM slow, ESXi host is slow or Cluster is slow
+- When its symptom, steps and chart are written
+- Then it is about one instance of that object: one VM, one host, one cluster
+- And a symptom, an entry point or a step that asks how many children are slow (many VMs on one host, many members of one pool, many port groups of one switch) is not in it
+- And the question about many children is answered in the flow of the parent object
+
+The author's ruling on breadth and depth (2026-12-21, recorded in the workspace's [2026-12-21-breadth-versus-depth.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-breadth-versus-depth.md)): "a parent always check for breadth versus depth problem. This is covered in Agent E2 knowledge. Breadth means population issue, many children are affected. It points to something common among them. Depth means narrow, it points to 1 or specific narrow set of children. Breadth problems have lower threshold than depth problems."
+- The author's third ruling (same day, same file): breadth and depth are "either or, not sequential. They are not binary. They are 2 ends of the same spectrum." So a parent flow reads where the affected children fall between a population and a narrow set. It does not check one first and the other second, and it does not sort the case into two bins.
+- Breadth points to something the children share, and the parent's flow looks for it. Depth points to one child or a narrow set, and the parent's flow hands off to the flow of that child.
+- The author's second ruling (same day, same file): asked whether a parent flow reads its children's counters and then hands off to one child, the author answered: "yes. If a cluster finds slowness on some of its VMs, an expert will try to find something common among them." So a parent flow that finds some of its children slow looks for what they share (a host, a datastore, a pool, a port group, a setting) before it hands off. A step for that look is part of the parent flow.
+- The breadth limit is lower than the depth limit. The knowledge already states it: [aggregation.md](../../ai-knowledge/sp5-framework/observability/aggregation.md) lines 53 to 57, and the Breadth and Depth rows of [thresholds-performance.yaml](../../ai-knowledge/catalog/thresholds-performance.yaml) lines 38 to 54 (the 90th percentile of the VMs against the worst VM).
+
+Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
+- An event or a log whose impact is known and documented is a cause step. A catch-all event or log, read by an expert, is a closing step before the knowledge base search. This is Claude's reading of the author's two classes.
+- An object with no log of its own still ends with a log step, as the author answered yes. Claude reads the author's "vCenter server should have log entries for cluster" as: a cluster's log step reads the vCenter Server log.
+- The Level 1 file reads the same way: a relationship from a child to its parent is a hand-off for one instance up.
+- A flow that has a step about a group of children is listed in a review report, and the author decides whether the step moves to the parent flow. The report is [2026-12-21-one-instance-audit.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/reports/2026-12-21-one-instance-audit.md) in the project files.
+
+Test scenarios:
+- T-E2-058b (anywhere, manual review): the author reads each parent flow (cluster, host, pool, datastore, switch) and finds a step that looks for what the affected children share, before the hand-off to a child, and finds no step order that checks depth first or breadth first.
+- T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children.
+
+### R-E2-059 The steps of a Level 2 flow run in one order: the problem, the cause, then logs and the knowledge base
+
+Milestone: M4.5.
+
+Why: a cause looked for before the problem is measured has nothing to explain, and a flow whose last steps differ by object cannot be read or run the same way.
+
+Source: DESIGN-2; the author, 2026-12-22. Recorded in the workspace's [2026-12-22-level-2-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-step-order.md).
+
+The author's ruling (2026-12-22): "For the level 2 drawing, where it is per object, standardize the flow. First steps, determine the problem, the what. This is typically matrix, a set of matrix. It is never an event because the matrix quantifies the problems. 1 step per metric. It can be parallel as the metrics are independent. Once we know the problems, then we can look for the cause. This is where step 2 onwards are. The cause can be settings, can be events, can be property. The last steps are always always the same regardless of object types. We're checking for logs and known bugs, the knowledge base. Obviously the log entries and queries are different for each type, and obviously the KB article query search are different per object." (The author wrote "matrix" where the flow files say metric.)
+
+- Given a Level 2 flow of an object
+- When its steps are written
+- Then the first steps determine the problem: each reads one metric, and none reads an event
+- And the metric steps may run in parallel, because the metrics are independent
+- And the steps after them look for the cause: a setting, an event or a property
+- And the last steps are the same for every object type: a search of the object's logs, then a search of the knowledge base for known bugs
+- And the log files, the keywords and the search terms differ by object type
+
+The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-events-logs-tasks.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-events-logs-tasks.md)): "We classify events into 2: The first one is we know exactly what to search and know their impact. The impact is known and documented. Put these as part of the flow. The second one is a catch all. VMware VCF product changes, and they may add or update events. Human expert is needed to interpret if their impact on performance is real. Put these at the last. Same thing with logs. Make sense?" On the log step of an object with no log: "Yes. Also, vCenter server should have log entries for cluster. I think Folder has no log, only event and task? I'm unsure." On the parallel marker: "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." And: "Other than events, logs, there is also vCenter Tasks and Alerts (vCenter Alarm, VCF Operations Alerts)."
+- A folder has tasks and no event type of its own: the vSphere event base type has no folder field, and a folder's creation or deletion leaves a task, which can surface as a generic task event of the datacenter, and no event of the folder ([API](https://developer.broadcom.com/xapis/vsphere-web-services-api/8.0U3/vim.event.GeneralEvent.html), [William Lam, 2019-02-11](https://williamlam.com/tag/task)). Now in the Agent E2 file [`vsphere/architecture/tasks-and-events`](../../ai-knowledge/vsphere/architecture/tasks-and-events.md), which also records that no Broadcom page lists the tasks of a folder.
+
+Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
+- The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
+- A vCenter task follows the same split as an event: known impact in the flow, catch-all at the end.
+- The closing order is: catch-all events and tasks, catch-all logs, then the knowledge base.
+- The rebuilt order of the eight flows is the proposal `proposals/2026-12-22-level-2-rebuilt-step-order.md` in the project files, built on the author's go-ahead (see below).
+- The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
+
+The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-alerts-and-build.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-alerts-and-build.md)): asked whether an alert is the first cause step, "Yes". Asked whether to keep the 15 problem steps of VM slow, "no limit. Can be 100 if needed." And: "Go ahead and build".
+- So an alert, a vCenter alarm or a VCF Operations alert, is the first cause step, and the number of problem steps has no limit.
+
+The author's answer (2026-12-22, recorded in the workspace's [2026-12-22-expandable-reservation-step.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-expandable-reservation-step.md)): asked whether to add the expandable reservation step to the resource pool flow, "Yes. Expandable reservation is a setting".
+- So resource pool slow has one setting step for the Fixed or Expandable setting of the pool and its parents, after the reservations step.
+
+Test scenarios:
+- T-E2-059b (anywhere, automated, written in project/tools/test_flow_steps.py): a flow whose steps carry `phase` fails the check when a problem step is not a metric, the phases are out of order, the first cause step is not an alarm, or the closing steps do not end with a log search and a known-bug search.
+- T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the metric steps first, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
+
+### R-E2-060 The parallel metric steps of a flow are marked as one group
+
+Milestone: M4.5.
+
+Why: the model reads numbered steps as a chain unless told that the metric steps are independent, and the harness can read them in one call only if the group is data.
+
+Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are independent." and "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." Recommended by Claude and built on the author's "Go ahead and build" (workspace [2026-12-22-level-2-alerts-and-build.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-alerts-and-build.md)).
+
+- Given a Level 2 flow with several problem steps
+- When the chart, the numbered steps and the `steps` list are written
+- Then the chart holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
+- And a line before step 1 says that steps 1 to N are independent, are read in any order, and that every result is read before step N+1
+- And each entry of `steps` has a `phase`: `problem`, `cause` or `closing`
+- And the lint fails when the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log search and the known-bug search
+- And the chart's limit of about 15 nodes counts the Problem group as one node
+
+Test scenarios:
+- T-E2-060a (anywhere, automated, written in project/tools/test_flow_steps.py): each fault in the list above fails the check.
+
+### R-E2-061 The standard of a Level 2 flow is written in one place
+
+Milestone: M4.5.
+
+Why: the rules of a flow's order sit in four requirements and a review list; a new author or a model that builds the flow of a ninth object needs one page that says what to write, in what order, and shows an example.
+
+Source: DESIGN-2; the author, 2026-12-22: "Document this standard or approach. Add to Agent E2 and Isvara.io." (the Isvara.io part is a requirement of isvara's, written after the author confirms its placement).
+
+The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-22-level-2-versus-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-versus-level-3.md)): "Level 2 is mixing with "Level 3". A VM Slow is level 2. It then call the 4 tech slow: VM CPU Slow, VM Memory Slow, VM Storage Slow, and VM Network Slow."
+- So the standard states the three levels and that a Level 2 flow calls the Level 3 flows without repeating their metrics.
+- The author's answers (recorded in the workspace's [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)): a Level 3 flow is named "Object Technology slow" ("Agree"); on flows that point to each other, "Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3."; Windows and Linux slow are Level 2 ("Level 2"); the technology files are renamed ("BTW, go ahead rename them"), by another change.
+- The author's ruling on the shape (recorded in the workspace's [2026-12-22-level-2-calls-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-calls-level-3.md)): "Level 2: VM slow. 1 file. Level 3: VM CPU slow, VM Memory slow, VM Storage slow, VM Network slow. 4 files. Level 2 file has links to the level 3 files. So in VM slow, there is 1 step called (CPU Slow). If I click it, it opens VM CPU slow. If you do that, you logically will not have 15 technology metrics right?"
+- Claude's reading, open to the author's correction: a Level 2 flow has one problem step for each technology of its object, and each opens a Level 3 flow; the technology metrics are read in the first step or steps of the Level 3 flow. flow-standard.md states it. VM slow, ESXi host, cluster and resource pool are rebuilt this way.
+
+- Given the rules of R-E2-058 to R-E2-060
+- When a writer or a model builds or reviews a Level 2 flow
+- Then [flow-standard.md](../knowledge-rules/flow-standard.md) states the rules once, with the steps to build a flow of an object and a worked example drawn from a real flow
+- And it states the author's definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow has one step for each technology, which opens the Level 3 flow, where the technology metrics are read
+- And it links to R-E2-058 to R-E2-060 for the author's words and marks Claude's design as Claude's
+- And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
+
+Test scenarios:
+- T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
+- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the author's words.
+
+### R-E2-062 A Level 3 flow is named by its object, its technology and "slow"
+
+Milestone: M4.5.
+
+Why: Level 2 is one object type (VM slow); Level 3 is one technology of that object (VM CPU slow). A name built the same way lets a reader, the retriever and the Level 2 drawing find the flow without a lookup table. ESXi CPU slow and VM CPU slow are different flows.
+
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md): "Gap 1: Level 3 is object plus technology, not technology alone. ESXi CPU slow and VM CPU slow are different flows. Name each \"Object Technology slow\". Agree" and "BTW, go ahead rename them".
+
+- Given a troubleshooting flow of one technology (CPU, Memory, Storage, Network) of one object
+- When it is named
+- Then its title is "<Object> <Technology> slow" and its file is `<object>-<technology>-slow.md`, in the folder it already sits in
+- And the nine flows are: `vm-cpu-slow`, `esxi-cpu-slow`, `cluster-cpu-slow`, `resource-pool-cpu-slow`, `vm-memory-slow`, `esxi-memory-slow`, `vm-storage-slow`, `esxi-storage-slow`, `vm-network-slow`
+- And each old id has a line in [moved_ids.yaml](../tools/moved_ids.yaml), and every link, chart box, click line, `internal_derive` entry, scope entry, benchmark needed-files line, test and the REPOSITORY-MAP use the new id and title
+- And the text of a flow changes only in its title: a flow that covers part of its technology (`vm-network-slow` covers receive drops only) is not merged or split, and says so in `review_notes`
+- And flows that are symptom sub-flows (`run-vs-used-gap`, `vm-other-wait-high`), the Level 2 flows, Windows and Linux slow and the Guest OS flows keep their names
+- And Level 3 flows may link to each other
+
+Test scenarios:
+- T-E2-062a (anywhere, automated by the rules check): no active file uses an old id.
+- T-E2-062b (anywhere, automated by `retrieval_check.py`): complete reading sets are not lower than before the rename.
+
+### R-E2-063 The technology flows are complete, and one source document supports them
+
+Milestone: M4.5.
+
+Why: a Level 2 flow opens one technology flow for each technology of its object. Five of those flows did not exist, and five stopped after a few metric checks, with no causes, events, logs or known bugs. The author reviews the facts in one document before reading the charts.
+
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams."
+
+- Given the objects VM, ESXi host, cluster and resource pool, and the technologies CPU, memory, storage and network
+- When the technology flows are complete
+- Then 14 flows exist: the nine of R-E2-062, and `esxi-network-slow`, `cluster-memory-slow`, `cluster-storage-slow`, `cluster-network-slow` and `resource-pool-memory-slow`
+- And a resource pool has no storage flow and no network flow, because a pool controls CPU and memory only
+- And one note in [project/sources/](../sources) holds the facts from the Internet and the vendor documents: written in Claude's own words, each claim tagged to an entry of its Evidence section with a link, and an article that was read only as a search summary marked as such
+- And each fact that a flow takes from outside the knowledge base is in that note, and the flow names the note in `source.path`
+- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then events, the log and the Broadcom knowledge base. The event step and the log step say that the chance of a hit is low. The knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
+- And a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts, as the author answered for objects without a log (2026-12-22, R-E2-059)
+- And a flow takes a threshold only from the catalog; a different number in a source is reported in the note, and the flow does not use it
+- And each Level 2 flow of the ESXi host, cluster and resource pool opens the technology flow of each of its technologies
+- And the four CPU flows keep their steps and their order; Cluster CPU slow and Resource pool CPU slow gain one step, the log, between the events and the knowledge base
+
+Test scenarios:
+- T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.
+- T-E2-063b (anywhere, automated by `retrieval_check.py`): complete reading sets are not lower than before the change.
+- T-E2-063c (anywhere, manual review): for each step taken from the note, the reviewer finds the claim in the note and opens its link.
+
+### R-E2-064 The Resource pool box of the Performance Level 1 file names its metric
+
+Milestone: M4.5.
+
+Why: the Resource pool box said it has a score and named none, so a reader and the retriever could not find the number. The pool's contention is the contention of its VMs, so its score is the average of theirs, as the Business Application tier score is the average of its members.
+
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-resource-pool-performance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-resource-pool-performance.md): "No metric yet. We need to build. Use the average performance of VMs. Update PCM Adapter accordingly."; R-ADP-029 in PCM-Adapter's [adapter.md](https://github.com/e1-rahabok/PCM-Adapter/blob/main/spec/requirements/adapter.md).
+
+- Given the Level 1 file of the performance pillar ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md))
+- When a reader looks at the Resource pool box
+- Then the Score table names Resource Pool Performance (%), and the file says it is the average of the VM Performance (%) of the VMs in the pool, with the VMs of its child pools
+- And the Definition lists it with Cluster Performance (%) and ESXi Performance (%) as a score read from the VMs
+
+Test scenarios:
+- T-E2-064a (anywhere, automated by the rules check): the Resource pool row of the Score table holds no "Yes" and names a score.
+- T-E2-064b (anywhere, manual review): the author reads the box and the Definition line.
+
+### R-E2-065 The steps of the performance troubleshooting flows are written as a technical procedure
+
+Milestone: M4.
+
+Why: the steps were notes. One line held the metric, the reason, two or three outcomes and a side fact, with the verb or the object left out. The author marked this style as generated text about ten times. A person could not follow a step on a first read, and the model had to guess what a fragment refers to.
+
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-writing-voices.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-writing-voices.md): "The flow flies should not be a conversation. It's closer to a step by step technical guide." and "Performance troubleshooting flow for Voice B"; R-WS-050 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md).
+
+- Given the 24 performance troubleshooting flows (the files named `*-slow` in `ai-knowledge/`)
+- When a person or the model reads the section `Checks, in order`
+- Then each step follows Voice B, section Procedure, of the workspace's [voices.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/writing/voices.md): its name and object type, then one bullet for each instruction, result or reason
+- And each outcome has its own bullet with its next step, the flow it opens, or the word stop
+- And a bullet names the object and the metric in full, so that it makes sense when the model reads it alone
+- And the steps that all flows share (alerts, events, logs, knowledge base articles) use the same sentences in every flow
+- And the rewrite changes no fact, threshold, link, branch, step number or chart
+
+Test scenarios:
+- T-E2-065a (anywhere, automated by the rules check): every flow parses, and its steps agree with its chart and its `steps` data.
+- T-E2-065b (anywhere, manual by QA): for each step, QA compares the old text with the new text. No fact or condition is lost, added or made stronger.
+- T-E2-065c (anywhere, a fresh reader): the reader follows each step without a guess (T-WS-050a).
+- T-E2-065d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.

@@ -316,9 +316,13 @@ def main():
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_flow_map(bad, pdocs)
+    check_pillar_maps({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_scope(pdocs, bad)
+    check_embedding_section(bad)
     for msg in lens_problems(open('KNOWLEDGE-ENGINEERING.md', encoding='utf-8').read(), allowed['retriever_guide']):
         bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -565,7 +569,7 @@ def check_tables(bad):
 
 VSPHERE_TOP = ['architecture', 'technology', 'object-types', 'tools']
 VCF_OPERATIONS_TOP = ['concepts', 'features', 'dashboards', 'reports', 'alerts', 'troubleshooting', 'health-check']  # VCF Operations itself only (author, 2026-11-08)
-OBJECT_FOLDERS = ['vm', 'esxi', 'cluster', 'resource-pool', 'datastore', 'datastore-cluster', 'datacenter', 'vcenter', 'distributed-switch', 'distributed-port-group']
+OBJECT_FOLDERS = ['vm', 'esxi', 'cluster', 'resource-pool', 'datastore', 'datastore-cluster', 'datacenter', 'vcenter', 'distributed-switch', 'distributed-port-group', 'vm-folder']
 # Folders named for a file kind. A kind folder holds 2 or more Markdown files; one file sits in its parent instead (2026-11-12).
 # Not kind folders: areas, technologies, object types, metrics/<object>/, images/.
 KIND_FOLDERS = ('concepts', 'metrics', 'configuration', 'health-check', 'troubleshooting', 'decision-tree', 'kpis', 'models',
@@ -739,6 +743,8 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
             data = yaml.safe_load(open(path, encoding='utf-8'))
         except yaml.YAMLError as e:
             bad(path, f'yaml error: {e}'); continue
+        if os.path.basename(path) == 'scope.yaml':
+            continue  # four lists and no meta block: check_scope reads it (R-E2-041, project/tools/scope_check.py)
         meta = data.get('meta') or {}
         for k in ('id', 'title', 'review_notes', 'status'):
             if k not in meta: bad(path, f'meta.{k} missing')
@@ -884,6 +890,83 @@ def check_source_document(docs, bad):
                     bad(f'{KB}/{i}.md', f'{k}: "the book" or "the source document": state the fact (project/knowledge-rules/vocabulary.md)')
 
 
+DATE = re.compile(r'\b\d{4}-\d{2}-\d{2}\b')
+PAREN = re.compile(r'\([^()]*\)')
+
+
+def date_problems(body):
+    """Dates written inside the sentences of a knowledge file's body. A date used as a source label ("the author's drawing of
+    2026-12-23") says nothing the model needs and adds noise. Allowed: a date inside parentheses (a cited reference, such as a
+    vendor document read on a day), and everything after the body: metadata, review notes and source fields.
+    Rule: the workspace's writing/README.md, in the paragraph on who ruled it or when."""
+    out = []
+    for n, line in enumerate(body.split('\n'), 1):
+        if DATE.search(PAREN.sub('', line)):
+            out.append((n, line.strip()[:90]))
+    return out
+
+
+def check_dates_in_sentences(docs, bad):
+    for i, (_, body) in docs.items():
+        for n, text in date_problems(body):
+            bad(f'{KB}/{i}.md', f'line {n} has a date inside a sentence ("{text}"): drop it; a ruling and its date live in the workspace\'s spec/author-input')
+
+
+COPYING_TITLE = 'Copying Agent E2'
+EMBEDDING_SUBSECTION = 'Cutting Agent E2 into skills and answer quality'  # R-E2-042 names the facts, not the heading's words
+
+
+def embedding_problems(text, tool_table, architecture=''):
+    """COPYING.md (R-E2-042): the title COPYING_TITLE and the section EMBEDDING_SUBSECTION exist; the table between its two
+    flow_closure markers is the output of `project/tools/flow_closure.py --table` at the commit the section names; the prose of
+    the section holds no measured number of its own; and ARCHITECTURE.md (the text `architecture`) holds no such table."""
+    if not text.startswith(f'# {COPYING_TITLE}\n'):
+        return [f'COPYING.md does not start with the title "{COPYING_TITLE}"']
+    sub = re.search(r'^## ' + re.escape(EMBEDDING_SUBSECTION) + r'\n(.*?)(?=^## |\Z)', text, re.S | re.M)
+    if not sub:
+        return [f'section "{EMBEDDING_SUBSECTION}" is missing']
+    marked = re.search(r'<!-- flow_closure:start -->\n(.*?)<!-- flow_closure:end -->', sub.group(1), re.S)
+    if not marked:
+        return ['the section has no table between <!-- flow_closure:start --> and <!-- flow_closure:end -->']
+    out = []
+    if marked.group(1).strip() != tool_table.strip():
+        out.append('the table differs from the output of flow_closure.py --table: measure again and replace the table')
+    prose = '\n'.join(l for l in sub.group(1).replace(marked.group(0), '').split('\n') if not l.startswith('- Measured at commit'))
+    out += [f'the prose of the section states {n}: it holds no measured number; the table does' for n in sorted(set(re.findall(r'\b\d+\b', prose)))]
+    if 'flow_closure:start' in architecture:
+        out.append('ARCHITECTURE.md holds a flow_closure table: it belongs in COPYING.md')
+    return out
+
+
+def check_embedding_section(bad):
+    import flow_closure
+    text = open('COPYING.md', encoding='utf-8').read()
+    named = re.search(r'Measured at commit ([0-9a-f]{7,40})', text)
+    architecture = open('ARCHITECTURE.md', encoding='utf-8').read()
+    for msg in embedding_problems(text, flow_closure.run_tool(named.group(1) if named else None), architecture):
+        bad('COPYING.md', msg)
+
+
+def check_scope(pdocs, bad):
+    """ai-knowledge/catalog/scope.yaml has one entry for every flow file and names only what exists (R-E2-041)."""
+    import scope_check
+    path = f'{KB}/catalog/scope.yaml'
+    if not os.path.exists(path):
+        bad(path, 'the scope file is missing')
+        return
+    for msg in scope_check.check_file(path, pdocs, KB):
+        bad(path, msg)
+
+
+def check_pillar_maps(docs, bad):
+    """The Level 1 file of a pillar: chart, Relationships table and `relationships` list agree (R-E2-057)."""
+    import pillar_map
+    for i, (fm, body) in docs.items():
+        if re.fullmatch(r'sp5-framework/([a-z-]+)/\1-level-1', i):
+            for msg in pillar_map.problems(fm, body):
+                bad(f'{KB}/{i}.md', msg)
+
+
 def check_flows(docs, bad):
     """Flow files must parse into steps for the flow executor (harness/flow_executor.py); step references must exist."""
     import flow_executor
@@ -896,9 +979,33 @@ def check_flows(docs, bad):
     flow_docs = {i: _Doc(i, fm, body) for i, (fm, body) in docs.items()}
     for i, msg in flow_executor.check(flow_docs):
         bad(f'{KB}/{i}.md', msg)
+    import flow_steps
+    ctx = flow_steps_context(docs)
+    for i in flow_executor.flow_ids(flow_docs):
+        meta = docs[i][0]
+        if meta.get('steps') is not None:
+            charts = [c for c in MERMAID_BLOCK.findall(docs[i][1]) if re.match(r'\s*(flowchart|graph)\b', c)]
+            edges, boxes = chart_edges(charts[0]) if charts else (set(), set())
+            for msg in flow_steps.problems(i, meta, flow_executor.steps_of(flow_docs[i]), edges, boxes, ctx):
+                bad(f'{KB}/{i}.md', msg)
     for i in flow_executor.flow_ids(flow_docs):
         for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs))):
             bad(f'{KB}/{i}.md', msg)
+
+
+def flow_steps_context(docs):
+    """What the `steps` lint resolves names against: every flow's Metadata, the Level 1 file of each pillar, the catalog row ids, the file titles."""
+    import flow_steps
+    sections = []
+    for f in sorted(glob.glob(f'{KB}/catalog/thresholds-*.yaml')):
+        data = yaml.safe_load(open(f, encoding='utf-8')) or {}
+        sections += [v for k, v in data.items() if k != 'meta' and isinstance(v, list)]
+    return {
+        'flows': {i: fm for i, (fm, _) in docs.items()},
+        'level1': {i.split('/')[1]: fm for i, (fm, _) in docs.items() if re.fullmatch(r'sp5-framework/([a-z-]+)/\1-level-1', i)},
+        'rows': flow_steps.catalog_rows(sections),
+        'titles': {body.lstrip().split('\n', 1)[0].lstrip('# ').strip() for _, body in docs.values()},
+    }
 
 
 # The Mermaid chart of a flow is the master of its structure: the author edits the chart, Claude updates the numbered steps

@@ -176,7 +176,7 @@ Answered questions, moved out of [author-questions.md](author-questions.md) on 2
 
 ### Q-E2-166 · ARCHITECTURE.md, section Flow questions · Code evaluates flow branches
 
-- Files: [harness/AGENT.md](https://github.com/e1-rahabok/agent-e2/blob/main/harness/AGENT.md) (sections 4.3, 6); [project/knowledge-rules/flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md) (Steps as data); [VM CPU Contention or Latency is high](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md).
+- Files: [harness/AGENT.md](https://github.com/e1-rahabok/agent-e2/blob/main/harness/AGENT.md) (sections 4.3, 6); [project/knowledge-rules/flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md) (Steps as data); [VM CPU Contention or Latency is high](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md).
 - Question: executable flow steps (approved for 1.0, 2026-11-12): which flow first, the step format, what to do with a value the case lacks, and where flow-test numbers live.
 - Answer (2026-11-15, design calls; the author asked Claude to settle what it can):
   - First flow: VM CPU Contention or Latency is high (steps 1, 3, 4, 6 compare numbers). VM slow follows as the router; it has one numeric step.
@@ -266,7 +266,7 @@ Answered questions, moved out of [author-questions.md](author-questions.md) on 2
 
 ### Q-E2-195 · ESXi storage I/O path · Where does a Paravirtual SCSI queue limit show?
 
-- Files: [ESXi storage I/O path](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/concepts/esxi-storage-io-path.md); [latency stack](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/concepts/esxi-storage-latency-stack.md); [host storage latency](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md); [thresholds-performance.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-performance.yaml) (section flow).
+- Files: [ESXi storage I/O path](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/concepts/esxi-storage-io-path.md); [latency stack](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/concepts/esxi-storage-latency-stack.md); [host storage latency](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md); [thresholds-performance.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-performance.yaml) (section flow).
 - Question: where a PVSCSI queue limit shows; what Disk.SchedNumReqOutstanding limits; which KAVG and DAVG values to keep.
 - Answer (2026-11-15, settled from vendor documents):
   - The knowledge file holds. Above the PVSCSI device queue depth, a request waits in the Guest OS (Guest OS latency minus GAVG), not in KAVG or QAVG. Above DQLEN or DSNRO it waits in the VMkernel (QUED, QAVG). Performance Best Practices 9.1, pp. 60, 87.
@@ -739,7 +739,7 @@ Answered questions, moved out of [author-questions.md](author-questions.md) on 2
 
 ### Q-E2-144 · Part 2 > Proactive Operations > Alert > CPU Alerts > VM Contention · Orange values and the missing diagram
 
-- Files: [VM alerts](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-alerts.md) (sections Coverage and receivers, VM CPU contention); [ESXi alerts](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-alerts.md) (section ESXi CPU contention); thresholds-alerts.yaml rows alert-vm-cpu-contention-red and -orange; [VM CPU contention is high](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md).
+- Files: [VM alerts](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-alerts.md) (sections Coverage and receivers, VM CPU contention); [ESXi alerts](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-alerts.md) (section ESXi CPU contention); thresholds-alerts.yaml rows alert-vm-cpu-contention-red and -orange; [VM CPU contention is high](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md).
 - Search 1: "Peak vCPU Ready > 32%"
 - Search 2: "This is complex. See the diagram at the start of CPU Alert section."
 - Question: (a) orange keeps Peak vCPU Ready above 32% and CPU Contention above 8%, the same as red; only CPU Ready drops to 4%. Should orange be 16% and 4%? (b) the diagram at the start of CPU Alerts is not in the document: link vm-cpu-contention-high instead?
@@ -1248,9 +1248,9 @@ Answered questions, moved out of [author-questions.md](author-questions.md) on 2
 | 20 | 3 | M | [vsphere/technology/memory/metrics/virtual-motherboard/ballooned](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/metrics/virtual-motherboard/ballooned.md) |
 | 21 | 3 | | [vsphere/object-types/cluster/cluster-performance](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-performance.md) |
 | 22 | 3 | | [vsphere/technology/cpu/concepts/cpu-frequency](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/concepts/cpu-frequency.md) |
-| 23 | 3 | | [vsphere/technology/network/vnic-rx-drops](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md) |
+| 23 | 3 | | [vsphere/technology/network/vm-network-slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md) |
 | 24 | 3 | | [vsphere/technology/storage/concepts/esxi-storage-latency-stack](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/concepts/esxi-storage-latency-stack.md) |
-| 25 | 3 | | [vsphere/technology/storage/troubleshooting/host-storage-latency](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md) |
+| 25 | 3 | | [vsphere/technology/storage/troubleshooting/esxi-storage-slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md) |
 
 - Just outside: memory/metrics/virtual-motherboard/active and storage/metrics/host/adapter-and-path (3 each). Then 28 files cited twice; three carry an up-front mark: vsphere/architecture/provider-consumer, sp5-framework/capacity/rightsizing, memory/metrics/virtual-motherboard/usage.
 - Size: about 17,700 words for the top 25.
@@ -2541,7 +2541,7 @@ On the file https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vspher
 
 ### Q-E2-044 · Chapter 4 Storage > ESXi · Latency thresholds vs vSphere 9.1 documentation
 
-- Files: [ESXi storage latency is high](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md), [vSphere documentation performance guidance](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/tools/vsphere-client/performance-guidance.md)
+- Files: [ESXi storage latency is high](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md), [vSphere documentation performance guidance](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/tools/vsphere-client/performance-guidance.md)
 - Search 1: "the value should be within 0.5 ms"
 - Search 2: "In a healthy environment, it should be well within 5 ms"
 - Question: the vSphere 9.1 documentation (vSphere Monitoring and Performance > Solutions for Disk Performance Problems, p. 2121) says kernelLatency best 0-1 ms and a problem above 4 ms; deviceLatency above 15 ms indicates an array problem; queueLatency must be 0. Keep the book values as the knowledge-base thresholds, and the documentation values only as the vendor's published guidance?

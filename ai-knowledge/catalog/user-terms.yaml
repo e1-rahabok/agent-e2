@@ -27,6 +27,45 @@ rows:
   means: VM slow troubleshooting flow contention Guest OS
   note: 'A slow VM starts with the troubleshooting flow: Guest OS or VM (virtual motherboard), then contention before utilization, then configuration.'
   files: [vsphere/object-types/vm/troubleshooting/vm-slow]
+- id: cluster-slow
+  match: ['\bcluster\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow cluster\b', '\b(vms?|workloads?) (run|running|runs) slower\b']
+  means: cluster slow troubleshooting flow contention speed CPU frequency power management host
+  note: 'A slow cluster is contention (work waits) or speed (work runs slower). Cluster Performance (%) reads contention only, so it can be green while a host held at a low frequency runs every VM on it slower.'
+  files: [vsphere/object-types/cluster/cluster-slow, vsphere/technology/cpu/configuration/host-power-management]
+- id: esxi-slow
+  match: ['\b(esxi|esx|host)s?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow (esxi|esx|host)\b']
+  means: ESXi host slow troubleshooting flow contention speed CPU frequency power management
+  note: 'A slow host is contention (VMs wait) or speed (VMs run slower). ESXi Performance (%) reads contention only, so it can be green while the host runs at a low frequency.'
+  files: [vsphere/object-types/esxi/esxi-slow, vsphere/technology/cpu/configuration/host-power-management]
+- id: resource-pool-slow
+  match: ['\bresource pools?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow resource pools?\b', '\bpool\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
+  means: resource pool slow troubleshooting flow limit shares reservation CPU memory
+  note: 'A slow pool is contention of its VMs, often from a limit on the pool or a parent. The hosts can have spare CPU and memory, so host KPIs stay green.'
+  files: [vsphere/object-types/resource-pool/resource-pool-slow, vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow]
+- id: datastore-slow
+  match: ['\bdatastores?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow datastores?\b', '\b(luns?|storage)\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
+  unless: '\bvsan\b'
+  means: datastore slow troubleshooting flow disk latency IOPS limit array queue depth
+  note: 'A slow datastore is read from the latency of its VMs on every host that mounts it. An IOPS limit on a virtual disk throttles a VM with the array idle.'
+  files: [vsphere/object-types/datastore/datastore-slow, vsphere/technology/storage/troubleshooting/esxi-storage-slow]
+- id: port-group-slow
+  match: ['\bport ?groups?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow port ?groups?\b', '\b(vm )?network\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
+  unless: '\b(nsx|vsan|kubernetes|k8s|wan|internet)\b'
+  means: port group slow troubleshooting flow dropped packets traffic shaping Network I/O Control uplink
+  note: 'A slow port group is read from dropped packets, the only network contention counter of a VM or a port. Traffic shaping or a vNIC limit caps the bandwidth with the uplinks idle.'
+  files: [vsphere/object-types/distributed-port-group/port-group-slow, vsphere/technology/network/vm-network-slow]
+- id: distributed-switch-slow
+  match: ['\b(distributed|virtual) switch(es)?\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow (distributed |virtual )?switch(es)?\b', '\bdvs\b[^.?\n]{0,30}\b(is|are) (very |really |so )?slow']
+  unless: '\b(nsx|vsan|kubernetes|k8s|wan|internet|physical|top of rack|tor)\b'
+  means: distributed switch slow troubleshooting flow dropped packets Network I/O Control sibling port groups uplinks
+  note: 'A slow distributed switch is read from dropped packets per switch, port and link aggregation group, at statistics level 3 through the API. Network I/O Control version 3 and its limits reach every port group.'
+  files: [vsphere/object-types/distributed-switch/distributed-switch-slow, vsphere/object-types/distributed-port-group/port-group-slow]
+- id: vm-folder-slow
+  match: ['\b(vm |vsphere |virtual machine )?folders?\b[^.?\n]{0,50}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow (vm |vsphere )?folders?\b', '\b(all|every|most)\b[^.?\n]{0,30}\bvms?\b[^.?\n]{0,30}\b(in|of) (the|one|a|this|that) (vm |vsphere )?folder\b[^.?\n]{0,40}\b(slow|sluggish)']
+  unless: '\b(datastore folder|content library|vsan|kubernetes|k8s)\b'
+  means: VM folder slow troubleshooting flow group of VMs shared Guest OS application breadth
+  note: 'A folder is a group of VMs with no counter and no resource control. When all its VMs are slow, they share something: usually the application and the Guest OS, sometimes one host or datastore.'
+  files: [vsphere/object-types/vm-folder/vm-folder-slow, guest-os/system/troubleshooting/ms-windows-slow, guest-os/system/troubleshooting/linux-os-slow]
 - id: cpu-usage-high
   match: ['cpu (usage|utili[sz]ation|util|load|busy)\b[^.?\n]{0,30}\b(high|9\d ?%|100 ?%|maxed|pegged|spike)', '\bhigh cpu (usage|utili[sz]ation|load)']
   unless: '\b(esxi?|host)\b'
@@ -57,7 +96,7 @@ rows:
   match: ['(add|more|increase|give it|bump)( more)? (v ?cpus?|cores?|processors?|cpu)\b', '(upsize|scale up) the (vm|cpu)']
   means: rightsizing Ready Co-stop Guest OS run queue NUMA
   note: 'More vCPUs can raise CPU Ready and Co-stop and break NUMA fit. Add vCPUs only when the Guest OS run queue shows a CPU bottleneck and the VM has no contention.'
-  files: [sp5-framework/capacity/rightsizing, vsphere/technology/cpu/metrics/virtual-motherboard/co-stop, vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high]
+  files: [sp5-framework/capacity/rightsizing, vsphere/technology/cpu/metrics/virtual-motherboard/co-stop, vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
 - id: add-memory
   premise: true
   match: ['(add|more|increase|give it)( more)? (ram|memory)\b', 'needs? more (ram|memory)']

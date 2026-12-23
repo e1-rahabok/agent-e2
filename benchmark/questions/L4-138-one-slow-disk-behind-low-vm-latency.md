@@ -52,10 +52,10 @@ input: [table]
 object: [vm]
 tool: [vcf-operations]
 knowledge:
-  - vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
   - vcf-operations/features/peak-20-second-metrics
   - vsphere/technology/storage/metrics/virtual-motherboard/virtual-disk
-knowledge_main: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+knowledge_main: vsphere/technology/storage/troubleshooting/vm-storage-slow
 attachments:
   - 0423/vcf-operations-vm-disk-read-latency.csv
   - 0423/vcf-operations-vm-peak-latency.csv

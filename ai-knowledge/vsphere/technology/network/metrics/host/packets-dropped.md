@@ -44,7 +44,7 @@ same_meaning: []
 related:
 - vsphere/technology/network/metrics/host/errors
 - vsphere/technology/network/metrics/virtual-motherboard/packets-dropped
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 images:
   - path: ../../images/esxi-network-transmit-dropped-across-hosts.png
     product: [vsphere]

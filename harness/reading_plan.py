@@ -12,7 +12,7 @@ The plan is built from what the knowledge base already records about itself:
   - the mechanism links of what was found: same_name (the other object's meaning of the label) and internal_derive
     (the mechanism files a metric is derived from), which a question's words do not name.
 Files are packed by tier into the context budget; the same question always gets the same reading set.
-The code-only reading of the question is always used; the case the model reads (stage 1, harness/expert_agent.py) adds its
+The code-only reading of the question is always used; the case the model reads (stage 1, harness/case_reading.py) adds its
 metric names, kind and claims when given. The retrieval check runs the code-only reading (no model call).
 """
 import re
@@ -163,7 +163,7 @@ def search_text(question):
 
 
 def plan(retriever, question, cfg, case=None):
-    """Ordered tiers of file ids for one question. case: the model's reading (expert_agent.py, stage 1) or None.
+    """Ordered tiers of file ids for one question. case: the model's reading (case_reading.py, stage 1) or None.
     Returns (tiers, matched term rows, search hits)."""
     docs = retriever.docs
     matched = user_terms.match(question) if cfg.get('term_map', True) else []
@@ -214,7 +214,7 @@ WHOLE = ('flow', 'named', 'search')  # read in full (named: the first plan_named
 
 
 def sections_of(retriever, doc_id, query, cap):
-    """The best sections of one file for a query, within cap tokens (the gap follow-up of expert_agent.py, stage 6)."""
+    """The best sections of one file for a query, within cap tokens (the gap follow-up of answer_followup.py, stage 6)."""
     return _sections(retriever, doc_id, retriever.bm25.scores(query), cap)
 
 
@@ -280,3 +280,8 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
         for i in tiers[t]:
             tier_of.setdefault(i, t)
     return '\n\n'.join(parts), used, hits, {i: tier_of.get(i) for i in used}
+
+
+def coverage(tiers):
+    """Weak when the question names nothing the knowledge base holds and gets no flow: only search hits."""
+    return 'weak' if not any(t in ('flow', 'named') for t in tiers.values()) else 'named'

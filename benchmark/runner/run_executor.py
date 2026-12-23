@@ -32,7 +32,7 @@ import inference_providers  # noqa: E402
 import exit_codes  # noqa: E402
 import question_files  # noqa: E402
 import knowledge_loader  # noqa: E402
-import answer_modes  # noqa: E402
+import reference_modes  # noqa: E402
 import answer_reuse  # noqa: E402
 import spending_stop  # noqa: E402
 import score_report  # noqa: E402
@@ -126,9 +126,9 @@ def main():
     if a.primer:
         on = {'rules', 'terms'} if a.primer == 'all' else {x.strip() for x in a.primer.split(',')}
         cfg['primer'] = {b: b in on for b in ('rules', 'terms')}
-    unknown = [m for m in modes_ if m not in answer_modes.MODES]
+    unknown = [m for m in modes_ if m not in reference_modes.MODES]
     if unknown:
-        sys.exit(f'Unknown modes {unknown}: {", ".join(answer_modes.MODES)}. Classic and agentic were removed on 2026-11-14 (harness/AGENT.md).')
+        sys.exit(f'Unknown modes {unknown}: {", ".join(reference_modes.MODES)}. Classic and agentic were removed on 2026-11-14 (harness/AGENT.md).')
     # Every question is multiple choice (author, Q-E2-199, 2026-11-14); the judge is in git history (project/archive/legacy/judge-2026-11-14 at commit ebbc7dc); its rubric is benchmark/free-text-rubric.md.
     open_qs = [c.id for c in questions_ if not c.choice]
     if open_qs:
@@ -184,7 +184,7 @@ def main():
                'mock': a.mock, 'config': cfg}, open(os.path.join(run_dir, 'config.json'), 'w'), indent=2)
 
     # Reuse (R-E2-029): the inputs of every answer still to do, and the earlier answers with the same inputs.
-    mode_hash = answer_reuse.mode_inputs(cfg, knowledge_loader.ROOT, answer_modes, {'retrieval': 'hybrid' if embed else 'bm25', 'embedding_model': embed})
+    mode_hash = answer_reuse.mode_inputs(cfg, knowledge_loader.ROOT, reference_modes, {'retrieval': 'hybrid' if embed else 'bm25', 'embedding_model': embed})
     image_hash = {}
     hash_of = {}
     for m, mode, c, tr, r in tasks:
@@ -217,7 +217,7 @@ def main():
         row['credit'] = row['exact']
         row['confident_wrong'] = int(not row['exact'] and not row['unsure'])
         used = (old.get('ids_used') or '').split()
-        row['retrieval_recall'] = round(len(set(used) & set(c.knowledge)) / len(c.knowledge), 3) if (c.knowledge and mode == answer_modes.AGENT) else ''
+        row['retrieval_recall'] = round(len(set(used) & set(c.knowledge)) / len(c.knowledge), 3) if (c.knowledge and mode == reference_modes.AGENT) else ''
         w.writerow(row)
         ft.write(json.dumps({'question_id': c.id, 'model': m, 'mode': mode, 'track': track, 'run': r, 'reused_from': row['reused_from'], 'trace': []}) + '\n')
     fa.flush()
@@ -238,7 +238,7 @@ def main():
         try:
             order = inference_providers.order_for_run(hosts.get(m) or [], r)       # this run's preferred host first, the others as fallback
             cfg_a = dict(cfg, provider_order={**(cfg.get('provider_order') or {}), m: order}) if order else cfg
-            res, used, trace = answer_modes.answer(mode, client, m, question, images, cfg_a, retriever, 'choice')
+            res, used, trace = reference_modes.answer(mode, client, m, question, images, cfg_a, retriever, 'choice')
             picked = question_files.parse(res['content'], mapping)
             row.update(question_files.score(c, picked))
             row['answer_letters'] = ','.join(picked) if picked else ''
@@ -252,13 +252,13 @@ def main():
             row['latency'] = round(sum(s.get('latency') or 0 for s in trace), 2)
             row['steps'] = sum(1 for s in trace if s.get('prompt_tokens') is not None)   # model calls
             # Tools of the web reference, and the stages of Agent E2 that acted (compute, gap follow-up, repair, consensus)
-            row['tools_used'] = ' '.join(sorted({s['action'] for s in trace if s['action'] in answer_modes.TOOL_NAMES + list(AGENT_ACTIONS)}))
+            row['tools_used'] = ' '.join(sorted({s['action'] for s in trace if s['action'] in reference_modes.TOOL_NAMES + list(AGENT_ACTIONS)}))
             row['verify_flags'] = ' | '.join(f for s in trace if s['action'] == 'verify' for f in s['output'])[:300]
             row['repaired'] = int(any(s['action'] == 'repair' for s in trace))
             row['ids_used'] = ' '.join(used)
             # needed files whose text reached the model (the reading set and any gap follow-up). Agent E2 only:
             # baseline and web read no knowledge base
-            row['retrieval_recall'] = round(len(set(used) & set(c.knowledge)) / len(c.knowledge), 3) if (c.knowledge and mode == answer_modes.AGENT) else ''
+            row['retrieval_recall'] = round(len(set(used) & set(c.knowledge)) / len(c.knowledge), 3) if (c.knowledge and mode == reference_modes.AGENT) else ''
             row['cost_usd'] = _cost(meta.get(m, {}), row['prompt_tokens'], row['completion_tokens'])
             row['error'] = ''
         except LLMError as e:

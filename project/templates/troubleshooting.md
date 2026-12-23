@@ -1,5 +1,7 @@
 # <Symptom: what is down or slow, on which object>
 
+<!-- A Level 2 flow of an object follows the standard of project/knowledge-rules/flow-standard.md: a Problem group of metric steps, then the causes with alerts first, then the same closing steps. -->
+
 ## Symptom
 - What is observed, on which object. The known problem that starts it: a user complaint, an alert, or a failed health check step.
 
@@ -12,7 +14,11 @@ flowchart TD
 ![<what the author's diagram shows>](../../images/<name>.png)
 
 ## Checks, in order
-1. <Metric> (<object>). <Threshold, with source> → step 2. Otherwise → step 4.
+1. <Metric> (<object>).
+   - Read <metric> in the slow period. The limit is the row <row> of <catalog file>.
+   - If <metric> is above the limit, → step 2.
+   - If <metric> is not above the limit, → step 4.
+   - Reason: <why this step finds the cause>.
 2. Performance troubleshooting: contention first, then consumption, then context (the Triple See Method; context is typically configuration). Availability troubleshooting: the availability order of [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md).
 
 ## Order rationale

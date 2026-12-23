@@ -8,12 +8,12 @@
 ## Resource pool CPU contention
 - Detects: a share of the pool's VMs did not get the CPU time they asked for: a burst (VM Peak vCPU Ready) and sustained contention (VM CPU Contention) together.
 - Does not work with nested resource pools. A pool inside a pool complicates operations ([`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md)).
-- Remediation: the VMs hit, by [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](../../technology/cpu/troubleshooting/vm-cpu-contention-high.md).
+- Remediation: [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md) for the pool, and [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md) for each VM hit.
 
 ## Resource pool memory contention
 - Detects: a share of the pool's VMs waited for memory pages: the 20-second peak (VM Peak Memory Contention) and the 5-minute value (VM Memory Contention) together.
 - Does not work with nested resource pools.
-- Remediation: the VMs hit, by [`vsphere/technology/memory/vm-memory-latency-high`](../../technology/memory/vm-memory-latency-high.md).
+- Remediation: the VMs hit, by [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
 
 ## Not alerted
 - Consumption, all four resources: the use of a resource pool varies, so no consumption value fits.
@@ -44,8 +44,8 @@ internal_derive:
 related:
 - vsphere/object-types/resource-pool/resource-pool-design
 - vsphere/object-types/cluster/cluster-alerts
-- vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
-- vsphere/technology/memory/vm-memory-latency-high
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/memory/vm-memory-slow
 source:
   document: Knowledge base
   path: 'Proactive Operations > Alert > CPU Alerts (Infrastructure Contention, Infrastructure Consumption); Memory Alerts > Contention Alerts > Infrastructure Contention; Alerts Planning > Design (alert count table)'

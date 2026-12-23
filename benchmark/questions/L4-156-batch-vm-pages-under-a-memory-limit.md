@@ -58,7 +58,7 @@ object: [vm, guest-os, datastore]
 tool: [vcenter, guest-os-tools]
 knowledge:
   - vsphere/technology/memory/concepts/swap-and-compression
-  - vsphere/technology/memory/vm-memory-latency-high
+  - vsphere/technology/memory/vm-memory-slow
   - vsphere/technology/memory/concepts/memory-limit
 knowledge_main: vsphere/technology/memory/concepts/swap-and-compression
 attachments: []

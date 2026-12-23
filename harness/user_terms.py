@@ -8,7 +8,7 @@ Users write Level 300 terms ("CPU usage is high", "steal time", "the real-time c
 A row that names a product label (`label`) has no note of its own: its note and first file come from the glossary
 entry of that label (Product label, Invites, Better name; KNOWLEDGE-ENGINEERING.md, section Product label and better
 model), so the correction has one home. When such a row matches, the answer rules add the teaching order once
-(LABEL_ORDER, harness/expert_agent.py): an instruction, not knowledge, so it is not charged to the reading set.
+(LABEL_ORDER, harness/answer_writing.py): an instruction, not knowledge, so it is not charged to the reading set.
 """
 import os
 import re
@@ -88,7 +88,7 @@ def match(question, table=None):
 
 
 def case_labels(case, matched, table=None):
-    """Label rows that the case names and the question text did not: a label read from a screenshot (expert_agent.py, stage 1)."""
+    """Label rows that the case names and the question text did not: a label read from a screenshot (case_reading.py, stage 1)."""
     names = '. '.join(' '.join(str(m.get(k) or '') for k in ('object', 'name', 'unit')).strip()
                       for m in (case or {}).get('metrics') or [] if isinstance(m, dict))
     if not names:

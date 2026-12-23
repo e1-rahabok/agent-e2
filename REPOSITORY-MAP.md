@@ -8,7 +8,7 @@ Where each thing lives. For people; not indexed. How the parts work together: [A
 | [README.md](README.md) | What Agent E2 is, in one page |
 | [MISSION.md](MISSION.md) | Why a small local model can win; requirements; risks |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The whole system: repository, parts, modes, query flow |
-| [`images/`](images) | Diagrams of the root documents: `product-architecture.svg` (ARCHITECTURE.md, section Product), drawn by [`project/tools/product_diagram.py`](project/tools/product_diagram.py); `knowledge-structure.svg` (KNOWLEDGE-ENGINEERING.md, section 2), drawn by [`project/tools/knowledge_diagram.py`](project/tools/knowledge_diagram.py). Six more, drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py): `knowledge-workflow`, `knowledge-paths`, `file-as-model-sees`, `source-to-reviewed` (KNOWLEDGE-ENGINEERING.md), `agent-e2-in-pcm`, `repository-groups` (ARCHITECTURE.md). Not indexed |
+| [`images/`](images) | Diagrams of the root documents: `product-architecture.svg` (ARCHITECTURE.md, section Product), drawn by [`project/tools/product_diagram.py`](project/tools/product_diagram.py); `knowledge-structure.svg` (KNOWLEDGE-ENGINEERING.md, section 2), drawn by [`project/tools/knowledge_diagram.py`](project/tools/knowledge_diagram.py). Five more, drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py): `knowledge-workflow`, `knowledge-paths`, `file-as-model-sees`, `source-to-reviewed` (KNOWLEDGE-ENGINEERING.md), `repository-groups` (ARCHITECTURE.md). Not indexed |
 | [KNOWLEDGE-ENGINEERING.md](KNOWLEDGE-ENGINEERING.md) | The knowledge design: where knowledge lives, forms, Level 400 and misconceptions. Rules: [`project/knowledge-rules/`](project/knowledge-rules) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to add or change a file |
 | [CLAUDE.md](CLAUDE.md) | How Claude works in this repository |
@@ -50,14 +50,31 @@ Started by a known problem: a complaint, an alert, or a failed health check step
 | Users say the VM is slow | [`vsphere/object-types/vm/troubleshooting/vm-slow`](ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md) |
 | Windows is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/ms-windows-slow`](ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) |
 | Linux is slow (step 1 of VM slow) | [`guest-os/system/troubleshooting/linux-os-slow`](ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md) |
-| VM CPU Contention or Latency is high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md) |
+| VM CPU slow | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
+| ESXi CPU slow | [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md) |
+| Resource pool CPU slow | [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md) |
+| Cluster CPU slow | [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md) |
+| Guest OS CPU queue is high | [`guest-os/cpu/guest-os-cpu-queue-high`](ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) |
 | VM CPU Other Wait is high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
 | VM CPU Run and Used differ | [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md) |
-| VM memory latency (contention) is high | [`vsphere/technology/memory/vm-memory-latency-high`](ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md) |
-| VM storage performance: what to check | [`vsphere/technology/storage/troubleshooting/vm-storage-performance-checks`](ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md) |
-| ESXi storage latency is high | [`vsphere/technology/storage/troubleshooting/host-storage-latency`](ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md) |
-| vNIC receive drops | [`vsphere/technology/network/vnic-rx-drops`](ai-knowledge/vsphere/technology/network/vnic-rx-drops.md) |
-| VMs in a cluster face contention | [`vsphere/object-types/cluster/cluster-vm-contention`](ai-knowledge/vsphere/object-types/cluster/cluster-vm-contention.md) |
+| VM Memory slow | [`vsphere/technology/memory/vm-memory-slow`](ai-knowledge/vsphere/technology/memory/vm-memory-slow.md) |
+| ESXi Memory slow | [`vsphere/technology/memory/esxi-memory-slow`](ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md) |
+| Resource pool Memory slow | [`vsphere/technology/memory/resource-pool-memory-slow`](ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md) |
+| Cluster Memory slow | [`vsphere/technology/memory/cluster-memory-slow`](ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md) |
+| Guest OS memory is under pressure | [`guest-os/memory/guest-os-memory-pressure`](ai-knowledge/guest-os/memory/guest-os-memory-pressure.md) |
+| VM Storage slow | [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md) |
+| ESXi Storage slow | [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md) |
+| Cluster Storage slow | [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md) |
+| VM Network slow | [`vsphere/technology/network/vm-network-slow`](ai-knowledge/vsphere/technology/network/vm-network-slow.md) |
+| ESXi Network slow | [`vsphere/technology/network/esxi-network-slow`](ai-knowledge/vsphere/technology/network/esxi-network-slow.md) |
+| Cluster Network slow | [`vsphere/technology/network/cluster-network-slow`](ai-knowledge/vsphere/technology/network/cluster-network-slow.md) |
+| Cluster is slow | [`vsphere/object-types/cluster/cluster-slow`](ai-knowledge/vsphere/object-types/cluster/cluster-slow.md) |
+| ESXi host is slow | [`vsphere/object-types/esxi/esxi-slow`](ai-knowledge/vsphere/object-types/esxi/esxi-slow.md) |
+| Resource pool is slow | [`vsphere/object-types/resource-pool/resource-pool-slow`](ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md) |
+| Datastore is slow | [`vsphere/object-types/datastore/datastore-slow`](ai-knowledge/vsphere/object-types/datastore/datastore-slow.md) |
+| Port group is slow | [`vsphere/object-types/distributed-port-group/port-group-slow`](ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md) |
+| Distributed switch is slow | [`vsphere/object-types/distributed-switch/distributed-switch-slow`](ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md) |
+| VM folder is slow | [`vsphere/object-types/vm-folder/vm-folder-slow`](ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md) |
 | VM starved of resources in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
 
 ### Decision trees: can it, should it, how much?
@@ -79,84 +96,185 @@ Generated by [`project/tools/flow_map_diagram.py`](project/tools/flow_map_diagra
 ```mermaid
 flowchart LR
   subgraph health_check["Health checks"]
-    F2["cluster-health-check"]
-    F6["esxi-health-check"]
-    F9["vm-health-check"]
+    F4["cluster-health-check"]
+    F11["esxi-health-check"]
+    F17["vm-health-check"]
   end
   subgraph troubleshooting["Troubleshooting"]
-    F0["linux-os-slow"]
-    F1["ms-windows-slow"]
-    F3["cluster-vm-contention"]
-    F7["vm-insufficient-resources-in-drs-cluster"]
-    F8["vm-slow"]
-    F12["run-vs-used-gap"]
-    F13["vm-cpu-contention-high"]
-    F14["vm-other-wait-high"]
-    F17["vm-memory-latency-high"]
-    F18["vnic-rx-drops"]
-    F20["host-storage-latency"]
-    F21["vm-storage-performance-checks"]
+    F0["guest-os-cpu-queue-high"]
+    F1["guest-os-memory-pressure"]
+    F2["linux-os-slow"]
+    F3["ms-windows-slow"]
+    F5["cluster-slow"]
+    F8["datastore-slow"]
+    F9["port-group-slow"]
+    F10["distributed-switch-slow"]
+    F12["esxi-slow"]
+    F13["resource-pool-slow"]
+    F14["vm-folder-slow"]
+    F15["vm-insufficient-resources-in-drs-cluster"]
+    F16["vm-slow"]
+    F20["cluster-cpu-slow"]
+    F21["esxi-cpu-slow"]
+    F22["resource-pool-cpu-slow"]
+    F23["run-vs-used-gap"]
+    F24["vm-cpu-slow"]
+    F25["vm-other-wait-high"]
+    F26["cluster-memory-slow"]
+    F29["esxi-memory-slow"]
+    F30["resource-pool-memory-slow"]
+    F31["vm-memory-slow"]
+    F32["cluster-network-slow"]
+    F33["esxi-network-slow"]
+    F34["vm-network-slow"]
+    F36["cluster-storage-slow"]
+    F37["esxi-storage-slow"]
+    F38["vm-storage-slow"]
   end
   subgraph decision_tree["Decision trees"]
-    F4["can-cluster-take-a-host-out"]
-    F5["can-cluster-take-more-vms"]
-    F10["host-cpu-capacity-headroom"]
-    F11["oversized-vm-downsizing"]
-    F15["is-memory-tiering-slowing-host"]
-    F16["is-overcommit-affecting-vm"]
-    F19["datastore-space-headroom"]
+    F6["can-cluster-take-a-host-out"]
+    F7["can-cluster-take-more-vms"]
+    F18["host-cpu-capacity-headroom"]
+    F19["oversized-vm-downsizing"]
+    F27["is-memory-tiering-slowing-host"]
+    F28["is-overcommit-affecting-vm"]
+    F35["datastore-space-headroom"]
   end
-  F0 --> F8
-  F1 --> F8
-  F2 --> F3
-  F2 --> F5
-  F2 --> F7
-  F2 --> F11
-  F3 --> F8
-  F6 --> F2
-  F6 --> F10
-  F6 --> F13
-  F6 --> F17
-  F6 --> F20
-  F7 --> F13
-  F7 --> F17
-  F8 --> F0
-  F8 --> F1
-  F8 --> F3
-  F8 --> F13
-  F8 --> F17
-  F8 --> F18
-  F8 --> F21
-  F9 --> F11
-  F9 --> F13
-  F9 --> F17
-  F9 --> F18
-  F9 --> F21
+  F0 --> F24
+  F1 --> F31
+  F2 --> F0
+  F2 --> F1
+  F2 --> F16
+  F3 --> F0
+  F3 --> F1
+  F3 --> F16
+  F4 --> F5
+  F4 --> F7
+  F4 --> F15
+  F4 --> F19
+  F5 --> F12
+  F5 --> F13
+  F5 --> F20
+  F5 --> F26
+  F5 --> F32
+  F5 --> F36
+  F8 --> F12
+  F8 --> F37
+  F8 --> F38
+  F9 --> F10
+  F9 --> F12
+  F9 --> F16
+  F9 --> F34
+  F10 --> F9
+  F10 --> F12
+  F11 --> F4
+  F11 --> F12
+  F11 --> F18
+  F11 --> F21
+  F11 --> F29
+  F11 --> F31
+  F11 --> F37
+  F12 --> F8
+  F12 --> F9
   F12 --> F13
-  F17 --> F15
+  F12 --> F16
+  F12 --> F21
+  F12 --> F29
+  F12 --> F31
+  F12 --> F33
+  F12 --> F37
+  F13 --> F5
+  F13 --> F12
+  F13 --> F16
+  F13 --> F22
+  F13 --> F30
+  F13 --> F31
+  F14 --> F2
+  F14 --> F3
+  F15 --> F24
+  F15 --> F31
+  F16 --> F2
+  F16 --> F3
+  F16 --> F24
+  F16 --> F31
+  F16 --> F34
+  F16 --> F38
+  F17 --> F19
+  F17 --> F24
+  F17 --> F31
+  F17 --> F34
+  F17 --> F38
   F21 --> F20
-  click F0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
-  click F1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
-  click F2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank
-  click F3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-vm-contention.md" "VMs in a cluster face contention" _blank
-  click F4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md" "Can this cluster take a host out?" _blank
-  click F5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
-  click F6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-health-check.md" "ESXi: health check" _blank
-  click F7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
-  click F8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
-  click F9 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-health-check.md" "VM: health check" _blank
-  click F10 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
-  click F11 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
-  click F12 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
-  click F13 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high.md" "VM CPU Contention or Latency is high" _blank
-  click F14 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
-  click F15 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
-  click F16 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md" "Is memory overcommit affecting this VM?" _blank
-  click F17 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-latency-high.md" "VM memory latency (contention) is high" _blank
-  click F18 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vnic-rx-drops.md" "vNIC receive drops" _blank
-  click F19 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/datastore-space-headroom.md" "Will this datastore run out of space?" _blank
-  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/host-storage-latency.md" "ESXi storage latency is high" _blank
-  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-performance-checks.md" "VM disk latency is high" _blank
+  F22 --> F20
+  F22 --> F21
+  F23 --> F24
+  F24 --> F21
+  F24 --> F22
+  F26 --> F29
+  F26 --> F30
+  F26 --> F31
+  F29 --> F26
+  F29 --> F27
+  F29 --> F37
+  F30 --> F26
+  F30 --> F29
+  F31 --> F27
+  F31 --> F29
+  F31 --> F30
+  F32 --> F9
+  F32 --> F10
+  F32 --> F33
+  F32 --> F34
+  F33 --> F32
+  F34 --> F32
+  F34 --> F33
+  F36 --> F8
+  F36 --> F32
+  F36 --> F37
+  F36 --> F38
+  F37 --> F33
+  F37 --> F36
+  F38 --> F1
+  F38 --> F37
+  click F0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
+  click F1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
+  click F2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
+  click F3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
+  click F4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank
+  click F5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
+  click F6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md" "Can this cluster take a host out?" _blank
+  click F7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
+  click F8 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
+  click F9 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
+  click F10 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
+  click F11 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-health-check.md" "ESXi: health check" _blank
+  click F12 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
+  click F13 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
+  click F14 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md" "VM folder is slow" _blank
+  click F15 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
+  click F16 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click F17 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-health-check.md" "VM: health check" _blank
+  click F18 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
+  click F19 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
+  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
+  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click F22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
+  click F23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
+  click F24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click F25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
+  click F26 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
+  click F27 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
+  click F28 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md" "Is memory overcommit affecting this VM?" _blank
+  click F29 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
+  click F30 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
+  click F31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  click F32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
+  click F33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
+  click F34 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
+  click F35 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/datastore-space-headroom.md" "Will this datastore run out of space?" _blank
+  click F36 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
+  click F37 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
+  click F38 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
 ```
 
 ## Proof: not deployed

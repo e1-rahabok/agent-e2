@@ -2,7 +2,7 @@
 
 The caller is PCM (Private Cloud Management): PCM owns the data, the actions, the user's identity and every screen;
 Agent E2 owns the knowledge base, the reading plan, the flow executor and the model call (ARCHITECTURE.md,
-section Agent E2 in PCM). The answer is the shipped pipeline, `answer_modes.converse('agent-e2', ...)`, unchanged.
+section The service). The answer is the shipped pipeline, `answer_modes.converse('agent-e2', ...)`, unchanged.
 
     POST /v1/answer
       {"question": "...", "facts": {...} (optional, JSON from the caller), "turns": [...] (optional, for the clarifying
@@ -105,7 +105,11 @@ import answer_traces  # noqa: E402
 import arithmetic_calculator  # noqa: E402
 import answer_shape  # noqa: E402
 import catalog_database  # noqa: E402
-import expert_agent  # noqa: E402
+import band_calculator  # noqa: E402
+import caller_facts  # noqa: E402
+import chat_messages  # noqa: E402
+import pipeline_inputs  # noqa: E402
+import kpi_calculator  # noqa: E402
 import knowledge_loader  # noqa: E402
 import topic_decision  # noqa: E402
 import user_suggestions  # noqa: E402
@@ -116,11 +120,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROLES = {'l1': 'a Level 1 NOC operator who follows the SOP', 'l2': 'a Level 2 platform engineer',
          'capacity': 'a capacity planner', 'executive': 'the CIO',
          'reader': 'a reader of isvara.io, a VMware administrator or architect, with an article open'}
-# The heading lives with stage 3, which reads the series below it (expert_agent.kpi_trends).
-FACTS_HEADING = expert_agent.FACTS_HEADING
+# The heading lives with stage 3, which reads the series below it (kpi_calculator.kpi_trends).
+FACTS_HEADING = pipeline_inputs.FACTS_HEADING
 # The person typed a question on a PCM screen: they see the screen, never the data PCM sent (PCM D-101).
 SCREEN_RULES = (
-    expert_agent.RULES_HEADING + '\n'
+    pipeline_inputs.RULES_HEADING + '\n'
     '- They typed only the question. They see the PCM page named under "screen", not the data below. Speak of what they '
     'see: the chart, the tab, the page, an object by its name. Never mention JSON, the facts, a payload or the data '
     'provided.\n'
@@ -189,7 +193,7 @@ REWRITE_COLOUR = ('Rewrite this answer. It gives a colour as the reason a value 
                   'other fact, number, name and the order. Reply with the answer only.\n\n{text}')
 # A figure the question names ("Is 48% a problem?"): the opening first says what that figure is on the card.
 ASKED_FIGURE = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*%')
-# The stage 3 line on how a KPI moved across the window (expert_agent.kpi_trends): the opening's figures, exact.
+# The stage 3 line on how a KPI moved across the window (kpi_calculator.kpi_trends): the opening's figures, exact.
 TREND_LINE = re.compile(r'across the window \(\d+ points\)')
 # A computed line that lists the sub-metrics holds figures the answer may use (a part's own value).
 PART_LINE = re.compile(r'sub-metrics', re.I)
@@ -250,7 +254,7 @@ def window_words(facts):
 
 def lead_text(rows, facts=None):
     """The opening the person reads first: how each KPI moved, in plain words, from the calculator's numbers
-    (expert_agent.kpi_trend_rows). Code writes it, so every figure is exact; the model's text continues from it.
+    (kpi_calculator.kpi_trend_rows). Code writes it, so every figure is exact; the model's text continues from it.
     Whole figures, the screen's time, no internal words (points count, verdict, change level)."""
     out, when_in = [], window_words(facts)
     for r in rows:
@@ -289,7 +293,7 @@ def figure_text(question, facts, cat):
     w = k.get('worst')
     figures = [('percentile_95', k.get('percentile_95')), ('now', k.get('now')),
                ('worst', w.get('v') if isinstance(w, dict) else w)]
-    s = (expert_agent._series(k, [], limit=1) or [None])[0]
+    s = (caller_facts.series(k, [], limit=1) or [None])[0]
     if s:
         try:
             figures.append(('median', arithmetic_calculator.trend(s['values'], s['better'])['median']))
@@ -305,8 +309,8 @@ def figure_text(question, facts, cat):
                 continue
             f = _fig(v)
             if key == 'percentile_95':
-                return (f"{f}% is the {expert_agent.percentile_name(worse_up)} of {name} {when_in}: "
-                        f"{expert_agent.percentile_words(float(f), '%', worse_up, k)}.")
+                return (f"{f}% is the {band_calculator.percentile_name(worse_up)} of {name} {when_in}: "
+                        f"{band_calculator.percentile_words(float(f), '%', worse_up, k)}.")
             if key == 'now':
                 return f"{f}% is the latest value of {name} on the chart."
             if key == 'worst':
@@ -366,7 +370,7 @@ def capacity_text(r):
 
 
 def step_text(r):
-    """One sentence on when the KPI asked about changed level, and whether the other KPIs followed (expert_agent.kpi_step_row).
+    """One sentence on when the KPI asked about changed level, and whether the other KPIs followed (kpi_calculator.kpi_step_row).
     Its worst point can come hours later; a question about a change of colour is about this moment."""
     if not r:
         return ''
@@ -383,7 +387,7 @@ def step_text(r):
 def no_file_refs(text, docs):
     """Knowledge file ids out of the text the person reads; PCM lists the files under Sources. A citation, a path alone in
     brackets or parentheses (a list of paths too), goes; a path the sentence needs ("use `x`") becomes the file's title.
-    A path that is no knowledge file goes too. Works on every answer, whatever the model was told (expert_agent asks it
+    A path that is no knowledge file goes too. Works on every answer, whatever the model was told (answer_prompts.py asks it
     to name ids, for the benchmark's check)."""
     if not text:
         return text
@@ -543,14 +547,14 @@ class Service:
     def lead(self, facts, question=''):
         if not facts:
             return ''
-        cap = capacity_text(expert_agent.capacity_check_row(facts, self.cat)) if TAKES_VMS.search(question or '') else ''
+        cap = capacity_text(kpi_calculator.capacity_check_row(facts, self.cat)) if TAKES_VMS.search(question or '') else ''
         if cap:
             return cap  # a cluster's Capacity page or card: the close-for-business reading, in its order
-        rows = expert_agent.kpi_trend_rows(facts, self.cat)
+        rows = kpi_calculator.kpi_trend_rows(facts, self.cat)
         if isinstance(facts, dict) and facts.get('asked_about_kpi'):
             rows = rows[:1]  # a question on one KPI card: the opening is about that KPI; the others are context
         fig = figure_text(question, facts, self.cat)  # the figure the person asked about comes first
-        trend = (lead_text(rows, facts) + step_text(expert_agent.kpi_step_row(facts, self.cat))).strip()
+        trend = (lead_text(rows, facts) + step_text(kpi_calculator.kpi_step_row(facts, self.cat))).strip()
         if not fig:
             return trend
         return f'{fig}\n{trend}' if trend.startswith('- ') else f'{fig} {trend}'.strip()  # several KPIs: their bullets below
@@ -589,8 +593,8 @@ class Service:
             raise ValueError('role: one of ' + ', '.join(ROLES))
         window, reserve = self.cfg.get('context_window'), self.cfg.get('answer_reserve_tokens', 60000)
         if window and attachments:
-            used = answer_attachments.tokens(attachments, answer_modes._tok, self.cfg.get('image_tokens', 1500))
-            used += answer_modes._tok(json.dumps([body.get('question'), body.get('history'), body.get('turns')], default=str))
+            used = answer_attachments.tokens(attachments, chat_messages.tokens, self.cfg.get('image_tokens', 1500))
+            used += chat_messages.tokens(json.dumps([body.get('question'), body.get('history'), body.get('turns')], default=str))
             if used > window - reserve:
                 big = max((a for a in attachments if a.kind == 'csv'), key=lambda a: len(a.raw), default=attachments[0])
                 raise ValueError(f"attachment {big.name}: too large for the model's context "

@@ -38,7 +38,7 @@ related:
 - vsphere/object-types/distributed-switch/distributed-switch-alerts
 - vsphere/object-types/esxi/esxi-alerts
 - vsphere/object-types/vm/vm-alerts
-- vsphere/technology/network/vnic-rx-drops
+- vsphere/technology/network/vm-network-slow
 source:
   document: Knowledge base
   path: 'Proactive Operations > Alert > Network Alerts > Contention Alerts'

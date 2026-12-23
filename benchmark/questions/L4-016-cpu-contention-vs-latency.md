@@ -58,7 +58,7 @@ tool: [vcf-operations, vcenter]
 knowledge:
   - vsphere/technology/cpu/metrics/virtual-motherboard/contention
   - vsphere/technology/cpu/metrics/virtual-motherboard/latency
-  - vsphere/technology/cpu/troubleshooting/vm-cpu-contention-high
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - vsphere/technology/cpu/concepts/hyper-threading
 knowledge_main: vsphere/technology/cpu/metrics/virtual-motherboard/contention
 attachments: []

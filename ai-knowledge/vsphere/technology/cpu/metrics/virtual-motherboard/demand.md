@@ -60,6 +60,7 @@ layer:
 metric_class: consumption
 internal_derive:
 - vsphere/technology/cpu/concepts/cpu-frequency
+- vsphere/technology/cpu/metrics/virtual-motherboard/latency
 same_name:
 - vsphere/technology/cpu/metrics/host/demand
 same_meaning: []

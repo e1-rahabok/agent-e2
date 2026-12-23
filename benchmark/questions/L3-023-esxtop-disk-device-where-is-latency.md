@@ -46,7 +46,7 @@ knowledge:
   - vsphere/technology/storage/concepts/esxi-storage-latency-stack
   - vsphere/tools/esxtop/storage
   - vsphere/tools/esxtop/overview
-  - vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
 attachments:
   - 0050/esxtop-disk-device-panel.png
 origin: synthetic

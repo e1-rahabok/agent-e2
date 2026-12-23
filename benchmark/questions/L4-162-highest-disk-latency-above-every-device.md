@@ -59,7 +59,7 @@ tool: [vcenter]
 knowledge:
   - vsphere/technology/storage/metrics/host/disk
   - vsphere/technology/storage/concepts/esxi-storage-latency-stack
-  - vsphere/technology/storage/troubleshooting/host-storage-latency
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
   - vsphere/technology/memory/concepts/memory-tiering
 knowledge_main: vsphere/technology/storage/metrics/host/disk
 attachments: []

@@ -49,12 +49,12 @@ object: [vm, datastore]
 tool: [vcf-operations]
 knowledge:
   - vsphere/technology/storage/metrics/virtual-motherboard/disk-latency
-  - vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
   - vsphere/technology/storage/concepts/snapshot-impact
   - vsphere/technology/storage/concepts/guest-os-vs-vm-storage
   - vsphere/object-types/vm/vm-performance
   - sp5-framework/observability/aggregation
-knowledge_main: vsphere/technology/storage/troubleshooting/vm-storage-performance-checks
+knowledge_main: vsphere/technology/storage/troubleshooting/vm-storage-slow
 attachments:
   - 0184/ds-fin01-vms-disk-24-hours.csv
 origin: synthetic

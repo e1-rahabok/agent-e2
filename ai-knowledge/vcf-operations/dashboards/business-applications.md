@@ -43,6 +43,13 @@
 - A name prefix rule also matches every longer name that starts with the same prefix (a test or clone naming scheme that extends the production prefix). Tighten the rule with a regular expression, a does not contain or does not start with rule, or the exclude list. A tag rule separates two sets of VMs only when their tags differ.
 - How soon a dynamic group picks up a new VM is not documented: do not promise the next collection cycle.
 
+## Finding sibling Guest OS
+- Question: a Guest OS is slow; do other Guest OS instances show the same fault? Siblings are the other Guest OS of the same group, so a shared cause (a shared database, a bad change, a common image) shows up across the group.
+- Order of the search:
+  1. The same business application. Its tiers and VMs are the owner's own grouping of the stack, so the nearest siblings are here.
+  2. If nothing is found there, the same vSphere VM folder. The folder tree is the structure the applications are built on (section vSphere folder structure), so the folder widens the search to VMs that the application does not list.
+- Both groupings are sets of VMs; the Guest OS of each VM is read through its VirtualMachine object ([`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md)).
+
 ## Misconceptions
 - "Mirror the full organisation chart in vSphere folders" → every reorganisation becomes folder renames, moves and deletions. Two levels give enough context.
 - "Folder names only need to be unique per vCenter" → VCF Operations reads several vCenter instances; prefix with the application name so names are unique across all.

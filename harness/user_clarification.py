@@ -9,6 +9,8 @@ The benchmark runs single-turn kinds (choice, open) and never offers the round.
 """
 import re
 
+import user_terms
+
 MAX_QUESTIONS = 3
 
 ASK_RULE = (
@@ -42,3 +44,10 @@ def parse(reply):
 def joined(question, asked, reply):
     """The second round's question: the original, what was asked, what the user replied."""
     return f'{question}\n\nYou asked the user:\n{asked}\n\nThe user replied:\n{reply}'
+
+
+def reasons(case, asked):
+    """Stage 4, ask: why the model may ask the user once, from the case (stage 1) and the question as asked: a missing fact, a
+    premise the question takes for granted, or a term that carries a premise. Empty when none: the model must then answer."""
+    return [r for r, on in (('missing fact', case.get('missing')), ('premise', case.get('premise')),
+                            ('premise term', any(h.get('premise') for h in user_terms.match(asked)))) if on]

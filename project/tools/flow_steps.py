@@ -1,0 +1,209 @@
+"""The `steps` block of a flow file: the lint of R-E2-055, R-E2-056 and R-E2-057.
+
+A flow file holds its steps as data in its Metadata, beside the Mermaid chart and the numbered steps the model reads. This check fails
+when the three differ, when an entry lacks the fields of its kind, when a `test` names no catalog row, and when a hand-off names no
+relationship of the pillar's Level 1 file. A flow with no `steps` block is not checked here yet (it is listed by `missing()`).
+
+An entry:
+    - step: 1                          # the number or letter of the numbered step
+      kind: metric                     # metric, setting, event, log, alarm, known-bug or handoff
+      object: VirtualMachine
+      metric: CPU Ready                # kind fields: see KINDS
+      test: flow-vm-vmotion-downtime   # a catalog row id, or <object>/<key> for a KPI row
+      then: {high: 2, otherwise: 4}    # outcome: next step; `end` ends the flow
+Any step may also carry `handoffs: [{flow: <flow id>, relationship: <relationship id>}]`; a step of kind `handoff` is one such record.
+A hand-off between two flows of the same object type names no relationship; between two objects it must name one that runs from the
+object of this flow to the object of the next flow.
+"""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import pillar_map  # noqa: E402
+import rules_check  # noqa: E402
+
+# kind -> (required fields, groups of which one is required)
+KINDS = {
+    'metric': (('metric', 'test'), ()),
+    'setting': (('object', 'path'), (('expected', 'compare'),)),
+    'event': (('object', 'window'), (('event_type', 'search'),)),
+    'log': (('file', 'object', 'keywords'), ()),
+    'alarm': (('alarm', 'object'), ()),
+    'known-bug': (('terms', 'source'), ()),
+    'handoff': (('flow',), ()),  # the relationship is checked with the hand-offs: it may be absent between two flows of one object
+}
+HAND_OFF_TEXT = re.compile(r'→[^→.;\n`]{0,30}?`([a-z0-9][a-z0-9/-]+)`')
+
+
+def catalog_rows(catalog):
+    """Ids a `test` may name: the `id` of a row, and `<object>/<key>` of a KPI row. catalog: {section: [rows]} merged over the files."""
+    out = set()
+    for rows in catalog:
+        for r in rows:
+            if isinstance(r, dict):
+                if r.get('id'):
+                    out.add(r['id'])
+                if r.get('key') and r.get('object'):
+                    out.add(f'{r["object"]}/{r["key"]}')
+    return out
+
+
+def handoff_records(entries):
+    """[(step, flow, relationship)] of the entries: a step of kind handoff, and the `handoffs` list of any step."""
+    out = []
+    for e in entries:
+        if e.get('kind') == 'handoff':
+            out.append((str(e['step']), e.get('flow'), e.get('relationship')))
+        for h in e.get('handoffs') or []:
+            out.append((str(e['step']), h.get('flow'), h.get('relationship')))
+    return out
+
+
+def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
+    """Messages for one flow. steps_text: [(key, text)] of the numbered steps; chart_edges and chart_boxes: from rules_check.chart_edges.
+    ctx: {'flows': {id: meta}, 'level1': {pillar: meta}, 'rows': set, 'titles': set}."""
+    entries = meta.get('steps')
+    if entries is None:
+        return []
+    out = []
+    if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+        return ['`steps` must be a list of entries']
+    text = {str(k).lower(): t for k, t in steps_text}
+    keys = [str(e.get('step')).lower() for e in entries]
+    for k in sorted({k for k in keys if keys.count(k) > 1}):
+        out.append(f'steps: step {k} has two entries')
+    for k in sorted(set(text) - set(keys)):
+        out.append(f'steps: numbered step {k} has no entry in `steps` (a step code cannot run still has its kind)')
+    for k in sorted(set(keys) - set(text)):
+        out.append(f'steps: entry {k} has no numbered step {k}')
+    edges = set()
+    for e in entries:
+        k = str(e.get('step')).lower()
+        kind = e.get('kind')
+        if kind not in KINDS:
+            out.append(f'steps: step {k} has kind "{kind}"; use {", ".join(KINDS)}')
+            continue
+        need, groups = KINDS[kind]
+        for f in need:
+            if not e.get(f):
+                out.append(f'steps: step {k} (kind {kind}) lacks {f}')
+        for g in groups:
+            if not any(e.get(f) for f in g):
+                out.append(f'steps: step {k} (kind {kind}) needs one of {" or ".join(g)}')
+        if kind == 'log' and e.get('unlikely') is not True:
+            out.append(f'steps: step {k} (kind log) needs `unlikely: true`: a hit is unlikely and the step says so')
+        if kind == 'metric':
+            if e.get('metric') and k in text and e['metric'].lower() not in text[k].lower():
+                out.append(f'steps: step {k} names metric "{e["metric"]}", which its numbered step does not name')
+            if e.get('metric') and ctx['titles'] and e['metric'] not in ctx['titles']:
+                out.append(f'steps: step {k}: "{e["metric"]}" is no metric file title')
+            t = e.get('test')
+            if t and not (isinstance(t, dict) and t.get('compare')) and t not in ctx['rows']:
+                out.append(f'steps: step {k}: test "{t}" is no catalog row id (a number typed in the flow is not a test)')
+        for key, tgt in (e.get('then') or {}).items():
+            tgt = str(tgt).lower()
+            if tgt == 'end':
+                continue
+            if tgt not in text:
+                out.append(f'steps: step {k}, outcome "{key}" goes to step {tgt}, which does not exist')
+            elif tgt != k:
+                edges.add((k, tgt))
+    chart_set = set(chart_edges)
+    for a, b in sorted(edges - chart_set):
+        out.append(f'steps: `then` of step {a} goes to step {b}, but the chart has no arrow {a} → {b}')
+    for a, b in sorted(chart_set - edges):
+        out.append(f'steps: the chart has the arrow {a} → {b}, but `then` of step {a} has no outcome to step {b}')
+    text_edges = {(k.lower(), r.lower()) for k, t in steps_text for r in rules_check.STEP_BRANCH.findall(t) if r.lower() != k.lower()}
+    for a, b in sorted(edges - text_edges):
+        out.append(f'steps: `then` of step {a} goes to step {b}, but the numbered step {a} has no "→ step {b}"')
+    for a, b in sorted(text_edges - edges):
+        out.append(f'steps: the numbered step {a} says "→ step {b}", but `then` of step {a} has no outcome to step {b}')
+    out += phase_problems(entries)
+    out += handoff_problems(flow_id, meta, entries, steps_text, ctx)
+    return out
+
+
+PHASES = ('problem', 'cause', 'closing')
+
+
+def phase_problems(entries):
+    """R-E2-060: the order of the author's ruling (R-E2-059) as data. A flow whose entries carry `phase` is checked; any entry with it makes it
+    required on all. Order: problem, cause, closing. A problem step is a metric, or a hand-off to the Level 3 flow of one technology (R-E2-061), and leads to the one step after the problem group. The first
+    cause step is an alarm. The closing steps end with a log step and then a known-bug step; the others are events or logs."""
+    if not any('phase' in e for e in entries):
+        return []
+    out = []
+    for e in entries:
+        if e.get('phase') not in PHASES:
+            out.append(f'steps: step {e.get("step")} has phase "{e.get("phase")}"; use {", ".join(PHASES)}')
+    if out:
+        return out
+    ph = [e['phase'] for e in entries]
+    rank = [PHASES.index(p) for p in ph]
+    if rank != sorted(rank):
+        out.append('steps: the phases must run problem, then cause, then closing')
+    problem = [e for e in entries if e['phase'] == 'problem']
+    cause = [e for e in entries if e['phase'] == 'cause']
+    closing = [e for e in entries if e['phase'] == 'closing']
+    for e in problem:
+        if e.get('kind') not in ('metric', 'handoff'):
+            out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is metric or handoff (a technology flow), not {e.get("kind")}')
+    targets = {tuple(sorted({str(t).lower() for t in (e.get('then') or {}).values()})) for e in problem}
+    if len(targets) > 1:
+        out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
+    if not problem:
+        out.append('steps: a flow has problem steps first')
+    if cause and cause[0].get('kind') != 'alarm':
+        out.append(f'steps: the first cause step ({cause[0]["step"]}) reads the active alerts: kind alarm')
+    if len(closing) < 3:
+        out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
+    else:
+        if closing[-1].get('kind') != 'known-bug':
+            out.append(f'steps: the last step ({closing[-1]["step"]}) is the known-bug search')
+        if closing[-2].get('kind') != 'log':
+            out.append(f'steps: the step before the last ({closing[-2]["step"]}) is the log search')
+        for e in closing[:-2]:
+            if e.get('kind') != 'event':
+                out.append(f'steps: closing step {e["step"]} is a catch-all event and task search (kind event)')
+    return out
+
+
+def handoff_problems(flow_id, meta, entries, steps_text, ctx):
+    out = []
+    recs = handoff_records(entries)
+    in_text = {(k.lower(), x) for k, t in steps_text for x in HAND_OFF_TEXT.findall(t) if x in ctx['flows'] and x != flow_id}
+    named = {(k.lower(), f) for k, f, _ in recs}
+    for k, x in sorted(in_text - named):
+        out.append(f'steps: step {k} hands off to {x} in its text, but `steps` has no hand-off record for it')
+    for k, x in sorted(named - in_text):
+        out.append(f'steps: step {k} has a hand-off record to {x}, but its numbered step has no "→ `{x}`"')
+    pillars = meta.get('pillar') or []
+    mine = set(meta.get('object') or [])
+    for k, flow, rel in recs:
+        k = k.lower()
+        if flow not in ctx['flows']:
+            out.append(f'steps: step {k} hands off to {flow}, which is no flow')
+            continue
+        theirs = set(ctx['flows'][flow].get('object') or [])
+        same = bool(mine) and mine == theirs
+        if not rel:
+            if not same:
+                out.append(f'steps: the hand-off of step {k} to {flow} names no relationship (T-E2-057a): the two flows are about different objects')
+            continue
+        found = None
+        for p in pillars:
+            rels = pillar_map.relationships(ctx['level1'].get(p) or {})
+            if rel in rels:
+                found = (p, rels[rel], {n['id']: n for n in (ctx['level1'][p].get('nodes') or [])})
+                break
+        if not found:
+            out.append(f'steps: the hand-off of step {k} names relationship {rel}, which the Level 1 file of {", ".join(pillars) or "no pillar"} does not list')
+            continue
+        _, r, nodes = found
+        for end, objs, what, verb in (('from', mine, 'this flow', 'starts at'), ('to', theirs, flow, 'ends at')):
+            typ = (nodes.get(r[end]) or {}).get('type')
+            if typ and objs and typ not in objs:
+                out.append(f'steps: relationship {rel} {verb} {typ}, but the object of {what} is {", ".join(sorted(objs))}')
+    return out

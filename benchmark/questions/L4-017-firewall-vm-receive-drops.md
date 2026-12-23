@@ -39,9 +39,9 @@ A, C, D, E, H, I
 
 ## Notes
 - Revised 2026-11-12: the ring size advice no longer cites the book; Ready and per-vCPU saturation added to the stem so the ring, not CPU, is the cause. After the independent review: vsish counters read as increases; Broadcom KB 2039495 (VMXNET3 loss in high bursts when buffers run out) moved here from the key.
-- 2026-11-16 re-review: F (a larger ring helps a CPU-starved guest) and E were a near-negation pair; F replaced in place with the queue count capped by vCPUs (false; vnic-rx-drops). Co-stop added to the stem, which E names.
+- 2026-11-16 re-review: F (a larger ring helps a CPU-starved guest) and E were a near-negation pair; F replaced in place with the queue count capped by vCPUs (false; vm-network-slow). Co-stop added to the stem, which E names.
 - Audit 2026-11-15: G (CPU Ready as the cause, refuted by the stem's Ready below 1%) replaced with a reading of the rxSummary deltas (ring-full events against dropped packets); H's key point names guest RSS and host NetQ RSS apart.
-- Review 2026-11-15: new counter values and ring sizes; the earlier ones copied the vnic-rx-drops example. Key unchanged.
+- Review 2026-11-15: new counter values and ring sizes; the earlier ones copied the vm-network-slow example. Key unchanged.
 - 2026-11-14: option J (a full ring is invisible to the hypervisor) removed; ring-drop visibility is tested in 0039 and 0420 (project/question-pairing-2026-11-14.md). Old K relettered J. Key unchanged: A, C, D, E, H, I.
 ## Metadata
 ```yaml
@@ -57,11 +57,11 @@ answer_type: deterministic
 misconception: [B,J]
 input: [text]
 knowledge:
-  - vsphere/technology/network/vnic-rx-drops
+  - vsphere/technology/network/vm-network-slow
   - vsphere/technology/network/metrics/virtual-motherboard/packets-dropped
   - vsphere/technology/network/configuration/rss-and-interrupt-coalescing
   - vsphere/technology/network/concepts/packet-drop-accounting
-knowledge_main: vsphere/technology/network/vnic-rx-drops
+knowledge_main: vsphere/technology/network/vm-network-slow
 attachments: []
 origin: synthetic
 source_path: "Synthetic, 2026-11-05"

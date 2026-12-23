@@ -1,7 +1,7 @@
 """Draw the diagrams of the root documents as hand-laid SVG, for human readers.
 
 KNOWLEDGE-ENGINEERING.md: knowledge-workflow, knowledge-paths, file-as-model-sees, source-to-reviewed.
-ARCHITECTURE.md: agent-e2-in-pcm, repository-groups.
+ARCHITECTURE.md: repository-groups.
 Knowledge files keep Mermaid (lint checks a chart against its numbered steps); these documents are not indexed.
 Colours in these diagrams: green is knowledge, blue is agent and harness code, purple is a check or proof,
 orange is the model, grey is a source or another system. Each diagram carries its own key.
@@ -104,7 +104,7 @@ def knowledge_paths():
         ('4  Executed as code', 'Small models slip on arithmetic and skip steps. Code does not.',
          ('method', 'harness/*.py', ['arithmetic_calculator, answer_check,', 'user_terms']), 'Code runs on the case', "Uses the case's values", 'Exact values'),
         ('5  Agent instructions', 'Conduct for every answer, not a fact about one metric.',
-         ('method', 'answer_modes.py, expert_agent.py', ['Knowledge base first, threshold only', 'with its source, Unsure']), 'Prompt rules', 'Added to every question', 'Every answer'),
+         ('method', 'answer_prompts.py', ['Knowledge base first, threshold only', 'with its source, Unsure']), 'Prompt rules', 'Added to every question', 'Every answer'),
     ]
     ry, rh, gap = 126, 100, 14
     for n, (name, why, (hk, ht, hl), r1, r2, res) in enumerate(rows):
@@ -177,33 +177,6 @@ def source_to_reviewed():
     box(1530, 200, 240, 'Check', ['Lint, retrieval check,', 'author review.'], 'shared', h=150)
     arrow([(1482, 190), (1506, 190), (1506, 250), (1528, 250)]); arrow([(1482, 340), (1506, 340), (1506, 300), (1528, 300)])
     finish(out_path('source-to-reviewed.svg'))
-
-
-# ------------------------------------------------------------------ 5. Agent E2 in PCM
-def agent_e2_in_pcm():
-    W, H = 1640, 540
-    start(W, H)
-    head(W, 'Agent E2 in PCM',
-         'Two repositories, two processes. PCM calls Agent E2 over HTTP; Agent E2 calls no PCM code, database or endpoint.',
-         [('PCM', 'data'), ('Agent and harness', 'method'), ('Knowledge', 'prod'), ('Model', 'guest')])
-    frame(30, 100, 480, 390, 'PCM', 'Separate repository and process')
-    box(46, 150, 448, 'Screens and the Agent E2 panel', [], 'data', h=60)
-    box(46, 236, 448, 'Data', ['VCF Operations, synthetic ACME.'], 'data', h=70)
-    box(46, 332, 448, 'Identity, roles, conversation and topics', ['The caller keeps the conversation.'], 'data', h=80)
-    frame(760, 100, 480, 390, 'Agent E2', 'This repository')
-    box(776, 150, 448, 'harness/answer_service.py', ['POST /v1/answer, /v1/suggest, /v1/topic', 'GET /v1/health'], 'method', h=80, mono=True)
-    box(776, 270, 448, 'Agent and harness', ['Case, reading plan, tools, verifier.'], 'method', h=70)
-    box(776, 390, 448, 'ai-knowledge/', ['Read by the agent through the harness.'], 'prod', h=70, mono=True)
-    arrow([(1000, 232), (1000, 268)]); arrow([(1000, 342), (1000, 388)])
-    box(1380, 270, 230, 'Model server', ['Local GPU. Lab: gateway.'], 'guest', h=70)
-    arrow([(1226, 305), (1378, 305)], 'OpenAI-compatible API', 1302, 296)
-    for n, s in enumerate(['question, facts (screen and', 'KPI series), role, history,', 'topic_choice']):
-        t(635, 160 + n * 14, s, 10.5, 'normal', '#1f5fae', 'middle')
-    arrow([(512, 205), (758, 205)], color='#1f5fae')
-    for n, s in enumerate(['lead, answer, files read,', 'computed, topic, shape,', 'knowledge commit']):
-        t(635, 262 + n * 14, s, 10.5, 'normal', '#2e7d32', 'middle')
-    arrow([(758, 250), (512, 250)], color='#2e7d32')
-    finish(out_path('agent-e2-in-pcm.svg'))
 
 
 # ------------------------------------------------------------------ 6. repository groups
@@ -295,6 +268,6 @@ def agent_six_stages():
 
 
 if __name__ == '__main__':
-    for fn in (knowledge_workflow, knowledge_paths, file_as_model_sees, source_to_reviewed, agent_e2_in_pcm, repository_groups,
+    for fn in (knowledge_workflow, knowledge_paths, file_as_model_sees, source_to_reviewed, repository_groups,
                benchmark_folders, agent_six_stages):
         fn()

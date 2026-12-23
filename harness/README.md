@@ -1,7 +1,7 @@
 # Harness
 
 The software around the model: the tools, guards and model client the agent runs on. Together with the agent it turns a question into a grounded, checked answer: a neuro-symbolic expert system ([AGENT.md](AGENT.md)). Not indexed.
-Why the system can win: [MISSION.md](../MISSION.md). How one question flows through it: [ARCHITECTURE.md](../ARCHITECTURE.md). The agent it hosts: [AGENT.md](AGENT.md).
+Why the system can win: [MISSION.md](../MISSION.md). How one question flows through it: [ARCHITECTURE.md](../ARCHITECTURE.md). The agent that runs inside it: [AGENT.md](AGENT.md).
 
 ## 1. What it is for
 A small model alone fails at Level 400 in predictable ways. Each part of the harness takes one of those jobs away from the model, so the model only has to read and reason.
@@ -43,8 +43,19 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | `flow_executor.py` | Flow executor: a health check, troubleshooting or decision-tree file as ordered steps, one at a time, with the next step and the steps it refers to. Today read by lint (every flow parses) and the unit tests; not called by the agent until executable steps (Q-E2-166). |
 | `answer_check.py` | Hard issues (no ANSWER line, letters that are not options, Unsure mixed with others) get one repair turn. Soft issues (no REASON, unknown file id, an ungrounded number) are recorded only. |
 | `reading_plan.py` | Stage 2, the reading plan (`AGENT.md`, section 4.2): named files, search, mechanism links, one search per claim, packed by tier with best sections. Also read by the retrieval check. |
-| `expert_agent.py` | The agent: stages 1 and 3-6 (case, compute, ask, answer, check). Design: `AGENT.md`. |
-| `answer_modes.py` | Entry point `answer(mode, ...)`: `agent-e2` (the agent), and the benchmark references `baseline` (the model alone) and `web` (the model alone with web search); prompts; verifier repair; consensus on one reading set; the conversation (`converse`). |
+| `pipeline_inputs.py` | What the program supplies: model client, facts heading, retriever. Imports no other harness file. |
+| `expert_agent.py` | The agent: runs the six stages in order (list below). Design: `AGENT.md`. |
+| `case_reading.py` | Stage 1, understand: the model reads the question and images into the case. |
+| `computed_facts.py` | Stage 3, compute: runs the calculators; returns the `Computed (exact)` block. |
+| `answer_writing.py` | Stage 5, answer: builds the answer's messages and gets the model's draft. |
+| `answer_followup.py` | Stage 6, check: gap follow-up, then the verifier with its repair turn. |
+| `answer_prompts.py` | System prompts by answer kind, the answer rules and the gap prompt. |
+| `chat_messages.py` | A user message with its images; prompt size estimate and context window check. |
+| `caller_facts.py` | Calculator module: reads series, parts, figures and times out of the caller's facts. |
+| `counter_calculator.py` | Calculator module: summation counters in ms as percent; NVMe wait of a VM. |
+| `kpi_calculator.py` | Calculator module: KPI trend, step, time, depth and breadth, parts, close for business. |
+| `band_calculator.py` | Calculator module: the band of a value from the catalog's five limits. |
+| `answer_modes.py` | Entry point `answer` and `converse` for `agent-e2`; consensus on one reading set. |
 | `answer_jobs.py` | Answer jobs: stage, heartbeat, time limit, cap. |
 | `answer_progress.py` | Stage, seconds and model use of one answer. |
 | `answer_attachments.py` | Screenshots and CSV files: type from content, limits. |
@@ -57,7 +68,12 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | `user_terms.py` | The user's words matched against [`ai-knowledge/catalog/user-terms.yaml`](../ai-knowledge/catalog/user-terms.yaml): knowledge-base terms for the query, files for tier 2, a note per misconception. Switch `term_map`. |
 | `upfront_knowledge.py` | Up-front blocks of the answer prompt (misconceptions, confusable pairs), generated from the knowledge base; switch `primer` in the config. |
 | `model_client.py` | Model client: Vercel AI Gateway for the benchmark; a local OpenAI-compatible server (vLLM, llama.cpp) at the site. `deterministic` calls (the case) run at temperature 0. `MockClient` runs offline. |
-| `test_harness.py` | Unit tests: `python3 -m unittest harness/test_harness.py` from the repository root. |
+| `test_harness.py`, `test_*.py` | Unit tests, one file for each group of modules; `test_harness.py` runs them all. |
+
+The six stages of `expert_agent.py`, one file each: 1 understand, `case_reading.py`; 2 plan, `reading_plan.py`; 3 compute, `computed_facts.py`; 4 ask, `user_clarification.py`; 5 answer, `answer_writing.py`; 6 check, `answer_followup.py`.
+- The calculator modules (`caller_facts.py`, `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py`, `capacity_calculator.py`) import no agent, no model client and no service: a program with its own agent takes them alone.
+- The benchmark references `baseline` (the model alone) and `web` (the model alone with web search) are in [`benchmark/runner/reference_modes.py`](../benchmark/runner/reference_modes.py): no file in `harness/` imports a benchmark file.
+- Tests: `python3 -m unittest harness/test_harness.py` runs `test_catalog_database.py`, `test_calculators.py`, `test_flow_executor.py`, `test_model_client.py`, `test_expert_agent.py` and `test_answer_service.py`; `test_support.py` holds what they share. Each file runs alone.
 
 ## 5. Tools
 The agent's code calls them; the model calls none (`AGENT.md`, section 1).
@@ -67,8 +83,8 @@ The agent's code calls them; the model calls none (`AGENT.md`, section 1).
 | `knowledge_search.search`, `knowledge_search.links` | File ids and best chunks; linked files by type | Stage 2, the reading plan |
 | `catalog_database.lookup`, `catalog_database.facts_for` | Counter unit, rollup, statistics level, esxtop field, thresholds with source, limits, object relations | Stage 1 (names of the case), stage 2 (counter keys), the reading set's catalog facts |
 | `arithmetic_calculator.evaluate` | Result plus source notes | Stage 3, summation conversions |
-| `arithmetic_calculator.trend`, `arithmetic_calculator.kpi_parts` (with `catalog_database.kpi_limits`) | A KPI series against its change level; a KPI's parts at one point scored with their catalog limits, the KPI rebuilt and the points it lost split among the parts | Stage 3, from a caller's facts (`expert_agent.kpi_trends`, `expert_agent.kpi_part_lines`) |
-| `arithmetic_calculator.score_time`, `arithmetic_calculator.part_score` | How long a score spent past each band limit and its longest stretch; each depth row (worst VM) against its breadth row (90th percentile): the worst VMs only, or broad | Stage 3, from a caller's facts (`expert_agent.kpi_time_lines`, `expert_agent.depth_breadth_lines`): how long and how broad, the reason a value is a problem, not its colour |
+| `arithmetic_calculator.trend`, `arithmetic_calculator.kpi_parts` (with `catalog_database.kpi_limits`) | A KPI series against its change level; a KPI's parts at one point scored with their catalog limits, the KPI rebuilt and the points it lost split among the parts | Stage 3, from a caller's facts (`kpi_calculator.kpi_trends`, `kpi_calculator.kpi_part_lines`) |
+| `arithmetic_calculator.score_time`, `arithmetic_calculator.part_score` | How long a score spent past each band limit and its longest stretch; each depth row (worst VM) against its breadth row (90th percentile): the worst VMs only, or broad | Stage 3, from a caller's facts (`kpi_calculator.kpi_time_lines`, `kpi_calculator.depth_breadth_lines`): how long and how broad, the reason a value is a problem, not its colour |
 | `capacity_calculator.plan` | VMs per host, or how full a host or cluster is for a planned VM mix | To wire into stage 3 |
 | `flow_executor.run` | Steps of a flow file, or one step with next and references | To wire into stage 3 with executable steps (Q-E2-166) |
 | `public_web_lookup.gather`, `public_web_lookup.block` | Pages the question links, and vendor search results for current facts, trimmed and labelled untrusted | Stage 5, after the knowledge base text |
