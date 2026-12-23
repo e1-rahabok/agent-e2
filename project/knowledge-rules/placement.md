@@ -34,7 +34,7 @@ flowchart LR
   tts["troubleshooting/<br/>why flows within this technology"]
   timg["images/"]
   objtypes["object-types/<br/>multi-technology content, by object (book route); one folder per object type"]
-  objs["vm/ esxi/ cluster/ ...<br/>&lt;object&gt;-alerts, &lt;object&gt;-health-check, &lt;object&gt;-performance (KPI) directly in the object folder; concepts/, metrics/, configuration/, models/, troubleshooting/, decision-tree/ once they hold 2 or more files; images/"]
+  objs["vm/ esxi/ cluster/ ...<br/>&lt;object&gt;-alerts, &lt;object&gt;-health-check, &lt;object&gt;-performance (KPI), &lt;object&gt;-availability, &lt;object&gt;-capacity directly in the object folder; concepts/, metrics/, configuration/, models/, troubleshooting/, decision-tree/ once they hold 2 or more files; images/"]
   tools["tools/<br/>how each tool shows the counters"]
   esxtop["esxtop/<br/>panels, fields, units vs the vSphere Client"]
   vcl["vsphere-client/<br/>vCenter statistics (levels, rollups, intervals), documentation guidance; screens/ for the screen library (release 1.1)"]
@@ -99,7 +99,7 @@ flowchart LR
 - Placement rules, so a fact lives in one place:
   - Writer rules live in the knowledge rules (this folder), never in a knowledge file. The model reads every knowledge file, so a writer rule there is a second copy that the model reads as knowledge. The glossary opens with one line that says what it is.
   - A raw metric about one technology goes in `technology/`, even when it belongs to one object. VM CPU Ready: `vsphere/technology/cpu/metrics/virtual-motherboard/`.
-  - `object-types/` holds what combines technologies for one object: vMotion, DRS, admission control, cluster operations. Each object type gets a health check, and only object types do (`<object>-health-check`, `retriever_guide: health-check`): numbered steps in the order availability, performance, security, capacity, with configuration as the drill-down ([flows.md](flows.md)), starting from the object's KPI and models, each step linking the troubleshooting flow to open when it fails.
+  - `object-types/` holds what combines technologies for one object: vMotion, DRS, admission control, cluster operations. Each object type gets a health check, and only object types do (`<object>-health-check`, `retriever_guide: health-check`): numbered steps in the order availability, performance, security, capacity, with configuration as the drill-down ([flows.md](flows.md)), starting from the object's KPI and models, each step linking the troubleshooting flow to open when it fails. A health check does not repeat what the object's own pillar file holds: it points to `<object>-availability`, `<object>-performance` and `<object>-capacity` (`retriever_guide: how-it-works` for availability and capacity) and keeps the order, the hand-offs and the drill-down. An object gets a pillar file only when it has content for that pillar; security has none yet.
   - VCF Operations is an observability tool, not a peer of vSphere, vSAN, NSX or the Guest OS: it has nothing to say without a system to manage. Content about a managed object lives with that object, even when VCF Operations computes it:
     - a derived metric of one technology: `vsphere/technology/<tech>/metrics/<object>/` (VM CPU Contention, VM Disk Space);
     - a KPI or model of one object: `vsphere/object-types/<object>/` (VM Performance as `vm/vm-performance`; Cluster Risk and Close for Business in `cluster/models/`);

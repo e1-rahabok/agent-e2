@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import flow_closure  # noqa: E402
 import rules_check  # noqa: E402
 
-COMMIT = '110f1b9'
+COMMIT = re.search(r'Measured at commit ([0-9a-f]{7,40}) ', open(os.path.join(ROOT, 'COPYING.md')).read()).group(1)  # the commit COPYING.md names
 
 
 def has_commit(rev):
