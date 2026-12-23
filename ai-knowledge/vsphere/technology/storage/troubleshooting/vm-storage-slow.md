@@ -15,9 +15,6 @@ flowchart TD
   S6 --> S7[7. IO from Guest OS paging]
   S7 --> S8[8. LUN IOPS above datastore IOPS?]
   S8 --> S9[9. Host storage stack]
-  S9 --> S10[10. vCenter events]
-  S10 --> S11[11. VM log and ESXi log]
-  S11 --> S12[12. Broadcom KB articles]
   S7 -.->|the guest pages| T7[Guest OS memory is under pressure]
   S9 -.->|many VMs of one host or datastore| T5["ESXi Storage slow"]
   click T7 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
@@ -65,21 +62,7 @@ flowchart TD
    - Go to → step 9.
 9. Host storage stack (HostSystem).
    - If many VMs of one host or one datastore have high latency, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md). It splits the latency into kernel latency and device latency.
-   - If only this VM has high latency, → step 10.
-10. vCenter events (VirtualMachine).
-   - Search the events of the VM in the slow period for a snapshot that was created or removed, a disk consolidation and a storage migration.
-   - Search for a backup job, and for a change of the storage policy of the VM.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 11.
-11. VM log and ESXi log (VirtualMachine, HostSystem).
-   - Search the vmware.log of the VM for "stunned". The line gives the time that the VM was paused for a snapshot. See [`vsphere/architecture/log-files`](../../../architecture/log-files.md).
-   - Search the vmkernel.log of its host for "performance has deteriorated" with the device of its datastore.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 12.
-12. Broadcom KB articles (VirtualMachine).
-   - Search for "snapshot consolidation stun" and "queue depth". Add the ESXi build and the type of the virtual adapter.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
+   - If only this VM has high latency, the host storage stack is not the cause.
 
 ## Order rationale
 - Latency per disk first: a VM aggregate hides the one slow disk, and read and write often have different causes.
@@ -87,7 +70,6 @@ flowchart TD
 - Consumption after: it tells the VM's own load from a queue elsewhere.
 - The causes on the VM next, one for each step: the limit, the snapshot, the adapter, the paging. Each is one read on the VM.
 - The array-side ratio before the host stack: IO the VM did not issue explains latency the VM did not cause.
-- Events, log and KB last: they add what the counters do not show.
 
 ## Interpretation
 - Latency with low IOPS: queues in one of the layers ([`vsphere/technology/storage/concepts/storage-layers`](../concepts/storage-layers.md)).
@@ -135,6 +117,5 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 4 to 8 is Claude''s judgment; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 11: the log words come from search summaries of Broadcom KB 323397 and KB 318927, not read in full (https://knowledge.broadcom.com/external/article/323397, https://knowledge.broadcom.com/external/article/318927).'
 status: draft
 ```

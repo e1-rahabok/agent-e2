@@ -17,9 +17,6 @@ flowchart TD
   S5 --> S6[6. Balloon driver]
   S6 --> S7[7. Storage of the swap file]
   S7 --> S8[8. Remote memory across NUMA nodes]
-  S8 --> S9[9. vCenter events]
-  S9 --> S10[10. VM log and ESXi log]
-  S10 --> S11[11. Broadcom KB articles]
   S3 -.->|limit on the pool| D3[Resource pool Memory slow]
   S5 -.->|tiered host| D5["Is memory tiering slowing this host?"]
   S5 -.->|host State Soft or worse| D5b["ESXi Memory slow"]
@@ -72,22 +69,6 @@ flowchart TD
    - In esxtop, read N%L, the share of local memory. See [`vsphere/tools/esxtop/memory`](../../tools/esxtop/memory.md), section NUMA.
    - Reason: memory of another NUMA node is slower than local memory, and VM Memory Latency does not show this.
    - A VM is at risk when it has more vCPUs or more memory than one node. A VM is also at risk when CPU Hot Add is on. On virtual hardware 19 and older, CPU Hot Add hides the NUMA layout from the guest. See [`vsphere/technology/cpu/concepts/numa`](../cpu/concepts/numa.md) and [`vsphere/technology/cpu/concepts/virtual-numa`](../cpu/concepts/virtual-numa.md).
-   - Go to → step 9.
-9. vCenter events (VirtualMachine).
-   - Search the events of the VM in the slow period for a change of its memory size, limit, shares or reservation.
-   - Search for a move to another host, a power-on and a snapshot revert.
-   - No event shows ballooning or swapping.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 10.
-10. VM log and ESXi log (VirtualMachine, HostSystem).
-   - Search the vmware.log of the VM for memory and VMware Tools lines.
-   - Search the vmkernel.log of its host for `MemSchedAdmit`, a memory request that the host refused. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 11.
-11. Broadcom KB articles (VirtualMachine).
-   - Search for "ballooning swapping free memory limit" and "memory admission check failed". Add the ESXi build and the VMware Tools version.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - Latency first: it is the memory wait from reclamation; ballooned, swapped and compressed memory are past reclamation, not a wait. On a tiered host, NVMe wait is the other memory wait, and Latency does not see it.
@@ -96,7 +77,6 @@ flowchart TD
 - Host pressure after the VM settings: it explains why ESXi reclaimed from this VM.
 - The balloon driver and the swap file after the pressure: they decide how much the reclamation hurts.
 - NUMA last among the causes: it slows memory with no reclamation at all, and Latency does not show it.
-- Events, log and KB last: they add what the counters do not show.
 
 ## Interpretation
 - Swap out without swap in: past pressure, no wait yet.
@@ -159,6 +139,6 @@ corrections: []
 review_notes:
 - 'To check: Section ''Interpretation'': the unswap command, from a third-party article not read (https://www.yellow-bricks.com/2016/06/02/memory-pages-swapped-can-unswap/); no vendor document found.'
 - 'To check: Section ''Checks, in order'': the order of steps 6 to 8 is Claude''s judgment; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 8 (CPU Hot Add on virtual hardware 19 and older) and step 10 (`MemSchedAdmit`) come from search summaries of Broadcom KB 321931 and KB 318439, not read in full (https://knowledge.broadcom.com/external/article/321931, https://knowledge.broadcom.com/external/article/318439).'
+- 'To check: Section ''Checks, in order'', step 8 (CPU Hot Add on virtual hardware 19 and older) comes from a search summary of Broadcom KB 321931, not read in full (https://knowledge.broadcom.com/external/article/321931).'
 status: draft
 ```

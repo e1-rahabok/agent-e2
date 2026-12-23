@@ -20,9 +20,6 @@ flowchart TD
   S5 --> S6[6. VLAN on every trunk port]
   S6 --> S7[7. Teaming against the physical switch]
   S7 --> S8[8. Physical switches]
-  S8 --> S9[9. vCenter events]
-  S9 --> S10[10. Logs of the hosts side by side]
-  S10 --> S11[11. Broadcom KB articles]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
   click TS "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
@@ -72,22 +69,6 @@ flowchart TD
    - Reason: no vSphere counter shows a congested top-of-rack switch. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
    - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
    - If the hosts of the cluster are in different racks, their traffic goes through more switches.
-   - Go to → step 9.
-9. vCenter events (ClusterComputeResource).
-   - Search the events of the cluster in the slow period for link and uplink redundancy events on several hosts.
-   - Search for a change of a distributed switch or a port group, a burst of migrations, and hosts that enter maintenance mode.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 10.
-10. Logs of the hosts side by side (HostSystem).
-   - A cluster has no log of its own. Search vobd.log and vmkernel.log of several hosts for link lines of the same minute. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - If many hosts have link lines in the same minute, suspect the physical switch.
-   - If only one host has link lines, suspect its cable or adapter.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 11.
-11. Broadcom KB articles (ClusterComputeResource).
-   - Search for "network packet loss DRS workload concentration", "MTU mismatch vMotion network" and "packet loss top-of-rack switch". Add the switch version and the ESXi build.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The hosts' counters first, though a clean result does not end the flow: a physical switch hides its drops from vSphere.
@@ -95,7 +76,6 @@ flowchart TD
 - Spread and bursts of traffic before settings: both can be read from the metrics already open.
 - MTU, then VLAN, then teaming: settings that must match end to end.
 - The physical switches last among the causes, because another team holds the evidence.
-- Events, logs and KB last. The logs are read side by side, because agreement between hosts is the finding.
 
 ## Interpretation
 - Drops on one host: that host. Drops on the hosts of one rack: the switch of that rack.

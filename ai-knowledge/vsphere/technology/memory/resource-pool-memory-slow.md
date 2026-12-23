@@ -15,9 +15,6 @@ flowchart TD
   S4 --> S5[5. Crowded pool]
   S5 --> S6[6. Reservations of siblings and parents]
   S6 --> S7[7. Expandable reservation]
-  S7 --> S8[8. vCenter events]
-  S8 --> S9[9. Logs of vCenter and the hosts]
-  S9 --> S10[10. Broadcom KB articles]
   S6 -.-> TC[Cluster Memory slow]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
@@ -63,28 +60,12 @@ flowchart TD
    - Read the memory reservation type of the pool and of each parent pool: Expandable or Fixed. Expandable is the default. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md).
    - One expandable child pool can take all the spare reservation of the parent and leave none for its siblings.
    - When no reservation is left, a VM cannot power on and shows an error message. This does not slow the VMs that already run.
-   - Go to → step 8.
-8. vCenter events (ResourcePool).
-   - Search the events of the cluster in the slow period for a change of the memory limit, the shares or the reservation of the pool or a parent pool.
-   - Search for VMs that moved into or out of the pool, and for an HA restart.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 9.
-9. Logs of vCenter and the hosts (ResourcePool, HostSystem).
-   - A resource pool has no log of its own, and a change of a pool is a vCenter operation. Search vpxd.log of the vCenter Server for the name of the pool. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Search vmkernel.log of the hosts of the slow VMs for `MemSchedAdmit`, a memory request that the host refused.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 10.
-10. Broadcom KB articles (ResourcePool).
-   - Search for "resource pool limit", "ballooning swapping free memory limit" and "parent resource pool are insufficient". Add the vCenter and ESXi builds.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - Where the wait sits first: a pool problem follows the pool across hosts, and a host problem follows the host. This one read picks the flow.
 - Limit before shares: a limit explains reclaimed memory with free host memory on one read; shares need a host short of memory.
 - Shares, then the two structures that dilute them, then the reservations that decide what the shares divide.
 - Expandable after reservation: it changes who holds the spare reservation.
-- Events, logs and KB last. The pool has no log of its own, so the log step reads vCenter and the hosts.
 
 ## Interpretation
 - Reclaimed memory in the pool only, hosts in the High State: a limit on the pool or on a parent.
@@ -130,7 +111,5 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 2 to 7 is Claude''s judgment, after the pattern of Resource pool CPU slow; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 10: the third search term comes from a search summary of Broadcom KB 426967, not read in full (https://knowledge.broadcom.com/external/article/426967).'
-- 'To check: Section ''Checks, in order'', step 9: `MemSchedAdmit` comes from search summaries of Broadcom KB 434881 and KB 318439, not read in full (https://knowledge.broadcom.com/external/article/318439).'
 status: draft
 ```

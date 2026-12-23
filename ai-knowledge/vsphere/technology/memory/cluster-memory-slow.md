@@ -20,9 +20,6 @@ flowchart TD
   S6 --> S7[7. Memory size of the hosts]
   S7 --> S8[8. Memory tiering on some hosts only]
   S8 --> S9[9. Swap file location of the hosts]
-  S9 --> S10[10. vCenter events]
-  S10 --> S11[11. Logs of vCenter and the hosts]
-  S11 --> S12[12. Broadcom KB articles]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TR "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
@@ -74,21 +71,6 @@ flowchart TD
 9. Swap file location of the hosts (HostSystem, Datastore).
    - Compare the datastore where each host keeps the swap files of its VMs. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
    - If a host keeps them on a slower datastore than its peers, each swap-in on that host is a longer wait.
-   - Go to → step 10.
-10. vCenter events (ClusterComputeResource).
-   - Search the events of the cluster in the slow period for a host that failed or entered maintenance mode, and for HA restarts.
-   - Search for a burst of DRS migrations, and for a change of the DRS settings or of a reservation.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 11.
-11. Logs of vCenter and the hosts (ClusterComputeResource, HostSystem).
-   - A cluster has no log of its own. Search vpxd.log of the vCenter Server for the migrations that DRS ran and for a change of its automation level. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Search vmkernel.log of the hosts that reclaim memory for `MemSchedAdmit` and for the memory error lines of a DIMM.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 12.
-12. Broadcom KB articles (ClusterComputeResource).
-   - Search for "DRS memory imbalance" and "DRS load balancing issues VM overrides". Add the vCenter and ESXi builds.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The VMs' wait first, because it scores the cluster.
@@ -96,7 +78,6 @@ flowchart TD
 - Capacity before DRS: DRS cannot balance memory that the cluster does not have.
 - The settings of DRS, then the VMs it cannot move, then the reservations that leave it no room.
 - Host differences last among the causes, because they are the slowest to change.
-- Events, logs and KB last. The cluster has no log of its own, so the log step reads vCenter and the hosts.
 
 ## Interpretation
 - One host reclaims, the others are in the High State: a hot host that DRS leaves hot.
@@ -145,7 +126,6 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 3 to 9 is Claude''s judgment, after the pattern of Cluster CPU slow; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 5 (VM overrides) and step 12 (the second search term) come from a search summary of Broadcom KB 398210, not read in full (https://knowledge.broadcom.com/external/article/398210).'
-- 'To check: Section ''Checks, in order'', step 11: the log words come from search summaries of Broadcom KB 411915, KB 386904, KB 434881 and KB 318439, not read in full (https://knowledge.broadcom.com/external/article/411915).'
+- 'To check: Section ''Checks, in order'', step 5 (VM overrides) comes from a search summary of Broadcom KB 398210, not read in full (https://knowledge.broadcom.com/external/article/398210).'
 status: draft
 ```

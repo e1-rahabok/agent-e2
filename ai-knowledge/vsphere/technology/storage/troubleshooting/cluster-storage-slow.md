@@ -20,9 +20,6 @@ flowchart TD
   S6 --> S7[7. Work at fixed hours]
   S7 --> S8[8. Storage network: vSAN, NFS, iSCSI]
   S8 -.-> TN[Cluster Network slow]
-  S8 --> S9[9. vCenter events]
-  S9 --> S10[10. Logs of the hosts side by side]
-  S10 --> S11[11. Broadcom KB articles]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
@@ -71,23 +68,7 @@ flowchart TD
    - If the storage is vSAN, NFS or iSCSI, read the error packets and the dropped packets on the storage uplinks, and compare the MTU from end to end.
    - If there are errors or drops, or if the MTU does not match, open the flow → [`vsphere/technology/network/cluster-network-slow`](../../network/cluster-network-slow.md).
    - Reason: this storage runs on Ethernet, so a lost packet is a slow IO. A small loss costs much, because the sender waits before it sends again. See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
-   - If the storage is Fibre Channel, or if there are no errors, no drops and no MTU mismatch, → step 9.
-9. vCenter events (ClusterComputeResource).
-   - Search the events of the cluster in the slow period for a lost path or lost path redundancy, and for a datastore that lost and restored access.
-   - Search for storage migrations, a LUN that was added or removed, and a change of a storage policy.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 10.
-10. Logs of the hosts side by side (HostSystem).
-   - A cluster has no log of its own. Search vmkernel.log of several hosts for lines of the same minute. See [`vsphere/architecture/log-files`](../../../architecture/log-files.md).
-   - Search for "performance has deteriorated", the device status `D:0x28` (queue full) or `D:0x8` (busy), and `RESERVATION CONFLICT`.
-   - If many hosts have the same line, suspect the array or the fabric.
-   - If only one host has the line, suspect that host.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 11.
-11. Broadcom KB articles (ClusterComputeResource).
-   - Search for "LUN queue depth throttling", "performance has deteriorated" and "storage performance at set times of the day". Add the array model, the adapter driver and the firmware versions.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
+   - If the storage is Fibre Channel, or if there are no errors, no drops and no MTU mismatch, the storage network is not the cause.
 
 ## Order rationale
 - The VMs' latency first, because it scores the cluster.
@@ -95,7 +76,6 @@ flowchart TD
 - The array before the settings: it is the one thing that all hosts and datastores share.
 - Settings that must be equal on every host, one for each step: queues, paths, locking.
 - Work at fixed hours and the storage network after them: both need a longer window or another team.
-- Events, logs and KB last. The logs are read side by side, because agreement between hosts is the finding.
 
 ## Interpretation
 - DAVG high on all hosts at the same minute: the array or the fabric.
@@ -145,6 +125,5 @@ corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 3 to 8 is Claude''s judgment; no source gives an order.'
 - 'To check: Section ''Checks, in order'', step 4 (throttling on every host) comes from a search summary of Broadcom KB 311232, not read in full (https://knowledge.broadcom.com/external/article/311232).'
-- 'To check: Section ''Checks, in order'', step 10: the log lines come from search summaries of Broadcom KB 318927 and KB 411299, not read in full (https://knowledge.broadcom.com/external/article/318927, https://knowledge.broadcom.com/external/article/411299).'
 status: draft
 ```

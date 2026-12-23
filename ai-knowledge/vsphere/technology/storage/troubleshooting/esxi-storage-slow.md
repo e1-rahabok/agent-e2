@@ -16,9 +16,6 @@ flowchart TD
   S6 --> S7[7. Path policy and lost paths]
   S7 --> S8[8. Fabric errors and lost packets]
   S8 --> S9[9. Driver, firmware and slot]
-  S9 --> S10[10. vCenter events]
-  S10 --> S11[11. ESXi log]
-  S11 --> S12[12. Broadcom KB articles]
   S3 -.->|several hosts| TC[Cluster Storage slow]
   S8 -.->|IP storage| TN[ESXi Network slow]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
@@ -70,24 +67,6 @@ flowchart TD
    - Read the driver and the firmware of the storage adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
    - Read the bandwidth of the slot and the link speeds along the fabric. A slot with too little bandwidth, or mixed link speeds, lowers the maximum throughput.
    - Read the power settings in the BIOS. Deep C-states and low power modes add latency to small IO. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md).
-   - Go to → step 10.
-10. vCenter events (HostSystem).
-   - Search the events of the host in the slow period for a lost path (`esx.problem.storage.redundancy.degraded`).
-   - Search for a lost datastore heartbeat (`esx.problem.vmfs.heartbeat.timedout`) and its recovery.
-   - Search for a rescan and for a new LUN.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 11.
-11. ESXi log (HostSystem).
-   - Search vmkernel.log for "performance has deteriorated". The line gives the average latency and the new latency of a device. See [`vsphere/architecture/log-files`](../../../architecture/log-files.md).
-   - Search for the device status `D:0x28` (queue full) or `D:0x8` (busy).
-   - Search for "state in doubt", which means that a command got no answer in time.
-   - These lines report a slow device. ESXi is not the cause of the slow device.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 12.
-12. Broadcom KB articles (HostSystem).
-   - Search for "performance has deteriorated", "queue depth" and "path failover latency". Add the adapter driver, the firmware and the array model.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
 
 ## Order rationale
 - The split first: kernel and device latency have different owners, the ESXi host and the array.
@@ -95,7 +74,6 @@ flowchart TD
 - Percentiles, not the maximum: one outlier sample is not a host problem.
 - Memory-tier devices after the split: their latency pattern looks like a fault and is not.
 - Paths, then errors on the wire, then driver and firmware: from the setting that is quickest to read to the change that needs maintenance.
-- Events, log and KB last: they add what the counters do not show.
 
 ## Interpretation
 - KAVG high, DAVG low: queuing inside ESXi; queue depths or a saturated adapter.
@@ -145,6 +123,6 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 7 to 9 is Claude''s judgment; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 7 (a dead device that is still mounted), step 8 (Fibre Channel errors) and steps 10 and 11 (events and log lines) come from search summaries of Broadcom KB 411299, KB 413619, KB 395904, KB 318927 and KB 1022026, not read in full (https://knowledge.broadcom.com/external/article/411299, https://knowledge.broadcom.com/external/article/413619, https://knowledge.broadcom.com/external/article/395904).'
+- 'To check: Section ''Checks, in order'', step 7 (a dead device that is still mounted) and step 8 (Fibre Channel errors) come from search summaries of Broadcom KB 411299, KB 413619 and KB 395904, not read in full (https://knowledge.broadcom.com/external/article/411299, https://knowledge.broadcom.com/external/article/413619, https://knowledge.broadcom.com/external/article/395904).'
 status: draft
 ```
