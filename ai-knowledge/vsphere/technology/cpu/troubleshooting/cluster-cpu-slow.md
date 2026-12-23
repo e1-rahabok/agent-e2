@@ -48,6 +48,8 @@ flowchart TD
    - Count the monster VMs. Reason: a few wide VMs can each fill a host, so the size and the count are both important.
    - A monster VM causes contention even when the utilization is low. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 
+Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - The VMs first: the cluster has no wait of its own, so its VMs score it, at the worst VM and the 90th percentile.
 - Hot hosts before the cluster total: the total stays low while one host is full.
@@ -88,6 +90,7 @@ internal_derive:
 - vsphere/object-types/cluster/concepts/drs-overview
 - sp5-framework/performance/noisy-neighbour
 - vsphere/architecture/log-files
+- vsphere/object-types/cluster/cluster-slow
 related: []
 source:
   document: Knowledge base synthesis of the files in internal_derive

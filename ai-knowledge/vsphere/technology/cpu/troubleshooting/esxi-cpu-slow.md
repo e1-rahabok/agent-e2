@@ -55,6 +55,8 @@ flowchart TD
    - Network packets and storage IOPS raise the CPU use of the kernel. NSX Enhanced Data Path polls the NIC and takes whole cores.
    - If the share of the hypervisor is high, size the host with the static values for its stack, or move VMs.
 
+Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+
 ## Order rationale
 - The VMs first: the host has no wait of its own, so its VMs score it. A single VM that waits ends the flow here.
 - Utilization before the settings: it separates a host out of CPU from a host with free cores, and it places the host against its peers.
@@ -104,6 +106,7 @@ internal_derive:
 - vsphere/architecture/overhead
 - vsphere/architecture/provider-consumer
 - vsphere/object-types/esxi/esxi-performance
+- vsphere/object-types/esxi/esxi-slow
 related: []
 source:
   document: Knowledge base synthesis of the files in internal_derive
