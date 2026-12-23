@@ -25,29 +25,18 @@
 flowchart TD
   S0([Health check of one object]) --> A1
   subgraph PH["Health at present time"]
-    subgraph AV["1. Is it up? Availability"]
-      A1[Log] --> A2[Saturation] --> A3[Configuration] --> A4[Known bug]
-    end
-    subgraph PF["2. Is it fast? Performance"]
-      P1[Contention] --> P2[Consumption] --> P3[Configuration] --> P4[Known bug] --> P5[Log]
-    end
-    subgraph SC["3. Is it safe? Security and compliance"]
-      S1[Configuration] --> S2[Known bug] --> S3[Log]
-    end
+    A1["1. Is it up? Availability"] -->|up| P1["2. Is it fast? Performance"]
+    P1 --> S1["3. Is it safe? Security and compliance"]
   end
   subgraph FH["Health in the future time: will it be enough?"]
-    subgraph CP["Capacity"]
-      C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Waste]
-    end
+    C1["4. Capacity"]
   end
-  A4 -->|up| P1
-  P5 --> S1
-  A4 -->|up| C1
-  A4 -->|down| X([Stop: report what failed])
-  P5 -->|a step fails| T([Troubleshooting flow of that step])
-  S3 -->|a step fails| T
-  S3 --> D([Done])
-  C4 --> D
+  S1 --> C1
+  C1 --> G1["5. Configuration"]
+  A1 -->|down| X([Stop: report what failed])
+  P1 -->|a step fails| T([Troubleshooting flow of that step])
+  S1 -->|a step fails| T
+  G1 --> D([Done])
 ```
 - The chart is the full design. Release 1.0 checks performance and capacity on every object and availability on the cluster only (see Interpretation).
 - Is it up? Availability first: a system that is down has no performance problem and cannot be attacked.
@@ -57,12 +46,8 @@ flowchart TD
 - Capacity reads performance. If the object struggles to serve its current load, it cannot take more, so its practical capacity is 0. The contention itself is measured under Is it fast?; capacity does not measure it again.
 - Capacity at 0% means writes fail and the object goes down. That failure is an availability failure and is found under Is it up?; it is not a reason to put capacity before the other steps.
 - Within each pillar, the what before the why: establish the fact, then explain it.
-- The checks inside each pillar, in order:
-  - Availability: log, saturation, configuration, known bug.
-  - Performance: contention, consumption, configuration, known bug, log.
-  - Security and compliance: configuration, known bug, log.
-  - Capacity: consumption, configuration, inventory, waste.
-- Configuration and known bugs sit inside each pillar, not after them: a configuration issue or a bug can cause an outage, slowness or a security loophole.
+- A health check always runs five checks, in this order: availability, performance, security and compliance, capacity, configuration. Cost, value and sustainability are not part of it: other teams run them separately.
+- Configuration comes last. The first four checks already cover most configuration problems; the fifth holds the minor items left, for example the operating system setting of a VM that does not match its Guest OS. A failed check can also send you to the configuration of its object as the drill-down.
 
 ## Running the daily check
 - Top down: clusters first, worst first; then the hosts of a failing cluster; then its VMs. A parent's verdict tells where to look next.
@@ -92,7 +77,7 @@ flowchart TD
 - IT uses the word health everywhere and rarely defines it. Trying to cover everything makes the definition too broad.
 - What counts as healthy depends on the object, the aspect and the scope. A score that covers everything drops when anything is imperfect, so it reads low while the environment runs well.
 - The same holds outside IT. A person can be physically fit and still ill in another sense; a country can be a strong economy and weak in some of its provinces. A health statement needs its aspect and its scope.
-- So there is no single health score. The definition of health (present health and future health, below) is separate from the action of checking it: the health check runs availability, performance and security on one object and reads capacity as future health, with configuration as the drill-down ([`sp5-framework/concepts/health-check`](health-check.md)).
+- So there is no single health score. The definition of health (present health and future health, below) is separate from the action of checking it: the health check runs availability, performance, security and compliance, capacity and configuration on one object, and reads capacity as future health ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Health has two times, present and future, and maps to the pillars of operations. Present health is reality, the actual state: is it up (availability), is it fast (performance), is it safe (security and compliance). Future health is risk, the potential: will it be enough (capacity).
 - Inventory is left out: it describes the environment, not its health.
 ![Present Health (now): reality, actual. 1 Is it up? Availability Management. 2 Is it fast? Performance Management. 3 Is it safe? Security and Compliance Management. Future Health (future): risk, potential. Will it be enough? Capacity Management. An arrow runs from now to future](images/present-future-health-diagram.png)
@@ -106,7 +91,7 @@ flowchart TD
 - Is it safe? Security and compliance management. No problem has happened yet, but one becomes likely if nothing is done. An exposure is not a breach: an actual incident (unauthorized access, suspicious commands on ESXi consoles) has already happened.
 - Compliance: verifiable configuration baselines against policy and regulation, read in the present.
 - Risk belongs to the present time although it concerns the future: operations management must anticipate and prevent.
-- Configuration (incorrect, outdated, complex or suboptimal settings, versions out of support) is read inside each pillar and feeds safety. Fix the most urgent first.
+- Configuration (incorrect, outdated, complex or suboptimal settings, versions out of support) is the fifth check of a health check, and a failed earlier check can also send you to it. Fix the most urgent first.
 - Example: a vSphere cluster without HA. While all hosts run, availability is 100% and performance is fine, but one host failure takes VMs down.
 
 ## Future health

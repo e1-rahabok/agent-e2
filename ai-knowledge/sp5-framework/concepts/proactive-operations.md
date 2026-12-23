@@ -39,7 +39,7 @@
 - The check is short, a few minutes when there is no problem, so a human runs it twice a day, at the start of the working day and before leaving the office; the system runs its own check daily. A problem it finds turns into troubleshooting, which takes as long as the problem needs.
 
 ## Day-to-day order
-- The day-to-day order is the order of the health check: availability, performance, security, capacity, with configuration and known bugs as the drill-down under each. The reasons: [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks.
+- The day-to-day order is the order of the health check: availability, performance, security and compliance, capacity, configuration. The reasons: [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks.
 - Security comes third, not first, in day-to-day operations: a system that is down, or so slow it is as good as down, is the more urgent problem.
 - Assess all four on both sides of VCF, platform and product ([`sp5-framework/concepts/purpose-driven-architecture`](purpose-driven-architecture.md)).
 
@@ -87,7 +87,7 @@
   - backups done. Example: snapshots taken on 1,549 VMs and removed on 1,518 means 31 backups likely failed to consolidate their snapshot.
 - Performance: insight analysis over the environment; mission-critical VM performance for the next day, from the pattern of the last week and the expected load agreed with the business owner.
 - Security: signs of attack, such as firewall rules loosened or administrator accounts used; non-compliance remediated.
-- Configuration, the drill-down under every pillar: misconfigurations that can cause issues; urgent patches after validation.
+- Configuration, the fifth check of a health check: misconfigurations that can cause issues; urgent patches after validation.
 - Capacity:
   - VM provisioning, ideally automated through the day; check that the aggregate load does not overwhelm the shared environment;
   - snapshot deletion by policy: older than one day, with agreed exclusions honoured;
