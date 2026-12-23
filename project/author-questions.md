@@ -78,6 +78,8 @@ Each entry:
   2. A namespace. A: a namespace is a tier, so the application is the worst of its tiers and namespaces, and the pack changes after 1.0. B: the highest, as the pack.
   3. The enterprise. A: add the average to business-application-kpi. B: leave it out.
 - Recommended: 1 B: the application runs in the Guest OS, and the application team reads one number per VM. 2 A: microservices also serve a request in sequence, and the highest value hides the slowest part. 3 B: business leaders read IT per application (it-leaders-dashboards), and an average of the crown jewels hides the one that suffers.
+- Answered, item 1: B, the VM Guest OS KPI. Author (2026-12-23), on "Agent E2 says VM Performance only": "Agent E2 is wrong". Applied: business-application-kpi (KPI structure, Misconceptions), performance-kpi-design, performance-level-1, the performance README and the user terms.
+- Answered, item 2: A, the worst. Author (2026-12-23): "yes it should be worst (K8 Namespace, VM Tier)". Applied in the same files; the adapter follows (R-ADP-030). Item 3 is open.
 - Answer:
 
 ### Q-E2-269 · Availability > Cluster · Operational availability with N+k
@@ -306,6 +308,7 @@ Each entry:
   - B. Operational Availability. Maintenance does not count; the 25% row goes.
   - C. A third score. The file gives it its own name.
 - Recommended: C. The state score measures operations maturity (a host left in maintenance too long is a finding); the SLA measures the service. Two purposes, two names.
+- Related ruling, author (2026-12-23), on approved planned downtime in the cluster score: "Not possible to count as there is no input to VCF Operations. Document as limitation in Agent E2". Applied: availability and sla-metrics state the limitation, and the 25% row stays. The name of the score is still open.
 - Answer:
 
 ### Q-E2-226 · SP5 > Availability · Usable hosts during maintenance: 8 or 9 of 10?

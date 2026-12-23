@@ -276,7 +276,7 @@ rows:
 - id: business-application
   match: ['crown jewel', 'business application', '(application|app) (is|was|feels?) slow', 'application performance']
   means: business application KPI tier crown jewels
-  note: 'The infrastructure layer measures each critical business application too: tier = average of members, application = worst tier, active node only.'
+  note: 'The infrastructure layer measures each critical business application too: tier = average of members (VM Guest OS KPI for a VM), application = worst of its Kubernetes namespaces and VM tiers, active node only.'
   files: [sp5-framework/performance/business-application-kpi]
 - id: kpi-other-pillar
   match: ['\b(availability|uptime|security|compliance|business|marketing) kpis?\b', '\bkpis? (for|of) (availability|uptime|security|compliance)\b']

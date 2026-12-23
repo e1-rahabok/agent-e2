@@ -31,9 +31,10 @@
 
 | Metric | Rule |
 |---|---|
-| Operational availability (%) | Considers HA: N+1 reports 100% with 1 host unavailable (ignore the worst host, average the rest). Excludes approved planned downtime (requires authoritative start and end times). Ignores hardware issues. |
+| Operational availability (%) | Considers HA: N+1 reports 100% with 1 host unavailable (ignore the worst host, average the rest). Ignores hardware issues. |
 | Actual availability (%) | Reality: a down is a down. Per host: average of operational and hardware availability (not the lowest). Cluster: average of all hosts, no HA. |
 
+- Limitation, planned downtime: the operational availability metric of a cluster or an ESXi host counts approved planned downtime, because VCF Operations has no input for the approved start and end times. A host in maintenance mode loses 25% even when the change was approved. With N+1, one such host does not lower the cluster score, because the worst host is ignored.
 - Capped at 100%. Uncapped, a small N+1 cluster could exceed a large N+2 cluster (a 2-node cluster would show 200%). The cap allows averaging and needs no explanation.
 - Operational availability should be near 100%. 99.9% in a month signals operations to improve.
 - Actual availability is likely lower.
@@ -49,6 +50,7 @@
 
 ## Misconceptions
 - "Cluster availability = average host availability" → HA changes it: with N+1, one host down still leaves the cluster able to run every VM, so operational availability ignores the worst host and averages the rest.
+- "Operational availability of the cluster dropped, so there was an unplanned outage" → the metric in VCF Operations also counts approved maintenance. Compare the time of the drop with the change records.
 - "VM uptime fell to 0, so the VM was powered off" → `sys.uptime` also restarts at a reset or an HA restart; a Guest OS reboot alone does not reset it. Check the VM events and `vmop` counts for which one happened.
 
 ## Metadata

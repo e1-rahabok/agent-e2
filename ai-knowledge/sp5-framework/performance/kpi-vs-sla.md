@@ -26,7 +26,7 @@
   - KPI: operations, internal. How did the object perform, and how bad was it?
   - SLA: business, between provider and consumer. Did we keep the promise? A penalty, usually a credit on the next bill.
 - Scope:
-  - KPI: one metric for one object: VM, Guest OS, ESXi, cluster, pod. VM and Guest OS each have a KPI. For the application team they are one entity (permanent 1:1), so operations can report the average of the two as a VM GOS KPI ([`sp5-framework/performance/performance-kpi-design`](performance-kpi-design.md)).
+  - KPI: one metric for one object: VM, Guest OS, ESXi, cluster, pod. VM and Guest OS each have a KPI. For the application team they are one entity (permanent 1:1), so operations can report the average of the two as a VM Guest OS KPI ([`sp5-framework/performance/performance-kpi-design`](performance-kpi-design.md)).
   - SLA: only on the consumer's object, the VM or the pod. Never on a cluster or a Kubernetes node.
 - Reference:
   - KPI: reality, the absolute value: how bad. A score of 75% for one 5-minute interval on a development VM is acceptable; it is not a contract with a penalty.

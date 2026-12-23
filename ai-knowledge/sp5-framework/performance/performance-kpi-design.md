@@ -14,7 +14,7 @@
 - The VM and the Guest OS are separate realms ([`sp5-framework/concepts/realms-and-layers`](../concepts/realms-and-layers.md)): the VM is a virtual motherboard, and the hypervisor cannot see into the Guest OS that runs on it. So VM Performance (%) and Guest OS Performance (%) are two KPIs, not one.
 - Pros: the direction of troubleshooting is clear; each score is higher (a single number dilutes less).
 - Cons: twice the metrics; application teams see both as infrastructure and ask for one number.
-- For the application team the two are one entity: report the VM GOS KPI, the average of VM Performance (%) and Guest OS Performance (%).
+- For the application team the two are one entity: report the VM Guest OS KPI (VM GOS KPI), the average of VM Performance (%) and Guest OS Performance (%). The tier score of a business application averages it over the VMs of the tier ([`sp5-framework/performance/business-application-kpi`](business-application-kpi.md)).
 ![Guest OS and VM metrics used in the KPIs](images/guest-os-and-vm-performance-kpi-metrics.png)
 
 ## Metric qualification
