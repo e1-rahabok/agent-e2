@@ -8,7 +8,7 @@
 ```mermaid
 flowchart TD
   S1[1. Latency per virtual disk, read and write] -->|high| S2[2. Errors: drops, aborts, resets?]
-  S1 -->|low| TV[VM slow: storage is not the cause]
+  S1 -->|low: storage is not the cause| TV[Users say the VM is slow]
   S2 --> S3[3. IOPS and outstanding IO]
   S3 --> S4[4. IOPS limit]
   S4 --> S5[5. Snapshots]
@@ -16,7 +16,7 @@ flowchart TD
   S6 --> S7[7. LUN IOPS above datastore IOPS?]
   S7 --> S8[8. Host storage stack]
   S8 -->|many VMs of one host or datastore| T5["ESXi Storage slow"]
-  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "VM slow" _blank
+  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
   click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
 ```
 
