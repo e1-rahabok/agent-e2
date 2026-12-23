@@ -253,6 +253,7 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
                 if t in WHOLE and not (t == 'named' and named_whole is not None and n > named_whole):
                     whole.add(i)
     budget, parts, used = budget or cfg['context_tokens'], [], []
+    budget_total = budget
     notes = user_terms.block(matched)
     if notes:
         parts.append(notes)
@@ -279,7 +280,11 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
     for t in ORDER:
         for i in tiers[t]:
             tier_of.setdefault(i, t)
-    return '\n\n'.join(parts), used, hits, {i: tier_of.get(i) for i in used}
+    text = '\n\n'.join(parts)
+    limit = (budget_total) * 4   # the budget in characters: rounding of each block must not add up past it
+    if len(text) // 4 > budget_total:
+        text = text[:limit]
+    return text, used, hits, {i: tier_of.get(i) for i in used}
 
 
 def coverage(tiers):
