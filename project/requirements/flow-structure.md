@@ -259,7 +259,7 @@ Milestone: M4.
 
 Why: the steps were notes. One line held the metric, the reason, two or three outcomes and a side fact, with the verb or the object left out. The author marked this style as generated text about ten times. A person could not follow a step on a first read, and the model had to guess what a fragment refers to.
 
-Source: the author, 2026-12-23, recorded in the workspace's [2026-12-23-writing-voices.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-writing-voices.md): "The flow flies should not be a conversation. It's closer to a step by step technical guide." and "Performance troubleshooting flow for Voice B"; R-WS-050 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md).
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-writing-voices.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-writing-voices.md): "The flow flies should not be a conversation. It's closer to a step by step technical guide." and "Performance troubleshooting flow for Voice B"; R-WS-050 in the workspace's [workspace.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/workspace.md).
 
 - Given the 24 performance troubleshooting flows (the files named `*-slow` in `ai-knowledge/`)
 - When a person or the model reads the section `Checks, in order`
