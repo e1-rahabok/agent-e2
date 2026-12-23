@@ -62,6 +62,13 @@ The model is frozen; we do not train it. We improve the three parts around it, a
 - Where each file lives: [REPOSITORY-MAP.md](REPOSITORY-MAP.md).
 - How the parts fit: [ARCHITECTURE.md](ARCHITECTURE.md), section Repository.
 
+## Reading the flow charts on GitHub
+
+- Each flow file has a Mermaid chart. GitHub draws it in an embedded frame.
+- A browser extension, such as an ad blocker or a file tree add-on, can block that frame. The page then shows "Unable to render rich display" and the chart's source text.
+- The files are valid. To see the chart: refresh, or open the file in a private window with extensions off.
+- Every fact in a chart is also in the numbered steps below it.
+
 ## Documents
 
 
