@@ -285,7 +285,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then step 1 opens the Windows or the Linux flow, step 2 reads the active alerts, and step 3 reads VM Performance (%) and notes the counters that are bad
+- Then step 1 reads the active alerts, step 2 opens the Windows or the Linux flow, and step 3 reads VM Performance (%) and notes the counters that are bad
 - And steps 4 to 10 run in parallel: CPU, Memory, Storage and Network slow (each opens its Level 3 flow), then the other checks of the VM in this file (VMware Tools, Virtual hardware version, events and tasks of known impact)
 - And the closing steps follow: catch-all events and tasks, log, known bug
 - And the flow has no Guest OS version step and no Stop box

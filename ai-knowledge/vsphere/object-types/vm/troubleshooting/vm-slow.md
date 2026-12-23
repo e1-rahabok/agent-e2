@@ -8,9 +8,9 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Guest OS flows] --> S2[2. Active alerts]
-  S1 -.-> H5[Windows flow]
-  S1 -.-> H6[Linux flow]
+  S1[1. Active alerts] --> S2[2. Guest OS flows]
+  S2 -.-> H5[Windows flow]
+  S2 -.-> H6[Linux flow]
   S2 --> S3["3. VM Performance (%)"]
   S3 --> S4
   S3 --> S5
@@ -48,16 +48,16 @@ flowchart TD
 ## Checks, in order
 Steps 1 to 3 run in order. Steps 4 to 10 are independent: do them in any order and read all their results before step 11. Steps 4 to 7 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 8 to 10 are the other checks of the VM, kept in this file.
 
-1. Guest OS flows (VirtualMachine).
-   - Start here: the slowness is checked from the top, and the VM and its Guest OS are one thing to the user. Each Guest OS has a flow of its own.
-   - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
-   - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
-   - Each of these two flows is a side step. After that flow, continue with step 2 of this flow.
-   - Go to → step 2.
-2. Active alerts (VirtualMachine).
+1. Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VM, its host and its datastores.
    - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
    - An alert on the VM is a symptom. Its text can name the cause.
+   - Go to → step 2.
+2. Guest OS flows (VirtualMachine).
+   - The slowness is checked from the top, and the VM and its Guest OS are one thing to the user. Each Guest OS has a flow of its own.
+   - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
+   - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
+   - Each of these two flows is a side step. After that flow, continue with step 3 of this flow.
    - Go to → step 3.
 3. VM Performance (%) (VirtualMachine).
    - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](../vm-performance.md). The band shows how bad the VM is.
@@ -108,8 +108,8 @@ Steps 1 to 3 run in order. Steps 4 to 10 are independent: do them in any order a
 
 ## Order rationale
 - The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
-- The Guest OS flows come first, because the user sees the VM and its Guest OS as one thing, and the issue is checked from the top down.
-- Alerts come second: the platform has already reached a conclusion, which is cheaper to read than to rebuild.
+- Alerts come first: they are event based and already analysed, so they are the cheapest way to see the past, and the platform has already reached a conclusion.
+- The Guest OS flows come second, because the user sees the VM and its Guest OS as one thing, and the issue is checked from the top down.
 - VM Performance (%) comes third. It is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
 - The five parallel checks are independent: one for each technology, and the others of the VM (Tools, hardware version, events and tasks of known impact).
 - Catch-all events, the log and the knowledge base come last, the same for every object. Their chance of a hit is low, and an expert reads them.
@@ -152,17 +152,17 @@ object:
 steps:
 - step: 1
   phase: entry
+  kind: alarm
+  alarm: Alerts and alarms of the VM, its host and its datastores in the window
+  object: VirtualMachine
+  then: {otherwise: 2}
+- step: 2
+  phase: entry
   kind: handoff
   flow: guest-os/system/troubleshooting/ms-windows-slow
   relationship: vm-gos
   handoffs:
   - {flow: guest-os/system/troubleshooting/linux-os-slow, relationship: vm-gos}
-  then: {otherwise: 2}
-- step: 2
-  phase: entry
-  kind: alarm
-  alarm: Alerts and alarms of the VM, its host and its datastores in the window
-  object: VirtualMachine
   then: {otherwise: 3}
 - step: 3
   phase: entry
