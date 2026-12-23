@@ -26,14 +26,12 @@ flowchart TD
   S7 --> H6[Datastore flow]
   S7 --> H7[Port group flow]
   S7 --> H8[VM flow]
-  S7 --> S8[8. ESXi power policy]
-  S8 --> S9[9. BIOS power profile and C-states]
-  S9 --> S10[10. Host against its peers]
-  S10 --> S11[11. Events and tasks of known impact]
-  S11 --> S12[12. Catch-all events and tasks]
-  S12 --> S13[13. Log]
-  S13 --> S14[14. Known bug]
-  S14 --> END[Stop: the cause is outside the host, say so]
+  S7 --> S8[8. Host against its peers]
+  S8 --> S9[9. Events and tasks of known impact]
+  S9 --> S10[10. Catch-all events and tasks]
+  S10 --> S11[11. Log]
+  S11 --> S12[12. Known bug]
+  S12 --> END[Stop: the cause is outside the host, say so]
   click H1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click H2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
@@ -75,41 +73,32 @@ Do steps 1 to 5 in any order, because no step depends on another. Read all their
    - If only one VM is affected (depth) and its memory latency is high, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
    - If only one VM is affected and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
    - Go to → step 8.
-8. ESXi power policy (HostSystem).
-   - Read the power policy of the host. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
-   - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed from step 2. A host speed below the base frequency shows that the policy held the host back.
-   - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
-   - Go to → step 9.
-9. BIOS power profile and C-state settings (HostSystem).
-   - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).
-   - Reason: a profile that lowers the frequency or puts cores to sleep adds latency.
-   - Go to → step 10.
-10. The host against its peers in the cluster (HostSystem).
+8. The host against its peers in the cluster (HostSystem).
    - Compare the BIOS version, the drivers and the firmware of the host with the other hosts of the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
    - Reason: on a host that differs from its peers, the same VM performs differently after a move.
-   - Go to → step 11.
-11. Events and tasks of known impact (HostSystem).
+   - Go to → step 9.
+9. Events and tasks of known impact (HostSystem).
    - Search the events and tasks of the host for a change into or out of maintenance mode, and for a lost path or a lost datastore connection.
    - Search for a hardware sensor event, and for a change of a driver or the firmware.
    - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
-   - Go to → step 12.
-12. Catch-all events and tasks (HostSystem).
+   - Go to → step 10.
+10. Catch-all events and tasks (HostSystem).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after an ESXi update, a host reconfiguration, a hardware replacement.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
-   - Go to → step 13.
-13. Log (HostSystem).
+   - Go to → step 11.
+11. Log (HostSystem).
    - Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings in the slow period.
    - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 14.
-14. Known bug (HostSystem).
+   - Go to → step 12.
+12. Known bug (HostSystem).
    - Search the Broadcom knowledge base for known bugs of the ESXi build, the drivers and the firmware. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the host.
 
 ## Order rationale
 - The problem steps are independent: the host score, and one step for each technology. The flow of a technology reads the depth rows (the worst VM) and the breadth rows (the 90th percentile of the VMs) together, with the host speed, utilization, memory state, device latency and adapter errors of that technology.
 - Alerts first among the causes, then the look for what the affected VMs share, before the hand-off to a child flow.
-- The settings come next, one for each: the power policy, the BIOS profile and the host against its peers.
+- The setting of this host comes next: the host against its peers. The power policy, the BIOS power profile and Hyper-Threading are read in ESXi CPU slow, because they are CPU settings.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
 ## Interpretation
@@ -191,46 +180,32 @@ steps:
   phase: cause
   kind: setting
   object: HostSystem
-  path: Power.CpuPolicy
-  compare: the other hosts of the cluster
-  then: {otherwise: 9}
-- step: 9
-  phase: cause
-  kind: setting
-  object: HostSystem
-  path: BIOS power profile and C-state settings
-  compare: the other hosts of the cluster
-  then: {otherwise: 10}
-- step: 10
-  phase: cause
-  kind: setting
-  object: HostSystem
   path: BIOS version, drivers and firmware
   compare: the other hosts of the cluster and the compatibility guide
-  then: {otherwise: 11}
-- step: 11
+  then: {otherwise: 9}
+- step: 9
   phase: cause
   kind: event
   object: HostSystem
   window: the slow window
   search: maintenance mode, lost path, lost datastore connection, hardware sensor, driver or firmware change
-  then: {otherwise: 12}
-- step: 12
+  then: {otherwise: 10}
+- step: 10
   phase: closing
   kind: event
   object: HostSystem
   window: the slow window
   search: a change after an ESXi update, a host reconfiguration, a hardware replacement
-  then: {otherwise: 13}
-- step: 13
+  then: {otherwise: 11}
+- step: 11
   phase: closing
   kind: log
   file: vmkernel log, hostd log and vobd log of the host
   object: HostSystem
   keywords: errors and warnings, link, path and driver lines, in the window
   unlikely: true
-  then: {otherwise: 14}
-- step: 14
+  then: {otherwise: 12}
+- step: 12
   phase: closing
   kind: known-bug
   terms: ESXi build, driver, firmware, symptom words
