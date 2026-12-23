@@ -8,7 +8,7 @@
 - Health maps to the pillars of operations and splits into three metrics: health, risk and efficiency. Health and risk are read at present time, efficiency in the future time.
 - Inventory is left out: it describes the environment, not its health.
 ![Health at present time: Health (availability, performance) and Risk (security, compliance). Health in the future time: Efficiency (capacity, value)](images/health-risk-efficiency-pillar-grouping-diagram.png)
-- The author's drawing of 2026-12-23 sets two times. Health at present time holds Health (availability, performance) and Risk (security, compliance). Health in the future time holds Efficiency (capacity, value).
+- The author's drawing sets two times. Health at present time holds Health (availability, performance) and Risk (security, compliance). Health in the future time holds Efficiency (capacity, value).
 
 ## Health at present time
 - Two groups, asked in this order: Health, then Risk. The three questions of the health check: is it up, is it fast, is it safe.
