@@ -272,7 +272,7 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
             block = block[:budget * 4]
         parts.append(block)
         used.append(i)
-        budget -= _tok(block)
+        budget -= _tok(block) + 1   # one token for the blank line that joins the blocks
         if budget <= 200:
             break
     tier_of = {}

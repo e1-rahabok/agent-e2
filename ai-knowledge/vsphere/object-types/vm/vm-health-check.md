@@ -62,7 +62,7 @@ Order: availability, performance, security, capacity; within each pillar the wha
 - Efficiency last: sizing is done when there is no problem.
 
 ## Interpretation
-- Present health, risk and efficiency are read separately, never as one score.
+- Present health and future health are read separately, never as one score.
 - VM Performance green and the application slow → the VM gets what it demands; the wait is inside the Guest OS ([`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md)).
 
 ## Misconceptions
