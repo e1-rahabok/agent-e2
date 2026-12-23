@@ -18,7 +18,7 @@ flowchart TD
   S3 --> G3[Guest OS CPU queue is high]
   S4 --> G4[Guest OS memory is under pressure]
   S7 -->|yes| E7a[Guest OS or application: sizing, configuration]
-  S7 -->|no, or points down| E7b[VM: vm-slow]
+  S7 -->|no, or points down| E7b[Users say the VM is slow]
   click G3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click G4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click E7b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
