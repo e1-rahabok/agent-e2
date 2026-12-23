@@ -33,7 +33,7 @@
 ## KPIs
 | Layer | Object | KPI | How it reads its consumers | File |
 |---|---|---|---|---|
-| Business | Application | Business application KPI | Tier: average of members; application: worst tier | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
+| Business | Application | Business application KPI | Tier: average of its members, the VM Guest OS KPI for a VM; application: worst of its Kubernetes namespaces and VM tiers | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
 | Guest OS | Windows, Linux | Guest OS Performance (%) | One operating system | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
 | Consumer | VM | VM Performance (%) | One virtual motherboard | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
 | Provider | ESXi host | ESXi Performance (%) | Worst VM and 90th percentile; host bad packets | [`vsphere/object-types/esxi/esxi-performance`](../../vsphere/object-types/esxi/esxi-performance.md) |

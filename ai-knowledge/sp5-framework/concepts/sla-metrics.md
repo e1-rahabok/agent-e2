@@ -60,6 +60,7 @@
 - Two metrics, because vendors exclude scheduled downtime and can claim 99.999% while users see less:
   - Actual Availability (%): down is down, whatever the time, owner or cause. Easy to measure.
   - Operational Availability (%): excludes scheduled downtime and customer-caused downtime. Harder to measure. The SLA uses it.
+  - Limitation of Operational Availability (%) in VCF Operations: there is no input for the approved start and end times of a scheduled downtime, so the operational availability metric of a cluster or an ESXi host counts it. Before the SLA figure is reported, take the scheduled downtime out by hand, from the change records ([`vsphere/object-types/cluster/metrics/availability`](../../vsphere/object-types/cluster/metrics/availability.md)).
   - Scheduled downtime is downtime inside the green zone: the change window (also maintenance window, authorized execution window), the agreed time when approved changes, deployments, patches and infrastructure changes may enter production. Downtime outside it counts, even when planned.
 
 ```text

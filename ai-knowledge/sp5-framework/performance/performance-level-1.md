@@ -123,7 +123,7 @@ The chart boxes show only the object name. Everything else about an object is in
 | Resource pool | ResourcePool | Spans the hosts of its VMs; limits and shares starve VMs while room is left |
 | VM (virtual motherboard) | VirtualMachine | Contention of vCPU, memory, disk and network |
 | Guest OS | Windows or Linux | Slow inside the OS, or caused by the VM |
-| Business Application | Business application | Tier score is the average of its members; the application score is the worst tier |
+| Business Application | Business application | Tier score is the average of its members, the VM Guest OS KPI for a VM; the application score is the worst of its Kubernetes namespaces and VM tiers |
 | Datastore | Datastore | Parent with an engine: the file system is passive, the engine is the array behind a LUN, or vSAN on its ESXi hosts; disk latency reaches the VM |
 | Datastore cluster | StoragePod | In the model, no line yet: vSAN is the priority for VMware Cloud Foundation |
 | Port group | DistributedVirtualPortgroup | Spans the hosts of its VMs; Rx drops have their own flow |
