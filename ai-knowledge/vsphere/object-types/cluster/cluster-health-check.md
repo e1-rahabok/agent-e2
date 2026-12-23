@@ -10,11 +10,11 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Cluster state, HA, availability] --> S2[2. Cluster Performance green?]
+  S1[1. Availability Check] --> S2[2. Performance Check]
   S2 -->|no| T2[Cluster contention flow]
   S2 -->|yes| S3[3. Configuration: resource pools, limits]
   T2 --> S3
-  S3 --> S4[4. Cluster Consumption and Cluster Risk]
+  S3 --> S4[4. Capacity Check]
   S4 --> S5[5. Closed for new VMs?]
   S5 --> S6[6. Inventory and waste]
   S2 -->|VMs short in a DRS cluster| T2b["VM starved of resources in a DRS cluster"]

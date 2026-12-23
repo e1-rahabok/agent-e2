@@ -10,11 +10,9 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Availability: future] --> S2[2. ESXi Performance green?]
-  S2 -->|no| P["Read the sub-metrics and consumption in the ESXi Performance file"]
-  S2 -->|yes| P
-  P --> S3[3. Configuration review]
-  S3 --> S4[4. Capacity: memory state, hot host, then the cluster]
+  S1[1. Availability Check] --> S2[2. Performance Check]
+  S2 --> S3[3. Configuration review]
+  S3 --> S4[4. Capacity Check]
   S4 -.->|CPU headroom| D4["Does this ESXi host have CPU headroom?"]
   S4 -->|hand over| H4["vSphere cluster: health check"]
   click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
