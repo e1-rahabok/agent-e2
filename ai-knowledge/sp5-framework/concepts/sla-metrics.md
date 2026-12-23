@@ -23,7 +23,7 @@
 | SLA | Question | Measures |
 |---|---|---|
 | Availability | Is it up? | Downtime of the VM or Guest OS |
-| Security (compliance) | Is it secure? | Unsecured time |
+| Security (compliance) | Is it safe? | Unsecured time |
 | Service | Is the human and portal service delivered? | Response, provisioning, support |
 
 - Performance SLA: measures "slow time", the time a VM is slow. It defines what "fast" is, so it answers complaint-based operations; it is worth more than the Availability SLA.

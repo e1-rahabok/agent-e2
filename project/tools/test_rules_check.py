@@ -141,5 +141,16 @@ class LensCheckTest(unittest.TestCase):  # T-E2-028a
         self.assertEqual(rules_check.lens_problems(text, FORMS), [])
 
 
+class DateCheckTest(unittest.TestCase):
+    def test_a_date_in_a_sentence_fails(self):
+        self.assertEqual(len(rules_check.date_problems("The author's drawing of 2026-12-23 sets two times.")), 1)
+
+    def test_a_cited_reference_date_in_parentheses_passes(self):
+        self.assertEqual(rules_check.date_problems('The type has no field (list read in the 8.0 U3 reference on 2026-12-22).'), [])
+
+    def test_a_sentence_without_a_date_passes(self):
+        self.assertEqual(rules_check.date_problems("The drawing sets two times."), [])
+
+
 if __name__ == '__main__':
     unittest.main()
