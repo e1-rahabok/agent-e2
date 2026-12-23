@@ -8,7 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Worst and 90th percentile VM Ready and Co-Stop, host speed] -->|many VMs wait| S2[2. Thread and Core Utilization, and against the peers]
+  S1[1. Worst and 90th percentile VM Ready and Co-Stop, host speed] -->|many VMs wait| S2[2. Thread Utilization, and against the peers]
   S1 -->|one VM only| TV[VM CPU slow]
   S2 -->|utilization high| S3[3. Hypervisor CPU: vSAN, NSX, kernel]
   S2 -->|utilization high| TC[Cluster CPU slow]
@@ -48,13 +48,13 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
    - If all four rows are green, the host is not the cause. Return to the parent flow, as the last line of this flow says.
    - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The host is not the cause. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
    - If a 90th percentile row is not green, many VMs wait. → step 2.
-2. Thread and Core Utilization, and against the peers (HostSystem).
-   - Read ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)) and ESXi CPU Core Utilization ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
-   - Compare them with the host CPU symptom rows in `catalog/thresholds-alerts`, and with the rows host-cpu-cores-free and host-cpu-thread-utilization-target in `catalog/thresholds-capacity`.
+2. Thread Utilization, and against the peers (HostSystem).
+   - Read ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)). Core Utilization is not used.
+   - Compare it with the rows flow-host-cpu-busy and flow-host-cpu-free in `catalog/thresholds-performance`. Between the two rows the host is somewhat busy.
    - Do not read the Usage in %. Reason: it includes Turbo, which is speed. It does not show capacity.
-   - If the host is busy by the symptom rows, utilization is high. The host is out of CPU. → step 3.
+   - If the host is busy (the row flow-host-cpu-busy), utilization is high. The host is out of CPU. → step 3.
    - If the host is busier than its peers, or if every host is busy, open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md) for DRS, balance and capacity. Compare the host with the other hosts of its cluster in Cluster Inter-Host Imbalance. See [`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md).
-   - If cores are free by the row host-cpu-cores-free, utilization is not high, and the VMs still wait. The host has the capacity, and the cause is configuration. → step 4.
+   - If the host is free (the row flow-host-cpu-free) or somewhat busy, utilization is not high, and the VMs still wait. The host has the capacity, and the cause is configuration: imbalance, or free threads on different compute tiles. → step 4.
 3. Hypervisor CPU (HostSystem).
    - Read the Usage of the resource groups system, vim and iofilters. Compare it with the group user. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
    - Reason: the VMs cannot use the CPU that the kernel, vSAN and NSX take.
@@ -63,12 +63,12 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
 4. Imbalance and hot core (HostSystem).
    - Read ESXi CPU Imbalance, the count of running threads divided by the count of running cores. See [`vsphere/technology/cpu/metrics/host/imbalance`](../metrics/host/imbalance.md). The row Worst ESXi CPU Imbalance in `catalog/thresholds-risk` uses the same ratio for the hosts of a cluster. The adapter publishes it as `vCommunity|Cluster Risk|Worst ESXi CPU Imbalance`.
    - Read Peak Core Usage, the busiest core. Reason: the average hides this core. See [`vsphere/technology/cpu/metrics/host/peak-core-usage`](../metrics/host/peak-core-usage.md).
-   - If ESXi CPU Core Utilization is below two times ESXi CPU Thread Utilization, some cores run two threads while other cores are idle.
+   - If ESXi CPU Imbalance is high, some cores run two threads while other cores are idle.
    - The scheduler puts vCPUs on separate cores before it puts two threads on one core. If a host with idle cores has two threads on one core, the cause is in the settings of the host or of its VMs.
    - Do the checks of self configuration: → step 5, → step 6, → step 7, → step 8.
    - Do the checks of children configuration: → step 9, → step 10, → step 11.
 5. ESXi power policy (HostSystem).
-   - If ESXi CPU Usage is below ESXi CPU Core Utilization, the kernel lowered the frequency of the cores.
+   - If the host speed from step 1 is below the base frequency, the kernel lowered the frequency of the cores.
    - Read the power policy of the host. See [`vsphere/technology/cpu/configuration/host-power-management`](../configuration/host-power-management.md). The policy High Performance prevents frequency scaling.
    - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed from step 1. A host speed below the base frequency shows that the policy held the host back.
    - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
@@ -91,7 +91,7 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
    - Find the VMs of the host with NUMA settings that pin vCPUs to a node: `numa.nodeAffinity` and `numa.vcpu.maxPerMachineNode`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
    - If a VM has them, it can only run in its node, and the other cores of the host stay idle for it. This is a cause of imbalance.
 11. Large VMs (VirtualMachine).
-   - Find the VMs of the host whose vCPU count is above the row monster-vm-cpu in `catalog/thresholds-capacity`. Count the cores. Do not count the threads.
+   - Find the VMs of the host whose vCPU count is above the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. A VM is counted in vCPUs, and the host in physical threads.
    - If the host has one, check its VM CPU Co-Stop against the rows in `catalog/thresholds-performance`. Reason: VM CPU Co-stop rises with the vCPU count, because a vCPU waits for its siblings. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
    - If a large VM has Ready or Co-stop that is not green, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md) and do its size check.
 
@@ -106,15 +106,14 @@ Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../obje
 - The cluster is the lower layer, and a drill down goes down.
 
 ## Interpretation
-- Many VMs wait, Thread Utilization low, Core Utilization at its limit: every core runs a thread, so a second vCPU shares a core. Thread Utilization below half does not mean half of the speed is free.
-- Many VMs wait, free cores, Usage below Core Utilization: frequency scaling. Set the power policy to High Performance for frequency-sensitive applications.
+- Many VMs wait, Thread Utilization low, Imbalance high: threads sit on busy cores while other cores are idle, so a second vCPU shares a core. Low Thread Utilization does not mean that speed is free.
+- Many VMs wait, free threads, host speed below the base frequency: frequency scaling. Set the power policy to High Performance for frequency-sensitive applications.
 - Host busy, other hosts idle: placement. The cluster flow finds the DRS cause.
 - Usage above 100% on a busy host with no waiting VM: Turbo, not overload.
 
 ## Misconceptions
 - "Host CPU Ready is low, so no VM waits" → host contention averages its VMs. Read the worst VM and the 90th percentile.
 - "Thread Utilization 50%, so half the host is free" → in space yes. In speed every core may already run a thread.
-- "Core Utilization is the capacity of the host" → it counts a core as full when one thread runs. For capacity read Thread Utilization.
 - "Usage above 100% means the host is overloaded" → Usage is measured against the base clock. Turbo pushes it past 100%.
 
 ## Metadata
@@ -134,7 +133,6 @@ object:
 internal_derive:
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics
 - vsphere/technology/cpu/metrics/host/utilization
-- vsphere/technology/cpu/metrics/host/core-utilization
 - vsphere/technology/cpu/metrics/host/imbalance
 - vsphere/technology/cpu/metrics/host/peak-core-usage
 - vsphere/technology/cpu/metrics/cluster/inter-host-imbalance

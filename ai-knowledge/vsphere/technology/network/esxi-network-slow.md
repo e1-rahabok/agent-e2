@@ -57,7 +57,7 @@ flowchart TD
    - If other hosts of the cluster have the same problem, open the flow → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
    - Go to → step 7.
 7. Host CPU for network work (HostSystem).
-   - Read ESXi CPU Core Utilization. See [`vsphere/technology/cpu/metrics/host/core-utilization`](../cpu/metrics/host/core-utilization.md).
+   - Read ESXi CPU Thread Utilization. See [`vsphere/technology/cpu/metrics/host/utilization`](../cpu/metrics/host/utilization.md).
    - Reason: the host uses CPU to process packets. A host that is short of CPU drops or delays packets while the link has room.
    - If much broadcast or multicast traffic goes to several VMs, it adds to the CPU work. SplitRx mode spreads that work. See [`vsphere/technology/network/configuration/splitrx-mode`](configuration/splitrx-mode.md).
    - Go to → step 8.
@@ -113,7 +113,7 @@ internal_derive:
 - vsphere/technology/network/concepts/netioc
 - vsphere/technology/network/concepts/nic-teaming
 - vsphere/technology/network/cluster-network-slow
-- vsphere/technology/cpu/metrics/host/core-utilization
+- vsphere/technology/cpu/metrics/host/utilization
 - vsphere/technology/network/configuration/splitrx-mode
 - vsphere/object-types/esxi/configuration/esxi-configuration-review
 - vsphere/architecture/log-files
