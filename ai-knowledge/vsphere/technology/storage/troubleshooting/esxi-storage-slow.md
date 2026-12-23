@@ -19,8 +19,8 @@ flowchart TD
   S9 --> S10[10. vCenter events]
   S10 --> S11[11. ESXi log]
   S11 --> S12[12. Broadcom KB articles]
-  S3 -.->|several hosts| TC[Cluster Storage slow]
-  S8 -.->|IP storage| TN[ESXi Network slow]
+  S3 -->|several hosts| TC[Cluster Storage slow]
+  S8 -->|IP storage| TN[ESXi Network slow]
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
 ```

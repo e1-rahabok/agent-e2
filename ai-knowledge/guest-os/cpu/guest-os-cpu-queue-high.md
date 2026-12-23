@@ -14,7 +14,7 @@ flowchart TD
   S2 -->|every vCPU busy| S4[4. Wait below the guest]
   S3 --> S5[5. Guest OS logs]
   S5 --> S6[6. Vendor KB articles]
-  S4 -.-> T4[VM CPU contention or latency is high]
+  S4 --> T4[VM CPU contention or latency is high]
   click T4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU contention or latency is high" _blank
 ```
 

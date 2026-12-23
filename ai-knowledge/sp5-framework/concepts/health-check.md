@@ -34,8 +34,8 @@ flowchart TD
   S1 --> C1
   C1 --> G1["5. Configuration"]
   A1 -->|down| X([Stop: report what failed])
-  P1 -.->|a step fails| T([Troubleshooting flow of that step])
-  S1 -.->|a step fails| T
+  P1 -->|a step fails| T([Troubleshooting flow of that step])
+  S1 -->|a step fails| T
   G1 --> D([Done])
 ```
 - The chart is the full design. Release 1.0 checks performance and capacity on every object and availability on the cluster only (see Interpretation).

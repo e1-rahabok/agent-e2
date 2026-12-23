@@ -48,6 +48,12 @@ class FlowStepsTest(unittest.TestCase):
     def test_matching_flow_passes(self):
         self.assertEqual(run(), [])
 
+    def test_solid_hand_off_arrow_passes(self):  # T-E2-067b: a hand-off drawn solid reads the same as a dotted one
+        solid = CHART.replace('S3 -.-> TE', 'S3 --> TE')
+        self.assertNotEqual(solid, CHART)
+        self.assertEqual(run(chart=solid), [])
+        self.assertEqual(rules_check.chart_edges(solid), rules_check.chart_edges(CHART))
+
     def test_no_block_is_not_checked(self):
         m = {k: v for k, v in META.items() if k != 'steps'}
         edges, boxes = rules_check.chart_edges(CHART)

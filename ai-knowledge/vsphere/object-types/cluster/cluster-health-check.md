@@ -20,8 +20,8 @@ flowchart TD
   S6 --> S7[7. Configuration Check]
   S2 -->|VMs short in a DRS cluster| T2b["VM starved of resources in a DRS cluster"]
   T2b --> S3
-  S5 -.->|decision| D5["Can this cluster take more VMs?"]
-  S6 -.->|oversized VMs| D6["Downsizing a large, idle VM"]
+  S5 -->|decision| D5["Can this cluster take more VMs?"]
+  S6 -->|oversized VMs| D6["Downsizing a large, idle VM"]
   click T2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
   click T2b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
   click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
