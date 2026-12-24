@@ -40,18 +40,7 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S21 ~~~ S24 ~~~ S27
-  S22 ~~~ S25 ~~~ S28
-  S23 ~~~ S26
-  S31 ~~~ S34 ~~~ S37
-  S32 ~~~ S35 ~~~ S38
-  S33 ~~~ S36 ~~~ S39
-  S11 ~~~ S21
-  S27 ~~~ S31
-  S28 ~~~ S32
-  S37 ~~~ S41
-  S38 ~~~ S42
-  S39 ~~~ S43
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S41 ~~~ S42 ~~~ S43
   S31 -->|one port group| TA["Port group is slow"]
   S31 -->|one host| TB["ESXi host is slow"]
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank

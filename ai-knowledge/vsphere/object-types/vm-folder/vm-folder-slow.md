@@ -26,10 +26,7 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S11 ~~~ S21
-  S21 ~~~ S31
-  S31 ~~~ S41
-  S32 ~~~ S42
+  S11 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S41 ~~~ S42 ~~~ S43
   S21 -->|several not green| S211["2.1.1 Sub-metric of each member that is not green"]
   S31 -->|no shared object| S311["3.1.1 Shared factor inside the VMs"]
   S311 -->|Windows VM| TA["Windows is slow"]

@@ -39,16 +39,7 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S21 ~~~ S24 ~~~ S27 ~~~ S210
-  S22 ~~~ S25 ~~~ S28 ~~~ S211
-  S23 ~~~ S26 ~~~ S29
-  S31 ~~~ S34 ~~~ S37
-  S32 ~~~ S35
-  S33 ~~~ S36
-  S11 ~~~ S21
-  S210 ~~~ S31
-  S211 ~~~ S32
-  S37 ~~~ S41
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S29 ~~~ S210 ~~~ S211 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S41 ~~~ S42 ~~~ S43
   S31 -->|kernel latency high| TA["ESXi Storage slow"]
   S31 -->|one host| TB["ESXi host is slow"]
   S31 -->|one VM much higher| TC["VM Storage slow"]

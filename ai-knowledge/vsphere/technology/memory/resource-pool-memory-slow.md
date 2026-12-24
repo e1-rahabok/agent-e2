@@ -19,10 +19,7 @@ flowchart TD
     S25["2.5 Reservations of siblings and parents"]
     S26["2.6 Expandable reservation"]
   end
-  S21 ~~~ S24
-  S22 ~~~ S25
-  S23 ~~~ S26
-  S11 ~~~ S21
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|the wait follows the pool| Cause
   S11 -->|other pools wait too| TE["ESXi Memory slow"]
   S25 -->|hosts short of memory| TC["Cluster Memory slow"]

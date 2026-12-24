@@ -30,14 +30,7 @@ flowchart TD
     S42["4.2 Known vCenter events and tasks"]
     S43["4.3 Unknown: bugs, events, tasks, logs"]
   end
-  S31 ~~~ S34 ~~~ S37
-  S32 ~~~ S35 ~~~ S38
-  S33 ~~~ S36
-  S11 ~~~ S21
-  S21 ~~~ S31
-  S22 ~~~ S32
-  S37 ~~~ S41
-  S38 ~~~ S42
+  S11 ~~~ S21 ~~~ S22 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S41 ~~~ S42 ~~~ S43
   S41 -->|a known bug names a log entry| S411["4.1.1 Known logs"]
   S21 -->|Windows VM| TA["Windows is slow"]
   S21 -->|Linux VM| TB["Linux is slow"]

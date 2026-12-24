@@ -629,14 +629,14 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And an arrow goes to another flow only when the Level 1 chart draws a relationship between the two objects, in either direction, or when both flows are about one object. Without a relationship the step names the flow in words
 - And the text of the step names the same places as its arrows: "→ step 2.2.1", "→ phase 2" or "→" and the id of the flow
 - And each phase after the first says when it runs: only for a result, which names the step that finds it, or in every case
-- And the chart shows the phases from top to bottom, and the steps of a phase in the order of their numbers, three to a row. Links that draw no line (`~~~`) do this, because GitHub otherwise puts boxes with no arrow between them in any order. Code writes the links
+- And the chart shows the phases from top to bottom, and the steps of a phase in the order of their numbers, one below the other. Links that draw no line (`~~~`) do this, because GitHub otherwise puts boxes with no arrow between them in any order. Code writes the links
 - And a flow in the numbered form (1, 2, 3) keeps its rules until it is rewritten, and no flow mixes the two forms
 
 Test scenarios:
 - T-E2-081a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails an arrow with no result on it, a dotted arrow, an arrow between two steps of one level, an arrow back to an earlier phase, an arrow from a box that is no step, a place in the text with no arrow, an arrow with no place in the text, a step outside the box of its phase, a phase after the first that does not say when it runs, and an arrow to the flow of an object with no relationship.
 - T-E2-081b (anywhere, manual by QA): for each arrow of a rewritten flow, QA reads the result on it and finds the same result in the text of the step.
 - T-E2-081c (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a chart without the links that put its boxes in order, and a chart with other links; the links add no arrow.
-- T-E2-081d (anywhere, manual by QA): QA opens each changed flow on GitHub and reads the phases from top to bottom in the order 1, 2, 3, 4.
+- T-E2-081d (anywhere, manual by QA): QA opens each changed flow on GitHub and reads the phases, and the steps inside each phase, from top to bottom in the order of their numbers. A drawing with another version of Mermaid does not prove this: versions 11 and 12 place the boxes differently.
 
 
 ### R-E2-082 The steps of a flow have dotted numbers, with no limit on their length

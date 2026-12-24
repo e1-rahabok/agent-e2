@@ -19,9 +19,7 @@ flowchart TD
     S23["2.3 VM size and NUMA"]
     S24["2.4 CPU affinity"]
   end
-  S21 ~~~ S24
-  S11 ~~~ S21
-  S12 ~~~ S22
+  S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24
   S11 -->|Usage far below Run| TE[ESXi CPU slow]
   S12 -->|all green, Windows VM| TW[Windows is slow]
   S12 -->|all green, Linux VM| TL[Linux is slow]

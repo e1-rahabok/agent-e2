@@ -26,10 +26,7 @@ flowchart TD
     S42["4.2 VM NUMA settings"]
     S43["4.3 Large VMs"]
   end
-  S31 ~~~ S34
-  S11 ~~~ S21
-  S21 ~~~ S31
-  S34 ~~~ S41
+  S11 ~~~ S12 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S41 ~~~ S42 ~~~ S43
   S11 -->|one VM or a few wait| TV[VM CPU slow]
   S11 -->|many VMs wait| Load
   S12 -->|far below the base frequency| Self

@@ -22,11 +22,7 @@ flowchart TD
     S33["3.3 Host CPU for network work"]
     S34["3.4 Driver, firmware and slot"]
   end
-  S31 ~~~ S34
-  S11 ~~~ S21
-  S21 ~~~ S31
-  S22 ~~~ S32
-  S23 ~~~ S33
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34
   S11 -->|errors or drops| Link
   S11 -->|errors, drops, or near link speed| Load
   S32 -->|several hosts| TC["Cluster Network slow"]

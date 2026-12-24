@@ -6,7 +6,7 @@ whose title starts with its number, and an arrow means that a result leads to a 
 A flow in the numbered form (1, 2, 3) is not checked here. rules_check.py runs problems() and flags() on every flow.
 
 GitHub places boxes with no arrow between them in any order. The links A ~~~ B, which draw no line, put the phases from top to bottom
-and the steps of a phase in the order of their numbers, COLUMNS to a row. Code writes them:
+and the steps of a phase in the order of their numbers, one below the other. Code writes them:
     python3 project/tools/flow_numbers.py --write   # after every change of a chart; without --write it names the charts to write
 """
 import argparse
@@ -30,7 +30,6 @@ SUBGRAPH_ID = re.compile(r'^subgraph\s+(\w+)')
 CLICK = re.compile(r'^click\s+(\w+)\s+"[^"]*/ai-knowledge/([^"]+)\.md"')
 SKIP = ('%%', 'classDef', 'class ', 'style', 'direction', 'linkStyle')
 LINK = '~~~'  # a link that draws no line
-COLUMNS = 3  # steps in one row of a phase box
 LONG = 4  # a number of this many parts gets a flag: the model loses track of follow-ups of follow-ups
 
 
@@ -110,17 +109,11 @@ class Chart:
 
 
 def layout(chart_text):
-    """The lines that put the phases and their steps in order: each step above the step COLUMNS further on, and the last row of a
-    phase above the first row of the next."""
+    """The line that puts the steps in the order of their numbers, one below the other. Follow-ups are left out: their arrow places
+    them. Steps beside each other would need less height, but Mermaid 12, as GitHub draws, does not keep their order."""
     chart = Chart(chart_text)
-    box = {k: b for b, k in chart.key.items() if b not in chart.phase}
-    rows = [[box[k] for k in sorted((k for k in box if k.count('.') == 1 and k.split('.')[0] == n), key=order)]
-            for n in sorted(chart.phase.values(), key=int)]
-    rows = [r for r in rows if r]
-    out = [r[i::COLUMNS] for r in rows for i in range(COLUMNS) if len(r[i::COLUMNS]) > 1]
-    for above, below in zip(rows, rows[1:]):
-        out += [[a, b] for a, b in zip(above[(len(above) - 1) // COLUMNS * COLUMNS:], below)]
-    return ['  ' + f' {LINK} '.join(ids) for ids in out]
+    box = {k: b for b, k in chart.key.items() if b not in chart.phase and k.count('.') == 1}
+    return ['  ' + f' {LINK} '.join(box[k] for k in sorted(box, key=order))] if len(box) > 1 else []
 
 
 def with_layout(chart_text):

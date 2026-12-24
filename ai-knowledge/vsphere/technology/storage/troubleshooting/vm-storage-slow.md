@@ -19,10 +19,7 @@ flowchart TD
     S26["2.6 Backing device ratio: LUN IOPS against datastore IOPS"]
     S27["2.7 Host storage stack"]
   end
-  S21 ~~~ S24 ~~~ S27
-  S22 ~~~ S25
-  S23 ~~~ S26
-  S11 ~~~ S21
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
   S11 -->|high, or high in the Guest OS only| Cause
   S11 -->|low| TV["Users say the VM is slow"]
   S27 -->|many VMs of one host or datastore| TE["ESXi Storage slow"]

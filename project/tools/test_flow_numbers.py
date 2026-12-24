@@ -23,8 +23,7 @@ flowchart TD
     C[2.1 Limit]
     D["2.2 Host"]
   end
-  A ~~~ C
-  B ~~~ D
+  A ~~~ B ~~~ C ~~~ D
   A -->|Usage far below Run| T[ESXi CPU]
   B -->|not green| Cause
   D -->|busy| E["2.2.1 Share"]
@@ -275,13 +274,13 @@ class DottedFlowTest(unittest.TestCase):
     # T-E2-081c
     def test_the_links_that_put_the_boxes_in_order(self):
         words = 'links that put its boxes in order'
-        self.fails('  A ~~~ C\n', '', words)
-        self.fails('  B ~~~ D\n', '  B ~~~ C\n', words)
+        self.fails('  A ~~~ B ~~~ C ~~~ D\n', '', words)
+        self.fails('B ~~~ C ~~~ D\n', 'C ~~~ B ~~~ D\n', words)
         chart = 'flowchart TD\n  subgraph P["1. Alerts"]\n    A["1.1 Alerts"]\n  end\n  subgraph Q["2. Problem"]\n' + ''.join(
             f'    B{n}["2.{n} Metric {n}"]\n' for n in range(1, 12)) + '  end\n  B2 -->|high| T[Other]'
         ordered = flow_numbers.with_layout(chart)
         self.assertEqual([x.strip() for x in ordered.split('\n') if '~~~' in x],
-                         ['B1 ~~~ B4 ~~~ B7 ~~~ B10', 'B2 ~~~ B5 ~~~ B8 ~~~ B11', 'B3 ~~~ B6 ~~~ B9', 'A ~~~ B1'])
+                         ['A ~~~ ' + ' ~~~ '.join(f'B{n}' for n in range(1, 12))])
         self.assertEqual(flow_numbers.with_layout(ordered), ordered)
         self.assertEqual(flow_numbers.Chart(ordered).arrows, flow_numbers.Chart(chart).arrows)
 

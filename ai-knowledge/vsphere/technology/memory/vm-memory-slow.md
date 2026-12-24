@@ -20,12 +20,7 @@ flowchart TD
     S25["2.5 Balloon driver"]
     S26["2.6 Remote memory across NUMA nodes"]
   end
-  S21 ~~~ S24
-  S22 ~~~ S25
-  S23 ~~~ S26
-  S11 ~~~ S21
-  S12 ~~~ S22
-  S13 ~~~ S23
+  S11 ~~~ S12 ~~~ S13 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|high| Cause
   S12 -->|ballooned, and the Guest OS is paging| Cause
   S13 -->|above 0| Cause
