@@ -284,14 +284,18 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts first, then the Guest OS and the VM counters in parallel.
+Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts first, then the Guest OS and the VM counters in parallel. The Guest OS is a separate realm from the VM: a result inside Windows or Linux does not choose or start a check of the VM. The flow holds the Guest OS step only because one VM runs one Guest OS.
 
-Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "Step 2 should be 2 parallel steps: Guest OS and VM."
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "Step 2 should be 2 parallel steps: Guest OS and VM." The author, 2026-12-24, recorded in the workspace's [2026-12-24-guest-os-step-separate-realm.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-guest-os-step-separate-realm.md): "Step 2 Guest OS, ONLY connects or links to Windows and Linux. Delete all other arrows as Guest OS is a separate realm. The only reason why we include them in VM object is the 1:1 mapping".
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
 - Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 13 steps in all
-- And steps 2 and 3, the Guest OS flows and VM Performance (%), are drawn in one parallel group, and both lead to every step of the parallel checks
+- And steps 2 and 3, the Guest OS flows and VM Performance (%), are drawn in one parallel group
+- And step 2 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
+- And step 3 leads to every step of the parallel checks
+- And the result of the Guest OS flow is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it
+- And when VM slow opened the Windows or the Linux flow, that flow does not open VM slow again
 - And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
 - And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
@@ -301,6 +305,8 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in VM slow.
 - T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
+- T-E2-066c (anywhere, automated, written in project/tools/test_flow_steps.py): VM slow fails the check when its Guest OS step leads to any step, when it opens a flow other than the Windows and the Linux flow, when it opens only one of the two, when it is missing, or when VM Performance (%) does not lead to every parallel check.
+- T-E2-066d (anywhere, manual by QA): on GitHub, the Guest OS box of the chart has two arrows out, to Windows is slow and Linux is slow, and each of these boxes opens its flow.
 
 
 ### R-E2-067 Every arrow in a flow chart is solid
