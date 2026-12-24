@@ -229,10 +229,28 @@ class FlowStepsTest(unittest.TestCase):
         text, _, _ = self.run_with(['The VM CPU Overlap shows the interrupt time.', self.WORK], context_tokens=1200)
         self.assertEqual(text, 'The VM CPU Overlap shows the interrupt time.')   # only the work came back: the draft stays
 
-    def test_without_steps(self):
-        for given, left in (('Plain answer.', 'Plain answer.'), ('<STEPS>a</STEPS>\n\nAnswer.', 'Answer.'), ('Answer.\n<steps>a</steps>', 'Answer.'),
-                            ('a\n</steps>\nAnswer.', 'a\n\nAnswer.'), ('<steps>never closed. Answer.', '')):
-            self.assertEqual(answer_writing.without_steps({'content': given}, [])['content'], left)
+    def test_a_malformed_block_asks_once_more(self):
+        """None of the work reaches the reader, whatever form the model gave it."""
+        line = '2.2; above: done; busy; do'
+        for reply in (f'{line}\n</steps>\nCheck.', f'<steps>\n<steps>\n{line}\n</steps>\n1.1; do\n</steps>\nCheck.', f'<steps >\n{line}\n</steps>\nCheck.',
+                      f'<steps id="1">\n{line}\n</steps>\nCheck.', f'<step>\n{line}\n</step>\nCheck.', f'&lt;steps&gt;\n{line}\n&lt;/steps&gt;\nCheck.',
+                      f'{line}\n\nCheck.', '1.1 Latency: open.\n2. Load: do, known.\nCheck.', f'Here is the work.\n<steps>\n{line}\n</steps>\nCheck.',
+                      self.WORK + self.WORK + 'Check.', self.WORK + f'<steps>\n{line}', f'```\n<steps>\n{line}\n</steps>\n```\nCheck.'):
+            text, seen, _ = self.run_with([reply, 'Check the shares.'], gap_followup=False)
+            self.assertEqual(text, 'Check the shares.', reply)
+            self.assertEqual([self.told(m) for m in seen], [2, 0], reply)
+
+    def test_the_tag_of_the_user_stays_in_the_answer(self):
+        """A question can hold <steps> itself, for example in a log. Only the block of the work goes."""
+        answer = 'The `<steps>` tag lists the steps of the job:\n<steps><step>1</step></steps>\nCheck the shares.'
+        for cfg, reply in (({'flow_steps': False}, answer), ({'flow_steps': False}, answer[5:]), ({}, self.WORK + answer), ({}, answer)):
+            text, seen, _ = self.run_with([reply], question=self.SLOW + ' My log has <steps><step>1</step></steps>.', gap_followup=False, **cfg)
+            self.assertEqual((text, len(seen)), (reply.replace(self.WORK, ''), 1))
+
+    def test_a_plain_answer_with_numbers_stays(self):
+        answer = '1. Check the shares: step 2.2.1 of VM CPU slow.\n2. The host is busy; add a host.\n\n- 97% is above the limit.'
+        text, seen, _ = self.run_with([self.WORK + answer], gap_followup=False)
+        self.assertEqual((text, len(seen)), (answer, 1))
 
 
 class PrimerTest(unittest.TestCase):

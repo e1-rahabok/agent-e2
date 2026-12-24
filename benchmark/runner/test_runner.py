@@ -1449,21 +1449,23 @@ class AnswerGraderTest(unittest.TestCase):
         low = '{"score": 1, "misconception": false, "unsure": false, "missed": "reason", "reason": "no reason"}'
         two = self.questions[:2]
         tmp = tempfile.mkdtemp()
-        # a run on a part of the set never sets the limits
-        self.g.run(Service(), self.Scripted(*[low] * 2), two[:1], self.rubric, os.path.join(tmp, 'part'), runs=2,
-                   cache_dir=os.path.join(tmp, 'part-cache'), set_dir=tmp, date='2026-11-29', whole=False)
-        self.assertFalse(os.path.exists(os.path.join(tmp, 'limits.json')))
-        client = self.Scripted(*[low] * 4)
-        figures, misses, path = self.g.run(Service(), client, two, self.rubric, os.path.join(tmp, 'out'), runs=2,
-                                           cache_dir=os.path.join(tmp, 'cache'), set_dir=tmp, date='2026-11-29')
+        # only the whole set with three answers to each question sets the limits
+        for name, questions, runs, whole in (('part', two[:1], 3, False), ('one-answer', two, 1, True), ('no-answer', two, 0, True)):
+            out = os.path.join(tmp, name)
+            self.g.run(Service(), self.Scripted(*[low] * (len(questions) * runs)), questions, self.rubric, out, runs=runs,
+                       cache_dir=out + '-cache', set_dir=tmp, date='2026-11-29', **({'whole': True} if whole else {}))
+            self.assertFalse(os.path.exists(os.path.join(tmp, 'limits.json')), name)
+        client = self.Scripted(*[low] * 6)
+        figures, misses, path = self.g.run(Service(), client, two, self.rubric, os.path.join(tmp, 'out'), runs=3,
+                                           cache_dir=os.path.join(tmp, 'cache'), set_dir=tmp, date='2026-11-29', whole=True)
         self.assertEqual(figures['mean_credit'], 0.333)
         self.assertEqual(misses, [])                       # the limits became this run's own values
         self.assertEqual(json.load(open(os.path.join(tmp, 'limits.json')))['mean_credit'], 0.333)
         self.assertIn('Result: PASS', open(path, encoding='utf-8').read())
         # the second run reuses every answer and every grade, and no later run may fall below the first
         again = self.Scripted()
-        figures, misses, path = self.g.run(Service(), again, two, self.rubric, os.path.join(tmp, 'out2'), runs=2,
-                                           cache_dir=os.path.join(tmp, 'cache'), set_dir=tmp, date='2026-11-29')
+        figures, misses, path = self.g.run(Service(), again, two, self.rubric, os.path.join(tmp, 'out2'), runs=3,
+                                           cache_dir=os.path.join(tmp, 'cache'), set_dir=tmp, date='2026-11-29', whole=True)
         self.assertEqual((again.calls, misses), ([], []))
 
     def test_a_run_without_the_authors_go_stops_below_ten_dollars(self):  # T-E2-030d

@@ -94,7 +94,7 @@ def right(client, cfg, on, depth, seed):
     request = f'Knowledge base:\n{text}\n\nQuestion:\n{question}' + (answer_prompts.FLOW_STEPS if on else '')
     msgs = [{'role': 'system', 'content': system}, {'role': 'user', 'content': request}]
     res = client.chat(cfg['model'], msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'])
-    return named_steps(answer_writing.without_steps(res, []).get('content') or '', names) == todo
+    return named_steps(answer_writing.without_steps(res, [], msgs).get('content') or '', names) == todo
 
 
 def main():

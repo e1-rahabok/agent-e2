@@ -60,9 +60,8 @@ ANSWER_RULES = (
 OPEN_SHAPE = ('- If a claim rests on no file, put it under a last line "Not settled by the knowledge base:" '
               'instead of stating it as fact.\n')
 # R-E2-085: added to the system prompt and again after the question, when the plan chose a troubleshooting flow. The model writes the
-# work, because the instruction to do it without writing it changed nothing (benchmark/runner/flow_steps_check.py). It stands in both
-# places: in the system prompt alone, above 30,000 tokens of knowledge, the model left the work out in five of six answers, and after
-# the question alone it took more wrong steps. Code removes the block (answer_writing.without_steps).
+# work before the answer, and code removes it (answer_writing.without_steps). It stands in both places: with it in the system prompt
+# alone 213 of 240 made-up flows were right, after the question alone 211, and in both 239 (benchmark/runner/flow_steps_check.py).
 FLOW_STEPS = (
     '\n\nBefore the answer, go through the steps of the troubleshooting flow that fits this question, one by one, in the order of their '
     'numbers. Write this work first, between <steps> and </steps>, one short line for each step: the number; "above: done", "above: open" '

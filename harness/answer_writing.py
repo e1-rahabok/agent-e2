@@ -17,12 +17,20 @@ import upfront_knowledge
 import user_terms
 
 
-STEPS_BLOCK = re.compile(r'<steps>.*?</steps>\s*', re.S | re.I)
+STEPS_BLOCK = re.compile(r'\s*<steps>(.*?)</steps>', re.S | re.I)
+STEPS_TAG = re.compile(r'\W*?(?:<|&lt;)\s*/?\s*steps?\b', re.I)
+WORK_LINE = re.compile(r'^\W*\d+(?:\.\d+)*\b[^\n]*(?:\babove: *(?:done|open|left out)\b|[;:] *(?:do|done|open|leave out)(?:, known)?\W*$)', re.M | re.I)
 
 
 def reads_flow(docs, tiers):
     """True when the plan chose a troubleshooting flow for the question. tiers: the tier of each file of the reading set."""
     return any(t == 'flow' and i in docs and docs[i].meta.get('retriever_guide') == 'troubleshooting' for i, t in tiers.items())
+
+
+def _told(msgs):
+    """True when the messages hold the order to write the steps."""
+    parts = [p.get('text', '') for m in msgs for p in ([{'text': m['content']}] if isinstance(m['content'], str) else m['content'])]
+    return any(answer_prompts.FLOW_STEPS in p for p in parts)
 
 
 def _without_order(msgs):
@@ -32,16 +40,27 @@ def _without_order(msgs):
     return [{**m, 'content': cut(m['content'])} for m in msgs]
 
 
-def without_steps(res, trace):
-    """The reply without the model's work on the steps of a flow (R-E2-085); the trace keeps the work. An answer cut inside
-    the block has no text for the reader, so its content is empty."""
+def _holds_work(text):
+    """True when the text after the block still holds work, or the reply has no well-formed block at its start but does hold work:
+    it starts with a tag, closes a block that it did not open, or has a line such as "2.2; above: done; busy; do"."""
+    return bool(STEPS_TAG.match(text) or WORK_LINE.search(text)
+                or len(re.findall('</steps>', text, re.I)) > len(re.findall('<steps>', text, re.I)))
+
+
+def without_steps(res, trace, msgs):
+    """The reply without the model's work on the steps of a flow (R-E2-085); the trace keeps the work. msgs: the messages of the
+    call. Without the order in them the reply stays as it is, so a <steps> of the user's own text stays too. Only a well-formed
+    block at the start is the work. A reply whose block is cut or malformed has no answer for the reader: its content is empty."""
     text = res.get('content') or ''
-    if not re.search(r'</?steps>', text, re.I):
+    if not _told(msgs):
         return res
-    work = re.search(r'<steps>(.*?)(?:</steps>|\Z)', text, re.S | re.I)
-    answer_progress.step(trace, 'flow_steps', '', (work.group(1) if work else '').strip().split('\n'))
-    text = re.sub(r'<steps>.*\Z', '', STEPS_BLOCK.sub('', text), flags=re.S | re.I)
-    return {**res, 'content': re.sub(r'</?steps>', '', text, flags=re.I).strip()}
+    block = STEPS_BLOCK.match(text)
+    work, answer = (block.group(1), text[block.end():]) if block else ('', text)
+    broken = _holds_work(answer) or '<steps' in work.lower()
+    if not block and not broken:
+        return res
+    answer_progress.step(trace, 'flow_steps', 'malformed' if broken else '', (text if broken else work).strip().split('\n'))
+    return {**res, 'content': '' if broken else answer.strip()}
 
 
 def earlier_questions(history):
@@ -99,9 +118,10 @@ def write_draft(client, model, msgs, cfg, trace, kw):
         answer_progress.step(trace, 'context_over', cfg.get('context_window'), 'prompt larger than the deployed window')
     res = client.chat(model, msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **kw)
     answer_progress.step(trace, 'answer', '', (res.get('content') or '')[:400], res)
-    out = without_steps(res, trace)
-    if (res.get('content') or '').strip() and not out['content']:   # only the work, no answer: ask once more, without the work
-        res = client.chat(model, _without_order(msgs), temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **kw)
+    out = without_steps(res, trace, msgs)
+    if (res.get('content') or '').strip() and not out['content']:   # only the work, or a malformed block: ask once more, without the order
+        msgs = _without_order(msgs)
+        res = client.chat(model, msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **kw)
         answer_progress.step(trace, 'answer', '', (res.get('content') or '')[:400], res)
-        out = without_steps(res, trace)
+        out = res
     return out

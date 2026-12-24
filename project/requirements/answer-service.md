@@ -127,7 +127,7 @@ Source: SCOPE-6; answers to Q-WS-5 and Q-WS-I3 ("Accuracy matters more"); GOAL-4
 - And no answer is marked as stating a misconception
 - And the report records, per answer: the score, the model, the knowledge commit, the time taken and the tokens used
 - And an answer whose inputs have not changed is reused (R-E2-029), and the run stops when its spending reaches its limit: US$9 for a run started without asking, the amount of the author's go otherwise, at most US$100 (R-E2-030)
-- And when the mean credit of the first run on the whole set is below 0.5, the limits above become the first run's own values, recorded in that report and in this requirement, and no later run may fall below them. A run on a part of the set (`--only`) never sets them
+- And when the mean credit of the first run on the whole set is below 0.5, the limits above become the first run's own values, recorded in that report and in this requirement, and no later run may fall below them. A run on a part of the set (`--only`), or with fewer than three answers to each question, never sets them
 
 Test scenarios:
 - T-E2-006a (anywhere with the gateway key, automated by [`benchmark/runner/answer_grader.py`](../../benchmark/runner/answer_grader.py), to build): run the set; write `benchmark/results/answer-set-<date>/report.md`; exit 1 when any limit is missed. A run started without asking stops at US$9, below the author's US$10 line in CONSTRAINT-1 (gateway spending); `--label` gives a run with a change switched off its own folder.
