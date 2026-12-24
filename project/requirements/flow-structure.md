@@ -366,3 +366,28 @@ Test scenarios:
 - T-E2-069a (anywhere, automated, written in project/tools/test_pillar_map.py): nine boxes of the performance chart have a click line, four have none, and every file a click line names exists.
 - T-E2-069b (anywhere, automated, written in project/tools/test_pillar_map.py): a missing click line, a click line to another flow, a click line on a box with no flow, two click lines on one box and a click line in another form each fail the check.
 - T-E2-069c (anywhere, manual by QA): open the Level 1 file on GitHub, click each of the nine boxes, and read the title of the page that opens.
+
+
+### R-E2-070 Windows slow checks virtualization-based security
+
+Milestone: M4.
+
+Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flow read only waits, so an administrator could finish it and never learn that VBS was on. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."
+
+- Given the flow Windows is slow
+- When its chart and numbered steps are read
+- Then one step checks VBS, after the network step and before the verdict, and the flow reaches it on every path, also when no wait was found
+- And the step reads the VBS state in Windows and the Virtualization Based Security setting of the VM in vSphere, and gives each combination its result
+- And the step reads the CPU generation of the ESXi host, with Broadcom's recommendation for Intel and for AMD
+- And the step says that VBS that is on is a possible cause and no proof, says how to prove it, and gives no figure for the slowdown
+- And the step gives the order to turn VBS off: in Windows first, then in vSphere, with the security team's decision
+- And each fact names its Broadcom or Microsoft document in the metadata of the file
+- And Linux slow does not change
+
+Test scenarios:
+- T-E2-070a (anywhere, automated, written in project/tools/test_windows_slow.py): the check fails when the VBS step is missing, when it stands before the network step or after the verdict, when a path goes round it, when one of its two readings is missing, or when vSphere comes before Windows in the order to turn VBS off.
+- T-E2-070b (anywhere, manual by QA): QA compares each fact of the step with the Broadcom and Microsoft documents, and finds no figure for the slowdown.
+- T-E2-070c (anywhere, a fresh reader): the reader follows the step for each combination of the two readings without a guess.
+- T-E2-070d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
