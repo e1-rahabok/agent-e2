@@ -177,23 +177,29 @@ def inputs():
 
 
 def health():
-    d = Drawing(1100, 480, 'Present health and future health',
-                'An arrow runs from now to the future. Present health (now): reality, actual. Three questions in order: 1 Is it up? Availability management. '
-                '2 Is it fast? Performance management. 3 Is it safe? Security and compliance management. Future health: risk, potential. '
-                'Will it be enough? Capacity management. Risk belongs to the present although it lies in the future, because operations management anticipates and prevents.')
-    d.rect(20, 20, 640, 340, TEAL_FILL, TEAL, 2.5, rx=12)
-    d.rect(740, 20, 340, 340, PANEL, GREY, 2.5, rx=12)
-    d.label(44, 34, 'Present health', 24, True, TEAL)
-    d.label(44, 74, 'Now. Reality. Actual.', 18)
+    d = Drawing(1100, 600, 'Health: present health, future health and the sequence of a Health Check',
+                'Title Health. Present health (now): reality, actual. 1 Is it up? Availability management. 2 Is it fast? Performance management. '
+                '3 Is it safe? Security and compliance management. Future health: risk, potential. 4 Will it be enough? Capacity management. '
+                'An arrow from now to future joins the two panels. Below them an arrow labelled the sequence of a Health Check runs left to right. '
+                'A supporting information panel holds configuration and inventory.')
+    d.label(20, 8, 'Health', 30, True, INK)
+    d.rect(20, 60, 640, 310, TEAL_FILL, TEAL, 2.5, rx=12)
+    d.rect(740, 60, 340, 310, PANEL, GREY, 2.5, rx=12)
+    d.label(44, 74, 'Present health', 24, True, TEAL)
+    d.label(44, 114, 'Now. Reality. Actual.', 18)
     for k, s in enumerate(('1. Is it up? Availability management.', '2. Is it fast? Performance management.', '3. Is it safe? Security and compliance management.')):
-        d.rect(44, 130 + k * 70, 592, 54, WHITE, TEAL, 1.5, rx=8)
-        d.label(60, 140 + k * 70, s, 19, False, INK, w=560, h=34)
-    d.label(764, 34, 'Future health', 24, True, GREY)
-    d.label(764, 74, 'Future. Risk. Potential.', 18)
-    d.rect(764, 130, 292, 74, WHITE, GREY, 1.5, rx=8, text=[('Will it be enough?', 19, False, INK), ('Capacity management.', 19, False, INK)])
-    d.arrow([(670, 190), (730, 190)], GREY, 8, name='Now to future')
-    d.label(40, 380, 'Risk belongs to the present although it lies in the future, because operations management looks ahead.', 16, False, GREY, w=1000, h=24)
-    d.label(40, 410, 'The test that operations management exists: you anticipate and prevent. If you only react, there is no management.', 16, False, GREY, w=1000, h=24)
+        d.rect(44, 170 + k * 62, 592, 50, WHITE, TEAL, 1.5, rx=8)
+        d.label(60, 177 + k * 62, s, 19, False, INK, w=560, h=34)
+    d.label(764, 74, 'Future health', 24, True, GREY)
+    d.label(764, 114, 'Future. Risk. Potential.', 18)
+    d.rect(764, 170, 292, 74, WHITE, GREY, 1.5, rx=8, text=[('4. Will it be enough?', 19, False, INK), ('Capacity management.', 19, False, INK)])
+    d.arrow([(670, 215), (730, 215)], GREY, 8, name='Now to future')
+    d.label(550, 384, 'The sequence of a Health Check', 18, True, INK, 'middle', 400, 26)
+    d.arrow([(40, 424), (1060, 424)], GREY, 6, name='The sequence of a Health Check')
+    d.rect(20, 450, 1060, 130, BAND, GREY, 1.5, rx=12)
+    d.label(44, 460, 'Supporting information', 20, True, INK)
+    d.rect(44, 505, 480, 56, WHITE, GREY, 1.5, rx=8, text=[('Configuration', 19, False, INK)])
+    d.rect(560, 505, 496, 56, WHITE, GREY, 1.5, rx=8, text=[('Inventory', 19, False, INK)])
     d.save('present-future-health-diagram.drawio.svg')
 
 
