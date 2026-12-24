@@ -121,7 +121,10 @@ class LinuxSlow(unittest.TestCase):
             before, box = f'S{phase}{int(last) - 1}', f'S{phase}{last}'
             problem = f'a path goes round step {name}'
             self.broken('  S31 -->|', f'  {before} -->|clear| Verdict\n  S31 -->|', problem)  # an arrow past the step
+            for start in (before, 'S11'):  # an arrow straight to the verdict step
+                self.broken('  S31 -->|', f'  {start} -->|clear| S31\n  S31 -->|', problem)
             self.broken('  S31 -->|', f'  {before} -->|clear| {box}\n  S31 -->|', problem)  # the step waits for a result
+            self.broken('Do all the steps, also when one of them finds a cause.', 'Stop at the first step that finds a cause.', problem)
             self.broken(EVERY + ' Do all', 'Do this phase only when Quantify shows a wait. Do all', problem)
             self.broken(f'{key} {name} (Guest OS).\n', f'{key} {name} (Guest OS).\n   - Do this step only when Memory is short.\n', problem)
 

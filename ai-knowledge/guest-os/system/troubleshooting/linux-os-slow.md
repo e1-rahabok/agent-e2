@@ -27,7 +27,7 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31
   S21 -->|above the vCPU count| S211["2.1.1 CPU: why the queue"]
-  S31 -->|started another way, and not inside Linux| TA["Users say the VM is slow"]
+  S31 -->|started another way: no cause inside, or signs point below| TA["Users say the VM is slow"]
   click S211 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click S22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
@@ -93,7 +93,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Read `%soft` of each vCPU in `mpstat -P ALL` in the slow period. `%soft` is the share of time that a vCPU spends on software interrupts. Linux processes received packets in software interrupts.
    - Do not read the average of all vCPUs. Reason: the average hides one full vCPU behind many idle vCPUs.
    - Compare `%soft` of each vCPU with the other vCPUs, and with the normal period in the sar history (`sar -u ALL -P ALL`). No source gives a limit for `%soft`, so a clear difference is the sign.
-   - If no vCPU has a `%soft` clearly above the other vCPUs or above its normal period, network interrupt work is not the cause.
+   - If no vCPU has a `%soft` clearly above the other vCPUs or above its normal period, this step shows no sign of network interrupt work.
    - If a vCPU has a `%soft` clearly above, read the `NET_RX` row of `/proc/softirqs` two times. `NET_RX` counts the software interrupts for received packets on each vCPU.
    - Compare the increase of `NET_RX` on that vCPU only with the increase of `NET_RX` on the other vCPUs. Do not compare `NET_RX` with another row. Reason: the rows count interrupts and not time, and a row such as `TIMER` counts many short ones. On a VM with one vCPU, skip this comparison and use the third column of `/proc/net/softnet_stat`.
    - Read the line of that vCPU in `/proc/net/softnet_stat` two times. The third column, a hexadecimal number, counts how often the processing of received packets used up its packet or time budget in one cycle.
@@ -107,7 +107,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
 2.7 Audit rules (Guest OS).
    - Read `%sys` of each vCPU in `mpstat -P ALL` in the slow period. `%sys` is the share of time in the kernel, without interrupts.
    - Compare `%sys` with `%system` of a normal period in the sar history. If there is no normal period to compare with, list the audit rules.
-   - If `%sys` is not higher than in the normal period, the audit rules are not the cause.
+   - If `%sys` is not higher than in the normal period, the system call rules show no sign of a delay. Read `backlog` in every case. Reason: a program that waits for the audit service sleeps, and `%sys` does not show this wait.
    - If `%sys` is higher, list the audit rules with `auditctl -l`. If the list is empty, report the high system time with the verdict.
    - Linux evaluates each system call rule (`-S`) for each system call of every program. Reason: many of these rules delay every system call.
    - Read `backlog` and `backlog_limit` in `auditctl -s`. If `backlog` is above `backlog_limit`, a program that causes an audit event waits until the audit service has read older events.
@@ -116,7 +116,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
 
 2.8 Clock source (Guest OS).
    - Read `/sys/devices/system/clocksource/clocksource0/current_clocksource`.
-   - If the clock source is `tsc`, the clock source is not the cause. The TSC is the time stamp counter of the CPU. On ESXi, Linux trusts the TSC by design.
+   - If the clock source is `tsc`, the setting in Linux is right. The TSC is the time stamp counter of the CPU. On ESXi, Linux trusts the TSC by design.
    - If the clock source is `tsc` and the slow application reads the time very often, report this with the verdict. Ask the VMware admin to do the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md) for the ESXi host of the VM. Reason: a host that stopped using its own TSC makes the reads slow, and Linux does not see it.
    - If the clock source is `hpet` or `acpi_pm`, each read of the time takes longer. Reason: with `tsc`, an application reads the time with no system call. With `hpet` or `acpi_pm`, each read is a system call that reads a virtual timer device.
    - A slow clock is a cause only for an application that reads the time very often. Examples: a database that times each operation, and an application that writes a time stamp on each log line.

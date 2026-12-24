@@ -25,7 +25,7 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S31
   S21 -->|high| S211["2.1.1 CPU: why the queue"]
-  S31 -->|started another way, and not inside Windows| TA["Users say the VM is slow"]
+  S31 -->|started another way: no wait inside, or signs point below| TA["Users say the VM is slow"]
   click S211 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click S22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank

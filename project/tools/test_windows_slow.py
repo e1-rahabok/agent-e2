@@ -88,6 +88,9 @@ class WindowsSlowCausesTest(unittest.TestCase):
             number = self.step(name)[0]
             before = f'S2{int(number[2:]) - 1}'
             for old, new in ((' S31 -->|', f' {before} -->|clear| Verdict\n  S31 -->|'),  # an arrow past the step
+                             (' S31 -->|', f' {before} -->|clear| S31\n  S31 -->|'),  # an arrow straight to the verdict step
+                             (' S31 -->|', ' S11 -->|clear| S31\n  S31 -->|'),
+                             ('Do all the steps, also when one of them finds a cause.', 'Stop at the first step that finds a cause.'),
                              (' S31 -->|', f' {before} -->|clear| S{number.replace(".", "")}\n  S31 -->|'),  # the step waits for a result
                              ('Do this phase in every case. Do all', 'Do this phase only when Quantify shows a wait. Do all'),
                              (f'{number} {name} (Guest OS).\n', f'{number} {name} (Guest OS).\n   - Do this step only when Disk is slow.\n')):

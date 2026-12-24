@@ -333,8 +333,11 @@ def round_step(chart, steps, phases, key):
     if phase != '1' and not any(n == phase and t.startswith('Do this phase in every case') for n, _, t in phases):
         out.append(f'phase {phase} runs only on a condition')
     level = key.rpartition('.')[0]
+    if sum(k.rpartition('.')[0] == level for k, _ in steps) > 1 and not any(n == phase and 'Do all the steps' in t for n, _, t in phases):
+        out.append(f'phase {phase} does not say to do all the steps')
     for a, b in sorted(chart.step_edges()):
-        if ('.' not in b and int(b) > int(phase)) or ('.' in b and b.rpartition('.')[0] == level):
+        past = int(a.split('.')[0]) <= int(phase) < int(b.split('.')[0])  # an arrow to a later phase, or to a step of it
+        if past or b.rpartition('.')[0] == level:
             out.append(f'an arrow leads from step {a} to {b}')
     if key not in chart.steps():
         out.append(f'step {key} has no box')
