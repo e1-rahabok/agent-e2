@@ -41,7 +41,7 @@
 - Three related concepts, not identical. Keep them apart.
 - Pillars of Operations: the disciplines a VMware administrator manages, one for each kind of question: availability, performance, security, capacity, value. This is what the administrator cares about.
 - Health: the state of one object, read at two times: present (availability, performance, security and compliance) and future (capacity). A property of the object; there is no single score ([`sp5-framework/concepts/health-check`](health-check.md)).
-- Health Check: the action that reads that state. It runs five checks on one object, in order: availability, performance, security and compliance, capacity, configuration. A sixth, inventory, gives insight but needs human context; the AI does not check it yet. Configuration and inventory are not pillars, and cost, value and sustainability are not part of a Health Check.
+- Health Check: the action that reads that state. It runs five checks on one object, in order: availability, performance, security and compliance, capacity, configuration. Inventory is not a sixth check: it is a human-context input shown in the drawing. Configuration and inventory are not pillars, and cost, value and sustainability are not part of a Health Check.
 - The picture under Relationships highlights what a Health Check covers.
 
 ## Relationships
@@ -83,8 +83,8 @@ flowchart TD
   class PE,CA,AV,SE,CF,IN hc
   linkStyle 0 stroke:#D92D20,stroke-width:4px
 ```
-- Highlighted boxes (Performance, Capacity, Availability, Security + Compliance, Configuration, Inventory): what a Health Check covers ([`sp5-framework/concepts/health-check`](health-check.md)). Cost & Price and Sustainability are not part of it.
-- Inventory in a Health Check gives insight from the movement of the inventory over time. It needs human context: the AI does not check it yet.
+- Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security + Compliance, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Cost & Price and Sustainability are not part of it.
+- Inventory gives insight from the movement of the inventory over time. It stays a human-context input and is not a sixth check: VCF Operations does not see the activities in the data center, so it lacks operational context (situational awareness). The AI does not check it.
 - Boxes of the author's picture, unchanged: Performance, Capacity, Cost & Price, Availability, Security + Compliance; below them Inventory, Configuration, Sustainability. The three arrows from the group to the lower boxes mean that the pillars feed them.
 
 | ID | From | To | Label |
