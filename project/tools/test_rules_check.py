@@ -191,6 +191,8 @@ class AttributionCheckTest(unittest.TestCase):
         "The author's decision: solid arrows.", "Solid arrows (author's ruling).", "The layer is separate. Author's correction.",
         "| VM | A VM has no OS of its own. Author's book. |", "VM CPU slow follows the author's order: consumption, contention.",
         'The author asked for solid arrows.', 'Per the author, arrows are solid.', "Iwan's rule: solid arrows.", 'Claude decided the order.',
+        "- Claude's reading of the two classes: known events first.", "Claude's reading of it is one step each.",
+        "This order is Claude's own design.", "The closing order and the marker are Claude's design, open to correction.",
         'Solid arrows (ruling of 2026-12-21).', 'Ruled on 2026-12-21: solid arrows.',
     ]
     PASS = [
@@ -221,9 +223,11 @@ class AttributionCheckTest(unittest.TestCase):
                 self.assertEqual(rules_check.attribution_problems(line, True), [])
 
     def test_a_date_fails_in_a_rule_file_only(self):
-        line = 'The round of 2026-11-16 stays the record.'
-        self.assertEqual(len(rules_check.attribution_problems(line, True)), 1)
-        self.assertEqual(rules_check.attribution_problems(line, False), [])
+        for line in ('The round of 2026-11-16 stays the record.', 'The round of 2026-11-16 answered 291 questions.',
+                     'Release level decided after the round of 2026-11-16.'):
+            with self.subTest(line=line):
+                self.assertEqual(len(rules_check.attribution_problems(line, True)), 1)
+                self.assertEqual(rules_check.attribution_problems(line, False), [])
 
 
 if __name__ == '__main__':

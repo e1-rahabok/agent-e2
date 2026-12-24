@@ -928,8 +928,9 @@ RULED_BY = re.compile('|'.join([
     rf"(?:^|[.;|(])\s*(?:the )?(?:author|E1|Iwan|Claude)'s (?:(?:first|second|third|earlier|own) )?{SOURCE_WORD}\s*(?:[.;,|)]|$)",
     rf"\b(?:by|is|to) (?:the )?(?:author|E1|Iwan|Claude)'s (?:decision|order|correction|reading|design|recommendation)\b",
     r"\b(?:has|follows|in) the author's order\b|\bauthor correction\b|\bthe author's (?:first|second|third|earlier) reviews?\b",
-    r"\b(?:ruled|rulings?|decided|approved|answered|ordered)\b[^.;]{0,30}\b\d{4}-\d{2}-\d{2}\b",
-    r"\b\d{4}-\d{2}-\d{2}\b[^.;]{0,30}\b(?:ruled|rulings?|decided|approved|answered|ordered)\b",
+    r"\bClaude's (?:\w+ )?(?:reading|design|recommendation)\b",
+    r"\b(?:ruled|rulings?|decided|approved|ordered)(?: on| of|,|:)? \(?\d{4}-\d{2}-\d{2}\b",
+    r"\b\d{4}-\d{2}-\d{2} rulings?\b",
 ]), re.I)
 # "Wait until the author has answered" names a step to wait for, not a ruling.
 CONDITION = re.compile(rf"\b(?:when|until|if|once|after|before|unless|whether) {WHO} (?:has |had )?{RULED}\b", re.I)
