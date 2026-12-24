@@ -221,7 +221,7 @@ class PhaseTest(unittest.TestCase):  # T-E2-059b, T-E2-060a
     def test_vm_slow_closes_with_the_known_then_the_unknown(self):  # R-E2-066
         s = copy.deepcopy(PHASED)
         self.assertTrue(any('four closing steps' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
-        s[4:] = [{'step': n, 'phase': 'closing', 'kind': k} for n, k in enumerate(('known-bug', 'event', 'log', 'unknown'), 5)]
+        s[4:] = [{'step': n, 'phase': 'closing', 'kind': k} for n, k in enumerate(('known-bug', 'log', 'event', 'unknown'), 5)]
         self.assertEqual(flow_steps.phase_problems(flow_steps.VM_SLOW, s), [])
         self.assertTrue(flow_steps.phase_problems('vm-flow', s))
 

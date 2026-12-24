@@ -13,6 +13,7 @@ What an arrow means:
 - An arrow never means "then" and never means "causes". Steps that do not depend on each other have no arrow between them. An AI reads them together.
 - A hand-off to another flow has an arrow when the [Level 1 chart](../../ai-knowledge/sp5-framework/performance/performance-level-1.md) draws a relationship between the two objects, or when both flows are about one object. Without a relationship, the step names the id of the flow in words, with no "→" and no arrow.
 - Before you draw an arrow, name the result that chooses it. If there is none, draw no arrow.
+- A link `A ~~~ B` draws no line and means nothing. It puts the phases from top to bottom and the steps in the order of their numbers, because GitHub places boxes with no arrow between them in any order. Do not write these links by hand: `python3 project/tools/flow_numbers.py --write` writes them after each change of a chart.
 
 What a number means:
 - The first number is the phase: 1, 2, 3. Each phase is one box in the chart and one heading in the text, `### 2. Cause`.
@@ -72,7 +73,7 @@ What VM slow adds (R-E2-066):
 - The Guest OS step opens the Windows and the Linux flow, and leads to no other step. The Guest OS is a separate realm. The flow of the VM holds the step only because one VM runs one Guest OS. Its result is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it. In the `steps` data its `then` is `{result: end}`, which ends this branch and not the flow. The verdict step of the Windows and the Linux flow says not to open VM slow again when VM slow opened it.
 - Its parallel checks also hold the other checks of the VM: VMware Tools, the virtual hardware version, the EVC mode and Fault Tolerance (R-E2-071).
 - VM Performance (%) is read for the counters that are bad. They show which technology flow needs the most attention, and all four technology flows still run: these counters serve monitoring and are too shallow to troubleshoot with.
-- Its closing steps are the known bugs, the known events and tasks, the known logs, then one step for the unknown (kind `unknown`).
+- Its closing steps are the known bugs with their follow-up, the known logs, then the known events and tasks, then one step for the unknown (kind `unknown`).
 
 ## Steps to build the flow of an object
 
@@ -81,7 +82,7 @@ What VM slow adds (R-E2-066):
 3. Write the closing steps with the object's own log source and knowledge base terms. An object with no log of its own names the log that records its changes (the vCenter Server log for a cluster, a pool or a folder; the hosts' logs for a pool).
 4. Draw the chart first, by the section Arrows and step numbers, then write the steps to match, then write `steps` as data (R-E2-055). The chart is the master.
 5. Draw every arrow solid (`-->`). No dotted arrow, no legend (R-E2-067). A Level 3 flow adds its return line after the last step (R-E2-068) and draws nothing for it.
-6. Run `python3 project/tools/rules_check.py`. It fails when step 1.1 is not the active alerts, the phases are out of order, a problem step is neither a metric nor a technology flow, the closing steps do not end with the log and known-bug searches, or a Level 3 flow returns to another step than the first one after the problem phase. It fails an arrow with no result, an arrow between two steps of one level, a follow-up or a phase with no condition, a gap in the numbers, and a difference between the chart, the text and the `steps` data. In VM slow it fails when the Guest OS step leads to another step, opens another flow than Windows and Linux or lacks one of its two arrows, and when the Windows or the Linux flow opens VM slow without the line against opening it again. Read each flag that it prints.
+6. Run `python3 project/tools/flow_numbers.py --write`, then `python3 project/tools/rules_check.py`. It fails when step 1.1 is not the active alerts, the phases are out of order, a problem step is neither a metric nor a technology flow, the closing steps do not end with the log and known-bug searches, or a Level 3 flow returns to another step than the first one after the problem phase. It fails an arrow with no result, an arrow between two steps of one level, a follow-up or a phase with no condition, a gap in the numbers, and a difference between the chart, the text and the `steps` data. In VM slow it fails when the Guest OS step leads to another step, opens another flow than Windows and Linux or lacks one of its two arrows, and when the Windows or the Linux flow opens VM slow without the line against opening it again. Read each flag that it prints.
 7. Run the retrieval check ([`benchmark/runner/retrieval_check.py`](../../benchmark/runner/retrieval_check.py)) before and after. A new flow must not lower the reading-set recall or lose a main file.
 
 ## Worked example
@@ -105,6 +106,7 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
+  S11 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S41 ~~~ S42 ~~~ S43
   S21 -->|several not green| S211["2.1.1 Sub-metric of each member that is not green"]
   S31 -->|no shared object| S311["3.1.1 Shared factor inside the VMs"]
   S311 -->|Windows VM| W[Windows is slow]

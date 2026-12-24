@@ -26,6 +26,7 @@ flowchart TD
     S42["4.2 VM NUMA settings"]
     S43["4.3 Large VMs"]
   end
+  S11 ~~~ S12 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S41 ~~~ S42 ~~~ S43
   S11 -->|one VM or a few wait| TV[VM CPU slow]
   S11 -->|many VMs wait| Load
   S12 -->|far below the base frequency| Self
@@ -41,7 +42,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together. Step 2.1.1 follows 2.1 only.
+Steps such as 3.1 and 3.2 are independent: do them together. Steps 2.1.1 and 2.1.2 follow 2.1 only.
 
 If utilization is high, the cause is load: phase 2 and the flow of the cluster. If utilization is not high and VMs are still slow, the cause is configuration, of two kinds. Self configuration is the settings of this host: phase 3. Children configuration is the settings and the size of the VMs on this host: phase 4. The two are independent. The flow does not repeat the checks that ESXi host is slow does once for every technology (alerts, what the VMs share, the host against its peers, events and tasks, log, known bugs).
 

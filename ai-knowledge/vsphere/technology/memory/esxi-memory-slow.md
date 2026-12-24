@@ -20,6 +20,7 @@ flowchart TD
     S26["2.6 Failing DIMM"]
     S27["2.7 Cluster headroom and balance"]
   end
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
   S11 -->|above its limit| S111["1.1.1 ESXi Memory State and memory reclaimed"]
   S111 -->|Soft or worse| Cause
   S23 -->|tiered host| TT["Is memory tiering slowing this host?"]

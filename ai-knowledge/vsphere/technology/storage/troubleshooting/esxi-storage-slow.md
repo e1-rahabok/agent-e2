@@ -18,6 +18,7 @@ flowchart TD
     S25["2.5 Fabric errors and lost packets"]
     S26["2.6 Driver, firmware and slot"]
   end
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|KAVG high| S111["1.1.1 Kernel queue: QAVG and queue depths"]
   S11 -->|DAVG high| S112["1.1.2 Device: array, fabric, HBA"]
   S11 -->|KAVG or DAVG high| Cause

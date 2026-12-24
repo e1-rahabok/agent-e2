@@ -19,6 +19,7 @@ flowchart TD
     S25["2.5 Work at fixed hours"]
     S26["2.6 Storage network: vSAN, NFS, iSCSI"]
   end
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|not green| S111["1.1.1 What the slow VMs share"]
   S111 -->|one host| TE["ESXi Storage slow"]
   S111 -->|several datastores and several hosts| Cause

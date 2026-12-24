@@ -4,11 +4,17 @@ A flow is in this form when its steps have dotted numbers. The first number is t
 independent, and a follow-up adds one part to the number of the step that opens it (2.2.1). In the chart each phase is a subgraph
 whose title starts with its number, and an arrow means that a result leads to a follow-up, to a later phase or to another flow.
 A flow in the numbered form (1, 2, 3) is not checked here. rules_check.py runs problems() and flags() on every flow.
-"""
-import re
 
+GitHub places boxes with no arrow between them in any order. The links A ~~~ B, which draw no line, put the phases from top to bottom
+and the steps of a phase in the order of their numbers, one below the other. Code writes them:
+    python3 project/tools/flow_numbers.py --write   # after every change of a chart; without --write it names the charts to write
+"""
+import argparse
+import re
+import sys
+
+import flow_map_diagram  # it puts harness/ on the path
 import flow_executor
-import flow_map_diagram
 
 KEY = flow_executor.DOTTED
 PHASE_BRANCH = re.compile(r'→\s*(?:go to\s+)?phase\s+(\d+)\b', re.I)
@@ -23,6 +29,7 @@ SUBGRAPH = re.compile(r'^subgraph\s+(?:\w+\s*\[\s*)?(.*?)\]?$')
 SUBGRAPH_ID = re.compile(r'^subgraph\s+(\w+)')
 CLICK = re.compile(r'^click\s+(\w+)\s+"[^"]*/ai-knowledge/([^"]+)\.md"')
 SKIP = ('%%', 'classDef', 'class ', 'style', 'direction', 'linkStyle')
+LINK = '~~~'  # a link that draws no line
 LONG = 4  # a number of this many parts gets a flag: the model loses track of follow-ups of follow-ups
 
 
@@ -47,7 +54,7 @@ class Chart:
             click = CLICK.match(line)
             if click:
                 self.opens[click.group(1)] = click.group(2)
-            if not line or line.startswith(SKIP) or line.startswith('click'):
+            if not line or line.startswith(SKIP) or line.startswith('click') or LINK in line:
                 continue
             if line == 'end':
                 if stack:
@@ -99,6 +106,26 @@ class Chart:
 
     def steps(self):
         return {k for b, k in self.key.items() if b not in self.phase}
+
+
+def layout(chart_text):
+    """The line that puts the steps in the order of their numbers, one below the other. Follow-ups are left out: their arrow places
+    them. Steps beside each other would need less height, but Mermaid 12, as GitHub draws, does not keep their order."""
+    chart = Chart(chart_text)
+    box = {k: b for b, k in chart.key.items() if b not in chart.phase and k.count('.') == 1}
+    return ['  ' + f' {LINK} '.join(box[k] for k in sorted(box, key=order))] if len(box) > 1 else []
+
+
+def with_layout(chart_text):
+    """The chart with the lines of layout() after its last phase box, in place of the ones it has."""
+    lines = [line for line in chart_text.split('\n') if LINK not in line]
+    end = max((i for i, line in enumerate(lines) if line.strip() == 'end'), default=0)
+    return '\n'.join(lines[:end + 1] + layout(chart_text) + lines[end + 1:]) if end else chart_text
+
+
+def layout_problems(chart_text):
+    return [] if with_layout(chart_text) == chart_text else [
+        'the chart does not hold the links that put its boxes in order: run python3 project/tools/flow_numbers.py --write']
 
 
 def text_edges(steps):
@@ -304,5 +331,33 @@ def flags(steps):
 
 
 def as_data(steps, flows):
-    """The steps of a flow with no `steps` data, for the check of citations: the number, and the flows that its text opens."""
+    """The steps of a flow with no `steps` data, for the check of citations: the number, and the flows that its text opens. The text
+    of a flow in the numbered form can name such a flow with no arrow, so there `handoffs` is None: not known."""
+    if not flow_executor.is_dotted(steps):
+        return [{'step': k, 'handoffs': None} for k, _ in steps]
     return [{'step': k, 'handoffs': [{'flow': x} for x in flow_map_diagram.HAND_OFF.findall(t) if x in flows]} for k, t in steps]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--write', action='store_true', help='write the links into the charts')
+    a = ap.parse_args()
+    docs, _ = flow_map_diagram.knowledge_loader.load()
+    old = []
+    for d in docs.values():
+        if not flow_executor.is_dotted(flow_executor.steps_of(d)):
+            continue
+        with open(d.path, encoding='utf-8') as f:
+            text = f.read()
+        chart = re.search(r'```mermaid\n(.*?)\n```', text, re.S).group(1)
+        if layout_problems(chart):
+            old.append(d.id)
+            if a.write:
+                with open(d.path, 'w', encoding='utf-8') as f:
+                    f.write(text.replace(chart, with_layout(chart), 1))
+    print(f'{len(old)} charts {"written" if a.write else "to write"}' + ''.join(f'\n  {i}' for i in old))
+    return 1 if old and not a.write else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

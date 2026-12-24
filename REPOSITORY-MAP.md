@@ -48,8 +48,8 @@ Started by a known problem: a complaint, an alert, or a failed health check step
 | Symptom | File |
 |---|---|
 | Users say the VM is slow | [`vsphere/object-types/vm/troubleshooting/vm-slow`](ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md) |
-| Windows is slow (step 2 of VM slow) | [`guest-os/system/troubleshooting/ms-windows-slow`](ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) |
-| Linux is slow (step 2 of VM slow) | [`guest-os/system/troubleshooting/linux-os-slow`](ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md) |
+| Windows is slow (step 2.1 of VM slow) | [`guest-os/system/troubleshooting/ms-windows-slow`](ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) |
+| Linux is slow (step 2.1 of VM slow) | [`guest-os/system/troubleshooting/linux-os-slow`](ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md) |
 | VM CPU slow | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
 | ESXi CPU slow | [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md) |
 | Resource pool CPU slow | [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md) |

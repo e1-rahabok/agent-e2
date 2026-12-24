@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM memory Latency (VCF Operations: Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md) (step 5), a health check performance step, or an alert.
+- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md) (step 3.2), a health check performance step, or an alert.
 
 ## Flow
 ```mermaid
@@ -20,6 +20,7 @@ flowchart TD
     S25["2.5 Balloon driver"]
     S26["2.6 Remote memory across NUMA nodes"]
   end
+  S11 ~~~ S12 ~~~ S13 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|high| Cause
   S12 -->|ballooned, and the Guest OS is paging| Cause
   S13 -->|above 0| Cause

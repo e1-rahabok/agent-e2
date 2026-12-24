@@ -997,7 +997,7 @@ def step_citation_problems(doc_id, body, steps_of, names=None):
                 out.append(f'cites step {n} of {flow}, which has no step {n}')
                 continue
             targets = ([step['flow']] if step.get('flow') else []) + [h.get('flow') for h in step.get('handoffs') or []]
-            if origin and origin.start() < start and doc_id not in targets:
+            if origin and origin.start() < start and doc_id not in targets and step.get('handoffs', ()) is not None:
                 opens = ', '.join(targets) or 'no flow'
                 out.append(f'says it is entered from step {n} of {flow}, which opens {opens} and not {doc_id}')
     return out
@@ -1011,7 +1011,7 @@ def check_step_citations(docs, bad):
     flows = flow_executor.flow_ids(flow_docs)
     for i in flows:  # a flow in the dotted form is checked without `steps` data too, from its text
         steps = flow_executor.steps_of(flow_docs[i])
-        if i not in steps_of and flow_executor.is_dotted(steps):
+        if i not in steps_of and steps:   # a flow in either form: its text holds the steps
             steps_of[i] = flow_numbers.as_data(steps, flows)
     for i, (_, body) in docs.items():
         for msg in step_citation_problems(i, body, steps_of, flow_executor.names_of(flow_docs)):
@@ -1182,7 +1182,7 @@ def chart_graph(chart):
     key, succ = {}, {}
     for line in chart.split('\n')[1:]:
         line = line.strip()
-        if not line or line.startswith(('subgraph', 'end', '%%', 'classDef', 'class ', 'style', 'direction', 'linkStyle', 'click')):
+        if not line or line.startswith(('subgraph', 'end', '%%', 'classDef', 'class ', 'style', 'direction', 'linkStyle', 'click')) or '~~~' in line:
             continue
         groups = []
         for part in CHART_ARROW.split(line):
@@ -1238,7 +1238,7 @@ def flow_chart_problems(text, steps, flows=None, flow_id=None, phases=()):
         import flow_numbers
         m = FLOW_CHECKS.search(text)
         checks = text[m.end():].split('\n## ', 1)[0] if m else ''
-        return flow_numbers.line_problems(checks) + flow_numbers.intro_problems(checks, {k for k, _ in steps}, flows or {}) + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {})
+        return flow_numbers.line_problems(checks) + flow_numbers.intro_problems(checks, {k for k, _ in steps}, flows or {}) + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {}) + flow_numbers.layout_problems(charts[0])
     edges, boxes = chart_edges(charts[0])
     keys = [k.lower() for k, _ in steps]
     out = []

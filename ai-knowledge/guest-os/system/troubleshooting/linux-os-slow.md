@@ -4,7 +4,7 @@
 - The application team says an application on Linux is slow. They see Linux tools (top, vmstat, iostat, sar), not vSphere or Kubernetes metrics, and they usually do not tell the Guest OS from the VM.
 - First quantify the slowness in counters they can see. The Guest OS is a separate realm: it cannot see the VM's waits, and the VM cannot see Linux's queues.
 - Written for Linux 5.0 and later.
-- Started from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step 2, or from [`vsphere/object-types/vm-folder/vm-folder-slow`](../../../vsphere/object-types/vm-folder/vm-folder-slow.md) for one VM of a folder whose VMs are all slow. It ends with one of two verdicts: the wait is inside Linux, or it points below Linux to the VM.
+- Started from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step 2.1, or from [`vsphere/object-types/vm-folder/vm-folder-slow`](../../../vsphere/object-types/vm-folder/vm-folder-slow.md) for one VM of a folder whose VMs are all slow. It ends with one of two verdicts: the wait is inside Linux, or it points below Linux to the VM.
 
 ## Flow
 ```mermaid
@@ -135,7 +135,7 @@ flowchart TD
 - Memory pressure (`avg10` of the `some` line) above 0 with no swap → compaction, page cache that Linux frees or page cache that Linux reads back: step 5 checks the compaction.
 - One vCPU full of `%soft`, the other vCPUs idle → received packets on one vCPU: step 8. More vCPUs alone do not help, because the packets stay on that vCPU until their receive queues are spread.
 - Disk wait high in Linux, VM disk latency good → the delay is real for the application, but invisible to vSphere.
-- Clock source `tsc`, and an application that reads the time often is still slow → the ESXi host can have stopped using its own TSC. Linux cannot see it. It is a check of the host, in the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md), step 11.
+- Clock source `tsc`, and an application that reads the time often is still slow → the ESXi host can have stopped using its own TSC. Linux cannot see it. It is a check of the host, in the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md), step 4.2.
 - Nothing high in Linux, users still slow → the VM, or a dependency outside the VM: continue in vm-slow.
 
 ## Misconceptions

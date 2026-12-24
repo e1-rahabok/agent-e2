@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md) (step 6), a health check performance step, or an alert.
+- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md) (step 3.3), a health check performance step, or an alert.
 
 ## Flow
 ```mermaid
@@ -19,6 +19,7 @@ flowchart TD
     S26["2.6 Backing device ratio: LUN IOPS against datastore IOPS"]
     S27["2.7 Host storage stack"]
   end
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
   S11 -->|high, or high in the Guest OS only| Cause
   S11 -->|low| TV["Users say the VM is slow"]
   S27 -->|many VMs of one host or datastore| TE["ESXi Storage slow"]

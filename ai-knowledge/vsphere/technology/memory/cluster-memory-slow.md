@@ -20,6 +20,7 @@ flowchart TD
     S26["2.6 Memory tiering on some hosts only"]
     S27["2.7 Swap file location of the hosts"]
   end
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
   S11 -->|not green| S111["1.1.1 What the slow VMs share, and the worst host"]
   S111 -->|one host| TE["ESXi Memory slow"]
   S111 -->|one pool| TR["Resource pool Memory slow"]
