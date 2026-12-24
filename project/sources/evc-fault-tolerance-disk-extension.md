@@ -16,8 +16,11 @@
 - A VM with no EVC mode of its own takes the mode of its cluster or its host at power-on [E2].
 - A running VM keeps its EVC mode when the mode of the cluster is raised. The VM gets the new features only after it is powered off and on. A restart of the Guest OS, or a suspend and resume, is not enough [E3] [E4].
 - The vSphere Client shows the EVC mode of each VM in the column EVC CPU Mode of the VMs tab of a cluster or a host [E4].
+- For a powered-on VM outside an EVC cluster and with no EVC mode of its own, the column shows the mode of the host. The column is empty for a powered-off VM with no EVC mode of its own [E4].
+- The vSphere API has the newest mode of a host in `summary.maxEVCModeKey`: the most capable EVC mode that its hardware and software support [E15]. The VCF vCommunity Adapter publishes it as `vCommunity|Configuration|Max EVC` [E16]. No page that Claude read shows this mode in the vSphere Client.
+- The vSphere API has `runtime.minRequiredEVCModeKey` for a VM: the EVC mode with the fewest features that could admit the VM. The reference calls it a general indicator of the CPU features in use, because the VM can hide more features [E15].
 - Raising the mode of a cluster needs no power-off of the running VMs. Lowering it does [E3].
-- VMware measured the effect once, on ESXi 5.1 with an Intel Westmere host. AES encryption was more than three times faster with the Westmere mode than with the older modes, which hide AES-NI. Video encoding lost a little in the oldest mode. The other workloads (a database, Java, XML parsing) showed no loss [E5].
+- VMware measured the effect once, on ESXi 5.1 with an Intel Westmere host. AES encryption was about three times faster with the Westmere mode than with the older modes, which hide AES-NI. Video encoding lost a little in the oldest mode. The other workloads (a database, Java, XML parsing) showed no loss [E5].
 - The test is old and does not cover the features of newer CPUs. Which software of today loses most is not in this source.
 
 ## Fault Tolerance
@@ -26,7 +29,7 @@
 - The sign: the Primary VM runs slowly while its own host is lightly loaded and has idle CPU time. The host of the Secondary VM is then the one to read [E8].
 - Fault Tolerance adds packet latency, in the order of milliseconds. A logging network under 10 Gbps, or one with a high latency, adds more [E9].
 - The first synchronization copies memory and disks while the VM runs. It can fill the vMotion network for a short time and raise CPU use. It runs when Fault Tolerance is turned on or resumed, when the VM is powered on, and after a failover [E7].
-- DRS does not balance VMs with Fault Tolerance, so some hosts can hold too many of them [E9].
+- DRS does not balance VMs with Fault Tolerance, unless they use legacy Fault Tolerance, so some hosts can hold too many of them [E9].
 - Vendor remedies: move the Secondary VM to a host with less load, turn Fault Tolerance off and on to place its disks on another datastore, or set a CPU reservation on the Primary VM, which applies to both VMs [E9].
 - Performance Best Practices advises care above four VMs with Fault Tolerance, or above eight of their vCPUs, on one host [E7].
 
@@ -51,7 +54,7 @@
 - E2: Read. vSphere 9.1 documentation, p. 654 to 655. Same PDF as E1.
 - E3: Read. vSphere 9.1 documentation, p. 652. Same PDF as E1.
 - E4: Read. vSphere 9.1 documentation, p. 656. https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vcenter-and-host-management/migrating-virtual-machines/cpu-compatibility-and-evc/determine-evc-modes-for-virtual-machines.html
-- E5: Read. VMware, Impact of Enhanced vMotion Compatibility on Application Performance (white paper, ESXi 5.1). https://vmware.com/docs/vmware-vsphere-evc-performance-white-paper
+- E5: Read. VMware, Impact of Enhanced vMotion Compatibility on Application Performance (white paper, ESXi 5.1). https://vmware.com/docs/vmware-vsphere-evc-performance-white-paper (section Conclusion: "about a three times gain")
 - E6: Read. vSphere 9.1 documentation, p. 1996. Same PDF as E1.
 - E7: Read. Performance Best Practices for VMware vSphere 9.1 (revision 20260624), p. 84 to 85. PDF: `project/sources/vsphere-esxi-vcenter-server-91-performance-best-practices.pdf`
 - E8: Read. vSphere 9.1 documentation, p. 2008. Same PDF as E1.
@@ -61,3 +64,5 @@
 - E12: Read through a page summary. Broadcom Community, expansion of eager zeroed virtual disks in 6.0. https://community.broadcom.com/vmware-cloud-foundation/discussion/expansion-of-eager-zeroed-vdisks-in-60-vm-hangs-for-minutes-because-of-zeroed-blocks
 - E13: Search summary. Broadcom KB 452032, normal and excessive snapshot stun times. https://knowledge.broadcom.com/external/article/452032
 - E14: Search summary. Broadcom KB 432796, stun when CPU or memory is added to a running VM. https://knowledge.broadcom.com/external/article/432796
+- E15: Read. vSphere API reference in the Python package pyVmomi 9.1.2.0, types `vim.host.Summary` and `vim.vm.RuntimeInfo`. https://pypi.org/project/pyvmomi/9.1.2.0/
+- E16: Read. VCF vCommunity Adapter, metrics and properties. https://github.com/e1-rahabok/PCM-Adapter/blob/main/docs/reference/metrics-and-properties.md

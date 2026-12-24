@@ -35,7 +35,7 @@
 - Turning Fault Tolerance on, a power-on and a failover each start a full synchronization of memory and disks, which can fill the vMotion network and raise CPU use for a time.
 - Place the Primary VM and the Secondary VM on hosts with similar CPU speed, load and power management settings.
 - A CPU reservation on the Primary VM also applies to the Secondary VM, so both get their CPU cycles.
-- DRS does not balance VMs with Fault Tolerance: spread them over the hosts by hand.
+- DRS does not balance VMs with Fault Tolerance, except VMs with legacy Fault Tolerance: spread them over the hosts by hand.
 
 ## Storage
 - **Virtual disk**:

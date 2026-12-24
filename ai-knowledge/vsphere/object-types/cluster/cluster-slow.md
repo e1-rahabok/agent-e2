@@ -93,7 +93,7 @@ Step 1 comes first. Do steps 2 to 6 in any order, because no step depends on ano
    - Go to → step 11.
 11. EVC mode (ClusterComputeResource).
    - Read the EVC mode of the cluster (Enhanced vMotion Compatibility): Configure, VMware EVC. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), section EVC mode.
-   - Read the newest EVC mode that the CPU of each host supports. The oldest of these modes is the newest mode that the cluster can have.
+   - Read the newest EVC mode that the CPU of each host supports: the property `vCommunity|Configuration|Max EVC` of the host, which the VCF vCommunity Adapter publishes, or `summary.maxEVCModeKey` of the host in the vSphere API. The oldest of these modes is the newest mode that the cluster can have.
    - Compare the EVC mode of the cluster with that mode. The EVC mode of the cluster must not be behind the actual CPU.
    - If the EVC mode of the cluster is behind that mode, raise it. Then power each VM off and on. Reason: a running VM keeps its old mode.
    - If the EVC mode of the cluster equals that mode and some hosts have a newer CPU, the oldest hosts hold the mode down. The VMs on the newer hosts do not see the newer features until the oldest hosts leave the cluster.

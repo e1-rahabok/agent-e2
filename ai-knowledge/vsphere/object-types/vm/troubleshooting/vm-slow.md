@@ -90,8 +90,10 @@ Step 1 comes first. Steps 2 and 3 are independent: do them at the same time. Ste
    - After steps 4 to 11, go to → step 12.
 10. EVC mode (VirtualMachine).
    - Read the EVC mode of the VM (Enhanced vMotion Compatibility): the column EVC CPU Mode in the VMs tab of its cluster or host.
-   - Compare the EVC mode of the VM with the newest EVC mode that the CPU of its host supports. The EVC mode of the VM must not be behind the actual CPU.
-   - If the EVC mode is not behind, EVC is not the cause.
+   - If the column is empty, the VM is powered off and has no EVC mode of its own. Power the VM on, and read the column again.
+   - Read the newest EVC mode that the CPU of its host supports: the property `vCommunity|Configuration|Max EVC` of the host, which the VCF vCommunity Adapter publishes, or `summary.maxEVCModeKey` of the host in the vSphere API.
+   - Compare the two modes. The EVC mode of the VM must not be behind the actual CPU.
+   - If the EVC mode is not behind, EVC is not the cause. A powered-on VM with no EVC mode of its own, outside an EVC cluster, shows the mode of its host.
    - If the EVC mode is behind, the VM does not see the newer CPU features. Only software that uses a hidden feature is slower, such as encryption that needs AES-NI. Ask the application team if the slow software uses such a feature.
    - Reason: EVC hides CPU features. EVC does not lower the CPU frequency, so no CPU counter of the VM shows the loss.
    - If the VM has an EVC mode of its own, raise that mode while the VM is powered off. The mode of the VM cannot be newer than the mode of its cluster.
@@ -244,7 +246,7 @@ steps:
   phase: problem
   kind: setting
   object: VirtualMachine
-  path: runtime.minRequiredEVCModeKey
+  path: EVC CPU Mode (column of the VMs tab; runtime.minRequiredEVCModeKey is the nearest property of the vSphere API)
   compare: the newest EVC mode that the CPU of its host supports (summary.maxEVCModeKey of the host)
   then: {done: 12}
 - step: 11
@@ -315,6 +317,7 @@ source:
   path: project/sources/evc-fault-tolerance-disk-extension.md
 corrections: []
 review_notes:
+- "Step 10: the vSphere API reference calls runtime.minRequiredEVCModeKey a general indicator of the CPU features that the VM uses: the EVC mode with the fewest features that could admit the VM. Compare it with the column EVC CPU Mode in the lab, for a VM with an EVC mode of its own and for a VM that kept an old mode"
 - "Step 13: no source shows the line `Checkpoint_Unstun` for a disk extension; Broadcom KB 452032 and KB 432796 show it for snapshots and a hot add, read as search summaries. Check it on a disk extension in the lab, and open https://knowledge.broadcom.com/external/article/452032"
 - "Step 13: the stun limit of a disk extension is the limit of the vMotion stun time; no vendor document gives one (Q-E2-274)"
 status: draft

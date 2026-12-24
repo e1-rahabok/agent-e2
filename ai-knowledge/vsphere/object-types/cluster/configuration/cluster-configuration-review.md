@@ -19,7 +19,7 @@
 ## EVC mode
 - EVC (Enhanced vMotion Compatibility) makes all the hosts of a cluster show the same CPU features to the VMs, so that vMotion works between CPU generations.
 - The EVC mode of the cluster must not be behind the actual CPU: set the newest mode that all the hosts support. The oldest CPU generation in the cluster sets that limit, because the mode cannot hold a feature that one host lacks.
-- An old EVC mode slows only software that uses a CPU feature that the mode hides. VMware measured AES encryption more than three times faster with a mode that shows AES-NI, a small loss for video encoding in the oldest mode, and no loss for a database, Java and XML parsing (white paper, ESXi 5.1).
+- An old EVC mode slows only software that uses a CPU feature that the mode hides. VMware measured AES encryption about three times faster with a mode that shows AES-NI, a small loss for video encoding in the oldest mode, and no loss for a database, Java and XML parsing (white paper, ESXi 5.1).
 - EVC does not lower the CPU frequency and does not limit the number of cores: a VM still gets the higher speed of a newer host.
 - Raising the EVC mode needs no power-off. A running VM keeps its old mode, and gets the new features only after it is powered off and on. A restart of the Guest OS is not enough.
 - Lowering the EVC mode needs a power-off of the VMs that run with a newer mode.
