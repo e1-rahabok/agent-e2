@@ -174,7 +174,7 @@ answered_with_flow:
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
     entered_from: [vm-slow, vm-health-check, vm-starved-in-drs-cluster, guest-os-cpu-queue-high, esxi-cpu-contention, resource-pool-cpu-contention]
-    hands_off_to: [esxi-cpu-contention, resource-pool-cpu-contention]
+    hands_off_to: [esxi-cpu-contention, resource-pool-cpu-contention, vm-cpu-other-wait]
     examples:
       - VM ACB001 has 12% CPU Ready. Why?
       - CPU Latency is high but Ready is low on this VM. What causes it?
@@ -226,12 +226,12 @@ answered_with_flow:
       - Cluster CPU is low, but VMs wait. What next?
 
   - id: vm-cpu-other-wait
-    question: VM CPU Other Wait is high, and the other CPU counters do not explain the slowness.
+    question: VM CPU Other Wait is high. Is the VM blocked or idle, and what blocks it?
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/vm-other-wait-high
-    entered_from: []
-    hands_off_to: []
+    entered_from: [vm-cpu-contention]
+    hands_off_to: [vm-cpu-contention]
     examples:
       - Other Wait is high on this VM. What is it waiting for?
 
