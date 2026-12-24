@@ -418,3 +418,87 @@ Test scenarios:
 - T-E2-071b (anywhere, manual by QA): QA finds each vendor fact of the new steps in the source note and on the page that the note names.
 - T-E2-071c (anywhere, a fresh reader): the reader follows each new step for each of its outcomes without a guess.
 - T-E2-071d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+
+### R-E2-075 Linux slow finds a memory stall that has no swap, and huge page compaction
+
+Milestone: M4.
+
+Why: Linux can hold an application back on memory while it does not swap. The kernel compacts memory to build a huge page, frees page cache, or reads back a page that it dropped too early. The Guest OS memory flow stopped when it saw no swap, so it missed these stalls.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "add to Linux slow" and "I agree".
+
+- Given the flow Linux is slow and the flow Guest OS memory is under pressure
+- When the slow Guest OS is Linux
+- Then step 1 of the memory flow reads the memory pressure of Linux before the flow can stop, and a memory pressure above 0 continues the flow with no swap
+- And the memory flow says what to read when the kernel gives no pressure stall information
+- And Linux slow has one step for huge page compaction, directly after the memory step, on every path
+- And the step reads a counter that shows that processes stalled for compaction, at two times in the slow period, and the huge page setting that decides which applications stall
+- And the Windows part of the memory flow does not change
+
+Test scenarios:
+- T-E2-075a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the compaction step is missing, when it does not follow the memory step, when a path goes round it, when its counter or its setting is missing, or when step 1 of the memory flow does not read the Linux memory pressure.
+- T-E2-075b (anywhere, manual by QA): QA compares each fact with the Linux kernel documentation and the kernel source.
+- T-E2-075c (anywhere, a fresh reader): the reader follows both flows for a Linux VM with memory pressure and no swap, and reaches the compaction step without a guess.
+- T-E2-075d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower. This scenario covers R-E2-075 to R-E2-078.
+
+
+### R-E2-076 Linux slow checks the network interrupt work of each vCPU
+
+Milestone: M4.
+
+Why: Linux processes received packets in software interrupts, on the vCPU that took the interrupt of the receive queue. One vCPU can be full with this work while the others are idle. The run queue can then stay below the vCPU count, so the CPU step does not open the CPU flow, and no step named this cause.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "Add to Linux slowness".
+
+- Given the flow Linux is slow
+- When its chart and numbered steps are read
+- Then one step checks the network interrupt work, directly after the step on receive drops, on every path, whatever the run queue shows
+- And the step reads the software interrupt time of each vCPU and never only the average of all vCPUs
+- And the step tells network work from other software interrupt work before it names the network
+- And the step gives no limit that no source states
+- And the flow does not name io_uring, because no source links it to this slowness
+
+Test scenarios:
+- T-E2-076a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the step is missing, when it does not follow the receive drops, when a path goes round it, when the reading for each vCPU is missing, or when the flow names io_uring.
+- T-E2-076b (anywhere, manual by QA): QA compares each fact with the Linux kernel documentation, the kernel source and the manual page of mpstat.
+
+
+### R-E2-077 Linux slow checks the audit rules when the system time is high
+
+Milestone: M4.
+
+Why: Linux evaluates each system call rule of the audit system for each system call of every program. Many rules add kernel time to every application, and no wait counter shows it.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "I agree".
+
+- Given the flow Linux is slow
+- When its chart and numbered steps are read
+- Then one step reads the system time and, if the system time is higher than in a normal period, lists the audit rules
+- And the step says that audit rules are a possible cause and no proof, says how to prove it, and leaves the decision to change a rule to the security team
+- And the step stands after the measured waits, on every path
+
+Test scenarios:
+- T-E2-077a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the step is missing, when a path goes round it, when the system time or the list of rules is missing, or when the security team is missing.
+- T-E2-077b (anywhere, manual by QA): QA compares each fact with the manual pages of auditctl and mpstat.
+
+
+### R-E2-078 Linux slow checks the clock source, and ESXi slow searches for a disabled time stamp counter
+
+Milestone: M4.
+
+Why: an application that reads the time often becomes slow when Linux uses another clock source than the time stamp counter (TSC) of the CPU. The same symptom comes from the host when ESXi stops using its TSC as the reference timer. The two checks belong to two objects, so they stand in two flows.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "I agree".
+
+- Given the flow Linux is slow and the flow ESXi host is slow
+- When their chart and numbered steps are read
+- Then Linux slow has one step that reads the clock source of Linux, compares it with `tsc`, and says where Linux writes why it left the TSC
+- And the step is the last one before the verdict, because it reads a setting and the steps before it measure
+- And the log step of ESXi slow searches the vmkernel log for "TSC disabled as reference timer"
+- And Linux slow does not read the ESXi log, because the ESXi host is another object
+- And the metadata of ESXi slow says that the Broadcom article was read only as a search summary, and which ESXi releases it names
+
+Test scenarios:
+- T-E2-078a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the clock step is missing, when a path goes round it, when it is not the last step before the verdict, or when the log step of ESXi slow does not hold the search text.
+- T-E2-078b (anywhere, manual by QA): QA compares each Linux fact with the kernel source and the manual page of the vDSO, and confirms that the unread Broadcom article is marked in the metadata.
