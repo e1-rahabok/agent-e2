@@ -14,7 +14,7 @@ KEY = flow_executor.DOTTED
 PHASE_BRANCH = re.compile(r'→\s*(?:go to\s+)?phase\s+(\d+)\b', re.I)
 STEP_BRANCH = re.compile(rf'→\s*(?:go to\s+)?step\s+({flow_executor.STEP_KEY})\b', re.I)
 STEP_LIST = re.compile(rf'\bsteps?\s+({KEY}(?:(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or|to)\s+)(?:step\s+)?{KEY})*)', re.I)
-ARROW = re.compile(r'\s*(-->|-\.->|==>|---)\s*(?:\|([^|]*)\|)?\s*')
+ARROW = re.compile(r'\s*(--[>-]|-\.->|==>)\s*(?:\|([^|]*)\|)?\s*')
 BOX = re.compile(r'^([A-Za-z_]\w*)\s*[\[({>]+(.*?)[\])}]+$')
 BOX_STEP = re.compile(rf'^({KEY})\.?\s')
 SUBGRAPH = re.compile(r'^subgraph\s+(?:\w+\s*\[\s*)?(.*?)\]?$')

@@ -105,12 +105,13 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S31 -->|one host| T[ESXi host slow]
+  S32 -->|Windows VM| W[Windows is slow]
+  S32 -->|Linux VM| L[Linux is slow]
 ```
 
 - No arrow joins the phases, because no result chooses the next phase.
-- One arrow is left: the result "one host" opens another flow.
-- If a result of 3.1 opened one more step in this flow, that step would be 3.1.1.
+- Two arrows are left. The Guest OS of the slow VM decides which flow opens.
+- If a result of 3.2 opened one more step in this flow, that step would be 3.2.1.
 
 In the `steps` data, step '1.1' reads `phase: entry`, `kind: alarm`; step '2.1' reads `phase: problem`, `kind: metric`, a `metric` and a `test`; step '4.3' reads `phase: closing`, `kind: known-bug`. The `then` of an entry holds its follow-ups and the phases it leads to, as the arrows do.
 
