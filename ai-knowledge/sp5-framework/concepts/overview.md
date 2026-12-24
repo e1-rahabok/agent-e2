@@ -57,28 +57,9 @@
 - Below the pillars: configuration impacts inventory and sustainability (the author's slide of the pillar relations).
 - Security and compliance sit outside the core group: usually another department, with a scope beyond the data centre (building security, work-from-home).
 
-```mermaid
-flowchart TD
-  subgraph PIL["Pillars of Operations"]
-    PE["Performance"]
-    CA["Capacity"]
-    VA["Value<br>Cost | Price"]
-    AV["Availability"]
-    SE["Security"]
-  end
-  CA ==>|"non-linear"| PE
-  VA --> PE
-  VA --> CA
-  AV --> PE
-  AV --> CA
-  AV --> VA
-  SE --> VA
-  CF["Configuration"] --> IN["Inventory"]
-  CF --> SU["Sustainability"]
-  classDef hc fill:#DDF1F3,stroke:#0F7B8A,stroke-width:3px,color:#1B1F24
-  class PE,CA,AV,SE,CF,IN hc
-  linkStyle 0 stroke:#D92D20,stroke-width:4px
-```
+- The drawing is the author's slide, kept as an editable draw.io file: [`images/pillars-of-operations-relationships-diagram.drawio.svg`](../../../images/pillars-of-operations-relationships-diagram.drawio.svg). Position and grouping carry meaning, so no Mermaid chart is drawn for it.
+- Layout, top panel (the pillars, on a light background): Performance on top; below it Capacity on the left and Value (Cost | Price) on the right; below them Availability on the left and Security on the right.
+- Layout, bottom band (not pillars, on a darker background): Inventory on the left and Configuration on the right, level with each other; Sustainability under Configuration.
 - Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Value and Sustainability are not part of it.
 - Inventory gives insight from the movement of the inventory over time. It stays a human-context input and is not a sixth check: VCF Operations does not see the activities in the data center, so it lacks operational context (situational awareness). The AI does not check it.
 - Boxes of the author's slide, with the pillar named Security, as the author ruled: Performance, Capacity, Value (Cost | Price), Availability, Security; below them Inventory, Configuration, Sustainability. Configuration is not a pillar and sits below them with Inventory and Sustainability.
