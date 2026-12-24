@@ -88,6 +88,16 @@ class ReturnLineTest(unittest.TestCase):  # T-E2-068a
         body = 'Return to the parent flow: [`' + self.CHILD + '`](x.md).'
         self.assertTrue(rules_check.return_line_problems(self.CHILD, body, self.FLOWS))
 
+    def test_continue_step_is_the_one_after_the_parallel_group(self):  # T-E2-068c
+        meta = {'steps': [{'step': 1, 'phase': 'entry', 'then': {'cpu': 2}}, {'step': 2, 'phase': 'problem', 'then': {'done': 3}}]}
+        name = rules_check.step_after_parallel(meta, [('1', 'Active alerts (X).'), ('2', 'CPU slow (X).'), ('3', 'Known bugs (X, Y).\n   - Search.')])
+        self.assertEqual(name, 'Known bugs')
+        line = self.LINE + ' Continue there at {}, the step after its parallel checks.'
+        nexts = {self.PARENT: name}
+        self.assertEqual(rules_check.return_line_problems(self.CHILD, line.format('Known bugs'), self.FLOWS, nexts), [])
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, line.format('Active alerts'), self.FLOWS, nexts))
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, self.LINE, self.FLOWS, nexts))
+
     def test_level_2_flow_needs_no_line(self):
         self.assertEqual(rules_check.return_line_problems(self.PARENT, 'text', self.FLOWS), [])
 

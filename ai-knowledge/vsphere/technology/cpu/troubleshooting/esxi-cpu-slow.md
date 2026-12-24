@@ -95,7 +95,7 @@ Steps 1 and 2 run in order. If utilization is high, the cause is load: do step 3
    - If the host has one, check its VM CPU Co-Stop against the rows in `catalog/thresholds-performance`. Reason: VM CPU Co-stop rises with the vCPU count, because a vCPU waits for its siblings. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
    - If a large VM has Ready or Co-stop that is not green, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md) and do its size check.
 
-Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Order rationale
 - The VMs first: the host has no wait of its own, so its VMs score it. A single VM that waits ends the flow here.

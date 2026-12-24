@@ -108,19 +108,20 @@ Test scenarios:
 - T-E2-058b (anywhere, manual review): the author reads each parent flow (cluster, host, pool, datastore, switch) and finds a step that looks for what the affected children share, before the hand-off to a child, and finds no step order that checks depth first or breadth first.
 - T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children.
 
-### R-E2-059 The steps of a Level 2 flow run in one order: the problem, the cause, then logs and the knowledge base
+### R-E2-059 The steps of a Level 2 flow run in one order: the alerts, the problem, the cause, then logs and the knowledge base
 
 Milestone: M4.5.
 
-Why: a cause looked for before the problem is measured has nothing to explain, and a flow whose last steps differ by object cannot be read or run the same way.
+Why: an alert is event based and already analyzed, so it is the easy way to check the past. A cause looked for before the problem is measured has nothing to explain, and a flow whose last steps differ by object cannot be read or run the same way.
 
-Source: DESIGN-2; the author, 2026-12-22. Recorded in the workspace's [2026-12-22-level-2-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-step-order.md).
+Source: DESIGN-2; the author, 2026-12-22. Recorded in the workspace's [2026-12-22-level-2-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-step-order.md). The author, 2026-12-24, on the VM folder slow chart, whose alerts stood at step 3: "shouldn't it start with alert?" Recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md).
 
 The author's ruling (2026-12-22): "For the level 2 drawing, where it is per object, standardize the flow. First steps, determine the problem, the what. This is typically matrix, a set of matrix. It is never an event because the matrix quantifies the problems. 1 step per metric. It can be parallel as the metrics are independent. Once we know the problems, then we can look for the cause. This is where step 2 onwards are. The cause can be settings, can be events, can be property. The last steps are always always the same regardless of object types. We're checking for logs and known bugs, the knowledge base. Obviously the log entries and queries are different for each type, and obviously the KB article query search are different per object." (The author wrote "matrix" where the flow files say metric.)
 
 - Given a Level 2 flow of an object
 - When its steps are written
 - Then its steps follow the order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, the only page that does
+- And step 1 of every Level 2 flow reads the active alerts, and leads to every problem step; in VM slow it leads to the two other entry steps (R-E2-066)
 - And the log files, the keywords and the search terms differ by object type
 
 The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-events-logs-tasks.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-events-logs-tasks.md)): "We classify events into 2: The first one is we know exactly what to search and know their impact. The impact is known and documented. Put these as part of the flow. The second one is a catch all. VMware VCF product changes, and they may add or update events. Human expert is needed to interpret if their impact on performance is real. Put these at the last. Same thing with logs. Make sense?" On the log step of an object with no log: "Yes. Also, vCenter server should have log entries for cluster. I think Folder has no log, only event and task? I'm unsure." On the parallel marker: "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." And: "Other than events, logs, there is also vCenter Tasks and Alerts (vCenter Alarm, VCF Operations Alerts)."
@@ -134,14 +135,14 @@ Claude's reading, pending the author's word. It is not the author's rule until t
 - The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
 
 The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-alerts-and-build.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-alerts-and-build.md)): asked whether an alert is the first cause step, "Yes". Asked whether to keep the 15 problem steps of VM slow, "no limit. Can be 100 if needed." And: "Go ahead and build".
-- So an alert, a vCenter alarm or a VCF Operations alert, is the first cause step, and the number of problem steps has no limit.
+- So the number of problem steps has no limit. The place of the alerts, the first cause step in this answer, is replaced by the 2026-12-24 input above: the alerts are step 1.
 
 The author's answer (2026-12-22, recorded in the workspace's [2026-12-22-expandable-reservation-step.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-expandable-reservation-step.md)): asked whether to add the expandable reservation step to the resource pool flow, "Yes. Expandable reservation is a setting".
 - So resource pool slow has one setting step for the Fixed or Expandable setting of the pool and its parents, after the reservations step.
 
 Test scenarios:
-- T-E2-059b (anywhere, automated, written in project/tools/test_flow_steps.py): a flow whose steps carry `phase` fails the check when a problem step is not a metric, the phases are out of order, the first cause step is not an alarm, or the closing steps do not end with a log search and a known-bug search.
-- T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the metric steps first, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
+- T-E2-059b (anywhere, automated, written in project/tools/test_flow_steps.py): a flow whose steps carry `phase` fails the check when step 1 is not an alarm, a problem step is neither a metric nor a technology flow, the phases are out of order, or the closing steps do not end with a log search and a known-bug search.
+- T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the active alerts at step 1, then the metric steps, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
 
 ### R-E2-060 The parallel metric steps of a flow are marked as one group
 
@@ -153,10 +154,10 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 
 - Given a Level 2 flow with several problem steps
 - When the chart, the numbered steps and the `steps` list are written
-- Then the chart holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
-- And a line before step 1 says that steps 1 to N are independent, are read in any order, and that every result is read before step N+1
-- And each entry of `steps` has a `phase`: `problem`, `cause` or `closing`
-- And the lint fails when the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log search and the known-bug search
+- Then the chart draws an arrow from step 1, the active alerts, to each problem step, holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
+- And a line before step 1 says that step 1 comes first, that steps 2 to N are independent and are read in any order, and that every result is read before step N+1
+- And each entry of `steps` has a `phase`: `entry`, `problem`, `cause` or `closing`
+- And the lint fails when step 1 is not an alarm in the entry phase, the entry phase of a flow other than VM slow holds another step, step 1 does not lead to every problem step, the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, or the closing steps do not end with the log search and the known-bug search
 - And the chart's limit of about 15 nodes counts the Problem group as one node
 
 Test scenarios:
@@ -189,7 +190,7 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 
 Test scenarios:
 - T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
-- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the requirements and their sources.
+- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the four phases, what step 1 is and what the closing steps are, and can name the file that holds the requirements and their sources.
 - T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file, and a ruling with its date also fails in the plan; a line on what the author edits, or a step that waits until the author has answered, passes.
 - T-E2-061d (anywhere, automated, written in project/tools/test_rules_check.py): a cited step that does not exist fails the check, and so does an "Entered from" or "Started from" line that cites a step that does not open the citing flow, including a step that opens no flow; a flow with no `steps` data and a citation with no step number pass.
 - T-E2-061e (anywhere, manual review): QA searches the rule files, the template, the plan and the maps for a second statement of the step order and finds none.
@@ -298,7 +299,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 - And the steps data uses the phase `entry` for steps 1 to 3
 
 Test scenarios:
-- T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in a flow that has an entry phase.
+- T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in VM slow.
 - T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
 
 
@@ -335,4 +336,5 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 
 Test scenarios:
 - T-E2-068a (anywhere, automated by test_rules_check.py): the rules check fails a Level 3 flow with no return line, with two, or with a line that names another Level 3 flow.
+- T-E2-068c (anywhere, automated by test_rules_check.py): the rules check fails a return line that names another step than the one after the parent's parallel group.
 - T-E2-068b (anywhere, manual by QA): read the 14 Level 3 flows; each line names its own object's Level 2 flow and the step that follows that flow's parallel group.

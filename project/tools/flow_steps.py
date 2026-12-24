@@ -121,18 +121,25 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
         out.append(f'steps: `then` of step {a} goes to step {b}, but the numbered step {a} has no "→ step {b}"')
     for a, b in sorted(text_edges - edges):
         out.append(f'steps: the numbered step {a} says "→ step {b}", but `then` of step {a} has no outcome to step {b}')
-    out += phase_problems(entries)
+    out += phase_problems(flow_id, entries)
     out += handoff_problems(flow_id, meta, entries, steps_text, ctx)
     return out
 
 
 PHASES = ('entry', 'problem', 'cause', 'closing')
+VM_SLOW = 'vsphere/object-types/vm/troubleshooting/vm-slow'  # R-E2-066: two more entry steps, more kinds in its parallel group, four closing steps
 
 
-def phase_problems(entries):
-    """R-E2-060: the order of the author's ruling (R-E2-059) as data. A flow whose entries carry `phase` is checked; any entry with it makes it
-    required on all. Order: problem, cause, closing. A problem step is a metric, or a hand-off to the Level 3 flow of one technology (R-E2-061); in a flow with an entry phase it is also a setting or a known-impact event; it leads to the one step after the problem group. The first
-    cause step is an alarm. The closing steps end with a log step and then a known-bug step; the others are events or logs."""
+def targets(entry):
+    return {str(t).lower() for t in (entry.get('then') or {}).values()}
+
+
+def phase_problems(flow_id, entries):
+    """R-E2-060: the step order of a Level 2 flow (project/knowledge-rules/flow-standard.md) as data. A flow whose entries carry `phase` is
+    checked; any entry with it makes it required on all. Order: entry, problem, cause, closing. Step 1 is the active alerts, the only entry
+    step, and leads to every problem step. A problem step is a metric, or a hand-off to the Level 3 flow of one technology (R-E2-061); all
+    lead to one next step. The closing steps end with a log step and then a known-bug step; the others are events.
+    VM slow (R-E2-066) has two more entry steps, takes settings and events in its problem group, and closes with four steps."""
     if not any('phase' in e for e in entries):
         return []
     out = []
@@ -141,40 +148,37 @@ def phase_problems(entries):
             out.append(f'steps: step {e.get("step")} has phase "{e.get("phase")}"; use {", ".join(PHASES)}')
     if out:
         return out
-    ph = [e['phase'] for e in entries]
-    rank = [PHASES.index(p) for p in ph]
+    vm_slow = flow_id == VM_SLOW
+    rank = [PHASES.index(e['phase']) for e in entries]
     if rank != sorted(rank):
-        out.append('steps: the phases must run problem, then cause, then closing')
-    entry = [e for e in entries if e['phase'] == 'entry']
-    problem = [e for e in entries if e['phase'] == 'problem']
-    cause = [e for e in entries if e['phase'] == 'cause']
-    closing = [e for e in entries if e['phase'] == 'closing']
+        out.append('steps: the phases must run entry, then problem, then cause, then closing')
+    entry, problem, closing = ([e for e in entries if e['phase'] == p] for p in ('entry', 'problem', 'closing'))
+    if entries[0]['phase'] != 'entry' or entries[0].get('kind') != 'alarm':
+        out.append('steps: step 1 reads the active alerts: phase entry, kind alarm')
+    entry_kinds = ('alarm', 'metric', 'handoff') if vm_slow else ('alarm',)
     for e in entry:
-        if e.get('kind') not in ('metric', 'handoff', 'alarm'):
-            out.append(f'steps: step {e["step"]} is in the entry phase, so its kind is metric, handoff or alarm, not {e.get("kind")}')
-    # With an entry phase (the author's ruling of 2026-12-23), the parallel group also holds the object's own checks of settings and known events.
-    problem_kinds = ('metric', 'handoff', 'setting', 'event') if entry else ('metric', 'handoff')
+        if e.get('kind') not in entry_kinds:
+            out.append(f'steps: step {e["step"]} is in the entry phase, so its kind is {" or ".join(entry_kinds)}, not {e.get("kind")}')
+    if not vm_slow and len(entry) > 1:
+        out.append('steps: the entry phase holds one step, the active alerts')
+    problem_kinds = ('metric', 'handoff', 'setting', 'event') if vm_slow else ('metric', 'handoff')
     for e in problem:
         if e.get('kind') not in problem_kinds:
             out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is {" or ".join(problem_kinds)}, not {e.get("kind")}')
-    targets = {tuple(sorted({str(t).lower() for t in (e.get('then') or {}).values()})) for e in problem}
-    if len(targets) > 1:
-        out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
     if not problem:
-        out.append('steps: a flow has problem steps first')
-    if entry and not any(e.get('kind') == 'alarm' for e in entry):
-        out.append('steps: a flow with an entry phase reads the active alerts in it: kind alarm')
-    if cause and not entry and cause[0].get('kind') != 'alarm':
-        out.append(f'steps: the first cause step ({cause[0]["step"]}) reads the active alerts: kind alarm')
-    if entry and len(closing) >= 4:
-        # The author's ruling of 2026-12-23: the known first, each in its own step (bugs, events and tasks, logs), then one step for the unknown, which the admin reads.
-        if [e.get('kind') for e in closing[-4:]] != ['known-bug', 'event', 'log', 'unknown']:
-            out.append('steps: in a flow with an entry phase the closing steps are the known bugs, the known events and tasks, the known logs, then the unknown (kind unknown)')
-    elif entry:
-        out.append('steps: a flow with an entry phase ends with four closing steps: known bugs, known events and tasks, known logs, unknown')
+        out.append('steps: a flow has problem steps after the active alerts')
+    if len({tuple(sorted(targets(e))) for e in problem}) > 1:
+        out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
+    parallel = {str(e['step']).lower() for e in problem}
+    if entry and not vm_slow and targets(entry[0]) != parallel:
+        out.append('steps: the active alerts lead to every problem step and to no other step')
+    if vm_slow:
+        # The known first, each in its own step (bugs, events and tasks, logs), then one step for the unknown, which the admin reads.
+        if [e.get('kind') for e in closing] != ['known-bug', 'event', 'log', 'unknown']:
+            out.append('steps: VM slow ends with four closing steps: the known bugs, the known events and tasks, the known logs, then the unknown (kind unknown)')
     elif len(closing) < 3:
         out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
-    if not entry and len(closing) >= 3:
+    else:
         if closing[-1].get('kind') != 'known-bug':
             out.append(f'steps: the last step ({closing[-1]["step"]}) is the known-bug search')
         if closing[-2].get('kind') != 'log':

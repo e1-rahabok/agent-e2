@@ -11,12 +11,14 @@
 ## Flow
 ```mermaid
 flowchart TD
+  S1[1. Active alerts]
   subgraph Problem
-    S1["1. VM Performance (%) of each member"]
-    S2[2. Sub-metric of each member that is not green]
+    S2["2. VM Performance (%) of each member"]
+    S3[3. Sub-metric of each member that is not green]
   end
-  S1 & S2 --> S3[3. Active alerts]
-  S3 --> S4[4. Shared object below the Guest OS]
+  S1 --> S2
+  S1 --> S3
+  S2 & S3 --> S4[4. Shared object below the Guest OS]
   S4 --> S5[5. Shared factor inside the VMs]
   S5 --> H1[Windows is slow]
   S5 --> H2[Linux is slow]
@@ -29,23 +31,23 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 and 2 in any order, because they do not depend on each other. Read both results before you start step 3. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
+Step 1 comes first. Do steps 2 and 3 in any order, because they do not depend on each other. Read both results before you start step 4. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
-1. VM Performance (%) of each member (VirtualMachine).
+1. Active alerts (Folder, VirtualMachine).
+   - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VMs of the folder. A folder has no alert of its own.
+   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Go to → step 2 and → step 3.
+2. VM Performance (%) of each member (VirtualMachine).
    - Read VM Performance (%) of each VM of the folder in the slow period. See [`vsphere/object-types/vm/vm-performance`](../vm/vm-performance.md).
    - Count the VMs of the folder that are not green in the same period. This count is the breadth of the folder, because a folder has no score.
    - If only one VM is not green, the folder is not the cause. Open the flow of that VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
    - If a few VMs are not green and their low sub-metrics are different, the folder is not the cause. Open the same flow for each slow VM.
-   - After steps 1 and 2, go to → step 3.
-2. Sub-metric of each member that is not green (VirtualMachine).
+   - After steps 2 and 3, go to → step 4.
+3. Sub-metric of each member that is not green (VirtualMachine).
    - For each VM that is not green, find the sub-metric that makes its VM Performance (%) low.
    - If all or most of the VMs are not green because of the same sub-metric, look for a shared cause.
    - If every score is green and the users still have slow VMs, the wait is inside the Guest OS.
-   - After steps 1 and 2, go to → step 3.
-3. Active alerts (Folder, VirtualMachine).
-   - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VMs of the folder. A folder has no alert of its own.
-   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
-   - Go to → step 4.
+   - After steps 2 and 3, go to → step 4.
 4. Shared object below the Guest OS (VirtualMachine, HostSystem, Datastore, DistributedVirtualPortgroup, ResourcePool).
    - Write down the host, the datastore, the port group and the resource pool of each slow VM, side by side.
    - If all the slow VMs share one of these objects, and the VMs of the folder that do not use the object are fine, that object is the cause. The folder only contains the VMs. Stop this flow, and open the flow of that object: [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md), [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md) or [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
@@ -83,8 +85,9 @@ Do steps 1 and 2 in any order, because they do not depend on each other. Read bo
    - If no step found a cause, say that the cause is outside vSphere: the application or a dependency.
 
 ## Order rationale
+- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
 - The folder has no counters, so the problem steps read each member: the score, then the sub-metric of each member that is not green. The member list is the symptom's input.
-- Alerts first among the causes, then what the slow VMs share below the Guest OS, then inside it. The folder is where the shared factor is found.
+- After the problem steps, what the slow VMs share below the Guest OS, then what they share inside it. The folder is where the shared factor is found.
 - Tasks come with the events, because a folder has tasks and no event type of its own.
 - Catch-all events, the log and the knowledge base come last, the same for every object. The knowledge base search is unlikely to hit for a folder, and the step says so.
 
@@ -125,25 +128,25 @@ object:
 - VirtualMachine
 steps:
 - step: 1
-  phase: problem
-  kind: metric
-  object: VirtualMachine
-  metric: VM Performance (%)
-  test: {compare: the colour bands of VM Performance (%)}
-  then: {done: 3}
+  phase: entry
+  kind: alarm
+  alarm: Alerts and alarms of the VMs of the folder in the window
+  object: Folder
+  then: {score: 2, sub-metric: 3}
 - step: 2
   phase: problem
   kind: metric
   object: VirtualMachine
   metric: VM Performance (%)
-  test: {compare: the sub-metric rows of VM Performance (%)}
-  then: {done: 3}
+  test: {compare: the colour bands of VM Performance (%)}
+  then: {done: 4}
 - step: 3
-  phase: cause
-  kind: alarm
-  alarm: Alerts and alarms of the VMs of the folder in the window
-  object: Folder
-  then: {otherwise: 4}
+  phase: problem
+  kind: metric
+  object: VirtualMachine
+  metric: VM Performance (%)
+  test: {compare: the sub-metric rows of VM Performance (%)}
+  then: {done: 4}
 - step: 4
   phase: cause
   kind: setting
@@ -209,6 +212,6 @@ source:
 corrections: []
 review_notes:
 - 'To check: the statements that a folder has no resource control and carries only permissions and a grouping rest on the vSphere documentation for folders, https://docs.vmware.com/en/VMware-vSphere/8.0/vsphere-vcenter-esxi-management/GUID-031BDB12-D3B2-4E2D-80E6-604F304B4D0C.html (now redirected to Broadcom TechDocs), read as a search summary only, and on the contrast of a resource pool with a folder in resource-pool-design. Check the folder page of the vSphere 9.1 documentation.'
-- 'To check: step 4 lists the factors the slow VMs of a folder share (patch level, application release, agents, schedule, user surge, outside dependency). The list comes from the author, 2026-12-21, in the workspace record spec/author-input/2026-12-21-vm-folder-slow.md (a folder groups the VMs of one application, so a common problem points to the Guest OS); the individual factors have no vendor page.'
+- 'To check: step 5 lists the factors the slow VMs of a folder share (patch level, application release, agents, schedule, user surge, outside dependency). The list comes from the author, 2026-12-21, in the workspace record spec/author-input/2026-12-21-vm-folder-slow.md (a folder groups the VMs of one application, so a common problem points to the Guest OS); the individual factors have no vendor page.'
 status: draft
 ```

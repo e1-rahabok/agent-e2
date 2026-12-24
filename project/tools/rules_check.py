@@ -1070,19 +1070,29 @@ def check_flows(docs, bad):
             edges, boxes = chart_edges(charts[0]) if charts else (set(), set())
             for msg in flow_steps.problems(i, meta, flow_executor.steps_of(flow_docs[i]), edges, boxes, ctx):
                 bad(f'{KB}/{i}.md', msg)
+    next_step = {i: step_after_parallel(docs[i][0], flow_executor.steps_of(flow_docs[i])) for i in flow_executor.flow_ids(flow_docs)}
     for i in flow_executor.flow_ids(flow_docs):
         for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs))):
             bad(f'{KB}/{i}.md', msg)
-        for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs))):
+        for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs)), next_step):
             bad(f'{KB}/{i}.md', msg)
 
 
 RETURN_LINE = re.compile(r'^Return to the parent flow: \[`([^`]+)`\]', re.M)
+CONTINUE_AT = re.compile(r'^Return to the parent flow: .*? Continue there at (.+?), the step after its parallel checks\.', re.M)
 
 
-def return_line_problems(flow_id, body, flows):
+def step_after_parallel(meta, steps_text):
+    """The name of the step that follows the problem group of a Level 2 flow, without its object types; None when the flow has no such group."""
+    nexts = {str(t) for e in meta.get('steps') or [] if e.get('phase') == 'problem' for t in (e.get('then') or {}).values()}
+    text = dict(steps_text).get(nexts.pop()) if len(nexts) == 1 else None
+    return re.sub(r' \([^()]*\)\.$', '', text.split('\n')[0].strip()) if text else None
+
+
+def return_line_problems(flow_id, body, flows, next_step=None):
     """A Level 3 flow (a technology flow named '<object> <technology> slow', under vsphere/technology/) ends with one line that returns
-    to its Level 2 flow, so the agent can follow back up (R-E2-068). The line names a Level 2 flow of an object type, not a drawn box."""
+    to its Level 2 flow, so the agent can follow back up (R-E2-068). The line names a Level 2 flow of an object type, not a drawn box.
+    `next_step` maps a Level 2 flow to the name of the step after its parallel group, which the line names as the step to continue with."""
     if not (flow_id.startswith('vsphere/technology/') and flow_id.endswith('-slow')):
         return []
     found = RETURN_LINE.findall(body)
@@ -1090,6 +1100,9 @@ def return_line_problems(flow_id, body, flows):
         return [f'a Level 3 flow ends with one line "Return to the parent flow: [`<flow id>`](...)" (R-E2-068); found {len(found)}']
     if found[0] not in flows or '/object-types/' not in found[0]:
         return [f'the return line names {found[0]}, which is not a Level 2 flow of an object type']
+    want, at = (next_step or {}).get(found[0]), CONTINUE_AT.search(body)
+    if want and (not at or at.group(1) != want):
+        return [f'the return line continues at "{at.group(1) if at else "no step"}"; the step after the parallel checks of {found[0]} is "{want}"']
     return []
 
 
