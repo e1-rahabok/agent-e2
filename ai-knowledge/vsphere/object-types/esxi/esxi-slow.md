@@ -8,19 +8,24 @@
 ## Flow
 ```mermaid
 flowchart TD
+  S1[1. Active alerts]
   subgraph Problem
-    S1["1. ESXi Performance (%)"]
-    S2[2. CPU slow]
-    S3[3. Memory slow]
-    S4[4. Storage slow]
-    S5[5. Network slow]
+    S2["2. ESXi Performance (%)"]
+    S3[3. CPU slow]
+    S4[4. Memory slow]
+    S5[5. Storage slow]
+    S6[6. Network slow]
   end
-  S1 & S2 & S3 & S4 & S5 --> S6[6. Active alerts]
-  S2 --> H1[ESXi CPU slow]
-  S3 --> H2[ESXi Memory slow]
-  S4 --> H3[ESXi Storage slow]
-  S5 --> H9[ESXi Network slow]
-  S6 --> S7[7. What the affected VMs share, and the children]
+  S1 --> S2
+  S1 --> S3
+  S1 --> S4
+  S1 --> S5
+  S1 --> S6
+  S2 & S3 & S4 & S5 & S6 --> S7[7. What the affected VMs share, and the children]
+  S3 --> H1[ESXi CPU slow]
+  S4 --> H2[ESXi Memory slow]
+  S5 --> H3[ESXi Storage slow]
+  S6 --> H9[ESXi Network slow]
   S7 --> H4[VM Memory slow]
   S7 --> H5[Resource pool is slow]
   S7 --> H6[Datastore is slow]
@@ -43,27 +48,27 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 to 5 in any order, because no step depends on another. Read all their results before you start step 6. Step 1 reads a metric. Steps 2 to 5 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`.
+Step 1 comes first. Do steps 2 to 6 in any order, because no step depends on another. Read all their results before you start step 7. Step 2 reads a metric. Steps 3 to 6 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`.
 
-1. ESXi Performance (%) (HostSystem).
-   - Read ESXi Performance (%), the score of the host, and its colour band. See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md).
-   - After steps 1 to 5, go to → step 6.
-2. CPU slow (HostSystem).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed and the ESXi CPU Core Utilization. It also checks the other CPU causes.
-   - After steps 1 to 5, go to → step 6.
-3. Memory slow (HostSystem).
-   - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
-   - After steps 1 to 5, go to → step 6.
-4. Storage slow (HostSystem).
-   - Open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md). It reads the worst and the 90th percentile VM Disk Latency, the kernel latency, the device latency and the throughput. It also checks the other storage causes.
-   - After steps 1 to 5, go to → step 6.
-5. Network slow (HostSystem).
-   - Open the flow → [`vsphere/technology/network/esxi-network-slow`](../../technology/network/esxi-network-slow.md). It reads the dropped packets, the error packets and the throughput of each physical adapter. It also checks the network causes.
-   - After steps 1 to 5, go to → step 6.
-6. Active alerts (HostSystem).
+1. Active alerts (HostSystem).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the host, its datastores and its network. Include the hardware alarms.
-   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
-   - Go to → step 7.
+   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Go to → step 2, → step 3, → step 4, → step 5 and → step 6.
+2. ESXi Performance (%) (HostSystem).
+   - Read ESXi Performance (%), the score of the host, and its colour band. See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md).
+   - After steps 2 to 6, go to → step 7.
+3. CPU slow (HostSystem).
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed and the ESXi CPU Core Utilization. It also checks the other CPU causes.
+   - After steps 2 to 6, go to → step 7.
+4. Memory slow (HostSystem).
+   - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
+   - After steps 2 to 6, go to → step 7.
+5. Storage slow (HostSystem).
+   - Open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md). It reads the worst and the 90th percentile VM Disk Latency, the kernel latency, the device latency and the throughput. It also checks the other storage causes.
+   - After steps 2 to 6, go to → step 7.
+6. Network slow (HostSystem).
+   - Open the flow → [`vsphere/technology/network/esxi-network-slow`](../../technology/network/esxi-network-slow.md). It reads the dropped packets, the error packets and the throughput of each physical adapter. It also checks the network causes.
+   - After steps 2 to 6, go to → step 7.
 7. What the affected VMs share, and the children (HostSystem).
    - Before you open another flow, find what the affected VMs share: a resource pool, a datastore or a port group. Many affected VMs (breadth) point to an object that they share.
    - If the affected VMs share one resource pool, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
@@ -95,8 +100,9 @@ Do steps 1 to 5 in any order, because no step depends on another. Read all their
    - If no step found a cause, say that the cause is outside the host.
 
 ## Order rationale
+- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
 - The problem steps are independent: the host score, and one step for each technology. The flow of a technology reads the depth rows (the worst VM) and the breadth rows (the 90th percentile of the VMs) together, with the host speed, utilization, memory state, device latency and adapter errors of that technology.
-- Alerts first among the causes, then the look for what the affected VMs share, before the hand-off to a child flow.
+- After the problem steps, the look for what the affected VMs share, before the hand-off to a child flow.
 - The setting of this host comes next: the host against its peers. The power policy, the BIOS power profile and Hyper-Threading are read in ESXi CPU slow, because they are CPU settings.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
@@ -132,38 +138,38 @@ object:
 - HostSystem
 steps:
 - step: 1
+  phase: entry
+  kind: alarm
+  alarm: Alerts and alarms of the host, its datastores and its network in the window
+  object: HostSystem
+  then: {score: 2, cpu: 3, memory: 4, storage: 5, network: 6}
+- step: 2
   phase: problem
   kind: metric
   object: HostSystem
   metric: ESXi Performance (%)
   test: {compare: the colour bands of ESXi Performance (%)}
-  then: {done: 6}
-- step: 2
-  phase: problem
-  kind: handoff
-  flow: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
-  then: {done: 6}
+  then: {done: 7}
 - step: 3
   phase: problem
   kind: handoff
-  flow: vsphere/technology/memory/esxi-memory-slow
-  then: {done: 6}
+  flow: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+  then: {done: 7}
 - step: 4
   phase: problem
   kind: handoff
-  flow: vsphere/technology/storage/troubleshooting/esxi-storage-slow
-  then: {done: 6}
+  flow: vsphere/technology/memory/esxi-memory-slow
+  then: {done: 7}
 - step: 5
   phase: problem
   kind: handoff
-  flow: vsphere/technology/network/esxi-network-slow
-  then: {done: 6}
+  flow: vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  then: {done: 7}
 - step: 6
-  phase: cause
-  kind: alarm
-  alarm: Alerts and alarms of the host, its datastores and its network in the window
-  object: HostSystem
-  then: {otherwise: 7}
+  phase: problem
+  kind: handoff
+  flow: vsphere/technology/network/esxi-network-slow
+  then: {done: 7}
 - step: 7
   phase: cause
   kind: handoff

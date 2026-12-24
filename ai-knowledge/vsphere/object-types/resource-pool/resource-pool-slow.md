@@ -9,14 +9,16 @@
 ## Flow
 ```mermaid
 flowchart TD
+  S1[1. Active alerts]
   subgraph Problem
-    S1[1. CPU slow]
-    S2[2. Memory slow]
+    S2[2. CPU slow]
+    S3[3. Memory slow]
   end
-  S1 & S2 --> S3[3. Active alerts]
-  S1 --> H1[Resource pool CPU slow]
-  S2 --> H6[Resource pool Memory slow]
-  S3 --> S4[4. What the slow VMs share, and the neighbours]
+  S1 --> S2
+  S1 --> S3
+  S2 & S3 --> S4[4. What the slow VMs share, and the neighbours]
+  S2 --> H1[Resource pool CPU slow]
+  S3 --> H6[Resource pool Memory slow]
   S4 --> H2[VM Memory slow]
   S4 --> H3[ESXi host is slow]
   S4 --> H4[Cluster is slow]
@@ -41,18 +43,18 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 and 2 in any order, because they do not depend on each other. Read both results before you start step 3. Each of the two steps opens the flow of one technology, and that flow reads the metrics of the technology. A resource pool divides only CPU and memory, so this flow has no storage step and no network step.
+Step 1 comes first. Do steps 2 and 3 in any order, because they do not depend on each other. Read both results before you start step 4. Each of the two steps opens the flow of one technology, and that flow reads the metrics of the technology. A resource pool divides only CPU and memory, so this flow has no storage step and no network step.
 
-1. CPU slow (ResourcePool).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md). It reads the VM CPU Ready and VM CPU Co-stop of the VMs in the pool, the CPU Usage of the pool and the spare CPU of the hosts. It also checks the limit, the shares and the other CPU causes.
-   - After steps 1 and 2, go to → step 3.
-2. Memory slow (ResourcePool).
-   - Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md). It reads the memory latency and the ballooned, compressed and swapped memory of the VMs in the pool, and the memory state of their hosts. It also checks the limit, the shares and the other memory causes.
-   - After steps 1 and 2, go to → step 3.
-3. Active alerts (ResourcePool).
+1. Active alerts (ResourcePool).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the pool and its VMs. Include the CPU and memory contention alerts of the resource pool. See [`vsphere/object-types/resource-pool/resource-pool-alerts`](resource-pool-alerts.md).
-   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
-   - Go to → step 4.
+   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Go to → step 2 and → step 3.
+2. CPU slow (ResourcePool).
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md). It reads the VM CPU Ready and VM CPU Co-stop of the VMs in the pool, the CPU Usage of the pool and the spare CPU of the hosts. It also checks the limit, the shares and the other CPU causes.
+   - After steps 2 and 3, go to → step 4.
+3. Memory slow (ResourcePool).
+   - Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md). It reads the memory latency and the ballooned, compressed and swapped memory of the VMs in the pool, and the memory state of their hosts. It also checks the limit, the shares and the other memory causes.
+   - After steps 2 and 3, go to → step 4.
 4. What the slow VMs share, and the neighbours (ResourcePool).
    - Before you open another flow, find what the slow VMs share.
    - If other pools on the same hosts also wait, the host is the cause. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
@@ -109,9 +111,9 @@ Do steps 1 and 2 in any order, because they do not depend on each other. Read bo
    - If no step found a cause, say that the cause is outside the pool.
 
 ## Order rationale
+- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
 - The problem steps are independent: one step for each technology that a pool divides, CPU and memory.
-- Alerts first among the causes: the platform has already reached a conclusion, which is cheaper to read than to rebuild.
-- What the slow VMs share and the neighbours come next, before the pool's own settings.
+- After the problem steps, what the slow VMs share and the neighbours come first, before the pool's own settings.
 - The settings of the pool and its parents follow, one for each: limits, shares, reservations, expandable reservation, structure and Scalable Shares.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
@@ -151,21 +153,21 @@ object:
 - ResourcePool
 steps:
 - step: 1
-  phase: problem
-  kind: handoff
-  flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
-  then: {done: 3}
-- step: 2
-  phase: problem
-  kind: handoff
-  flow: vsphere/technology/memory/resource-pool-memory-slow
-  then: {done: 3}
-- step: 3
-  phase: cause
+  phase: entry
   kind: alarm
   alarm: Alerts and alarms of the pool and its VMs in the window
   object: ResourcePool
-  then: {otherwise: 4}
+  then: {cpu: 2, memory: 3}
+- step: 2
+  phase: problem
+  kind: handoff
+  flow: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
+  then: {done: 4}
+- step: 3
+  phase: problem
+  kind: handoff
+  flow: vsphere/technology/memory/resource-pool-memory-slow
+  then: {done: 4}
 - step: 4
   phase: cause
   kind: handoff

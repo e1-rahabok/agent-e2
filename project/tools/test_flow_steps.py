@@ -138,80 +138,108 @@ class FlowStepsTest(unittest.TestCase):
 
 
 PHASED = [
-    {'step': 1, 'phase': 'problem', 'kind': 'metric', 'object': 'VirtualMachine', 'metric': 'CPU Ready', 'test': 'row-1', 'then': {'done': 3}},
-    {'step': 2, 'phase': 'problem', 'kind': 'metric', 'object': 'VirtualMachine', 'metric': 'CPU Ready', 'test': 'row-1', 'then': {'done': 3}},
-    {'step': 3, 'phase': 'cause', 'kind': 'alarm', 'alarm': 'any', 'object': 'VirtualMachine', 'then': {'any': 4}},
-    {'step': 4, 'phase': 'closing', 'kind': 'event', 'object': 'VirtualMachine', 'window': 'w', 'search': 'x', 'then': {'any': 5}},
-    {'step': 5, 'phase': 'closing', 'kind': 'log', 'file': 'f', 'object': 'VirtualMachine', 'keywords': 'k', 'unlikely': True, 'then': {'any': 6}},
-    {'step': 6, 'phase': 'closing', 'kind': 'known-bug', 'terms': 't', 'source': 's', 'then': {'none': 'end'}},
+    {'step': 1, 'phase': 'entry', 'kind': 'alarm', 'alarm': 'any', 'object': 'VirtualMachine', 'then': {'a': 2, 'b': 3}},
+    {'step': 2, 'phase': 'problem', 'kind': 'metric', 'object': 'VirtualMachine', 'metric': 'CPU Ready', 'test': 'row-1', 'then': {'done': 4}},
+    {'step': 3, 'phase': 'problem', 'kind': 'metric', 'object': 'VirtualMachine', 'metric': 'CPU Ready', 'test': 'row-1', 'then': {'done': 4}},
+    {'step': 4, 'phase': 'cause', 'kind': 'setting', 'object': 'VirtualMachine', 'path': 'p', 'expected': 'e', 'then': {'any': 5}},
+    {'step': 5, 'phase': 'closing', 'kind': 'event', 'object': 'VirtualMachine', 'window': 'w', 'search': 'x', 'then': {'any': 6}},
+    {'step': 6, 'phase': 'closing', 'kind': 'log', 'file': 'f', 'object': 'VirtualMachine', 'keywords': 'k', 'unlikely': True, 'then': {'any': 7}},
+    {'step': 7, 'phase': 'closing', 'kind': 'known-bug', 'terms': 't', 'source': 's', 'then': {'none': 'end'}},
 ]
 PHASED_CHART = """flowchart TD
-  S1[1. CPU Ready A] & S2[2. CPU Ready B] --> S3[3. Alerts]
-  S3 --> S4[4. Events]
-  S4 --> S5[5. Log]
-  S5 --> S6[6. Known bug]
+  S1[1. Alerts] --> S2[2. CPU Ready A]
+  S1 --> S3[3. CPU Ready B]
+  S2 & S3 --> S4[4. Setting]
+  S4 --> S5[5. Events]
+  S5 --> S6[6. Log]
+  S6 --> S7[7. Known bug]
 """
-PHASED_TEXT = [('1', 'CPU Ready (VirtualMachine). → step 3.'), ('2', 'CPU Ready (VirtualMachine). → step 3.'), ('3', 'Alerts. → step 4.'),
-               ('4', 'Events. → step 5.'), ('5', 'Log. → step 6.'), ('6', 'Known bug.')]
+PHASED_TEXT = [('1', 'Alerts. → step 2 and → step 3.'), ('2', 'CPU Ready (VirtualMachine). → step 4.'), ('3', 'CPU Ready (VirtualMachine). → step 4.'),
+               ('4', 'Setting. → step 5.'), ('5', 'Events. → step 6.'), ('6', 'Log. → step 7.'), ('7', 'Known bug.')]
 
 
-class PhaseTest(unittest.TestCase):  # T-E2-060a
+class PhaseTest(unittest.TestCase):  # T-E2-059b, T-E2-060a
     def run_phased(self, steps):
         return run(steps, text=PHASED_TEXT, chart=PHASED_CHART)
+
+    def fails_with(self, steps, words):
+        msgs = self.run_phased(steps)
+        self.assertTrue(any(words in m for m in msgs), msgs)
 
     def test_phased_flow_passes(self):
         self.assertEqual(self.run_phased(copy.deepcopy(PHASED)), [])
 
+    def test_step_1_must_be_the_alerts(self):
+        s = copy.deepcopy(PHASED)
+        s[0].update({'kind': 'metric', 'metric': 'CPU Ready', 'test': 'row-1'})
+        self.fails_with(s, 'step 1 reads the active alerts')
+
+    def test_metrics_before_the_alerts_fail(self):  # the order the seven flows had
+        s = [dict(PHASED[1], step=1, then={'done': 3}), dict(PHASED[2], step=2, then={'done': 3}),
+             dict(PHASED[0], step=3, phase='cause', then={'any': 4})] + copy.deepcopy(PHASED[3:])
+        self.fails_with(s, 'step 1 reads the active alerts')
+
+    def test_alerts_lead_to_every_problem_step(self):
+        s = copy.deepcopy(PHASED)
+        s[0]['then'] = {'a': 2}
+        self.fails_with(s, 'lead to every problem step')
+
+    def test_problem_steps_lead_to_one_next_step(self):
+        s = copy.deepcopy(PHASED)
+        s[1]['then'] = {'done': 5}
+        self.fails_with(s, 'the same next step')
+
     def test_problem_step_must_be_metric(self):
         s = copy.deepcopy(PHASED)
-        s[1].update({'kind': 'event', 'search': 'x', 'object': 'VirtualMachine', 'window': 'w'})
-        self.assertTrue(any('problem phase' in m for m in self.run_phased(s)))
+        s[2].update({'kind': 'event', 'search': 'x', 'object': 'VirtualMachine', 'window': 'w'})
+        self.fails_with(s, 'problem phase')
 
     def test_problem_step_may_be_a_handoff_to_a_technology_flow(self):  # R-E2-061
         s = copy.deepcopy(PHASED)
-        s[1] = {'step': 2, 'phase': 'problem', 'kind': 'handoff', 'flow': 'esxi-flow', 'relationship': 'vm-esxi', 'then': {'done': 3}}
+        s[2] = {'step': 3, 'phase': 'problem', 'kind': 'handoff', 'flow': 'esxi-flow', 'relationship': 'vm-esxi', 'then': {'done': 4}}
         text = list(PHASED_TEXT)
-        text[1] = ('2', 'CPU slow. Open the flow → `esxi-flow`. → step 3.')
+        text[2] = ('3', 'CPU slow. Open the flow → `esxi-flow`. → step 4.')
         self.assertEqual(run(s, text=text, chart=PHASED_CHART), [])
 
-    def test_setting_in_problem_phase_needs_an_entry_phase(self):  # author's ruling of 2026-12-23
+    def test_setting_in_problem_phase_only_in_vm_slow(self):  # T-E2-066a
         s = copy.deepcopy(PHASED)
-        s[1] = {'step': 2, 'phase': 'problem', 'kind': 'setting', 'object': 'VirtualMachine', 'path': 'p', 'compare': 'c', 'then': {'done': 3}}
-        self.assertTrue(any('problem phase' in m for m in self.run_phased(s)))
+        s[2] = {'step': 3, 'phase': 'problem', 'kind': 'setting', 'object': 'VirtualMachine', 'path': 'p', 'compare': 'c', 'then': {'done': 4}}
+        self.fails_with(s, 'problem phase')
+        self.assertFalse(any('problem phase' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
 
-    def test_entry_phase_takes_only_metric_handoff_or_alarm(self):
+    def test_entry_phase_holds_only_the_alerts(self):
         s = copy.deepcopy(PHASED)
-        s[0]['phase'] = 'entry'
-        s[0].update({'kind': 'event', 'search': 'x', 'window': 'w'})
-        self.assertTrue(any('entry phase' in m for m in self.run_phased(s)))
+        s[1]['phase'] = 'entry'
+        self.fails_with(s, 'entry phase')
+        self.assertFalse(any('entry phase' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
 
-    def test_entry_flow_closes_with_known_bug_then_unknown(self):  # author's ruling of 2026-12-23
+    def test_entry_phase_of_vm_slow_takes_no_event(self):
         s = copy.deepcopy(PHASED)
-        for e in s[:2]:
-            e['phase'] = 'entry'
-        s[0].update({'kind': 'alarm', 'alarm': 'any', 'then': {'any': 2}})
-        s[0].pop('metric'); s[0].pop('test')
-        self.assertTrue(any('four closing steps' in m for m in self.run_phased(s)))
+        s[1].update({'phase': 'entry', 'kind': 'event'})
+        self.assertTrue(any('entry phase' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
+
+    def test_vm_slow_closes_with_the_known_then_the_unknown(self):  # R-E2-066
+        s = copy.deepcopy(PHASED)
+        self.assertTrue(any('four closing steps' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
+        s[4:] = [{'step': n, 'phase': 'closing', 'kind': k} for n, k in enumerate(('known-bug', 'event', 'log', 'unknown'), 5)]
+        self.assertEqual(flow_steps.phase_problems(flow_steps.VM_SLOW, s), [])
+        self.assertTrue(flow_steps.phase_problems('vm-flow', s))
 
     def test_cause_before_problem_fails(self):
         s = copy.deepcopy(PHASED)
-        s[0]['phase'] = 'cause'
-        self.assertTrue(any('problem, then cause' in m for m in self.run_phased(s)))
-
-    def test_first_cause_must_be_alarm(self):
-        s = copy.deepcopy(PHASED)
-        s[2].update({'kind': 'setting', 'path': 'p', 'expected': 'e'})
-        self.assertTrue(any('active alerts' in m for m in self.run_phased(s)))
+        s[1]['phase'] = 'cause'
+        self.fails_with(s, 'problem, then cause')
 
     def test_closing_order(self):
         s = copy.deepcopy(PHASED)
-        s[4]['kind'], s[5]['kind'] = 'known-bug', 'log'
-        self.assertTrue(any('known-bug search' in m or 'log search' in m for m in self.run_phased(s)))
+        s[5]['kind'], s[6]['kind'] = 'known-bug', 'log'
+        self.fails_with(s, 'the last step (7) is the known-bug search')
+        self.fails_with(s, 'the step before the last (6) is the log search')
 
     def test_phase_on_some_entries_only(self):
         s = copy.deepcopy(PHASED)
-        del s[0]['phase']
-        self.assertTrue(any('phase "None"' in m for m in self.run_phased(s)))
+        del s[1]['phase']
+        self.fails_with(s, 'phase "None"')
 
 
 if __name__ == '__main__':

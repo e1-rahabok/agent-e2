@@ -11,18 +11,26 @@
 ## Flow
 ```mermaid
 flowchart TD
+  S1[1. Active alerts]
   subgraph Problem
-    S1[1. Dropped packets of the switch]
-    S2[2. Drops per port]
-    S3[3. Drops per link aggregation group]
-    S4[4. Multicast and broadcast share]
-    S5[5. Throughput per port group]
-    S6[6. Packet rate per port group]
-    S7[7. vmnic dropped packets per host]
-    S8[8. vmnic throughput per host]
+    S2[2. Dropped packets of the switch]
+    S3[3. Drops per port]
+    S4[4. Drops per link aggregation group]
+    S5[5. Multicast and broadcast share]
+    S6[6. Throughput per port group]
+    S7[7. Packet rate per port group]
+    S8[8. vmnic dropped packets per host]
+    S9[9. vmnic throughput per host]
   end
-  S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 --> S9[9. Active alerts]
-  S9 --> S10[10. Technology flows and the neighbours]
+  S1 --> S2
+  S1 --> S3
+  S1 --> S4
+  S1 --> S5
+  S1 --> S6
+  S1 --> S7
+  S1 --> S8
+  S1 --> S9
+  S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 --> S10[10. Technology flows and the neighbours]
   S10 --> H1[Port group is slow]
   S10 --> H2[ESXi host is slow]
   S10 --> S11[11. Network I/O Control]
@@ -41,42 +49,42 @@ flowchart TD
 ```
 
 ## Checks, in order
-Do steps 1 to 8 in any order, because no step depends on another. Read all their results before you start step 9. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
+Step 1 comes first. Do steps 2 to 9 in any order, because no step depends on another. Read all their results before you start step 10. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
-1. Dropped packets of the switch (VmwareDistributedVirtualSwitch).
+1. Active alerts (VmwareDistributedVirtualSwitch).
+   - Read the vCenter alarms and the VCF Operations alerts of the slow period on the switch, its port groups and its hosts.
+   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Go to → step 2, → step 3, → step 4, → step 5, → step 6, → step 7, → step 8 and → step 9.
+2. Dropped packets of the switch (VmwareDistributedVirtualSwitch).
    - Read the dropped packets of the whole switch in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the switch. See [`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md).
    - The total of the switch can hide one port that drops many packets.
-   - After steps 1 to 8, go to → step 9.
-2. Drops per port (VmwareDistributedVirtualSwitch).
+   - After steps 2 to 9, go to → step 10.
+3. Drops per port (VmwareDistributedVirtualSwitch).
    - Read the transmit and receive drops of each distributed port in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope.
    - If only the VMs of one host have drops, the problem is in that host.
-   - After steps 1 to 8, go to → step 9.
-3. Drops per link aggregation group (VmwareDistributedVirtualSwitch).
+   - After steps 2 to 9, go to → step 10.
+4. Drops per link aggregation group (VmwareDistributedVirtualSwitch).
    - Read the drops of each link aggregation group in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope.
-   - After steps 1 to 8, go to → step 9.
-4. Multicast and broadcast share (VmwareDistributedVirtualSwitch).
+   - After steps 2 to 9, go to → step 10.
+5. Multicast and broadcast share (VmwareDistributedVirtualSwitch).
    - Read the packets in Distributed Switch Packets (switch, port and LAG). Calculate the share of the multicast and broadcast packets. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
    - If the share is high, it explains receive drops and wasted CPU on every VM of the broadcast domain.
-   - After steps 1 to 8, go to → step 9.
-5. Throughput per port group (VmwareDistributedVirtualSwitch).
+   - After steps 2 to 9, go to → step 10.
+6. Throughput per port group (VmwareDistributedVirtualSwitch).
    - Read VM Network Throughput. Add the throughput of the distributed ports of the VMs, for each port group, in the slow period.
    - If one port group carries most of the load, that port group is the villain. The port groups that drop packets at the same time are the victims. See [`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network.
    - The throughput that a port group gets depends on the other traffic on the same uplinks. Include the vMotion, vSAN and storage traffic of the hosts. See [`vsphere/technology/network/concepts/network-characteristics`](../../technology/network/concepts/network-characteristics.md), section No fixed upper limit.
-   - After steps 1 to 8, go to → step 9.
-6. Packet rate per port group (VmwareDistributedVirtualSwitch).
+   - After steps 2 to 9, go to → step 10.
+7. Packet rate per port group (VmwareDistributedVirtualSwitch).
    - Read the packet rate of each port group in Distributed Switch Packets (switch, port and LAG), in the slow period.
-   - After steps 1 to 8, go to → step 9.
-7. vmnic dropped packets per host (HostSystem).
+   - After steps 2 to 9, go to → step 10.
+8. vmnic dropped packets per host (HostSystem).
    - Read ESXi Network Packets Dropped for each vmnic, on each host of the switch. See [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md). The limit is the row `HostSystem/ESXi Bad Network Packets`.
-   - After steps 1 to 8, go to → step 9.
-8. vmnic throughput per host (HostSystem).
+   - After steps 2 to 9, go to → step 10.
+9. vmnic throughput per host (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
    - If the switch has link aggregation groups, read the counters of each group. They show if the traffic spreads over the uplinks of the group. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
-   - After steps 1 to 8, go to → step 9.
-9. Active alerts (VmwareDistributedVirtualSwitch).
-   - Read the vCenter alarms and the VCF Operations alerts of the slow period on the switch, its port groups and its hosts.
-   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
-   - Go to → step 10.
+   - After steps 2 to 9, go to → step 10.
 10. Technology flows (VmwareDistributedVirtualSwitch).
    - If one port group is much worse than the others, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
    - If only the VMs of one host are slow, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
@@ -128,8 +136,9 @@ Do steps 1 to 8 in any order, because no step depends on another. Read all their
    - If no step found a cause, say that the cause is outside the switch: the physical network.
 
 ## Order rationale
+- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
 - The drops, the load of the port groups and the uplinks are the problem steps. Each reads one metric and the steps are independent.
-- Alerts first among the causes, then the technology flows and the look for what the port groups share.
+- After the problem steps, the technology flows and the look for what the port groups share.
 - Switch controls come first among the settings: Network I/O Control and traffic shaping explain throughput flat at a round number. The version, MTU, link aggregation groups, security policy and unused port groups follow.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
@@ -167,67 +176,67 @@ object:
 - VmwareDistributedVirtualSwitch
 steps:
 - step: 1
-  phase: problem
-  kind: metric
+  phase: entry
+  kind: alarm
+  alarm: Alerts and alarms of the switch, its port groups and its hosts in the window
   object: VmwareDistributedVirtualSwitch
-  metric: Distributed Switch Packets Dropped (switch, port and LAG)
-  test: {compare: the packets of the switch}
-  then: {done: 9}
+  then: {switch-drops: 2, port-drops: 3, lag-drops: 4, multicast: 5, throughput: 6, packet-rate: 7, vmnic-drops: 8, vmnic-throughput: 9}
 - step: 2
   phase: problem
   kind: metric
   object: VmwareDistributedVirtualSwitch
   metric: Distributed Switch Packets Dropped (switch, port and LAG)
-  test: {compare: the packets of the same port}
-  then: {done: 9}
+  test: {compare: the packets of the switch}
+  then: {done: 10}
 - step: 3
   phase: problem
   kind: metric
   object: VmwareDistributedVirtualSwitch
   metric: Distributed Switch Packets Dropped (switch, port and LAG)
-  test: {compare: the packets of the same group}
-  then: {done: 9}
+  test: {compare: the packets of the same port}
+  then: {done: 10}
 - step: 4
+  phase: problem
+  kind: metric
+  object: VmwareDistributedVirtualSwitch
+  metric: Distributed Switch Packets Dropped (switch, port and LAG)
+  test: {compare: the packets of the same group}
+  then: {done: 10}
+- step: 5
   phase: problem
   kind: metric
   object: VmwareDistributedVirtualSwitch
   metric: Distributed Switch Packets (switch, port and LAG)
   test: {compare: the unicast packets of the switch}
-  then: {done: 9}
-- step: 5
+  then: {done: 10}
+- step: 6
   phase: problem
   kind: metric
   object: VmwareDistributedVirtualSwitch
   metric: VM Network Throughput
   test: {compare: the other port groups of the switch}
-  then: {done: 9}
-- step: 6
+  then: {done: 10}
+- step: 7
   phase: problem
   kind: metric
   object: VmwareDistributedVirtualSwitch
   metric: Distributed Switch Packets (switch, port and LAG)
   test: {compare: the other port groups of the switch}
-  then: {done: 9}
-- step: 7
+  then: {done: 10}
+- step: 8
   phase: problem
   kind: metric
   object: HostSystem
   metric: ESXi Network Packets Dropped
   test: HostSystem/ESXi Bad Network Packets
-  then: {done: 9}
-- step: 8
+  then: {done: 10}
+- step: 9
   phase: problem
   kind: metric
   object: HostSystem
   metric: ESXi Network Throughput and Packets
   test: {compare: the link speed of the vmnic}
-  then: {done: 9}
-- step: 9
-  phase: cause
-  kind: alarm
-  alarm: Alerts and alarms of the switch, its port groups and its hosts in the window
-  object: VmwareDistributedVirtualSwitch
-  then: {otherwise: 10}
+  then: {done: 10}
 - step: 10
   phase: cause
   kind: handoff
@@ -336,7 +345,7 @@ source:
   document: Knowledge base
 corrections: []
 review_notes:
-- 'To check: step 5 reads the throughput of a port group from the distributed ports of its VMs, because vCenter keeps no counters on the port group. The reading of villains and victims comes from the Level 1 arrow of the switch to the port group; no vendor page was used.'
+- 'To check: step 6 reads the throughput of a port group from the distributed ports of its VMs, because vCenter keeps no counters on the port group. The reading of villains and victims comes from the Level 1 arrow of the switch to the port group; no vendor page was used.'
 - 'To check: step 11 lists the review of the network configuration; the order of the checks has no vendor page.'
 status: draft
 ```

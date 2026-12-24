@@ -72,7 +72,7 @@ flowchart TD
    - Compare the datastore where each host keeps the swap files of its VMs. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
    - If a host keeps them on a slower datastore than its peers, each swap-in on that host is a longer wait.
 
-Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at Active alerts, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Order rationale
 - The VMs' wait first, because it scores the cluster.

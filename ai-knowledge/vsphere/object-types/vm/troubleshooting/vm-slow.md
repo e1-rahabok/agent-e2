@@ -55,7 +55,7 @@ Step 1 comes first. Steps 2 and 3 are independent: do them in any order and read
 
 1. Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VM, its host and its datastores.
-   - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
+   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
    - An alert on the VM is a symptom. Its text can name the cause.
    - Go to → step 2 and → step 3.
 2. Guest OS flows (VirtualMachine).
