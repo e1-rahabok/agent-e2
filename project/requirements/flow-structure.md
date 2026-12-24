@@ -374,7 +374,7 @@ Milestone: M4.
 
 Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flow read only waits, so an administrator could finish it and never learn that VBS was on. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
 
-Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."; and in [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "I agree", to a list whose third item adds VBS to the Windows configuration review.
 
 - Given the flow Windows is slow
 - When its chart and numbered steps are read
@@ -384,6 +384,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the step says that VBS that is on is a possible cause and no proof, says how to prove it, and gives no figure for the slowdown
 - And the step gives the order to turn VBS off: in Windows first, then in vSphere, with the security team's decision
 - And each fact names its Broadcom or Microsoft document in the metadata of the file
+- And the Guest OS configuration review lists VBS as a setting to check and links the flow for the steps
 - And Linux slow does not change
 
 Test scenarios:
