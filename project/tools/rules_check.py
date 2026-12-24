@@ -324,7 +324,7 @@ def main():
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_attributions({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
-    check_one_owner_of_step_order(bad)
+    check_step_citations({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -961,23 +961,33 @@ def check_attributions(docs, bad):
             bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
 
 
-STANDARD_FILE = 'project/knowledge-rules/flow-standard.md'
-RESTATED_ORDER = re.compile(r"\b(?:problem|cause|closing) (?:phase|steps?)\b|\bfirst cause step\b|\balerts? first\b|\bfirst steps? (?:determine|measure)\b", re.I)
+STEP_CITATION = re.compile(r"\[`([^`]+)`\]\([^)]*\)(?:,? \(?step (\d+)\b)")
 
 
-def restated_order_problems(text):
-    """Lines of a rule file or template that restate the step order of a Level 2 flow, which only STANDARD_FILE states (R-E2-061)."""
-    return [(n, line.strip()[:90]) for n, line in enumerate(LINK_TARGET.sub(']', text).split('\n'), 1) if RESTATED_ORDER.search(line)]
+def step_citation_problems(doc_id, body, steps_of):
+    """A knowledge file that cites a step of a flow, "[`flow id`](path), step N" or "[`flow id`](path) (step N)", cites a step that exists,
+    and when the cited step hands off to flows, the citing file is one of them. `steps_of` maps a flow id to its `steps` data (R-E2-061).
+    Only the step number is checked: a step order written in other words is a review matter, not a lint one."""
+    out = []
+    for flow, n in STEP_CITATION.findall(body):
+        steps = steps_of.get(flow)
+        if not steps:
+            continue
+        step = next((s for s in steps if str(s.get('step')) == n), None)
+        if step is None:
+            out.append(f'cites step {n} of {flow}, which has no step {n}')
+            continue
+        targets = ([step['flow']] if step.get('flow') else []) + [h.get('flow') for h in step.get('handoffs') or []]
+        if targets and doc_id not in targets:
+            out.append(f'cites step {n} of {flow}, which opens {", ".join(targets)} and not {doc_id}')
+    return out
 
 
-def check_one_owner_of_step_order(bad):
-    """Rule files and templates link to flow-standard.md for the order of the steps; they do not copy it."""
-    for g in RULE_FILES:
-        for p in sorted(glob.glob(g)):
-            if p.replace('\\', '/') == STANDARD_FILE:
-                continue
-            for n, line in restated_order_problems(open(p, encoding='utf-8').read()):
-                bad(p, f'line {n} restates the step order of a Level 2 flow ("{line}"): link to {STANDARD_FILE}, the only page that states it')
+def check_step_citations(docs, bad):
+    steps_of = {i: fm['steps'] for i, (fm, _) in docs.items() if isinstance(fm.get('steps'), list)}
+    for i, (_, body) in docs.items():
+        for msg in step_citation_problems(i, body, steps_of):
+            bad(f'{KB}/{i}.md', msg)
 
 
 COPYING_TITLE = 'Copying Agent E2'

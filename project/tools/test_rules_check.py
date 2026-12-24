@@ -92,14 +92,25 @@ class ReturnLineTest(unittest.TestCase):  # T-E2-068a
         self.assertEqual(rules_check.return_line_problems(self.PARENT, 'text', self.FLOWS), [])
 
 
-class OneOwnerOfStepOrderTest(unittest.TestCase):  # T-E2-061d
-    def test_restated_order_fails(self):
-        for line in ['The first steps determine the problem.', 'Alerts first, then settings.', 'The closing steps are the same.', 'The first cause step is an alarm.']:
-            self.assertTrue(rules_check.restated_order_problems(line), line)
+class StepCitationTest(unittest.TestCase):  # T-E2-061d
+    STEPS = {'vm/vm-slow': [{'step': 2, 'flow': 'guest/windows', 'handoffs': [{'flow': 'guest/linux'}]}, {'step': 3, 'metric': 'VM Performance (%)'}]}
 
-    def test_a_link_and_plain_text_pass(self):
-        self.assertEqual(rules_check.restated_order_problems('The order is in [the standard](flow-standard.md).'), [])
-        self.assertEqual(rules_check.restated_order_problems('A flow has one step for each setting.'), [])
+    def check(self, doc_id, text):
+        return rules_check.step_citation_problems(doc_id, text, self.STEPS)
+
+    def test_a_step_that_opens_the_citing_flow_passes(self):
+        self.assertEqual(self.check('guest/linux', 'Started from [`vm/vm-slow`](../vm-slow.md), step 2, or from a folder.'), [])
+        self.assertEqual(self.check('guest/windows', 'Entered from [`vm/vm-slow`](x.md) (step 2), an alert.'), [])
+
+    def test_a_step_that_opens_another_flow_fails(self):
+        self.assertTrue(self.check('guest/other', 'Started from [`vm/vm-slow`](x.md), step 2.'))
+
+    def test_a_missing_step_fails(self):
+        self.assertTrue(self.check('guest/linux', 'Started from [`vm/vm-slow`](x.md), step 7.'))
+
+    def test_a_flow_with_no_steps_data_and_a_citation_with_no_number_pass(self):
+        self.assertEqual(self.check('a', 'See [`other/flow`](x.md), step 4.'), [])
+        self.assertEqual(self.check('a', 'See [`vm/vm-slow`](x.md) for the order.'), [])
 
 
 class LinkCheckTest(unittest.TestCase):

@@ -129,8 +129,7 @@ The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-
 Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
 - The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
 - A vCenter task follows the same split as an event: known impact in the flow, catch-all at the end.
-- The closing order is: catch-all events and tasks, catch-all logs, then the knowledge base.
-- The order of the cause steps after the alerts is: technology flows, what the affected children share, settings and properties, then events, tasks and logs of known impact.
+- The closing order and the order of the cause steps are in [flow-standard.md](../knowledge-rules/flow-standard.md).
 - The rebuilt order of the eight flows is the proposal `proposals/2026-12-22-level-2-rebuilt-step-order.md` in the project files, built on the author's go-ahead (see below).
 - The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
 
@@ -185,11 +184,15 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - And it states each rule as a rule in force, with no date, no name of who ruled it and no quote, and links to these requirements, which hold the sources
 - And the rules check fails a rule file, a template, the plan or the body of a knowledge file that says who ruled something or gives the date of a ruling; any date fails in a rule file or a template, and other dates pass in the plan
 - And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
+- And it is the only page that states the order of the steps; the other rule files, the template and the plan link to it, and a reviewer checks that
+- And the rules check fails a knowledge file that cites a step of a flow, by a link to the flow followed by "step N", when the flow has no step N or when step N opens another flow than the citing file
 
 Test scenarios:
 - T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
 - T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the requirements and their sources.
 - T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file, and a ruling with its date also fails in the plan; a line on what the author edits, or a step that waits until the author has answered, passes.
+- T-E2-061d (anywhere, automated, written in project/tools/test_rules_check.py): a cited step that does not exist, or that opens another flow, fails the check; a flow with no `steps` data and a citation with no step number pass.
+- T-E2-061e (anywhere, manual review): QA searches the rule files, the template, the plan and the maps for a second statement of the step order and finds none.
 
 ### R-E2-062 A Level 3 flow is named by its object, its technology and "slow"
 
@@ -218,7 +221,7 @@ Milestone: M4.5.
 
 Why: a Level 2 flow opens one technology flow for each technology of its object. Five of those flows did not exist, and five stopped after a few metric checks, with no causes, events, logs or known bugs. The author reviews the facts in one document before reading the charts.
 
-Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams."
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "So Level 3 goes back up to Level 2 and check the logs, event, task? I agree."
 
 - Given the objects VM, ESXi host, cluster and resource pool, and the technologies CPU, memory, storage and network
 - When the technology flows are complete
@@ -282,7 +285,7 @@ Milestone: M4.
 
 Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts first, then the Guest OS and the VM counters in parallel.
 
-Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "Step 2 should be 2 parallel steps: Guest OS and VM."
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
