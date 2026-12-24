@@ -122,6 +122,7 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
     for a, b in sorted(text_edges - edges):
         out.append(f'steps: the numbered step {a} says "→ step {b}", but `then` of step {a} has no outcome to step {b}')
     out += phase_problems(flow_id, entries)
+    out += vm_slow_entry_problems(flow_id, entries)
     out += handoff_problems(flow_id, meta, entries, steps_text, ctx)
     return out
 
@@ -187,6 +188,69 @@ def phase_problems(flow_id, entries):
             if e.get('kind') != 'event':
                 out.append(f'steps: closing step {e["step"]} is a catch-all event and task search (kind event)')
     return out
+
+
+GUEST_OS_FLOWS = {'guest-os/system/troubleshooting/ms-windows-slow', 'guest-os/system/troubleshooting/linux-os-slow'}
+
+
+def vm_slow_entry_problems(flow_id, entries):
+    """R-E2-066, T-E2-066c: the Guest OS is a separate realm, so its step in VM slow opens the Windows and the Linux flow and leads to no
+    other step. VM Performance (%) alone leads to every step of the parallel group. The chart and the numbered steps are compared with
+    `then` in problems(), so an arrow drawn there and not in the data fails as well."""
+    if flow_id != VM_SLOW:
+        return []
+    out = []
+    entry = [e for e in entries if e.get('phase') == 'entry']
+    guest = [e for e in entry if e.get('kind') == 'handoff']
+    if len(guest) != 1:
+        out.append(f'steps: VM slow has one Guest OS step in its entry phase, not {len(guest)}')
+    for e in guest:
+        for t in sorted(targets(e) - {'end'}):
+            out.append(f'steps: the Guest OS step {e["step"]} leads to step {t}; the Guest OS is a separate realm, so it opens only the Windows and Linux flows')
+        opened = {f for _, f, _ in handoff_records([e])}
+        if opened != GUEST_OS_FLOWS:
+            out.append(f'steps: the Guest OS step {e["step"]} opens {", ".join(sorted(map(str, opened)))}; it opens the Windows and the Linux flow and no other')
+    parallel = {str(e['step']).lower() for e in entries if e.get('phase') == 'problem'}
+    metrics = [e for e in entry if e.get('kind') == 'metric']
+    if not metrics:
+        out.append('steps: VM slow has VM Performance (%) in its entry phase')
+    for e in metrics:
+        if targets(e) != parallel:
+            out.append(f'steps: VM Performance (%), step {e["step"]}, leads to every step of the parallel group and to no other step')
+    return out
+
+
+def vm_slow_chart_problems(flow_id, entries, chart):
+    """R-E2-066, T-E2-066c: in the chart of VM slow, the box of the Guest OS step has two arrows out, to the box that opens the Windows flow
+    and to the box that opens the Linux flow. problems() compares only arrows between steps, so it does not see these two."""
+    if flow_id != VM_SLOW or not isinstance(entries, list):
+        return []
+    guest = {str(e.get('step')).lower() for e in entries if isinstance(e, dict) and e.get('phase') == 'entry' and e.get('kind') == 'handoff'}
+    key, succ = rules_check.chart_graph(chart)
+    opens = dict(re.findall(r'^\s*click\s+(\w+)\s+"[^"]*/ai-knowledge/([^"]+)\.md"', chart, re.M))
+    out = []
+    for k in sorted(guest):
+        reached = [b for box, step in key.items() if step == k for b in succ.get(box, ())]
+        flows = {opens.get(b) for b in reached}
+        for f in sorted(GUEST_OS_FLOWS - flows):
+            out.append(f'the chart has no arrow from the Guest OS step {k} to the box that opens {f}')
+        for b in sorted(b for b in reached if opens.get(b) not in GUEST_OS_FLOWS):
+            out.append(f'the chart has an arrow from the Guest OS step {k} to the box {b}; the step opens only the Windows and Linux flows')
+        if len(reached) > len(GUEST_OS_FLOWS):
+            out.append(f'the Guest OS step {k} has {len(reached)} arrows out in the chart; it has two, to Windows and to Linux')
+    return out
+
+
+NOT_AGAIN = 'If the VM slow flow opened this flow, do not open it again'
+
+
+def guest_os_reopen_problems(flow_id, steps_text):
+    """R-E2-066, T-E2-066c: a step of the Windows or the Linux flow that opens VM slow says not to open it again when VM slow opened this
+    flow; without it a model goes round the two flows."""
+    if flow_id not in GUEST_OS_FLOWS:
+        return []
+    return [f'step {k} opens the VM slow flow without the line "{NOT_AGAIN}"' for k, t in steps_text
+            if VM_SLOW in HAND_OFF_TEXT.findall(t) and NOT_AGAIN not in t]
 
 
 def handoff_problems(flow_id, meta, entries, steps_text, ctx):

@@ -295,7 +295,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 - And step 2 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
 - And step 3 leads to every step of the parallel checks
 - And the result of the Guest OS flow is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it
-- And when VM slow opened the Windows or the Linux flow, that flow does not open VM slow again
+- And when VM slow opened the Windows or the Linux flow, that flow does not open VM slow again: its verdict step says so, beside the condition that opens VM slow for a reader who started in the Guest OS
 - And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
 - And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
@@ -305,7 +305,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in VM slow.
 - T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
-- T-E2-066c (anywhere, automated, written in project/tools/test_flow_steps.py): VM slow fails the check when its Guest OS step leads to any step, when it opens a flow other than the Windows and the Linux flow, when it opens only one of the two, when it is missing, or when VM Performance (%) does not lead to every parallel check.
+- T-E2-066c (anywhere, automated, written in project/tools/test_flow_steps.py): VM slow fails the check when its Guest OS step leads to any step, when it opens a flow other than the Windows and the Linux flow, when it opens only one of the two, when it is missing, when its box in the chart lacks the arrow to the Windows box or to the Linux box or has any other arrow, or when VM Performance (%) does not lead to every parallel check. The Windows and the Linux flow fail when a step opens VM slow without the line that says not to open it again.
 - T-E2-066d (anywhere, manual by QA): on GitHub, the Guest OS box of the chart has two arrows out, to Windows is slow and Linux is slow, and each of these boxes opens its flow.
 
 
@@ -366,6 +366,31 @@ Test scenarios:
 - T-E2-069a (anywhere, automated, written in project/tools/test_pillar_map.py): nine boxes of the performance chart have a click line, four have none, and every file a click line names exists.
 - T-E2-069b (anywhere, automated, written in project/tools/test_pillar_map.py): a missing click line, a click line to another flow, a click line on a box with no flow, two click lines on one box and a click line in another form each fail the check.
 - T-E2-069c (anywhere, manual by QA): open the Level 1 file on GitHub, click each of the nine boxes, and read the title of the page that opens.
+
+
+### R-E2-070 Windows slow checks virtualization-based security
+
+Milestone: M4.
+
+Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flow read only waits, so an administrator could finish it and never learn that VBS was on. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."
+
+- Given the flow Windows is slow
+- When its chart and numbered steps are read
+- Then one step checks VBS, after the network step and before the verdict, and the flow reaches it on every path, also when no wait was found
+- And the step reads the VBS state in Windows and the Virtualization Based Security setting of the VM in vSphere, and gives each combination its result
+- And the step reads the CPU generation of the ESXi host, with Broadcom's recommendation for Intel and for AMD
+- And the step says that VBS that is on is a possible cause and no proof, says how to prove it, and gives no figure for the slowdown
+- And the step gives the order to turn VBS off: in Windows first, then in vSphere, with the security team's decision
+- And each fact names its Broadcom or Microsoft document in the metadata of the file
+- And Linux slow does not change
+
+Test scenarios:
+- T-E2-070a (anywhere, automated, written in project/tools/test_windows_slow.py): the check fails when the VBS step is missing, when it stands before the network step or after the verdict, when a path goes round it, when one of its two readings is missing, or when vSphere comes before Windows in the order to turn VBS off.
+- T-E2-070b (anywhere, manual by QA): QA compares each fact of the step with the Broadcom and Microsoft documents, and finds no figure for the slowdown.
+- T-E2-070c (anywhere, a fresh reader): the reader follows the step for each combination of the two readings without a guess.
+- T-E2-070d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
 
 
 ### R-E2-071 VM slow checks EVC, Fault Tolerance and a disk extension, and Cluster slow checks EVC
