@@ -29,6 +29,8 @@ flowchart LR
     T --- RP --- CA
   end
   PH ==> FH
+  classDef note fill:none,stroke:none
+  class RA,RP note
 ```
 
 ## Relationships
