@@ -67,6 +67,10 @@ def other_wait_problems(text):
         out.append('step 2 does not return to VM CPU slow')
     if not re.search(r'^When this flow ends, return to .*vm-cpu-slow', text, re.M):
         out.append('no return line to VM CPU slow')
+    if not any('affected build' in b and 'Guest OS flow' in b for b in bullets(text.split('When this flow ends', 1)[-1].split('\n## ', 1)[0])):
+        out.append('an idle VM does not continue with the Guest OS flow, as step 2 of VM CPU slow says')
+    if ('', 'TV') not in arrows(text, 'E4'):
+        out.append('the chart has no arrow back to VM CPU slow after the actions')
     return out
 
 
@@ -104,6 +108,8 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.wait, '338438', '000000')
         self.breaks(c, self.wait, 'When this flow ends, return to', 'See')
         self.breaks(c, self.wait, '5-minute averages', 'peaks')
+        self.breaks(c, self.wait, 'so continue with the Guest OS flow', 'so continue with VM slow')
+        self.breaks(c, self.wait, '  E4 --> TV\n', '')
 
     def test_score_leaves_other_wait_out(self):
         kpi = yaml.safe_load(read('catalog/thresholds-performance.yaml'))['kpi']

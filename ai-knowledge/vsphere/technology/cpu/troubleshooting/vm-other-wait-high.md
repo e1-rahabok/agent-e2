@@ -14,6 +14,7 @@ flowchart TD
   S2 -->|other build| S3
   S3 --> S4[4. Snapshots?]
   S4 --> E4[Actions, then a support request]
+  E4 --> TV
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
 ```
 
@@ -21,6 +22,7 @@ flowchart TD
 1. Run, Idle and Other Wait (VirtualMachine).
    - Read VM CPU Run, VM CPU Idle and VM CPU Other Wait of the slow period as 5-minute averages. See [`vsphere/technology/cpu/metrics/virtual-motherboard/idle`](../metrics/virtual-motherboard/idle.md).
    - Reason: the 20-second peaks of different metrics can come from different moments, so their sum means nothing. See [`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md), section Limitations.
+   - No source gives a number for a low Run. Read the sum: Run is low when Idle and Other Wait together fill nearly all of the time.
    - If Run is low, and Idle and Other Wait add up to about 100%, the VM can be idle or blocked. → step 2.
    - Reason: the states of a vCPU always add up to 100%, so a low Run alone does not prove that the VM is idle.
    - If Run is not low, the VM works and its vCPUs are blocked for the time of Other Wait. → step 3.
@@ -38,7 +40,10 @@ flowchart TD
    - If the VM has a snapshot, it is the likely cause. Remove it, then read Other Wait again.
    - If Other Wait stays high, or the VM has no snapshot, do the actions in the section Interpretation.
 
-When this flow ends, return to [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 2, which opened it. If Ready, Co-stop or Overlap is not green there, continue at its step 3. If not, continue at its last line, which returns to VM slow.
+When this flow ends, return to [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 2, which opened it.
+- If Ready, Co-stop or Overlap is not green there, continue at its step 3, whatever this flow found.
+- If the three are green and step 2 of this flow found an affected build, Other Wait is clear too. There is no issue at the VM level, so continue with the Guest OS flow that step 2 of VM CPU slow names.
+- If the three are green and the wait is real, continue at the last line of VM CPU slow, which returns to VM slow.
 
 ## Order rationale
 - Run and Idle first: they separate a VM that works from a VM that is idle or blocked.
