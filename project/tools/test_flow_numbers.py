@@ -27,7 +27,7 @@ flowchart TD
   B -->|not green| Cause
   D -->|busy| E["2.2.1 Share"]
   D -->|busy| T
-  click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/x/esxi-cpu.md" "ESXi CPU" _blank
+  click T "https://x/blob/main/ai-knowledge/x/esxi-cpu.md" "ESXi CPU" _blank
 ```
 
 ## Checks
