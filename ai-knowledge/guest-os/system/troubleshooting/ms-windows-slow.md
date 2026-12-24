@@ -60,8 +60,10 @@ flowchart TD
    - Go to → step 7.
 7. File filter drivers (Guest OS).
    - A file filter driver sees each file request before the file system does. Antivirus, backup and encryption products install one. The delay of a file filter driver is above the point where Windows collects the disk counters, so the counters of step 5 do not show it. See [`guest-os/storage/windows-storage-io-path`](../../storage/windows-storage-io-path.md).
-   - Read the IO time that the application reports. For SQL Server, read the file latency in `sys.dm_io_virtual_file_stats`.
-   - Compare the IO time of the application with Avg. Disk sec/Transfer of step 5, for the same volume and the same time.
+   - Read the IO time that the application reports in the slow period.
+   - For SQL Server, read `sys.dm_io_virtual_file_stats` two times: at the start and at the end of the slow period. Reason: its values are totals since the SQL Server service started, so one reading is not the latency of the slow period.
+   - For each file, subtract the first reading from the second. Divide the difference of `io_stall` by the difference of `num_of_reads` plus `num_of_writes`. The result is the average time of one IO, in milliseconds. If the slow period is over and there are no two readings, take them in the next slow period.
+   - Compare the IO time of the application with Avg. Disk sec/Transfer, for the same volume and between the same two times. The counter is in seconds.
    - If the application reports slow IO and Avg. Disk sec/Transfer is normal, a file filter driver is the likely cause.
    - If the application reports slow IO and Avg. Disk sec/Transfer is high too, use the result of step 5.
    - If the application does not report its IO time, this comparison is not possible. List the file filter drivers, and test them as below.
@@ -72,9 +74,12 @@ flowchart TD
 8. Large cache flush (Guest OS).
    - Do this step only for a file server that receives writes from remote clients. For another VM, → step 9.
    - Ask if the slowdowns come from time to time, while a remote client writes a large amount of data.
-   - If they do, read Disk Write Bytes/sec and Avg. Disk sec/Write of the slow period. If both rise in the slowdown, a flush of the file cache is a possible cause. Reason: Windows keeps the writes in memory, and writes a large amount to disk when a limit is reached. The client waits for that write.
+   - If they do, a flush of the file cache is a possible cause. It is not proof. Reason: Windows keeps the writes in memory, and writes a large amount to disk when a limit is reached. The client waits for that write.
    - Read the version of Windows. The limit and its setting differ before and after Windows Server 2016. See [`guest-os/memory/windows-memory`](../../memory/windows-memory.md), section Large cache flush on a file server.
-   - If the VM disk latency is high in the same period, also check the storage below Windows. Reason: slow storage makes the flush longer.
+   - Microsoft names no disk counter and no counter value as the sign of this flush.
+   - To test the cause on Windows Server 2016 or later, raise the limit in steps, as Microsoft advises, and measure the same remote write after each step. Each step needs a restart of Windows, so agree the time with the owner of the file server. If the slowdowns stop, the flush was the cause.
+   - Before Windows Server 2016, this limit for remote writes does not exist, so this test is not possible.
+   - If the VM disk latency is high in the slow period, also check the storage below Windows. Reason: slow storage makes the flush longer.
    - Go to → step 9.
 9. Virtualization-based security (Guest OS).
    - Do this step for every slow Windows VM, also when the steps before it found no cause. Reason: virtualization-based security (VBS) is a setting, and no counter in those steps names VBS as the cause.
@@ -106,7 +111,7 @@ flowchart TD
 - Memory before disk: paging reads and writes the disk, so a disk queue can be a memory shortage; reading memory first keeps storage from being blamed.
 - Network last of the counters: Windows has one network wait sign, inbound discards.
 - The why after the what: a queue is the fact; locks, kernel time and imbalance explain it.
-- File filter drivers, cache flush and virtualization-based security after the counters: each is one possible cause, and the counters of steps 2 to 6 are the evidence it is compared with. They come before the verdict because each can be the cause when those counters look normal or show only a short burst.
+- File filter drivers, cache flush and virtualization-based security after the counters: each is one possible cause, and the counters of steps 2 to 6 are the evidence it is compared with. They come before the verdict because each can be the cause when those counters look normal.
 - Verdict last: only after every Windows queue is read can the wait be placed inside or below Windows.
 
 ## Interpretation
@@ -164,7 +169,7 @@ related:
 - guest-os/system/guest-os-performance
 source:
   document: 'Knowledge base synthesis of the files in internal_derive; step 9: Performance Best Practices for VMware vSphere 9.1 (revision 20260624); vSphere 9.1 documentation (PDF built 2026-11-02); Microsoft Learn, Windows security, Windows drivers, Windows Server and SQL Server documentation (fetched 2026-12-24)'
-  path: 'Step 7: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-sql-io-performance, https://learn.microsoft.com/troubleshoot/sql/database-engine/security/antivirus-and-sql-server, https://learn.microsoft.com/en-us/windows-hardware/test/assessments/minifilter-diagnostics, https://learn.microsoft.com/windows-hardware/drivers/ifs/allocated-altitudes. Step 8: the Microsoft document of guest-os/memory/windows-memory. Step 9: Performance Best Practices p. 56 (Microsoft Virtualization-Based Security); vSphere Security pp. 1735-1739 (https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/virtualization-based-security-best-practices.html); Microsoft, states in msinfo32 (https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-enclaves-no-attestation-plan) and memory integrity (https://learn.microsoft.com/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity)'
+  path: 'Step 7: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-sql-io-performance, https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-io-virtual-file-stats-transact-sql, https://learn.microsoft.com/troubleshoot/sql/database-engine/security/antivirus-and-sql-server, https://learn.microsoft.com/en-us/windows-hardware/test/assessments/minifilter-diagnostics, https://learn.microsoft.com/windows-hardware/drivers/ifs/allocated-altitudes. Step 8: the Microsoft document of guest-os/memory/windows-memory. Step 9: Performance Best Practices p. 56 (Microsoft Virtualization-Based Security); vSphere Security pp. 1735-1739 (https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/virtualization-based-security-best-practices.html); Microsoft, states in msinfo32 (https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-enclaves-no-attestation-plan) and memory integrity (https://learn.microsoft.com/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity)'
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 2 to 6 (CPU, memory, disk, network) against field practice; step 1 (quantify in Guest OS counters first) is settled.'

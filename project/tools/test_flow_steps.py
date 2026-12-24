@@ -352,5 +352,41 @@ class GuestOsReopenTest(unittest.TestCase):  # T-E2-066c: the Windows and the Li
         self.assertEqual(flow_steps.guest_os_reopen_problems('vm-folder-slow', [('7', self.OPEN)]), [])
 
 
+def real_steps(flow_id):
+    meta, _ = knowledge_loader.split(os.path.join(HERE, '..', '..', knowledge_loader.KNOWLEDGE_DIR, flow_id + '.md'))
+    return meta['steps']
+
+
+def settings_missing(steps, vm):
+    """R-E2-071: what the VM slow (vm=True) or the Cluster is slow flow lacks of the EVC, Fault Tolerance and disk extension checks."""
+    def has(phase, kind, field, word):
+        return any(e.get('phase') == phase and e.get('kind') == kind and word in str(e.get(field)) for e in steps)
+    if not vm:
+        return [] if has('cause', 'setting', 'path', 'EVCModeKey') else ['EVC']
+    checks = {'EVC': has('problem', 'setting', 'path', 'EVCModeKey'), 'Fault Tolerance': has('problem', 'setting', 'path', 'faultToleranceState'),
+              'disk extension': has('closing', 'event', 'search', 'disk extension')}
+    return [k for k, ok in checks.items() if not ok]
+
+
+class EvcFaultToleranceDiskExtensionTest(unittest.TestCase):  # T-E2-071a
+    CLUSTER_SLOW = 'vsphere/object-types/cluster/cluster-slow'
+
+    def test_real_flows_hold_the_checks(self):
+        self.assertEqual(settings_missing(real_steps(flow_steps.VM_SLOW), True), [])
+        self.assertEqual(settings_missing(real_steps(self.CLUSTER_SLOW), False), [])
+
+    def test_a_removed_check_is_named(self):
+        steps = real_steps(flow_steps.VM_SLOW)
+        for word, name in (('EVCModeKey', 'EVC'), ('faultToleranceState', 'Fault Tolerance')):
+            self.assertEqual(settings_missing([e for e in steps if word not in str(e.get('path'))], True), [name])
+        event = copy.deepcopy(steps)
+        for e in event:
+            if e.get('search'):
+                e['search'] = e['search'].replace('disk extension, ', '')
+        self.assertEqual(settings_missing(event, True), ['disk extension'])
+        cluster = [e for e in real_steps(self.CLUSTER_SLOW) if 'EVCModeKey' not in str(e.get('path'))]
+        self.assertEqual(settings_missing(cluster, False), ['EVC'])
+
+
 if __name__ == '__main__':
     unittest.main()

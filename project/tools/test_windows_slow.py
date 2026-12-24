@@ -9,7 +9,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 FLOW = os.path.join(ROOT, 'ai-knowledge', 'guest-os', 'system', 'troubleshooting', 'ms-windows-slow.md')
 FILTER, FLUSH, VBS = 'File filter drivers', 'Large cache flush', 'Virtualization-based security'
 NEEDED = {  # what the step of each cause must name
-    FILTER: ('fltmc instances', 'Avg. Disk sec/Transfer', 'the application reports slow IO'),
+    FILTER: ('fltmc instances', 'Avg. Disk sec/Transfer', 'the application reports slow IO', 'two times: at the start and at the end of the slow period'),
     FLUSH: ('file server', 'remote clients'),
     VBS: ('msinfo32', 'VM Options > Virtualization Based Security'),
 }

@@ -31,11 +31,12 @@ flowchart TD
   S7 --> S8[8. ESXi power policy of the hosts]
   S8 --> S9[9. BIOS power profile and C-states]
   S9 --> S10[10. DRS settings and rules]
-  S10 --> S11[11. Host differences]
-  S11 --> S12[12. Events and tasks of known impact]
-  S12 --> S13[13. Catch-all events and tasks]
-  S13 --> S14[14. Log]
-  S14 --> S15[15. Known bug]
+  S10 --> S11[11. EVC mode]
+  S11 --> S12[12. Host differences]
+  S12 --> S13[13. Events and tasks of known impact]
+  S13 --> S14[14. Catch-all events and tasks]
+  S14 --> S15[15. Log]
+  S15 --> S16[16. Known bug]
   click H0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
   click H3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
   click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
@@ -90,27 +91,37 @@ Step 1 comes first. Do steps 2 to 6 in any order, because no step depends on ano
    - Read the VM-host and VM-VM affinity rules. Reason: a rule can hold VMs together or apart.
    - Read the shares of the VMs that are siblings of a resource pool, and find out if the shares are unbalanced.
    - Go to → step 11.
-11. Host configuration differences (HostSystem).
+11. EVC mode (ClusterComputeResource).
+   - Read the EVC mode of the cluster (Enhanced vMotion Compatibility): Configure, VMware EVC. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), section EVC mode.
+   - Read the newest EVC mode that the CPU of each host supports: the property `vCommunity|Configuration|Max EVC` of the host, which the VCF vCommunity Adapter publishes, or `summary.maxEVCModeKey` of the host in the vSphere API. The oldest of these modes is the newest mode that the cluster can have.
+   - Compare the EVC mode of the cluster with that mode. The EVC mode of the cluster must not be behind the actual CPU.
+   - If the EVC mode of the cluster is behind that mode, raise it. Then power each VM off and on. Reason: a running VM keeps its old mode.
+   - If the EVC mode of the cluster equals that mode and some hosts have a newer CPU, the oldest hosts hold the mode down. The VMs on the newer hosts do not see the newer features until the oldest hosts leave the cluster.
+   - If EVC is off, or the mode equals the CPU of all the hosts, the EVC mode of the cluster is not the cause.
+   - An old EVC mode slows only software that uses a CPU feature that the mode hides, such as encryption that needs AES-NI. If the slow VMs do not run such software, the EVC mode is not the cause.
+   - Reason: EVC hides CPU features. EVC does not lower the CPU frequency, so the cluster can be slow for this software with no Ready or Co-stop.
+   - Go to → step 12.
+12. Host configuration differences (HostSystem).
    - Find storage or networks that are not present on all the hosts. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md).
    - Compare the BIOS, the power policy, the drivers and the firmware of the hosts.
    - Reason: when the hosts differ, a VM performs differently after a move to another host.
-   - Go to → step 12.
-12. Events and tasks of known impact (ClusterComputeResource).
+   - Go to → step 13.
+13. Events and tasks of known impact (ClusterComputeResource).
    - Search the events and tasks of the cluster for an HA failover or restart, and for a burst of DRS migrations.
    - Search for a host that is in maintenance mode or disconnected, and for a host that lost a path.
    - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
-   - Go to → step 13.
-13. Catch-all events and tasks (ClusterComputeResource).
+   - Go to → step 14.
+14. Catch-all events and tasks (ClusterComputeResource).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a cluster reconfiguration, a host that was added or removed.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
-   - Go to → step 14.
-14. Log (ClusterComputeResource).
+   - Go to → step 15.
+15. Log (ClusterComputeResource).
    - A cluster has no log of its own. Search the vCenter Server log for the DRS and HA entries of the cluster in the slow period.
    - Search the HA agent log of the hosts in the slow period.
    - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 15.
-15. Known bug (ClusterComputeResource).
+   - Go to → step 16.
+16. Known bug (ClusterComputeResource).
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, DRS and HA, and of the driver and firmware versions of the hosts. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the cluster.
 
@@ -119,7 +130,7 @@ Step 1 comes first. Do steps 2 to 6 in any order, because no step depends on ano
 - The problem steps are independent: the cluster score, and one step for each technology. The flow of a technology reads its depth and breadth rows.
 - Depth and breadth are the two ends of one spectrum, so they are read together with no order between them.
 - After the problem steps, the look for what the affected VMs share, before the hand-off to a child flow.
-- The settings come next, one for each: the power policy, the BIOS profile, DRS and the host differences.
+- The settings come next, one for each: the power policy, the BIOS profile, DRS, the EVC mode and the host differences.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
 ## Interpretation
@@ -130,6 +141,7 @@ Step 1 comes first. Do steps 2 to 6 in any order, because no step depends on ano
 | Many VMs affected | High ESXi utilization on some hosts | Check imbalance causes: DRS settings, VM-host or VM-VM affinity, resource pools, inconsistent configuration (storage or network not on all hosts). |
 | VMs slow, KPI green, no Ready or Co-stop; host frequency far below base | ESXi power policy Low Power or Custom, or a BIOS power profile that holds the CPU at a low frequency | Move the policy back to Balanced, the default, and the BIOS to OS controlled; High Performance only for a workload that needs it; re-read %A/MPERF. |
 | One host slower than its peers in the cluster | That host differs in power policy, BIOS profile or firmware | Make the host identical to its peers. |
+| VMs with the same software slow, KPI green, frequency normal | EVC mode of the cluster behind the CPU of its hosts | Raise the EVC mode, then power each VM off and on. |
 | vSAN CPU Ready | Kernel scheduling | Only changeable through ESXi advanced settings. |
 | ESXi error packets | NIC | Check vmnic driver and firmware. |
 
@@ -223,33 +235,40 @@ steps:
 - step: 11
   phase: cause
   kind: setting
+  object: ClusterComputeResource
+  path: summary.currentEVCModeKey
+  compare: the newest EVC mode that all the hosts support (the oldest summary.maxEVCModeKey of the hosts)
+  then: {otherwise: 12}
+- step: 12
+  phase: cause
+  kind: setting
   object: HostSystem
   path: Storage and network connectivity, BIOS, drivers and firmware
   compare: the other hosts of the cluster
-  then: {otherwise: 12}
-- step: 12
+  then: {otherwise: 13}
+- step: 13
   phase: cause
   kind: event
   object: ClusterComputeResource
   window: the slow window
   search: HA failover or restart, DRS migrations, host maintenance mode or disconnect, lost path
-  then: {otherwise: 13}
-- step: 13
+  then: {otherwise: 14}
+- step: 14
   phase: closing
   kind: event
   object: ClusterComputeResource
   window: the slow window
   search: a change after a vCenter or ESXi update, a cluster reconfiguration, a host added or removed
-  then: {otherwise: 14}
-- step: 14
+  then: {otherwise: 15}
+- step: 15
   phase: closing
   kind: log
   file: the vCenter Server log (vpxd) for the cluster and the HA agent log of its hosts
   object: ClusterComputeResource
   keywords: DRS and HA entries with the cluster name, in the window
   unlikely: true
-  then: {otherwise: 15}
-- step: 15
+  then: {otherwise: 16}
+- step: 16
   phase: closing
   kind: known-bug
   terms: vCenter and ESXi build, DRS, HA, driver, firmware
@@ -278,8 +297,8 @@ related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
 source:
-  document: Knowledge base
-  path: Provider Objects > Performance > Cluster Performance (%) > Troubleshooting
+  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 649-656; VMware EVC performance white paper (ESXi 5.1)
+  path: Provider Objects > Performance > Cluster Performance (%) > Troubleshooting; project/sources/evc-fault-tolerance-disk-extension.md
 corrections: []
 review_notes:
 - 'To check: step 8, a power cap in the host''s management controller. Source to read in full and cite: Broadcom KB article "All hosts are running at a reduced CPU clock speed" (https://knowledge.broadcom.com/external/article/431738, found by search on 2026-12-21; the page did not load for the fetch, so it is not read). Then add the cause to vsphere/technology/cpu/configuration/host-power-management with its version and date.'
