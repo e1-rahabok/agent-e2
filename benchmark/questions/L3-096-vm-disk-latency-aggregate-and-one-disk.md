@@ -34,7 +34,7 @@ A, D, G
 - Drafted 2026-11-14 from project/question-pairing-2026-11-14.md, item D4 (origin: synthetic). Counts only after author approval.
 - Review 2026-11-15: 12 virtual disks, so the situation differs from 0423 (8 or more). Key unchanged.
 - Audit 2026-11-15 (redundancy): D (the peak is taken across all disks, read and write; kept by 0089 and 0356) replaced by the peak above 15 times the average across instances (also 0089 A, two questions); G (read and write checked apart; kept by 0081 and 0405) replaced by the peak kept after vCenter drops its 20-second samples (also 0356 E, two questions). E, F and H lengthened (truth unchanged); H key point explains the Highest latency of the other layers. Key unchanged: A, D, G.
-- Re-review 2026-11-16: the hedges sat only in the correct options (A "can hide", D "can exceed") and the absolutes only in the wrong ones (B "every", C "No ... only"), and A was the near-negation of B. A now states the per-disk check (vm-storage-slow, step 1), D says the peak is not capped at 15 times; B and C lose their absolutes (truth unchanged). Key unchanged: A, D, G.
+- Re-review 2026-11-16: the hedges sat only in the correct options (A "can hide", D "can exceed") and the absolutes only in the wrong ones (B "every", C "No ... only"), and A was the near-negation of B. A now states the per-disk check (vm-storage-slow, step 1.1), D says the peak is not capped at 15 times; B and C lose their absolutes (truth unchanged). Key unchanged: A, D, G.
 
 ## Metadata
 ```yaml

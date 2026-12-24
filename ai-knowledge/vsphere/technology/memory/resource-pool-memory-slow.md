@@ -79,7 +79,7 @@ Return to the parent flow: [`vsphere/object-types/resource-pool/resource-pool-sl
 
 ## Order rationale
 - Where the wait sits first: a pool problem follows the pool across hosts, and a host problem follows the host. This one read picks the flow.
-- The steps of phase 2 do not depend on each other. A person who does one step at a time reads the limit before the shares: a limit explains reclaimed memory with free host memory on one read; shares need a host short of memory.
+- The steps of phase 2 are independent. Read by hand, the limit comes before the shares: a limit explains reclaimed memory with free host memory on one read; shares need a host short of memory.
 - Shares, then the two structures that dilute them, then the reservations that decide what the shares divide.
 - Expandable after reservation: it changes who holds the spare reservation.
 

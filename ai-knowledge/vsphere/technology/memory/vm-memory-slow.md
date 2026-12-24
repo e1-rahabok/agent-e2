@@ -95,7 +95,7 @@ Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](.
 
 ## Order rationale
 - Latency, balloon and NVMe wait are the problem. Latency is the memory wait from reclamation; ballooned, swapped and compressed memory are past reclamation, not a wait. On a tiered host, NVMe wait is the other memory wait, and Latency does not see it.
-- The steps of phase 2 do not depend on each other, except the storage of the swap file: it matters only when the VM swaps in. A person who does one step at a time follows the numbers.
+- The steps of phase 2 are independent, except the storage of the swap file: it matters only when the VM swaps in.
 - The source of the wait: swap-in and decompression say which reclamation the VM now pays for.
 - A limit is read before the shares: a limit causes the wait on a host with free memory.
 - Host pressure explains why ESXi reclaimed from this VM.

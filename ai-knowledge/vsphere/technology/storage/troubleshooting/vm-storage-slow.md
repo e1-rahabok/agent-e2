@@ -34,12 +34,13 @@ Steps such as 2.1 and 2.2 are independent: do them together.
 1.1 Latency (VirtualMachine).
    - Read VM Disk Latency of each virtual disk. Do not read only the total of the VM. The limit is the row `VirtualMachine/Disk Latency`. See [`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../metrics/virtual-motherboard/disk-latency.md).
    - Read the read latency and the write latency separately. Often only one of them is high. Then examine only that side.
+   - Read the disk latency in the Guest OS. It includes the wait in the queue of the Guest OS, which VM Disk Latency does not include. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
    - If the latency of every disk is below the first level of its row, and the disk latency in the Guest OS is low too, storage is not the cause. Return to the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md).
    - If the latency of a disk is above that level, → phase 2.
    - If only the disk latency in the Guest OS is high, → phase 2, for the step Virtual adapter and its queue.
 
 ### 2. Cause
-Do this phase only when Latency is high on a virtual disk, or high in the Guest OS only. Do all the steps, also when one of them finds a cause.
+Do this phase only when Latency is high on a virtual disk, or high in the Guest OS only. Do all the steps, also when one of them finds a cause. If the latency is high in the Guest OS only, do only Virtual adapter and its queue.
 
 2.1 Errors (VirtualMachine, Datastore).
    - Read the errors of the storage type: the packet loss for IP storage, the dropped frames for FC, and the aborted SCSI commands for block storage. They are signs of contention on a shared datastore.
