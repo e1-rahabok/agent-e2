@@ -290,7 +290,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 13 steps in all
+- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 15 steps in all
 - And steps 2 and 3, the Guest OS flows and VM Performance (%), are drawn in one parallel group
 - And step 2 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
 - And step 3 leads to every step of the parallel checks
@@ -391,6 +391,33 @@ Test scenarios:
 - T-E2-070b (anywhere, manual by QA): QA compares each fact of the step with the Broadcom and Microsoft documents, and finds no figure for the slowdown.
 - T-E2-070c (anywhere, a fresh reader): the reader follows the step for each combination of the two readings without a guess.
 - T-E2-070d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+
+### R-E2-071 VM slow checks EVC, Fault Tolerance and a disk extension, and Cluster slow checks EVC
+
+Milestone: M4.
+
+Why: three causes of a slow VM were in no flow, and no counter of the VM names them. An old EVC mode (Enhanced vMotion Compatibility) hides CPU features, so software that needs one of them runs slower with no CPU Ready. A VM with Fault Tolerance slows down to wait for its secondary VM, while its own host looks idle. A disk extension pauses the VM.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."
+
+- Given the flows VM slow and Cluster is slow
+- When their chart, numbered steps and `steps` data are read
+- Then VM slow has a step for the EVC mode and a step for Fault Tolerance in its parallel group, beside VMware Tools and the virtual hardware version, and both lead to the known bugs step
+- And Cluster is slow has a step for the EVC mode of the cluster among its settings, after the DRS settings
+- And each EVC step compares the EVC mode with the actual CPU, says that only software that uses a hidden CPU feature is slower, and says that a running VM keeps its old mode until it is powered off and on
+- And the EVC step of the cluster separates a mode that can be raised from a mode that the oldest host holds down
+- And the Fault Tolerance step reads the host, the network and the datastore of the Secondary VM, because the Primary VM waits for it
+- And the known events step of VM slow searches for a disk extension in the slow period and compares its stun time with a row of the threshold catalog
+- And that row says that no vendor document gives a limit for this stun, and that it takes the limit of the vMotion stun time
+- And each vendor fact is in one source note in [project/sources/](../sources), with its document and page, and a fact read only in a search summary is marked as such
+- And neither flow gains a check that the author did not name
+
+Test scenarios:
+- T-E2-071a (anywhere, automated, written in project/tools/test_flow_steps.py): the check of the real files fails when VM slow has no EVC or Fault Tolerance step in its parallel group, when its known events step does not search for a disk extension, or when Cluster is slow has no EVC step.
+- T-E2-071b (anywhere, manual by QA): QA finds each vendor fact of the new steps in the source note and on the page that the note names.
+- T-E2-071c (anywhere, a fresh reader): the reader follows each new step for each of its outcomes without a guess.
+- T-E2-071d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
 
 
 ### R-E2-075 Linux slow finds a memory stall that has no swap, and huge page compaction
