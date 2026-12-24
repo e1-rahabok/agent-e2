@@ -12,7 +12,7 @@ glob.glob = lambda pattern, **kw: [p.replace(os.sep, '/') for p in _glob_native(
 HARNESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness')
 sys.path.insert(0, HARNESS)
 from knowledge_loader import split, NOT_INDEXED, FILE_LINK, KNOWLEDGE_DIR as KB  # noqa: E402  (the parser the harness uses, so lint and retrieval read files the same way)
-from flow_executor import DOTTED, STEP_KEY  # noqa: E402
+from flow_executor import DOTTED, STEP_KEY, step_numbers  # noqa: E402
 
 # Old id -> current id for moved knowledge files. A repository tool, not product: the harness never reads it.
 MOVED_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'moved_ids.yaml')
@@ -613,7 +613,7 @@ def flow_row_step_problems(r, bodies, bad):
     steps = FLOW_STEP.findall(bodies[r['kb']][m.end():].split('\n## ', 1)[0]) if m else []
     if not steps:
         bad(f'kb {r["kb"]} has no section "## Checks" with numbered steps: a flow row names a flow file'); return
-    named = [n for part in re.findall(r'\bsteps? ([^;)]*)', str(r.get('meaning') or '')) for n in re.findall(r'\d+(?:\.\d+)*', part)]
+    named = [n for part in re.findall(r'\bsteps? ([^;)]*)', str(r.get('meaning') or '')) for n in step_numbers(f'steps {part}')]
     for n in dict.fromkeys([str(step), *named]):
         if n not in steps:
             bad(f'no step {n} in {r["kb"]}')
@@ -979,26 +979,16 @@ def check_attributions(docs, bad):
             bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
 
 
-STEP_CITATION = re.compile(r"\[`([^`]+)`\]\([^)]*\)(?:,? \(?step (\d+(?:\.\d+)*)\b)")
-
-
-STEPS_BEFORE = re.compile(r"((?:\bsteps? \d+(?:\.\d+)*(?:,? (?:and|or) |, | )(?:\d+(?:\.\d+)* )?)+)of (?:the flow )?(?:→ )?\[`([^`]+)`\]")
-
-
-def step_citation_problems(doc_id, body, steps_of):
+def step_citation_problems(doc_id, body, steps_of, names=None):
     """A knowledge file that cites a step of a flow, "[`flow id`](path), step N" or "[`flow id`](path) (step N)", cites a step that exists.
     On a line that says "Entered from" or "Started from", the cited step also opens the citing flow. `steps_of` maps a flow id to its
-    `steps` data (R-E2-061). Only step numbers are checked: a step order written in other words is a review matter, not a lint one."""
+    `steps` data (R-E2-061), `names` a flow id to its title. "step N of [`flow id`](path)" and a list of steps read the same way.
+    Only step numbers are checked: a step order written in other words is a review matter, not a lint one."""
+    import flow_executor
     out = []
     for line in body.split('\n'):
-        # "step 3 or step 1 of [`flow`](path)" reads like "[`flow`](path), step 3" and "[`flow`](path), step 1"
-        for m in STEPS_BEFORE.finditer(line):
-            cited = [f'[`{m.group(2)}`]()' + f', step {n}' for n in re.findall(r'\d+(?:\.\d+)*', m.group(1))]
-            start = 'Entered from ' if re.search(r'\b(?:Entered|Started) from\b', line[:m.start()]) else ''
-            out += [x for c in cited for x in step_citation_problems(doc_id, start + c, steps_of)]
         origin = re.search(r'\b(?:Entered|Started) from\b', line)
-        for m in STEP_CITATION.finditer(line):
-            flow, n = m.group(1), m.group(2)
+        for start, flow, n in [(s, f, n) for s, f, found in flow_executor.cited_steps(line, names or dict.fromkeys(steps_of, '')) for n in found]:
             steps = steps_of.get(flow)
             if not steps:
                 continue
@@ -1007,7 +997,7 @@ def step_citation_problems(doc_id, body, steps_of):
                 out.append(f'cites step {n} of {flow}, which has no step {n}')
                 continue
             targets = ([step['flow']] if step.get('flow') else []) + [h.get('flow') for h in step.get('handoffs') or []]
-            if origin and origin.start() < m.start() and doc_id not in targets:
+            if origin and origin.start() < start and doc_id not in targets:
                 opens = ', '.join(targets) or 'no flow'
                 out.append(f'says it is entered from step {n} of {flow}, which opens {opens} and not {doc_id}')
     return out
@@ -1024,7 +1014,7 @@ def check_step_citations(docs, bad):
         if i not in steps_of and flow_executor.is_dotted(steps):
             steps_of[i] = flow_numbers.as_data(steps, flows)
     for i, (_, body) in docs.items():
-        for msg in step_citation_problems(i, body, steps_of):
+        for msg in step_citation_problems(i, body, steps_of, flow_executor.names_of(flow_docs)):
             bad(f'{KB}/{i}.md', msg)
 
 
@@ -1115,7 +1105,7 @@ def check_flows(docs, bad, flag=lambda path, msg: None):
                 bad(f'{KB}/{i}.md', msg)
     next_step = {i: step_after_parallel(docs[i][0], flow_executor.steps_of(flow_docs[i])) for i in flow_executor.flow_ids(flow_docs)}
     for i in flow_executor.flow_ids(flow_docs):
-        for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs)), i, flow_executor.phases_of(flow_docs[i])):
+        for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), flow_executor.names_of(flow_docs), i, flow_executor.phases_of(flow_docs[i])):
             bad(f'{KB}/{i}.md', msg)
         for msg in flow_numbers.flags(flow_executor.steps_of(flow_docs[i])):
             flag(f'{KB}/{i}.md', msg)
@@ -1232,6 +1222,13 @@ def chart_edges(chart):
 CHART_CLICK = re.compile(r'^\s*click\s+\w+\s+"[^"]*/ai-knowledge/([^"]+)\.md"', re.M)
 
 
+def blank_line_problems(text):
+    """An empty line stands before each step of a flow in the dotted form: GitHub otherwise joins the step to the line above."""
+    m = FLOW_CHECKS.search(text)
+    lines = text[m.end():].split('\n## ', 1)[0].split('\n') if m else []
+    return [f'step {b.split()[0]} needs an empty line before it' for a, b in zip(lines, lines[1:]) if re.match(rf'{DOTTED}\.?\s', b) and a.strip()]
+
+
 def flow_chart_problems(text, steps, flows=None, flow_id=None, phases=()):
     """A flow needs one Mermaid flowchart that matches its steps: a box per step, and the same branches. A step's branches
     are its '→ step N'; a step with none ends the flow. A flow in the dotted form has its own rules (flow_numbers.py)."""
@@ -1240,7 +1237,7 @@ def flow_chart_problems(text, steps, flows=None, flow_id=None, phases=()):
         return ['flow without a Mermaid flowchart: the chart is the master of the flow (project/knowledge-rules/flows.md)']
     if any('.' in k for k, _ in steps):
         import flow_numbers
-        return flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or set())
+        return blank_line_problems(text) + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {})
     edges, boxes = chart_edges(charts[0])
     keys = [k.lower() for k, _ in steps]
     out = []

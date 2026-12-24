@@ -37,11 +37,33 @@ class FlowTest(unittest.TestCase):
         self.assertTrue(out['steps'][0].startswith('a. '))
 
     def test_a_step_of_another_flow_is_not_a_step_of_this_one(self):
-        for t in ('Return to step 1.2 of the flow → `x/vm-cpu-slow`, and', 'the flow that step 1.2 of VM CPU slow names', 'See [`x/vm-cpu-slow`](vm-cpu-slow.md), step 1.2, or',
-                  'Entered from `x/vm-cpu-slow` (step 1.2)', 'from step 2.1, step 2.2 or step 2.2.1 of [`x/vm-cpu-slow`](y.md)'):
-            self.assertEqual(flow_executor.STEP_REF.findall(flow_executor.own_text(t)), [], t)
-        for t in ('→ step 2.', 'step 2 of this flow found', 'steps 2 and 3', '`numa.nodeAffinity`. → step 2'):
-            self.assertEqual(flow_executor.STEP_REF.findall(flow_executor.own_text(t)), ['2'], t)
+        names = {'x/vm-cpu-slow': 'VM CPU slow'}
+
+        def own(t):
+            return flow_executor.step_numbers(flow_executor.own_text(t, names))
+        for t, cited in (('Return to step 1.2 of the flow → `x/vm-cpu-slow`, and', ['1.2']), ('the flow that step 1.2 of VM CPU slow names', ['1.2']),
+                         ('See [`x/vm-cpu-slow`](vm-cpu-slow.md), step 1.2, or', ['1.2']), ('Entered from `x/vm-cpu-slow` (step 1.2)', ['1.2']),
+                         ('See `x/vm-cpu-slow`, Step 1.2', ['1.2']), ('from step 2.1, step 2.2 or step 2.2.1 of [`x/vm-cpu-slow`](y.md)', ['2.1', '2.2', '2.2.1']),
+                         ('Steps 2.1, 2.2 and 2.9.1 of the flow [`x/vm-cpu-slow`](y.md)', ['2.1', '2.2', '2.9.1'])):
+            self.assertEqual(own(t), [], t)
+            self.assertEqual([(f, n) for _, f, n in flow_executor.cited_steps(t, names)], [('x/vm-cpu-slow', cited)], t)
+        for t, steps in (('→ step 2.', ['2']), ('step 2 of this flow found', ['2']), ('steps 2 and 3', ['2', '3']), ('`numa.nodeAffinity`. → step 2', ['2']),
+                         ('Read `Mem.Setting`, step 99.', ['99']), ('See step 99 of Host things.', ['99']), ('step 1, 5 VMs', ['1'])):
+            self.assertEqual(own(t), steps, t)
+            self.assertEqual(flow_executor.cited_steps(t, names), [], t)
+
+    def test_a_number_with_a_letter_is_never_a_shorter_number(self):  # T-E2-083a
+        self.assertEqual(flow_executor.step_numbers('See step 2.2.1a, step 3b and steps 2.1 or 2.4a.'), ['2.2.1a', '3b', '2.1', '2.4a'])
+
+    def test_a_step_beside_other_words_must_exist_in_every_flow(self):  # the checks of the numbered flows are as strict as before
+        import copy
+        for i in flow_executor.flow_ids(DOCS):
+            for words in ('Read `Mem.Setting`, step 99.', 'See step 99 of Host things.'):
+                d = copy.copy(DOCS[i])
+                k = next(n for n, s in enumerate(d.sections) if s[0].lower().startswith(('checks', 'step')))
+                d.sections = [(h, t.rstrip() + '\n   - ' + words if n == k else t) for n, (h, t) in enumerate(d.sections)]
+                found = [m for f, m in flow_executor.check({**DOCS, i: d}) if f == i]
+                self.assertTrue(any('step 99, which does not exist' in m for m in found), (i, words, found))
 
     LONG = ('## Checks\nSteps of one phase are independent.\n\n### 1. Problem\nRead it.\n\n1.1 Ready (VirtualMachine).\n   - If high, → phase 2.\n\n'
             '### 2. Cause\nDo this phase only when Ready is high.\n\n2.1 Limit (VirtualMachine).\n   - Set → step 2.1.1.\n\n2.1.1 Pool.\n   - Read.\n\n'
@@ -56,7 +78,7 @@ class FlowTest(unittest.TestCase):
     def test_a_number_of_seven_parts_is_read_whole(self):  # T-E2-083a
         d = self.long_flow()
         self.assertEqual([k for k, _ in flow_executor.steps_of(d)], ['1.1', '2.1', '2.1.1', '2.1.1.1.1.1.1', '2.10'])
-        self.assertEqual(flow_executor.STEP_REF.findall('Go to step 2.4.1. Then step 2.1.1.1.1.1.1, step 3.'), ['2.4.1', '2.1.1.1.1.1.1', '3'])
+        self.assertEqual(flow_executor.step_numbers('Go to step 2.4.1. Then step 2.1.1.1.1.1.1, step 3.'), ['2.4.1', '2.1.1.1.1.1.1', '3'])
         out = flow_executor.run({'x': d}, 'x', '2.1.1.1.1.1.1')
         self.assertEqual((out['step'], out['refers_to'], out['opened_by']), ('2.1.1.1.1.1.1', ['2.1.1'], '2.1.1.1.1.1'))
 

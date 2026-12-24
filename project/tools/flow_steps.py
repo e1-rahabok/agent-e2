@@ -240,6 +240,10 @@ def vm_slow_chart_problems(flow_id, entries, chart):
         return []
     guest = {str(e.get('step')).lower() for e in entries if isinstance(e, dict) and e.get('phase') == 'entry' and e.get('kind') == 'handoff'}
     key, succ = rules_check.chart_graph(chart)
+    if any('.' in k for k in guest):  # the dotted form (R-E2-081)
+        import flow_numbers
+        drawn = flow_numbers.Chart(chart)
+        key, succ = drawn.key, {a: {y for x, _, _, y in drawn.arrows if x == a} for a, _, _, _ in drawn.arrows}
     opens = dict(re.findall(r'^\s*click\s+(\w+)\s+"[^"]*/ai-knowledge/([^"]+)\.md"', chart, re.M))
     out = []
     for k in sorted(guest):

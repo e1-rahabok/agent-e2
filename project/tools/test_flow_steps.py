@@ -337,6 +337,25 @@ class VmSlowChartTest(unittest.TestCase):  # T-E2-066c: the two arrows of the Gu
         self.assertEqual(flow_steps.vm_slow_chart_problems('vm-flow', self.STEPS, 'flowchart TD\n'), [])
 
 
+class VmSlowDottedChartTest(VmSlowChartTest):  # the same cases in the dotted form (R-E2-081)
+    CHART = ('flowchart TD\n  subgraph Entry["1. Alerts"]\n    S11["1.1 Active alerts"]\n  end\n  subgraph Overall["2. Guest OS and score"]\n'
+             '    S21["2.1 Guest OS flows"]\n  end\n  S2 --> H5[Windows is slow]\n  S2 --> H6[Linux is slow]\n').replace('S2 -->', 'S21 -->') + (
+             VmSlowChartTest.CLICK.format('H5', VmSlowEntryTest.WINDOWS) + VmSlowChartTest.CLICK.format('H6', VmSlowEntryTest.LINUX))
+    STEPS = [{'step': '1.1', 'phase': 'entry', 'kind': 'alarm'}, {'step': '2.1', 'phase': 'entry', 'kind': 'handoff'}]
+
+    def without(self, *lines):
+        chart = self.CHART
+        for line in lines:
+            line = line.replace('S2 -->', 'S21 -->')
+            self.assertIn(line, chart)
+            chart = chart.replace(line, line.replace('S21 --> ', ''))
+        return chart
+
+    def test_third_arrow_fails(self):
+        self.assertTrue(self.check(self.CHART + '  S21 -->|bad| S31["3.1 CPU slow"]\n'))
+        self.assertTrue(self.check(self.CHART + '  S21 -->|bad| X[Application]\n'))
+
+
 class GuestOsReopenTest(unittest.TestCase):  # T-E2-066c: the Windows and the Linux flow do not start VM slow again
     OPEN = f'Verdict.\n   - Open the VM flow → [`{flow_steps.VM_SLOW}`](x.md).'
 

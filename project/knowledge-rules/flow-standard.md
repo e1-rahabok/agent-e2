@@ -18,7 +18,7 @@ What a number means:
 - The steps of a phase are 2.1, 2.2, 2.3. They are independent.
 - A follow-up adds one part to the number of the step that opens it. 2.2.1 needs the result of 2.2. When 2.1 and 2.4 have a follow-up, these are 2.1.1 and 2.4.1, and 2.2 and 2.3 have none.
 - A follow-up that needs a second result sits under the step that opens it, and its condition names the other step.
-- Another flow has a name and no number.
+- Another flow has a name and no number. Its box has a `click` line that opens its file.
 
 What the text says:
 - A step line starts at the start of the line with its number, its name and its object type: `2.1 Limit (VirtualMachine).` An empty line stands before it, because GitHub otherwise joins it to the bullet above.
@@ -26,6 +26,7 @@ What the text says:
 - Each phase after the first says when it runs, on its first line: "Do this phase only when Contention ...", with the name of each step that leads to it, or "Do this phase in every case."
 - A step names each place that a result leads to: "→ step 2.2.1", "→ phase 2" or "→" and the flow id. These are the arrows of the chart.
 - The section heading is `## Checks`.
+- To name a step of another flow, write the id or the title of that flow beside the number: "`flow id`, step 2.2" (with its link) or "step 2.2 of VM CPU slow". A number beside any other word is read as a step of the flow it stands in.
 
 The length of a number:
 - A number has no limit, and the code reads any length. `rules_check.py` prints a flag for a number of four or more parts and does not fail.
@@ -92,7 +93,7 @@ flowchart TD
     S11["1.1 Active alerts"]
   end
   subgraph Problem["2. Problem"]
-    S21["2.1 VM Performance of each member"]
+    S21["2.1 VM Performance (%) of each member"]
   end
   subgraph Cause["3. Cause"]
     S31["3.1 Shared object below the Guest OS"]
@@ -107,11 +108,14 @@ flowchart TD
   S31 -->|no shared object| S311["3.1.1 Shared factor inside the VMs"]
   S311 -->|Windows VM| W[Windows is slow]
   S311 -->|Linux VM| L[Linux is slow]
+  click W "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
+  click L "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
 ```
 
 - No arrow joins the phases, because no result chooses the next phase.
-- Step 2.1.1 follows 2.1 only when several VMs are not green, and it reads only those VMs. Step 3.1.1 follows 3.1 only when the slow VMs share no object below the Guest OS.
-- Step 3.2 has no arrow, because no result of 3.1 decides whether it runs.
+- Step 2.1.1 follows 2.1 only when several VMs are not green, and it reads only those VMs. What to do when every score is green stands in 2.1, because 2.1.1 does not run then. Step 3.1.1 follows 3.1 only when the slow VMs share no object below the Guest OS.
+- Step 3.2 has no arrow. It runs in every case, also when 3.1 finds a shared object.
+- The full flow also names the flow of a shared object and the flow of one slow VM. They have no arrow, because the Level 1 chart draws no relationship from a folder to them.
 - The Guest OS of the slow VM decides which flow step 3.1.1 opens.
 
 In the `steps` data, step '1.1' reads `phase: entry`, `kind: alarm`; step '2.1' reads `phase: problem`, `kind: metric`, a `metric` and a `test`; step '4.3' reads `phase: closing`, `kind: known-bug`. The `then` of an entry holds its follow-ups and the phases it leads to, as the arrows do.

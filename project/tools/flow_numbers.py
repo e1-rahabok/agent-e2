@@ -13,7 +13,8 @@ import flow_map_diagram
 KEY = flow_executor.DOTTED
 PHASE_BRANCH = re.compile(r'→\s*(?:go to\s+)?phase\s+(\d+)\b', re.I)
 STEP_BRANCH = re.compile(rf'→\s*(?:go to\s+)?step\s+({flow_executor.STEP_KEY})\b', re.I)
-STEP_LIST = re.compile(rf'\bsteps?\s+({KEY}(?:(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or|to)\s+)(?:step\s+)?{KEY})*)', re.I)
+BOX_ID = re.compile(r'^[A-Za-z_]\w*$')
+LIKE_A_STEP = re.compile(r'^\d[\w.]*\s')  # an unindented line that starts with a number: a step, or a step with a wrong number
 ARROW = re.compile(r'\s*(--[>-]|-\.->|==>)\s*(?:\|([^|]*)\|)?\s*')
 BOX = re.compile(r'^([A-Za-z_]\w*)\s*[\[({>]+(.*?)[\])}]+$')
 BOX_STEP = re.compile(rf'^({KEY})\.?\s')
@@ -37,7 +38,8 @@ class Chart:
     """A Mermaid flowchart: box texts, arrows [(from, arrow, label, to)], the phase box each box stands in, and the flow each box opens."""
 
     def __init__(self, text):
-        self.text, self.arrows, self.inside, self.opens, self.phase = {}, [], {}, {}, {}
+        self.text, self.arrows, self.inside, self.opens, self.phase, self.title = {}, [], {}, {}, {}, {}
+        self.unread = []  # lines that this class cannot read: they fail the check, so no arrow is lost without a message
         stack = []
         for line in text.split('\n')[1:]:
             line = line.strip()
@@ -53,10 +55,10 @@ class Chart:
             if line.startswith('subgraph'):
                 box = SUBGRAPH_ID.match(line)
                 title = SUBGRAPH.match(line).group(1).strip().strip('"')
-                number = re.match(r'(\d+)\.\s', title)
+                number = re.match(r'(\d+)\.\s+(.*)', title)
                 stack.append(box.group(1) if box else title)
                 if number:
-                    self.phase[stack[-1]] = number.group(1)
+                    self.phase[stack[-1]], self.title[number.group(1)] = number.group(1), number.group(2)
                 continue
             self._statement(line, stack[-1] if stack else None)
         self.key = {b: m.group(1) for b, t in self.text.items() for m in [BOX_STEP.match(t)] if m}
@@ -78,8 +80,9 @@ class Chart:
             for p in part.split('&'):
                 m = BOX.match(p.strip())
                 box = m.group(1) if m else (re.match(r'[A-Za-z_]\w*', p.strip()) or [None])[0]
-                if not box:
-                    continue
+                if not box or not (m or BOX_ID.match(p.strip())):
+                    self.unread.append(re.sub(r'\x00(\d+)\x00', lambda q: f'"{quoted[int(q.group(1))]}"', line))
+                    return
                 if m:
                     self.text[box] = show(m.group(2))
                 if within:
@@ -107,8 +110,8 @@ def problems(flow_id, chart_text, steps, phases, flows):
     out = [f'step {k} has no dotted number: a flow does not mix 1, 2, 3 with 1.1, 1.2' for k, _ in steps if '.' not in k]
     if out:
         return out
-    return (number_problems(steps, phases) + reference_problems(steps, phases) + arrow_problems(flow_id, Chart(chart_text), steps, flows)
-            + condition_problems(Chart(chart_text), steps, phases))
+    return (number_problems(steps, phases) + reference_problems(steps, phases, flows) + arrow_problems(flow_id, Chart(chart_text), steps, flows)
+            + condition_problems(Chart(chart_text), steps, phases) + title_problems(Chart(chart_text), phases))
 
 
 def number_problems(steps, phases):
@@ -128,17 +131,21 @@ def number_problems(steps, phases):
             out.append(f'step {k} leaves a gap: there is no step {up}.{int(last) - 1}')
         if last != str(int(last)) or last == '0':
             out.append(f'step {k}: the numbers of one level are 1, 2, 3')
+    for where, t in [(f'step {k}', t.split('\n', 1)[-1] if '\n' in t else '') for k, t in steps] + [(f'phase {n}', t) for n, _, t in phases]:
+        out += [f'a line of {where} starts like a step and has no dotted number: "{x[:50]}"' for x in t.split('\n') if LIKE_A_STEP.match(x)]
     return out
 
 
-def reference_problems(steps, phases):
-    """A list such as 'steps 2.1, 2.3 and 2.4' or 'phase 3' names what exists. flow_executor.check reads the first number of a list."""
+def reference_problems(steps, phases, flows):
+    """'steps 2.1, 2.3 and 2.4' in the text of a phase and 'phase 3' name what exists. flow_executor.check reads the text of the steps.
+    `flows` maps the ids of the flows to their titles."""
     keys, numbers = {k for k, _ in steps}, {n for n, _, _ in phases}
+    names = flows if isinstance(flows, dict) else dict.fromkeys(flows, '')
     texts = [(f'step {k}', t) for k, t in steps] + [(f'phase {n}', t) for n, _, t in phases]
     out = []
     for where, t in texts:
-        named = {x for m in STEP_LIST.finditer(flow_executor.own_text(t)) for x in re.findall(KEY, m.group(1))}
-        out += [f'{where} names step {x}, which does not exist' for x in sorted(named - keys, key=order)]
+        if where.startswith('phase'):
+            out += [f'{where} names step {x}, which does not exist' for x in dict.fromkeys(flow_executor.step_numbers(flow_executor.own_text(t, names))) if x not in keys]
         out += [f'{where} names phase {x}, which does not exist' for x in sorted(set(re.findall(r'\bphase (\d+)\b', t)) - numbers, key=int)]
     return out
 
@@ -147,6 +154,11 @@ def arrow_problems(flow_id, chart, steps, flows):
     out, keys = [], {k for k, _ in steps}
     out += [f'step {k} has no box in the chart (box text starts "{k} ")' for k in sorted(keys - chart.steps(), key=order)]
     out += [f'chart box {k} has no step {k}' for k in sorted(chart.steps() - keys, key=order)]
+    out += [f'the check cannot read this line of the chart: "{x}". Write an arrow as -->|result|' for x in chart.unread]
+    numbers = [k for b, k in chart.key.items() if b not in chart.phase]
+    out += [f'two boxes of the chart have the number {k}' for k in sorted({k for k in numbers if numbers.count(k) > 1}, key=order)]
+    out += [f'the box "{chart.text.get(b, b)}" stands in phase {chart.phase[p]} and has no step number' for b, p in chart.inside.items()
+            if p in chart.phase and b not in chart.key and b in chart.text]
     drawn = set()  # (step, follow-up, phase or flow id)
     for box, k in chart.key.items():
         if box in chart.phase:
@@ -222,6 +234,12 @@ def condition_problems(chart, steps, phases):
         elif n != '1' and not line.startswith('Do this phase in every case'):
             out.append(f'phase {n} has no arrow to it, so its text says "Do this phase in every case."')
     return out
+
+
+def title_problems(chart, phases):
+    """The title of a phase box starts with the heading of the phase, so a swapped box does not pass on its number alone."""
+    return [f'phase {n} is "{name}" in the text and "{chart.title[n]}" in the chart' for n, name, _ in phases
+            if n in chart.title and not chart.title[n].lower().startswith(name.lower())]
 
 
 def flags(steps):

@@ -99,6 +99,17 @@ class DottedFlowTest(unittest.TestCase):
     def test_arrow_between_two_steps_of_one_level(self):
         self.fails('  D -->|busy| T\n', '  D -->|busy| T\n  C -->|any| D\n', 'two steps of one level')
 
+    def test_a_line_that_the_check_cannot_read(self):
+        for line in ('C ---->|any| D', 'D <-->|busy| T', 'C --o D', 'C -- any --> D', 'C --> D["2.2 Host"]:::hot'):
+            self.fails('  D -->|busy| T\n', f'  D -->|busy| T\n  {line}\n', 'cannot read this line')
+
+    def test_a_number_stands_once_in_the_chart(self):
+        self.fails('    D["2.2 Host"]\n', '    D["2.2 Host"]\n    D2["2.1 Affinity"]\n', 'two boxes of the chart have the number 2.1')
+        self.fails('    D["2.2 Host"]\n', '    D["2.2 Host"]\n    D2["2.3a Affinity"]\n', 'has no step number')
+
+    def test_a_phase_box_has_the_name_of_its_phase(self):
+        self.fails('"2. Cause: do all"', '"2. Closing"', 'in the text and')
+
     def test_arrow_to_a_step_that_is_no_follow_up(self):
         self.fails('  D -->|busy| T\n', '  D -->|busy| T\n  B -->|high| C\n', 'not its follow-up')
 
@@ -141,6 +152,14 @@ class DottedFlowTest(unittest.TestCase):
         swapped = FLOW.replace('2.1 Limit (V', '9.9 (V').replace('2.2 Host (H', '2.1 Limit (H').replace('9.9 (V', '2.2 Host (V')
         self.assertTrue(any('order of their numbers' in m for m in check(swapped)))
 
+    def test_a_step_with_a_wrong_number_is_not_swallowed(self):
+        for number in ('2.3a', '2.2.1b', '3'):
+            self.fails('   - Read the shares.\n', f'   - Read the shares.\n\n{number} Affinity (VirtualMachine).\n   - Read.\n', 'starts like a step')
+        self.fails('1.1 Consumption (V', '1.0a First (VirtualMachine).\n\n1.1 Consumption (V', 'starts like a step')
+
+    def test_an_empty_line_before_each_step(self):
+        self.fails('\n\n2.2 Host (H', '\n2.2 Host (H', 'step 2.2 needs an empty line')
+
     def test_follow_up_without_arrow(self):
         self.fails('  D -->|busy| E["2.2.1 Share"]', '  E["2.2.1 Share"]', 'no arrow leads from 2.2 to it')
 
@@ -168,7 +187,11 @@ class DottedFlowTest(unittest.TestCase):
     # T-E2-083b
     def test_a_long_number_that_names_no_step_fails(self):
         self.fails('Read the shares.', 'Read the shares. See step 2.1.9.', 'refers to step 2.1.9')
-        self.fails('Read the shares.', 'Read steps 2.1 and 2.9.1.', 'names step 2.9.1')
+        self.fails('Read the shares.', 'Read steps 2.1 and 2.9.1.', 'refers to step 2.9.1')
+        self.fails('Do steps 2.1 and 2.2,', 'Do steps 2.1 and 2.9.1,', 'phase 2 names step 2.9.1')
+        self.fails('Read the shares.', 'Read `numa.nodeAffinity`, step 2.9.1.', 'refers to step 2.9.1')
+        self.fails('Read the shares.', 'Read step 2.9.1 of Host things.', 'refers to step 2.9.1')
+        self.fails('Read the shares.', 'See step 2.2.1a.', 'refers to step 2.2.1a')
         self.fails('Read the shares.', 'See phase 7.', 'names phase 7')
         self.fails('→ step 2.2.1', '→ step 2.2.9', 'leads to 2.2.9')
 
@@ -182,6 +205,10 @@ class DottedFlowTest(unittest.TestCase):
         self.assertEqual(cited('See [`x/vm-cpu`](vm-cpu.md), step 2.2.1.'), [])
         self.assertTrue(cited('See [`x/vm-cpu`](vm-cpu.md), step 2.9.1.'))
         self.assertTrue(cited('Entered from [`x/vm-cpu`](vm-cpu.md), step 2.2.'))
+        for text in ('steps 2.1 and 2.9.1', 'step 2.1 or step 2.9.1', 'Step 2.9.1', 'steps 2.1, 2.2 and 2.9.1', 'step 2.2.1a'):
+            self.assertTrue(cited(f'See [`x/vm-cpu`](vm-cpu.md), {text}.'), text)
+            self.assertTrue(cited(f'See {text} of the flow [`x/vm-cpu`](vm-cpu.md).'), text)
+            self.assertEqual(cited(f'See [`x/vm-cpu`](vm-cpu.md), {text}.'.replace('2.9.1', '2.2.1').replace('1a', '1')), [], text)
         self.assertTrue(cited('Started from step 1.1 or step 2.9 of [`x/vm-cpu`](vm-cpu.md).'))
 
     def test_steps_data(self):
@@ -212,6 +239,10 @@ class DottedFlowTest(unittest.TestCase):
         self.assertEqual(row_problems('2.2.1'), [])
         self.assertTrue(row_problems('2.9.1'))
         self.assertTrue(row_problems(2))
+        for text, wrong in (('busy (step 2.2.1)', False), ('busy (steps 2.2 and 2.2.1)', False), ('busy (step 2.2.1a)', True), ('busy (steps 2.2 and 2.9)', True)):
+            bad = []
+            rules_check.flow_row_step_problems({**row, 'meaning': text}, {'x/vm-cpu': FLOW}, bad.append)
+            self.assertEqual(bool(bad), wrong, text)
         self.assertTrue(any('quotes' in m for m in row_problems(2.10)))
 
 
