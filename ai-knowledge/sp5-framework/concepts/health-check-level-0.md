@@ -14,15 +14,21 @@
 ## Diagram
 ```mermaid
 flowchart LR
-  PH["Present Health"]
-  FH["Future Health"]
-  N["Now"]
-  T["Future"]
-  RA["Reality.<br>Actual."]
-  RP["Risk.<br>Potential."]
-  ST["1. Is it up? Availability Management.<br>2. Is it fast? Performance Management.<br>3. Is it safe? Security and Compliance Management."]
-  CA["Will it be enough?<br>Capacity Management."]
-  N ==> T
+  subgraph PH["Present Health"]
+    direction TB
+    N["Now"]
+    RA["Reality.<br>Actual."]
+    ST["1. Is it up? Availability Management.<br>2. Is it fast? Performance Management.<br>3. Is it safe? Security and Compliance Management."]
+    N --- RA --- ST
+  end
+  subgraph FH["Future Health"]
+    direction TB
+    T["Future"]
+    RP["Risk.<br>Potential."]
+    CA["Will it be enough?<br>Capacity Management."]
+    T --- RP --- CA
+  end
+  PH ==> FH
 ```
 
 ## Relationships
