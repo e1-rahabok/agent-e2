@@ -109,6 +109,18 @@ class DottedFlowTest(unittest.TestCase):
 
     def test_a_phase_box_has_the_name_of_its_phase(self):
         self.fails('"2. Cause: do all"', '"2. Closing"', 'in the text and')
+        self.fails('  A -->', '  subgraph Again["2. Cause"]\n    T\n  end\n  A -->', 'two phase boxes of the chart have the number 2')
+        self.fails('  A -->', '  subgraph Third["3. Closing"]\n    T\n  end\n  A -->', 'the chart has a box for phase 3')
+
+    def test_a_step_box_has_not_the_name_of_another_step(self):
+        swapped = FLOW.replace('2.1 Limit]', '2.1 Host]').replace('2.2 Host"]', '2.2 Limit"]')
+        self.assertTrue(any('box of step 2.1 has the name of step 2.2' in m for m in check(swapped)))
+        self.assertEqual(check(FLOW.replace('2.1 Limit]', '2.1 Is a cap set?]')), [])
+
+    def test_a_group_inside_a_phase(self):
+        inside = FLOW.replace('    D["2.2 Host"]\n', '    subgraph Others["Others, in this file"]\n      D["2.2 Host"]\n    end\n')
+        self.assertNotEqual(inside, FLOW)
+        self.assertEqual(check(inside), [])
 
     def test_arrow_to_a_step_that_is_no_follow_up(self):
         self.fails('  D -->|busy| T\n', '  D -->|busy| T\n  B -->|high| C\n', 'not its follow-up')
@@ -153,7 +165,7 @@ class DottedFlowTest(unittest.TestCase):
         self.assertTrue(any('order of their numbers' in m for m in check(swapped)))
 
     def test_a_step_with_a_wrong_number_is_not_swallowed(self):
-        for number in ('2.3a', '2.2.1b', '3'):
+        for number in ('2.3a', '2.2.1b', '3', '2.3a)', '2.3)', '2.3:', '### 2.3', '#### 2.3', '### 2.3.', '**2.3', ' 2.3', '   2.3', '- 2.3'):
             self.fails('   - Read the shares.\n', f'   - Read the shares.\n\n{number} Affinity (VirtualMachine).\n   - Read.\n', 'starts like a step')
         self.fails('1.1 Consumption (V', '1.0a First (VirtualMachine).\n\n1.1 Consumption (V', 'starts like a step')
 
@@ -192,6 +204,8 @@ class DottedFlowTest(unittest.TestCase):
         self.fails('Read the shares.', 'Read `numa.nodeAffinity`, step 2.9.1.', 'refers to step 2.9.1')
         self.fails('Read the shares.', 'Read step 2.9.1 of Host things.', 'refers to step 2.9.1')
         self.fails('Read the shares.', 'See step 2.2.1a.', 'refers to step 2.2.1a')
+        for text in ('steps 2.1-2.9', 'steps 2.1 & 2.9', 'step 2.1/2.9', 'step **2.9**'):
+            self.fails('Read the shares.', f'See {text}.', 'refers to step 2.9')
         self.fails('Read the shares.', 'See phase 7.', 'names phase 7')
         self.fails('→ step 2.2.1', '→ step 2.2.9', 'leads to 2.2.9')
 

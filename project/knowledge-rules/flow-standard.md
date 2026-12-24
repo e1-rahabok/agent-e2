@@ -11,6 +11,7 @@ This form holds for the Level 2 and the Level 3 flows (R-E2-081, R-E2-082). A fl
 What an arrow means:
 - An arrow means that a result leads somewhere: to a follow-up, to a later phase or to another flow. The result is written on the arrow.
 - An arrow never means "then" and never means "causes". Steps that do not depend on each other have no arrow between them. An AI reads them together.
+- A hand-off to another flow has an arrow when the [Level 1 chart](../../ai-knowledge/sp5-framework/performance/performance-level-1.md) draws a relationship between the two objects, or when both flows are about one object. Without a relationship, the step names the id of the flow in words, with no "→" and no arrow.
 - Before you draw an arrow, name the result that chooses it. If there is none, draw no arrow.
 
 What a number means:

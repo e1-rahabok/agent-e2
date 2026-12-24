@@ -66,10 +66,13 @@ def phases_of(doc):
 
 
 # A list of steps: "step 1.2", "steps 2.1, 2.3 and 2.4", "step 2.1 or step 2.9". After "step" a later number needs a dot or its own "step".
-_SEP = r'(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|to)\s+)'
-STEP_LIST = (rf'\b(?:steps\s+(?:{STEP_KEY})\b(?:{_SEP}(?:steps?\s+(?:{STEP_KEY})\b|{STEP_NUMBER}\b))*'
-             rf'|step\s+(?:{STEP_KEY})\b(?:{_SEP}(?:steps?\s+(?:{STEP_KEY})\b|\d+\.{STEP_NUMBER}\b))*)')
-_LIST_ITEM = re.compile(rf'steps?\s+({STEP_KEY})\b|(?<![\w.])({STEP_NUMBER})', re.I)
+# "steps 2.1-2.4", "steps 2.1 & 2.4", "step 2.1/2.4" and "step **2.4**" read the same way.
+_SEP = r'(?:\s*,\s*(?:(?:and|or|&)\s+)?|\s+(?:and|or|to|through)\s+|\s*[-–&/]\s*)'
+_MARK = r'[*_`]*'
+_WITH_WORD = rf'steps?\s+{_MARK}(?:{STEP_KEY})\b{_MARK}'
+STEP_LIST = (rf'\b(?:steps\s+{_MARK}(?:{STEP_KEY})\b{_MARK}(?:{_SEP}(?:{_WITH_WORD}|{_MARK}{STEP_NUMBER}\b{_MARK}))*'
+             rf'|step\s+{_MARK}(?:{STEP_KEY})\b{_MARK}(?:{_SEP}(?:{_WITH_WORD}|{_MARK}\d+\.{STEP_NUMBER}\b{_MARK}))*)')
+_LIST_ITEM = re.compile(rf'steps?\s+{_MARK}({STEP_KEY})\b|(?<![\w.])({STEP_NUMBER})', re.I)
 
 
 def step_numbers(text):

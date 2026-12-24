@@ -1222,13 +1222,6 @@ def chart_edges(chart):
 CHART_CLICK = re.compile(r'^\s*click\s+\w+\s+"[^"]*/ai-knowledge/([^"]+)\.md"', re.M)
 
 
-def blank_line_problems(text):
-    """An empty line stands before each step of a flow in the dotted form: GitHub otherwise joins the step to the line above."""
-    m = FLOW_CHECKS.search(text)
-    lines = text[m.end():].split('\n## ', 1)[0].split('\n') if m else []
-    return [f'step {b.split()[0]} needs an empty line before it' for a, b in zip(lines, lines[1:]) if re.match(rf'{DOTTED}\.?\s', b) and a.strip()]
-
-
 def flow_chart_problems(text, steps, flows=None, flow_id=None, phases=()):
     """A flow needs one Mermaid flowchart that matches its steps: a box per step, and the same branches. A step's branches
     are its '→ step N'; a step with none ends the flow. A flow in the dotted form has its own rules (flow_numbers.py)."""
@@ -1237,7 +1230,8 @@ def flow_chart_problems(text, steps, flows=None, flow_id=None, phases=()):
         return ['flow without a Mermaid flowchart: the chart is the master of the flow (project/knowledge-rules/flows.md)']
     if any('.' in k for k, _ in steps):
         import flow_numbers
-        return blank_line_problems(text) + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {})
+        m = FLOW_CHECKS.search(text)
+        return flow_numbers.line_problems(text[m.end():].split('\n## ', 1)[0] if m else '') + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {})
     edges, boxes = chart_edges(charts[0])
     keys = [k.lower() for k, _ in steps]
     out = []

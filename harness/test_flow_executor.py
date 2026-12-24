@@ -48,7 +48,8 @@ class FlowTest(unittest.TestCase):
             self.assertEqual(own(t), [], t)
             self.assertEqual([(f, n) for _, f, n in flow_executor.cited_steps(t, names)], [('x/vm-cpu-slow', cited)], t)
         for t, steps in (('→ step 2.', ['2']), ('step 2 of this flow found', ['2']), ('steps 2 and 3', ['2', '3']), ('`numa.nodeAffinity`. → step 2', ['2']),
-                         ('Read `Mem.Setting`, step 99.', ['99']), ('See step 99 of Host things.', ['99']), ('step 1, 5 VMs', ['1'])):
+                         ('Read `Mem.Setting`, step 99.', ['99']), ('See step 99 of Host things.', ['99']), ('step 1, 5 VMs', ['1']), ('steps 2.1-2.9', ['2.1', '2.9']), ('steps 2.1 & 2.9', ['2.1', '2.9']),
+                         ('step 2.1/2.9', ['2.1', '2.9']), ('step **2.9**, then', ['2.9']), ('steps **2.1** and `2.9`', ['2.1', '2.9']), ('step 2 - 3 hosts', ['2'])):
             self.assertEqual(own(t), steps, t)
             self.assertEqual(flow_executor.cited_steps(t, names), [], t)
 

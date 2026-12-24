@@ -14,7 +14,8 @@ KEY = flow_executor.DOTTED
 PHASE_BRANCH = re.compile(r'→\s*(?:go to\s+)?phase\s+(\d+)\b', re.I)
 STEP_BRANCH = re.compile(rf'→\s*(?:go to\s+)?step\s+({flow_executor.STEP_KEY})\b', re.I)
 BOX_ID = re.compile(r'^[A-Za-z_]\w*$')
-LIKE_A_STEP = re.compile(r'^\d[\w.]*\s')  # an unindented line that starts with a number: a step, or a step with a wrong number
+STEP_START = re.compile(rf'^{KEY}\.?\s|^### \d+\.\s')  # the right start of a step and of a phase heading
+LIKE_A_STEP = re.compile(r'^(?:\s*(?:#+\s*)?|\s?[-*]\s+)(?:\*\*|__)?\d[\w.]*[):]*\s')  # a line that starts with a number, and so looks like one
 ARROW = re.compile(r'\s*(--[>-]|-\.->|==>)\s*(?:\|([^|]*)\|)?\s*')
 BOX = re.compile(r'^([A-Za-z_]\w*)\s*[\[({>]+(.*?)[\])}]+$')
 BOX_STEP = re.compile(rf'^({KEY})\.?\s')
@@ -58,9 +59,9 @@ class Chart:
                 number = re.match(r'(\d+)\.\s+(.*)', title)
                 stack.append(box.group(1) if box else title)
                 if number:
-                    self.phase[stack[-1]], self.title[number.group(1)] = number.group(1), number.group(2)
+                    self.phase[stack[-1]], self.title[stack[-1]] = number.group(1), number.group(2)
                 continue
-            self._statement(line, stack[-1] if stack else None)
+            self._statement(line, next((s for s in reversed(stack) if s in self.phase), stack[-1] if stack else None))  # a group inside a phase
         self.key = {b: m.group(1) for b, t in self.text.items() for m in [BOX_STEP.match(t)] if m}
         self.key.update(self.phase)
 
@@ -111,7 +112,20 @@ def problems(flow_id, chart_text, steps, phases, flows):
     if out:
         return out
     return (number_problems(steps, phases) + reference_problems(steps, phases, flows) + arrow_problems(flow_id, Chart(chart_text), steps, flows)
-            + condition_problems(Chart(chart_text), steps, phases) + title_problems(Chart(chart_text), phases))
+            + condition_problems(Chart(chart_text), steps, phases) + title_problems(Chart(chart_text), steps, phases))
+
+
+def line_problems(text):
+    """The section Checks as it is written. A line that starts with a number is a step (2.3) or a phase heading (### 2.), written the one way
+    that the code reads, so no step is lost in the text above it. An empty line stands before each step: GitHub otherwise joins the lines."""
+    out, lines = [], text.split('\n')
+    for above, line in zip([''] + lines, lines):
+        if STEP_START.match(line):
+            if above.strip() and not line.startswith('#'):
+                out.append(f'step {line.split()[0]} needs an empty line before it')
+        elif LIKE_A_STEP.match(line):
+            out.append(f'a line starts like a step and is not written as one ("2.3 Name (ObjectType).", or "### 2. Name" for a phase): "{line.strip()[:50]}"')
+    return out
 
 
 def number_problems(steps, phases):
@@ -131,8 +145,6 @@ def number_problems(steps, phases):
             out.append(f'step {k} leaves a gap: there is no step {up}.{int(last) - 1}')
         if last != str(int(last)) or last == '0':
             out.append(f'step {k}: the numbers of one level are 1, 2, 3')
-    for where, t in [(f'step {k}', t.split('\n', 1)[-1] if '\n' in t else '') for k, t in steps] + [(f'phase {n}', t) for n, _, t in phases]:
-        out += [f'a line of {where} starts like a step and has no dotted number: "{x[:50]}"' for x in t.split('\n') if LIKE_A_STEP.match(x)]
     return out
 
 
@@ -236,10 +248,25 @@ def condition_problems(chart, steps, phases):
     return out
 
 
-def title_problems(chart, phases):
-    """The title of a phase box starts with the heading of the phase, so a swapped box does not pass on its number alone."""
-    return [f'phase {n} is "{name}" in the text and "{chart.title[n]}" in the chart' for n, name, _ in phases
-            if n in chart.title and not chart.title[n].lower().startswith(name.lower())]
+def title_problems(chart, steps, phases):
+    """The boxes say what the text says, so a swapped box does not pass on its number alone. Each phase has one box, whose title starts
+    with the heading of the phase. A step box may use its own words, but does not start with the name of another step."""
+    out, headings, numbers = [], {n: name for n, name, _ in phases}, list(chart.phase.values())
+    out += [f'two phase boxes of the chart have the number {n}' for n in sorted({n for n in numbers if numbers.count(n) > 1}, key=int)]
+    for box, n in chart.phase.items():
+        if n not in headings:
+            out.append(f'the chart has a box for phase {n}, and the text has no heading "### {n}. <name>"')
+        elif not chart.title[box].lower().startswith(headings[n].lower()):
+            out.append(f'phase {n} is "{headings[n]}" in the text and "{chart.title[box]}" in the chart')
+    names = {k: name_of(t).lower() for k, t in steps}
+    for box, k in chart.key.items():
+        if box in chart.phase or k not in names:
+            continue
+        shown = BOX_STEP.sub('', chart.text[box]).lower()
+        other = [x for x, name in names.items() if name and re.match(rf'{re.escape(name)}(?!\w)', shown) and name != names[k]]
+        if other and not shown.startswith(names[k]):
+            out.append(f'the box of step {k} has the name of step {other[0]}, "{name_of(dict(steps)[other[0]])}"')
+    return out
 
 
 def flags(steps):

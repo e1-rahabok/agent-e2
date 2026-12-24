@@ -649,14 +649,15 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the numbers of one level start at 1 and have no gap, each follow-up has its parent, and the text holds the steps in the order of their numbers
 - And another flow keeps its name and has no number
 - And an empty line stands before each step, because GitHub otherwise joins it to the line above
-- And the title of each phase box in the chart starts with the heading of the phase, and a number stands once in the chart
+- And the title of each phase box in the chart starts with the heading of the phase, and a number stands once in the chart, for a step and for a phase
+- And a step box may use its own words, and does not start with the name of another step
 - And the text of each follow-up starts with its condition, which names the step that opens it: "Do this step only when Host Thread Utilization is busy."
 - And a follow-up that needs a second result names the other step in the same line
 - And a number has no limit on its length
 - And the rules check prints a flag for each number of four or more parts, shows it on the pull request, and does not fail. The writer then removes an order that was numbered as a follow-up, or moves the branch to its own flow. QA reads each flag
 
 Test scenarios:
-- T-E2-082a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a gap, a missing parent, a step out of order, a phase with no heading, a follow-up with no arrow from its parent, a follow-up whose text has no condition or names another step, a line that starts with a wrong number such as 2.3a, a step with no empty line before it, two boxes with one number, and a phase box with another name than its phase.
+- T-E2-082a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a gap, a missing parent, a step out of order, a phase with no heading, a follow-up with no arrow from its parent, a follow-up whose text has no condition or names another step, a line that starts with a wrong number such as 2.3a, a step with no empty line before it, two boxes with one number, a phase box with another name than its phase, and a step box with the name of another step.
 - T-E2-082b (anywhere, automated, written in project/tools/test_flow_numbers.py): a flow with a number of three parts gets no flag, one with four parts and one with seven parts get a flag, and none of the three fails.
 
 
