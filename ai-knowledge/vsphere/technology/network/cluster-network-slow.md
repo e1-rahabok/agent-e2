@@ -22,6 +22,12 @@ flowchart TD
   subgraph Physical["3. Physical network"]
     S31["3.1 Physical switches"]
   end
+  S21 ~~~ S24
+  S22 ~~~ S25
+  S11 ~~~ S21
+  S12 ~~~ S22
+  S24 ~~~ S31
+  S25 ~~~ S31
   S12 -->|one host| TE["ESXi Network slow"]
   S12 -->|no pattern| Cause
   S12 -->|hosts of one rack, or no pattern| Physical

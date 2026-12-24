@@ -70,7 +70,7 @@ Source: DESIGN-2; the author, 2026-12-21: "The code or harness or agent should k
 - And the id of a relationship is the id of its from box, a hyphen and the id of its to box (`vm-esxi`), so the same pair twice is not possible and a renamed box renames its ids
 - And the file lists its boxes as `nodes` (id, name, object type) beside the `relationships`, and the Relationships table shows each id
 - And the lint fails when the chart, the Relationships table and the list differ: an arrow with no entry, an entry with no arrow, another question, a red arrow not marked `host_only`, a box with no entry
-- And each `handoff` step of a flow between two objects names the id of its relationship, which the Level 1 file of the flow's pillar lists and which runs from the object of this flow to the object of the next flow; a hand-off between two flows of the same object names none
+- And each `handoff` step of a flow between two objects names the id of its relationship, which the Level 1 file of the flow's pillar lists and which runs from the object of this flow to the object of the next flow; a hand-off between two flows of the same object names none. The object of a flow is the one in its name: VM Storage slow is about the VM, also when it reads metrics of the datastore
 - And each object with a score has a "slow" flow ([R-E2-051](flow-naming.md)); an object with no score yet is listed as a gap
 - And a rename of a flow updates the Level 1 file in the same pull request
 
@@ -296,7 +296,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 - And steps 2.1 and 2.2, the Guest OS flows and VM Performance (%), are drawn in one box
 - And step 2.1 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
 - And the parallel checks run in every case, whatever VM Performance (%) shows, so no arrow leads to them
-- And the known bugs are read before the known logs, because the log search uses the log entries that the known bugs name
+- And the known logs are the follow-up of the known bugs, because the log search uses the log entries that the known bugs name
 - And the result of the Guest OS flow is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it
 - And when VM slow opened the Windows or the Linux flow, that flow does not open VM slow again: its verdict step says so, beside the condition that opens VM slow for a reader who started in the Guest OS
 - And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
@@ -629,11 +629,14 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And an arrow goes to another flow only when the Level 1 chart draws a relationship between the two objects, in either direction, or when both flows are about one object. Without a relationship the step names the flow in words
 - And the text of the step names the same places as its arrows: "→ step 2.2.1", "→ phase 2" or "→" and the id of the flow
 - And each phase after the first says when it runs: only for a result, which names the step that finds it, or in every case
+- And the chart shows the phases from top to bottom, and the steps of a phase in the order of their numbers, three to a row. Links that draw no line (`~~~`) do this, because GitHub otherwise puts boxes with no arrow between them in any order. Code writes the links
 - And a flow in the numbered form (1, 2, 3) keeps its rules until it is rewritten, and no flow mixes the two forms
 
 Test scenarios:
 - T-E2-081a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails an arrow with no result on it, a dotted arrow, an arrow between two steps of one level, an arrow back to an earlier phase, an arrow from a box that is no step, a place in the text with no arrow, an arrow with no place in the text, a step outside the box of its phase, a phase after the first that does not say when it runs, and an arrow to the flow of an object with no relationship.
 - T-E2-081b (anywhere, manual by QA): for each arrow of a rewritten flow, QA reads the result on it and finds the same result in the text of the step.
+- T-E2-081c (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a chart without the links that put its boxes in order, and a chart with other links; the links add no arrow.
+- T-E2-081d (anywhere, manual by QA): QA opens each changed flow on GitHub and reads the phases from top to bottom in the order 1, 2, 3, 4.
 
 
 ### R-E2-082 The steps of a flow have dotted numbers, with no limit on their length
@@ -711,6 +714,7 @@ Test scenarios:
 - T-E2-084c (anywhere, a fresh reader): the reader follows VM CPU slow for a VM with a limit on a busy host, a VM on a free host, a VM with only Other Wait high and a VM with green waits, without a guess.
 - T-E2-084d (anywhere, automated by `retrieval_check.py`): for each batch the numbers before and after are reported, and context recall is not lower.
 - T-E2-084e (anywhere, manual by QA): QA lists each old arrow of a flow with what became of it.
+- T-E2-084f (anywhere, automated, written in project/tools/test_flow_numbers.py): a file that cites a step which a flow in the numbered form does not have fails the check, also when that flow has no `steps` data.
 
 
 ### R-E2-085 Agent E2 goes through the steps of a flow one by one before it answers

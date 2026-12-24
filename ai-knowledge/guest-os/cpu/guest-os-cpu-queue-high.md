@@ -2,7 +2,7 @@
 
 ## Symptom
 - The Guest OS run queue per vCPU is high: the row Guest CPU Run Queue per vCPU of Guest OS Performance (%) is yellow or worse, or the Guest OS CPU queue alert fired.
-- Started from step 2.1.1 of [`guest-os/system/troubleshooting/ms-windows-slow`](../system/troubleshooting/ms-windows-slow.md) or [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md), which read the queue in step 2.1.
+- Started from step 3 of [`guest-os/system/troubleshooting/ms-windows-slow`](../system/troubleshooting/ms-windows-slow.md) or [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md), which read the queue in step 2.
 - The Guest OS is a separate realm. It cannot see the VM's waits: a vCPU that waits for a physical thread looks busy to the guest. The drill down goes below the guest, to the VM flow.
 
 ## Flow

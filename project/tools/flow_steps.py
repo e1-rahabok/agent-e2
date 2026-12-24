@@ -187,9 +187,9 @@ def phase_problems(flow_id, entries, dotted=False):
     if entry and not dotted and not vm_slow and targets(entry[0]) != parallel:
         out.append('steps: the active alerts lead to every problem step and to no other step')
     if vm_slow:
-        # The known first, each in its own step (bugs, events and tasks, logs), then one step for the unknown, which the admin reads.
-        if [e.get('kind') for e in closing] != ['known-bug', 'event', 'log', 'unknown']:
-            out.append('steps: VM slow ends with four closing steps: the known bugs, the known events and tasks, the known logs, then the unknown (kind unknown)')
+        # The known first, each in its own step (bugs, logs, events and tasks), then one step for the unknown, which the admin reads.
+        if [e.get('kind') for e in closing] != ['known-bug', 'log', 'event', 'unknown']:
+            out.append('steps: VM slow ends with four closing steps: the known bugs, the known logs, the known events and tasks, then the unknown (kind unknown)')
     elif len(closing) < 3:
         out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
     else:
@@ -287,7 +287,11 @@ def handoff_problems(flow_id, meta, entries, steps_text, ctx):
             out.append(f'steps: step {k} hands off to {flow}, which is no flow')
             continue
         theirs = set(ctx['flows'][flow].get('object') or [])
-        same = bool(mine) and mine == theirs
+        objects = flow_numbers.object_of(flow_id), flow_numbers.object_of(flow)   # what the two flows are about, from their ids
+        same = objects[0] == objects[1] if all(objects) else bool(mine) and mine == theirs
+        if rel and all(objects) and rel != '-'.join(objects):
+            out.append(f'steps: the hand-off of step {k} to {flow} names {rel}: ' + ('two flows of one object need no relationship' if same
+                       else f'the relationship runs from the object of this flow to the object of the next one, {"-".join(objects)}'))
         if not rel:
             if not same:
                 out.append(f'steps: the hand-off of step {k} to {flow} names no relationship (T-E2-057a): the two flows are about different objects')

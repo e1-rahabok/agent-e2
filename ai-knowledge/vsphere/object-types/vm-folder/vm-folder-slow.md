@@ -26,6 +26,10 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
+  S11 ~~~ S21
+  S21 ~~~ S31
+  S31 ~~~ S41
+  S32 ~~~ S42
   S21 -->|several not green| S211["2.1.1 Sub-metric of each member that is not green"]
   S31 -->|no shared object| S311["3.1.1 Shared factor inside the VMs"]
   S311 -->|Windows VM| TA["Windows is slow"]
@@ -35,7 +39,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. Step 2.1.1 follows 2.1 only.
+Steps such as 3.1 and 3.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
 ### 1. Alerts
 

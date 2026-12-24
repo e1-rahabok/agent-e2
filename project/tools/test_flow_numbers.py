@@ -23,6 +23,8 @@ flowchart TD
     C[2.1 Limit]
     D["2.2 Host"]
   end
+  A ~~~ C
+  B ~~~ D
   A -->|Usage far below Run| T[ESXi CPU]
   B -->|not green| Cause
   D -->|busy| E["2.2.1 Share"]
@@ -242,19 +244,53 @@ class DottedFlowTest(unittest.TestCase):
     def test_steps_data(self):
         steps = flow_executor.steps_of(doc(FLOW))
         chart = flow_numbers.Chart(rules_check.MERMAID_BLOCK.findall(FLOW)[0])
-        ctx = {'flows': {i: {'object': ['VirtualMachine']} for i in FLOWS}, 'level1': {}, 'rows': set(), 'titles': set()}
+        ctx = {'flows': {i: {'object': ['VirtualMachine']} for i in FLOWS}, 'level1': {'performance': {'relationships': [{'id': 'vm-esxi', 'from': 'vm', 'to': 'esxi'}]}},
+               'rows': set(), 'titles': set()}
+        host = [{'flow': 'x/esxi-cpu', 'relationship': 'vm-esxi'}]
 
         def data(**change):
-            e = [{'step': '1.1', 'kind': 'setting', 'object': 'v', 'path': 'p', 'expected': 'e', 'handoffs': [{'flow': 'x/esxi-cpu'}], 'then': {'done': 'end'}},
+            e = [{'step': '1.1', 'kind': 'setting', 'object': 'v', 'path': 'p', 'expected': 'e', 'handoffs': host, 'then': {'done': 'end'}},
                  {'step': '1.2', 'kind': 'setting', 'object': 'v', 'path': 'p', 'expected': 'e', 'then': {'not green': '2'}},
                  {'step': '2.1', 'kind': 'setting', 'object': 'v', 'path': 'p', 'expected': 'e'},
-                 {'step': '2.2', 'kind': 'setting', 'object': 'v', 'path': 'p', 'expected': 'e', 'handoffs': [{'flow': 'x/esxi-cpu'}], 'then': {'busy': '2.2.1'}},
+                 {'step': '2.2', 'kind': 'setting', 'object': 'v', 'path': 'p', 'expected': 'e', 'handoffs': host, 'then': {'busy': '2.2.1'}},
                  {'step': '2.2.1', 'kind': 'setting', 'object': 'v', 'path': 'p', 'expected': 'e'}]
             e[3].update(change)
-            return flow_steps.problems('x/vm-cpu', {'object': ['VirtualMachine'], 'steps': e}, steps, chart.step_edges(), chart.steps(), ctx)
+            return flow_steps.problems('x/vm-cpu', {'object': ['VirtualMachine'], 'pillar': ['performance'], 'steps': e}, steps, chart.step_edges(), chart.steps(), ctx)
         self.assertEqual(data(), [])
         self.assertTrue(any('step 2.9.1, which does not exist' in m for m in data(then={'busy': '2.9.1'})))
         self.assertTrue(any('in quotes' in m for m in data(step=2.10)))
+        self.assertTrue(any('from the object of this flow to the object of the next one, vm-esxi' in m
+                            for m in data(handoffs=[{'flow': 'x/esxi-cpu', 'relationship': 'vm-ds'}])))
+        self.assertTrue(any('names no relationship' in m for m in data(handoffs=[{'flow': 'x/esxi-cpu'}])))
+
+    def test_two_flows_of_one_object_name_no_relationship(self):  # R-E2-057
+        ctx = {'flows': {'x/vm-slow': {'object': ['VirtualMachine']}, 'x/vm-storage-slow': {'object': ['VirtualMachine', 'Datastore']}}, 'level1': {}}
+
+        def found(**more):
+            entry = {'step': '3.3', 'kind': 'handoff', 'flow': 'x/vm-storage-slow', **more}
+            return flow_steps.handoff_problems('x/vm-slow', {'object': ['VirtualMachine']}, [entry], [('3.3', 'Open the flow → [`x/vm-storage-slow`](a.md).')], ctx)
+        self.assertEqual(found(), [])
+        self.assertTrue(any('two flows of one object need no relationship' in m for m in found(relationship='vm-ds')))
+
+    # T-E2-081c
+    def test_the_links_that_put_the_boxes_in_order(self):
+        words = 'links that put its boxes in order'
+        self.fails('  A ~~~ C\n', '', words)
+        self.fails('  B ~~~ D\n', '  B ~~~ C\n', words)
+        chart = 'flowchart TD\n  subgraph P["1. Alerts"]\n    A["1.1 Alerts"]\n  end\n  subgraph Q["2. Problem"]\n' + ''.join(
+            f'    B{n}["2.{n} Metric {n}"]\n' for n in range(1, 12)) + '  end\n  B2 -->|high| T[Other]'
+        ordered = flow_numbers.with_layout(chart)
+        self.assertEqual([x.strip() for x in ordered.split('\n') if '~~~' in x],
+                         ['B1 ~~~ B4 ~~~ B7 ~~~ B10', 'B2 ~~~ B5 ~~~ B8 ~~~ B11', 'B3 ~~~ B6 ~~~ B9', 'A ~~~ B1'])
+        self.assertEqual(flow_numbers.with_layout(ordered), ordered)
+        self.assertEqual(flow_numbers.Chart(ordered).arrows, flow_numbers.Chart(chart).arrows)
+
+    # T-E2-084f
+    def test_a_cited_step_of_a_flow_in_the_numbered_form(self):
+        steps = flow_numbers.as_data([('1', 'Quantify.'), ('2', 'Queue.')], {})
+        for n, wrong in ((2, False), ('2.1', True)):
+            found = rules_check.step_citation_problems('x/queue', f'- Started from step {n} of [`x/linux-slow`](a.md).', {'x/linux-slow': steps})
+            self.assertEqual(bool(found), wrong, found)
 
     def test_catalog_row(self):
         row = {'id': 'flow-x', 'metric': 'm', 'object': 'HostSystem', 'unit': '%', 'step': '2.2', 'kb': 'x/vm-cpu'}

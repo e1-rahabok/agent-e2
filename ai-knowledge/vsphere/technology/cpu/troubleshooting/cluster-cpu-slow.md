@@ -19,6 +19,10 @@ flowchart TD
     S23["2.3 DRS: score, threshold, rules"]
     S24["2.4 Monster VMs"]
   end
+  S21 ~~~ S24
+  S11 ~~~ S21
+  S12 ~~~ S22
+  S13 ~~~ S23
   S11 -->|many VMs wait| Cause
 ```
 

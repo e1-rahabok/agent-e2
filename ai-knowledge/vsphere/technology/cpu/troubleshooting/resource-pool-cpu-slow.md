@@ -16,6 +16,7 @@ flowchart TD
     S22["2.2 Shares against sibling pools"]
     S23["2.3 Reservations of siblings and parents"]
   end
+  S11 ~~~ S21
   S11 -->|the wait follows the pool| Cause
   S11 -->|other pools wait too| TE[ESXi CPU slow]
   S22 -->|hosts busy| TC[Cluster CPU slow]

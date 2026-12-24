@@ -32,6 +32,15 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
+  S21 ~~~ S24
+  S22 ~~~ S25
+  S31 ~~~ S34 ~~~ S37
+  S32 ~~~ S35
+  S33 ~~~ S36
+  S11 ~~~ S21
+  S24 ~~~ S31
+  S25 ~~~ S32
+  S37 ~~~ S41
   S31 -->|the slow VMs share a host| TA["ESXi host is slow"]
   S31 -->|the slow VMs share a resource pool| TB["Resource pool is slow"]
   click S22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank

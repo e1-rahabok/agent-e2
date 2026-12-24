@@ -38,6 +38,16 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
+  S21 ~~~ S24 ~~~ S27
+  S22 ~~~ S25
+  S23 ~~~ S26
+  S31 ~~~ S34 ~~~ S37
+  S32 ~~~ S35 ~~~ S38
+  S33 ~~~ S36
+  S11 ~~~ S21
+  S27 ~~~ S31
+  S37 ~~~ S41
+  S38 ~~~ S42
   S31 -->|receive drops, ring full| TA["VM Network slow"]
   S31 -->|one host| TB["ESXi host is slow"]
   S31 -->|several port groups| TC["Distributed switch is slow"]
@@ -232,7 +242,7 @@ steps:
   phase: cause
   kind: handoff
   flow: vsphere/technology/network/vm-network-slow
-  relationship: pg-esxi
+  relationship: pg-vm
   handoffs:
   - {flow: vsphere/object-types/esxi/esxi-slow, relationship: pg-esxi}
   - {flow: vsphere/object-types/distributed-switch/distributed-switch-slow, relationship: pg-dvs}

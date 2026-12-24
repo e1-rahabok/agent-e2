@@ -21,6 +21,9 @@ flowchart TD
     S31["3.1 Bandwidth limit: shaping and NetIOC"]
     S32["3.2 Physical adapter of the host"]
   end
+  S21 ~~~ S24
+  S11 ~~~ S21
+  S24 ~~~ S31
   S11 -->|receive drops| Receive
   S11 -->|transmit drops| S111["1.1.1 Reason of the transmit drop"]
   S11 -->|transmit drops, or no drops| Path

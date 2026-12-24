@@ -28,6 +28,14 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
+  S21 ~~~ S24
+  S22 ~~~ S25
+  S11 ~~~ S21
+  S24 ~~~ S31
+  S25 ~~~ S32
+  S31 ~~~ S41
+  S32 ~~~ S42
+  S33 ~~~ S43
   S31 -->|one VM, memory latency high| TA["VM Memory slow"]
   S31 -->|one resource pool| TB["Resource pool is slow"]
   S31 -->|one datastore, several hosts| TC["Datastore is slow"]

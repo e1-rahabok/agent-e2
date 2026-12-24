@@ -32,6 +32,15 @@ flowchart TD
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
+  S31 ~~~ S34 ~~~ S37
+  S32 ~~~ S35 ~~~ S38
+  S33 ~~~ S36 ~~~ S39
+  S11 ~~~ S21
+  S21 ~~~ S31
+  S22 ~~~ S32
+  S37 ~~~ S41
+  S38 ~~~ S42
+  S39 ~~~ S43
   S31 -->|one VM, memory latency high| TA["VM Memory slow"]
   S31 -->|other pools on the hosts wait too| TB["ESXi host is slow"]
   S31 -->|every host slow| TC["Cluster is slow"]
