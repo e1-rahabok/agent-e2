@@ -34,7 +34,7 @@ This file holds Voice C: technical text for a model. It is the only home of thes
 - Flagged phrases: lint checks them in diagram labels; the review checks them in the text.
 - One vSphere object type per metric file (exceptions: KNOWLEDGE-ENGINEERING.md, section 5).
 - Refer to another knowledge file as a link with its id: ``[`id`](relative/path.md)``. GitHub makes it clickable for review; the harness keeps only `id` for the model ([`ARCHITECTURE.md`](../../ARCHITECTURE.md), section Ingest). The same in every Markdown file of the repository, [`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md) included: its parser keeps only `id` as well. [`project/tools/link_rewriter.py`](../tools/link_rewriter.py) adds missing links; lint fails on a bare id.
-- Formulas as plain text. Diagrams as Mermaid plus a text explanation. The model never gets the chart, so every fact a chart shows is also in the text; never write "the diagram shows" (check with [`project/tools/model_view.py`](../tools/model_view.py)).
+- Formulas as plain text. Diagrams as Mermaid plus a text explanation. Every fact a chart shows is also in the text, because the harness leaves the chart out of the model's text ([`ARCHITECTURE.md`](../../ARCHITECTURE.md), section Ingest, step 3); never write "the diagram shows" (check with [`project/tools/model_view.py`](../tools/model_view.py)).
 - A table survives chunking only when it is simple, so prefer one bullet block per row when rows carry explanations.
 - Every metric file says whether the counter is for operations: its use, or "not for operations" with the reason. The vSphere Client and VCF Operations show counters that only serve the kernel, and administrators misuse them; Agent E2 advises on which metrics matter.
 - CPU scheduling language: a vCPU is a thread in the scheduler. It demands runtime. The kernel decides how much runtime it gets. Avoid "need", "want", "wish".
@@ -51,7 +51,7 @@ This file holds Voice C: technical text for a model. It is the only home of thes
 | Wrong conclusion → correct reading | The misconception retrieves its correction | The misconception is explicit and reviewable |
 | Tables only when simple | Rows survive chunking | Scannable |
 | Exact data in YAML, prose in markdown | Lookups are exact; prose stays short | Data is reviewable as a table |
-| Mermaid plus text for diagrams | The model reads the steps; the chart is left out of its text | GitHub renders the chart |
+| Mermaid plus text for diagrams | The text carries every fact; the chart is not indexed | GitHub renders the chart |
 
 - The table is for knowledge files. Root documents are not indexed and are for people, so their diagrams are hand-laid SVG ([`project/tools/document_diagrams.py`](../tools/document_diagrams.py)), with the text of the diagram generated from the SVG under it ([`project/tools/diagram_text.py`](../tools/diagram_text.py); lint checks it). Mermaid stays in knowledge files and flows, where lint checks the chart against the numbered steps.
 
