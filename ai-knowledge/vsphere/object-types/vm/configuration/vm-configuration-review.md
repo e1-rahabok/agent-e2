@@ -25,6 +25,18 @@
   - a monster VM running hot hurts other VMs: default shares scale with size, so it gets more under contention. Others get CPU only when it is under-utilized.
 - **Hot add**: CPU and memory hot add only on the VMs that use it. CPU hot add deactivates vNUMA, so memory is interleaved across nodes. Use it only when the benefit outweighs that cost.
 
+- **EVC mode**: not behind the CPU of the host. A VM can have a mode of its own, or keep an old mode since its last power-on: [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](../../cluster/configuration/cluster-configuration-review.md), section EVC mode.
+
+## Fault Tolerance
+- Fault Tolerance only on the VMs meant to have it: it brings its own complexity, and it costs performance.
+- With Fault Tolerance, a Primary VM runs on one host and a Secondary VM on another host as its copy. ESXi slows the Primary VM when the Secondary VM gets too little CPU, storage bandwidth or logging bandwidth, so that the Secondary VM can keep up.
+- A slow Primary VM on a host with idle CPU time points to the host of the Secondary VM.
+- Fault Tolerance adds packet latency to the VM, in the order of milliseconds. Use a logging network of at least 10 Gbps with low latency, and keep vMotion traffic off it.
+- Turning Fault Tolerance on, a power-on and a failover each start a full synchronization of memory and disks, which can fill the vMotion network and raise CPU use for a time.
+- Place the Primary VM and the Secondary VM on hosts with similar CPU speed, load and power management settings.
+- A CPU reservation on the Primary VM also applies to the Secondary VM, so both get their CPU cycles.
+- DRS does not balance VMs with Fault Tolerance: spread them over the hosts by hand.
+
 ## Storage
 - **Virtual disk**:
   - thin and under-used: other VMs can share the datastore, but track snapshots closely; a large thin disk raises the risk of a full datastore;
@@ -33,7 +45,6 @@
   - several disks for performance: name the counter that proves one disk is not enough. One may be.
 - **Snapshot**: removed within one day of the change request. A forgotten snapshot grows and slows the VM: [`vsphere/technology/storage/concepts/snapshot-impact`](../../../technology/storage/concepts/snapshot-impact.md).
 - **Disaster recovery**: vSphere Replication settings drift when owners do not report changes. Check that every VM protected by Site Recovery is still meant to be protected; review the recovery plan: how often it runs, when it last ran.
-- **Fault Tolerance**: only on the VMs meant to have it; it brings its own complexity.
 - **vVols**: per design practice. vVols are deprecated from VCF 9.0, still supported in vSphere 9.1, and to be removed in a future major release ([`vsphere/technology/storage/storage-configuration-review`](../../../technology/storage/storage-configuration-review.md)).
 - **Shared disks**: VMs sharing a VMDK or RDM.
 - **Guest partition to virtual disk**: 1:1 is simplest. Logical volumes across disks in Windows or Linux add complexity.
@@ -72,6 +83,7 @@ object:
 internal_derive:
 - sp5-framework/concepts/configuration-management
 related:
+- vsphere/object-types/cluster/configuration/cluster-configuration-review
 - guest-os/system/guest-os-configuration-review
 - vsphere/technology/storage/storage-configuration-review
 - vsphere/object-types/vm/configuration/resource-settings-guidance
@@ -79,8 +91,8 @@ related:
 - vsphere/technology/cpu/concepts/idle-and-unused-vcpus
 - vsphere/technology/storage/concepts/snapshot-impact
 source:
-  document: Knowledge base; Broadcom KB 401070 (vVols deprecation); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), p. 1488
-  path: 'Configuration Management > Review List > Consumer Objects > Tools; VM; Compute-related; Storage-related Configuration'
+  document: Knowledge base; Broadcom KB 401070 (vVols deprecation); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 654-656, 1488, 1996-1997, 2008-2009; Performance Best Practices for VMware vSphere 9.1 (revision 20260624), pp. 84-85
+  path: 'Configuration Management > Review List > Consumer Objects > Tools; VM; Compute-related; Storage-related Configuration; project/sources/evc-fault-tolerance-disk-extension.md'
 corrections: []
 review_notes: []
 status: draft
