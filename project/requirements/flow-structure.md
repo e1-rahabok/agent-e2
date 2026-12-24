@@ -25,6 +25,7 @@ Source: DESIGN-2; Q-E2-166; the author, 2026-12-21; [flows.md](../knowledge-rule
 - And no flow has a second file of the same content
 - And the rules check fails when the chart, the numbered steps and the `steps` list differ: a numbered step with no entry, an entry with no numbered step, an outcome (`then`) that has no arrow in the chart or no "→ step N" in the text, and the reverse
 - And a flow with no `steps` block is not checked yet; the check starts for each flow when its block is added
+- And in a flow in the dotted form (R-E2-081) `step` is a quoted text such as '2.10', and an outcome in `then` names a follow-up or the number of a phase, which stands in the text as "→ phase N"
 
 Test scenarios:
 - T-E2-055a (anywhere, automated, written in project/tools/test_flow_steps.py): a `steps` entry whose `then` target is not an arrow of the chart fails the check.
@@ -159,6 +160,7 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 - And each entry of `steps` has a `phase`: `entry`, `problem`, `cause` or `closing`
 - And the lint fails when step 1 is not an alarm in the entry phase, the entry phase of a flow other than VM slow holds another step, step 1 does not lead to every problem step, the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, or the closing steps do not end with the log search and the known-bug search
 - And the chart's limit of about 15 nodes counts the Problem group as one node
+- And a flow in the dotted form (R-E2-081) draws no arrow from the alerts to the problem steps and none from the problem steps to the first cause step: the box of the phase shows what runs together, and its text says when the phase runs. The kinds of step in each phase and the order of the phases stay the same
 
 Test scenarios:
 - T-E2-060a (anywhere, automated, written in project/tools/test_flow_steps.py): each fault in the list above fails the check.
@@ -301,6 +303,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 - And the flow has no Guest OS version step and no Stop box
 - And the chart has no box for a Level 3 flow: the step itself opens the flow
 - And the steps data uses the phase `entry` for steps 1 to 3
+- And when VM slow takes the dotted form (R-E2-081), the alerts stay first, the Guest OS flows and VM Performance (%) are steps 2.1 and 2.2 of one box, the parallel checks are phase 3 and the closing steps are phase 4. VM Performance (%) then needs no arrow to each parallel check, because no result of it chooses one
 
 Test scenarios:
 - T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in VM slow.
@@ -608,3 +611,115 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-080a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 1 can end the flow, when the build check is missing, or when the return to VM CPU slow is missing.
 - T-E2-080b (anywhere, manual by QA): QA follows the flow for the two VMs of benchmark question [L4-045](../../benchmark/questions/L4-045-other-wait-after-backup.md) and gets the answers of its key.
+
+
+### R-E2-081 An arrow in a flow means that a result leads somewhere
+
+Milestone: M4.
+
+Why: an arrow reads as "it causes", and in most flows many arrows carried only the order of the steps. VM CPU slow had an arrow from Limit to Host Thread Utilization, and neither depends on the other. An AI reads the values at the same time, so an order that no result needs misleads the model and the reviewer about what depends on what.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "It gives the impression of "it causes", when in reality some of them are merely sequence." and "Obviously, when AI checks, it can check in parallel."
+
+- Given a flow in the dotted form (a flow whose steps have dotted numbers, R-E2-082)
+- When its chart and its text are read
+- Then steps that do not depend on each other stand in one box, the box of their phase, with no arrow between them
+- And an arrow goes from a step to its own follow-up, to a later phase or to the box of another flow, and to nothing else
+- And each arrow is solid and carries the result that leads there
+- And the text of the step names the same places as its arrows: "→ step 2.2.1", "→ phase 2" or "→" and the id of the flow
+- And each phase after the first says when it runs: only for a result, which names the step that finds it, or in every case
+- And a flow in the numbered form (1, 2, 3) keeps its rules until it is rewritten, and no flow mixes the two forms
+
+Test scenarios:
+- T-E2-081a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails an arrow with no result on it, a dotted arrow, an arrow between two steps of one level, an arrow back to an earlier phase, an arrow from a box that is no step, a place in the text with no arrow, an arrow with no place in the text, a step outside the box of its phase, and a phase after the first that does not say when it runs.
+- T-E2-081b (anywhere, manual by QA): for each arrow of a rewritten flow, QA reads the result on it and finds the same result in the text of the step.
+
+
+### R-E2-082 The steps of a flow have dotted numbers, with no limit on their length
+
+Milestone: M4.
+
+Why: with next letters or next numbers, a reader cannot see which step a follow-up belongs to. A dotted number names it: 2.4.1 follows 2.4 and nothing else. A long number does no harm by itself. A deep chain of follow-ups does: with the number alone, Gemma 4 31B named the right steps of made-up flows in 9 of 24 runs at three parts and in 3 of 24 at seven parts. With the condition written out it named them in 21 and in 14.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "using dotted seems logical. Capping is not." and "Obviously we should flag it and prevent it. I am asking as I want the method to be foolproof."
+
+- Given a flow in the dotted form
+- When its steps are numbered
+- Then the first number is the phase, the steps of a phase are 2.1, 2.2, 2.3, and a follow-up adds one part to the number of the step that opens it
+- And the numbers of one level start at 1 and have no gap, each follow-up has its parent, and the text holds the steps in the order of their numbers
+- And another flow keeps its name and has no number
+- And the text of each follow-up starts with its condition, which names the step that opens it: "Do this step only when Host Thread Utilization is busy."
+- And a follow-up that needs a second result names the other step in the same line
+- And a number has no limit on its length
+- And the rules check prints a flag for each number of four or more parts, shows it on the pull request, and does not fail. The writer then removes an order that was numbered as a follow-up, or moves the branch to its own flow. QA reads each flag
+
+Test scenarios:
+- T-E2-082a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a gap, a missing parent, a step out of order, a phase with no heading, a follow-up with no arrow from its parent, and a follow-up whose text has no condition or names another step.
+- T-E2-082b (anywhere, automated, written in project/tools/test_flow_numbers.py): a flow with a number of three parts gets no flag, one with four parts and one with seven parts get a flag, and none of the three fails.
+
+
+### R-E2-083 The code reads a step number of any length
+
+Milestone: M4.
+
+Why: the code read "step 2.4.1" as "step 2" and gave no error, so a wrong step number passed every check. YAML reads an unquoted 2.10 as the number 2.1, and a database column for whole numbers does the same.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "Any issue with Agent 2 if it ends up long, for whatever reason?"
+
+- Given a step number of any length, in a flow, in another file that names the step, in the `steps` data or in a catalog row
+- When the flow executor, the rules check or the catalog database reads it
+- Then it reads the whole number, and 2.1 and 2.10 stay two steps
+- And a number that names no step fails the rules check, also when its first part names one
+- And the rules check fails a dotted number in YAML that has no quotes
+- And for a step of a flow in the dotted form the flow executor gives the step that opens it, the steps that run beside it and its follow-ups, and does not name a next step
+- And a flow in the numbered or lettered form reads as before
+
+Test scenarios:
+- T-E2-083a (anywhere, automated, written in harness/test_flow_executor.py): a flow with a number of seven parts gives every step with its whole number, and "step 2.4.1" in a text is read as 2.4.1.
+- T-E2-083b (anywhere, automated, written in project/tools/test_flow_numbers.py): a citation, an arrow, a `steps` entry and a catalog row that name 2.9.1 fail when the flow has only 2.1 to 2.4, and so does an unquoted 2.10.
+- T-E2-083c (anywhere, automated, written in harness/test_catalog_database.py): the step 2.10 of a catalog row comes back from the database as 2.10.
+
+
+### R-E2-084 Every troubleshooting flow takes the dotted form, in batches
+
+Milestone: M4.
+
+Why: a reader and the model meet several flows in one case, so two meanings of an arrow confuse both. The flows change in batches, so that QA compares every line of a batch with the old text.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "For example, Limit has nothing to do with Host Utilization." and "I'm good. Go fix all levels".
+
+- Given the 14 Level 3 flows, the eight Level 2 flows, Windows is slow and Linux is slow
+- When a batch takes the dotted form
+- Then no fact, limit, link or hand-off is lost, added or made stronger, and a mistake found on the way is corrected and listed in the pull request
+- And each old arrow is read against the text of its step before it goes: an arrow whose condition only the text states becomes an arrow with that result, or its condition is corrected
+- And every file, catalog row and requirement that names a step of the flow names its new number
+- And VM CPU slow is the first flow: phase 1 holds Consumption and Contention, phase 2 holds Limit, Host Thread Utilization, VM size and NUMA, and CPU affinity. Phase 2 runs only when Ready, Co-stop or Overlap is not green. Share is step 2.2.1, because shares act only on a busy host
+- And in VM CPU slow, a VM that has its own limit and sits in a pool gets both limits read
+- And the Level 0 and the Level 1 charts are read against the meaning of an arrow (R-E2-081). They show questions and relationships, so their boxes get no step numbers
+- And isvara.io does not change
+
+Test scenarios:
+- T-E2-084a (anywhere, automated by the rules check): each rewritten flow passes the checks of R-E2-081 to R-E2-083.
+- T-E2-084b (anywhere, manual by QA): QA compares each line of the old and the new text, and finds each fact and each hand-off.
+- T-E2-084c (anywhere, a fresh reader): the reader follows VM CPU slow for a VM with a limit on a busy host, a VM on a free host, a VM with only Other Wait high and a VM with green waits, without a guess.
+- T-E2-084d (anywhere, automated by `retrieval_check.py`): for each batch the numbers before and after are reported, and context recall is not lower.
+- T-E2-084e (anywhere, manual by QA): QA lists each old arrow of a flow with what became of it.
+
+
+### R-E2-085 Agent E2 goes through the steps of a flow one by one before it answers
+
+Milestone: M4.
+
+Why: a follow-up of a follow-up is where the model loses track. In the test on made-up flows, the instruction to go step by step raised the right answers from 21 to 24 of 24 at three parts and from 14 to 19 of 24 at seven parts. It becomes certain only when code runs the steps, which is not built (Q-E2-166).
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "I want the method to be foolproof."
+
+- Given a question that Agent E2 answers from a flow
+- When it writes the answer
+- Then its instructions tell it to decide for each step, in the order of the numbers, whether the condition holds, and to read a step only when it does
+- And the answer does not show this work
+- And an answer that needs no flow does not change
+
+Test scenarios:
+- T-E2-085a (anywhere, automated, with the gateway key): the answer set runs with the instruction off and on, with a spending limit under US$10, and the two results are reported. The instruction stays only if the result is not lower.
+- T-E2-085b (anywhere, automated, with the gateway key): made-up flows of three, five and seven parts run with the instruction off and on, and the right answers are not fewer.
