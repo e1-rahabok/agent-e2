@@ -30,11 +30,19 @@
 
 - Availability, performance, security, capacity, value. Each is a unit of management with its own discipline. The `pillar` tag of the knowledge base uses these five.
 - Value management keeps three things apart: the cost of the infrastructure IT spends, the price IT charges each tenant (line of business), and the business value of the investment.
-- The SP5 diagram may still label the security pillar Compliance and the value pillar Cost + Price. The pillar relations diagram is the author's drawing `project/sources/Ops Management.drawio`, which replaces the earlier picture: it draws Compliance, Security, Cost, Price and Value as separate boxes next to Share and Buffer, so it shows more than the five pillars, and most boxes have their own tooltip text. The picture `images/pillars-of-operations-relationships-diagram.png` stays as the knowledge image. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
+- The SP5 diagram may still label the security pillar Compliance and the value pillar Cost + Price. The pillar relations diagram is the author's drawing `project/sources/Ops Management.drawio`, which replaces the earlier picture: it draws Compliance, Security, Cost, Price and Value as separate boxes next to Share and Buffer, so it shows more than the five pillars, and most boxes have their own tooltip text. The Mermaid chart under Relationships replaces the earlier picture; isvara.io shows the author's drawing. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
 - Inventory and configuration are not pillars: they sit under all five.
 - Security also has a platform part (the architecture layer); operating it is the security pillar.
 - CIO order: availability first (a system that is down has neither a performance nor a security problem; nobody can log in to a vCenter that is down); then performance (so slow it is as good as down); then security and compliance (up and fast is not secure). The health check follows the same order, with capacity fourth ([`sp5-framework/concepts/health-check`](health-check.md), section Order of checks).
 - The complexity of a pillar depends on the technology: vSAN capacity is more dynamic than a traditional SAN; a storage policy change can raise consumption at once.
+
+## Health, Health Check and the pillars
+
+- Three related concepts, not identical. Keep them apart.
+- Pillars of Operations: the disciplines a VMware administrator manages, one for each kind of question: availability, performance, security, capacity, value. This is what the administrator cares about.
+- Health: the state of one object, read at two times: present (availability, performance, security and compliance) and future (capacity). A property of the object; there is no single score ([`sp5-framework/concepts/health-check`](health-check.md)).
+- Health Check: the action that reads that state. It runs five checks on one object, in order: availability, performance, security and compliance, capacity, configuration. Configuration is not a pillar, and cost, value and sustainability are not part of a Health Check.
+- The picture under Relationships highlights what a Health Check covers.
 
 ## Relationships
 
@@ -49,7 +57,49 @@
 - A line without an arrow means a relationship without impact: inventory and configuration do not impact each other.
 - Below the pillars: the pillars feed inventory, configuration and sustainability; configuration impacts sustainability.
 - Security and compliance sit outside the core group: usually another department, with a scope beyond the data centre (building security, work-from-home).
-  ![Capacity → Performance (red, non-linear); Value → Performance and → Capacity; Availability → Performance, → Capacity and → Value; Security → Value. Below, fed by the pillars: Inventory — Configuration (no arrow); Configuration → Sustainability](images/pillars-of-operations-relationships-diagram.png)
+
+```mermaid
+flowchart TD
+  subgraph PIL["Pillars of Operations"]
+    PE["Performance"]
+    CA["Capacity"]
+    CO["Cost & Price"]
+    AV["Availability"]
+    SE["Security + Compliance"]
+  end
+  CA ==>|"non-linear"| PE
+  CO --> PE
+  CO --> CA
+  AV --> PE
+  AV --> CA
+  AV --> CO
+  SE --> CO
+  PIL --> IN["Inventory"]
+  PIL --> CF["Configuration"]
+  PIL --> SU["Sustainability"]
+  IN --- CF
+  CF --> SU
+  classDef hc fill:#DDF1F3,stroke:#0F7B8A,stroke-width:3px,color:#1B1F24
+  class PE,CA,AV,SE,CF hc
+  linkStyle 0 stroke:#D92D20,stroke-width:4px
+```
+- Highlighted boxes (Performance, Capacity, Availability, Security + Compliance, Configuration): the five checks of a Health Check ([`sp5-framework/concepts/health-check`](health-check.md)). Cost & Price, Inventory and Sustainability are not part of it.
+- Boxes of the author's picture, unchanged: Performance, Capacity, Cost & Price, Availability, Security + Compliance; below them Inventory, Configuration, Sustainability. The three arrows from the group to the lower boxes mean that the pillars feed them.
+
+| ID | From | To | Label |
+|---|---|---|---|
+| `capacity-performance` | Capacity | Performance | non-linear (red in the picture) |
+| `cost-performance` | Cost & Price | Performance | none |
+| `cost-capacity` | Cost & Price | Capacity | none |
+| `availability-performance` | Availability | Performance | none |
+| `availability-capacity` | Availability | Capacity | none |
+| `availability-cost` | Availability | Cost & Price | none |
+| `security-cost` | Security + Compliance | Cost & Price | none |
+| `pillars-inventory` | the five pillars | Inventory | none |
+| `pillars-configuration` | the five pillars | Configuration | none |
+| `pillars-sustainability` | the five pillars | Sustainability | none |
+| `inventory-configuration` | Inventory | Configuration | no arrow: no impact |
+| `configuration-sustainability` | Configuration | Sustainability | none |
 
 ## Availability
 
@@ -184,11 +234,6 @@ images:
     product: [vsphere, vcf-operations]
     object: [ClusterComputeResource]
     topic: 'SP5 framework: strategy, policy, people, process, five pillars, platform'
-    image_type: diagram
-  - path: images/pillars-of-operations-relationships-diagram.png
-    product: [vsphere]
-    object: [ClusterComputeResource]
-    topic: 'Relationships among the pillars of operations'
     image_type: diagram
   - path: images/share-reservation-commitment-allocation-to-performance-capacity-cost-diagram.png
     product: [vsphere]
