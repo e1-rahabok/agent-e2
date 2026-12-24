@@ -313,7 +313,7 @@ related:
 - vsphere/object-types/vm/vm-health-check
 - vsphere/architecture/vm-vs-guest-os
 source:
-  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 649-656, 969, 1530, 2008-2009; Performance Best Practices for VMware vSphere 9.1 (revision 20260624), pp. 84-85
+  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 649-657, 969, 1530, 2008-2009; Performance Best Practices for VMware vSphere 9.1 (revision 20260624), pp. 84-85
   path: project/sources/evc-fault-tolerance-disk-extension.md
 corrections: []
 review_notes:

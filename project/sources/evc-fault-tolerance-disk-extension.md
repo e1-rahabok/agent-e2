@@ -53,7 +53,7 @@
 - E1: Read. vSphere 9.1 documentation (PDF built 2026-11-02), p. 649 to 650. https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html (PDF: `project/sources/vmware-vsphere-9-1.pdf`)
 - E2: Read. vSphere 9.1 documentation, p. 654 to 655. Same PDF as E1.
 - E3: Read. vSphere 9.1 documentation, p. 652. Same PDF as E1.
-- E4: Read. vSphere 9.1 documentation, p. 656. https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vcenter-and-host-management/migrating-virtual-machines/cpu-compatibility-and-evc/determine-evc-modes-for-virtual-machines.html
+- E4: Read. vSphere 9.1 documentation, p. 656 to 657. https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vcenter-and-host-management/migrating-virtual-machines/cpu-compatibility-and-evc/determine-evc-modes-for-virtual-machines.html
 - E5: Read. VMware, Impact of Enhanced vMotion Compatibility on Application Performance (white paper, ESXi 5.1). https://vmware.com/docs/vmware-vsphere-evc-performance-white-paper (section Conclusion: "about a three times gain")
 - E6: Read. vSphere 9.1 documentation, p. 1996. Same PDF as E1.
 - E7: Read. Performance Best Practices for VMware vSphere 9.1 (revision 20260624), p. 84 to 85. PDF: `project/sources/vsphere-esxi-vcenter-server-91-performance-best-practices.pdf`
