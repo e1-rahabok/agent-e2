@@ -2,7 +2,7 @@
 
 ## Symptom
 - The 20-second peak of VM CPU Other Wait is above the row flow-vm-cpu-other-wait in `catalog/thresholds-performance`.
-- Entered from [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 2, which reads Other Wait beside Ready, Co-stop and Overlap.
+- Entered from [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 1.2, which reads Other Wait beside Ready, Co-stop and Overlap.
 - Other Wait is not in VM Performance (%), because an idle VM can show it with no real wait. So this flow first tells a blocked VM from an idle VM.
 
 ## Flow
@@ -28,7 +28,7 @@ flowchart TD
    - If Run is not low, the VM works and its vCPUs are blocked for the time of Other Wait. → step 3.
 2. Known accounting issue (VirtualMachine, HostSystem).
    - Read the ESXi build of the host that ran the VM. Compare it with the affected builds: ESXi 7.0 Update 2 and later, before ESXi 8.0 Update 3j (Broadcom KB 338438, legacy 85393). See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md), section Known issue.
-   - If the build is affected, ESXi counts idle time as Other Wait, and the value is no evidence of a wait. Return to step 2 of the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), and read Other Wait as clear there. An update to ESXi 8.0 Update 3j or later removes the wrong value.
+   - If the build is affected, ESXi counts idle time as Other Wait, and the value is no evidence of a wait. Return to step 1.2 of the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), and read Other Wait as clear there. An update to ESXi 8.0 Update 3j or later removes the wrong value.
    - If the build is not affected, the wait is real. → step 3.
    - If the host runs ESXi 9, no affected build is documented here. Do not clear the VM on this step. → step 3.
 3. Breadth (VirtualMachine).
@@ -40,9 +40,9 @@ flowchart TD
    - If the VM has a snapshot, it is the likely cause. Remove it, then read Other Wait again.
    - If Other Wait stays high, or the VM has no snapshot, do the actions in the section Interpretation.
 
-When this flow ends, return to [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 2, which opened it.
-- If Ready, Co-stop or Overlap is not green there, continue at its step 3, whatever this flow found.
-- If the three are green and step 2 of this flow found an affected build, Other Wait is clear too. There is no issue at the VM level, so continue with the Guest OS flow that step 2 of VM CPU slow names.
+When this flow ends, return to [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 1.2, which opened it.
+- If Ready, Co-stop or Overlap is not green there, continue at its phase 2, whatever this flow found.
+- If the three are green and step 2 of this flow found an affected build, Other Wait is clear too. There is no issue at the VM level, so continue with the Guest OS flow that step 1.2 of VM CPU slow names.
 - If the three are green and the wait is real, continue at the last line of VM CPU slow, which returns to VM slow.
 
 ## Order rationale

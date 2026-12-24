@@ -14,16 +14,22 @@ class FlowTest(unittest.TestCase):
         self.assertGreaterEqual(len(flow_executor.flow_ids(DOCS)), 12)
 
     def test_step_and_reference(self):
-        out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '2')
-        self.assertEqual((out['of'], out['next'], out['refers_to']), (7, '3', ['3']))
-        first = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '1')
-        self.assertEqual(first['refers_to'], ['2'])  # step 1 hands off to the ESXi flow, then goes on to the contention reading (author, 2026-12-23)
+        out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-other-wait-high', '1')
+        self.assertEqual((out['of'], out['next'], out['refers_to']), (4, '2', ['2', '3']))
+        back = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-other-wait-high', '2')
+        self.assertEqual(back['refers_to'], ['3'])  # step 1.2 of VM CPU slow is not a step of this flow
+
+    def test_dotted_step_and_reference(self):
+        out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '2.2')
+        self.assertEqual((out['of'], out['runs_beside'], out['follow_ups'], out['refers_to']), (7, ['2.1', '2.3', '2.4'], ['2.2.1'], ['2.2.1']))
+        first = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '1.1')
+        self.assertEqual(first['runs_beside'], ['1.2'])  # Consumption opens the ESXi flow, and Contention is read in every case (author, 2026-12-23)
 
     def test_mermaid_left_out_of_model_text(self):
         d = DOCS['vsphere/technology/cpu/troubleshooting/vm-cpu-slow']
         self.assertIn('```mermaid', open(d.path).read())
         self.assertNotIn('```mermaid', d.body)
-        self.assertIn('## Checks, in order', d.body)
+        self.assertIn('## Checks\n', d.body)
 
     def test_file_links_reduced_to_id(self):
         d = DOCS['vsphere/technology/cpu/troubleshooting/vm-cpu-slow']
@@ -96,6 +102,12 @@ class FlowTest(unittest.TestCase):
         d = self.long_flow()
         d.sections = [('Checks', self.LONG.replace('See step 2.1.1.', 'See step 2.1.7.'))]
         self.assertIn(('x', 'step 2.1.1.1.1.1.1 refers to step 2.1.7, which does not exist'), flow_executor.check({'x': d}))
+
+    def test_step_numbers_are_no_search_words(self):  # T-E2-083d
+        import knowledge_search
+        text = '2.2.1 Share (VirtualMachine).\n   - If Ready is above 5%, → step 2.1.1. See steps 2.1, 2.3 and 2.4.\n7. Log.'
+        words = knowledge_search.tokens(knowledge_search.STEP_NUMBERS.sub('', text))
+        self.assertEqual([w for w in words if w[0].isdigit()], ['5'])
 
     def test_unknown(self):
         self.assertIn('flows', flow_executor.run(DOCS, 'vsphere/technology/cpu/metrics/virtual-motherboard/ready'))

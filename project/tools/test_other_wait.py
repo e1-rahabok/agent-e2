@@ -16,9 +16,13 @@ def read(path):
 
 
 def step(text, n):
-    """The text of numbered step n in '## Checks, in order'."""
-    checks = text.split('## Checks, in order', 1)[1].split('\n## ', 1)[0]
-    found = re.search(rf'^{n}\. .*?(?=^\d+\. |^\S(?!\. )[^\n]*flow|\Z)', checks, re.M | re.S)
+    """The text of step n: a dotted number ('1.2') in '## Checks', a whole one in '## Checks, in order'."""
+    if '.' in str(n):
+        checks = text.split('\n## Checks\n', 1)[1].split('\n## ', 1)[0]
+        found = re.search(rf'^{re.escape(n)} .*?(?=^\S|\Z)', checks, re.M | re.S)
+    else:
+        checks = text.split('## Checks, in order', 1)[1].split('\n## ', 1)[0]
+        found = re.search(rf'^{n}\. .*?(?=^\d+\. |^\S(?!\. )[^\n]*flow|\Z)', checks, re.M | re.S)
     return found.group(0) if found else ''
 
 
@@ -33,22 +37,22 @@ def arrows(text, box):
 
 
 def contention_problems(text, rows):
-    """R-E2-079: what is wrong with step 2 of VM CPU slow."""
-    out, two = [], step(text, 2)
+    """R-E2-079: what is wrong with step 1.2 of VM CPU slow."""
+    out, two = [], step(text, '1.2')
     if ROW not in two:
-        out.append('step 2 does not name the catalog row')
+        out.append('step 1.2 does not name the catalog row')
     if ROW not in rows:
         out.append('the catalog has no row')
     if not any(b.startswith('Read') and 'VM CPU Other Wait' in b for b in bullets(two)):
-        out.append('step 2 does not read Other Wait')
+        out.append('step 1.2 does not read Other Wait')
     clear = [b for b in bullets(two) if 'no issue at the VM level' in b]
     if not clear or not all(w in clear[0] for w in ('Ready', 'Co-stop', 'Overlap', 'Other Wait')):
-        out.append('step 2 clears the VM without all four waits')
-    limit = [b for b in bullets(two) if '→ step 3' in b]
-    if not limit or any('Other Wait' in b for b in limit):
-        out.append('Other Wait leads to step 3, or nothing does')
-    if not any('Other Wait' in label and target == 'TO' for label, target in arrows(text, 'S2')):
-        out.append('the chart has no arrow from step 2 to the Other Wait flow')
+        out.append('step 1.2 clears the VM without all four waits')
+    causes = [b for b in bullets(two) if '→ phase 2' in b]
+    if not causes or any('Other Wait' in b for b in causes) or [t for l, t in arrows(text, 'S12') if 'Ready' in l] != ['Cause']:
+        out.append('Other Wait leads to phase 2, or nothing does')
+    if not any('Other Wait' in label and target == 'TO' for label, target in arrows(text, 'S12')):
+        out.append('the chart has no arrow from step 1.2 to the Other Wait flow')
     if not re.search(r'click TO "[^"]*/vm-other-wait-high\.md"', text):
         out.append('the Other Wait box does not open its flow')
     return out
@@ -68,7 +72,7 @@ def other_wait_problems(text):
     if not re.search(r'^When this flow ends, return to .*vm-cpu-slow', text, re.M):
         out.append('no return line to VM CPU slow')
     if not any('affected build' in b and 'Guest OS flow' in b for b in bullets(text.split('When this flow ends', 1)[-1].split('\n## ', 1)[0])):
-        out.append('an idle VM does not continue with the Guest OS flow, as step 2 of VM CPU slow says')
+        out.append('an idle VM does not continue with the Guest OS flow, as step 1.2 of VM CPU slow says')
     if ('', 'TV') not in arrows(text, 'E4'):
         out.append('the chart has no arrow back to VM CPU slow after the actions')
     return out
@@ -87,14 +91,14 @@ class OtherWaitTest(unittest.TestCase):
     def test_contention_step(self):
         self.assertEqual(contention_problems(self.cpu, self.rows), [])
         row = self.rows[ROW]
-        self.assertEqual((row['operator'], row['value'], row['unit'], row['interval'], row['step']), ('>', 1, '%', '20s', 2))
+        self.assertEqual((row['operator'], row['value'], row['unit'], row['interval'], row['step']), ('>', 1, '%', '20s', '1.2'))
 
     def test_contention_step_broken(self):
         c = contention_problems
         self.breaks(c, self.cpu, 'Read the 20-second peak of VM CPU Other Wait', 'Read the 20-second peak of VM CPU Wait', self.rows)
         self.breaks(c, self.cpu, ROW, 'another-row', self.rows)
         self.breaks(c, self.cpu, ' and Other Wait is not above its row, there', ', there', self.rows)
-        self.breaks(c, self.cpu, '  S2 -->|Other Wait above its limit| TO[VM CPU Other Wait is high]\n', '', self.rows)
+        self.breaks(c, self.cpu, '  S12 -->|Other Wait above its limit| TO[VM CPU Other Wait is high]\n', '', self.rows)
         self.breaks(c, self.cpu, 'If Ready, Co-stop or Overlap is not green, it', 'If Ready, Co-stop, Overlap or Other Wait is not green, it', self.rows)
         self.assertNotEqual(c(self.cpu, {}), [])
 

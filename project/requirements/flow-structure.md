@@ -579,16 +579,16 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 
 - Given the flow VM CPU slow
 - When its chart and numbered steps are read
-- Then step 2 reads the 20-second peak of four waits: Ready, Co-stop, Overlap and Other Wait
+- Then step 1.2 reads the 20-second peak of four waits: Ready, Co-stop, Overlap and Other Wait
 - And the limit of Other Wait is a flow row of the performance catalog, 1% on the 20-second peak, and the step names the row and not the number
 - And the step clears the VM, and opens the flow of the Guest OS, only when all four waits are clear
-- And Other Wait above its row opens the flow `vm-other-wait-high`, and does not lead to step 3 by itself, because the causes in steps 3 to 7 are not causes of Other Wait
-- And Ready, Co-stop or Overlap that is not green leads to step 3, whatever Other Wait shows
+- And Other Wait above its row opens the flow `vm-other-wait-high`, and does not lead to phase 2 by itself, because the causes in phase 2 are not causes of Other Wait
+- And Ready, Co-stop or Overlap that is not green leads to phase 2, whatever Other Wait shows
 - And VM Performance (%) still leaves Other Wait out, because the score runs on idle VMs too
 
 Test scenarios:
-- T-E2-079a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 2 does not read Other Wait, when it does not name the catalog row, when the row is missing, when the chart has no arrow from step 2 to the Other Wait flow, or when the step clears the VM on three waits.
-- T-E2-079b (anywhere, manual by QA): QA finds each fact of step 2 in the knowledge files on Other Wait, Contention and Latency, and the 1% in the author's dashboard.
+- T-E2-079a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 1.2 does not read Other Wait, when it does not name the catalog row, when the row is missing, when the chart has no arrow from step 1.2 to the Other Wait flow, or when the step clears the VM on three waits.
+- T-E2-079b (anywhere, manual by QA): QA finds each fact of step 1.2 in the knowledge files on Other Wait, Contention and Latency, and the 1% in the author's dashboard.
 - T-E2-079c (anywhere, manual by QA): QA follows the flow for four VMs: only Other Wait high, only Ready high, both high, and none high. Each ends where this requirement says.
 
 
@@ -604,7 +604,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - When its chart and numbered steps are read
 - Then step 1 reads Run, Idle and Other Wait as 5-minute averages, because the 20-second peaks of different metrics can come from different moments
 - And a low Run leads to the check of the ESXi build, and does not end the flow
-- And only a low Run on an affected ESXi build is idle time counted wrongly. The flow then says to read Other Wait as clear and to return to step 2 of VM CPU slow
+- And only a low Run on an affected ESXi build is idle time counted wrongly. The flow then says to read Other Wait as clear and to return to step 1.2 of VM CPU slow
 - And every other result leads to the checks of a real wait: what the affected VMs share, then snapshots, then the actions
 - And the flow names VM CPU slow as the flow to return to
 
@@ -677,10 +677,12 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the rules check fails a dotted number in YAML that has no quotes
 - And for a step of a flow in the dotted form the flow executor gives the step that opens it, the steps that run beside it and its follow-ups, and does not name a next step
 - And a flow in the numbered or lettered form reads as before
+- And the search by words leaves the step numbers of the knowledge files out, so a number in a question, such as 5 VMs, finds no step 5
 
 Test scenarios:
 - T-E2-083a (anywhere, automated, written in harness/test_flow_executor.py): a flow with a number of seven parts gives every step with its whole number, and "step 2.4.1" in a text is read as 2.4.1.
 - T-E2-083b (anywhere, automated, written in project/tools/test_flow_numbers.py): a citation, an arrow, a `steps` entry and a catalog row that name 2.9.1 fail when the flow has only 2.1 to 2.4, and so does an unquoted 2.10.
+- T-E2-083d (anywhere, automated, written in harness/test_flow_executor.py): a step number in a knowledge file is no word of the search, and a value such as 5% is.
 - T-E2-083c (anywhere, automated, written in harness/test_catalog_database.py): the step 2.10 of a catalog row comes back from the database as 2.10.
 
 

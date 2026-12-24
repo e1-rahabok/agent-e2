@@ -16,6 +16,8 @@ import knowledge_loader
 from knowledge_loader import FILTER_FIELDS, ROOT
 
 TOKEN = re.compile(r'[a-z0-9]+(?:[.\-][a-z0-9]+)*')
+# The number of a step at the start of its line and in a reference to it. It names a place in a flow, so the 5 of a question is no hit on step 5.
+STEP_NUMBERS = re.compile(r'(?m)^\d+(?:\.\d+)*\.? |(?<=\bstep )\d[\d.]*|(?<=\bsteps )\d[\d.]*(?:(?:, | and | to | or )\d[\d.]*)*')
 STOP = set('a an and are as at be by for from has in is it its of on or that the this to was were with which what when how why does do not no'.split())
 
 
@@ -75,7 +77,7 @@ class Retriever:
         self.reranker, self.rerank_n, self.rerank_mode, self.rerank_stem = reranker, rerank_n, rerank_mode, rerank_stem  # optional cross-encoder (harness/search_reranker.py)
         self.expand = expand
         self.synonyms = glossary_terms(docs)
-        self.bm25 = BM25([c.text for c in chunks])
+        self.bm25 = BM25([STEP_NUMBERS.sub('', c.text) for c in chunks])
         self.vectors = None
         self.client, self.embed_model = client, embed_model
         if client and embed_model:
