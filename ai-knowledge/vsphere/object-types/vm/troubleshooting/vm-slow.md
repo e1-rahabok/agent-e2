@@ -64,7 +64,7 @@ Step 1 comes first. Steps 2 and 3 are independent: do them at the same time. Ste
    - This is the overall monitoring, so it does not end the flow. Find which of its counters makes the score low, and note them. Give the flow of that technology the most attention in steps 4 to 7.
    - Go to → step 4, → step 5, → step 6, → step 7, → step 8 and → step 9.
 4. CPU slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads VM CPU Ready, Co-stop, Run and Usage. It also checks the limits, the shares and the other CPU causes.
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads VM CPU Ready, Co-stop, Overlap, Other Wait, Run and Usage. It also checks the limits, the shares and the other CPU causes.
    - After steps 4 to 9, go to → step 10.
 5. Memory slow (VirtualMachine).
    - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md). It reads VM Memory Latency and VM Memory Consumed. It also checks the other memory causes.
