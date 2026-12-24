@@ -133,6 +133,7 @@ Claude's reading, pending the author's word. It is not the author's rule until t
 - The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
 - A vCenter task follows the same split as an event: known impact in the flow, catch-all at the end.
 - The closing order is: catch-all events and tasks, catch-all logs, then the knowledge base.
+- The order of the cause steps after the alerts is: technology flows, what the affected children share, settings and properties, then events, tasks and logs of known impact.
 - The rebuilt order of the eight flows is the proposal `proposals/2026-12-22-level-2-rebuilt-step-order.md` in the project files, built on the author's go-ahead (see below).
 - The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
 
@@ -182,13 +183,15 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - Given the rules of R-E2-058 to R-E2-060
 - When a writer or a model builds or reviews a Level 2 flow
 - Then [flow-standard.md](../knowledge-rules/flow-standard.md) states the rules once, with the steps to build a flow of an object and a worked example drawn from a real flow
-- And it states the author's definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow has one step for each technology, which opens the Level 3 flow, where the technology metrics are read
-- And it links to R-E2-058 to R-E2-060 for the author's words and marks Claude's design as Claude's
+- And it states the definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow has one step for each technology, which opens the Level 3 flow, where the technology metrics are read
+- And it states each rule as a rule in force, with no date, no name of who ruled it and no quote, and links to these requirements, which hold the sources
+- And the rules check fails a rule file, a template, the plan or the body of a knowledge file that says who ruled something or when
 - And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
 
 Test scenarios:
 - T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
-- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the author's words.
+- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the requirements and their sources.
+- T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file; a rule on what the author edits passes.
 
 ### R-E2-062 A Level 3 flow is named by its object, its technology and "slow"
 

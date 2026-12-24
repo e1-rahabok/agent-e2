@@ -323,6 +323,7 @@ def main():
         bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_attributions({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -910,6 +911,40 @@ def check_dates_in_sentences(docs, bad):
     for i, (_, body) in docs.items():
         for n, text in date_problems(body):
             bad(f'{KB}/{i}.md', f'line {n} has a date inside a sentence ("{text}"): drop it; a ruling and its date live in the workspace\'s spec/author-input')
+
+
+# Who ruled something, or whose reading it is: a history note that a rule or a fact does not need. A sentence on what the author
+# does (edits a chart, reviews a file, answers a question) names a role and passes.
+RULED_BY = re.compile(
+    r"\bthe author, \d{4}-\d{2}-\d{2}|\(the author[;,)]|\(author, (?:\d{4}-|Q-)|\(E1[;,]"
+    r"|\b(?:the author|E1|Iwan) (?:has |had )?(?:ruled|decided|said|answered|approved|ordered|rejected|confirmed)\b"
+    r"|\b(?:the author|E1)['\u2019]s (?:(?:first|second|third|earlier) )?(?:rul(?:e|es|ing|ings)|definition|corrections?|answers?|words)\b"
+    r"|\bthe author['\u2019]s (?:first|second|third|earlier) reviews?\b|\bby the author['\u2019]s decision\b|\bauthor correction\b"
+    r"|\bClaude['\u2019]s (?:\w+ )?(?:reading|design|recommendation)\b", re.I)
+LINK_TARGET = re.compile(r'\]\([^)\s]*\)|https?://\S+|`[^`]*`')
+RULE_FILES = ['project/knowledge-rules/*.md', 'project/templates/*.md']
+
+
+def attribution_problems(text, dates):
+    """Lines that say who ruled something, and with `dates` also lines that hold a date (a link target or code may hold one).
+    Rule: the workspace's writing/README.md, in the paragraph on who ruled it or when. Requirement: R-E2-061."""
+    out = []
+    for n, line in enumerate(text.split('\n'), 1):
+        plain = LINK_TARGET.sub(']', line)
+        if RULED_BY.search(plain) or (dates and DATE.search(plain)):
+            out.append((n, line.strip()[:90]))
+    return out
+
+
+def check_attributions(docs, bad):
+    """Rule files and templates hold no ruling's author or date; the plan and the body of a knowledge file name no ruling's author.
+    The plan keeps the dates of its rounds and records. Requirements, questions and records are not read: they hold the sources."""
+    texts = [(p, open(p, encoding='utf-8').read(), True) for g in RULE_FILES for p in sorted(glob.glob(g))]
+    texts.append(('project/plan.md', open('project/plan.md', encoding='utf-8').read(), False))
+    texts += [(f'{KB}/{i}.md', body, False) for i, (_, body) in docs.items()]
+    for path, text, dates in texts:
+        for n, line in attribution_problems(text, dates):
+            bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
 
 
 COPYING_TITLE = 'Copying Agent E2'

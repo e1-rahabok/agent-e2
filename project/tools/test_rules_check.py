@@ -175,5 +175,45 @@ class DateCheckTest(unittest.TestCase):
         self.assertEqual(rules_check.date_problems("The drawing sets two times."), [])
 
 
+class AttributionCheckTest(unittest.TestCase):
+    """T-E2-061c. The failing lines stood in the rule files."""
+    FAIL = [
+        "  - The author's rule (2026-12-21, R-E2-058): a Level 2 flow is for one instance of its object.",
+        'The box shows the link, and the author ruled on 2026-12-23 that a dotted line is unnecessary.',
+        'No dotted arrow, no legend (the author, 2026-12-23).',
+        "Look for what the affected children share (the author's second ruling).",
+        'The Guest OS is a separate layer. Author correction.',
+        "Claude's reading of it, open to the author's correction:",
+        "This is Claude's recommendation.",
+        'The pillar is named Security, as the author ruled.',
+        "Cluster Risk has no memory consumed row, by the author's decision.",
+    ]
+    PASS = [
+        'The author edits the chart; Claude then updates the numbered steps to match.',
+        'When the author corrects a wording mistake, add it here.',
+        'The note waits for the author\'s review of its facts.',
+        "Reference numbers for the author's release decision.",
+        "Needs the author's decision before it enters a milestone.",
+        'To check on a tiered host (author, with the live lab).',
+        'A Level 2 flow is for one instance of its object (R-E2-058).',
+        '[the record](https://example.com/spec/author-input/2026-12-23-solid-lines-in-flows.md)',
+    ]
+
+    def test_a_line_that_says_who_ruled_fails(self):
+        for line in self.FAIL:
+            with self.subTest(line=line):
+                self.assertEqual(len(rules_check.attribution_problems(line, False)), 1)
+
+    def test_a_line_on_what_the_author_does_passes(self):
+        for line in self.PASS:
+            with self.subTest(line=line):
+                self.assertEqual(rules_check.attribution_problems(line, True), [])
+
+    def test_a_date_fails_in_a_rule_file_only(self):
+        line = 'The round of 2026-11-16 stays the record.'
+        self.assertEqual(len(rules_check.attribution_problems(line, True)), 1)
+        self.assertEqual(rules_check.attribution_problems(line, False), [])
+
+
 if __name__ == '__main__':
     unittest.main()

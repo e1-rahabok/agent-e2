@@ -81,7 +81,7 @@ flowchart TD
 - Health has two times, present and future, and maps to the pillars of operations. Present health is reality, the actual state: is it up (availability), is it fast (performance), is it safe (security and compliance). Future health is risk, the potential: will it be enough (capacity).
 - Inventory is left out: it describes the environment, not its health.
 ![Present Health (now): reality, actual. 1 Is it up? Availability Management. 2 Is it fast? Performance Management. 3 Is it safe? Security and Compliance Management. Future Health (future): risk, potential. Will it be enough? Capacity Management. An arrow runs from now to future](images/present-future-health-diagram.png)
-- The author's drawing sets two times, now and future.
+- The drawing sets two times, now and future.
 
 ## Present health
 - Reality, the actual state. Three questions, asked in this order: is it up, is it fast, is it safe.
@@ -152,7 +152,7 @@ images:
   - path: images/present-future-health-diagram.png
     product: [vsphere, vcf-operations]
     object: [ClusterComputeResource]
-    topic: 'Present health and future health, as the author drew them'
+    topic: 'Present health and future health'
     image_type: diagram
 source:
   document: Knowledge base

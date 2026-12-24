@@ -109,7 +109,7 @@ Steps 1 to 3 run in order. Steps 4 to 9 are independent: do them in any order an
 - The Guest OS flows come second, because the user sees the VM and its Guest OS as one thing, and the issue is checked from the top down.
 - VM Performance (%) comes third. It is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
 - The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version).
-- Known and unknown are split (the author, 2026-12-23). A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.
+- Known and unknown are split. A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.
 - Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
 
 ## Interpretation

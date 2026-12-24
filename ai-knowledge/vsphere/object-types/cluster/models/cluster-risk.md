@@ -39,7 +39,7 @@ Per host, then the worst host is kept.
 - Threads = 2 × cores when Hyper-Threading is available and active, else the cores.
 
 ## DRAM as the memory base
-- Cluster Risk has no memory consumed row, by the author's decision: Memory Consumed (DRAM and NVMe) ÷ DRAM passes 100% on a tiered host by design, so it would read orange or red on a healthy tiered host, and the memory rows overlap. Ballooned, swapped + zipped and active memory cover the pressure.
+- Cluster Risk has no memory consumed row: Memory Consumed (DRAM and NVMe) ÷ DRAM passes 100% on a tiered host by design, so it would read orange or red on a healthy tiered host, and the memory rows overlap. Ballooned, swapped + zipped and active memory cover the pressure.
 - Every memory % and ratio is against the host's DRAM (the DIMMs). A memory tier such as NVMe is never added.
 - Reason: VMs run in DRAM; NVMe holds only cold pages. A % of DRAM + NVMe looks smaller than the real pressure. There is no use case in Cluster Risk for the expanded capacity. Cluster Consumption uses it for capacity ([`vsphere/object-types/cluster/models/cluster-consumption`](cluster-consumption.md)).
 - Source: host `mem:DRAM\|memory_tier_total_capacity`; fallback `mem\|host_provisioned`. With neither, the host's memory rows are left out, never scored against a guess.
