@@ -80,8 +80,8 @@ flowchart TD
 - So there is no single health score. The definition of health (present health and future health, below) is separate from the action of checking it: the health check runs availability, performance, security and compliance, capacity and configuration on one object, and reads capacity as future health ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Health has two times, present and future, and maps to the pillars of operations. Present health is reality, the actual state: is it up (availability), is it fast (performance), is it safe (security and compliance). Future health is risk, the potential: will it be enough (capacity).
 - Inventory is left out: it describes the environment, not its health.
-![Present Health (now): reality, actual. 1 Is it up? Availability Management. 2 Is it fast? Performance Management. 3 Is it safe? Security and Compliance Management. Future Health (future): risk, potential. Will it be enough? Capacity Management. An arrow runs from now to future](images/present-future-health-diagram.png)
-- The author's drawing sets two times, now and future.
+![Present health (now): reality, actual. 1 Is it up? Availability management. 2 Is it fast? Performance management. 3 Is it safe? Security and compliance management. Future health: risk, potential. Will it be enough? Capacity management. An arrow runs from now to future](../../../images/present-future-health-diagram.drawio.svg)
+- The drawing is an editable draw.io file: [`images/present-future-health-diagram.drawio.svg`](../../../images/present-future-health-diagram.drawio.svg). It sets two times, now and future. Position and grouping carry meaning, so no Mermaid chart is drawn for it.
 
 ## Present health
 - Reality, the actual state. Three questions, asked in this order: is it up, is it fast, is it safe.
@@ -149,10 +149,11 @@ related:
 - vsphere/architecture/vm-vs-guest-os
 - vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
 images:
-  - path: images/present-future-health-diagram.png
+images:
+  - path: ../../../images/present-future-health-diagram.drawio.svg
     product: [vsphere, vcf-operations]
     object: [ClusterComputeResource]
-    topic: 'Present health and future health, as the author drew them'
+    topic: 'Present health and future health'
     image_type: diagram
 source:
   document: Knowledge base
