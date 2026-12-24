@@ -1070,9 +1070,13 @@ def check_flows(docs, bad):
             edges, boxes = chart_edges(charts[0]) if charts else (set(), set())
             for msg in flow_steps.problems(i, meta, flow_executor.steps_of(flow_docs[i]), edges, boxes, ctx):
                 bad(f'{KB}/{i}.md', msg)
+            for msg in flow_steps.vm_slow_chart_problems(i, meta['steps'], charts[0] if charts else ''):
+                bad(f'{KB}/{i}.md', msg)
     next_step = {i: step_after_parallel(docs[i][0], flow_executor.steps_of(flow_docs[i])) for i in flow_executor.flow_ids(flow_docs)}
     for i in flow_executor.flow_ids(flow_docs):
         for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs))):
+            bad(f'{KB}/{i}.md', msg)
+        for msg in flow_steps.guest_os_reopen_problems(i, flow_executor.steps_of(flow_docs[i])):
             bad(f'{KB}/{i}.md', msg)
         for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs)), next_step):
             bad(f'{KB}/{i}.md', msg)
@@ -1130,10 +1134,8 @@ STEP_NODE = re.compile(r'^"?(\d+|[a-h])\.\s')
 STEP_BRANCH = re.compile(r'→\s*(?:go to\s+)?step\s+(\d+|[a-h])\b', re.I)
 
 
-def chart_edges(chart):
-    """Step-to-step edges of a Mermaid flowchart: {(from, to)}, step keys as text, and the set of step keys with a box.
-    A box is a step when its text starts with the step key ('1. ...', 'a. ...'). An arrow through boxes that are not steps
-    (another flow, a verdict) counts as an edge between the steps on either side."""
+def chart_graph(chart):
+    """(step key of each box that is a step, {box: boxes its arrows go to}) of a Mermaid flowchart, by box id."""
     key, succ = {}, {}
     for line in chart.split('\n')[1:]:
         line = line.strip()
@@ -1156,6 +1158,14 @@ def chart_edges(chart):
         for a, b in zip(groups, groups[1:]):
             for x in a:
                 succ.setdefault(x, set()).update(b)
+    return key, succ
+
+
+def chart_edges(chart):
+    """Step-to-step edges of a Mermaid flowchart: {(from, to)}, step keys as text, and the set of step keys with a box.
+    A box is a step when its text starts with the step key ('1. ...', 'a. ...'). An arrow through boxes that are not steps
+    (another flow, a verdict) counts as an edge between the steps on either side."""
+    key, succ = chart_graph(chart)
     edges = set()
     for node, k in key.items():
         seen, todo = set(), list(succ.get(node, ()))

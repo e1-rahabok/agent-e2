@@ -16,12 +16,6 @@ flowchart TD
   end
   S2 --> H5[Windows is slow]
   S2 --> H6[Linux is slow]
-  S2 --> S4
-  S2 --> S5
-  S2 --> S6
-  S2 --> S7
-  S2 --> S8
-  S2 --> S9
   S3 --> S4
   S3 --> S5
   S3 --> S6
@@ -51,7 +45,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-Step 1 comes first. Steps 2 and 3 are independent: do them in any order and read both results before step 4. Steps 4 to 9 are independent: do them in any order and read all their results before step 10. Steps 4 to 7 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 8 and 9 are the other checks of the VM, kept in this file.
+Step 1 comes first. Steps 2 and 3 are independent: do them at the same time. Step 2 opens the flow of the Guest OS and leads to no other step of this flow. Step 3 leads to steps 4 to 9. Do not wait for the result of step 2 before you start them. Steps 4 to 9 are independent: do them in any order and read all their results before step 10. Steps 4 to 7 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 8 and 9 are the other checks of the VM, kept in this file.
 
 1. Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VM, its host and its datastores.
@@ -59,11 +53,12 @@ Step 1 comes first. Steps 2 and 3 are independent: do them in any order and read
    - An alert on the VM is a symptom. Its text can name the cause.
    - Go to → step 2 and → step 3.
 2. Guest OS flows (VirtualMachine).
-   - The slowness is checked from the top, and the VM and its Guest OS are one thing to the user. Each Guest OS has a flow of its own.
+   - The Guest OS is a separate realm from the VM. This flow holds the step only because one VM runs one Guest OS, and the user does not tell the two apart. Each Guest OS has a flow of its own.
    - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
    - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
-   - Each of these two flows is a side step. After that flow, read its result together with the result of step 3.
-   - Go to → step 4, → step 5, → step 6, → step 7, → step 8 and → step 9.
+   - This step leads to no check of the VM. Reason: the VM does not see the queues inside the Guest OS, and the Guest OS does not see the waits of the VM. A result in one realm does not replace a check in the other.
+   - The flow of the Guest OS can end with the instruction to open the VM flow. This flow is that VM flow and already runs, so do not start it again.
+   - Keep the result of the Guest OS flow. Read it beside the results of steps 3 to 13 when this flow ends, and report the two realms separately. See Interpretation.
 3. VM Performance (%) (VirtualMachine).
    - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](../vm-performance.md). The band shows how bad the VM is.
    - This is the overall monitoring, so it does not end the flow. Find which of its counters makes the score low, and note them. Give the flow of that technology the most attention in steps 4 to 7.
@@ -116,7 +111,7 @@ Step 1 comes first. Steps 2 and 3 are independent: do them in any order and read
 ## Order rationale
 - The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
 - Alerts come first: they are event based and already analysed, so they are the cheapest way to see the past, and the platform has already reached a conclusion.
-- The Guest OS flows and VM Performance (%) are two independent checks, read together. An AI runs the checks, so both run at the same time, and both results are needed.
+- The Guest OS flows and VM Performance (%) are two independent checks. An AI runs the checks, so both run at the same time, and both results are needed. The Guest OS flows lead to no check of the VM, because the Guest OS is a separate realm ([`vsphere/architecture/vm-vs-guest-os`](../../../architecture/vm-vs-guest-os.md)). The two results meet at the end, in the answer.
 - VM Performance (%) is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
 - The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version).
 - Known and unknown are split. A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.
@@ -170,7 +165,7 @@ steps:
   relationship: vm-gos
   handoffs:
   - {flow: guest-os/system/troubleshooting/linux-os-slow, relationship: vm-gos}
-  then: {cpu: 4, memory: 5, storage: 6, network: 7, tools: 8, hardware: 9}
+  then: {result: end}
 - step: 3
   phase: entry
   kind: metric

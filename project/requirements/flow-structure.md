@@ -295,7 +295,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 - And step 2 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
 - And step 3 leads to every step of the parallel checks
 - And the result of the Guest OS flow is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it
-- And when VM slow opened the Windows or the Linux flow, that flow does not open VM slow again
+- And when VM slow opened the Windows or the Linux flow, that flow does not open VM slow again: its verdict step says so, beside the condition that opens VM slow for a reader who started in the Guest OS
 - And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
 - And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
@@ -305,7 +305,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in VM slow.
 - T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
-- T-E2-066c (anywhere, automated, written in project/tools/test_flow_steps.py): VM slow fails the check when its Guest OS step leads to any step, when it opens a flow other than the Windows and the Linux flow, when it opens only one of the two, when it is missing, or when VM Performance (%) does not lead to every parallel check.
+- T-E2-066c (anywhere, automated, written in project/tools/test_flow_steps.py): VM slow fails the check when its Guest OS step leads to any step, when it opens a flow other than the Windows and the Linux flow, when it opens only one of the two, when it is missing, when its box in the chart lacks the arrow to the Windows box or to the Linux box or has any other arrow, or when VM Performance (%) does not lead to every parallel check. The Windows and the Linux flow fail when a step opens VM slow without the line that says not to open it again.
 - T-E2-066d (anywhere, manual by QA): on GitHub, the Guest OS box of the chart has two arrows out, to Windows is slow and Linux is slow, and each of these boxes opens its flow.
 
 
