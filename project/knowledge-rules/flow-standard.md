@@ -93,25 +93,26 @@ flowchart TD
   end
   subgraph Problem["2. Problem"]
     S21["2.1 VM Performance of each member"]
-    S22["2.2 Sub-metric of each member that is not green"]
   end
   subgraph Cause["3. Cause"]
     S31["3.1 Shared object below the Guest OS"]
-    S32["3.2 Shared factor inside the VMs"]
-    S33["3.3 Tasks and events of known impact"]
+    S32["3.2 Tasks and events of known impact"]
   end
   subgraph Closing["4. Closing"]
     S41["4.1 Catch-all events and tasks"]
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S32 -->|Windows VM| W[Windows is slow]
-  S32 -->|Linux VM| L[Linux is slow]
+  S21 -->|several not green| S211["2.1.1 Sub-metric of each member that is not green"]
+  S31 -->|no shared object| S311["3.1.1 Shared factor inside the VMs"]
+  S311 -->|Windows VM| W[Windows is slow]
+  S311 -->|Linux VM| L[Linux is slow]
 ```
 
 - No arrow joins the phases, because no result chooses the next phase.
-- Two arrows are left. The Guest OS of the slow VM decides which flow opens.
-- If a result of 3.2 opened one more step in this flow, that step would be 3.2.1.
+- Step 2.1.1 follows 2.1 only when several VMs are not green, and it reads only those VMs. Step 3.1.1 follows 3.1 only when the slow VMs share no object below the Guest OS.
+- Step 3.2 has no arrow, because no result of 3.1 decides whether it runs.
+- The Guest OS of the slow VM decides which flow step 3.1.1 opens.
 
 In the `steps` data, step '1.1' reads `phase: entry`, `kind: alarm`; step '2.1' reads `phase: problem`, `kind: metric`, a `metric` and a `test`; step '4.3' reads `phase: closing`, `kind: known-bug`. The `then` of an entry holds its follow-ups and the phases it leads to, as the arrows do.
 
