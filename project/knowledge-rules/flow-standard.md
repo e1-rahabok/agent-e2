@@ -36,9 +36,9 @@ How the levels connect (R-E2-061, R-E2-062):
 6. A risk is not a cause. Use the measured counter of the window. (Detail: [flows.md](flows.md).)
 7. A step belongs to the object the flow troubleshoots. A check on another object goes to that object's flow. (Detail: [flows.md](flows.md).)
 
-Exception, VM slow (R-E2-066): an `entry` phase comes before the problem phase. It holds the active alerts, the Guest OS flows and VM Performance (%), in that order. The parallel group that follows also holds the other checks of the VM (settings and events of known impact). Its closing steps are the known bugs, the known events and tasks, the known logs, then one step for the unknown (kind `unknown`). The other seven flows keep the three phases and their closing order.
+Exception, VM slow (R-E2-066): an `entry` phase comes before the problem phase. It holds the active alerts first, then two independent steps read together: the Guest OS flows and VM Performance (%). The parallel group that follows also holds the other checks of the VM (settings and events of known impact). Its closing steps are the known bugs, the known events and tasks, the known logs, then one step for the unknown (kind `unknown`). The other seven flows keep the three phases and their closing order.
 
-Why VM slow starts with the active alerts: an alert is event based and the platform has already analyzed it, so it is the quickest way to learn what happened in the past. Why its four technology steps all run: the counters of VM Performance (%) serve monitoring and are too shallow to troubleshoot with, so they do not choose which technology flow to open.
+Why VM slow starts with the active alerts: an alert is event based and the platform has already analyzed it, so it is the quickest way to learn what happened in the past. Why the Guest OS flows and VM Performance (%) run in parallel: the VMware admin clears the shared platform and the Guest OS at the same time, so the issue goes back to the application team with both answers. Why its four technology steps all run: the counters of VM Performance (%) serve monitoring and are too shallow to troubleshoot with, so they do not choose which technology flow to open.
 
 ## Steps to build the flow of an object
 

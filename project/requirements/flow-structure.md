@@ -280,13 +280,14 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts, Guest OS, then the counters.
+Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts first, then the Guest OS and the VM counters in parallel.
 
 Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
 - Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 13 steps in all
+- And steps 2 and 3, the Guest OS flows and VM Performance (%), are drawn in one parallel group, and both lead to every step of the parallel checks
 - And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
 - And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
