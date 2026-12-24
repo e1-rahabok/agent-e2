@@ -16,7 +16,7 @@
 #
 # Open questions for the author:
 #   - Which questions near the edge are outside scope, and which are thin? Kubernetes on vSphere and VCF Operations
-#     setup. (The author ruled on 2026-12-20: vSAN, NSX and a VM that is down are outside scope, on the roadmap.)
+#     setup. (Settled: vSAN, NSX and a VM that is down are outside scope, on the roadmap.)
 #   - Are the entries the right size? For example one vm-slow entry, or extra ones such as slow after vMotion or
 #     slow at month end.
 #   - Which real questions do admins ask most? The benchmark questions are mostly synthetic.
@@ -652,12 +652,12 @@ outside_scope:
   - id: vsan
     what: vSAN performance and capacity
     examples: ["Why is my vSAN datastore slow?", "How full can I let vSAN get?", "Which vSAN metrics show a resync problem?", "How do I size a vSAN cluster for growth?"]
-    source: "The author, 2026-12-20: outside scope; mark it as future roadmap"
+    source: "Outside the scope of release 1.0; on the roadmap"
     answer: "The question is outside what Agent E2 answers today. Knowledge for it is planned for a later release."
     roadmap: after release 1.0
   - id: nsx
     what: NSX networking and firewall drops
     examples: ["Why does the NSX distributed firewall drop this traffic?", "How do I read NSX edge node metrics?", "Is my NSX overlay causing the network latency?", "Which NSX alarms matter for operations?"]
-    source: "The author, 2026-12-20: outside scope; mark it as future roadmap"
+    source: "Outside the scope of release 1.0; on the roadmap"
     answer: "The question is outside what Agent E2 answers today. Knowledge for it is planned for a later release."
     roadmap: after release 1.0
