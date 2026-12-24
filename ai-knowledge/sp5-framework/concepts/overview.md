@@ -54,8 +54,7 @@
   - Capacity → performance is non-linear: as capacity remaining falls, performance holds; below 0% it drops suddenly.
   - Availability impacts capacity: an availability problem, such as a host down, reduces the capacity available. The planned part (the HA host) is already taken out of usable capacity ([`sp5-framework/capacity/supply`](../capacity/supply.md)); an outage beyond the design takes more.
   - Availability impacts performance, above all when it is intermittent: an object flapping between on and off, or a cluster flapping between its passive and active nodes.
-- A line without an arrow means a relationship without impact: inventory and configuration do not impact each other.
-- Below the pillars: the pillars feed inventory, configuration and sustainability; configuration impacts sustainability.
+- Below the pillars: configuration impacts inventory and sustainability (the author's slide of the pillar relations).
 - Security and compliance sit outside the core group: usually another department, with a scope beyond the data centre (building security, work-from-home).
 
 ```mermaid
@@ -63,43 +62,37 @@ flowchart TD
   subgraph PIL["Pillars of Operations"]
     PE["Performance"]
     CA["Capacity"]
-    CO["Cost & Price"]
+    VA["Value<br>Cost | Price"]
     AV["Availability"]
     SE["Security"]
   end
   CA ==>|"non-linear"| PE
-  CO --> PE
-  CO --> CA
+  VA --> PE
+  VA --> CA
   AV --> PE
   AV --> CA
-  AV --> CO
-  SE --> CO
-  PIL --> IN["Inventory"]
-  PIL --> CF["Configuration"]
-  PIL --> SU["Sustainability"]
-  IN --- CF
-  CF --> SU
+  AV --> VA
+  SE --> VA
+  CF["Configuration"] --> IN["Inventory"]
+  CF --> SU["Sustainability"]
   classDef hc fill:#DDF1F3,stroke:#0F7B8A,stroke-width:3px,color:#1B1F24
   class PE,CA,AV,SE,CF,IN hc
   linkStyle 0 stroke:#D92D20,stroke-width:4px
 ```
-- Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Cost & Price and Sustainability are not part of it.
+- Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Value and Sustainability are not part of it.
 - Inventory gives insight from the movement of the inventory over time. It stays a human-context input and is not a sixth check: VCF Operations does not see the activities in the data center, so it lacks operational context (situational awareness). The AI does not check it.
-- Boxes of the author's picture, with the pillar named Security, as the author ruled: Performance, Capacity, Cost & Price, Availability, Security; below them Inventory, Configuration, Sustainability. The three arrows from the group to the lower boxes mean that the pillars feed them.
+- Boxes of the author's slide, with the pillar named Security, as the author ruled: Performance, Capacity, Value (Cost | Price), Availability, Security; below them Inventory, Configuration, Sustainability. Configuration is not a pillar and sits below them with Inventory and Sustainability.
 
 | ID | From | To | Label |
 |---|---|---|---|
 | `capacity-performance` | Capacity | Performance | non-linear (red in the picture) |
-| `cost-performance` | Cost & Price | Performance | none |
-| `cost-capacity` | Cost & Price | Capacity | none |
+| `value-performance` | Value | Performance | none |
+| `value-capacity` | Value | Capacity | none |
 | `availability-performance` | Availability | Performance | none |
 | `availability-capacity` | Availability | Capacity | none |
-| `availability-cost` | Availability | Cost & Price | none |
-| `security-cost` | Security | Cost & Price | none |
-| `pillars-inventory` | the five pillars | Inventory | none |
-| `pillars-configuration` | the five pillars | Configuration | none |
-| `pillars-sustainability` | the five pillars | Sustainability | none |
-| `inventory-configuration` | Inventory | Configuration | no arrow: no impact |
+| `availability-value` | Availability | Value | none |
+| `security-value` | Security | Value | none |
+| `configuration-inventory` | Configuration | Inventory | none |
 | `configuration-sustainability` | Configuration | Sustainability | none |
 
 ## Availability
