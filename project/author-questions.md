@@ -59,9 +59,9 @@ Each entry:
   - NUMA node, both NUMA ("vCPUs > cores per physical NUMA node") and VM size: cores. Performance Best Practices for VMware vSphere 9.1, pages 29 to 30, also counts cores, unless `numa.vcpu.preferHT` is set.
 - Question: which unit holds for the L3 domain in each file, and does step 2.3 also need the NUMA node check?
 - Options:
-  - A. Both units stay, and each file says why. VM size gives sizing advice: cores, so that no vCPU pays the Hyper-Threading penalty. Step 2.3 looks for the cause of a slow VM: threads, as you ruled. Step 2.3 also gets the NUMA node check, in cores.
+  - A. Both units stay, and each file says why. VM size gives sizing advice: cores, because a vCPU on a busy sibling thread pays the Hyper-Threading penalty. Step 2.3 looks for the cause of a slow VM: threads, as you ruled. Step 2.3 also gets the NUMA node check, in cores.
   - B. Threads for the L3 domain in both files. The maximum size of each class in VM size then doubles on a host with Hyper-Threading.
-  - C. No change. Agent E2 can then give two different limits for the same VM, and step 2.3 does not report a VM with more vCPUs than its node has cores.
+  - C. No change. Agent E2 can then give two different limits for the same VM, and step 2.3 does not report a VM that has more vCPUs than its node has cores and still fits the threads of one domain.
 - Recommended: A. A size to plan for and a limit that explains a slow VM are two different questions, and your ruling was about the second.
 - Answer:
 
