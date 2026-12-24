@@ -9,17 +9,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'harness'))
+import flow_executor  # noqa: E402
+import flow_numbers  # noqa: E402
 import knowledge_loader  # noqa: E402
-import rules_check  # noqa: E402
 
 LINUX = 'guest-os/system/troubleshooting/linux-os-slow'
 MEMORY = 'guest-os/memory/guest-os-memory-pressure'
 ESXI = 'vsphere/object-types/esxi/esxi-slow'
 STEP = re.compile(r'^(\d+(?:\.\d+)+|\d+(?=\. ))\.? (.*)$')  # 2.3 in the dotted form, 2. in the numbered form
+EVERY = 'Do this phase in every case.'
 
 # Step name: what its text must hold.
 CAUSES = {
-    'Huge page compaction': ['`compact_stall` increases', '`compact_stall` does not increase, → step 6', 'two times', '`avg10`',
+    'Huge page compaction': ['`compact_stall` increases', '`compact_stall` does not increase, compaction is not the cause', 'two times', '`avg10`',
                              '/sys/kernel/mm/transparent_hugepage/enabled', '/sys/kernel/mm/transparent_hugepage/defrag'],
     'Network interrupt work': ['%soft', 'each vCPU', 'Do not read the average of all vCPUs', 'NET_RX',
                                'Do not compare `NET_RX` with another row', '/proc/net/softnet_stat'],
@@ -47,23 +49,16 @@ def steps(text):
     return [tuple(s) for s in out]
 
 
-def reaches(edges, start, end, without):
-    """True when a path of the chart goes from start to end and does not pass the step `without`."""
-    seen, todo = {without}, [start]
-    while todo:
-        n = todo.pop()
-        if n == end:
-            return True
-        if n not in seen:
-            seen.add(n)
-            todo.extend(b for a, b in edges if a == n)
-    return False
+def round_step(text, key):
+    """Why a reader can reach the verdict without the step: a condition on it or on its phase, or an arrow of the chart round it."""
+    doc = knowledge_loader.Doc('x.md', {'id': 'x'}, text)
+    chart = flow_numbers.Chart(re.search(r'```mermaid\n(.*?)```', text, re.S).group(1))
+    return flow_numbers.round_step(chart, flow_executor.steps_of(doc), flow_executor.phases_of(doc), key)
 
 
 def linux_problems(text):
     found = steps(text)
     names = [n for _, n, _ in found]
-    edges, _ = rules_check.chart_edges(re.search(r'```mermaid\n(.*?)```', text, re.S).group(1))
     problems = []
     if names[-1:] != ['Verdict']:
         problems.append('the verdict is not the last step')
@@ -73,7 +68,7 @@ def linux_problems(text):
             continue
         key, _, body = found[names.index(name)]
         problems += [f'step {name} lacks {w}' for w in needed if w not in body]
-        if reaches(edges, '1', found[-1][0], key):
+        if round_step(text, key):
             problems.append(f'a path goes round step {name}')
         before = names[names.index(name) - 1]
         if name in AFTER and before != AFTER[name]:
@@ -112,7 +107,7 @@ class LinuxSlow(unittest.TestCase):
 
     def test_missing_step(self):
         for name in CAUSES:
-            self.broken(f'. {name} (Guest OS).', '. Another check (Guest OS).', f'no step {name}')
+            self.broken(f' {name} (Guest OS).', ' Another check (Guest OS).', f'no step {name}')
 
     def test_missing_reading(self):
         for name, needed in CAUSES.items():
@@ -122,25 +117,30 @@ class LinuxSlow(unittest.TestCase):
     def test_path_round_a_step(self):
         for name in CAUSES:
             key = next(k for k, n, _ in steps(self.text) if n == name)
-            before, after = int(key) - 1, int(key) + 1
-            self.broken('flowchart TD\n', f'flowchart TD\n  S{before} --> S{after}\n', f'a path goes round step {name}')
+            phase, _, last = key.partition('.')
+            before, box = f'S{phase}{int(last) - 1}', f'S{phase}{last}'
+            problem = f'a path goes round step {name}'
+            self.broken('  S31 -->|', f'  {before} -->|clear| Verdict\n  S31 -->|', problem)  # an arrow past the step
+            self.broken('  S31 -->|', f'  {before} -->|clear| {box}\n  S31 -->|', problem)  # the step waits for a result
+            self.broken(EVERY + ' Do all', 'Do this phase only when Quantify shows a wait. Do all', problem)
+            self.broken(f'{key} {name} (Guest OS).\n', f'{key} {name} (Guest OS).\n   - Do this step only when Memory is short.\n', problem)
 
     def test_order(self):
-        self.broken('4. Memory (Guest OS).', '4. Other (Guest OS).', 'step Huge page compaction follows Other')
-        self.broken('7. Network receive drops (Guest OS).', '7. Other (Guest OS).', 'step Network interrupt work follows Other')
-        self.broken('8. Network interrupt work (Guest OS).', '8. Other (Guest OS).', 'step Audit rules follows Other')
-        self.broken('11. Verdict.', '11. Setting (Guest OS).\n12. Verdict.', 'the clock source is not the last step before the verdict')
+        self.broken('2.2 Memory (Guest OS).', '2.2 Other (Guest OS).', 'step Huge page compaction follows Other')
+        self.broken('2.5 Network receive drops (Guest OS).', '2.5 Other (Guest OS).', 'step Network interrupt work follows Other')
+        self.broken('2.6 Network interrupt work (Guest OS).', '2.6 Other (Guest OS).', 'step Audit rules follows Other')
+        self.broken('3.1 Verdict.', '3.1 Setting (Guest OS).\n\n3.2 Verdict.', 'the clock source is not the last step before the verdict')
 
     def test_audit_rules_before_the_waits(self):
         """T-E2-077a: the audit step moved before the disk step, with the steps numbered again."""
-        head, rest = self.text.split('## Checks, in order\n', 1)
-        tail = rest.split('\n## ', 1)[1]
-        found = steps(self.text)
+        head, rest = self.text.split('### 2. ', 1)
+        tail = rest.split('\n### 3. ', 1)[1]
+        found = [s for s in steps(self.text) if s[0].startswith('2.') and s[0].count('.') == 1]
         audit = next(s for s in found if s[1] == 'Audit rules')
         found.remove(audit)
         found.insert(next(i for i, s in enumerate(found) if s[1] == 'Disk'), audit)
-        body = '\n'.join(re.sub(r'^\d+', str(i), text) for i, (_, _, text) in enumerate(found, 1))
-        self.assertIn('step Audit rules follows Huge page compaction', linux_problems(f'{head}## Checks, in order\n{body}\n## {tail}'))
+        body = '\n'.join(re.sub(r'^2\.\d+', f'2.{i}', text) for i, (_, _, text) in enumerate(found, 1))
+        self.assertIn('step Audit rules follows Huge page compaction', linux_problems(f'{head}### 2. Inside Linux\n{EVERY}\n\n{body}\n### 3. {tail}'))
 
     def test_io_uring(self):
         for name in ('io_uring', 'IO_URING', 'io-uring'):
