@@ -16,6 +16,7 @@ import knowledge_loader  # noqa: E402
 import answer_modes  # noqa: E402
 import answer_check  # noqa: E402
 import answer_prompts  # noqa: E402
+import answer_writing  # noqa: E402
 import expert_agent  # noqa: E402
 import pipeline_inputs  # noqa: E402
 import public_web_lookup  # noqa: E402
@@ -171,6 +172,103 @@ class ModesTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FlowStepsTest(unittest.TestCase):
+    """R-E2-085: with a troubleshooting flow, the model first writes its steps in a block, and the reader never sees it."""
+    CFG = dict(ModesTest.CFG, flow_steps=True)
+    SLOW = 'My VM is slow. CPU Ready peaks at 9% and the host CPU Thread Utilization is 97%. What do I check next?'
+    CASE = json.dumps({'kind': 'troubleshooting', 'metrics': [{'name': 'CPU Ready', 'object': 'VM'}], 'objects': ['VM']})
+    WORK = '<steps>\n1.1; do\n2.2; busy; do\n</steps>\n'
+
+    def run_with(self, replies, question=None, kind='open', case=None, **cfg):
+        """(the answer, the messages of each writing call, the trace)."""
+        cli, seen = ModesTest._scripted(replies, case=case or self.CASE)(), []
+        chat = cli.chat
+
+        def record(model, messages, **kw):
+            if not kw.get('deterministic'):
+                seen.append(messages)
+            return chat(model, messages, **kw)
+        cli.chat = record
+        res, _, trace = answer_modes.answer('agent-e2', cli, 'mock', question or self.SLOW, [], dict(self.CFG, **cfg), Retriever(DOCS, CHUNKS), kind=kind)
+        return res['content'], seen, trace
+
+    @staticmethod
+    def told(messages):
+        """How often the messages hold the instruction."""
+        return sum(m['content'].count(answer_prompts.FLOW_STEPS) for m in messages if isinstance(m['content'], str))
+
+    def test_the_instruction_stands_before_and_after_the_question(self):
+        _, seen, _ = self.run_with(['Check the shares.'])
+        self.assertIn(answer_prompts.FLOW_STEPS, seen[0][0]['content'])
+        self.assertTrue(seen[0][-1]['content'].endswith(answer_prompts.FLOW_STEPS))
+
+    def test_no_instruction_without_a_flow_or_switched_off_or_for_letters(self):
+        meaning = json.dumps({'kind': 'metric-meaning', 'metrics': [], 'objects': ['VM']})
+        self.assertEqual(self.told(self.run_with(['x'], question='What is VM CPU Ready?', case=meaning)[1][0]), 0)
+        self.assertEqual(self.told(self.run_with(['x'], flow_steps=False)[1][0]), 0)
+        self.assertEqual(self.told(self.run_with(['ANSWER: A\nREASON: x'], question=self.SLOW + '\n\nA. Shares.\nB. Nothing.', kind='choice')[1][0]), 0)
+
+    def test_the_work_is_taken_out_and_kept_in_the_trace(self):
+        text, seen, trace = self.run_with([self.WORK + 'Check the shares.'], gap_followup=False)
+        self.assertEqual(text, 'Check the shares.')
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(next(s['output'] for s in trace if s['action'] == 'flow_steps'), ['1.1; do', '2.2; busy; do'])
+
+    def test_only_the_work_asks_once_more_without_it(self):
+        for cut in (self.WORK, '<steps>\n1.1; do\n2.2; bu'):
+            text, seen, _ = self.run_with([cut, 'Check the shares.'], gap_followup=False)
+            self.assertEqual(text, 'Check the shares.')
+            self.assertEqual([self.told(m) for m in seen], [2, 0])
+
+    def test_the_work_is_taken_out_of_the_gap_turn_too(self):
+        draft = 'The VM CPU Overlap shows the interrupt time.'
+        text, seen, trace = self.run_with([self.WORK + draft, self.WORK + 'Check the shares.'], context_tokens=1200)
+        self.assertIn('gap', [s['action'] for s in trace])
+        self.assertEqual(text, 'Check the shares.')
+        for only_work in (self.WORK, 'Step 2.2; above: done; busy; do\nCheck.', '2.2 Load: do, known.\nCheck.', '<steps >\n1.1\n</steps>\nCheck.'):
+            text, _, _ = self.run_with([self.WORK + draft, only_work], context_tokens=1200)
+            self.assertEqual(text, draft, only_work)   # the draft stays
+        text, _, _ = self.run_with([self.WORK + draft, 'Check the shares.'], context_tokens=1200)
+        self.assertEqual(text, 'Check the shares.')    # a good second answer often has no block
+
+    def test_a_malformed_block_asks_once_more(self):
+        """None of the work reaches the reader, whatever form the model gave it."""
+        line = '2.2; above: done; busy; do'
+        for reply in (f'{line}\n</steps>\nCheck.', f'<steps>\n<steps>\n{line}\n</steps>\n1.1; do\n</steps>\nCheck.', f'<steps >\n{line}\n</steps>\nCheck.',
+                      f'<steps id="1">\n{line}\n</steps>\nCheck.', f'<step>\n{line}\n</step>\nCheck.', f'&lt;steps&gt;\n{line}\n&lt;/steps&gt;\nCheck.',
+                      f'{line}\n\nCheck.', '1.1 Latency: open.\n2. Load: do, known.\nCheck.', f'Here is the work.\n<steps>\n{line}\n</steps>\nCheck.',
+                      self.WORK + self.WORK + 'Check.', self.WORK + f'<steps>\n{line}', f'```\n<steps>\n{line}\n</steps>\n```\nCheck.'):
+            text, seen, _ = self.run_with([reply, 'Check the shares.'], gap_followup=False)
+            self.assertEqual(text, 'Check the shares.', reply)
+            self.assertEqual([self.told(m) for m in seen], [2, 0], reply)
+
+    def test_the_tag_of_the_user_stays_in_the_answer(self):
+        """A question can hold <steps> itself, for example in a log. Only the block of the work goes."""
+        answer = 'The `<steps>` tag lists the steps of the job:\n<steps><step>1</step></steps>\nCheck the shares.'
+        for cfg, reply in (({'flow_steps': False}, answer), ({'flow_steps': False}, answer[5:]), ({}, self.WORK + answer)):
+            text, seen, _ = self.run_with([reply], question=self.SLOW + ' My log has <steps><step>1</step></steps>.', gap_followup=False, **cfg)
+            self.assertEqual((text, len(seen)), (reply.replace(self.WORK, ''), 1))
+
+    def test_a_plain_answer_with_numbers_stays(self):
+        answer = '1. Check the shares: step 2.2.1 of VM CPU slow.\n2. The host is busy; add a host.\n\n- 97% is above the limit.'
+        for good in (answer, '1. Port 443: open\n2. Limit removed: done'):
+            text, seen, _ = self.run_with([self.WORK + good], gap_followup=False)
+            self.assertEqual((text, len(seen)), (good, 1))
+
+    def test_a_first_reply_without_a_block_asks_once_more(self):
+        """The first reply always starts with the block. Without it, work in any form can stand in the text."""
+        line = 'Step 2.2; above: done; Ready high; 9%; do, known'
+        for reply in ('Check the host.', f'{line}\nCheck.', f'**{line}**\nCheck.', f'Here is the work:\n<steps>\n{line}\n</steps>\nCheck.', '2.2; done; free; left out\nCheck.',
+                      '| 2.2 | done | busy | do |\nCheck.', '2.2 - busy -> do\nCheck.', f'[steps]\n{line}\n[/steps]\nCheck.', self.WORK + f'{line}\nCheck.'):
+            text, seen, _ = self.run_with([reply, 'Check the shares.'], gap_followup=False)
+            self.assertEqual((text, [self.told(m) for m in seen]), ('Check the shares.', [2, 0]), reply)
+
+    def test_a_clarifying_question_needs_no_block(self):
+        ask = {'content': 'CLARIFY:\n1. Which VM? because the page shows two'}
+        told = [{'role': 'user', 'content': 'x' + answer_prompts.FLOW_STEPS}]
+        self.assertEqual(answer_writing.without_steps(ask, [], told), ask)
 
 
 class PrimerTest(unittest.TestCase):
@@ -388,7 +486,7 @@ class ClarifyTest(unittest.TestCase):
         self.assertIn('Clarifying:', c.systems[0])
 
     def test_second_round_must_answer(self):
-        c = self.Scripted(['CLARIFY:\n1. again?', 'Answer: the VM has contention.'])
+        c = self.Scripted(['CLARIFY:\n1. again?', '<steps>\n1.1; do\n</steps>\nAnswer: the VM has contention.'])
         out = answer_modes.converse('agent-e2', c, 'm', ['Add vCPUs?', 'CLARIFY:\n1. What problem?', 'Users say it is slow.'],
                              [], self.CFG, Retriever(DOCS, CHUNKS))
         self.assertEqual(out['type'], 'answer')

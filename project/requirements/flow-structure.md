@@ -722,16 +722,34 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: a follow-up of a follow-up is where the model loses track. In the test on made-up flows, the instruction to go step by step raised the right answers from 21 to 24 of 24 at three parts and from 14 to 19 of 24 at seven parts. It becomes certain only when code runs the steps, which is not built (Q-E2-166).
+Why: a follow-up of a follow-up is where the model loses track. On 240 made-up flows of 16 steps, with numbers of up to three, five or seven parts, Agent E2 names exactly the right steps in 133 without this instruction and in 239 with it. The model writes the work before the answer, and code removes it. It becomes certain only when code runs the steps, which is not built (Q-E2-166).
 
 Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "I want the method to be foolproof."
 
-- Given a question that Agent E2 answers from a flow
-- When it writes the answer
-- Then its instructions tell it to decide for each step, in the order of the numbers, whether the condition holds, and to read a step only when it does
-- And the answer does not show this work
-- And an answer that needs no flow does not change
+- Given a question for which the plan chose a troubleshooting flow
+- When Agent E2 writes the answer
+- Then its instructions tell it to decide for each step, in the order of the numbers, whether the condition holds, and to leave out a step whose condition does not hold and every step under it
+- And it writes this work first, in a block of its own. The instruction stands in the system prompt and again after the question, because in one place only the model took more wrong steps: 213 and 211 of 240 right, against 239 in both
+- And code removes the block at the start of the reply, so the reader never sees it, and the trace of the answer keeps it
+- And a first reply that does not start with a well-formed block, or that holds only the block, is asked for once more without the instruction. A clarifying question to the user needs no block
+- And in two places the text can be good without a block, so code looks there for these forms of the work: a steps tag at the start, `</steps>` without its opening tag, "above: done", "above: open" or "above: left out" anywhere, and a line that starts with a dotted number and ends with "; do", "; open" or "; leave out" (also with a colon or "known"). The places are the text after a well-formed block, and the reply of the follow-up turn for a missing metric. With such a form after the block of a first reply, Agent E2 asks once more; in the follow-up turn, the draft stays the answer
+- And code changes a reply only when the instruction was sent. A `<steps>` that stands in the user's question and in the answer stays
+- And the messages for a question without a troubleshooting flow, and for a multiple choice question, do not change
+- And `flow_steps: false` in `service_config.yaml` turns it off
 
 Test scenarios:
-- T-E2-085a (anywhere, automated, with the gateway key): the answer set runs with the instruction off and on, with a spending limit under US$10, and the two results are reported. The instruction stays only if the result is not lower.
-- T-E2-085b (anywhere, automated, with the gateway key): made-up flows of three, five and seven parts run with the instruction off and on, and the right answers are not fewer.
+- T-E2-085a (anywhere, automated, with the gateway key): the answer set runs with the instruction off and on, with a spending limit under US$10, and the two results are reported. The instruction stays only if the result is not lower. A question that got worse is asked ten times each way, because three answers change by chance.
+- T-E2-085b (anywhere, automated by [flow_steps_check.py](../../benchmark/runner/flow_steps_check.py), with the gateway key): made-up flows of three, five and seven parts run with the instruction off and on, and the right answers are not fewer.
+- T-E2-085c (anywhere, automated by [test_expert_agent.py](../../harness/test_expert_agent.py)): with a flow the instruction stands in both places, without a flow the messages are the same as before, no part of the work reaches the reader when the first reply has a malformed block or none, or when a form named above stands in the two other places; a `<steps>` of the user's own text stays, and a reply that holds only the work still gives an answer.
+
+Result on 2026-12-24:
+
+| Test | Off | On |
+|---|---|---|
+| Made-up flows, right of 240 | 133 | 239 |
+| Made-up flows, second run by QA | 144 | 239 |
+| Answer set, 14 questions three times: mean credit | 0.64 | 0.71 |
+| Answer set: confidently wrong | 11.9% | 4.8% |
+| The three questions of the set that read a flow, points of 69 | 37 | 34 |
+
+The instruction reaches only three questions of the answer set, and on these the result is equal within chance. So the higher mean credit is no proof of a gain. The gain is proven on the made-up flows only.
