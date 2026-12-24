@@ -50,6 +50,7 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
   - The slow period is the time when the user had the problem. A flow uses this name and no other.
 - Every metric or flow named in a step is linked in `internal_derive`, so retrieval brings in the files with the flow.
 - Pillar map: the Level 1 file of a pillar (`sp5-framework/<pillar>/<pillar>-level-1`) lists its boxes as `nodes` and its arrows as `relationships` in its Metadata. A relationship id is the from box id, a hyphen and the to box id (`vm-esxi`). The chart, the Relationships table and the list must agree; [`project/tools/pillar_map.py`](../tools/pillar_map.py) checks it (R-E2-057). A hand-off step of a flow names the id.
+  - The boxes of the Level 1 chart open the Level 2 flows with the same Mermaid click line as a hand-off (R-E2-069). The section Next flow of each box names the flow of each box, and the click lines follow it: a box with one flow opens it, a box with several flows opens that section, and a box with no flow has no click line. The same check fails when they differ.
 - Steps as data (Q-E2-166; to build). The numbered step stays the text the model reads. A `steps` list in the flow's `## Metadata` holds what code needs, one entry per step that code can compare:
   - `step`: the step number.
   - `object`: the object type.
