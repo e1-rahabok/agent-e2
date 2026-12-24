@@ -79,9 +79,9 @@ flowchart TD
 - The same holds outside IT. A person can be physically fit and still ill in another sense; a country can be a strong economy and weak in some of its provinces. A health statement needs its aspect and its scope.
 - So there is no single health score. The definition of health (present health and future health, below) is separate from the action of checking it: the health check runs availability, performance, security and compliance, capacity and configuration on one object, and reads capacity as future health ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Health has two times, present and future, and maps to the pillars of operations. Present health is reality, the actual state: is it up (availability), is it fast (performance), is it safe (security and compliance). Future health is risk, the potential: will it be enough (capacity).
-- Inventory is left out: it describes the environment, not its health.
-![Present Health (now): reality, actual. 1 Is it up? Availability Management. 2 Is it fast? Performance Management. 3 Is it safe? Security and Compliance Management. Future Health (future): risk, potential. Will it be enough? Capacity Management. An arrow runs from now to future](images/present-future-health-diagram.png)
-- The drawing sets two times, now and future.
+- Inventory is human context outside the five checks: it describes the environment and its movement over time, not its health. In the picture it sits under Supporting Information with Configuration.
+![Health: what exactly is health, and why it is hard to define. Present health, in sequence with arrows between: Is it up? Availability. Is it fast? Performance. Is it safe? Security, Compliance. Future health: Will it be healthy? Capacity. A sequence arrow across the top reads The sequence of a Health Check. Each box has its description under it. Supporting Information: Configuration and Inventory](../../../images/present-future-health-diagram.drawio.svg)
+- The drawing is an editable draw.io file: [`images/present-future-health-diagram.drawio.svg`](../../../images/present-future-health-diagram.drawio.svg). Four columns in order with arrows between them, the sequence of a Health Check across the top, a description under each box, then a Supporting Information panel with Configuration and Inventory. Position and grouping carry meaning, so no Mermaid chart is drawn for it.
 
 ## Present health
 - Reality, the actual state. Three questions, asked in this order: is it up, is it fast, is it safe.
@@ -149,7 +149,7 @@ related:
 - vsphere/architecture/vm-vs-guest-os
 - vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
 images:
-  - path: images/present-future-health-diagram.png
+  - path: ../../../images/present-future-health-diagram.drawio.svg
     product: [vsphere, vcf-operations]
     object: [ClusterComputeResource]
     topic: 'Present health and future health'

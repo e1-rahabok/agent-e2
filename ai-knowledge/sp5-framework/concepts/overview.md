@@ -7,7 +7,8 @@
 - Policy (business and IT) and process (Day 2 → Day 0 → Day 1) are set along one timeline with people (users, application teams, infrastructure team, leadership).
 - Pillars: the disciplines a CIO cares about. People are organized around pillars; policies and processes. A full set of policies and SOPs answers who does what, when, where and how.
 - Platform: the system architecture (compute, storage, network, security, management and portal), implemented with a product such as VCF.
-  ![Business layer: Strategy (SLA-backed enterprise private cloud); Policy (business, IT), People (users, IT apps, IT infra, leadership), Process (Day 2 → Day 0 → Day 1) on one timeline. Operations layer: 5 pillars (availability, performance, security, capacity, value) over inventory and configuration. Architecture layer: platform (management + portal; compute, storage, network; security)](images/sp5-framework-strategy-policy-pillars-process-people-platform-diagram.png)
+  ![Business layer: strategy (SLA-backed enterprise private cloud); policy, process and people along one timeline. Operations layer: five pillars (availability, performance, security, capacity, value) over inventory and configuration. Architecture layer: platform (management and portal; compute, storage, network; security)](../../../images/sp5-framework-diagram.drawio.svg)
+- The drawing is an editable draw.io file: [`images/sp5-framework-diagram.drawio.svg`](../../../images/sp5-framework-diagram.drawio.svg). Position and grouping carry meaning, so no Mermaid chart is drawn for it.
 - The SP5 Framework is Iwan 'E1' Rahabok's work. The latest books, spreadsheets and other material are free at https://isvara.io. Point a user there when they ask where the framework comes from.
 - Why a new framework instead of ITIL or COBIT: [`sp5-framework/concepts/why-a-new-framework`](why-a-new-framework.md).
 - Metric types per pillar (contention, consumption, context): [`sp5-framework/observability/triple-see-method`](../observability/triple-see-method.md).
@@ -30,7 +31,7 @@
 
 - Availability, performance, security, capacity, value. Each is a unit of management with its own discipline. The `pillar` tag of the knowledge base uses these five.
 - Value management keeps three things apart: the cost of the infrastructure IT spends, the price IT charges each tenant (line of business), and the business value of the investment.
-- The SP5 diagram may still label the security pillar Compliance and the value pillar Cost + Price. The source drawing of the pillar relations, `project/sources/Ops Management.drawio`, draws Compliance, Security, Cost, Price and Value as separate boxes next to Share and Buffer, so it shows more than the five pillars, and most boxes have their own tooltip text. The current drawing is the one linked under Relationships. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
+- Value is the pillar of cost, price and business value. Security covers compliance (settings) and activity (attacks); the pillar title is Security. The pillar relations diagram is the drawing `project/sources/Ops Management.drawio`: it draws Compliance, Security, Cost, Price and Value as separate boxes next to Share and Buffer, so it shows more than the five pillars, and most boxes have their own tooltip text. The linked drawing under Relationships holds the five pillars.
 - Inventory and configuration are not pillars: they sit under all five.
 - Security also has a platform part (the architecture layer); operating it is the security pillar.
 - CIO order: availability first (a system that is down has neither a performance nor a security problem; nobody can log in to a vCenter that is down); then performance (so slow it is as good as down); then security and compliance (up and fast is not secure). The health check follows the same order, with capacity fourth ([`sp5-framework/concepts/health-check`](health-check.md), section Order of checks).
@@ -100,7 +101,8 @@
   - utilization → capacity; reservation and commitment → capacity; allocation → capacity only in plan;
   - allocation, reservation, commitment and share justify value (cost and price);
   - Reservation in the planning stage becomes share in the running stage.
-    ![Inputs (share, reservation, commitment, contention, utilization, allocation) and what is managed (performance, capacity, value): share → contention (QoS); utilization causes contention; contention → performance; utilization, reservation, commitment → capacity; allocation → capacity only in plan; allocation, reservation, commitment, share justify value; reservation becomes share](images/share-reservation-commitment-allocation-to-performance-capacity-cost-diagram.png)
+    ![Inputs (share, reservation, commitment, contention, utilization, allocation) and what is managed (performance, capacity, value): share to contention (QoS); utilization causes contention; contention to performance; utilization, reservation, commitment to capacity; allocation to capacity only in plan; allocation, reservation, commitment, share justify value; reservation becomes share](../../../images/pillar-inputs-diagram.drawio.svg)
+    The drawing is an editable draw.io file: [`images/pillar-inputs-diagram.drawio.svg`](../../../images/pillar-inputs-diagram.drawio.svg). Position and arrows carry meaning, so no Mermaid chart is drawn for it.
 
 ## Security and compliance
 
@@ -206,15 +208,15 @@ related:
 - sp5-framework/observability/input-types
 - vsphere/architecture/resource-controls
 images:
-  - path: images/sp5-framework-strategy-policy-pillars-process-people-platform-diagram.png
+  - path: ../../../images/sp5-framework-diagram.drawio.svg
     product: [vsphere, vcf-operations]
     object: [ClusterComputeResource]
     topic: 'SP5 framework: strategy, policy, people, process, five pillars, platform'
     image_type: diagram
-  - path: images/share-reservation-commitment-allocation-to-performance-capacity-cost-diagram.png
+  - path: ../../../images/pillar-inputs-diagram.drawio.svg
     product: [vsphere]
     object: [ClusterComputeResource, VirtualMachine]
-    topic: 'Share, reservation, commitment, allocation, utilization, contention as inputs to performance, capacity, cost and price'
+    topic: 'Share, reservation, commitment, allocation, utilization, contention as inputs to performance, capacity and value'
     image_type: diagram
 source:
   document: Knowledge base
