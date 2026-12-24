@@ -15,6 +15,13 @@
 | % Interrupt Time | Interrupts (clock every 10 ms, network, input). High values hurt performance. |
 | % C1, C2, C3 Time | Time in each power level (C0 highest power, C3 lowest). May not add up to Idle Time. |
 
+## Driver work: the Microsoft limits
+- While a deferred procedure call (DPC) runs on a processor, no thread runs on that processor. Other DPCs of that processor can wait too. One slow driver can therefore block an application while the average CPU of the VM is low.
+- Guideline for driver writers: one DPC runs for at most 100 microseconds.
+- % DPC Time: investigate when % Processor Time stays above 85% and % DPC Time stays above 15%. Short spikes are normal. Read each processor: one processor at 100% with more than 50% DPC Time is a case that an average hides.
+- % Interrupt Time: above 30% is high, and above 50% is very high. Both can mean a hardware or driver problem.
+- These limits are Microsoft's, for Windows in general. They are not written for a VM.
+
 ## Rate-based
 | Counter | Meaning |
 |---|---|
@@ -50,8 +57,8 @@ same_meaning: []
 related:
 - guest-os/cpu/windows-cpu-scheduling
 source:
-  document: Knowledge base
-  path: MS Windows > CPU; DPC Time
+  document: Knowledge base; Microsoft Learn, Guidelines for Writing DPC Routines, and Troubleshoot issues using Performance Monitor (fetched 2026-12-24)
+  path: 'MS Windows > CPU; DPC Time. Driver work: https://learn.microsoft.com/windows-hardware/drivers/kernel/guidelines-for-writing-dpc-routines, https://learn.microsoft.com/en-us/troubleshoot/windows-server/support-tools/troubleshoot-issues-performance-monitor'
 corrections: []
 review_notes: []
 status: draft
