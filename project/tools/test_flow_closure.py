@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import flow_closure  # noqa: E402
 import rules_check  # noqa: E402
 
-COMMIT = '9ad45cd'
+COMMIT = 'd980991'
 
 
 def has_commit(rev):
