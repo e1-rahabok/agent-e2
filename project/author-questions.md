@@ -50,6 +50,16 @@ Each entry:
 - Recommended: A. Agent E2 and isvara.io's articles would otherwise explain a reopening at a level where nothing closes.
 - Answer:
 
+### Q-E2-275 · Performance > VM CPU slow · Cores or threads for the VM size check
+
+- Files: [VM CPU slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), step 2.3; [NUMA](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/concepts/numa.md), the table row of the wide VM.
+- Search: "Compare the vCPU count with the physical threads"; "vCPUs > cores per physical NUMA node".
+- Now: the flow compares the vCPU count with the physical threads of one L3 domain (an EPYC CCD or a Xeon compute tile), as you ruled. The NUMA file calls a VM wide when it has more vCPUs than one NUMA node has cores. Performance Best Practices for VMware vSphere 9.1, pages 29 to 30, also counts cores for the NUMA node, unless `numa.vcpu.preferHT` is set.
+- Question: does step 2.3 need both checks, threads for the L3 domain and cores for the NUMA node?
+- Options: A. both checks. B. threads only, as now; then a VM with more vCPUs than the cores of its node, and fewer than the threads of one domain, is not reported.
+- Recommended: A. The two limits belong to two different boundaries, and your ruling stays as it is for the L3 domain. [VM size](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/vm-size.md) already names both limits.
+- Answer:
+
 ## Future release
 
 ### Q-E2-274 · Performance > VM slow · The stun limit of a disk extension
