@@ -115,6 +115,34 @@ def problems(flow_id, chart_text, steps, phases, flows):
             + condition_problems(Chart(chart_text), steps, phases) + title_problems(Chart(chart_text), steps, phases))
 
 
+OBJECT_OF = (  # the object of the Level 1 chart that a flow is about, from its id
+    ('folder', r'/vm-folder-'), ('vm', r'/vm-'), ('esxi', r'/(?:esxi-|is-memory-tiering-slowing-host$)'), ('cluster', r'/cluster-'),
+    ('rp', r'/resource-pool-'), ('ds', r'/datastore-'), ('pg', r'/port-group-'), ('dvs', r'/distributed-switch-'), ('gos', r'^guest-os/'))
+
+
+def object_of(flow_id):
+    return next((o for o, pattern in OBJECT_OF if re.search(pattern, flow_id)), None)
+
+
+def relationship_problems(flow_id, chart, pairs):
+    """An arrow to another flow needs a relationship between the two objects in the Level 1 chart, or one object for both flows.
+    pairs: {(from, to)} of the `relationships` list of the Level 1 file."""
+    out, own = [], object_of(flow_id)
+    for x in sorted(set(chart.opens.values())):
+        other = object_of(x)
+        if not own or not other:
+            out.append(f'the object of {x if own else flow_id} is unknown: add it to OBJECT_OF in flow_numbers.py')
+        elif own != other and not {(own, other), (other, own)} & pairs:
+            out.append(f'the chart has an arrow to {x}, and the Level 1 chart draws no relationship between {own} and {other}: name the flow in words, with no "→" and no arrow')
+    return out
+
+
+def intro_problems(text, keys, names):
+    """The lines of the section Checks before its first phase name only steps that exist: "Steps such as 3.1 and 3.2"."""
+    intro = flow_executor.own_text(text.split('\n### ', 1)[0], names if isinstance(names, dict) else dict.fromkeys(names, ''))
+    return [f'the first lines of Checks name step {x}, which does not exist' for x in dict.fromkeys(flow_executor.step_numbers(intro)) if x not in keys]
+
+
 def line_problems(text):
     """The section Checks as it is written. A line that starts with a number is a step (2.3) or a phase heading (### 2.), written the one way
     that the code reads, so no step is lost in the text above it. An empty line stands before each step: GitHub otherwise joins the lines."""

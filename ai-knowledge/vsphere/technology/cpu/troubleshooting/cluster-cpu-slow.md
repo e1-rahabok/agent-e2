@@ -19,9 +19,7 @@ flowchart TD
     S23["2.3 DRS: score, threshold, rules"]
     S24["2.4 Monster VMs"]
   end
-  S11 -->|one VM or a few wait| TV[VM CPU slow]
   S11 -->|many VMs wait| Cause
-  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
 ```
 
 ## Checks
@@ -33,7 +31,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
 1.1 VM Ready and Co-stop (ClusterComputeResource, VirtualMachine).
    - Read the worst VM and the 90th percentile: the rows Worst VM CPU Ready, Worst VM CPU Co-Stop, 90th Percentile VM CPU Ready and 90th Percentile VM CPU Co-Stop of ClusterComputeResource in `catalog/thresholds-performance` (kb [`vsphere/object-types/cluster/cluster-performance`](../../../object-types/cluster/cluster-performance.md)).
    - If all four rows are green, no VM waits because of the cluster. If Host speed is not far below the base frequency either, the cluster is not the cause.
-   - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The cluster is not the cause. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
+   - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The cluster is not the cause of that wait. A low Host speed still counts. Open the flow of that VM: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
    - If a 90th percentile row is not green, many VMs wait. → phase 2.
 
 1.2 Host speed (HostSystem).

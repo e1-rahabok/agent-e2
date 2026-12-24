@@ -108,6 +108,8 @@ class FlowTest(unittest.TestCase):
         text = '2.2.1 Share (VirtualMachine).\n   - If Ready is above 5%, → step 2.1.1. See steps 2.1, 2.3 and 2.4.\n7. Log.'
         words = knowledge_search.tokens(knowledge_search.STEP_NUMBERS.sub('', text))
         self.assertEqual([w for w in words if w[0].isdigit()], ['5'])
+        for value in ('6 months retention', 'steps 4x, 2x, 1x', 'step 5% higher'):  # numbers that name no step stay words
+            self.assertEqual(knowledge_search.STEP_NUMBERS.sub('', value), value)
 
     def test_unknown(self):
         self.assertIn('flows', flow_executor.run(DOCS, 'vsphere/technology/cpu/metrics/virtual-motherboard/ready'))

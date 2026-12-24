@@ -626,12 +626,13 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - Then steps that do not depend on each other stand in one box, the box of their phase, with no arrow between them
 - And an arrow goes from a step to its own follow-up, to a later phase or to the box of another flow, and to nothing else
 - And each arrow is solid and carries the result that leads there
+- And an arrow goes to another flow only when the Level 1 chart draws a relationship between the two objects, in either direction, or when both flows are about one object. Without a relationship the step names the flow in words
 - And the text of the step names the same places as its arrows: "→ step 2.2.1", "→ phase 2" or "→" and the id of the flow
 - And each phase after the first says when it runs: only for a result, which names the step that finds it, or in every case
 - And a flow in the numbered form (1, 2, 3) keeps its rules until it is rewritten, and no flow mixes the two forms
 
 Test scenarios:
-- T-E2-081a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails an arrow with no result on it, a dotted arrow, an arrow between two steps of one level, an arrow back to an earlier phase, an arrow from a box that is no step, a place in the text with no arrow, an arrow with no place in the text, a step outside the box of its phase, and a phase after the first that does not say when it runs.
+- T-E2-081a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails an arrow with no result on it, a dotted arrow, an arrow between two steps of one level, an arrow back to an earlier phase, an arrow from a box that is no step, a place in the text with no arrow, an arrow with no place in the text, a step outside the box of its phase, a phase after the first that does not say when it runs, and an arrow to the flow of an object with no relationship.
 - T-E2-081b (anywhere, manual by QA): for each arrow of a rewritten flow, QA reads the result on it and finds the same result in the text of the step.
 
 
@@ -657,7 +658,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the rules check prints a flag for each number of four or more parts, shows it on the pull request, and does not fail. The writer then removes an order that was numbered as a follow-up, or moves the branch to its own flow. QA reads each flag
 
 Test scenarios:
-- T-E2-082a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a gap, a missing parent, a step out of order, a phase with no heading, a follow-up with no arrow from its parent, a follow-up whose text has no condition or names another step, a line that starts with a wrong number such as 2.3a, a step with no empty line before it, two boxes with one number, a phase box with another name than its phase, and a step box with the name of another step.
+- T-E2-082a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a gap, a missing parent, a step out of order, a phase with no heading, a follow-up with no arrow from its parent, a follow-up whose text has no condition or names another step, a line that starts with a wrong number such as 2.3a, a step with no empty line before it, two boxes with one number, a phase box with another name than its phase, a step box with the name of another step, and first lines of Checks that name a step which does not exist, also after "steps such as".
 - T-E2-082b (anywhere, automated, written in project/tools/test_flow_numbers.py): a flow with a number of three parts gets no flag, one with four parts and one with seven parts get a flag, and none of the three fails.
 
 
@@ -682,7 +683,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-083a (anywhere, automated, written in harness/test_flow_executor.py): a flow with a number of seven parts gives every step with its whole number, and "step 2.4.1" in a text is read as 2.4.1.
 - T-E2-083b (anywhere, automated, written in project/tools/test_flow_numbers.py): a citation, an arrow, a `steps` entry and a catalog row that name 2.9.1 fail when the flow has only 2.1 to 2.4, and so does an unquoted 2.10.
-- T-E2-083d (anywhere, automated, written in harness/test_flow_executor.py): a step number in a knowledge file is no word of the search, and a value such as 5% is.
+- T-E2-083d (anywhere, automated, written in harness/test_flow_executor.py): a step number in a knowledge file is no word of the search, and a value such as 5%, 4x or the 6 of "6 months retention" is.
 - T-E2-083c (anywhere, automated, written in harness/test_catalog_database.py): the step 2.10 of a catalog row comes back from the database as 2.10.
 
 

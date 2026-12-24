@@ -70,7 +70,7 @@ def phases_of(doc):
 _SEP = r'(?:\s*,\s*(?:(?:and|or|&)\s+)?|\s+(?:and|or|to|through)\s+|\s*[-–&/]\s*)'
 _MARK = r'[*_`]*'
 _WITH_WORD = rf'steps?\s+{_MARK}(?:{STEP_KEY})\b{_MARK}'
-STEP_LIST = (rf'\b(?:steps\s+{_MARK}(?:{STEP_KEY})\b{_MARK}(?:{_SEP}(?:{_WITH_WORD}|{_MARK}{STEP_NUMBER}\b{_MARK}))*'
+STEP_LIST = (rf'\b(?:steps\s+(?:such\s+as\s+)?{_MARK}(?:{STEP_KEY})\b{_MARK}(?:{_SEP}(?:{_WITH_WORD}|{_MARK}{STEP_NUMBER}\b{_MARK}))*'
              rf'|step\s+{_MARK}(?:{STEP_KEY})\b{_MARK}(?:{_SEP}(?:{_WITH_WORD}|{_MARK}\d+\.{STEP_NUMBER}\b{_MARK}))*)')
 _LIST_ITEM = re.compile(rf'steps?\s+{_MARK}({STEP_KEY})\b|(?<![\w.])({STEP_NUMBER})', re.I)
 

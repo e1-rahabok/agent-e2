@@ -41,7 +41,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1.1 follows 2.1 only.
+Steps such as 3.1 and 3.2 are independent: do them together. Step 2.1.1 follows 2.1 only.
 
 If utilization is high, the cause is load: phase 2 and the flow of the cluster. If utilization is not high and VMs are still slow, the cause is configuration, of two kinds. Self configuration is the settings of this host: phase 3. Children configuration is the settings and the size of the VMs on this host: phase 4. The two are independent. The flow does not repeat the checks that ESXi host is slow does once for every technology (alerts, what the VMs share, the host against its peers, events and tasks, log, known bugs).
 
@@ -51,7 +51,7 @@ If utilization is high, the cause is load: phase 2 and the flow of the cluster. 
    - Read the worst VM and the 90th percentile: the rows Worst VM CPU Ready, Worst VM CPU Co-Stop, 90th Percentile VM CPU Ready and 90th Percentile VM CPU Co-Stop of HostSystem in `catalog/thresholds-performance` (kb [`vsphere/object-types/esxi/esxi-performance`](../../../object-types/esxi/esxi-performance.md)). The adapter publishes them as `vCommunity|ESXi Performance|<name>`.
    - Reason: the contention counters of the host are an average of its VMs, and they hide the VM that waits. See [`vsphere/technology/cpu/metrics/comparisons/host-contention-metrics`](../metrics/comparisons/host-contention-metrics.md).
    - If all four rows are green and Host speed is not far below the base frequency, the host is not the cause. Return to the parent flow, as the last line of this flow says.
-   - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The host is not the cause. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
+   - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The host is not the cause of that wait. A low Host speed still counts. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
    - If a 90th percentile row is not green, many VMs wait. → phase 2.
 
 1.2 Host speed (HostSystem).
@@ -126,7 +126,7 @@ Do this phase only when Thread and Core Utilization is not high.
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Order rationale
-- The VMs and the host speed are the problem: the host has no wait of its own, so its VMs score it, and a low speed slows every VM with no wait. A single VM that waits ends the flow here.
+- The VMs and the host speed are the problem: the host has no wait of its own, so its VMs score it, and a low speed slows every VM with no wait. A single VM that waits has its own flow. This flow then goes on only when the host speed is low.
 - Utilization decides the next phase: it separates a host out of CPU from a host with free cores, and it places the host against its peers.
 - A busy host is a matter of load: the hypervisor CPU and the cluster. A host that is not busy while VMs wait is a matter of configuration, of two kinds: the settings of the host, and the settings and size of its VMs. Imbalance shows that the configuration is the cause.
 - The two kinds are independent, so they run in parallel.
