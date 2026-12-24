@@ -680,30 +680,30 @@ Test scenarios:
 - T-E2-083c (anywhere, automated, written in harness/test_catalog_database.py): the step 2.10 of a catalog row comes back from the database as 2.10.
 
 
-### R-E2-084 VM CPU slow is the first flow in the dotted form
+### R-E2-084 Every troubleshooting flow takes the dotted form, in batches
 
 Milestone: M4.
 
-Why: the author reviews one flow in the new form before the other flows change, so a wrong form is corrected once.
+Why: a reader and the model meet several flows in one case, so two meanings of an arrow confuse both. The flows change in batches, so that QA compares every line of a batch with the old text.
 
-Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "For example, Limit has nothing to do with Host Utilization."
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "For example, Limit has nothing to do with Host Utilization." and "I'm good. Go fix all levels".
 
-- Given the flow VM CPU slow, with Other Wait in its contention step (R-E2-079)
-- When it takes the dotted form
-- Then phase 1 holds Consumption and Contention, and phase 2 holds Limit, Host Thread Utilization, VM size and NUMA, and CPU affinity
-- And phase 2 runs only when Ready, Co-stop or Overlap is not green
-- And Share is step 2.2.1, because shares act only on a busy host
-- And no fact, limit, link or hand-off is lost, added or made stronger. The step numbers in R-E2-079 and R-E2-080 change with the flow
-- And every file that names a step of the flow names its new number
-- And a VM that has its own limit and sits in a pool gets both limits read
-- And no other flow takes the dotted form before the author has read this one
+- Given the 14 Level 3 flows, the eight Level 2 flows, Windows is slow and Linux is slow
+- When a batch takes the dotted form
+- Then no fact, limit, link or hand-off is lost, added or made stronger, and a mistake found on the way is corrected and listed in the pull request
+- And each old arrow is read against the text of its step before it goes: an arrow whose condition only the text states becomes an arrow with that result, or its condition is corrected
+- And every file, catalog row and requirement that names a step of the flow names its new number
+- And VM CPU slow is the first flow: phase 1 holds Consumption and Contention, phase 2 holds Limit, Host Thread Utilization, VM size and NUMA, and CPU affinity. Phase 2 runs only when Ready, Co-stop or Overlap is not green. Share is step 2.2.1, because shares act only on a busy host
+- And in VM CPU slow, a VM that has its own limit and sits in a pool gets both limits read
+- And the Level 0 and the Level 1 charts are read against the meaning of an arrow (R-E2-081). They show questions and relationships, so their boxes get no step numbers
+- And isvara.io does not change
 
 Test scenarios:
-- T-E2-084a (anywhere, automated by the rules check): the flow passes the checks of R-E2-081 to R-E2-083.
+- T-E2-084a (anywhere, automated by the rules check): each rewritten flow passes the checks of R-E2-081 to R-E2-083.
 - T-E2-084b (anywhere, manual by QA): QA compares each line of the old and the new text, and finds each fact and each hand-off.
-- T-E2-084c (anywhere, a fresh reader): the reader follows the flow for a VM with a limit on a busy host, a VM on a free host, a VM with only Other Wait high and a VM with green waits, without a guess.
-- T-E2-084d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
-- T-E2-084e (anywhere, manual by the author): the author reads the chart and the text on GitHub.
+- T-E2-084c (anywhere, a fresh reader): the reader follows VM CPU slow for a VM with a limit on a busy host, a VM on a free host, a VM with only Other Wait high and a VM with green waits, without a guess.
+- T-E2-084d (anywhere, automated by `retrieval_check.py`): for each batch the numbers before and after are reported, and context recall is not lower.
+- T-E2-084e (anywhere, manual by QA): QA lists each old arrow of a flow with what became of it.
 
 
 ### R-E2-085 Agent E2 goes through the steps of a flow one by one before it answers
