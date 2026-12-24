@@ -69,6 +69,14 @@ In Use    = Total - (Modified + Standby + Free)
 
 - Reserved memory (databases, JVM reserve a contiguous block) holds no data until committed. Committed memory is guaranteed in RAM or on disk (page file).
 
+## Large cache flush on a file server
+- Windows holds file writes in the system file cache and writes them to disk later. The pages not yet written are dirty pages.
+- Microsoft describes one slowdown from this: a fast remote client writes a large amount of data to a file server whose storage is slower.
+- Before Windows Server 2016: when the dirty pages reach the limit of the cache, further writes behave as write-through. A large amount of data can go to the disk at once. On slow storage this gives long delays, and the remote connection can time out.
+- Windows Server 2016 and later: remote writes have a limit of their own, 5 GB per file by default. Windows flushes the file inline when the limit is exceeded. Heavy writes can slow down from time to time, and a time-out is unlikely.
+- The limit is the registry value `RemoteFileDirtyPageThreshold` (DWORD, in pages of 4,096 bytes) under `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management`. Microsoft advises a change only when heavy remote writes are consistently slow: raise it in steps of 256 MB, between 128 MB and 50% of the available memory, and restart Windows after each change. The value -1 removes the limit and is not recommended, because remote connections can time out.
+- The slowdown needs remote writes to a file server. It does not explain a slow application on another kind of VM.
+
 ## Needed Memory (VMware Tools)
 ```text
 Needed = physical - max(0, Unneeded - 5% of physical)
@@ -133,8 +141,8 @@ images:
     image_type: table
     sample: 'about 3,000 VMs'
 source:
-  document: Knowledge base; Microsoft Learn, How to determine the appropriate page file size for 64-bit versions of Windows
-  path: MS Windows > Memory
+  document: Knowledge base; Microsoft Learn, How to determine the appropriate page file size for 64-bit versions of Windows; Microsoft Learn, Troubleshoot Cache and Memory Manager Performance Issues, and Performance tuning for SMB file servers (fetched 2026-12-24)
+  path: 'MS Windows > Memory. Large cache flush: https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/subsystem/cache-memory-management/troubleshoot, https://learn.microsoft.com/windows-server/administration/performance-tuning/role/file-server/smb-file-server'
 corrections: []
 review_notes:
 - 'To check: Section ''Categories'': the category definitions against the references not read: https://blogs.technet.microsoft.com/markrussinovich/2008/11/17/pushing-the-limits-of-windows-virtual-memory/, http://brandonlive.com/2010/02/21/measuring-memory-usage-in-windows-7/'

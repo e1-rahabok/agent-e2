@@ -14,6 +14,7 @@
 |---|---|---|
 | Application | sqlservr.exe, any process | Calls WriteFile with a buffer, a file handle and a size. |
 | I/O manager | ntoskrnl.exe | Creates the I/O request packet and locks the buffer pages. |
+| File filter drivers | fltmgr.sys and the drivers of antivirus, backup and encryption products | See each file request before the file system does, and can hold it, for example to scan a file. |
 | File system | ntfs.sys, refs.sys | Translates the file offset into a logical cluster number. |
 | Volume manager | volmgr.sys | Translates the cluster into a volume block address. Handles software striping. |
 | Partition manager | partmgr.sys | Translates the volume address into a disk address. Collects the PhysicalDisk counters. |
@@ -23,7 +24,9 @@
 
 ## Collection point of the disk counters
 - PhysicalDisk statistics are tracked by the partition manager. LogicalDisk statistics are tracked at the volume level, by the volume manager.
-- A counter at the partition manager covers a request from that layer down: disk class driver, Storport, adapter driver, device, and back. It leaves out the file system above it.
+- A counter at the partition manager covers a request from that layer down: disk class driver, Storport, adapter driver, device, and back. It leaves out the file system and the file filter drivers above it.
+- Microsoft's sign of a delay in a file filter driver: the application reports a high IO time and the disk counters do not. The delay is then between the application and the partition manager. A high Avg. Disk sec/Transfer says nothing about a file filter driver.
+- `fltmc instances`, run with administrator rights, lists the file filter drivers and the volumes they attach to.
 - Continuous monitoring of the disk counters can cost up to a few percent CPU on a server with a heavy I/O load. Enable them on a sampling basis or for a diagnosis.
 
 ## Avg. Disk Queue Length
@@ -53,6 +56,7 @@
 
 ## Misconceptions
 - "Avg. Disk Queue Length counts the requests waiting inside Windows" → it counts every request below the partition manager: waiting, in service, and completed on the way back.
+- "Avg. Disk sec/Transfer is normal, so the application gets fast IO" → the counter starts below the file filter drivers. An antivirus driver can hold the request before it is counted.
 - "A queue of 32 on an NVMe disk means the disk is saturated" → the device works 32 requests in parallel. Compare with the response time.
 - "Keep the disk queue below 2 per disk" → the guideline counts physical spindles. A virtual disk has none.
 - "The disk queue and the VM disk latency are unrelated" → they connect through Little's Law: queue = IOPS x latency. Compare the queue with IOPS x the vCenter latency.
@@ -82,8 +86,8 @@ related:
 - vsphere/technology/storage/metrics/virtual-motherboard/disk-latency
 - vsphere/technology/storage/concepts/guest-os-vs-vm-storage
 source:
-  document: Knowledge base; Microsoft Learn, Using Storage-related Parameters and Performance Counters (Windows Server 2012 R2 archive page); Broadcom KB 343323, Large-scale workloads with intensive I/O patterns might require queue depths significantly greater than Paravirtual SCSI default values
-  path: Logical disks and physical disks; Queue lengths (Microsoft). Resolution (Broadcom KB)
+  document: Knowledge base; Microsoft Learn, Using Storage-related Parameters and Performance Counters (Windows Server 2012 R2 archive page); Broadcom KB 343323, Large-scale workloads with intensive I/O patterns might require queue depths significantly greater than Paravirtual SCSI default values; Microsoft Learn, Troubleshoot slow SQL Server performance caused by I/O issues, and Minifilter Diagnostics (fetched 2026-12-24)
+  path: 'Logical disks and physical disks; Queue lengths (Microsoft). Resolution (Broadcom KB). File filter drivers: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-sql-io-performance, https://learn.microsoft.com/en-us/windows-hardware/test/assessments/minifilter-diagnostics'
 corrections: []
 review_notes: []
 status: draft
