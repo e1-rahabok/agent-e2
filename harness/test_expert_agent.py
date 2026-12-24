@@ -16,6 +16,7 @@ import knowledge_loader  # noqa: E402
 import answer_modes  # noqa: E402
 import answer_check  # noqa: E402
 import answer_prompts  # noqa: E402
+import answer_writing  # noqa: E402
 import expert_agent  # noqa: E402
 import pipeline_inputs  # noqa: E402
 import public_web_lookup  # noqa: E402
@@ -171,6 +172,67 @@ class ModesTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FlowStepsTest(unittest.TestCase):
+    """R-E2-085: with a troubleshooting flow, the model first writes its steps in a block, and the reader never sees it."""
+    CFG = dict(ModesTest.CFG, flow_steps=True)
+    SLOW = 'My VM is slow. CPU Ready peaks at 9% and the host CPU Thread Utilization is 97%. What do I check next?'
+    CASE = json.dumps({'kind': 'troubleshooting', 'metrics': [{'name': 'CPU Ready', 'object': 'VM'}], 'objects': ['VM']})
+    WORK = '<steps>\n1.1; do\n2.2; busy; do\n</steps>\n'
+
+    def run_with(self, replies, question=None, kind='open', case=None, **cfg):
+        """(the answer, the messages of each writing call, the trace)."""
+        cli, seen = ModesTest._scripted(replies, case=case or self.CASE)(), []
+        chat = cli.chat
+
+        def record(model, messages, **kw):
+            if not kw.get('deterministic'):
+                seen.append(messages)
+            return chat(model, messages, **kw)
+        cli.chat = record
+        res, _, trace = answer_modes.answer('agent-e2', cli, 'mock', question or self.SLOW, [], dict(self.CFG, **cfg), Retriever(DOCS, CHUNKS), kind=kind)
+        return res['content'], seen, trace
+
+    @staticmethod
+    def told(messages):
+        """How often the messages hold the instruction."""
+        return sum(m['content'].count(answer_prompts.FLOW_STEPS) for m in messages if isinstance(m['content'], str))
+
+    def test_the_instruction_stands_before_and_after_the_question(self):
+        _, seen, _ = self.run_with(['Check the shares.'])
+        self.assertIn(answer_prompts.FLOW_STEPS, seen[0][0]['content'])
+        self.assertTrue(seen[0][-1]['content'].endswith(answer_prompts.FLOW_STEPS))
+
+    def test_no_instruction_without_a_flow_or_switched_off_or_for_letters(self):
+        meaning = json.dumps({'kind': 'metric-meaning', 'metrics': [], 'objects': ['VM']})
+        self.assertEqual(self.told(self.run_with(['x'], question='What is VM CPU Ready?', case=meaning)[1][0]), 0)
+        self.assertEqual(self.told(self.run_with(['x'], flow_steps=False)[1][0]), 0)
+        self.assertEqual(self.told(self.run_with(['ANSWER: A\nREASON: x'], question=self.SLOW + '\n\nA. Shares.\nB. Nothing.', kind='choice')[1][0]), 0)
+
+    def test_the_work_is_taken_out_and_kept_in_the_trace(self):
+        text, seen, trace = self.run_with([self.WORK + 'Check the shares.'], gap_followup=False)
+        self.assertEqual(text, 'Check the shares.')
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(next(s['output'] for s in trace if s['action'] == 'flow_steps'), ['1.1; do', '2.2; busy; do'])
+
+    def test_only_the_work_asks_once_more_without_it(self):
+        for cut in (self.WORK, '<steps>\n1.1; do\n2.2; bu'):
+            text, seen, _ = self.run_with([cut, 'Check the shares.'], gap_followup=False)
+            self.assertEqual(text, 'Check the shares.')
+            self.assertEqual([self.told(m) for m in seen], [2, 0])
+
+    def test_the_work_is_taken_out_of_the_gap_turn_too(self):
+        text, seen, trace = self.run_with(['The VM CPU Overlap shows the interrupt time.', self.WORK + 'Check the shares.'], context_tokens=1200)
+        self.assertIn('gap', [s['action'] for s in trace])
+        self.assertEqual(text, 'Check the shares.')
+        text, _, _ = self.run_with(['The VM CPU Overlap shows the interrupt time.', self.WORK], context_tokens=1200)
+        self.assertEqual(text, 'The VM CPU Overlap shows the interrupt time.')   # only the work came back: the draft stays
+
+    def test_without_steps(self):
+        for given, left in (('Plain answer.', 'Plain answer.'), ('<STEPS>a</STEPS>\n\nAnswer.', 'Answer.'), ('Answer.\n<steps>a</steps>', 'Answer.'),
+                            ('a\n</steps>\nAnswer.', 'a\n\nAnswer.'), ('<steps>never closed. Answer.', '')):
+            self.assertEqual(answer_writing.without_steps({'content': given}, [])['content'], left)
 
 
 class PrimerTest(unittest.TestCase):

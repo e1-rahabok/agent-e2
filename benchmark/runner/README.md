@@ -61,6 +61,12 @@ python3 benchmark/runner/topic_check.py
 ```
 - Does Agent E2 tell a question that continues the topic from one that starts a new topic ([harness/topic_decision.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/topic_decision.py))? Scores the labelled pairs of [topic_check_pairs.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/topic_check_pairs.yaml) three ways: always continue, code alone, code then the model. Counts lost context (the worse error) apart from extra context. `--no-model` runs offline; the model step needs `AI_GATEWAY_API_KEY` (one call per pair the code cannot settle). Add a pair for every wrong decision seen in the live test.
 
+## Flow steps check
+```bash
+python3 benchmark/runner/flow_steps_check.py
+```
+- Does Agent E2 find which steps of a troubleshooting flow to do (R-E2-085 in [flow-structure.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/flow-structure.md))? Asks the real model about 240 made-up flows of 16 steps, whose longest number has three, five or seven parts, with the order to go step by step off and on. Code works out the right steps, and a reply counts only when it names exactly these. Exit code 1 when the order gives fewer right answers. Needs `AI_GATEWAY_API_KEY`; about US$0.30. `--offline` prints one made-up flow and calls no model.
+
 ## Screen answer check
 ```bash
 python3 benchmark/runner/screen_answer_check.py --out /tmp/answers.json

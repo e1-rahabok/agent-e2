@@ -331,8 +331,9 @@ def load_limits(folder=SET_DIR):
     return (json.load(open(path)), True) if os.path.isfile(path) else (dict(LIMITS), False)
 
 
-def run(service, client, questions, rubric_text, out_dir, runs=RUNS, cache_dir=None, stop=None, set_dir=SET_DIR, date=None):
-    """Answer and grade the set. Returns (figures, misses, report path)."""
+def run(service, client, questions, rubric_text, out_dir, runs=RUNS, cache_dir=None, stop=None, set_dir=SET_DIR, date=None, whole=True):
+    """Answer and grade the set. whole: False for a run on a part of the set, which never sets the limits. Returns (figures,
+    misses, report path)."""
     cache_dir = cache_dir or os.path.join(RESULTS_DIR, 'answer-set-cache')
     os.makedirs(cache_dir, exist_ok=True)
     caches = {}
@@ -359,7 +360,7 @@ def run(service, client, questions, rubric_text, out_dir, runs=RUNS, cache_dir=N
     limits, fixed = load_limits(set_dir)
     figures, misses = evaluate(rows, questions, limits)
     note = ''
-    if not fixed and figures['mean_credit'] < FIRST_RUN_FLOOR:
+    if whole and not fixed and figures['mean_credit'] < FIRST_RUN_FLOOR:
         limits = {'mean_credit': figures['mean_credit'], 'confident_wrong': figures['confident_wrong'],
                   'misconceptions': figures['misconceptions']}
         json.dump(limits, open(os.path.join(set_dir, LIMITS_FILE), 'w'), indent=1)
@@ -406,7 +407,7 @@ def main(argv=None):
     day = datetime.date.today().isoformat()
     try:
         figures, misses, path = run(service, grader, chosen, rubric(), os.path.join(RESULTS_DIR, f'answer-set-{day}' + (f'-{a.label}' if a.label else '')), a.runs,
-                                    stop=lambda: stopper.spent() >= a.max_cost_usd)
+                                    stop=lambda: stopper.spent() >= a.max_cost_usd, whole=len(chosen) == len(questions))
     except RuntimeError as e:
         print(e)
         return 9

@@ -2,6 +2,7 @@
 Run: python3 -m unittest benchmark/runner/test_runner.py
 """
 import os
+import re
 import sys
 import unittest
 
@@ -24,6 +25,7 @@ from model_client import MockClient, ParamClient  # noqa: E402
 from knowledge_search import Retriever  # noqa: E402
 import answer_prompts  # noqa: E402
 import public_web_lookup  # noqa: E402
+import flow_steps_check  # noqa: E402
 import reference_modes  # noqa: E402
 import test_expert_agent  # noqa: E402
 from test_support import CHUNKS, DOCS  # noqa: E402
@@ -1447,6 +1449,10 @@ class AnswerGraderTest(unittest.TestCase):
         low = '{"score": 1, "misconception": false, "unsure": false, "missed": "reason", "reason": "no reason"}'
         two = self.questions[:2]
         tmp = tempfile.mkdtemp()
+        # a run on a part of the set never sets the limits
+        self.g.run(Service(), self.Scripted(*[low] * 2), two[:1], self.rubric, os.path.join(tmp, 'part'), runs=2,
+                   cache_dir=os.path.join(tmp, 'part-cache'), set_dir=tmp, date='2026-11-29', whole=False)
+        self.assertFalse(os.path.exists(os.path.join(tmp, 'limits.json')))
         client = self.Scripted(*[low] * 4)
         figures, misses, path = self.g.run(Service(), client, two, self.rubric, os.path.join(tmp, 'out'), runs=2,
                                            cache_dir=os.path.join(tmp, 'cache'), set_dir=tmp, date='2026-11-29')
@@ -1564,6 +1570,36 @@ class WebOnlyModeTest(unittest.TestCase):
         finally:
             reference_modes.web_search_on = real
         self.assertEqual((res['content'], used), ('ANSWER: A', []))
+
+
+
+class FlowStepsCheckTest(unittest.TestCase):
+    """The made-up flows of T-E2-085b, offline."""
+    def test_a_flow_has_the_steps_and_the_depth(self):
+        for depth in flow_steps_check.DEPTHS:
+            for seed in range(20):
+                text, question, todo, names = flow_steps_check.made_up_flow(depth, seed)
+                keys = [line.split(' ')[0] for line in text.split('\n') if line[:2] == '2.']
+                self.assertEqual((len(keys), max(k.count('.') + 1 for k in keys)), (flow_steps_check.STEPS, depth))
+                self.assertEqual(len(names), flow_steps_check.STEPS)
+                self.assertTrue(todo < names or todo == names)
+                self.assertTrue(all(n in question for n in names))
+
+    def test_the_steps_to_do_follow_the_conditions(self):
+        text, question, todo, names = flow_steps_check.made_up_flow(5, 0)
+        reading = {n: re.search(f'{n} (busy|free)', question).group(1) for n in names}
+        name = dict(re.findall(r'^(2[\d.]*) (\w+ \w+) \(', text, re.M))
+        block = {k: text.split(f'\n{k} {n} ')[1].split('\n\n')[0] for k, n in name.items()}
+
+        def do(key):
+            needs = re.search(r'only when (\w+ \w+) is (busy|free)', block[key])
+            return not needs or (do(key.rpartition('.')[0]) and reading[needs.group(1)] == needs.group(2))
+        self.assertEqual(todo, {name[k] for k in name if do(k)})
+
+    def test_only_the_last_line_counts(self):
+        names = {'Amber Load', 'Basil Wait'}
+        self.assertEqual(flow_steps_check.named_steps('Amber Load is busy.\n**STEPS:** Basil Wait', names), {'Basil Wait'})
+        self.assertEqual(flow_steps_check.named_steps('Amber Load', names), set())
 
 
 if __name__ == '__main__':

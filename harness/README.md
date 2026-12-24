@@ -47,9 +47,9 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | `expert_agent.py` | The agent: runs the six stages in order (list below). Design: `AGENT.md`. |
 | `case_reading.py` | Stage 1, understand: the model reads the question and images into the case. |
 | `computed_facts.py` | Stage 3, compute: runs the calculators; returns the `Computed (exact)` block. |
-| `answer_writing.py` | Stage 5, answer: builds the answer's messages and gets the model's draft. |
+| `answer_writing.py` | Stage 5, answer: builds the messages, gets the draft, removes the flow steps work. |
 | `answer_followup.py` | Stage 6, check: gap follow-up, then the verifier with its repair turn. |
-| `answer_prompts.py` | System prompts by answer kind, the answer rules and the gap prompt. |
+| `answer_prompts.py` | System prompts, answer rules, flow steps prompt and gap prompt. |
 | `chat_messages.py` | A user message with its images; prompt size estimate and context window check. |
 | `caller_facts.py` | Calculator module: reads series, parts, figures and times out of the caller's facts. |
 | `counter_calculator.py` | Calculator module: summation counters in ms as percent; NVMe wait of a VM. |

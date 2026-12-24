@@ -8,6 +8,7 @@ recorded in the trace only. The verifier's rules are in answer_check.py.
 import answer_check
 import answer_prompts
 import answer_progress
+import answer_writing
 import reading_plan
 
 
@@ -26,8 +27,12 @@ def follow_gap(client, model, question, cfg, trace, retriever, prep, msgs, res, 
             names = ', '.join(retriever.docs[i].title for i in missing)
             msgs = msgs + [{'role': 'assistant', 'content': res['content']},
                            {'role': 'user', 'content': answer_prompts.GAP.format(names=names, text=extra) + prep['format']}]
+            draft = res
             res = client.chat(model, msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **prep['kw'])
             answer_progress.step(trace, 'gap', missing, (res.get('content') or '')[:400], res)
+            res = answer_writing.without_steps(res, trace)
+            if not res['content']:   # only the work on the steps: the draft stays the answer
+                res = draft
             used = used + missing
             seen += '\n' + extra
     return msgs, res, used, seen

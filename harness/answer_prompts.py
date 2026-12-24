@@ -3,7 +3,7 @@
 Inputs: none (text only). Outputs: PROMPTS[kind] with `base` (the model alone, a benchmark reference), `kb` (the model with the
 knowledge base: the shipped system prompt) and `format` (the reply shape), for the kinds choice (letters, verified), open (free
 text), chat and chat_final (the conversation of the shipped assistant, user_clarification.py); ANSWER_RULES and OPEN_SHAPE
-(added to the system prompt of stage 5); GAP (the follow-up turn of stage 6); CONTINUES (the note on a question that continues
+(added to the system prompt of stage 5); FLOW_STEPS (in the system prompt and after the question, when a troubleshooting flow is read); GAP (the follow-up turn of stage 6); CONTINUES (the note on a question that continues
 a topic).
 """
 import answer_shape
@@ -59,6 +59,18 @@ ANSWER_RULES = (
     '- Base each claim on a knowledge base file and name its id. The knowledge base wins over what you believe.\n')
 OPEN_SHAPE = ('- If a claim rests on no file, put it under a last line "Not settled by the knowledge base:" '
               'instead of stating it as fact.\n')
+# R-E2-085: added to the system prompt and again after the question, when the plan chose a troubleshooting flow. The model writes the
+# work, because the instruction to do it without writing it changed nothing (benchmark/runner/flow_steps_check.py). It stands in both
+# places: in the system prompt alone, above 30,000 tokens of knowledge, the model left the work out in five of six answers, and after
+# the question alone it took more wrong steps. Code removes the block (answer_writing.without_steps).
+FLOW_STEPS = (
+    '\n\nBefore the answer, go through the steps of the troubleshooting flow that fits this question, one by one, in the order of their '
+    'numbers. Write this work first, between <steps> and </steps>, one short line for each step: the number; "above: done", "above: open" '
+    'or "above: left out" for the step above it; its condition ("Do this step only when"); what the question shows for that condition; '
+    'then "do", "open" or "leave out". Leave a step out when the step above it was left out, or when its condition does not hold. A step '
+    'whose condition needs a reading that the question does not give is open: the reader does it only when the condition holds. A step '
+    'with no condition is done. If the question already gives the reading of a step, write "do, known". Then write </steps>, and after it '
+    'the answer in the format you were given. The reader does not see the work: do not refer to it.')
 GAP = ('Your draft relies on these metrics, and their files were not in what you read: {names}. '
        'Their text is below. Check your answer against it and answer again, in the same format.\n\n{text}\n\n')
 
