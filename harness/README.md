@@ -25,7 +25,7 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 - The harness depends on `ai-knowledge/` only. Nothing in `benchmark/` or `project/` is read at run time.
 
 ## 3. How it knows the knowledge base
-- At start, `knowledge_loader.py` loads every indexed file: the metadata block becomes filter fields and links; the body is chunked by `##` heading, each chunk prefixed with the file title and id.
+- At start, `knowledge_loader.py` loads every indexed file: the metadata block becomes filter fields and links; the body is chunked by `##` heading, each chunk prefixed with the file title and id. Charts: [`ARCHITECTURE.md`](../ARCHITECTURE.md), section Ingest, step 3.
 - `knowledge_search.py` builds a keyword index (BM25) and an embedding index over the chunks, fused by rank, with metadata filters and link expansion.
 - `catalog_database.py` compiles `ai-knowledge/catalog/*.yaml` and the colour-band tables of knowledge files (lint rejects them) into an in-memory SQLite database.
 - `flow_executor.py` reads the numbered steps of each health-check, troubleshooting and decision-tree file (its `retriever_guide`, wherever it sits) directly; there is no second copy.
