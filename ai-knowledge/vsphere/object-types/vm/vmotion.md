@@ -19,6 +19,7 @@
 ## Stun time
 - A checkpoint stun: no guest instruction executes on the same vmx file.
 - Caused by device reset, disk branching, disk promotion, snapshot take and snapshot consolidate.
+- Extending a virtual disk also stuns the VM, and for longer when the disk is eager zeroed thick (vSphere 9.1 documentation, pp. 969 and 1530). The documentation gives no duration. The metric vmw_esxi_vmprecopystuntime is about vMotion and does not hold this stun.
 - A compute vMotion copies the VM's state (memory, registers, network connections) to the target host; it creates no delta disk. Stun time is the switch-over: the VM is paused while its last memory pages and device state are copied, then resumes on the target (vSphere 9.1 documentation, Stages in vSphere vMotion).
 
 ## Misconceptions

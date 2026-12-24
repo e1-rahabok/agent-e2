@@ -52,6 +52,15 @@ Each entry:
 
 ## Future release
 
+### Q-E2-274 · Performance > VM slow · The stun limit of a disk extension
+
+- Files: [VM slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md), step 13; [thresholds-performance.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-performance.yaml), row flow-vm-disk-extension-stun-time.
+- Now: a disk extension explains a freeze when its stun time is above 1 second. This is the limit of the vMotion stun time. Broadcom says that a disk extension stuns the VM, and gives no duration and no limit.
+- Question: which stun time of a disk extension is a problem in the field?
+- Options: 1 second, as for vMotion; or a higher value, because a disk extension is rare and planned, which hides a freeze of a few seconds.
+- Recommended: 1 second. In both cases the VM is paused, so the users see the same freeze.
+- Answer:
+
 ### Q-E2-271 · Performance and capacity > Metric pages · An empty host's score, and the estate summary of the clusters
 
 - Files: [ESXi Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-performance.md), section Misconceptions; [Cluster Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-performance.md); [Cluster and ESXi availability metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/metrics/availability.md), section Roll-up; [Performance dashboards](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/outputs/performance-dashboards.md), section Misconceptions.
