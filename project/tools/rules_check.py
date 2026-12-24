@@ -965,21 +965,25 @@ STEP_CITATION = re.compile(r"\[`([^`]+)`\]\([^)]*\)(?:,? \(?step (\d+)\b)")
 
 
 def step_citation_problems(doc_id, body, steps_of):
-    """A knowledge file that cites a step of a flow, "[`flow id`](path), step N" or "[`flow id`](path) (step N)", cites a step that exists,
-    and when the cited step hands off to flows, the citing file is one of them. `steps_of` maps a flow id to its `steps` data (R-E2-061).
-    Only the step number is checked: a step order written in other words is a review matter, not a lint one."""
+    """A knowledge file that cites a step of a flow, "[`flow id`](path), step N" or "[`flow id`](path) (step N)", cites a step that exists.
+    On a line that says "Entered from" or "Started from", the cited step also opens the citing flow. `steps_of` maps a flow id to its
+    `steps` data (R-E2-061). Only step numbers are checked: a step order written in other words is a review matter, not a lint one."""
     out = []
-    for flow, n in STEP_CITATION.findall(body):
-        steps = steps_of.get(flow)
-        if not steps:
-            continue
-        step = next((s for s in steps if str(s.get('step')) == n), None)
-        if step is None:
-            out.append(f'cites step {n} of {flow}, which has no step {n}')
-            continue
-        targets = ([step['flow']] if step.get('flow') else []) + [h.get('flow') for h in step.get('handoffs') or []]
-        if targets and doc_id not in targets:
-            out.append(f'cites step {n} of {flow}, which opens {", ".join(targets)} and not {doc_id}')
+    for line in body.split('\n'):
+        origin = re.search(r'\b(?:Entered|Started) from\b', line)
+        for m in STEP_CITATION.finditer(line):
+            flow, n = m.group(1), m.group(2)
+            steps = steps_of.get(flow)
+            if not steps:
+                continue
+            step = next((s for s in steps if str(s.get('step')) == n), None)
+            if step is None:
+                out.append(f'cites step {n} of {flow}, which has no step {n}')
+                continue
+            targets = ([step['flow']] if step.get('flow') else []) + [h.get('flow') for h in step.get('handoffs') or []]
+            if origin and origin.start() < m.start() and doc_id not in targets:
+                opens = ', '.join(targets) or 'no flow'
+                out.append(f'says it is entered from step {n} of {flow}, which opens {opens} and not {doc_id}')
     return out
 
 

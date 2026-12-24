@@ -373,7 +373,7 @@ Each mechanism below addresses one failure of a small model. None needs the Inte
 - When the user has given a value, apply it to the step. When not, ask for that metric's value, or state both branches.
 - Stop at the step that gives a conclusion, and state the path taken: step numbers, values, thresholds and their sources.
 - When no flow matches, say so, then answer from the metric and concept files. Do not invent a flow or a threshold.
-- Troubleshooting follows the check order of [`project/knowledge-rules/flows.md`](project/knowledge-rules/flows.md), unless the file states another order. (The order has one place; it was restated here without configuration.)
+- The performance troubleshooting flows follow the step order of [`project/knowledge-rules/flow-standard.md`](project/knowledge-rules/flow-standard.md). Other troubleshooting follows the check order of [`project/knowledge-rules/flows.md`](project/knowledge-rules/flows.md), unless the file states another order. (The order has one place; it was restated here without configuration.)
 
 ### Trace
 Recorded for every answer in the benchmark (`traces.jsonl`). The service stores nothing: it returns the files read, the computed lines, the topic decision, the shape, the model and the knowledge commit, and an answer log at a site is the caller's to keep.
