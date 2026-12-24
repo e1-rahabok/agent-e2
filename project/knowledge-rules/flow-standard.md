@@ -31,7 +31,7 @@ What the text says:
 - To name a step of another flow, write the id or the title of that flow beside the number: "`flow id`, step 2.2" (with its link) or "step 2.2 of VM CPU slow". A number beside any other word is read as a step of the flow it stands in.
 
 When a name or a number changes:
-- Correct each file here that names the step. `rules_check.py` lists a step number that no longer exists in the knowledge files only. Search the other files, such as `project/` and `benchmark/questions/`, for the id and the title of the flow.
+- Correct each file here that names the step. `rules_check.py` lists a step number that no longer exists, and it reads the knowledge files only. Search the other files, such as the requirements, the plan and [`benchmark/questions/`](../../benchmark/questions), for the id and the title of the flow.
 - Private Cloud Manager names flows and steps in its cases. After the change has merged here, open a pull request in [private-cloud-manager](https://github.com/e1-rahabok/private-cloud-manager) that corrects them. Its `tools/check_flow_references.py` lists a flow or a step that no longer exists. Read each step that still exists but now says something else, because no check sees it.
 
 The length of a number:
