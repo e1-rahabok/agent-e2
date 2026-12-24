@@ -65,7 +65,7 @@ flowchart TD
     CA["Capacity"]
     CO["Cost & Price"]
     AV["Availability"]
-    SE["Security + Compliance"]
+    SE["Security"]
   end
   CA ==>|"non-linear"| PE
   CO --> PE
@@ -83,9 +83,9 @@ flowchart TD
   class PE,CA,AV,SE,CF,IN hc
   linkStyle 0 stroke:#D92D20,stroke-width:4px
 ```
-- Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security + Compliance, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Cost & Price and Sustainability are not part of it.
+- Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Cost & Price and Sustainability are not part of it.
 - Inventory gives insight from the movement of the inventory over time. It stays a human-context input and is not a sixth check: VCF Operations does not see the activities in the data center, so it lacks operational context (situational awareness). The AI does not check it.
-- Boxes of the author's picture, unchanged: Performance, Capacity, Cost & Price, Availability, Security + Compliance; below them Inventory, Configuration, Sustainability. The three arrows from the group to the lower boxes mean that the pillars feed them.
+- Boxes of the author's picture, with the pillar named Security, as the author ruled: Performance, Capacity, Cost & Price, Availability, Security; below them Inventory, Configuration, Sustainability. The three arrows from the group to the lower boxes mean that the pillars feed them.
 
 | ID | From | To | Label |
 |---|---|---|---|
@@ -95,7 +95,7 @@ flowchart TD
 | `availability-performance` | Availability | Performance | none |
 | `availability-capacity` | Availability | Capacity | none |
 | `availability-cost` | Availability | Cost & Price | none |
-| `security-cost` | Security + Compliance | Cost & Price | none |
+| `security-cost` | Security | Cost & Price | none |
 | `pillars-inventory` | the five pillars | Inventory | none |
 | `pillars-configuration` | the five pillars | Configuration | none |
 | `pillars-sustainability` | the five pillars | Sustainability | none |
