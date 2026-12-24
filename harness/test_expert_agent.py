@@ -223,11 +223,15 @@ class FlowStepsTest(unittest.TestCase):
             self.assertEqual([self.told(m) for m in seen], [2, 0])
 
     def test_the_work_is_taken_out_of_the_gap_turn_too(self):
-        text, seen, trace = self.run_with(['The VM CPU Overlap shows the interrupt time.', self.WORK + 'Check the shares.'], context_tokens=1200)
+        draft = 'The VM CPU Overlap shows the interrupt time.'
+        text, seen, trace = self.run_with([self.WORK + draft, self.WORK + 'Check the shares.'], context_tokens=1200)
         self.assertIn('gap', [s['action'] for s in trace])
         self.assertEqual(text, 'Check the shares.')
-        text, _, _ = self.run_with(['The VM CPU Overlap shows the interrupt time.', self.WORK], context_tokens=1200)
-        self.assertEqual(text, 'The VM CPU Overlap shows the interrupt time.')   # only the work came back: the draft stays
+        for only_work in (self.WORK, 'Step 2.2; above: done; busy; do\nCheck.', '2.2 Load: do, known.\nCheck.', '<steps >\n1.1\n</steps>\nCheck.'):
+            text, _, _ = self.run_with([self.WORK + draft, only_work], context_tokens=1200)
+            self.assertEqual(text, draft, only_work)   # the draft stays
+        text, _, _ = self.run_with([self.WORK + draft, 'Check the shares.'], context_tokens=1200)
+        self.assertEqual(text, 'Check the shares.')    # a good second answer often has no block
 
     def test_a_malformed_block_asks_once_more(self):
         """None of the work reaches the reader, whatever form the model gave it."""
@@ -243,14 +247,28 @@ class FlowStepsTest(unittest.TestCase):
     def test_the_tag_of_the_user_stays_in_the_answer(self):
         """A question can hold <steps> itself, for example in a log. Only the block of the work goes."""
         answer = 'The `<steps>` tag lists the steps of the job:\n<steps><step>1</step></steps>\nCheck the shares.'
-        for cfg, reply in (({'flow_steps': False}, answer), ({'flow_steps': False}, answer[5:]), ({}, self.WORK + answer), ({}, answer)):
+        for cfg, reply in (({'flow_steps': False}, answer), ({'flow_steps': False}, answer[5:]), ({}, self.WORK + answer)):
             text, seen, _ = self.run_with([reply], question=self.SLOW + ' My log has <steps><step>1</step></steps>.', gap_followup=False, **cfg)
             self.assertEqual((text, len(seen)), (reply.replace(self.WORK, ''), 1))
 
     def test_a_plain_answer_with_numbers_stays(self):
         answer = '1. Check the shares: step 2.2.1 of VM CPU slow.\n2. The host is busy; add a host.\n\n- 97% is above the limit.'
-        text, seen, _ = self.run_with([self.WORK + answer], gap_followup=False)
-        self.assertEqual((text, len(seen)), (answer, 1))
+        for good in (answer, '1. Port 443: open\n2. Limit removed: done'):
+            text, seen, _ = self.run_with([self.WORK + good], gap_followup=False)
+            self.assertEqual((text, len(seen)), (good, 1))
+
+    def test_a_first_reply_without_a_block_asks_once_more(self):
+        """The first reply always starts with the block. Without it, work in any form can stand in the text."""
+        line = 'Step 2.2; above: done; Ready high; 9%; do, known'
+        for reply in ('Check the host.', f'{line}\nCheck.', f'**{line}**\nCheck.', f'Here is the work:\n<steps>\n{line}\n</steps>\nCheck.', '2.2; done; free; left out\nCheck.',
+                      '| 2.2 | done | busy | do |\nCheck.', '2.2 - busy -> do\nCheck.', f'[steps]\n{line}\n[/steps]\nCheck.', self.WORK + f'{line}\nCheck.'):
+            text, seen, _ = self.run_with([reply, 'Check the shares.'], gap_followup=False)
+            self.assertEqual((text, [self.told(m) for m in seen]), ('Check the shares.', [2, 0]), reply)
+
+    def test_a_clarifying_question_needs_no_block(self):
+        ask = {'content': 'CLARIFY:\n1. Which VM? because the page shows two'}
+        told = [{'role': 'user', 'content': 'x' + answer_prompts.FLOW_STEPS}]
+        self.assertEqual(answer_writing.without_steps(ask, [], told), ask)
 
 
 class PrimerTest(unittest.TestCase):
@@ -468,7 +486,7 @@ class ClarifyTest(unittest.TestCase):
         self.assertIn('Clarifying:', c.systems[0])
 
     def test_second_round_must_answer(self):
-        c = self.Scripted(['CLARIFY:\n1. again?', 'Answer: the VM has contention.'])
+        c = self.Scripted(['CLARIFY:\n1. again?', '<steps>\n1.1; do\n</steps>\nAnswer: the VM has contention.'])
         out = answer_modes.converse('agent-e2', c, 'm', ['Add vCPUs?', 'CLARIFY:\n1. What problem?', 'Users say it is slow.'],
                              [], self.CFG, Retriever(DOCS, CHUNKS))
         self.assertEqual(out['type'], 'answer')

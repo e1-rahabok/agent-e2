@@ -14,12 +14,14 @@ import answer_shape
 import chat_messages
 import public_web_lookup
 import upfront_knowledge
+import user_clarification
 import user_terms
 
 
 STEPS_BLOCK = re.compile(r'\s*<steps>(.*?)</steps>', re.S | re.I)
 STEPS_TAG = re.compile(r'\W*?(?:<|&lt;)\s*/?\s*steps?\b', re.I)
-WORK_LINE = re.compile(r'^\W*\d+(?:\.\d+)*\b[^\n]*(?:\babove: *(?:done|open|left out)\b|[;:] *(?:do|done|open|leave out)(?:, known)?\W*$)', re.M | re.I)
+WORK = re.compile(r'\babove\W{1,4}(?:done|open|left out)\b'                                                                # "above: done"
+                  r'|^\W*(?:step )?\d+(?:\.\d+)+\b[^\n]*[;:] *(?:do|done|open|leave out)(?:, known)?\W*$', re.M | re.I)   # "2.2 Load: do, known"
 
 
 def reads_flow(docs, tiers):
@@ -41,22 +43,24 @@ def _without_order(msgs):
 
 
 def _holds_work(text):
-    """True when the text after the block still holds work, or the reply has no well-formed block at its start but does hold work:
-    it starts with a tag, closes a block that it did not open, or has a line such as "2.2; above: done; busy; do"."""
-    return bool(STEPS_TAG.match(text) or WORK_LINE.search(text)
+    """True when the text for the reader holds work: it starts with a tag, closes a block that it did not open, or has a form of WORK."""
+    return bool(STEPS_TAG.match(text) or WORK.search(text)
                 or len(re.findall('</steps>', text, re.I)) > len(re.findall('<steps>', text, re.I)))
 
 
-def without_steps(res, trace, msgs):
+def without_steps(res, trace, msgs, first=True):
     """The reply without the model's work on the steps of a flow (R-E2-085); the trace keeps the work. msgs: the messages of the
     call. Without the order in them the reply stays as it is, so a <steps> of the user's own text stays too. Only a well-formed
-    block at the start is the work. A reply whose block is cut or malformed has no answer for the reader: its content is empty."""
+    block at the start is the work. A reply with a malformed block has no answer for the reader: its content is empty. The same
+    holds for a first reply with no block, except a clarifying question to the user. In the follow-up turn (first=False) many
+    good answers have no block, so they stay."""
     text = res.get('content') or ''
-    if not _told(msgs):
+    if not text.strip() or not _told(msgs):
         return res
     block = STEPS_BLOCK.match(text)
     work, answer = (block.group(1), text[block.end():]) if block else ('', text)
-    broken = _holds_work(answer) or '<steps' in work.lower()
+    needed = first and not user_clarification.CLARIFY.match(text)
+    broken = (needed and not block) or _holds_work(answer) or '<steps' in work.lower()
     if not block and not broken:
         return res
     answer_progress.step(trace, 'flow_steps', 'malformed' if broken else '', (text if broken else work).strip().split('\n'))
@@ -119,7 +123,7 @@ def write_draft(client, model, msgs, cfg, trace, kw):
     res = client.chat(model, msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **kw)
     answer_progress.step(trace, 'answer', '', (res.get('content') or '')[:400], res)
     out = without_steps(res, trace, msgs)
-    if (res.get('content') or '').strip() and not out['content']:   # only the work, or a malformed block: ask once more, without the order
+    if (res.get('content') or '').strip() and not out['content']:   # only the work, a malformed block or none: ask once more, without the order
         msgs = _without_order(msgs)
         res = client.chat(model, msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **kw)
         answer_progress.step(trace, 'answer', '', (res.get('content') or '')[:400], res)
