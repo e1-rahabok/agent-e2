@@ -64,7 +64,7 @@
 - Layout, bottom band (not pillars, on a darker background): Inventory on the left and Configuration on the right, level with each other; Sustainability under Configuration.
 - Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Value and Sustainability are not part of it.
 - Inventory gives insight from the movement of the inventory over time. It stays a human-context input and is not a sixth check: VCF Operations does not see the activities in the data center, so it lacks operational context (situational awareness). The AI does not check it.
-- Boxes of the author's slide, with the pillar named Security, as the author ruled: Performance, Capacity, Value (Cost | Price), Availability, Security; below them Inventory, Configuration, Sustainability. Configuration is not a pillar and sits below them with Inventory and Sustainability.
+- Boxes of the author's slide, with the pillar named Security: Performance, Capacity, Value (Cost | Price), Availability, Security; below them Inventory, Configuration, Sustainability. Configuration is not a pillar and sits below them with Inventory and Sustainability.
 
 | ID | From | To | Label |
 |---|---|---|---|

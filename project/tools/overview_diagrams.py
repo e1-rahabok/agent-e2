@@ -70,6 +70,20 @@ class Drawing:
         self.cells.append(f'<mxCell id="{self._id()}" value={quoteattr(escape(text))} style="{style}" vertex="1" parent="1">'
                           f'<mxGeometry x="{left}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
 
+    def tri(self, x, y, w, h, fill):
+        self.svg.append(f'<polygon points="{x},{y} {x + w},{y + h / 2} {x},{y + h}" fill="{fill}"/>')
+        self.cells.append(f'<mxCell id="{self._id()}" value="" style="triangle;whiteSpace=wrap;html=1;fillColor={fill};strokeColor=none;" vertex="1" parent="1">'
+                          f'<mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
+
+    def para(self, x, y, paras, size=14, step=18, gap=10):
+        """Left-aligned paragraphs; each paragraph is a list of lines. Returns the y after the last line."""
+        for lines in paras:
+            for ln in lines:
+                self.label(x, y, ln, size, False, INK, w=int(len(ln) * size * 0.62) + 10, h=step)
+                y += step
+            y += gap
+        return y
+
     def arrow(self, pts, col=GREY, width=4, dash=False, both=False, name=''):
         d = 'M ' + ' L '.join(f'{x} {y}' for x, y in pts)
         da = ' stroke-dasharray="3 6"' if dash else ''
@@ -103,36 +117,38 @@ class Drawing:
 
 
 def sp5():
-    d = Drawing(1100, 760, 'SP5 framework: the five P',
+    d = Drawing(1100, 800, 'SP5 framework: the five P',
                 'Three layers. Business: strategy (an SLA-backed enterprise private cloud); policy (business, IT), process (Day 2, Day 0, Day 1) '
                 'and people (users, IT apps, IT infra, leadership) along one timeline. Operations: the five pillars of IT operations management '
-                '(availability, performance, security, capacity, value) over inventory and configuration. Architecture: the platform '
+                '(availability, performance, security, capacity, value) over inventory, configuration and sustainability. Architecture: the platform '
                 '(management and portal; compute, storage, network; security). Policy and process point down to the pillars.')
     d.rect(0, 0, 1100, 304, PANEL, rx=0)
-    d.rect(0, 304, 1100, 226, BAND, rx=0)
-    d.rect(0, 530, 1100, 230, PANEL, rx=0)
+    d.rect(0, 304, 1100, 266, BAND, rx=0)
+    d.rect(0, 570, 1100, 230, PANEL, rx=0)
     d.label(24, 14, 'Business', 20, True, GREY)
     d.label(24, 318, 'Operations', 20, True, GREY)
-    d.label(24, 544, 'Architecture', 20, True, GREY)
+    d.label(24, 584, 'Architecture', 20, True, GREY)
     d.rect(230, 20, 840, 76, WHITE, TEAL, 2, text=[('Strategy', 24, True, INK), ('SLA-backed enterprise private cloud', 16, False, INK)])
     d.rect(230, 112, 250, 90, TEAL_FILL, TEAL, 2, text=[('Policy', 22, True, TEAL), ('Business | IT', 16, False, INK)])
     d.rect(820, 112, 250, 90, TEAL_FILL, TEAL, 2, text=[('Process', 22, True, TEAL), ('Day 2 → Day 0 → Day 1', 16, False, INK)])
-    d.rect(520, 150, 260, 130, TEAL_FILL, TEAL, 2, text=[('People', 22, True, TEAL), ('Users | IT apps', 16, False, INK), ('IT infra | Leadership', 16, False, INK)])
-    d.arrow([(490, 132), (810, 132)], GREY, 4, both=True, name='timeline')
-    d.label(650, 112, 'timeline', 14, False, GREY, 'middle', 100, 22)
+    d.rect(520, 176, 260, 104, TEAL_FILL, TEAL, 2, text=[('People', 22, True, TEAL), ('Users | IT apps | IT infra | Leadership', 14, False, INK)])
+    d.arrow([(490, 144), (810, 144)], GREY, 4, both=True, name='timeline, policy to process')
+    d.arrow([(650, 108), (650, 176)], GREY, 4, both=True, name='timeline, strategy to people')
+    d.rect(610, 130, 80, 28, PANEL, rx=4, text=[('timeline', 14, False, INK)])
     d.arrow([(355, 206), (355, 316)], GREY, 6, name='Policy to the pillars')
     d.arrow([(945, 206), (945, 316)], GREY, 6, name='Process to the pillars')
-    d.label(550, 326, 'The five pillars of IT operations management', 20, True, INK, 'middle', 560, 30)
+    d.label(550, 326, 'The five pillars of IT operations management for SDDC', 20, True, INK, 'middle', 640, 30)
     names = ('Availability', 'Performance', 'Security', 'Capacity', 'Value')
     for k, n in enumerate(names):
         x = 230 + k * 170
         d.rect(x, 372, 160, 56, TEAL_FILL, TEAL, 2.5, text=[(n, 18, True, INK)])
     d.rect(230, 444, 840, 56, WHITE, GREY, 1.5, text=[('Inventory | Configuration', 18, False, INK)])
-    d.rect(230, 560, 840, 180, WHITE, TEAL, 2, top=True, text=[('Platform', 24, True, TEAL), ('System architecture of the enterprise private cloud', 16, False, INK)])
-    d.rect(330, 636, 640, 96, PANEL, GREY, 1.2, top=True, text=[('Management + portal', 16, False, INK)])
+    d.rect(230, 510, 840, 44, WHITE, GREY, 1.5, text=[('Sustainability', 18, False, INK)])
+    d.rect(230, 600, 840, 180, WHITE, TEAL, 2, top=True, text=[('Platform', 24, True, TEAL), ('System architecture of the enterprise private cloud', 16, False, INK)])
+    d.rect(330, 676, 640, 96, PANEL, GREY, 1.2, top=True, text=[('Management + portal', 16, False, INK)])
     for k, n in enumerate(('Compute', 'Storage', 'Network')):
-        d.rect(345 + k * 210, 670, 190, 22, WHITE, rx=4, text=[(n, 15, False, INK)])
-    d.rect(345, 698, 610, 22, WHITE, rx=4, text=[('Security', 15, False, INK)])
+        d.rect(345 + k * 210, 710, 190, 22, WHITE, rx=4, text=[(n, 15, False, INK)])
+    d.rect(345, 738, 610, 22, WHITE, rx=4, text=[('Security', 15, False, INK)])
     d.save('sp5-framework-diagram.drawio.svg')
 
 
@@ -177,29 +193,43 @@ def inputs():
 
 
 def health():
-    d = Drawing(1100, 600, 'Health: present health, future health and the sequence of a Health Check',
-                'Title Health. Present health (now): reality, actual. 1 Is it up? Availability management. 2 Is it fast? Performance management. '
-                '3 Is it safe? Security and compliance management. Future health: risk, potential. 4 Will it be enough? Capacity management. '
-                'An arrow from now to future joins the two panels. Below them an arrow labelled the sequence of a Health Check runs left to right. '
-                'A supporting information panel holds configuration and inventory.')
-    d.label(20, 8, 'Health', 30, True, INK)
-    d.rect(20, 60, 640, 310, TEAL_FILL, TEAL, 2.5, rx=12)
-    d.rect(740, 60, 340, 310, PANEL, GREY, 2.5, rx=12)
-    d.label(44, 74, 'Present health', 24, True, TEAL)
-    d.label(44, 114, 'Now. Reality. Actual.', 18)
-    for k, s in enumerate(('1. Is it up? Availability management.', '2. Is it fast? Performance management.', '3. Is it safe? Security and compliance management.')):
-        d.rect(44, 170 + k * 62, 592, 50, WHITE, TEAL, 1.5, rx=8)
-        d.label(60, 177 + k * 62, s, 19, False, INK, w=560, h=34)
-    d.label(764, 74, 'Future health', 24, True, GREY)
-    d.label(764, 114, 'Future. Risk. Potential.', 18)
-    d.rect(764, 170, 292, 74, WHITE, GREY, 1.5, rx=8, text=[('4. Will it be enough?', 19, False, INK), ('Capacity management.', 19, False, INK)])
-    d.arrow([(670, 215), (730, 215)], GREY, 8, name='Now to future')
-    d.label(550, 384, 'The sequence of a Health Check', 18, True, INK, 'middle', 400, 26)
-    d.arrow([(40, 424), (1060, 424)], GREY, 6, name='The sequence of a Health Check')
-    d.rect(20, 450, 1060, 130, BAND, GREY, 1.5, rx=12)
-    d.label(44, 460, 'Supporting information', 20, True, INK)
-    d.rect(44, 505, 480, 56, WHITE, GREY, 1.5, rx=8, text=[('Configuration', 19, False, INK)])
-    d.rect(560, 505, 496, 56, WHITE, GREY, 1.5, rx=8, text=[('Inventory', 19, False, INK)])
+    d = Drawing(1200, 890, 'Health: what exactly is health, and why it is hard to define',
+                'Title Health: what exactly is health, and why it is hard to define. Present health holds three columns, future health one. '
+                'A sequence arrow across the top reads The sequence of a Health Check. Questions in order, with arrows between them: Is it up? '
+                '(Availability), Is it fast? (Performance), Is it safe? (Security, Compliance), Will it be healthy? (Capacity). A description under each box. '
+                'Below, Supporting Information holds Configuration and Inventory, each with its description.')
+    d.label(10, 6, 'Health', 34, False, TEAL, h=48)
+    d.label(10, 56, "What exactly is health, and why it's hard to define", 20, False, INK, h=30)
+    d.rect(20, 110, 700, 540, PANEL, rx=0)
+    d.rect(760, 110, 420, 540, PANEL, rx=0)
+    d.label(370, 120, 'PRESENT HEALTH', 24, True, TEAL, 'middle', 400, 34)
+    d.label(970, 120, 'FUTURE HEALTH', 24, True, TEAL, 'middle', 400, 34)
+    d.rect(32, 170, 1130, 34, TEAL, rx=0, text=[('The sequence of a Health Check', 16, False, WHITE)])
+    d.tri(1162, 160, 28, 54, TEAL)
+    qs = ((32, 200, 'Is it up?'), (262, 200, 'Is it fast?'), (492, 200, 'Is it safe?'), (772, 390, 'Will it be healthy?'))
+    for x, w, q in qs:
+        d.rect(x, 224, w, 44, '#BDBDBD', rx=0, text=[(q, 19, False, INK)])
+    for x in (238, 468, 718):
+        d.tri(x, 235, 22, 20, INK)
+    boxes = ((32, ['Availability']), (262, ['Performance']), (492, ['Security', 'Compliance']), (772, ['Capacity']))
+    for x, names in boxes:
+        d.rect(x, 282, 200, 62, '#D9D9D9', rx=0, text=[(n, 19, True, INK) for n in names])
+    d.para(32, 356, (['Cover both workload (VM,', 'K8) availability and', 'infrastructure availability', '(VCF appliances, ESXi).'],
+                    ['Any crash or unscheduled', 'downtime?'], ['Data is mostly coming', 'from logs, not metrics.']))
+    d.para(262, 356, (['Cover both actual slowness', '(contention) and primary', 'cause of contention (very', 'high consumption).'],
+                     ['It should show trend over', 'time.'], ['Use both KPI and SLA.']))
+    d.para(492, 356, (['Cover security, audit, and', 'compliance.'], ['Are we being attacked?', 'Any undesirable activities?', 'Do we meet regulatory', 'compliance?'],
+                     ['Data needs to be from', 'logs, events, and metrics.']))
+    d.para(772, 356, (['Cover rightsizing, reclamation and capacity planning', '(What If, Commit). It should show trend over time.'],
+                     ["What's the overall capacity? Is there imbalance?", 'Should we rebalance?']))
+    d.rect(20, 670, 1160, 200, PANEL, rx=0)
+    d.label(600, 680, 'Supporting Information', 24, True, TEAL, 'middle', 500, 34)
+    d.rect(60, 740, 200, 62, '#D9D9D9', rx=0, text=[('Configuration', 19, True, INK)])
+    d.para(272, 730, (['Cover 4 types of settings issue (incorrect,', 'outdated, complex, and suboptimal).'], ['Focus on most urgent issue.'],
+                     ['Tech Debt. Keep up with versions to remain', 'supported.']), 14, 18, 6)
+    d.rect(640, 740, 200, 62, '#D9D9D9', rx=0, text=[('Inventory', 19, True, INK)])
+    d.para(852, 730, (['Cover movement in the inventory over time,', 'not just the present situation.'],
+                     ['Is the environment dynamics matching', 'expectation?']), 14, 18, 6)
     d.save('present-future-health-diagram.drawio.svg')
 
 
