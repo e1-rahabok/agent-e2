@@ -179,19 +179,20 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - The author's answers (recorded in the workspace's [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)): a Level 3 flow is named "Object Technology slow" ("Agree"); on flows that point to each other, "Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3."; Windows and Linux slow are Level 2 ("Level 2"); the technology files are renamed ("BTW, go ahead rename them"), by another change.
 - The author's ruling on the shape (recorded in the workspace's [2026-12-22-level-2-calls-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-calls-level-3.md)): "Level 2: VM slow. 1 file. Level 3: VM CPU slow, VM Memory slow, VM Storage slow, VM Network slow. 4 files. Level 2 file has links to the level 3 files. So in VM slow, there is 1 step called (CPU Slow). If I click it, it opens VM CPU slow. If you do that, you logically will not have 15 technology metrics right?"
 - Claude's reading, open to the author's correction: a Level 2 flow has one problem step for each technology of its object, and each opens a Level 3 flow; the technology metrics are read in the first step or steps of the Level 3 flow. flow-standard.md states it. VM slow, ESXi host, cluster and resource pool are rebuilt this way.
+- Claude's reading, pending the author's word: the datastore, port group, distributed switch and VM folder have no technology of their own, so their Level 2 flows keep their metrics. The point is open in the workspace's [2026-12-22-level-2-calls-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-calls-level-3.md).
 
 - Given the rules of R-E2-058 to R-E2-060
 - When a writer or a model builds or reviews a Level 2 flow
 - Then [flow-standard.md](../knowledge-rules/flow-standard.md) states the rules once, with the steps to build a flow of an object and a worked example drawn from a real flow
 - And it states the definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow has one step for each technology, which opens the Level 3 flow, where the technology metrics are read
 - And it states each rule as a rule in force, with no date, no name of who ruled it and no quote, and links to these requirements, which hold the sources
-- And the rules check fails a rule file, a template, the plan or the body of a knowledge file that says who ruled something or when
+- And the rules check fails a rule file, a template, the plan or the body of a knowledge file that says who ruled something or gives the date of a ruling; any date fails in a rule file or a template, and other dates pass in the plan
 - And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
 
 Test scenarios:
 - T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
 - T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the requirements and their sources.
-- T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file; a rule on what the author edits passes.
+- T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file, and a ruling with its date also fails in the plan; a line on what the author edits, or a step that waits until the author has answered, passes.
 
 ### R-E2-062 A Level 3 flow is named by its object, its technology and "slow"
 

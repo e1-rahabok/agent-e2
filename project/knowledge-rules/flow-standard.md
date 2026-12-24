@@ -14,7 +14,7 @@ A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, 
 How the levels connect (R-E2-061, R-E2-062):
 - A Level 2 flow is one file. It has one step for each technology of its object, and the step opens the Level 3 flow of that object and technology. VM slow has four: CPU slow, Memory slow, Storage slow and Network slow. The four steps read in parallel, so they are the problem group of the flow.
 - The technology metrics (CPU Ready, disk latency and the like) are read in the first step or steps of the Level 3 flow. A Level 2 flow does not repeat them. A Level 3 flow keeps its own order after them: the causes of that technology, then events, log and knowledge base.
-- A metric that is no technology's (VM Performance (%)) stays a problem step of the Level 2 flow.
+- A metric that is no technology's (VM Performance (%)) stays a problem step of the Level 2 flow. Exception: in VM slow it is a step of the entry phase (R-E2-066, section The rules).
 - A Level 3 flow is named by its object, its technology and "slow", so ESXi CPU slow and VM CPU slow are two flows.
 - Flows of one level may point to each other: Level 2 flows to Level 2 flows, and Level 3 flows to Level 3 flows.
 - A Level 3 flow ends with one line that returns to its Level 2 flow and names the step to continue with, so Agent E2 can follow back up (R-E2-068). It is text, not a drawn box.
