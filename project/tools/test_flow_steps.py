@@ -298,5 +298,59 @@ class VmSlowEntryTest(unittest.TestCase):  # T-E2-066c
         self.assertTrue(any('separate realm' in m for m in found), found)
 
 
+class VmSlowChartTest(unittest.TestCase):  # T-E2-066c: the two arrows of the Guest OS box
+    CLICK = '  click {} "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/{}.md" "x" _blank\n'
+    CHART = ('flowchart TD\n  S1[1. Active alerts] --> S2\n  S2[2. Guest OS flows]\n  S2 --> H5[Windows is slow]\n  S2 --> H6[Linux is slow]\n'
+             + CLICK.format('H5', VmSlowEntryTest.WINDOWS) + CLICK.format('H6', VmSlowEntryTest.LINUX))
+    STEPS = [{'step': 1, 'phase': 'entry', 'kind': 'alarm'}, {'step': 2, 'phase': 'entry', 'kind': 'handoff'}]
+
+    def check(self, chart):
+        return flow_steps.vm_slow_chart_problems(flow_steps.VM_SLOW, self.STEPS, chart)
+
+    def without(self, *lines):
+        chart = self.CHART
+        for line in lines:
+            self.assertIn(line, chart)
+            chart = chart.replace(line, line.replace('S2 --> ', ''))  # the box stays, the arrow goes
+        return chart
+
+    def test_two_arrows_pass(self):
+        self.assertEqual(self.check(self.CHART), [])
+
+    def test_missing_windows_arrow_fails(self):
+        self.assertTrue(any('ms-windows-slow' in m for m in self.check(self.without('S2 --> H5[Windows is slow]'))))
+
+    def test_missing_linux_arrow_fails(self):
+        self.assertTrue(any('linux-os-slow' in m for m in self.check(self.without('S2 --> H6[Linux is slow]'))))
+
+    def test_both_arrows_missing_fails(self):
+        self.assertEqual(len(self.check(self.without('S2 --> H5[Windows is slow]', 'S2 --> H6[Linux is slow]'))), 2)
+
+    def test_third_arrow_fails(self):
+        self.assertTrue(self.check(self.CHART + '  S2 --> S4[4. CPU slow]\n'))
+        self.assertTrue(self.check(self.CHART + '  S2 --> X[Application]\n'))
+
+    def test_swapped_flow_fails(self):
+        self.assertTrue(self.check(self.CHART.replace('linux-os-slow', 'ms-windows-slow')))
+
+    def test_other_flows_are_not_checked(self):
+        self.assertEqual(flow_steps.vm_slow_chart_problems('vm-flow', self.STEPS, 'flowchart TD\n'), [])
+
+
+class GuestOsReopenTest(unittest.TestCase):  # T-E2-066c: the Windows and the Linux flow do not start VM slow again
+    OPEN = f'Verdict.\n   - Open the VM flow → [`{flow_steps.VM_SLOW}`](x.md).'
+
+    def test_open_without_the_line_fails(self):
+        for flow in flow_steps.GUEST_OS_FLOWS:
+            self.assertTrue(flow_steps.guest_os_reopen_problems(flow, [('7', self.OPEN)]))
+
+    def test_open_with_the_line_passes(self):
+        text = f'{self.OPEN}\n   - {flow_steps.NOT_AGAIN}: it already runs.'
+        self.assertEqual(flow_steps.guest_os_reopen_problems(VmSlowEntryTest.LINUX, [('7', text)]), [])
+
+    def test_other_flows_are_not_checked(self):
+        self.assertEqual(flow_steps.guest_os_reopen_problems('vm-folder-slow', [('7', self.OPEN)]), [])
+
+
 if __name__ == '__main__':
     unittest.main()

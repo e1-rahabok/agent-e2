@@ -63,8 +63,9 @@ flowchart TD
    - If a step found a wait inside Linux, the cause is in the Guest OS or the application. Such a wait is a run queue, a memory stall, a disk wait with low VM disk latency, or a full ring.
    - For that cause, check the size of the Guest OS ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and its configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)).
    - Then make sure that the VM has no contention in the slow period. Reason: a VM that waits makes the Linux queues worse.
-   - If no step found a wait inside Linux, open the VM flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md). Use the slow period from step 1.
-   - If the signs point below Linux, open the same VM flow. These signs are: every vCPU is busy, or the disk wait is high and the VM disk latency is also high.
+   - If the VM slow flow opened this flow, do not open it again: it already runs and checks the VM. End this flow and give it the verdict, inside Linux or below Linux.
+   - If this flow started in another way and no step found a wait inside Linux, open the VM flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md). Use the slow period from step 1.
+   - If this flow started in another way and the signs point below Linux, open the same VM flow. These signs are: every vCPU is busy, or the disk wait is high and the VM disk latency is also high.
 
 ## Order rationale
 - Quantify first: the application team describes the symptom in Linux terms; the time window and the slow transaction steer every later check.

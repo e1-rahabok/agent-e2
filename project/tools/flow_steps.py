@@ -220,6 +220,39 @@ def vm_slow_entry_problems(flow_id, entries):
     return out
 
 
+def vm_slow_chart_problems(flow_id, entries, chart):
+    """R-E2-066, T-E2-066c: in the chart of VM slow, the box of the Guest OS step has two arrows out, to the box that opens the Windows flow
+    and to the box that opens the Linux flow. problems() compares only arrows between steps, so it does not see these two."""
+    if flow_id != VM_SLOW or not isinstance(entries, list):
+        return []
+    guest = {str(e.get('step')).lower() for e in entries if isinstance(e, dict) and e.get('phase') == 'entry' and e.get('kind') == 'handoff'}
+    key, succ = rules_check.chart_graph(chart)
+    opens = dict(re.findall(r'^\s*click\s+(\w+)\s+"[^"]*/ai-knowledge/([^"]+)\.md"', chart, re.M))
+    out = []
+    for k in sorted(guest):
+        reached = [b for box, step in key.items() if step == k for b in succ.get(box, ())]
+        flows = {opens.get(b) for b in reached}
+        for f in sorted(GUEST_OS_FLOWS - flows):
+            out.append(f'the chart has no arrow from the Guest OS step {k} to the box that opens {f}')
+        for b in sorted(b for b in reached if opens.get(b) not in GUEST_OS_FLOWS):
+            out.append(f'the chart has an arrow from the Guest OS step {k} to the box {b}; the step opens only the Windows and Linux flows')
+        if len(reached) > len(GUEST_OS_FLOWS):
+            out.append(f'the Guest OS step {k} has {len(reached)} arrows out in the chart; it has two, to Windows and to Linux')
+    return out
+
+
+NOT_AGAIN = 'If the VM slow flow opened this flow, do not open it again'
+
+
+def guest_os_reopen_problems(flow_id, steps_text):
+    """R-E2-066, T-E2-066c: a step of the Windows or the Linux flow that opens VM slow says not to open it again when VM slow opened this
+    flow; without it a model goes round the two flows."""
+    if flow_id not in GUEST_OS_FLOWS:
+        return []
+    return [f'step {k} opens the VM slow flow without the line "{NOT_AGAIN}"' for k, t in steps_text
+            if VM_SLOW in HAND_OFF_TEXT.findall(t) and NOT_AGAIN not in t]
+
+
 def handoff_problems(flow_id, meta, entries, steps_text, ctx):
     out = []
     recs = handoff_records(entries)
