@@ -564,3 +564,47 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 Test scenarios:
 - T-E2-078a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the clock step is missing, when a path goes round it, when it is not the last step before the verdict, or when the log step of ESXi slow does not hold the search text.
 - T-E2-078b (anywhere, manual by QA): QA compares each Linux fact with the kernel source and the manual page of the vDSO, and confirms that the unread Broadcom article is marked in the metadata.
+
+
+### R-E2-079 VM CPU slow reads Other Wait in its contention step
+
+Milestone: M4.
+
+Why: a vCPU can be blocked by a snapshot, a vMotion, disk IO or network IO while Ready, Co-stop and Overlap are green. The contention step read only these three, so it cleared the VM and sent the reader to the Guest OS. The two metrics that open the flow do not show this wait either: VM CPU Contention counts Other Wait only below 1%, and CPU Latency never counts it.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-other-wait-in-vm-cpu-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-other-wait-in-vm-cpu-slow.md): "Step 2: you miss Other Wait. See Agent E2 documentation."
+
+- Given the flow VM CPU slow
+- When its chart and numbered steps are read
+- Then step 2 reads the 20-second peak of four waits: Ready, Co-stop, Overlap and Other Wait
+- And the limit of Other Wait is a flow row of the performance catalog, 1% on the 20-second peak, and the step names the row and not the number
+- And the step clears the VM, and opens the flow of the Guest OS, only when all four waits are clear
+- And Other Wait above its row opens the flow `vm-other-wait-high`, and does not lead to step 3 by itself, because the causes in steps 3 to 7 are not causes of Other Wait
+- And Ready, Co-stop or Overlap that is not green leads to step 3, whatever Other Wait shows
+- And VM Performance (%) still leaves Other Wait out, because the score runs on idle VMs too
+
+Test scenarios:
+- T-E2-079a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 2 does not read Other Wait, when it does not name the catalog row, when the row is missing, when the chart has no arrow from step 2 to the Other Wait flow, or when the step clears the VM on three waits.
+- T-E2-079b (anywhere, manual by QA): QA finds each fact of step 2 in the knowledge files on Other Wait, Contention and Latency, and the 1% in the author's dashboard.
+- T-E2-079c (anywhere, manual by QA): QA follows the flow for four VMs: only Other Wait high, only Ready high, both high, and none high. Each ends where this requirement says.
+
+
+### R-E2-080 The Other Wait flow tells a blocked VM from an idle VM, and returns to VM CPU slow
+
+Milestone: M4.
+
+Why: the flow stopped when Run was low and called the VM idle. The states of a vCPU always add up to 100%, so a VM that is truly blocked also has a low Run. Only some ESXi builds count idle time as Other Wait. The flow also ended with a bare stop, so a reader who came from VM CPU slow had no place to continue.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-other-wait-in-vm-cpu-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-other-wait-in-vm-cpu-slow.md): "Step 2: you miss Other Wait. See Agent E2 documentation."
+
+- Given the flow `vm-other-wait-high`
+- When its chart and numbered steps are read
+- Then step 1 reads Run, Idle and Other Wait as 5-minute averages, because the 20-second peaks of different metrics can come from different moments
+- And a low Run leads to the check of the ESXi build, and does not end the flow
+- And only a low Run on an affected ESXi build is idle time counted wrongly. The flow then says to read Other Wait as clear and to return to step 2 of VM CPU slow
+- And every other result leads to the checks of a real wait: what the affected VMs share, then snapshots, then the actions
+- And the flow names VM CPU slow as the flow to return to
+
+Test scenarios:
+- T-E2-080a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 1 can end the flow, when the build check is missing, or when the return to VM CPU slow is missing.
+- T-E2-080b (anywhere, manual by QA): QA follows the flow for the two VMs of benchmark question [L4-045](../../benchmark/questions/L4-045-other-wait-after-backup.md) and gets the answers of its key.
