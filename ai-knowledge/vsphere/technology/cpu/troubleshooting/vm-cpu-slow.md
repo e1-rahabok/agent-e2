@@ -2,17 +2,19 @@
 
 ## Symptom
 - VM CPU Contention (VCF Operations) or CPU Latency (vCenter, esxtop %LAT_C) is high, the CPU rows of VM Performance (%) are yellow or worse, or the VM CPU contention alert fired.
+- VM CPU Other Wait is high. The metrics above can stay low then: VM CPU Contention counts Other Wait only below 1%, and CPU Latency never counts it.
 - Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), a health check performance step, or an alert. That flow checks VMware Tools, the virtual hardware version, the events and tasks of known impact, the log and the known bugs, so this flow does not repeat them.
 - The two metrics count different waits. Contention, from Aria Operations 8.18: Ready (with the time held back by a limit), Co-stop, Overlap, and Other Wait when below 1%. CPU Latency also counts the effect of frequency scaling and Hyper-Threading, and leaves out the time held back by a limit ([`vsphere/technology/cpu/metrics/virtual-motherboard/contention`](../metrics/virtual-motherboard/contention.md), [`vsphere/technology/cpu/metrics/virtual-motherboard/latency`](../metrics/virtual-motherboard/latency.md)).
 
 ## Flow
 ```mermaid
 flowchart TD
-  S1["1. Consumption: Usage against Run"] --> S2["2. Contention: Ready, Co-stop, Overlap"]
+  S1["1. Consumption: Usage against Run"] --> S2["2. Contention: Ready, Co-stop, Overlap, Other Wait"]
   S1 -->|Usage far below Run| TE[ESXi CPU slow]
   S2 -->|all green| TW[Windows is slow]
   S2 -->|all green| TL[Linux is slow]
-  S2 -->|any not green| S3[3. Limit]
+  S2 -->|Ready, Co-stop or Overlap not green| S3[3. Limit]
+  S2 -->|Other Wait above its limit| TO[VM CPU Other Wait is high]
   S3 --> S4[4. Host Thread Utilization]
   S4 -->|busy| TE
   S4 -->|busy| S5[5. Share]
@@ -25,6 +27,7 @@ flowchart TD
   S5 -->|pool shares| TP
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
+  click TO "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
   click TW "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click TL "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
 ```
@@ -40,8 +43,12 @@ Step 1 and step 2 are the two readings of the VM. Do step 1, then step 2 also wh
    - Go to → step 2 in all cases, to read the contention.
 2. Contention (VirtualMachine).
    - Read the 20-second peaks of VM CPU Ready, VM CPU Co-stop and VM CPU Overlap. Compare them with the rows CPU Ready, CPU Co-Stop and CPU Overlap of VM Performance (%) in `catalog/thresholds-performance` (group VM contention, kb [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md)).
-   - If all three are green, there is no issue at the VM level. End this flow. For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
-   - If any of them is not green, it does not matter which one. → step 3.
+   - Read the 20-second peak of VM CPU Other Wait (VCF Operations: Peak Other Wait within collection cycle). Compare it with the row flow-vm-cpu-other-wait in `catalog/thresholds-performance`. VM Performance (%) has no row for it.
+   - If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level. End this flow. For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
+   - If Ready, Co-stop or Overlap is not green, it does not matter which one. → step 3.
+   - If Other Wait is above its row, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](vm-other-wait-high.md). It tells a blocked VM from an idle VM, and then looks for the cause. If it finds that the VM is idle, read Other Wait as clear in this step.
+   - If Other Wait is above its row and one of the other three is not green, do both.
+   - Reason: Other Wait is the time when a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. The checks from the limit to the CPU affinity do not look for these. Other Wait shows no correlation with Ready or Co-stop. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
    - Reason: Ready, Co-stop and Overlap name different causes, and the next steps look for all of them. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../metrics/virtual-motherboard/overlap.md).
 3. Limit (VirtualMachine).
    - Read the CPU Limit in the VM settings.
@@ -85,7 +92,8 @@ Step 1 and step 2 are the two readings of the VM. Do step 1, then step 2 also wh
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Order rationale
-- Consumption and contention first: they are the two readings of the VM. Usage far below Run points to the clock speed, which is a host check, and contention green ends the flow at the VM.
+- Consumption and contention first: they are the two readings of the VM. Usage far below Run points to the clock speed, which is a host check, and contention clear ends the flow at the VM.
+- Other Wait is read with the other three waits, because a VM can be blocked while they are green. It has its own flow, because its causes are not in steps 3 to 7.
 - Limit before the host: one read of one setting. Host utilization before shares: shares act only under contention. Overcommit is a ratio on paper; the utilization of the host is what happened in the window.
 - VM size and NUMA are one check, and they follow the host: a VM below one L3 domain has no NUMA effect, and a wide VM waits for its siblings on a calm host.
 - CPU affinity is a setting of the VM, read after the measured causes.
@@ -98,11 +106,13 @@ Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](.
 - Ready high on many VMs of one host: the ESXi flow finds why the host is busy.
 - Co-stop high on a wide VM: fewer vCPUs, or a VM within one NUMA node.
 - Usage far below Run: frequency or Hyper-Threading, read in the ESXi flow. Applications rarely notice Hyper-Threading.
-- Contention green: no issue at the VM level; the Guest OS flow is next.
+- Other Wait high with Ready, Co-stop and Overlap green: the vCPU is blocked, or the VM is idle and ESXi counts the idle time wrongly. The Other Wait flow tells them apart.
+- Ready, Co-stop, Overlap and Other Wait clear: no issue at the VM level; the Guest OS flow is next.
 
 ## Misconceptions
 - "CPU Latency above 37.5% means CPU starvation" → Hyper-Threading and frequency alone can cause it; Contention leaves both out.
 - "Contention and Latency are the same" → only before Aria Operations 8.18.
+- "Contention and Latency are low, so the VM does not wait" → neither shows Other Wait of 1% or more. Read Other Wait itself.
 - "Use Latency as the KPI" → too volatile. Use Ready.
 - "High Ready, so add vCPUs" → more vCPUs make co-scheduling harder and can raise Ready and Co-stop.
 - "The host is overcommitted, so that is the cause" → overcommit is a ratio on paper. The host's Thread Utilization and the Ready of its VMs show whether VMs waited.
@@ -134,6 +144,8 @@ internal_derive:
 - vsphere/technology/cpu/metrics/virtual-motherboard/usage
 - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
 - vsphere/technology/cpu/metrics/virtual-motherboard/overlap
+- vsphere/technology/cpu/metrics/virtual-motherboard/other-wait
+- vsphere/technology/cpu/troubleshooting/vm-other-wait-high
 - vsphere/technology/cpu/metrics/host/utilization
 - vsphere/object-types/vm/vm-performance
 - vsphere/architecture/resource-controls
