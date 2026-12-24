@@ -5,7 +5,7 @@
 - Level 0 is the concept map of health. It names no task and no actor. It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
 - Present Health, now: reality, the actual state. Three questions, asked in this order: 1. Is it up? Availability Management. 2. Is it fast? Performance Management. 3. Is it safe? Security and Compliance Management.
 - Future Health, in the future: risk, the potential. One question: Will it be enough? Capacity Management.
-- Arrow: one arrow, from Now to Future.
+- Arrow: one arrow, from Present Health to Future Health.
 - Is it safe? stays under Present Health: see the Note.
 - The order and the reason for each step are in [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks; this file does not restate them.
 - Configuration is not drawn: it is the fifth check of a health check, below the drawing ([`sp5-framework/concepts/health-check`](health-check.md)).
@@ -14,15 +14,23 @@
 ## Diagram
 ```mermaid
 flowchart LR
-  PH["Present Health"]
-  FH["Future Health"]
-  N["Now"]
-  T["Future"]
-  RA["Reality.<br>Actual."]
-  RP["Risk.<br>Potential."]
-  ST["1. Is it up? Availability Management.<br>2. Is it fast? Performance Management.<br>3. Is it safe? Security and Compliance Management."]
-  CA["Will it be enough?<br>Capacity Management."]
-  N ==> T
+  subgraph PH["Present Health"]
+    direction TB
+    N["Now"]
+    RA["Reality.<br>Actual."]
+    ST["1. Is it up? Availability Management.<br>2. Is it fast? Performance Management.<br>3. Is it safe? Security and Compliance Management."]
+    N --- RA --- ST
+  end
+  subgraph FH["Future Health"]
+    direction TB
+    T["Future"]
+    RP["Risk.<br>Potential."]
+    CA["Will it be enough?<br>Capacity Management."]
+    T --- RP --- CA
+  end
+  PH ==> FH
+  classDef note fill:none,stroke:none
+  class RA,RP note
 ```
 
 ## Relationships
