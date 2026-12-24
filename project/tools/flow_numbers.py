@@ -119,10 +119,7 @@ def layout(chart_text):
     rows = [r for r in rows if r]
     out = [r[i::COLUMNS] for r in rows for i in range(COLUMNS) if len(r[i::COLUMNS]) > 1]
     for above, below in zip(rows, rows[1:]):
-        last, first = above[(len(above) - 1) // COLUMNS * COLUMNS:], below[:COLUMNS]
-        out += [[a, b] for a, b in zip(last, first)]
-        if len(first) < len(last):
-            out.append([last[-1], first[0]])
+        out += [[a, b] for a, b in zip(above[(len(above) - 1) // COLUMNS * COLUMNS:], below)]
     return ['  ' + f' {LINK} '.join(ids) for ids in out]
 
 

@@ -28,7 +28,6 @@ flowchart TD
   end
   S31 ~~~ S34
   S11 ~~~ S21
-  S12 ~~~ S21
   S21 ~~~ S31
   S34 ~~~ S41
   S11 -->|one VM or a few wait| TV[VM CPU slow]
