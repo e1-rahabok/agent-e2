@@ -93,7 +93,7 @@ class Catalog:
           CREATE TABLE esxtop (panel TEXT, field TEXT, key TEXT, description TEXT, page INT);
           CREATE TABLE thresholds (id TEXT, use TEXT, criticality TEXT, class TEXT, pillar TEXT, metric TEXT, object TEXT, layer TEXT,
                                    instance TEXT, interval TEXT, operator TEXT, value REAL, value_high REAL, unit TEXT,
-                                   condition TEXT, meaning TEXT, source TEXT, kb TEXT, step INT);
+                                   condition TEXT, meaning TEXT, source TEXT, kb TEXT, step);
           CREATE TABLE sizing (kb TEXT, grp TEXT, metric TEXT, object TEXT, grey TEXT, green TEXT, yellow TEXT, orange TEXT, red TEXT, source TEXT, pillar TEXT, interval TEXT);
           CREATE TABLE metrics (id TEXT, title TEXT, object TEXT, layer TEXT, technology TEXT, metric_class TEXT, instance TEXT,
                                 same_name TEXT, same_meaning TEXT, status TEXT);
@@ -127,6 +127,7 @@ class Catalog:
         # Threshold files are split by use: the section name is the use (one place; no use field on the rows).
         perf, cap, al, risk = (load_yaml(f'thresholds-{n}.yaml') for n in ('performance', 'capacity', 'alerts', 'risk'))
         # A flow test is the number one step of a flow file compares with; kb is the flow file, step its numbered step.
+        # The column step has no type: SQLite would turn the dotted step '2.10' into the number 2.1 (R-E2-083).
         tests = [(cap, 'decisions', 'capacity'), (cap, 'rules', 'capacity'), (perf, 'change', 'performance'), (perf, 'flow', 'performance')]
         for data, section, pillar in tests:
             use = {'decisions': 'decision', 'rules': 'rule'}.get(section, section)

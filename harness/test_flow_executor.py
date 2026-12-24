@@ -36,5 +36,43 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(len(out['steps']), 4)
         self.assertTrue(out['steps'][0].startswith('a. '))
 
+    def test_a_step_of_another_flow_is_not_a_step_of_this_one(self):
+        for t in ('Return to step 1.2 of the flow → `x/vm-cpu-slow`, and', 'the flow that step 1.2 of VM CPU slow names', 'See [`x/vm-cpu-slow`](vm-cpu-slow.md), step 1.2, or',
+                  'Entered from `x/vm-cpu-slow` (step 1.2)', 'from step 2.1, step 2.2 or step 2.2.1 of [`x/vm-cpu-slow`](y.md)'):
+            self.assertEqual(flow_executor.STEP_REF.findall(flow_executor.own_text(t)), [], t)
+        for t in ('→ step 2.', 'step 2 of this flow found', 'steps 2 and 3', '`numa.nodeAffinity`. → step 2'):
+            self.assertEqual(flow_executor.STEP_REF.findall(flow_executor.own_text(t)), ['2'], t)
+
+    LONG = ('## Checks\nSteps of one phase are independent.\n\n### 1. Problem\nRead it.\n\n1.1 Ready (VirtualMachine).\n   - If high, → phase 2.\n\n'
+            '### 2. Cause\nDo this phase only when Ready is high.\n\n2.1 Limit (VirtualMachine).\n   - Set → step 2.1.1.\n\n2.1.1 Pool.\n   - Read.\n\n'
+            '2.1.1.1.1.1.1 Deep.\n   - Read 2.5 GB. See step 2.1.1.\n\n2.10 Affinity.\n   - Read.\n')
+
+    def long_flow(self):
+        class Doc:
+            id, title, meta = 'x', 'X', {'retriever_guide': 'troubleshooting'}
+            sections = [('Checks', self.LONG)]
+        return Doc()
+
+    def test_a_number_of_seven_parts_is_read_whole(self):  # T-E2-083a
+        d = self.long_flow()
+        self.assertEqual([k for k, _ in flow_executor.steps_of(d)], ['1.1', '2.1', '2.1.1', '2.1.1.1.1.1.1', '2.10'])
+        self.assertEqual(flow_executor.STEP_REF.findall('Go to step 2.4.1. Then step 2.1.1.1.1.1.1, step 3.'), ['2.4.1', '2.1.1.1.1.1.1', '3'])
+        out = flow_executor.run({'x': d}, 'x', '2.1.1.1.1.1.1')
+        self.assertEqual((out['step'], out['refers_to'], out['opened_by']), ('2.1.1.1.1.1.1', ['2.1.1'], '2.1.1.1.1.1'))
+
+    def test_dotted_flow_names_no_next_step(self):  # T-E2-083a
+        docs = {'x': self.long_flow()}
+        out = flow_executor.run(docs, 'x', '2.1')
+        self.assertEqual((out['phase'], out['opened_by'], out['runs_beside'], out['follow_ups']), ('2', None, ['2.10'], ['2.1.1']))
+        self.assertNotIn('next', out)
+        whole = flow_executor.run(docs, 'x')
+        self.assertEqual(whole['phases'][1], {'phase': '2', 'name': 'Cause', 'text': 'Do this phase only when Ready is high.'})
+        self.assertNotIn('in order', whole['rule'])
+
+    def test_a_long_number_that_names_no_step_fails(self):  # T-E2-083b
+        d = self.long_flow()
+        d.sections = [('Checks', self.LONG.replace('See step 2.1.1.', 'See step 2.1.7.'))]
+        self.assertIn(('x', 'step 2.1.1.1.1.1.1 refers to step 2.1.7, which does not exist'), flow_executor.check({'x': d}))
+
     def test_unknown(self):
         self.assertIn('flows', flow_executor.run(DOCS, 'vsphere/technology/cpu/metrics/virtual-motherboard/ready'))
