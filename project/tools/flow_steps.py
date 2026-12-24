@@ -22,7 +22,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pillar_map  # noqa: E402
-import rules_check  # noqa: E402
+import rules_check  # noqa: E402  (it puts harness/ on the path)
+import flow_executor  # noqa: E402
+import flow_numbers  # noqa: E402
 
 # kind -> (required fields, groups of which one is required)
 KINDS = {
@@ -72,6 +74,10 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
     if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
         return ['`steps` must be a list of entries']
     text = {str(k).lower(): t for k, t in steps_text}
+    dotted = flow_executor.is_dotted(steps_text)
+    for e in entries:  # YAML reads 2.10 as the number 2.1
+        out += [f'steps: put the dotted number {x} of step {e.get("step")} in quotes' for x in (e.get('step'), *(e.get('then') or {}).values()) if isinstance(x, float)]
+    phases = {k.split('.')[0] for k in text} if dotted else set()
     keys = [str(e.get('step')).lower() for e in entries]
     for k in sorted({k for k in keys if keys.count(k) > 1}):
         out.append(f'steps: step {k} has two entries')
@@ -107,7 +113,7 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
             tgt = str(tgt).lower()
             if tgt == 'end':
                 continue
-            if tgt not in text:
+            if tgt not in text and tgt not in phases:
                 out.append(f'steps: step {k}, outcome "{key}" goes to step {tgt}, which does not exist')
             elif tgt != k:
                 edges.add((k, tgt))
@@ -116,13 +122,13 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
         out.append(f'steps: `then` of step {a} goes to step {b}, but the chart has no arrow {a} → {b}')
     for a, b in sorted(chart_set - edges):
         out.append(f'steps: the chart has the arrow {a} → {b}, but `then` of step {a} has no outcome to step {b}')
-    text_edges = {(k.lower(), r.lower()) for k, t in steps_text for r in rules_check.STEP_BRANCH.findall(t) if r.lower() != k.lower()}
+    text_edges = flow_numbers.text_edges(steps_text) if dotted else {(k.lower(), r.lower()) for k, t in steps_text for r in rules_check.STEP_BRANCH.findall(t) if r.lower() != k.lower()}
     for a, b in sorted(edges - text_edges):
         out.append(f'steps: `then` of step {a} goes to step {b}, but the numbered step {a} has no "→ step {b}"')
     for a, b in sorted(text_edges - edges):
         out.append(f'steps: the numbered step {a} says "→ step {b}", but `then` of step {a} has no outcome to step {b}')
-    out += phase_problems(flow_id, entries)
-    out += vm_slow_entry_problems(flow_id, entries)
+    out += phase_problems(flow_id, entries, dotted)
+    out += vm_slow_entry_problems(flow_id, entries, dotted)
     out += handoff_problems(flow_id, meta, entries, steps_text, ctx)
     return out
 
@@ -135,11 +141,13 @@ def targets(entry):
     return {str(t).lower() for t in (entry.get('then') or {}).values()}
 
 
-def phase_problems(flow_id, entries):
+def phase_problems(flow_id, entries, dotted=False):
     """R-E2-060: the step order of a Level 2 flow (project/knowledge-rules/flow-standard.md) as data. A flow whose entries carry `phase` is
     checked; any entry with it makes it required on all. Order: entry, problem, cause, closing. Step 1 is the active alerts, the only entry
     step, and leads to every problem step. A problem step is a metric, or a hand-off to the Level 3 flow of one technology (R-E2-061); all
     lead to one next step. The closing steps end with a log step and then a known-bug step; the others are events.
+    In the dotted form (R-E2-081) the box of a phase shows what runs together, so no arrow from the alerts or to one next step is needed,
+    and the steps of one phase number carry one phase name.
     VM slow (R-E2-066) has two more entry steps, takes settings and events in its problem group, and closes with four steps."""
     if not any('phase' in e for e in entries):
         return []
@@ -168,10 +176,15 @@ def phase_problems(flow_id, entries):
             out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is {" or ".join(problem_kinds)}, not {e.get("kind")}')
     if not problem:
         out.append('steps: a flow has problem steps after the active alerts')
-    if len({tuple(sorted(targets(e))) for e in problem}) > 1:
+    if dotted:
+        for n in sorted({str(e['step']).split('.')[0] for e in entries}, key=int):
+            names = {e['phase'] for e in entries if str(e['step']).split('.')[0] == n}
+            if len(names) > 1:
+                out.append(f'steps: the steps of phase {n} carry two phase names: {", ".join(sorted(names))}')
+    if not dotted and len({tuple(sorted(targets(e))) for e in problem}) > 1:
         out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
     parallel = {str(e['step']).lower() for e in problem}
-    if entry and not vm_slow and targets(entry[0]) != parallel:
+    if entry and not dotted and not vm_slow and targets(entry[0]) != parallel:
         out.append('steps: the active alerts lead to every problem step and to no other step')
     if vm_slow:
         # The known first, each in its own step (bugs, events and tasks, logs), then one step for the unknown, which the admin reads.
@@ -193,7 +206,7 @@ def phase_problems(flow_id, entries):
 GUEST_OS_FLOWS = {'guest-os/system/troubleshooting/ms-windows-slow', 'guest-os/system/troubleshooting/linux-os-slow'}
 
 
-def vm_slow_entry_problems(flow_id, entries):
+def vm_slow_entry_problems(flow_id, entries, dotted=False):
     """R-E2-066, T-E2-066c: the Guest OS is a separate realm, so its step in VM slow opens the Windows and the Linux flow and leads to no
     other step. VM Performance (%) alone leads to every step of the parallel group. The chart and the numbered steps are compared with
     `then` in problems(), so an arrow drawn there and not in the data fails as well."""
@@ -215,7 +228,7 @@ def vm_slow_entry_problems(flow_id, entries):
     if not metrics:
         out.append('steps: VM slow has VM Performance (%) in its entry phase')
     for e in metrics:
-        if targets(e) != parallel:
+        if not dotted and targets(e) != parallel:
             out.append(f'steps: VM Performance (%), step {e["step"]}, leads to every step of the parallel group and to no other step')
     return out
 
@@ -227,6 +240,10 @@ def vm_slow_chart_problems(flow_id, entries, chart):
         return []
     guest = {str(e.get('step')).lower() for e in entries if isinstance(e, dict) and e.get('phase') == 'entry' and e.get('kind') == 'handoff'}
     key, succ = rules_check.chart_graph(chart)
+    if any('.' in k for k in guest):  # the dotted form (R-E2-081)
+        import flow_numbers
+        drawn = flow_numbers.Chart(chart)
+        key, succ = drawn.key, {a: {y for x, _, _, y in drawn.arrows if x == a} for a, _, _, _ in drawn.arrows}
     opens = dict(re.findall(r'^\s*click\s+(\w+)\s+"[^"]*/ai-knowledge/([^"]+)\.md"', chart, re.M))
     out = []
     for k in sorted(guest):

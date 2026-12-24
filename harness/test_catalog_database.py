@@ -2,8 +2,10 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
+import catalog_database  # noqa: E402
 import reading_plan  # noqa: E402
 from knowledge_search import Retriever  # noqa: E402
 from test_support import DOCS, CHUNKS, CAT  # noqa: E402
@@ -145,6 +147,18 @@ class CatalogTest(unittest.TestCase):
         self.assertNotIn('Flow test', CAT.facts_for(['vsphere/object-types/vm/vm-alerts']))
         r = CAT.thresholds(name='ESXi Disk Kernel Latency (KAVG)')['thresholds'][0]
         self.assertEqual((r['use'], r['step'], r['source']), ('flow', 1, 'knowledge-base'))
+
+    def test_dotted_step_is_kept_whole(self):  # T-E2-083c: a whole-number column turns 2.10 into 2.1
+        def rows(name):
+            data = real(name)
+            if name == 'thresholds-performance.yaml':
+                data = {**data, 'flow': [{**r, 'step': '2.10'} for r in data['flow'][:1]]}
+            return data
+        real = catalog_database.load_yaml
+        with mock.patch.object(catalog_database, 'load_yaml', rows):
+            c = catalog_database.Catalog(DOCS)
+        r = c._q("SELECT step FROM thresholds WHERE use = 'flow'")
+        self.assertEqual([x['step'] for x in r], ['2.10'])
 
     def test_every_threshold_section_loaded(self):
         uses = {r['use'] for r in CAT._q('SELECT DISTINCT use FROM thresholds')}
