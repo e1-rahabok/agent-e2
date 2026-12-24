@@ -3,7 +3,7 @@
 ## Meaning
 - Rate of pages moved from the swap file back into DIMM (KBps; vSphere Web Services API 9.1, `mem.swapinRate`). Swap In (KB) is the cumulative amount.
 - Host cache has its own counter: Host cache swap in rate.
-- Relevance for operations: performance troubleshooting: the source of a VM memory wait, read with VM Memory Latency ([`vsphere/technology/memory/vm-memory-slow`](../../vm-memory-slow.md), step 2). Not for capacity.
+- Relevance for operations: performance troubleshooting: the source of a VM memory wait, read with VM Memory Latency ([`vsphere/technology/memory/vm-memory-slow`](../../vm-memory-slow.md), step 2.1). Not for capacity.
 
 ## Impact
 - Swap in is contention: the guest requested a swapped page and waited.

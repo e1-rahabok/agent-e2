@@ -142,11 +142,11 @@ class CatalogTest(unittest.TestCase):
     def test_flow_tests_come_with_their_flow(self):
         # A flow row is shown with its flow file, labelled with the step that compares it (thresholds-performance.yaml, flow).
         f = CAT.facts_for(['vsphere/technology/storage/troubleshooting/esxi-storage-slow'])
-        self.assertIn('- Flow test, step 1: ESXi Disk Kernel Latency (KAVG) > 0.5 ms', f)
-        self.assertIn('- Flow test, step 1: ESXi Disk Device Latency (DAVG) > 5 ms', f)
+        self.assertIn('- Flow test, step 1.1: ESXi Disk Kernel Latency (KAVG) > 0.5 ms', f)
+        self.assertIn('- Flow test, step 1.1: ESXi Disk Device Latency (DAVG) > 5 ms', f)
         self.assertNotIn('Flow test', CAT.facts_for(['vsphere/object-types/vm/vm-alerts']))
         r = CAT.thresholds(name='ESXi Disk Kernel Latency (KAVG)')['thresholds'][0]
-        self.assertEqual((r['use'], r['step'], r['source']), ('flow', 1, 'knowledge-base'))
+        self.assertEqual((r['use'], r['step'], r['source']), ('flow', '1.1', 'knowledge-base'))
 
     def test_dotted_step_is_kept_whole(self):  # T-E2-083c: a whole-number column turns 2.10 into 2.1
         def rows(name):

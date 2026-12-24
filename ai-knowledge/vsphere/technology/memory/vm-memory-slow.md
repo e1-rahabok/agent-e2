@@ -7,62 +7,86 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Latency high? On a tiered host, NVMe wait above 0?]
-  S1 -->|NVMe wait only| S5
-  S1 -->|no, but ballooned| S3
-  S1 -->|yes| S2[2. Swap-in or decompression?]
-  S2 --> S3[3. Memory limit on the VM or its pool]
-  S3 --> S4[4. Shares and reservation against other VMs]
-  S4 --> S5[5. Host memory pressure]
-  S5 --> S6[6. Balloon driver]
-  S6 --> S7[7. Storage of the swap file]
-  S7 --> S8[8. Remote memory across NUMA nodes]
-  S3 -->|limit on the pool| D3[Resource pool Memory slow]
-  S5 -->|tiered host| D5["Is memory tiering slowing this host?"]
-  click D3 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
-  click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
+  subgraph Problem["1. Problem"]
+    S11["1.1 Latency"]
+    S12["1.2 Balloon"]
+    S13["1.3 NVMe wait on a tiered host"]
+  end
+  subgraph Cause["2. Cause"]
+    S21["2.1 Swap-in rate and decompression rate"]
+    S22["2.2 Memory limit on the VM or its pool"]
+    S23["2.3 Shares and reservation against other VMs"]
+    S24["2.4 Host memory pressure"]
+    S25["2.5 Balloon driver"]
+    S26["2.6 Remote memory across NUMA nodes"]
+  end
+  S11 -->|high| Cause
+  S12 -->|ballooned, and the Guest OS is paging| Cause
+  S13 -->|above 0| Cause
+  S21 -->|swap-in| S211["2.1.1 Storage of the swap file"]
+  S22 -->|limit on the pool| TP["Resource pool Memory slow"]
+  S24 -->|other VMs reclaimed too| TE["ESXi Memory slow"]
+  S24 -->|tiered host| TT["Is memory tiering slowing this host?"]
+  click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
+  click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
+  click TT "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
 ```
 
-## Checks, in order
-1. Latency (VirtualMachine).
+## Checks
+Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1.1 follows 2.1 only.
+
+### 1. Problem
+The waits of the VM. Do all the steps, because VM Memory Latency does not show the other two.
+
+1.1 Latency (VirtualMachine).
    - Read VM Memory Latency. The limit is the row `VirtualMachine/Memory Wait`. See [`vsphere/technology/memory/metrics/virtual-motherboard/latency`](metrics/virtual-motherboard/latency.md).
    - VM Memory Latency shows that a VM waits for reclaimed pages. It leaves out the balloon. On a host with memory tiering, it does not count the fetches from NVMe.
-   - If VM Memory Latency is high, → step 2.
-   - If VM Memory Latency is low, VM Memory Ballooned is above the first level of its row, and the Guest OS is paging, → step 3. Reason: the balloon can slow the guest, and VM Memory Latency does not show it.
-   - If VM Memory Latency is low without that balloon condition, and the host has memory tiering, read the NVMe read bandwidth and the NVMe wait of the VM. See [`vsphere/object-types/cluster/cluster-performance`](../../object-types/cluster/cluster-performance.md), section NVMe wait formula. If the NVMe wait is above 0, → step 5. If it is 0, stop.
-   - If VM Memory Latency is low without that balloon condition, and the host has no memory tiering, stop.
-2. Swap-in rate and decompression rate (VirtualMachine).
-   - Read the swap-in rate and the decompression rate of the VM. They show the source of the wait. See [`vsphere/technology/memory/metrics/virtual-motherboard/swap-in-rate`](metrics/virtual-motherboard/swap-in-rate.md).
-   - Go to → step 3.
-3. Memory limit (VirtualMachine).
+   - If VM Memory Latency is high, → phase 2.
+   - If VM Memory Latency is low, and neither Balloon nor NVMe wait leads to phase 2, stop.
+
+1.2 Balloon (VirtualMachine).
+   - Read VM Memory Ballooned and the paging of the Guest OS.
+   - If VM Memory Ballooned is above the first level of its row, and the Guest OS is paging, → phase 2, also when VM Memory Latency is low. Reason: the balloon can slow the guest, and VM Memory Latency does not show it.
+
+1.3 NVMe wait (VirtualMachine).
+   - Do this step only when the host has memory tiering. Read the NVMe read bandwidth and the NVMe wait of the VM. See [`vsphere/object-types/cluster/cluster-performance`](../../object-types/cluster/cluster-performance.md), section NVMe wait formula. If the NVMe wait is above 0, → phase 2.
+
+### 2. Cause
+Do this phase only when Latency is high, when Balloon shows a ballooned VM whose Guest OS is paging, or when NVMe wait is above 0. Do all the steps, also when one of them finds a cause. If only NVMe wait opens this phase, leave out the swap-in rate, the limit and the shares.
+
+2.1 Swap-in rate and decompression rate (VirtualMachine).
+   - Read the swap-in rate and the decompression rate of the VM. They show the source of the wait. If there is swap-in, → step 2.1.1. See [`vsphere/technology/memory/metrics/virtual-motherboard/swap-in-rate`](metrics/virtual-motherboard/swap-in-rate.md).
+
+2.1.1 Storage of the swap file (Datastore).
+   - Do this step only when Swap-in rate and decompression rate shows swap-in. Without swap-in, the swap file is not the cause.
+   - Each swap-in was a read from the swap file. A slow datastore makes that wait long.
+   - The order of preference is: local SSD, then remote SSD, then the fastest storage that is left. Do not use a thin-provisioned LUN. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
+
+2.2 Memory limit (VirtualMachine).
    - Read the memory Limit of the VM.
-   - Read VM Memory Consumed, the memory that the VM holds on the host. Very high consumption can cause the latency of step 1.
+   - Read VM Memory Consumed, the memory that the VM holds on the host. Very high consumption can cause VM Memory Latency.
    - If VM Memory Consumed stays flat near the limit, the limit is the cause, even when the host has free memory. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md) and [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
    - After someone raises the limit, the wait ends slowly. Reason: a swapped page comes back only when the guest touches it.
    - If the VM has no limit and VM Memory Consumed is still flat, or if other VMs of the pool also wait, the cause is the limit of the pool or of a parent pool. Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
-   - Go to → step 4.
-4. Shares and reservation (VirtualMachine).
+
+2.3 Shares and reservation (VirtualMachine).
    - Compare the memory shares and the reservation of the VM with the other VMs of the host.
    - If the VM is in a resource pool, find out if the pool has enough for all its VMs.
    - Shares act only when the host is short of memory.
    - ESXi takes more memory from a VM that holds much idle memory, so a VM with low active memory loses its pages first.
-   - Go to → step 5.
-5. Host memory pressure (HostSystem).
+
+2.4 Host memory pressure (HostSystem).
    - Read the swap out, the compressed memory and the ballooned memory of the other VMs on the host. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
    - If there is swap out and no swap in, the pressure is in the past, and no VM waits yet.
+   - If the other VMs have ballooned, compressed or swapped memory too, open the flow → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). It finds why the host reclaims memory.
    - If the host has memory tiering, read the NVMe read bandwidth of the VM. A fetch from NVMe is a wait that VM Memory Latency does not always count. Open the flow → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
-   - Go to → step 6.
-6. Balloon driver (VirtualMachine).
+
+2.5 Balloon driver (VirtualMachine).
    - Find out if the balloon driver is installed and if VMware Tools runs. VMware Tools installs the driver. See [`vsphere/technology/memory/concepts/ballooning`](concepts/ballooning.md) and [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
    - If this VM has swap and no balloon, and the VMs beside it balloon, the missing driver is the cause.
    - Reason: without the driver, or when VMware Tools does not run, ESXi cannot balloon the VM. ESXi then compresses and swaps sooner, and both cost more.
-   - Go to → step 7.
-7. Storage of the swap file (Datastore).
-   - If step 2 found no swap-in, the swap file is not the cause.
-   - If step 2 found swap-in, each swap-in was a read from the swap file. A slow datastore makes that wait long.
-   - The order of preference is: local SSD, then remote SSD, then the fastest storage that is left. Do not use a thin-provisioned LUN. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
-   - Go to → step 8.
-8. Remote memory across NUMA nodes (VirtualMachine).
+
+2.6 Remote memory across NUMA nodes (VirtualMachine).
    - In esxtop, read N%L, the share of local memory. See [`vsphere/tools/esxtop/memory`](../../tools/esxtop/memory.md), section NUMA.
    - Reason: memory of another NUMA node is slower than local memory, and VM Memory Latency does not show this.
    - A VM is at risk when it has more vCPUs or more memory than one node. A VM is also at risk when CPU Hot Add is on. On virtual hardware 19 and older, CPU Hot Add hides the NUMA layout from the guest. See [`vsphere/technology/cpu/concepts/numa`](../cpu/concepts/numa.md) and [`vsphere/technology/cpu/concepts/virtual-numa`](../cpu/concepts/virtual-numa.md).
@@ -70,12 +94,13 @@ flowchart TD
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Order rationale
-- Latency first: it is the memory wait from reclamation; ballooned, swapped and compressed memory are past reclamation, not a wait. On a tiered host, NVMe wait is the other memory wait, and Latency does not see it.
-- The source of the wait next: swap-in and decompression say which reclamation the VM now pays for.
-- A limit before shares: a limit causes the wait on a host with free memory.
-- Host pressure after the VM settings: it explains why ESXi reclaimed from this VM.
-- The balloon driver and the swap file after the pressure: they decide how much the reclamation hurts.
-- NUMA last among the causes: it slows memory with no reclamation at all, and Latency does not show it.
+- Latency, balloon and NVMe wait are the problem. Latency is the memory wait from reclamation; ballooned, swapped and compressed memory are past reclamation, not a wait. On a tiered host, NVMe wait is the other memory wait, and Latency does not see it.
+- The steps of phase 2 do not depend on each other, except the storage of the swap file: it matters only when the VM swaps in. A person who does one step at a time follows the numbers.
+- The source of the wait: swap-in and decompression say which reclamation the VM now pays for.
+- A limit is read before the shares: a limit causes the wait on a host with free memory.
+- Host pressure explains why ESXi reclaimed from this VM.
+- The balloon driver and the swap file decide how much the reclamation hurts.
+- NUMA slows memory with no reclamation at all, and Latency does not show it.
 
 ## Interpretation
 - Swap out without swap in: past pressure, no wait yet.
@@ -137,7 +162,7 @@ source:
 corrections: []
 review_notes:
 - 'To check: Section ''Interpretation'': the unswap command, from a third-party article not read (https://www.yellow-bricks.com/2016/06/02/memory-pages-swapped-can-unswap/); no vendor document found.'
-- 'To check: Section ''Checks, in order'': the order of steps 6 to 8 is Claude''s judgment; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 8 (CPU Hot Add on virtual hardware 19 and older) comes from a search summary of Broadcom KB 321931, not read in full (https://knowledge.broadcom.com/external/article/321931).'
+- 'To check: Section ''Checks'': the order of steps 2.5, 2.1.1 and 2.6 is Claude''s judgment; no source gives an order.'
+- 'To check: Section ''Checks'', step 2.6 (CPU Hot Add on virtual hardware 19 and older) comes from a search summary of Broadcom KB 321931, not read in full (https://knowledge.broadcom.com/external/article/321931).'
 status: draft
 ```
