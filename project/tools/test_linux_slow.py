@@ -15,7 +15,7 @@ import rules_check  # noqa: E402
 LINUX = 'guest-os/system/troubleshooting/linux-os-slow'
 MEMORY = 'guest-os/memory/guest-os-memory-pressure'
 ESXI = 'vsphere/object-types/esxi/esxi-slow'
-STEP = re.compile(r'^(\d+)\. (.*)$')
+STEP = re.compile(r'^(\d+(?:\.\d+)+|\d+(?=\. ))\.? (.*)$')  # 2.3 in the dotted form, 2. in the numbered form
 
 # Step name: what its text must hold.
 CAUSES = {
@@ -35,14 +35,14 @@ def read(flow):
 
 
 def steps(text):
-    """[(number, name, text)] of the section Checks, in order."""
-    body = text.split('## Checks, in order\n', 1)[1].split('\n## ', 1)[0]
+    """[(number, name, text)] of the section Checks."""
+    body = re.split(r'^## Checks.*\n', text, maxsplit=1, flags=re.M)[1].split('\n## ', 1)[0]
     out = []
     for line in body.split('\n'):
         m = STEP.match(line)
         if m:
             out.append([m.group(1), m.group(2).split(' (')[0].rstrip('.'), line])
-        elif out:
+        elif out and not line.startswith('### '):
             out[-1][2] += '\n' + line
     return [tuple(s) for s in out]
 
