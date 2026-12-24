@@ -30,6 +30,10 @@ What the text says:
 - The section heading is `## Checks`.
 - To name a step of another flow, write the id or the title of that flow beside the number: "`flow id`, step 2.2" (with its link) or "step 2.2 of VM CPU slow". A number beside any other word is read as a step of the flow it stands in.
 
+When a name or a number changes:
+- Correct each file here that names the step. `rules_check.py` lists a step number that no longer exists, and it reads the knowledge files only. Search the other files, such as the requirements, the plan and [`benchmark/questions/`](../../benchmark/questions), for the id and the title of the flow.
+- Private Cloud Manager names flows and steps in its cases. After the change has merged here, open a pull request in [private-cloud-manager](https://github.com/e1-rahabok/private-cloud-manager) that corrects them. Its `tools/check_flow_references.py` lists a flow or a step that no longer exists. Read each step that still exists but now says something else, because no check sees it.
+
 The length of a number:
 - A number has no limit, and the code reads any length. `rules_check.py` prints a flag for a number of four or more parts and does not fail.
 - A flag asks for a second look, because the model makes more mistakes at each level. Look for an order that was numbered as a follow-up, and give those steps the same level. If the branch is truly that deep, move it to a flow of its own.

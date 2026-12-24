@@ -703,6 +703,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - Then no fact, limit, link or hand-off is lost, added or made stronger, and a mistake found on the way is corrected and listed in the pull request
 - And each old arrow is read against the text of its step before it goes: an arrow whose condition only the text states becomes an arrow with that result, or its condition is corrected
 - And every file, catalog row and requirement that names a step of the flow names its new number
+- And after a change of a flow's name or step numbers has merged here, whoever made it corrects the steps that Private Cloud Manager names, as R-REPO-015 in its [clean-up.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/spec/requirements/clean-up.md) asks
 - And VM CPU slow is the first flow: phase 1 holds Consumption and Contention, phase 2 holds Limit, Host Thread Utilization, VM size and NUMA, and CPU affinity. Phase 2 runs only when Ready, Co-stop or Overlap is not green. Share is step 2.2.1, because shares act only on a busy host
 - And in VM CPU slow, a VM that has its own limit and sits in a pool gets both limits read
 - And the Level 0 and the Level 1 charts are read against the meaning of an arrow (R-E2-081). They show questions and relationships, so their boxes get no step numbers
