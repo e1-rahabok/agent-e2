@@ -19,10 +19,12 @@ STEP = re.compile(r'^(\d+)\. (.*)$')
 
 # Step name: what its text must hold.
 CAUSES = {
-    'Huge page compaction': ['compact_stall', 'two times', '/sys/kernel/mm/transparent_hugepage/defrag'],
-    'Network interrupt work': ['%soft', 'each vCPU', 'NET_RX', '/proc/net/softnet_stat'],
+    'Huge page compaction': ['`compact_stall` increases', '`compact_stall` does not increase, → step 6', 'two times', '`avg10`',
+                             '/sys/kernel/mm/transparent_hugepage/enabled', '/sys/kernel/mm/transparent_hugepage/defrag'],
+    'Network interrupt work': ['%soft', 'each vCPU', 'Do not read the average of all vCPUs', 'NET_RX',
+                               'Do not compare `NET_RX` with another row', '/proc/net/softnet_stat'],
     'Audit rules': ['%sys', 'auditctl -l', 'no proof', 'security team'],
-    'Clock source': ['current_clocksource', '`tsc`', 'unstable'],
+    'Clock source': ['current_clocksource', '`tsc`', 'unstable', ESXI],
 }
 AFTER = {'Huge page compaction': 'Memory', 'Network interrupt work': 'Network receive drops'}
 
@@ -78,16 +80,18 @@ def linux_problems(text):
             problems.append(f'step {name} follows {before}')
     if names[-2:-1] != ['Clock source']:
         problems.append('the clock source is not the last step before the verdict')
-    if 'io_uring' in text:
+    if re.search(r'io[-_ ]?uring', text, re.I):
         problems.append('the flow names io_uring')
     return problems
 
 
 def memory_problems(text):
-    first = steps(text)[0][2]
-    stop = first.find('→ stop')
-    pressure = first.find('/proc/pressure/memory')
-    return [] if 0 <= pressure < stop else ['step 1 can stop before it reads the Linux memory pressure']
+    lines = steps(text)[0][2].split('\n')
+    stop = next((i for i, x in enumerate(lines) if '→ stop' in x), -1)
+    pressure = next((i for i, x in enumerate(lines) if '`some` line of `/proc/pressure/memory`' in x), len(lines))
+    if pressure > stop:
+        return ['step 1 can stop before it reads the Linux memory pressure']
+    return [] if '`avg10` above 0 → step 2' in lines[pressure] else ['the Linux memory pressure does not lead to step 2']
 
 
 def esxi_problems(text):
@@ -127,14 +131,17 @@ class LinuxSlow(unittest.TestCase):
         self.broken('11. Verdict.', '11. Setting (Guest OS).\n12. Verdict.', 'the clock source is not the last step before the verdict')
 
     def test_io_uring(self):
-        self.broken('## Misconceptions', 'io_uring\n## Misconceptions', 'the flow names io_uring')
+        for name in ('io_uring', 'IO_URING', 'io-uring'):
+            self.broken('## Misconceptions', name + '\n## Misconceptions', 'the flow names io_uring')
 
 
 class SharedCauses(unittest.TestCase):
     def test_memory_flow(self):
         text = read(MEMORY)
         self.assertEqual(memory_problems(text), [])
-        self.assertTrue(memory_problems(text.replace('/proc/pressure/memory', 'x')))
+        for word in ('/proc/pressure/memory', '`avg10` above 0 → step 2'):
+            self.assertIn(word, text)
+            self.assertTrue(memory_problems(text.replace(word, 'x')))
 
     def test_esxi_log(self):
         text = read(ESXI)

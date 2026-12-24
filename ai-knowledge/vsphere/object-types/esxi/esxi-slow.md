@@ -94,7 +94,7 @@ Step 1 comes first. Do steps 2 to 6 in any order, because no step depends on ano
 11. Log (HostSystem).
    - Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings in the slow period.
    - Search the vmkernel log for "TSC disabled as reference timer", from the last start of the host and not only in the slow period. The TSC is the time stamp counter of the CPU.
-   - If the vmkernel log has this line, each read of the TSC in the VMs of this host is much slower. An application that reads the time very often becomes slow.
+   - If the vmkernel log has this line, it is a possible cause and no proof. Reads of the TSC in the VMs of this host can be slower, and an application that reads the time very often can become slow. Compare the ESXi release and the hardware with Broadcom KB 321363.
    - The chance of a hit is low, because slowness rarely leaves a log line.
    - Go to → step 12.
 12. Known bug (HostSystem).
@@ -248,7 +248,8 @@ related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
 source:
-  document: Knowledge base
+  document: Knowledge base; Broadcom KB 321363
+  path: 'Step 11, TSC disabled as reference timer: https://knowledge.broadcom.com/external/article/321363'
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'', step 11 (TSC disabled as reference timer) comes from a search summary of Broadcom KB 321363, not read in full (https://knowledge.broadcom.com/external/article/321363). The summary names ESXi 5.5 to 6.7, says a read can be about 100 times slower, and says that most HPE Superdome machines are affected. To check for ESXi 9.1: that the line still exists, and when ESXi writes it.'

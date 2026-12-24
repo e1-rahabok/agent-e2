@@ -58,11 +58,12 @@ flowchart TD
    - Read `compact_stall` in `/proc/vmstat` two times in the slow period. Reason: `compact_stall` counts from the start of Linux, so only its increase shows the slow period.
    - `compact_stall` increases each time a process waits while the kernel moves memory pages to make one free contiguous block. A huge page needs such a block.
    - If `compact_stall` does not increase, → step 6.
-   - If `compact_stall` increases, read the `some` line of `/proc/pressure/memory`. Reason: the `some` line is the share of time when at least one task waited for memory, and it includes compaction.
-   - Read the active value, the one in brackets, of `/sys/kernel/mm/transparent_hugepage/defrag`. The value decides which applications wait for compaction.
-   - If the active value is `always`, each application that gets huge pages can wait. If the active value is `madvise`, the kernel default, or `defer+madvise`, only an application that asks for huge pages can wait.
+   - If `compact_stall` increases, read the memory pressure while the problem occurs: `avg10` in the `some` line of `/proc/pressure/memory`. Reason: `avg10` is the share of the last 10 seconds when at least one task waited for memory, and it includes compaction.
+   - Read the active value, the one in brackets, of `/sys/kernel/mm/transparent_hugepage/enabled`. If the active value is `never`, the applications get no huge pages, so look for another program or driver that asks for large contiguous memory.
+   - If the active value of `enabled` is not `never`, read the active value of `/sys/kernel/mm/transparent_hugepage/defrag`. The value decides which applications wait for compaction.
+   - If the active value of `defrag` is `always`, each application that gets huge pages can wait. If the active value is `madvise`, the kernel default, or `defer+madvise`, only an application that asks for huge pages can wait.
    - If the active value is `defer`, the kernel compacts in the background and the application does not wait. If the active value is `defer` or `never`, look for another program or driver that asks for large contiguous memory.
-   - If `compact_stall` increases and the memory pressure is above 0, or Linux has no `/proc/pressure/memory`, compaction is a possible cause inside Linux. The memory pressure is the sum of all memory waits, so it is not the size of the compaction wait alone.
+   - If `compact_stall` increases and `avg10` is above 0, or Linux has no `/proc/pressure/memory`, compaction is a possible cause inside Linux. The memory pressure is the sum of all memory waits, so it is not the size of the compaction wait alone.
    - An increase of `compact_stall` is no proof. Reason: the kernel thread `khugepaged` also increases `compact_stall`, and no application waits for that thread.
    - To prove the cause, set `defer` on a test VM with the same load, and compare the response time of the slow transaction. Read the advice of the application vendor before you change the production VM.
    - Go to → step 6.
@@ -79,13 +80,15 @@ flowchart TD
    - Do this step also when the run queue is not above the vCPU count. Reason: one vCPU can be full of interrupt work while the other vCPUs are idle.
    - Read `%soft` of each vCPU in `mpstat -P ALL` in the slow period. `%soft` is the share of time that a vCPU spends on software interrupts. Linux processes received packets in software interrupts.
    - Do not read the average of all vCPUs. Reason: the average hides one full vCPU behind many idle vCPUs.
-   - If `%soft` is not the largest share of time on any vCPU, idle time included, → step 9.
-   - If `%soft` is the largest share of time on a vCPU, read the `NET_RX` row of `/proc/softirqs` two times. `NET_RX` counts the software interrupts for received packets on each vCPU.
-   - If another row than `NET_RX` increases the most on that vCPU, the interrupt work is not received packets. Report the name of that row, and → step 9.
-   - If `NET_RX` increases the most on that vCPU, read the line of that vCPU in `/proc/net/softnet_stat` two times. The third column, a hexadecimal number, counts how often Linux stopped with packets left, because the packet or time budget of one cycle was used up.
+   - Compare `%soft` of each vCPU with the other vCPUs, and with the normal period in the sar history (`sar -u ALL -P ALL`). No source gives a limit for `%soft`, so a clear difference is the sign.
+   - If no vCPU has a `%soft` clearly above the other vCPUs or above its normal period, → step 9.
+   - If a vCPU has a `%soft` clearly above, read the `NET_RX` row of `/proc/softirqs` two times. `NET_RX` counts the software interrupts for received packets on each vCPU.
+   - Compare the increase of `NET_RX` on that vCPU only with the increase of `NET_RX` on the other vCPUs. Do not compare `NET_RX` with another row. Reason: the rows count interrupts and not time, and a row such as `TIMER` counts many short ones. On a VM with one vCPU, skip this comparison and use the third column of `/proc/net/softnet_stat`.
+   - Read the line of that vCPU in `/proc/net/softnet_stat` two times. The third column, a hexadecimal number, counts how often the processing of received packets used up its packet or time budget in one cycle.
    - Read the CPU time of the thread `ksoftirqd/N` in `top`. N is the number of the vCPU. Reason: Linux gives the interrupt work that is left over to this thread, which shares the vCPU with the applications.
-   - If the third column increases, or `ksoftirqd/N` is the busiest thread on that vCPU, the vCPU does not finish the work in time. Network interrupt work is a cause inside Linux.
-   - If neither is true, the vCPU finishes the work in time. Report network interrupt work as a possible cause, because the work still takes time from the applications on that vCPU.
+   - If the third column increases, received packets keep that vCPU busy. Network interrupt work is a cause inside Linux. A busy `ksoftirqd/N` confirms that the vCPU does not finish this work in time.
+   - If the third column does not increase and `NET_RX` increases the most on that vCPU, report network interrupt work as a possible cause. Reason: the work takes time from the applications on that vCPU.
+   - If neither is true, the software interrupts have another source. Report `%soft` of that vCPU, and → step 9.
    - Read `/proc/interrupts` for the receive queues of the vmxnet3 interface. If one vCPU takes the interrupts of most queues, spread the queues over more vCPUs. A manual setting can be replaced by the `irqbalance` service.
    - One network connection stays on one receive queue, so more queues do not make one connection faster.
    - Go to → step 9.
@@ -102,6 +105,7 @@ flowchart TD
 10. Clock source (Guest OS).
    - Read `/sys/devices/system/clocksource/clocksource0/current_clocksource`.
    - If the clock source is `tsc`, → step 11. The TSC is the time stamp counter of the CPU. On ESXi, Linux trusts the TSC by design.
+   - If the clock source is `tsc` and the slow application reads the time very often, report this with the verdict. Ask the VMware admin to do the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md) for the ESXi host of the VM. Reason: a host that stopped using its own TSC makes the reads slow, and Linux does not see it.
    - If the clock source is `hpet` or `acpi_pm`, each read of the time takes longer. Reason: with `tsc`, an application reads the time with no system call. With `hpet` or `acpi_pm`, each read is a system call that reads a virtual timer device.
    - A slow clock is a cause only for an application that reads the time very often. Examples: a database that times each operation, and an application that writes a time stamp on each log line.
    - Search `/proc/cmdline` for `clocksource=`, `tsc=` and `notsc`. Reason: a start parameter of Linux can force another clock source.
@@ -128,10 +132,10 @@ flowchart TD
 
 ## Interpretation
 - Load average high, vCPUs idle → tasks wait for IO (state D): step 6, not more vCPUs.
-- Memory pressure above 0 with no swap → compaction, page cache that Linux frees or page cache that Linux reads back: step 5 checks the compaction.
+- Memory pressure (`avg10` of the `some` line) above 0 with no swap → compaction, page cache that Linux frees or page cache that Linux reads back: step 5 checks the compaction.
 - One vCPU full of `%soft`, the other vCPUs idle → received packets on one vCPU: step 8, not more vCPUs.
 - Disk wait high in Linux, VM disk latency good → the delay is real for the application, but invisible to vSphere.
-- Clock source `tsc`, and an application that reads the time often is still slow → the ESXi host can have stopped using its own TSC. That is a check of the host, in the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md), step 11.
+- Clock source `tsc`, and an application that reads the time often is still slow → the ESXi host can have stopped using its own TSC. Linux cannot see it. It is a check of the host, in the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md), step 11.
 - Nothing high in Linux, users still slow → the VM, or a dependency outside the VM: continue in vm-slow.
 
 ## Misconceptions
@@ -179,7 +183,7 @@ related:
 - guest-os/system/guest-os-performance
 source:
   document: Knowledge base synthesis of the files in internal_derive; Linux man-pages 6.19, proc_loadavg(5) (2026-02-08); Linux kernel source, kernel/sched/loadavg.c and include/linux/sched/loadavg.h; Linux kernel documentation (pressure stall information, transparent huge pages, network scaling, network sysctl); Linux kernel source (mm, net, kernel, arch/x86); Linux manual pages auditctl(8), mpstat(1), vdso(7)
-  path: 'Step 2, load average: proc_loadavg(5) DESCRIPTION (jobs in the run queue, state R, or waiting for disk I/O, state D, averaged over 1, 5 and 15 minutes), https://man7.org/linux/man-pages/man5/proc_loadavg.5.html; loadavg.c header comment (exponentially decaying average of nr_running + nr_uninterruptible); loadavg.h LOAD_FREQ (5-second intervals). Steps 2 and 4, pressure stall information: https://docs.kernel.org/accounting/psi.html (some = share of time at least one task stalled; 10, 60 and 300 second averages). Step 4, MemAvailable: https://docs.kernel.org/filesystems/proc.html (/proc/meminfo). Step 5: https://docs.kernel.org/admin-guide/mm/transhuge.html (defrag values; compact_stall); mm/page_alloc.c (__alloc_pages_direct_compact counts COMPACTSTALL for any large allocation and is a memory stall of the pressure stall information); mm/khugepaged.c (khugepaged allocates huge pages with direct compaction). Step 8: https://docs.kernel.org/networking/scaling.html (receive queues, interrupts, irqbalance); https://docs.kernel.org/admin-guide/sysctl/net.html (netdev_budget, netdev_budget_usecs); net/core/net-procfs.c and net/core/dev.c (third column, time_squeeze); kernel/softirq.c (ksoftirqd); https://man7.org/linux/man-pages/man1/mpstat.1.html. Step 9: https://man7.org/linux/man-pages/man8/auditctl.8.html (PERFORMANCE TIPS, -s, -b); kernel/audit.c (audit_log_start waits above the backlog limit). Step 10: arch/x86/kernel/cpu/vmware.c (vmware_set_capabilities); arch/x86/kernel/tsc.c, arch/x86/kernel/hpet.c, drivers/clocksource/acpi_pm.c and lib/vdso/gettimeofday.c (only the TSC is read with no system call); kernel/time/clocksource.c (unstable); https://man7.org/linux/man-pages/man7/vdso.7.html'
+  path: 'Step 2, load average: proc_loadavg(5) DESCRIPTION (jobs in the run queue, state R, or waiting for disk I/O, state D, averaged over 1, 5 and 15 minutes), https://man7.org/linux/man-pages/man5/proc_loadavg.5.html; loadavg.c header comment (exponentially decaying average of nr_running + nr_uninterruptible); loadavg.h LOAD_FREQ (5-second intervals). Steps 2 and 4, pressure stall information: https://docs.kernel.org/accounting/psi.html (some = share of time at least one task stalled; 10, 60 and 300 second averages). Step 4, MemAvailable: https://docs.kernel.org/filesystems/proc.html (/proc/meminfo). Step 5: https://docs.kernel.org/admin-guide/mm/transhuge.html (defrag values; compact_stall); mm/page_alloc.c (__alloc_pages_direct_compact counts COMPACTSTALL for any large allocation and is a memory stall of the pressure stall information); mm/khugepaged.c (khugepaged allocates huge pages with direct compaction). Step 8: https://docs.kernel.org/networking/scaling.html (receive queues, interrupts, irqbalance); https://docs.kernel.org/admin-guide/sysctl/net.html (netdev_budget, netdev_budget_usecs); net/core/net-procfs.c and net/core/dev.c (third column, time_squeeze); kernel/softirq.c (ksoftirqd); https://man7.org/linux/man-pages/man1/sar.1.html; https://man7.org/linux/man-pages/man1/mpstat.1.html. Step 9: https://man7.org/linux/man-pages/man8/auditctl.8.html (PERFORMANCE TIPS, -s, -b); kernel/audit.c (audit_log_start waits above the backlog limit). Step 10: arch/x86/kernel/cpu/vmware.c (vmware_set_capabilities); arch/x86/kernel/tsc.c, arch/x86/kernel/hpet.c, drivers/clocksource/acpi_pm.c and lib/vdso/gettimeofday.c (only the TSC is read with no system call); kernel/time/clocksource.c (unstable); https://man7.org/linux/man-pages/man7/vdso.7.html'
 corrections: []
 review_notes:
 - 'To check: Section ''Checks, in order'': the order of steps 2 to 10 (CPU, memory, compaction, disk, receive drops, interrupt work, audit rules, clock source) against field practice; step 1 (quantify in Guest OS counters first) is settled.'
