@@ -64,7 +64,7 @@ The model is frozen; we do not train it. We improve the three parts around it, a
 
 ## Reading the flow charts on GitHub
 
-- Each flow file has a Mermaid chart. GitHub draws it in an embedded frame. The model never sees the chart: the harness leaves it out ([`ARCHITECTURE.md`](ARCHITECTURE.md), section Ingest, step 3).
+- Each flow file has a Mermaid chart. GitHub draws it in an embedded frame. What the model reads of a chart: [`ARCHITECTURE.md`](ARCHITECTURE.md), section Ingest, step 3.
 - A browser extension, such as an ad blocker or a file tree add-on, can block that frame. The page then shows "Unable to render rich display" and the chart's source text.
 - The files are valid. To see the chart: refresh, or open the file in a private window with extensions off.
 - Every fact in a chart is also in the numbered steps below it.
