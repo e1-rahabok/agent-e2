@@ -324,6 +324,7 @@ def main():
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_attributions({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_step_citations({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -958,6 +959,39 @@ def check_attributions(docs, bad):
     for path, text, dates in texts:
         for n, line in attribution_problems(text, dates):
             bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
+
+
+STEP_CITATION = re.compile(r"\[`([^`]+)`\]\([^)]*\)(?:,? \(?step (\d+)\b)")
+
+
+def step_citation_problems(doc_id, body, steps_of):
+    """A knowledge file that cites a step of a flow, "[`flow id`](path), step N" or "[`flow id`](path) (step N)", cites a step that exists.
+    On a line that says "Entered from" or "Started from", the cited step also opens the citing flow. `steps_of` maps a flow id to its
+    `steps` data (R-E2-061). Only step numbers are checked: a step order written in other words is a review matter, not a lint one."""
+    out = []
+    for line in body.split('\n'):
+        origin = re.search(r'\b(?:Entered|Started) from\b', line)
+        for m in STEP_CITATION.finditer(line):
+            flow, n = m.group(1), m.group(2)
+            steps = steps_of.get(flow)
+            if not steps:
+                continue
+            step = next((s for s in steps if str(s.get('step')) == n), None)
+            if step is None:
+                out.append(f'cites step {n} of {flow}, which has no step {n}')
+                continue
+            targets = ([step['flow']] if step.get('flow') else []) + [h.get('flow') for h in step.get('handoffs') or []]
+            if origin and origin.start() < m.start() and doc_id not in targets:
+                opens = ', '.join(targets) or 'no flow'
+                out.append(f'says it is entered from step {n} of {flow}, which opens {opens} and not {doc_id}')
+    return out
+
+
+def check_step_citations(docs, bad):
+    steps_of = {i: fm['steps'] for i, (fm, _) in docs.items() if isinstance(fm.get('steps'), list)}
+    for i, (_, body) in docs.items():
+        for msg in step_citation_problems(i, body, steps_of):
+            bad(f'{KB}/{i}.md', msg)
 
 
 COPYING_TITLE = 'Copying Agent E2'

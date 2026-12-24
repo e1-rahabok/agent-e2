@@ -8,10 +8,20 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Active alerts] --> S2[2. Guest OS flows]
+  S1[1. Active alerts] --> S2
+  S1 --> S3
+  subgraph Entry["Checked in parallel"]
+    S2[2. Guest OS flows]
+    S3["3. VM Performance (%)"]
+  end
   S2 --> H5[Windows is slow]
   S2 --> H6[Linux is slow]
-  S2 --> S3["3. VM Performance (%)"]
+  S2 --> S4
+  S2 --> S5
+  S2 --> S6
+  S2 --> S7
+  S2 --> S8
+  S2 --> S9
   S3 --> S4
   S3 --> S5
   S3 --> S6
@@ -41,19 +51,19 @@ flowchart TD
 ```
 
 ## Checks, in order
-Steps 1 to 3 run in order. Steps 4 to 9 are independent: do them in any order and read all their results before step 10. Steps 4 to 7 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 8 and 9 are the other checks of the VM, kept in this file.
+Step 1 comes first. Steps 2 and 3 are independent: do them in any order and read both results before step 4. Steps 4 to 9 are independent: do them in any order and read all their results before step 10. Steps 4 to 7 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 8 and 9 are the other checks of the VM, kept in this file.
 
 1. Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VM, its host and its datastores.
    - Read the alerts before you read the settings. Reason: an alert is a conclusion that the platform has already made.
    - An alert on the VM is a symptom. Its text can name the cause.
-   - Go to → step 2.
+   - Go to → step 2 and → step 3.
 2. Guest OS flows (VirtualMachine).
    - The slowness is checked from the top, and the VM and its Guest OS are one thing to the user. Each Guest OS has a flow of its own.
    - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
    - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
-   - Each of these two flows is a side step. After that flow, continue with step 3 of this flow.
-   - Go to → step 3.
+   - Each of these two flows is a side step. After that flow, read its result together with the result of step 3.
+   - Go to → step 4, → step 5, → step 6, → step 7, → step 8 and → step 9.
 3. VM Performance (%) (VirtualMachine).
    - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](../vm-performance.md). The band shows how bad the VM is.
    - This is the overall monitoring, so it does not end the flow. Find which of its counters makes the score low, and note them. Give the flow of that technology the most attention in steps 4 to 7.
@@ -106,8 +116,8 @@ Steps 1 to 3 run in order. Steps 4 to 9 are independent: do them in any order an
 ## Order rationale
 - The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
 - Alerts come first: they are event based and already analysed, so they are the cheapest way to see the past, and the platform has already reached a conclusion.
-- The Guest OS flows come second, because the user sees the VM and its Guest OS as one thing, and the issue is checked from the top down.
-- VM Performance (%) comes third. It is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
+- The Guest OS flows and VM Performance (%) are two independent checks, read together. An AI runs the checks, so both run at the same time, and both results are needed.
+- VM Performance (%) is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
 - The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version).
 - Known and unknown are split. A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.
 - Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
@@ -152,7 +162,7 @@ steps:
   kind: alarm
   alarm: Alerts and alarms of the VM, its host and its datastores in the window
   object: VirtualMachine
-  then: {otherwise: 2}
+  then: {guest-os: 2, vm: 3}
 - step: 2
   phase: entry
   kind: handoff
@@ -160,7 +170,7 @@ steps:
   relationship: vm-gos
   handoffs:
   - {flow: guest-os/system/troubleshooting/linux-os-slow, relationship: vm-gos}
-  then: {otherwise: 3}
+  then: {cpu: 4, memory: 5, storage: 6, network: 7, tools: 8, hardware: 9}
 - step: 3
   phase: entry
   kind: metric

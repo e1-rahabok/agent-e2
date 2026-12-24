@@ -120,10 +120,7 @@ The author's ruling (2026-12-22): "For the level 2 drawing, where it is per obje
 
 - Given a Level 2 flow of an object
 - When its steps are written
-- Then the first steps determine the problem: each reads one metric, and none reads an event
-- And the metric steps may run in parallel, because the metrics are independent
-- And the steps after them look for the cause: a setting, an event or a property
-- And the last steps are the same for every object type: a search of the object's logs, then a search of the knowledge base for known bugs
+- Then its steps follow the order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, the only page that does
 - And the log files, the keywords and the search terms differ by object type
 
 The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-events-logs-tasks.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-events-logs-tasks.md)): "We classify events into 2: The first one is we know exactly what to search and know their impact. The impact is known and documented. Put these as part of the flow. The second one is a catch all. VMware VCF product changes, and they may add or update events. Human expert is needed to interpret if their impact on performance is real. Put these at the last. Same thing with logs. Make sense?" On the log step of an object with no log: "Yes. Also, vCenter server should have log entries for cluster. I think Folder has no log, only event and task? I'm unsure." On the parallel marker: "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." And: "Other than events, logs, there is also vCenter Tasks and Alerts (vCenter Alarm, VCF Operations Alerts)."
@@ -132,8 +129,7 @@ The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-
 Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
 - The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
 - A vCenter task follows the same split as an event: known impact in the flow, catch-all at the end.
-- The closing order is: catch-all events and tasks, catch-all logs, then the knowledge base.
-- The order of the cause steps after the alerts is: technology flows, what the affected children share, settings and properties, then events, tasks and logs of known impact.
+- The closing order and the order of the cause steps are in [flow-standard.md](../knowledge-rules/flow-standard.md).
 - The rebuilt order of the eight flows is the proposal `proposals/2026-12-22-level-2-rebuilt-step-order.md` in the project files, built on the author's go-ahead (see below).
 - The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
 
@@ -188,11 +184,15 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - And it states each rule as a rule in force, with no date, no name of who ruled it and no quote, and links to these requirements, which hold the sources
 - And the rules check fails a rule file, a template, the plan or the body of a knowledge file that says who ruled something or gives the date of a ruling; any date fails in a rule file or a template, and other dates pass in the plan
 - And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
+- And it is the only page that states the order of the steps; the other rule files, the template and the plan link to it, and a reviewer checks that
+- And the rules check fails a knowledge file that cites a step of a flow, by a link to the flow followed by "step N", when the flow has no step N, or, on a line that says "Entered from" or "Started from", when step N does not open the citing file
 
 Test scenarios:
 - T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
 - T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the requirements and their sources.
 - T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file, and a ruling with its date also fails in the plan; a line on what the author edits, or a step that waits until the author has answered, passes.
+- T-E2-061d (anywhere, automated, written in project/tools/test_rules_check.py): a cited step that does not exist fails the check, and so does an "Entered from" or "Started from" line that cites a step that does not open the citing flow, including a step that opens no flow; a flow with no `steps` data and a citation with no step number pass.
+- T-E2-061e (anywhere, manual review): QA searches the rule files, the template, the plan and the maps for a second statement of the step order and finds none.
 
 ### R-E2-062 A Level 3 flow is named by its object, its technology and "slow"
 
@@ -221,7 +221,7 @@ Milestone: M4.5.
 
 Why: a Level 2 flow opens one technology flow for each technology of its object. Five of those flows did not exist, and five stopped after a few metric checks, with no causes, events, logs or known bugs. The author reviews the facts in one document before reading the charts.
 
-Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams."
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "So Level 3 goes back up to Level 2 and check the logs, event, task? I agree."
 
 - Given the objects VM, ESXi host, cluster and resource pool, and the technologies CPU, memory, storage and network
 - When the technology flows are complete
@@ -229,11 +229,11 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 - And a resource pool has no storage flow and no network flow, because a pool controls CPU and memory only
 - And one note in [project/sources/](../sources) holds the facts from the Internet and the vendor documents: written in Claude's own words, each claim tagged to an entry of its Evidence section with a link, and an article that was read only as a search summary marked as such
 - And each fact that a flow takes from outside the knowledge base is in that note, and the flow names the note in `source.path`
-- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then events, the log and the Broadcom knowledge base. The event step and the log step say that the chance of a hit is low. The knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
-- And a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts, as the author answered for objects without a log (2026-12-22, R-E2-059)
+- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then returns to its Level 2 flow. It has no events, tasks, log or knowledge base step: the Level 2 flow reads them once for all of its technologies (flow-standard.md). The event step and the log step of the Level 2 flow say that the chance of a hit is low. Its knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
+- And the Level 2 flow of a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts (R-E2-059)
 - And a flow takes a threshold only from the catalog; a different number in a source is reported in the note, and the flow does not use it
 - And each Level 2 flow of the ESXi host, cluster and resource pool opens the technology flow of each of its technologies
-- And the four CPU flows keep their steps and their order; Cluster CPU slow and Resource pool CPU slow gain one step, the log, between the events and the knowledge base
+- And the four CPU flows keep their steps and their order, and none has an events, tasks, log or knowledge base step
 
 Test scenarios:
 - T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.
@@ -283,15 +283,16 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts, Guest OS, then the counters.
+Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts first, then the Guest OS and the VM counters in parallel.
 
-Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "Step 2 should be 2 parallel steps: Guest OS and VM."
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then step 1 reads the active alerts, step 2 opens the Windows or the Linux flow, and step 3 reads VM Performance (%) and notes the counters that are bad
-- And steps 4 to 9 run in parallel: CPU, Memory, Storage and Network slow (each is clickable and opens its Level 3 flow, with no separate box), then the other checks of the VM in this file (VMware Tools, Virtual hardware version)
-- And the closing steps follow, the known first, each in its own step, with a documented remediation: 10 known bugs, 11 known vCenter events and tasks, 12 known logs; then 13, the unknown (bugs, events, tasks, logs), which the flow presents to the VMware admin to interpret
+- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 13 steps in all
+- And steps 2 and 3, the Guest OS flows and VM Performance (%), are drawn in one parallel group, and both lead to every step of the parallel checks
+- And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
+- And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
 - And the chart has no box for a Level 3 flow: the step itself opens the flow
 - And the steps data uses the phase `entry` for steps 1 to 3

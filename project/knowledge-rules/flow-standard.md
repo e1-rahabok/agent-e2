@@ -1,6 +1,6 @@
 # Standard of a Level 2 flow
 
-Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers, reviewers and any model that writes or reads a flow. Not indexed. The requirements behind it, with their reasons and sources, are R-E2-055 to R-E2-068 in [flow-structure.md](../requirements/flow-structure.md); this page states the result as one standard and does not replace them.
+Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers, reviewers and any model that writes or reads a flow. Not indexed. This page is the only place that states the order of the steps of a Level 2 flow; every other file links here. The reviewer checks that, since a lint cannot tell a restated order from other text. `rules_check.py` checks structure: each flow's chart, steps and `steps` data agree; each step number that a file cites exists; and a line that says "Entered from" or "Started from" cites a step that opens the citing flow. The requirements behind it, with their reasons and sources, are R-E2-055 to R-E2-068 in [flow-structure.md](../requirements/flow-structure.md); this page states the result as one standard and does not replace them.
 
 A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder. Level 1 is the pillar, here performance management, and its map of how the objects relate ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md)). Every Level 2 flow follows the same shape, so a reader, a model and the lint all know where to look. The Level 3 flows it calls (the technologies) are separate flows.
 
@@ -13,7 +13,7 @@ A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, 
 
 How the levels connect (R-E2-061, R-E2-062):
 - A Level 2 flow is one file. It has one step for each technology of its object, and the step opens the Level 3 flow of that object and technology. VM slow has four: CPU slow, Memory slow, Storage slow and Network slow. The four steps read in parallel, so they are the problem group of the flow.
-- The technology metrics (CPU Ready, disk latency and the like) are read in the first step or steps of the Level 3 flow. A Level 2 flow does not repeat them. A Level 3 flow keeps its own order after them: the causes of that technology, then events, log and knowledge base.
+- The technology metrics (CPU Ready, disk latency and the like) are read in the first step or steps of the Level 3 flow. A Level 2 flow does not repeat them. A Level 3 flow keeps its own order after them: the causes of that technology, one for each step. It has no events, tasks, log or known-bug step. When its steps are done, it returns to its Level 2 flow, which reads the events, tasks, log and known bugs once for all of its technologies (R-E2-068).
 - A metric that is no technology's (VM Performance (%)) stays a problem step of the Level 2 flow. Exception: in VM slow it is a step of the entry phase (R-E2-066, section The rules).
 - A Level 3 flow is named by its object, its technology and "slow", so ESXi CPU slow and VM CPU slow are two flows.
 - Flows of one level may point to each other: Level 2 flows to Level 2 flows, and Level 3 flows to Level 3 flows.
@@ -36,7 +36,9 @@ How the levels connect (R-E2-061, R-E2-062):
 6. A risk is not a cause. Use the measured counter of the window. (Detail: [flows.md](flows.md).)
 7. A step belongs to the object the flow troubleshoots. A check on another object goes to that object's flow. (Detail: [flows.md](flows.md).)
 
-Exception, VM slow (R-E2-066): an `entry` phase comes before the problem phase. It holds the active alerts, the Guest OS flows and VM Performance (%), in that order. The parallel group that follows also holds the other checks of the VM (settings and events of known impact). Its closing steps are the known bugs, the known events and tasks, the known logs, then one step for the unknown (kind `unknown`). The other seven flows keep the three phases and their closing order.
+Exception, VM slow (R-E2-066): an `entry` phase comes before the problem phase. It holds the active alerts first, then two independent steps read together: the Guest OS flows and VM Performance (%). The parallel group that follows also holds the other checks of the VM: VMware Tools and the virtual hardware version. VM Performance (%) is read for the counters that are bad; they show which technology flow needs the most attention, and all four technology flows still run. Its closing steps are the known bugs, the known events and tasks, the known logs, then one step for the unknown (kind `unknown`). The other seven flows keep the three phases and their closing order.
+
+Why VM slow starts with the active alerts: an alert is event based and the platform has already analyzed it, so it is an easier way to check the past. Why the Guest OS flows and VM Performance (%) run in parallel: an AI runs the checks, so both can run at the same time, and both results are needed. Why its four technology steps all run: the counters of VM Performance (%) serve monitoring and are too shallow to troubleshoot with, so they do not choose which technology flow to open.
 
 ## Steps to build the flow of an object
 

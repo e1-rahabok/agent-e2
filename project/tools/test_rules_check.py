@@ -92,6 +92,38 @@ class ReturnLineTest(unittest.TestCase):  # T-E2-068a
         self.assertEqual(rules_check.return_line_problems(self.PARENT, 'text', self.FLOWS), [])
 
 
+class StepCitationTest(unittest.TestCase):  # T-E2-061d
+    STEPS = {'vm/vm-slow': [
+        {'step': 2, 'flow': 'guest/windows', 'handoffs': [{'flow': 'guest/linux'}]},
+        {'step': 3, 'metric': 'VM Performance (%)'},
+        {'step': 4, 'flow': 'tech/vm-cpu'}, {'step': 5, 'flow': 'tech/vm-memory'}, {'step': 6, 'flow': 'tech/vm-storage'},
+        {'step': 7, 'flow': 'tech/vm-network'}]}
+
+    def check(self, doc_id, text):
+        return rules_check.step_citation_problems(doc_id, text, self.STEPS)
+
+    def test_an_origin_line_citing_the_step_that_opens_the_flow_passes(self):
+        self.assertEqual(self.check('guest/linux', 'Started from [`vm/vm-slow`](../vm-slow.md), step 2, or from a folder.'), [])
+        self.assertEqual(self.check('guest/windows', 'Entered from [`vm/vm-slow`](x.md) (step 2), an alert.'), [])
+        self.assertEqual(self.check('tech/vm-memory', 'Entered from [`vm/vm-slow`](x.md) (step 5), an alert.'), [])
+
+    def test_the_four_stale_origin_lines_of_the_old_flows_fail(self):  # as they stood before the step order changed
+        self.assertTrue(self.check('guest/windows', 'Started from [`vm/vm-slow`](x.md), step 7, or from a folder.'))
+        self.assertTrue(self.check('guest/linux', 'Started from [`vm/vm-slow`](x.md), step 7, or from a folder.'))
+        self.assertTrue(self.check('tech/vm-memory', 'Entered from [`vm/vm-slow`](x.md) (step 3), a health check.'))
+        self.assertTrue(self.check('tech/vm-storage', 'Entered from [`vm/vm-slow`](x.md) (step 4), a health check.'))
+
+    def test_a_missing_step_fails_on_any_line(self):
+        self.assertTrue(self.check('a', 'See [`vm/vm-slow`](x.md), step 12.'))
+
+    def test_another_citation_needs_only_an_existing_step(self):
+        self.assertEqual(self.check('a', 'Read [`vm/vm-slow`](x.md), step 4, first.'), [])
+
+    def test_a_flow_with_no_steps_data_and_a_citation_with_no_number_pass(self):
+        self.assertEqual(self.check('a', 'Entered from [`other/flow`](x.md), step 4.'), [])
+        self.assertEqual(self.check('a', 'Entered from [`vm/vm-slow`](x.md) for the order.'), [])
+
+
 class LinkCheckTest(unittest.TestCase):
     """The link search of R-REPO-004 (test T-REPO-004b): no file links to a path that does not exist."""
 
