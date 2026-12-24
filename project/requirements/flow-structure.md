@@ -120,10 +120,7 @@ The author's ruling (2026-12-22): "For the level 2 drawing, where it is per obje
 
 - Given a Level 2 flow of an object
 - When its steps are written
-- Then the first steps determine the problem: each reads one metric, and none reads an event
-- And the metric steps may run in parallel, because the metrics are independent
-- And the steps after them look for the cause: a setting, an event or a property
-- And the last steps are the same for every object type: a search of the object's logs, then a search of the knowledge base for known bugs
+- Then its steps follow the order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, the only page that does
 - And the log files, the keywords and the search terms differ by object type
 
 The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-events-logs-tasks.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-events-logs-tasks.md)): "We classify events into 2: The first one is we know exactly what to search and know their impact. The impact is known and documented. Put these as part of the flow. The second one is a catch all. VMware VCF product changes, and they may add or update events. Human expert is needed to interpret if their impact on performance is real. Put these at the last. Same thing with logs. Make sense?" On the log step of an object with no log: "Yes. Also, vCenter server should have log entries for cluster. I think Folder has no log, only event and task? I'm unsure." On the parallel marker: "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." And: "Other than events, logs, there is also vCenter Tasks and Alerts (vCenter Alarm, VCF Operations Alerts)."
@@ -229,11 +226,11 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 - And a resource pool has no storage flow and no network flow, because a pool controls CPU and memory only
 - And one note in [project/sources/](../sources) holds the facts from the Internet and the vendor documents: written in Claude's own words, each claim tagged to an entry of its Evidence section with a link, and an article that was read only as a search summary marked as such
 - And each fact that a flow takes from outside the knowledge base is in that note, and the flow names the note in `source.path`
-- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then events, the log and the Broadcom knowledge base. The event step and the log step say that the chance of a hit is low. The knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
-- And a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts, as the author answered for objects without a log (2026-12-22, R-E2-059)
+- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then returns to its Level 2 flow. It has no events, tasks, log or knowledge base step: the Level 2 flow reads them once for all of its technologies (flow-standard.md). The event step and the log step of the Level 2 flow say that the chance of a hit is low. Its knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
+- And the Level 2 flow of a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts (R-E2-059)
 - And a flow takes a threshold only from the catalog; a different number in a source is reported in the note, and the flow does not use it
 - And each Level 2 flow of the ESXi host, cluster and resource pool opens the technology flow of each of its technologies
-- And the four CPU flows keep their steps and their order; Cluster CPU slow and Resource pool CPU slow gain one step, the log, between the events and the knowledge base
+- And the four CPU flows keep their steps and their order, and none has an events, tasks, log or knowledge base step
 
 Test scenarios:
 - T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.
@@ -289,9 +286,9 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then step 1 reads the active alerts, step 2 opens the Windows or the Linux flow, and step 3 reads VM Performance (%) and notes the counters that are bad
-- And steps 4 to 9 run in parallel: CPU, Memory, Storage and Network slow (each is clickable and opens its Level 3 flow, with no separate box), then the other checks of the VM in this file (VMware Tools, Virtual hardware version)
-- And the closing steps follow, the known first, each in its own step, with a documented remediation: 10 known bugs, 11 known vCenter events and tasks, 12 known logs; then 13, the unknown (bugs, events, tasks, logs), which the flow presents to the VMware admin to interpret
+- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 13 steps in all
+- And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
+- And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
 - And the chart has no box for a Level 3 flow: the step itself opens the flow
 - And the steps data uses the phase `entry` for steps 1 to 3

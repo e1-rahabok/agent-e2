@@ -324,6 +324,7 @@ def main():
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_attributions({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_one_owner_of_step_order(bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -958,6 +959,25 @@ def check_attributions(docs, bad):
     for path, text, dates in texts:
         for n, line in attribution_problems(text, dates):
             bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
+
+
+STANDARD_FILE = 'project/knowledge-rules/flow-standard.md'
+RESTATED_ORDER = re.compile(r"\b(?:problem|cause|closing) (?:phase|steps?)\b|\bfirst cause step\b|\balerts? first\b|\bfirst steps? (?:determine|measure)\b", re.I)
+
+
+def restated_order_problems(text):
+    """Lines of a rule file or template that restate the step order of a Level 2 flow, which only STANDARD_FILE states (R-E2-061)."""
+    return [(n, line.strip()[:90]) for n, line in enumerate(LINK_TARGET.sub(']', text).split('\n'), 1) if RESTATED_ORDER.search(line)]
+
+
+def check_one_owner_of_step_order(bad):
+    """Rule files and templates link to flow-standard.md for the order of the steps; they do not copy it."""
+    for g in RULE_FILES:
+        for p in sorted(glob.glob(g)):
+            if p.replace('\\', '/') == STANDARD_FILE:
+                continue
+            for n, line in restated_order_problems(open(p, encoding='utf-8').read()):
+                bad(p, f'line {n} restates the step order of a Level 2 flow ("{line}"): link to {STANDARD_FILE}, the only page that states it')
 
 
 COPYING_TITLE = 'Copying Agent E2'

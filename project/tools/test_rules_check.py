@@ -92,6 +92,16 @@ class ReturnLineTest(unittest.TestCase):  # T-E2-068a
         self.assertEqual(rules_check.return_line_problems(self.PARENT, 'text', self.FLOWS), [])
 
 
+class OneOwnerOfStepOrderTest(unittest.TestCase):  # T-E2-061d
+    def test_restated_order_fails(self):
+        for line in ['The first steps determine the problem.', 'Alerts first, then settings.', 'The closing steps are the same.', 'The first cause step is an alarm.']:
+            self.assertTrue(rules_check.restated_order_problems(line), line)
+
+    def test_a_link_and_plain_text_pass(self):
+        self.assertEqual(rules_check.restated_order_problems('The order is in [the standard](flow-standard.md).'), [])
+        self.assertEqual(rules_check.restated_order_problems('A flow has one step for each setting.'), [])
+
+
 class LinkCheckTest(unittest.TestCase):
     """The link search of R-REPO-004 (test T-REPO-004b): no file links to a path that does not exist."""
 
