@@ -7,56 +7,72 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Latency per virtual disk, read and write] -->|high| S2[2. Errors: drops, aborts, resets?]
-  S1 -->|low: storage is not the cause| TV[Users say the VM is slow]
-  S2 --> S3[3. IOPS and outstanding IO]
-  S3 --> S4[4. IOPS limit]
-  S4 --> S5[5. Snapshots]
-  S5 --> S6[6. Virtual adapter and its queue]
-  S6 --> S7[7. LUN IOPS above datastore IOPS?]
-  S7 --> S8[8. Host storage stack]
-  S8 -->|many VMs of one host or datastore| T5["ESXi Storage slow"]
+  subgraph Problem["1. Problem"]
+    S11["1.1 Latency per virtual disk, read and write"]
+  end
+  subgraph Cause["2. Cause"]
+    S21["2.1 Errors: drops, aborts, resets"]
+    S22["2.2 IOPS and outstanding IO"]
+    S23["2.3 IOPS limit"]
+    S24["2.4 Snapshots"]
+    S25["2.5 Virtual adapter and its queue"]
+    S26["2.6 Backing device ratio: LUN IOPS against datastore IOPS"]
+    S27["2.7 Host storage stack"]
+  end
+  S11 -->|high, or high in the Guest OS only| Cause
+  S11 -->|low| TV["Users say the VM is slow"]
+  S27 -->|many VMs of one host or datastore| TE["ESXi Storage slow"]
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
-  click T5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
+  click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
 ```
 
-## Checks, in order
-1. Latency (VirtualMachine).
+## Checks
+Steps such as 2.1 and 2.2 are independent: do them together.
+
+### 1. Problem
+
+1.1 Latency (VirtualMachine).
    - Read VM Disk Latency of each virtual disk. Do not read only the total of the VM. The limit is the row `VirtualMachine/Disk Latency`. See [`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../metrics/virtual-motherboard/disk-latency.md).
    - Read the read latency and the write latency separately. Often only one of them is high. Then examine only that side.
-   - If the latency of every disk is below the first level of its row, storage is not the cause. Return to the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md).
-   - If the latency of a disk is above that level, → step 2.
-2. Errors (VirtualMachine, Datastore).
+   - Read the disk latency in the Guest OS. It includes the wait in the queue of the Guest OS, which VM Disk Latency does not include. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
+   - If the latency of every disk is below the first level of its row, and the disk latency in the Guest OS is low too, storage is not the cause. Return to the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md).
+   - If the latency of a disk is above that level, → phase 2.
+   - If only the disk latency in the Guest OS is high, → phase 2, for the step Virtual adapter and its queue.
+
+### 2. Cause
+Do this phase only when Latency is high on a virtual disk, or high in the Guest OS only. Do all the steps, also when one of them finds a cause. If the latency is high in the Guest OS only, do only Virtual adapter and its queue.
+
+2.1 Errors (VirtualMachine, Datastore).
    - Read the errors of the storage type: the packet loss for IP storage, the dropped frames for FC, and the aborted SCSI commands for block storage. They are signs of contention on a shared datastore.
    - The expected value of bus resets and aborted commands is 0 all the time. Track them at higher-level objects with a super metric (max or sum), and expect a flat line.
-   - Go to → step 3.
-3. IOPS and outstanding IO (VirtualMachine).
+
+2.2 IOPS and outstanding IO (VirtualMachine).
    - Read the IOPS of each virtual disk, which is its IO rate. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md).
    - Read the throughput in VM Disk (device level), which is the data rate of the VM at the device.
-   - Read the outstanding IO and compare it with the latency of step 1. See [`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../metrics/virtual-motherboard/outstanding-io.md).
+   - Read the outstanding IO and compare it with the latency of step 1.1. See [`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../metrics/virtual-motherboard/outstanding-io.md).
    - If the outstanding IO is high and the latency is high, the disk cannot process the IO fast enough.
    - If the latency is high and the IOPS is low, the IO queues in one of the layers.
-   - Go to → step 4.
-4. IOPS limit (VirtualMachine).
+
+2.3 IOPS limit (VirtualMachine).
    - Read the IOPS limit of each virtual disk. A person or a storage policy can set this limit. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
    - If there is a limit and the IOPS stays flat at the limit, the limit is the cause.
    - If the IOPS stays flat at a round number, look for a limit. Reason: a limit holds the IO back while the storage is idle.
-   - Go to → step 5.
-5. Snapshots (VirtualMachine).
+
+2.4 Snapshots (VirtualMachine).
    - Find out if the VM has a snapshot. See [`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md).
    - If only this VM has high latency and it has a snapshot, suspect the snapshot first.
    - Reason: a snapshot adds IO and latency. When it is removed, the VM pauses for short periods. Heavy IO or slow storage makes the pauses longer.
-   - Go to → step 6.
-6. Virtual adapter and its queue (VirtualMachine).
+
+2.5 Virtual adapter and its queue (VirtualMachine).
    - Read the type of the virtual SCSI adapter, and count the busy disks behind each adapter.
    - If the disk latency in the Guest OS is high and the latency of the virtual disk is low, the queue of the adapter is the cause. Use Paravirtual SCSI, and spread the busy disks over several adapters. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
    - Reason: a legacy virtual SCSI adapter has a smaller queue than Paravirtual SCSI, and all the disks behind one adapter share its queue. The IO then waits in the Guest OS, and the ESXi latency does not include this wait. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
-   - Go to → step 7.
-7. Backing device ratio (Datastore).
+
+2.6 Backing device ratio (Datastore).
    - Divide the LUN IOPS by the datastore IOPS.
    - If the result is above 1, the array adds IO of its own: replication or snapshots.
-   - Go to → step 8.
-8. Host storage stack (HostSystem).
+
+2.7 Host storage stack (HostSystem).
    - If many VMs of one host or one datastore have high latency, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md). It splits the latency into kernel latency and device latency.
    - If only this VM has high latency, the host storage stack is not the cause.
 
@@ -64,7 +80,8 @@ Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](.
 
 ## Order rationale
 - Latency per disk first: a VM aggregate hides the one slow disk, and read and write often have different causes.
-- Errors next: drops and aborts are contention with an availability impact, and they explain latency at any load.
+- The steps of phase 2 do not depend on each other. A person who does one step at a time follows the numbers.
+- Errors first among them: drops and aborts are contention with an availability impact, and they explain latency at any load.
 - Consumption after: it tells the VM's own load from a queue elsewhere.
 - The causes on the VM next, one for each step: the limit, the snapshot, the adapter. Paging is a Guest OS check, read in the Guest OS flows. Each is one read on the VM.
 - The array-side ratio before the host stack: IO the VM did not issue explains latency the VM did not cause.
@@ -114,6 +131,6 @@ source:
   path: 'Storage > Architecture > VM Layer > Performance; Backing Device; project/sources/technology-slow-flows.md > Storage: causes at the VM; project/sources/technology-slow-flows.md > Log lines; project/sources/technology-slow-flows.md > Known bug search terms'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'': the order of steps 4 to 8 is Claude''s judgment; no source gives an order.'
+- 'To check: Section ''Checks'': the order of steps 2.3 to 2.7 is Claude''s judgment; no source gives an order.'
 status: draft
 ```
