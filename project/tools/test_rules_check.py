@@ -175,5 +175,60 @@ class DateCheckTest(unittest.TestCase):
         self.assertEqual(rules_check.date_problems("The drawing sets two times."), [])
 
 
+class AttributionCheckTest(unittest.TestCase):
+    """T-E2-061c. The failing lines stood in the rule files."""
+    FAIL = [
+        "  - The author's rule (2026-12-21, R-E2-058): a Level 2 flow is for one instance of its object.",
+        'The box shows the link, and the author ruled on 2026-12-23 that a dotted line is unnecessary.',
+        'No dotted arrow, no legend (the author, 2026-12-23).',
+        "Look for what the affected children share (the author's second ruling).",
+        'The Guest OS is a separate layer. Author correction.',
+        "Claude's reading of it, open to the author's correction:",
+        "This is Claude's recommendation.",
+        'The pillar is named Security, as the author ruled.',
+        "Cluster Risk has no memory consumed row, by the author's decision.",
+        'Decided by the author: solid arrows.', 'Solid arrows, as ruled by the author.', 'Approved by the author.',
+        "The author's decision: solid arrows.", "Solid arrows (author's ruling).", "The layer is separate. Author's correction.",
+        "| VM | A VM has no OS of its own. Author's book. |", "VM CPU slow follows the author's order: consumption, contention.",
+        'The author asked for solid arrows.', 'Per the author, arrows are solid.', "Iwan's rule: solid arrows.", 'Claude decided the order.',
+        "- Claude's reading of the two classes: known events first.", "Claude's reading of it is one step each.",
+        "This order is Claude's own design.", "The closing order and the marker are Claude's design, open to correction.",
+        'Solid arrows (ruling of 2026-12-21).', 'Ruled on 2026-12-21: solid arrows.',
+    ]
+    PASS = [
+        'The author edits the chart; Claude then updates the numbered steps to match.',
+        'When the author corrects a wording mistake, add it here.',
+        'The note waits for the author\'s review of its facts.',
+        "Reference numbers for the author's release decision.",
+        "Needs the author's decision before it enters a milestone.",
+        'To check on a tiered host (author, with the live lab).',
+        'Wait until the author has answered the question.', 'When the author has approved the file, set status: reviewed.',
+        'Leave the line until the author has confirmed the number.', 'If the author said yes in the review, delete the note.',
+        "The author's answers go in the Answer line.", "Copy the author's words into spec/author-input.",
+        "Apply the author's corrections to the file.", "The author's definition of a pillar is the glossary entry.",
+        'Every file must be approved by the author.', "Built, waiting for QA and the author's review: five linked flows.",
+        'Done when the flows are confirmed by the author.',
+        'A Level 2 flow is for one instance of its object (R-E2-058).',
+        '[the record](https://example.com/spec/author-input/2026-12-23-solid-lines-in-flows.md)',
+    ]
+
+    def test_a_line_that_says_who_ruled_fails(self):
+        for line in self.FAIL:
+            with self.subTest(line=line):
+                self.assertEqual(len(rules_check.attribution_problems(line, False)), 1)
+
+    def test_a_line_on_what_the_author_does_passes(self):
+        for line in self.PASS:
+            with self.subTest(line=line):
+                self.assertEqual(rules_check.attribution_problems(line, True), [])
+
+    def test_a_date_fails_in_a_rule_file_only(self):
+        for line in ('The round of 2026-11-16 stays the record.', 'The round of 2026-11-16 answered 291 questions.',
+                     'Release level decided after the round of 2026-11-16.'):
+            with self.subTest(line=line):
+                self.assertEqual(len(rules_check.attribution_problems(line, True)), 1)
+                self.assertEqual(rules_check.attribution_problems(line, False), [])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -55,16 +55,16 @@
   - Capacity → performance is non-linear: as capacity remaining falls, performance holds; below 0% it drops suddenly.
   - Availability impacts capacity: an availability problem, such as a host down, reduces the capacity available. The planned part (the HA host) is already taken out of usable capacity ([`sp5-framework/capacity/supply`](../capacity/supply.md)); an outage beyond the design takes more.
   - Availability impacts performance, above all when it is intermittent: an object flapping between on and off, or a cluster flapping between its passive and active nodes.
-- Below the pillars: configuration impacts inventory and sustainability (the author's slide of the pillar relations).
+- Below the pillars: configuration impacts inventory and sustainability.
 - Security and compliance sit outside the core group: usually another department, with a scope beyond the data centre (building security, work-from-home).
 
-- The drawing is the author's slide, kept as an editable draw.io file: [`images/pillars-of-operations-relationships-diagram.drawio.svg`](../../../images/pillars-of-operations-relationships-diagram.drawio.svg). Position and grouping carry meaning, so no Mermaid chart is drawn for it.
+- The drawing is an editable draw.io file: [`images/pillars-of-operations-relationships-diagram.drawio.svg`](../../../images/pillars-of-operations-relationships-diagram.drawio.svg). Position and grouping carry meaning, so no Mermaid chart is drawn for it.
 - Layout, top panel (the pillars, on a light background): Performance on top; below it Capacity on the left and Value (Cost | Price) on the right; below them Availability on the left and Security on the right.
 - The arrow from Availability to Performance runs as a curve down the left side of the top panel, around Capacity, and enters Performance from the left.
 - Layout, bottom band (not pillars, on a darker background): Inventory on the left and Configuration on the right, level with each other; Sustainability under Configuration.
 - Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Value and Sustainability are not part of it.
 - Inventory gives insight from the movement of the inventory over time. It stays a human-context input and is not a sixth check: VCF Operations does not see the activities in the data center, so it lacks operational context (situational awareness). The AI does not check it.
-- Boxes of the author's slide, with the pillar named Security: Performance, Capacity, Value (Cost | Price), Availability, Security; below them Inventory, Configuration, Sustainability. Configuration is not a pillar and sits below them with Inventory and Sustainability.
+- Boxes: Performance, Capacity, Value (Cost | Price), Availability, Security; below them Inventory, Configuration, Sustainability. Configuration is not a pillar and sits below them with Inventory and Sustainability.
 
 | ID | From | To | Label |
 |---|---|---|---|

@@ -323,6 +323,7 @@ def main():
         bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_attributions({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -910,6 +911,53 @@ def check_dates_in_sentences(docs, bad):
     for i, (_, body) in docs.items():
         for n, text in date_problems(body):
             bad(f'{KB}/{i}.md', f'line {n} has a date inside a sentence ("{text}"): drop it; a ruling and its date live in the workspace\'s spec/author-input')
+
+
+# Who ruled something, or whose reading it is: a history note that a rule or a fact does not need. A sentence on what the author
+# does (edits a chart, reviews a file, answers a question) names a role and passes.
+WHO = r"(?:the author|E1|Iwan(?: Rahabok)?|Claude)"
+RULED = r"(?:ruled|decided|said|answered|approved|ordered|rejected|confirmed|asked for|chose)"
+SOURCE_WORD = r"(?:definition|correction|answer|decision|order|word|book|reading|design|recommendation)s?"
+RULED_BY = re.compile('|'.join([
+    r"\bthe author, \d{4}-\d{2}-\d{2}|\((?:the author|E1)[;,)]|\(author, (?:\d{4}-|Q-)",
+    rf"\b{WHO} (?:has |had )?{RULED}\b",
+    rf"(?<!\bbe )\b(?:ruled|decided|approved|ordered|rejected|requested|asked for) by {WHO}\b",
+    rf"\b(?:per|according to) {WHO}\b",
+    rf"\b(?:author|E1|Iwan|Claude)'s (?:\w+ )?rul(?:e|ing)s?\b",
+    rf"\b(?:author|E1|Iwan|Claude)'s (?:(?:first|second|third|earlier|own) )?{SOURCE_WORD}(?::| ?\(| of (?:\d|the same day))",
+    rf"(?:^|[.;|(])\s*(?:the )?(?:author|E1|Iwan|Claude)'s (?:(?:first|second|third|earlier|own) )?{SOURCE_WORD}\s*(?:[.;,|)]|$)",
+    rf"\b(?:by|is|to) (?:the )?(?:author|E1|Iwan|Claude)'s (?:decision|order|correction|reading|design|recommendation)\b",
+    r"\b(?:has|follows|in) the author's order\b|\bauthor correction\b|\bthe author's (?:first|second|third|earlier) reviews?\b",
+    r"\bClaude's (?:\w+ )?(?:reading|design|recommendation)\b",
+    r"\b(?:ruled|rulings?|decided|approved|ordered)(?: on| of|,|:)? \(?\d{4}-\d{2}-\d{2}\b",
+    r"\b\d{4}-\d{2}-\d{2} rulings?\b",
+]), re.I)
+# "Wait until the author has answered" names a step to wait for, not a ruling.
+CONDITION = re.compile(rf"\b(?:when|until|if|once|after|before|unless|whether) {WHO} (?:has |had )?{RULED}\b", re.I)
+LINK_TARGET = re.compile(r'\]\([^)\s]*\)|https?://\S+|`[^`]*`')
+RULE_FILES = ['project/knowledge-rules/*.md', 'project/templates/*.md']
+
+
+def attribution_problems(text, dates):
+    """Lines that say who ruled something, and with `dates` also lines that hold a date (a link target or code may hold one).
+    Rule: the workspace's writing/README.md, in the paragraph on who ruled it or when. Requirement: R-E2-061."""
+    out = []
+    for n, line in enumerate(text.split('\n'), 1):
+        plain = CONDITION.sub('', LINK_TARGET.sub(']', line).replace('\u2019', "'"))
+        if RULED_BY.search(plain) or (dates and DATE.search(plain)):
+            out.append((n, line.strip()[:90]))
+    return out
+
+
+def check_attributions(docs, bad):
+    """Rule files and templates hold no ruling's author or date; the plan and the body of a knowledge file name no ruling's author and no ruling's date.
+    Any other date passes in the plan, such as a benchmark round's. Requirements, questions and records are not read: they hold the sources."""
+    texts = [(p, open(p, encoding='utf-8').read(), True) for g in RULE_FILES for p in sorted(glob.glob(g))]
+    texts.append(('project/plan.md', open('project/plan.md', encoding='utf-8').read(), False))
+    texts += [(f'{KB}/{i}.md', body, False) for i, (_, body) in docs.items()]
+    for path, text, dates in texts:
+        for n, line in attribution_problems(text, dates):
+            bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
 
 
 COPYING_TITLE = 'Copying Agent E2'

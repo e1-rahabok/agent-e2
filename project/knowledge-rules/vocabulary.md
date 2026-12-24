@@ -24,17 +24,17 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
 | KPI target | KPI baseline (standard expectation) | A target is not reached yet; a KPI is what is maintained as standard. |
 | code (as the actor: "code decides", "code loads") | Agent E2; name the Harness or the LLM only where the design depends on which part does the work | Code can mean the Agent or the Harness. Agent E2 is one program: LLM, Harness and Agent together. |
 | demand overcommit | overcommit (of allocation) | Only allocation can be overcommitted. Demand, usage and utilization are results, not settings. |
-| VM rightsizing | Guest OS sizing (internal, Guest OS counters) or VM footprint (external, vSphere counters) | Two different jobs with two formulas. Author's other book, VM Footprint and Guest OS Sizing. |
-| VM metric (for a Guest OS counter such as Run Queue, Disk Queue, Processor Time) | Guest OS metric | The VM is a virtual motherboard; the Guest OS is a separate layer. Author correction. |
-| virtual machine, thought of as a complete machine | virtual motherboard (VM) | A VM has no OS of its own. Author's book. |
+| VM rightsizing | Guest OS sizing (internal, Guest OS counters) or VM footprint (external, vSphere counters) | Two different jobs with two formulas. |
+| VM metric (for a Guest OS counter such as Run Queue, Disk Queue, Processor Time) | Guest OS metric | The VM is a virtual motherboard; the Guest OS is a separate layer. |
+| virtual machine, thought of as a complete machine | virtual motherboard (VM) | A VM has no OS of its own. |
 | "uses only X% of what it needs" | "is charged X%" or "gets X% of the runtime it demands" | A vCPU is a thread in the scheduler with no intent ([writing.md](writing.md), CPU scheduling language). |
 | object (for vCPU, Guest OS) | instance (vCPU), layer (Guest OS) | vCPU and Guest OS are not vSphere object types. |
 | trap (for a wrong belief or wrong reading) | misconception | In IT infrastructure a trap is an event notification (SNMP trap, a log message an alert traps) or, in CPU virtualization, a hand-over to the hypervisor (trap-and-emulate). Agent E2 does not set traps for other models; it knows the mechanism. |
 | misreading (for the up-front list) | misconception | One concept, one word: the up-front lines are misconceptions promoted from their files. |
 | kind (as a field name) | retriever_guide | "kind" does not say what the field is for. |
 | Planning parameter (for a metric Agent E2 computes) | metric | A value Agent E2 computes is a metric like any other and needs no other name. Its name and its unit are separate parts ([`sp5-framework/observability/naming-patterns`](../../ai-knowledge/sp5-framework/observability/naming-patterns.md), section Six parts of a metric). |
-| Utilization (ESXi CPU, when threads are meant) | Thread Utilization | Plain "Utilization" is easily confused with Core Utilization. Author correction, Q-E2-008. |
-| Peak CPU Queue (the VCF Operations metric) | Peak vCPU Queue: Guest\|Peak vCPU Queue within collection cycle | The value is per vCPU. CPU and vCPU differ by the whole vCPU count on a large VM. Author correction (Q-E2-232). |
+| Utilization (ESXi CPU, when threads are meant) | Thread Utilization | Plain "Utilization" is easily confused with Core Utilization (Q-E2-008). |
+| Peak CPU Queue (the VCF Operations metric) | Peak vCPU Queue: Guest\|Peak vCPU Queue within collection cycle | The value is per vCPU. CPU and vCPU differ by the whole vCPU count on a large VM (Q-E2-232). |
 | architecture (for settings) | configuration | Architecture means the big picture, not individual settings. |
 | interpretation (as a folder) | troubleshooting | Interpretation is the purpose of every metric file. |
 | foundations (as a folder) | a name for what the folder holds: observability, architecture | The content was neither basic (Level 100-200) nor lower stack; the word said nothing. |
