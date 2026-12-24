@@ -64,3 +64,4 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
 - A step's box starts with the step key: `S1[1. VM CPU Ready above threshold?]`, or `Sa[a. Ballooning]` in a flow with lettered steps. Boxes without a key are outcomes or other flows. Step keys tie the chart to the text.
 - Keep each flowchart to about 15 nodes. Split a larger flow into linked flow files.
 - draw.io is not the master: lint cannot read its XML (mostly layout and style; compressed files are unreadable). A draw.io flow of the author's is converted to Mermaid, and the Mermaid chart is edited from then on.
+- Why flows are Mermaid and infographics are linked draw.io SVGs: the workspace's [diagram formats](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/method/conversions.md#diagram-formats).
