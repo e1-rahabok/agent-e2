@@ -338,3 +338,25 @@ Test scenarios:
 - T-E2-068a (anywhere, automated by test_rules_check.py): the rules check fails a Level 3 flow with no return line, with two, or with a line that names another Level 3 flow.
 - T-E2-068c (anywhere, automated by test_rules_check.py): the rules check fails a return line that names another step than the one after the parent's parallel group.
 - T-E2-068b (anywhere, manual by QA): read the 14 Level 3 flows; each line names its own object's Level 2 flow and the step that follows that flow's parallel group.
+
+
+### R-E2-069 Each Level 1 box opens its Level 2 flow
+
+Milestone: M4.5.
+
+Why: the reader of the Level 1 chart picks an object and goes to its flow from the box, the way a Level 2 box opens its Level 3 flow. The list under the chart names the flows, and a reader of the chart does not see it.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-level-1-boxes-open-level-2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-level-1-boxes-open-level-2.md): "Shouldn't the box on Level 1 links to the corresponding files in Level 2. The box on Level 2 already connects to Level 3."
+
+- Given the Level 1 file of a pillar
+- When its Mermaid chart is read on GitHub
+- Then each box with one Level 2 flow has a click line that opens that flow's file on GitHub, in the form that a Level 2 chart uses for its Level 3 flows
+- And a box with several Level 2 flows opens the section Next flow of each box, which links each of them, because a Mermaid box holds one link
+- And a box with no Level 2 flow has no click line
+- And the boxes, arrows and labels of the chart do not change
+- And the lint fails when the click lines and the section Next flow of each box differ
+
+Test scenarios:
+- T-E2-069a (anywhere, automated, written in project/tools/test_pillar_map.py): nine boxes of the performance chart have a click line, four have none, and every file a click line names exists.
+- T-E2-069b (anywhere, automated, written in project/tools/test_pillar_map.py): a missing click line, a click line to another flow, a click line on a box with no flow, two click lines on one box and a click line in another form each fail the check.
+- T-E2-069c (anywhere, manual by QA): open the Level 1 file on GitHub, click each of the nine boxes, and read the title of the page that opens.

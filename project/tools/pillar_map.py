@@ -2,7 +2,8 @@
 
 A relationship has an id (the id of its from box, a hyphen, the id of its to box), a from box, a to box and the question.
 This check fails when the chart, the table and the `relationships` list of the Metadata differ, and when the `nodes` list
-differs from the boxes of the chart. A flow's hand-off names a relationship id; project/tools/flow_steps.py reads them from here.
+differs from the boxes of the chart. It also fails when the click lines of the chart differ from the section "Next flow of each
+box" (R-E2-069). A flow's hand-off names a relationship id; project/tools/flow_steps.py reads them from here.
 
 Run: python3 project/tools/pillar_map.py   (rules_check.py runs the same check)
 """
@@ -18,6 +19,12 @@ NODE = re.compile(r'^\s+(\w+)\["<b>(.*?)</b>', re.M)
 ARROW = re.compile(r'^\s+(\w+) -->(?:\|"(.*?)"\|)? (\w+)\s*$', re.M)
 LINK_STYLE = re.compile(r'^\s+linkStyle ([\d,]+) stroke:#c62828', re.M)
 TABLE_ROW = re.compile(r'^\| `([^`]+)` \| (.*?) \| (.*?) \| (.*?) \| (yes|no) \|$', re.M)
+CLICK = re.compile(r'^\s+click (\w+) "([^"]*)" "[^"]+" _blank\s*$', re.M)
+ANY_CLICK = re.compile(r'^\s*click\b', re.M)
+NEXT_FLOW = 'Next flow of each box'
+FLOW_LINE = re.compile(r'^- ([^:\n]+): (.*)$', re.M)
+FLOW_LINK = re.compile(r'\[`([^`]+)`\]\(')
+BLOB = 'https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/'
 FIELDS = ('id', 'from', 'to', 'question', 'host_only')
 
 
@@ -36,6 +43,38 @@ def chart_arrows(chart):
     arrows = ARROW.findall(chart)
     red = {int(i) for m in LINK_STYLE.findall(chart) for i in m.split(',')}
     return [(a, b, q, i in red) for i, (a, q, b) in enumerate(arrows)]
+
+
+def next_flows(body):
+    """{box name: [flow ids]} of the section Next flow of each box; a box with no flow is absent."""
+    m = re.search(rf'^## {NEXT_FLOW}\n(.*?)(?=^## |\Z)', body, re.S | re.M)
+    if not m:
+        return None
+    return {name: ids for name, text in FLOW_LINE.findall(m.group(1)) if (ids := FLOW_LINK.findall(text))}
+
+
+def click_problems(meta, body, chart, nodes):
+    """A box with one Level 2 flow opens it, a box with several opens the section that lists them, any other box opens nothing."""
+    flows = next_flows(body)
+    if flows is None:
+        return [f'the Level 1 file has no section {NEXT_FLOW}']
+    out = [f'the section {NEXT_FLOW} names {n}, which is not a box of the chart' for n in sorted(set(flows) - set(nodes.values()))]
+    section = f'{BLOB}{meta.get("id")}.md#{NEXT_FLOW.lower().replace(" ", "-")}'
+    want = {k: f'{BLOB}{flows[n][0]}.md' if len(flows[n]) == 1 else section for k, n in nodes.items() if n in flows}
+    lines = CLICK.findall(chart)
+    if len(lines) != len(ANY_CLICK.findall(chart)):
+        out.append('a click line of the chart is not written as: click <box id> "<address>" "<title>" _blank')
+    got = dict(lines)
+    if len(got) != len(lines):
+        out.append('a box of the chart has two click lines')
+    for k in sorted(set(want) - set(got)):
+        out.append(f'box {k} has a Level 2 flow and no click line in the chart')
+    for k in sorted(set(got) - set(want)):
+        out.append(f'chart box {k} has a click line, but the section {NEXT_FLOW} names no flow for it')
+    for k in sorted(set(want) & set(got)):
+        if want[k] != got[k]:
+            out.append(f'box {k} opens {got[k]} and must open {want[k]}')
+    return out
 
 
 def level_1_id(pillar):
@@ -96,7 +135,7 @@ def problems(meta, body):
         got = (f, t.removesuffix(' (loop)'), q, h)
         if want != got:
             out.append(f'row {i} of the Relationships table reads {got} and the list says {want}')
-    return out
+    return out + click_problems(meta, body, chart, nodes)
 
 
 def main():
