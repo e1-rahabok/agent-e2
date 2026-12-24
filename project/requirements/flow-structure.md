@@ -185,13 +185,13 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - And the rules check fails a rule file, a template, the plan or the body of a knowledge file that says who ruled something or gives the date of a ruling; any date fails in a rule file or a template, and other dates pass in the plan
 - And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
 - And it is the only page that states the order of the steps; the other rule files, the template and the plan link to it, and a reviewer checks that
-- And the rules check fails a knowledge file that cites a step of a flow, by a link to the flow followed by "step N", when the flow has no step N or when step N opens another flow than the citing file
+- And the rules check fails a knowledge file that cites a step of a flow, by a link to the flow followed by "step N", when the flow has no step N, or, on a line that says "Entered from" or "Started from", when step N does not open the citing file
 
 Test scenarios:
 - T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
 - T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the requirements and their sources.
 - T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file, and a ruling with its date also fails in the plan; a line on what the author edits, or a step that waits until the author has answered, passes.
-- T-E2-061d (anywhere, automated, written in project/tools/test_rules_check.py): a cited step that does not exist, or that opens another flow, fails the check; a flow with no `steps` data and a citation with no step number pass.
+- T-E2-061d (anywhere, automated, written in project/tools/test_rules_check.py): a cited step that does not exist fails the check, and so does an "Entered from" or "Started from" line that cites a step that does not open the citing flow, including a step that opens no flow; a flow with no `steps` data and a citation with no step number pass.
 - T-E2-061e (anywhere, manual review): QA searches the rule files, the template, the plan and the maps for a second statement of the step order and finds none.
 
 ### R-E2-062 A Level 3 flow is named by its object, its technology and "slow"
