@@ -374,7 +374,7 @@ Milestone: M4.
 
 Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flow read only waits, so an administrator could finish it and never learn that VBS was on. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
 
-Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."; and in [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "I agree", to a list whose third item adds VBS to the Windows configuration review.
 
 - Given the flow Windows is slow
 - When its chart and numbered steps are read
@@ -384,6 +384,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the step says that VBS that is on is a possible cause and no proof, says how to prove it, and gives no figure for the slowdown
 - And the step gives the order to turn VBS off: in Windows first, then in vSphere, with the security team's decision
 - And each fact names its Broadcom or Microsoft document in the metadata of the file
+- And the Guest OS configuration review lists VBS as a setting to check and links the flow for the steps
 - And Linux slow does not change
 
 Test scenarios:
@@ -391,6 +392,67 @@ Test scenarios:
 - T-E2-070b (anywhere, manual by QA): QA compares each fact of the step with the Broadcom and Microsoft documents, and finds no figure for the slowdown.
 - T-E2-070c (anywhere, a fresh reader): the reader follows the step for each combination of the two readings without a guess.
 - T-E2-070d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+
+### R-E2-072 Windows slow finds a delay in a file filter driver
+
+Milestone: M4.
+
+Why: an antivirus or backup product puts a file filter driver above the point where Windows collects its disk counters. The disk step said that a high Avg. Disk sec/Transfer points to a filter driver, which is wrong: that counter cannot see the delay. A reader who followed the step blamed the wrong part, or found nothing.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "Add to Windows slow. Fix the wrong place." and "Fix Agent E2".
+
+- Given the flow Windows is slow
+- When its disk step finds a high Avg. Disk sec/Transfer and a low virtual disk latency of the VM
+- Then the step places the wait between the partition manager and the virtual disk, and names no filter driver, antivirus or application as the cause
+- And one later step, before the verdict, checks file filter drivers: the sign is that the application reports slow IO while the Windows disk counters look normal
+- And that step lists the filter drivers with `fltmc instances`, and says how to prove which one is the cause
+- And it does not tell the reader to turn the antivirus off in production
+- And the file on the Windows storage path shows the filter drivers above the partition manager
+
+Test scenarios:
+- T-E2-072a (anywhere, automated, written in project/tools/test_windows_slow.py): the check fails when the disk step names a filter driver or the antivirus as the reason for a high Avg. Disk sec/Transfer, when the filter driver step is missing or on no path to the verdict, or when it lacks the command.
+- T-E2-072b (anywhere, manual by QA): QA compares each fact with the Microsoft documents that the files name.
+- T-E2-072c (anywhere, manual by QA): QA searches the knowledge files and the benchmark questions for the old sign, and finds none.
+
+
+### R-E2-073 Windows slow checks a large cache flush on a file server
+
+Milestone: M4.
+
+Why: Microsoft states that a file server can slow down while it receives heavy writes from remote clients, because Windows then writes a large amount of cached data to disk at once. The flow had no step for it. No source was found for the same claim on standby pages, so the flow does not make that claim.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "Add only the large cache flush."
+
+- Given the flow Windows is slow
+- When its steps are read
+- Then one step, before the verdict, checks the large cache flush, and says that it applies to a file server that receives writes from remote clients
+- And the step separates Windows Server 2016 and later from earlier versions
+- And the limit and the registry value stand once, in the file on Windows memory, with the Microsoft document as source
+- And no file says that a flush of standby pages slows Windows
+
+Test scenarios:
+- T-E2-073a (anywhere, automated, written in project/tools/test_windows_slow.py): the check fails when the step is missing, when it is on no path to the verdict, or when it does not name the file server.
+- T-E2-073b (anywhere, manual by QA): QA compares each fact and number with the Microsoft document.
+
+
+### R-E2-074 The Guest OS CPU flow gives Microsoft's limits for driver work
+
+Milestone: M4.
+
+Why: driver work in Windows (deferred procedure calls, DPC) stops every thread on its processor while it runs. The flow told the reader to read % DPC Time and % Interrupt Time and gave no limit, so the reader could not tell a high value from a normal one.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "Add as extra reference in Windows CPU slow."
+
+- Given the flow Guest OS CPU queue is high
+- When a reader follows its in-guest cause step on Windows
+- Then the step says that a DPC blocks the threads of its processor, and links the file that holds Microsoft's limits
+- And the limits for % DPC Time and % Interrupt Time and the guideline for the length of one DPC stand once, in the file on the processor counters, each with its Microsoft document
+- And the steps, their order and the Linux text of the flow do not change
+
+Test scenarios:
+- T-E2-074a (anywhere, manual by QA): QA compares each limit with the Microsoft documents.
+- T-E2-074b (anywhere, automated by the rules check): the chart, the steps and the links of the flow agree.
 
 
 ### R-E2-071 VM slow checks EVC, Fault Tolerance and a disk extension, and Cluster slow checks EVC
