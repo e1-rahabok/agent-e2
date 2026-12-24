@@ -242,5 +242,61 @@ class PhaseTest(unittest.TestCase):  # T-E2-059b, T-E2-060a
         self.fails_with(s, 'phase "None"')
 
 
+class VmSlowEntryTest(unittest.TestCase):  # T-E2-066c
+    WINDOWS, LINUX = 'guest-os/system/troubleshooting/ms-windows-slow', 'guest-os/system/troubleshooting/linux-os-slow'
+
+    def setUp(self):
+        self.steps = [
+            {'step': 1, 'phase': 'entry', 'kind': 'alarm', 'then': {'guest-os': 2, 'vm': 3}},
+            {'step': 2, 'phase': 'entry', 'kind': 'handoff', 'flow': self.WINDOWS, 'handoffs': [{'flow': self.LINUX}], 'then': {'result': 'end'}},
+            {'step': 3, 'phase': 'entry', 'kind': 'metric', 'then': {'cpu': 4, 'tools': 5}},
+            {'step': 4, 'phase': 'problem', 'kind': 'handoff', 'flow': 'vm-cpu-slow', 'then': {'done': 6}},
+            {'step': 5, 'phase': 'problem', 'kind': 'setting', 'then': {'done': 6}},
+            {'step': 6, 'phase': 'closing', 'kind': 'known-bug', 'then': {'otherwise': 'end'}},
+        ]
+
+    def fails_with(self, words):
+        found = flow_steps.vm_slow_entry_problems(flow_steps.VM_SLOW, self.steps)
+        self.assertTrue(any(words in m for m in found), found)
+
+    def test_guest_os_step_that_opens_the_two_flows_passes(self):
+        self.assertEqual(flow_steps.vm_slow_entry_problems(flow_steps.VM_SLOW, self.steps), [])
+
+    def test_guest_os_step_leads_to_no_step(self):
+        for step in (4, 5, 6):
+            self.steps[1]['then'] = {'result': 'end', 'other': step}
+            self.fails_with(f'leads to step {step}')
+
+    def test_guest_os_step_opens_no_third_flow(self):
+        self.steps[1]['handoffs'].append({'flow': 'vm-cpu-slow'})
+        self.fails_with('no other')
+
+    def test_guest_os_step_opens_both_flows(self):
+        self.steps[1]['handoffs'] = []
+        self.fails_with('the Windows and the Linux flow')
+
+    def test_guest_os_step_is_present(self):
+        del self.steps[1]
+        self.fails_with('one Guest OS step')
+
+    def test_vm_performance_leads_to_every_parallel_step(self):
+        self.steps[2]['then'] = {'cpu': 4}
+        self.fails_with('every step of the parallel group')
+
+    def test_vm_performance_is_present(self):
+        del self.steps[2]
+        self.fails_with('VM Performance (%) in its entry phase')
+
+    def test_other_flows_are_not_checked(self):
+        self.steps[1]['then'] = {'cpu': 4}
+        self.assertEqual(flow_steps.vm_slow_entry_problems('vm-flow', self.steps), [])
+
+    def test_the_check_runs_in_the_lint(self):  # problems() calls it, so rules_check.py fails too
+        self.steps[1]['then'] = {'cpu': 4}
+        ctx = {'flows': {}, 'level1': {}, 'rows': set(), 'titles': set()}
+        found = flow_steps.problems(flow_steps.VM_SLOW, {'steps': self.steps}, [], set(), set(), ctx)
+        self.assertTrue(any('separate realm' in m for m in found), found)
+
+
 if __name__ == '__main__':
     unittest.main()
