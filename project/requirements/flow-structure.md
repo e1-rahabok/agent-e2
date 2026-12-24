@@ -541,7 +541,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the step stands after the measured waits, on every path
 
 Test scenarios:
-- T-E2-077a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the step is missing, when a path goes round it, when the system time or the list of rules is missing, or when the security team is missing.
+- T-E2-077a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the step is missing, when it does not follow the step on network interrupt work, the last of the measured waits, when a path goes round it, when the system time or the list of rules is missing, or when the security team is missing.
 - T-E2-077b (anywhere, manual by QA): QA compares each fact with the manual pages of auditctl and mpstat.
 
 

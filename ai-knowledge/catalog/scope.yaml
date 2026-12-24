@@ -61,6 +61,8 @@ answered_with_flow:
     examples:
       - top shows a high load average on app02. Is ESXi starving it?
       - iostat shows high await on our Linux VM. What next?
+      - ksoftirqd uses all of one vCPU on our Linux VM and the other vCPUs are idle. Why?
+      - Our Linux database stalls and compact_stall keeps rising, but nothing swaps. Is it memory?
 
   - id: cluster-slow
     question: Several VMs of one cluster are slow in the same window, with or without contention, or Cluster Performance (%) is yellow or worse.
