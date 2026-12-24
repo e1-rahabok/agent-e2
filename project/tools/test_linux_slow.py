@@ -26,7 +26,7 @@ CAUSES = {
     'Audit rules': ['%sys', 'auditctl -l', 'no proof', 'security team'],
     'Clock source': ['current_clocksource', '`tsc`', 'unstable', ESXI],
 }
-AFTER = {'Huge page compaction': 'Memory', 'Network interrupt work': 'Network receive drops'}
+AFTER = {'Huge page compaction': 'Memory', 'Network interrupt work': 'Network receive drops', 'Audit rules': 'Network interrupt work'}
 
 
 def read(flow):
@@ -128,7 +128,19 @@ class LinuxSlow(unittest.TestCase):
     def test_order(self):
         self.broken('4. Memory (Guest OS).', '4. Other (Guest OS).', 'step Huge page compaction follows Other')
         self.broken('7. Network receive drops (Guest OS).', '7. Other (Guest OS).', 'step Network interrupt work follows Other')
+        self.broken('8. Network interrupt work (Guest OS).', '8. Other (Guest OS).', 'step Audit rules follows Other')
         self.broken('11. Verdict.', '11. Setting (Guest OS).\n12. Verdict.', 'the clock source is not the last step before the verdict')
+
+    def test_audit_rules_before_the_waits(self):
+        """T-E2-077a: the audit step moved before the disk step, with the steps numbered again."""
+        head, rest = self.text.split('## Checks, in order\n', 1)
+        tail = rest.split('\n## ', 1)[1]
+        found = steps(self.text)
+        audit = next(s for s in found if s[1] == 'Audit rules')
+        found.remove(audit)
+        found.insert(next(i for i, s in enumerate(found) if s[1] == 'Disk'), audit)
+        body = '\n'.join(re.sub(r'^\d+', str(i), text) for i, (_, _, text) in enumerate(found, 1))
+        self.assertIn('step Audit rules follows Huge page compaction', linux_problems(f'{head}## Checks, in order\n{body}\n## {tail}'))
 
     def test_io_uring(self):
         for name in ('io_uring', 'IO_URING', 'io-uring'):

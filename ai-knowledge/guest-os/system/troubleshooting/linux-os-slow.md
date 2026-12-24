@@ -131,9 +131,9 @@ flowchart TD
 - Verdict last: only after every Linux queue is read can the wait be placed inside or below Linux.
 
 ## Interpretation
-- Load average high, vCPUs idle → tasks wait for IO (state D): step 6, not more vCPUs.
+- Load average high, vCPUs idle → tasks wait for IO (state D): step 6. More vCPUs do not help.
 - Memory pressure (`avg10` of the `some` line) above 0 with no swap → compaction, page cache that Linux frees or page cache that Linux reads back: step 5 checks the compaction.
-- One vCPU full of `%soft`, the other vCPUs idle → received packets on one vCPU: step 8, not more vCPUs.
+- One vCPU full of `%soft`, the other vCPUs idle → received packets on one vCPU: step 8. More vCPUs alone do not help, because the packets stay on that vCPU until their receive queues are spread.
 - Disk wait high in Linux, VM disk latency good → the delay is real for the application, but invisible to vSphere.
 - Clock source `tsc`, and an application that reads the time often is still slow → the ESXi host can have stopped using its own TSC. Linux cannot see it. It is a check of the host, in the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md), step 11.
 - Nothing high in Linux, users still slow → the VM, or a dependency outside the VM: continue in vm-slow.
