@@ -5,7 +5,7 @@
 - Example: the VMM layer tries to do something and is blocked.
 - Part of Wait. Contention for the guest: the guest experiences a freeze.
 - Called VM Wait in parts of VCF Operations and in older documents. Earlier named IO Wait by mistake.
-- Relevance for operations: performance troubleshooting only. When a VM is slow, read it beside Ready, Co-stop and Overlap ([`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../troubleshooting/vm-cpu-slow.md), step 2). When it is high, open [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](../../troubleshooting/vm-other-wait-high.md). Not in the VM KPI, because idle VMs can show it without waiting (section Known issue).
+- Relevance for operations: performance troubleshooting only. When a VM is slow, read it beside Ready, Co-stop and Overlap ([`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../troubleshooting/vm-cpu-slow.md), step 1.2). When it is high, open [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](../../troubleshooting/vm-other-wait-high.md). Not in the VM KPI, because idle VMs can show it without waiting (section Known issue).
 
 ## Formula (VCF Operations)
 ```text

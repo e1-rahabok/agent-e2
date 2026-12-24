@@ -152,6 +152,20 @@ class DottedFlowTest(unittest.TestCase):
         self.assertTrue(any('in every case' in m for m in check(text)))
         self.assertEqual(check(text.replace('Do this phase only when Contention finds a metric that is not green.', 'Do this phase in every case.')), [])
 
+    def test_arrow_to_an_object_with_no_relationship(self):
+        chart = flow_numbers.Chart(rules_check.MERMAID_BLOCK.findall(FLOW)[0])
+        self.assertEqual(flow_numbers.relationship_problems('x/vm-cpu', chart, {('vm', 'esxi')}), [])
+        self.assertEqual(flow_numbers.relationship_problems('x/vm-cpu', chart, {('esxi', 'vm')}), [])
+        self.assertEqual(flow_numbers.relationship_problems('x/esxi-memory', chart, set()), [])  # one object
+        self.assertIn('no relationship between cluster and esxi', flow_numbers.relationship_problems('x/cluster-cpu', chart, {('vm', 'esxi')})[0])
+        self.assertIn('unknown', flow_numbers.relationship_problems('x/rack-slow', chart, set())[0])
+        self.assertEqual(flow_numbers.object_of('vsphere/object-types/vm-folder/vm-folder-slow'), 'folder')
+
+    def test_the_first_lines_name_steps_that_exist(self):
+        old = 'Steps of one phase are independent.'
+        self.assertEqual(check(FLOW.replace(old, 'Steps such as 2.1 and 2.2 are independent.')), [])
+        self.assertIn('name step 2.3', check(FLOW.replace(old, 'Steps such as 2.1 and 2.3 are independent.'))[0])
+
     def test_the_two_forms_do_not_mix(self):
         self.fails('2.1 Limit (V', '2. Limit (V', 'does not mix')
 

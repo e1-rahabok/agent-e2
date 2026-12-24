@@ -1103,10 +1103,16 @@ def check_flows(docs, bad, flag=lambda path, msg: None):
                 bad(f'{KB}/{i}.md', msg)
             for msg in flow_steps.vm_slow_chart_problems(i, meta['steps'], charts[0] if charts else ''):
                 bad(f'{KB}/{i}.md', msg)
+    import pillar_map
+    pairs = {(r['from'], r['to']) for fm in ctx['level1'].values() for r in pillar_map.relationships(fm or {}).values()}
     next_step = {i: step_after_parallel(docs[i][0], flow_executor.steps_of(flow_docs[i])) for i in flow_executor.flow_ids(flow_docs)}
     for i in flow_executor.flow_ids(flow_docs):
         for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), flow_executor.names_of(flow_docs), i, flow_executor.phases_of(flow_docs[i])):
             bad(f'{KB}/{i}.md', msg)
+        if flow_executor.is_dotted(flow_executor.steps_of(flow_docs[i])):
+            charts = [c for c in MERMAID_BLOCK.findall(docs[i][1]) if re.match(r'\s*(flowchart|graph)\b', c)]
+            for msg in flow_numbers.relationship_problems(i, flow_numbers.Chart(charts[0]), pairs) if charts and ctx['level1'] else ():
+                bad(f'{KB}/{i}.md', msg)
         for msg in flow_numbers.flags(flow_executor.steps_of(flow_docs[i])):
             flag(f'{KB}/{i}.md', msg)
         for msg in flow_steps.guest_os_reopen_problems(i, flow_executor.steps_of(flow_docs[i])):
@@ -1231,7 +1237,8 @@ def flow_chart_problems(text, steps, flows=None, flow_id=None, phases=()):
     if any('.' in k for k, _ in steps):
         import flow_numbers
         m = FLOW_CHECKS.search(text)
-        return flow_numbers.line_problems(text[m.end():].split('\n## ', 1)[0] if m else '') + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {})
+        checks = text[m.end():].split('\n## ', 1)[0] if m else ''
+        return flow_numbers.line_problems(checks) + flow_numbers.intro_problems(checks, {k for k, _ in steps}, flows or {}) + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {})
     edges, boxes = chart_edges(charts[0])
     keys = [k.lower() for k, _ in steps]
     out = []
