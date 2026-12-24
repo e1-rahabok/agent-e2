@@ -116,7 +116,7 @@ Step 1 comes first. Steps 2 and 3 are independent: do them in any order and read
 ## Order rationale
 - The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
 - Alerts come first: they are event based and already analysed, so they are the cheapest way to see the past, and the platform has already reached a conclusion.
-- The Guest OS flows and VM Performance (%) are two independent checks, read together. Neither result needs the other, and both are read before the issue goes back to the application team.
+- The Guest OS flows and VM Performance (%) are two independent checks, read together. An AI runs the checks, so both run at the same time, and both results are needed.
 - VM Performance (%) is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
 - The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version).
 - Known and unknown are split. A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.

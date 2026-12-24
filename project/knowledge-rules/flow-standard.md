@@ -38,7 +38,7 @@ How the levels connect (R-E2-061, R-E2-062):
 
 Exception, VM slow (R-E2-066): an `entry` phase comes before the problem phase. It holds the active alerts first, then two independent steps read together: the Guest OS flows and VM Performance (%). The parallel group that follows also holds the other checks of the VM: VMware Tools and the virtual hardware version. VM Performance (%) is read for the counters that are bad; they show which technology flow needs the most attention, and all four technology flows still run. Its closing steps are the known bugs, the known events and tasks, the known logs, then one step for the unknown (kind `unknown`). The other seven flows keep the three phases and their closing order.
 
-Why VM slow starts with the active alerts: an alert is event based and the platform has already analyzed it, so it is an easier way to check the past. Design rationale for running the Guest OS flows and VM Performance (%) in parallel: neither result needs the other, and both are read before the issue goes back to the application team. Why its four technology steps all run: the counters of VM Performance (%) serve monitoring and are too shallow to troubleshoot with, so they do not choose which technology flow to open.
+Why VM slow starts with the active alerts: an alert is event based and the platform has already analyzed it, so it is an easier way to check the past. Why the Guest OS flows and VM Performance (%) run in parallel: an AI runs the checks, so both can run at the same time, and both results are needed. Why its four technology steps all run: the counters of VM Performance (%) serve monitoring and are too shallow to troubleshoot with, so they do not choose which technology flow to open.
 
 ## Steps to build the flow of an object
 
