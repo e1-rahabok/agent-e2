@@ -2979,4 +2979,17 @@ On the file https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vspher
 - Recommended: yes.
 - Answer: Author (2026-11-16): 1 Mbps = 128 KBps (a megabit is 2^20 bits, a KB is 1,024 bytes). The small variation in the lab (130 to 134) is a collection issue, not a major problem. Applied: [network-units-vs-vsphere-client](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/tools/esxtop/network-units-vs-vsphere-client.md) now gives 1 Mbps = 128 KBps; the misconception line now reads "vCenter shows 128 times the number esxtop shows, so one tool is wrong" (the earlier 125 wording had the direction reversed); the units differ, and neither tool is wrong. The 125 decimal reading and the open megabit question are removed from review_notes.
 
-- None yet. Earlier resolved questions are recorded in each file's `review_notes`.
+### Q-E2-275 · Performance > VM CPU slow · Cores or threads for the VM size check
+
+- Files: [VM CPU slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), step 2.3; [VM size](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/vm-size.md), section Size per class; [NUMA](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/concepts/numa.md), the table row of the wide VM.
+- Now: the files use different units.
+  - L3 domain (an EPYC CCD or a Xeon compute tile), VM CPU slow: "Compare the vCPU count with the physical threads of one domain of the host. Do not count the cores." This is your ruling of 2026-12-23.
+  - L3 domain, VM size: "counted in vCPUs against the physical cores of one CPU building block: an AMD EPYC CCD or an Intel Xeon compute tile. Cores, not threads". This is the opposite unit for the same boundary.
+  - NUMA node, both NUMA ("vCPUs > cores per physical NUMA node") and VM size: cores. Performance Best Practices for VMware vSphere 9.1, pages 29 to 30, also counts cores, unless `numa.vcpu.preferHT` is set.
+- Question: which unit holds for the L3 domain in each file, and does step 2.3 also need the NUMA node check?
+- Options:
+  - A. Both units stay, and each file says why. VM size gives sizing advice: cores, because a vCPU on a busy sibling thread pays the Hyper-Threading penalty. Step 2.3 looks for the cause of a slow VM: threads, as you ruled. Step 2.3 also gets the NUMA node check, in cores.
+  - B. Threads for the L3 domain in both files. The maximum size of each class in VM size then doubles on a host with Hyper-Threading.
+  - C. No change. Agent E2 can then give two different limits for the same VM, and step 2.3 does not report a VM that has more vCPUs than its node has cores and still fits the threads of one domain.
+- Recommended: A. A size to plan for and a limit that explains a slow VM are two different questions, and your ruling was about the second.
+- Answer: Author (2026-12-25): "Threads everywhere"; reason: "Thread is where a vcpu runs. A single vCPU does and cannot run on 2 threads on a core." Applied: [VM size](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/vm-size.md), [NUMA](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/concepts/numa.md) and [VM CPU slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) step 2.3 count threads for the L3 domain and the NUMA node; each file names the unit and the reason, and notes that Broadcom counts cores unless `numa.vcpu.preferHT` is set.

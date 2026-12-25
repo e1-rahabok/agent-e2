@@ -22,11 +22,11 @@ Below is what is technically possible. This is the technical ceiling, counted in
 
 ## Size per class
 - Not a fixed number: it follows the CPU architecture of the host. A VM size calculator is planned after release 1.0.
-- General advice, counted in vCPUs against the physical cores of one CPU building block: an AMD EPYC CCD or an Intel Xeon compute tile. Cores, not threads: a vCPU on a busy sibling thread pays the Hyper-Threading penalty.
+- General advice, counted in vCPUs against the physical threads of one CPU building block: an AMD EPYC CCD or an Intel Xeon compute tile. Threads are the one unit of every CPU check of this knowledge base, because a vCPU runs on one hardware thread and cannot run on two threads of a core, here and in the NUMA node check of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), step 2.3, so that a size to plan for and the limit that explains a slow VM are the same number. Threads and cores are related and not interchangeable. The thread is the unit of supply and placement, the capacity side. The core is the unit of speed, the performance side: two busy threads of one core each get 62.5% of the core, 37.5% less throughput. A VM that fills all the threads of a block puts vCPUs on both threads of a core and pays that penalty, so size below the limit when the VM is busy.
 
 | Class | Maximum vCPU | Memory |
 |---|---|---|
-| Gold | 2 × the cores of one CCD or compute tile | 4 GB per vCPU |
+| Gold | 2 × the threads of one CCD or compute tile | 4 GB per vCPU |
 | Silver | 1 × | 4 GB per vCPU |
 | Bronze | 0.5 × | 4 GB per vCPU |
 
@@ -34,7 +34,7 @@ Below is what is technically possible. This is the technical ceiling, counted in
 - Why: NUMA optimization keeps the vCPU threads next to the memory controllers they use. Threads that cross a die boundary to reach remote memory spend clock cycles crossing the fabric, and the application slows.
 - The unit is the L3 cache domain. On most EPYC generations one CCD is one L3 domain; on Zen 4c a 16-core CCD holds two 8-core L3 domains (CCX), so the CCX is the unit. On Zen 5c one 16-core CCX fills a CCD, so the CCD is the unit again.
 - Intel Xeon: a compute tile is its own L3 domain and NUMA node only with sub-NUMA clustering (SNC) on. With SNC off the socket shares one L3 and one NUMA node, so the tile is a softer boundary than an AMD CCD.
-- Two limits, both read from the host: above the L3 domain a VM pays a cache cost; above the cores of its NUMA node it reads remote memory. With NPS-1 an AMD NUMA node is the whole socket (up to 128 cores on Zen 5, 192 on Zen 5c).
+- Two limits, both read from the host: above the L3 domain a VM pays a cache cost; above the threads of its NUMA node it reads remote memory. Both are counted in threads. With NPS-1 an AMD NUMA node is the whole socket (up to 128 cores on Zen 5, 192 on Zen 5c, twice that in threads with SMT on).
 
 ### Example: AMD EPYC 9996 in NPS2
 - 256 cores per socket: 8 CCDs of 32 cores; 2 IODs; 16 DDR5 channels, 8 per IOD.
