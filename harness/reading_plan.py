@@ -34,6 +34,7 @@ COUNTER_KEY = re.compile(r'\b([a-z]+\.[a-zA-Z]+(?:\.[a-zA-Z]+)?)\b')
 TROUBLESHOOT = re.compile(r'\b(slow|troubleshoot\w*|what (do|should|would) (you|i|we) check|root cause|cause[sd]?|why (is|are|does|do)|'
                           r'complain\w*|drops?|dropped|fail\w*|spike\w*|high|degrad\w*)\b', re.I)  # the troubleshooting words: flow tier without a case
 HEALTH_CHECK = re.compile(r'\bhealth[- ]?checks?\b', re.I)  # a question that runs a health check reads the health-check flow first
+HEALTH_CHECK_OF = re.compile(r'\bhealth[- ]?checks? (?:of|on|for) ([^.?!,]*)', re.I)
 HEALTHY = re.compile(r'(?<!\ba )\b(un)?healthy\b|\bhealth of\b|\bperformance health\b', re.I)  # it asks if an object is healthy (R-E2-087); "on a healthy host" does not
 PREVENT = re.compile(r"\b(prevent\w*|avoid|before (it|they|the \w+|users?|anyone) (\w+ )?(slows?|gets?|becomes?|complains?|notices?)|(can|could|will|may|might) ([\w-]+ ){0,8}slow)\b", re.I)
 SLOWNESS = re.compile(r'\b(slow\w*|performance|contention|bottleneck\w*)\b', re.I)
@@ -205,9 +206,9 @@ def flow_kind_of(question):
         return 'health-check'
     told = NO_COMPLAINT.sub(' ', PREVENT.sub(' ', question))   # "before users complain" and "nobody complains" tell of no problem
     about_a_reading = READING_ASK.search(asks) or (THIS_HEALTHY.search(asks) and NUMBER.search(question))
-    if ((HEALTHY.search(asks) and not about_a_reading) or (PREVENT.search(asks) and SLOWNESS.search(asks))) and not (COMPLAINT.search(told) or PROBLEM.search(told)):
-        return 'health-check'
-    return 'troubleshooting' if TROUBLESHOOT.search(question) or COMPLAINT.search(told) else None
+    if (HEALTHY.search(asks) and not about_a_reading) or (PREVENT.search(asks) and SLOWNESS.search(asks)):
+        return 'troubleshooting' if COMPLAINT.search(told) or PROBLEM.search(told) else 'health-check'
+    return 'troubleshooting' if TROUBLESHOOT.search(question) else None
 
 
 def best_flow(retriever, question, kind):
@@ -220,7 +221,8 @@ def best_flow(retriever, question, kind):
     if not health or not found:
         return found[:1]
     checks, asks = _asks(question)
-    main = _first_object(' '.join(checks) or asks) or _first_object(question)   # "the datastore of VM db01": the check is about the datastore
+    of = ' '.join(HEALTH_CHECK_OF.findall(' '.join(checks)))   # "the 12 VMs and the health check of this cluster": the cluster
+    main = _first_object(of) or _first_object(' '.join(checks) or asks) or _first_object(question)   # "the datastore of VM db01": the check is about the datastore
     best = next((i for i in found if (docs[i].meta.get('object') or [None])[0] == main), None)
     if best is None and main:
         return []   # no health check of that object exists, and the one of another object misleads

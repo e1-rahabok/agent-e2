@@ -715,7 +715,8 @@ class PlannerTest(unittest.TestCase):
     def test_the_health_check_is_of_the_object_that_the_question_names_first(self):  # T-E2-087a
         for q, flow in (('Is the VM folder Prod healthy?', None), ('Is the datastore of VM db01 healthy?', None), ('Is the Windows guest OS of VM db01 healthy?', None),
                         ('Is VM db01 on host esx05 healthy?', 'vm-health-check'), ('Is cluster PROD-CL02 healthy?', 'cluster-health-check'),
-                        ('Give me a health check of every host in PROD-CL02.', 'esxi-health-check')):
+                        ('Give me a health check of every host in PROD-CL02.', 'esxi-health-check'),
+                        ('Which statements about the 12 VMs and the health check of this cluster are correct?', 'cluster-health-check')):
             self.assertEqual(self.flow_of(q), ('health-check', flow), q)
 
     def test_an_object_without_performance_health_check_reads_its_health_check(self):
