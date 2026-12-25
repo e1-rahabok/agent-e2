@@ -105,8 +105,10 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the EVC mode of the cluster equals that mode and some hosts have a newer CPU, the oldest hosts hold the mode down. The VMs on the newer hosts do not see the newer features until the oldest hosts leave the cluster.
    - Find the VMs whose mode is behind the mode of the cluster. In the VMs tab of the cluster, read the column EVC CPU Mode for each slow VM, and compare it with the EVC mode of the cluster.
    - If the column is empty, the VM is powered off and has no EVC mode of its own. It takes the mode of the cluster at power-on.
-   - If a VM is behind and has an EVC mode of its own, raise that mode while the VM is powered off. The mode of the VM cannot be newer than the mode of the cluster.
-   - If a VM is behind and has no EVC mode of its own, power the VM off and on. A restart of the Guest OS is not enough. Reason: a running VM keeps the mode that it had at power-on.
+   - If a powered-on VM is behind, it has an EVC mode of its own, or it keeps the mode that it had at power-on. The column does not tell the two apart while the VM runs.
+   - Correct both in one power-off. Agree the time with the owner of the VM, and power the VM off. A restart of the Guest OS is not enough. Then open the VM, Configure, VMware EVC. For a powered-off VM, this pane shows only the EVC mode that is set on the VM itself.
+   - If the pane shows an EVC mode, the VM has a mode of its own. Raise it, but not above the mode of the cluster, because the VM then fails to power on. Then power the VM on.
+   - If the pane shows that EVC is deactivated, the VM has no mode of its own. Power the VM on. It takes the mode of the cluster.
    - If EVC is off, or the mode equals the CPU of all the hosts, the EVC mode of the cluster is not the cause. A VM that is behind can still be slow.
    - An old EVC mode slows only software that uses a CPU feature that the mode hides, such as encryption that needs AES-NI. If the slow VMs do not run such software, the EVC mode is not the cause.
    - Reason: EVC hides CPU features. EVC does not lower the CPU frequency, so the cluster can be slow for this software with no Ready or Co-stop.
