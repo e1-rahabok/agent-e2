@@ -35,13 +35,20 @@ TROUBLESHOOT = re.compile(r'\b(slow|troubleshoot\w*|what (do|should|would) (you|
                           r'complain\w*|drops?|dropped|fail\w*|spike\w*|high|degrad\w*)\b', re.I)  # the troubleshooting words: flow tier without a case
 HEALTH_CHECK = re.compile(r'\bhealth[- ]?checks?\b', re.I)  # a question that runs a health check reads the health-check flow first
 HEALTHY = re.compile(r'(?<!\ba )\b(un)?healthy\b|\bhealth of\b|\bperformance health\b', re.I)  # it asks if an object is healthy (R-E2-087); "on a healthy host" does not
-PREVENT = re.compile(r"\b(prevent\w*|avoid|before (it|they|the \w+|users?|anyone) (\w+ )?(slows?|gets?|becomes?|complains?|notices?)|(can|could|will|may|might) (\w+ ){0,3}(slow|get slow|become slow))\b", re.I)
+PREVENT = re.compile(r"\b(prevent\w*|avoid|before (it|they|the \w+|users?|anyone) (\w+ )?(slows?|gets?|becomes?|complains?|notices?)|(can|could|will|may|might) ([\w-]+ ){0,8}slow)\b", re.I)
 SLOWNESS = re.compile(r'\b(slow\w*|performance|contention|bottleneck\w*)\b', re.I)
 # A complaint, or an object that is slow now or was slow. It wins over the words above, and over a named health check.
-COMPLAINT = re.compile(r"\b(complain\w*|sluggish|(is|are|was|were|been|feels?|runs?|running|still) (\w+ )?(slow|slower))\b", re.I)
+COMPLAINT = re.compile(r"\b(complain\w*|sluggish|lag|lags|laggy|lagging|unresponsive|not respond\w*|hangs?|hanging|freez\w+|frozen|stutter\w*|(time|times|timed|timing) out|takes? (too|very|so) long|"
+                       r"(is|are|was|were|been|feels?|runs?|running|still) (\w+ )?(slow|slower))\b", re.I)
 PROBLEM = re.compile(r'\b(why|root cause|troubleshoot\w*|what caused)\b', re.I)  # it wins over the words above, and not over a named health check
 NO_COMPLAINT = re.compile(r'\b(nobody|no ?one|no users?|without|not) (\w+ )?complain\w*', re.I)
-PERFORMANCE_CHECK = re.compile(r'\bperformance health\b|\bhealth[- ]?checks? (of|for|on|about) (the |its )?performance\b', re.I)  # a named health check, of performance only
+# "Is this Ready of 8% healthy?" asks what a reading means, and "which counter shows ..." asks for a counter: neither asks for a health check.
+READING = (r'(?:balloon\w*|swap\w*|compress\w*|ready|co-?stop|contention|latency|usage|utili[sz]ation|iops|throughput|drops?|dropped|consum\w+|queue|overlap|overcommit\w*|'
+           r'ratio|counters?|metrics?|values?|readings?|levels?|percentage)')
+READING_ASK = re.compile(rf'\b(which|what) ([\w-]+ ){{0,3}}{READING}\b|\b(is|are) [^.?!]*\b{READING}\b[^.?!]*\bhealthy\b', re.I)
+NUMBER = re.compile(r'\b\d[\d.,]*\s?(%|ms\b|us\b|[KMG]Bps\b|IOPS\b)', re.I)
+THIS_HEALTHY = re.compile(r'\b(is|are) (this|that|it|these|those)( value| number)? (un)?healthy\b', re.I)
+PERFORMANCE_CHECK = re.compile(r'\bperformance health\b|\bhealth[- ]?checks? [^.?!]*\bfor performance\b|\bhealth[- ]?checks? (of|for|on|about) (the |its )?performance\b', re.I)  # a named health check, of performance only
 PERFORMANCE_HEALTH = '-performance-health-check'
 
 
@@ -179,17 +186,28 @@ def _asks(question):
     return [x for x in sentences if HEALTH_CHECK.search(x)], ' '.join(asks)
 
 
+def _first_object(text):
+    """The object type that a text names first, or None. A VM folder is an object of its own."""
+    folder = re.search(r'\bfolders?\b', text, re.I)
+    if folder and not re.search(r'\bvm\b.{0,20}\bin (the |a )?folder', text, re.I):
+        return 'Folder'
+    found = [(m.start(), o) for o, p in OBJECT_WORDS for m in [re.search(p, text, re.I)] if m]
+    return min(found)[1] if found else None
+
+
 def flow_kind_of(question):
     """The kind of flow a question asks for when no case names it, or None (R-E2-087). A named health check is one, unless its own sentence
-    tells of a complaint. The words healthy and prevent count in the text that asks. A question that tells of a problem is troubleshooting,
+    tells of a complaint. The words healthy and prevent count in the text that asks. A question if a reading is healthy asks what the
+    number means, so it is no health check. A question that tells of a problem is troubleshooting,
     also when it holds them."""
     named, asks = _asks(question)
     if named and not all(COMPLAINT.search(x) for x in named):
         return 'health-check'
     told = NO_COMPLAINT.sub(' ', PREVENT.sub(' ', question))   # "before users complain" and "nobody complains" tell of no problem
-    if (HEALTHY.search(asks) or (PREVENT.search(asks) and SLOWNESS.search(asks))) and not (COMPLAINT.search(told) or PROBLEM.search(told)):
+    about_a_reading = READING_ASK.search(asks) or (THIS_HEALTHY.search(asks) and NUMBER.search(question))
+    if ((HEALTHY.search(asks) and not about_a_reading) or (PREVENT.search(asks) and SLOWNESS.search(asks))) and not (COMPLAINT.search(told) or PROBLEM.search(told)):
         return 'health-check'
-    return 'troubleshooting' if TROUBLESHOOT.search(question) else None
+    return 'troubleshooting' if TROUBLESHOOT.search(question) or COMPLAINT.search(told) else None
 
 
 def best_flow(retriever, question, kind):
@@ -201,11 +219,14 @@ def best_flow(retriever, question, kind):
              if docs.get(h['id']) and docs[h['id']].meta.get('retriever_guide') == kind]
     if not health or not found:
         return found[:1]
-    named = objects_in(question)   # the object that the question names comes before the words it shares with another object's flow
-    best = next((i for i in found if (docs[i].meta.get('object') or [None])[0] in named), found[0])
+    checks, asks = _asks(question)
+    main = _first_object(' '.join(checks) or asks) or _first_object(question)   # "the datastore of VM db01": the check is about the datastore
+    best = next((i for i in found if (docs[i].meta.get('object') or [None])[0] == main), None)
+    if best is None and main:
+        return []   # no health check of that object exists, and the one of another object misleads
+    best = best or found[0]
     five = best if not best.endswith(PERFORMANCE_HEALTH) else best.replace(PERFORMANCE_HEALTH, '-health-check')
     performance = five.replace('-health-check', PERFORMANCE_HEALTH)
-    checks, asks = _asks(question)
     asked = PERFORMANCE_CHECK.search(' '.join(checks)) if checks else SLOWNESS.search(asks) or PREVENT.search(asks)
     wanted = (performance, five) if asked else (five, performance)
     return [i for i in wanted if i in docs][:1]

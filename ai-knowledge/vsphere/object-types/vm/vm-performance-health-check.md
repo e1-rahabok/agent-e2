@@ -19,8 +19,9 @@ flowchart TD
   subgraph Signs["2. Early signs"]
     S21["2.1 Trend of the score"]
     S22["2.2 Trend of CPU Run"]
-    S23["2.3 Reclaimed memory"]
-    S24["2.4 Snapshots"]
+    S23["2.3 Ballooned memory"]
+    S24["2.4 Compressed and swapped memory"]
+    S25["2.5 Snapshots"]
   end
   subgraph Settings["3. Settings"]
     S31["3.1 Limits"]
@@ -41,7 +42,7 @@ flowchart TD
     S41["4.1 Changes since the last check"]
     S42["4.2 Known bugs"]
   end
-  S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S15 ~~~ S16 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S310 ~~~ S311 ~~~ S312 ~~~ S313 ~~~ S41 ~~~ S42
+  S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S15 ~~~ S16 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S310 ~~~ S311 ~~~ S312 ~~~ S313 ~~~ S41 ~~~ S42
   S11 -->|performance alert| T["Users say the VM is slow"]
   S12 -->|not green| T
   S13 -->|problem| T
@@ -74,10 +75,12 @@ Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its re
 1.4 Memory problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md), the phase Problem. It names the readings and their limits.
    - If a reading leads to the next phase of that flow, there is a problem. Open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If the paging of the Guest OS is not known, the balloon alone is no problem yet. Report that the paging is not known, and read the balloon in Ballooned memory.
 
 1.5 Storage problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md), the phase Problem. It names the readings and their limits.
    - If a reading leads to the next phase of that flow, there is a problem. Open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If the disk latency in the Guest OS is not known, judge by the latency of the virtual disks, and report that the other one is not known.
 
 1.6 Network problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md), the phase Problem. It names the readings, and how to confirm a receive drop.
@@ -85,23 +88,26 @@ Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its re
    - If there are no drops, there is no problem. The throughput alone is not one.
 
 ### 2. Early signs
-Do this phase in every case. An early sign is a reading that is still good and moves the wrong way. Compare the time since the last check with a longer period of the same VM, such as the last month. Where no limit is named, report the trend and give no number as a limit.
+Do this phase in every case. An early sign is a reading that is still good and moves the wrong way. Compare the time since the last check with a longer period of the same VM, such as the last month. On the first check of a VM, or when the date of the last check is not known, read the last month. Where no limit is named, report the trend and give no number as a limit.
 
 2.1 Trend of the score (VirtualMachine).
    - Read VM Performance (%) over the longer period. Compare the present value with the median of the period, by the row change-vm-performance.
    - If the score dropped by the row or more, report the drop, the date when it started, and the counters that pull it down.
-   - If the score is steady, read the trend of its contention counters. A counter that keeps rising inside its green band is an early sign. Report it with its trend.
+   - If the score is steady, read the trend of its contention counters: VM CPU Ready, VM CPU Co-stop, VM Memory Latency, VM Disk Latency and the transmit drops. A counter that keeps rising inside its green band is an early sign. Report it with its trend.
 
 2.2 Trend of CPU Run (VirtualMachine).
-   - Read VM CPU Run over the longer period. The limit is the row `VirtualMachine/CPU Run`.
+   - Read VM CPU Run over the longer period. The limit is the row `VirtualMachine/CPU Run`, whose first level is 95%.
    - If VM CPU Run rises towards its row, report that the VM itself becomes too small. See [`vsphere/object-types/vm/vm-performance`](vm-performance.md), section Reasons.
 
-2.3 Reclaimed memory (VirtualMachine).
+2.3 Ballooned memory (VirtualMachine).
    - Read VM Memory Ballooned. The limit is the row `VirtualMachine/Memory Ballooned`.
-   - Read the compressed and swapped memory together. The limit is the row `VirtualMachine/Memory Zip Swap`.
-   - If one of them is above the first level of its row or keeps rising, it is an early sign, also when the score is green. Reason: the host took pages from the VM, and the VM waits when it touches them again. See [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
+   - If it is above the first level of its row or keeps rising, it is an early sign, also when the score is green. Reason: the host takes memory from the VM. See [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
 
-2.4 Snapshots (VirtualMachine).
+2.4 Compressed and swapped memory (VirtualMachine).
+   - Read VM Memory Compressed and VM Memory Swapped, and add them. The limit is the row `VirtualMachine/Memory Zip Swap`, a percentage of the memory that the Guest OS uses. See [`vsphere/object-types/vm/vm-performance`](vm-performance.md), section Reasons.
+   - If the sum is above the first level of its row or keeps rising, it is an early sign, also when the score is green. Reason: the VM waits when it touches these pages again. See [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
+
+2.5 Snapshots (VirtualMachine).
    - Read the age and the size of each snapshot of the VM.
    - If a snapshot is older than one day after its change request, it is a finding. Reason: a forgotten snapshot grows and slows the VM. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
 
@@ -170,7 +176,7 @@ Do this phase in every case. Each step asks if the setting can make the VM slow 
 Do this phase in every case.
 
 4.1 Changes since the last check (VirtualMachine).
-   - Search the vCenter events and tasks of the VM since the last check: a reconfiguration, a snapshot, a vMotion, an HA restart, an upgrade of VMware Tools or the virtual hardware.
+   - Search the vCenter events and tasks of the VM since the last check, or of the last month on a first check: a reconfiguration, a snapshot, a vMotion, an HA restart, an upgrade of VMware Tools or the virtual hardware.
    - If a change was not planned, it is a finding.
    - If the score or a counter started to move after a change, report the two together. The same time is a hint, and no proof.
 
@@ -280,6 +286,12 @@ steps:
   metric: VM Memory Ballooned
   test: VirtualMachine/Memory Ballooned
 - step: '2.4'
+  phase: early-sign
+  kind: metric
+  object: VirtualMachine
+  metric: VM Memory Compressed
+  test: VirtualMachine/Memory Zip Swap
+- step: '2.5'
   phase: early-sign
   kind: setting
   object: VirtualMachine
