@@ -825,7 +825,7 @@ Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-2
 - Given the VM performance health check, read by the author
 - When the ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder, Windows and Linux are built
 - Then each has a performance health check of the shape of R-E2-086
-- And each step of its slow flow is read with one question: can it explain a slowness that exists? A step that cannot moves to the health check, and the pull request lists it. The first is the step Unused port groups of Distributed switch is slow
+- And each step of its slow flow is read with one question: can it explain a slowness that exists? A step that cannot moves to the health check, and the pull request lists it. The steps are Unused port groups, Version of the switch and Security policy of Distributed switch is slow, and Security policy of Port group is slow
 - And a VM folder, which has no setting of its own that affects performance, reads its members and names their flows
 - And the Level 1 chart keeps opening the slow flows, because a box holds one link
 - And the rules check fails an object that has a slow flow and no performance health check.

@@ -97,7 +97,7 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.3 Version of the switch (VmwareDistributedVirtualSwitch).
    - Read the version of the switch. Compare it with the versions of the hosts and of the vCenter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If it is behind, it is a finding.
+   - If it is behind, it is a finding. Reason: a switch can stay on an older Network I/O Control. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
 
 3.4 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
@@ -109,7 +109,7 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.6 Security policy (DistributedVirtualPortgroup).
    - Read Forged Transmits, Promiscuous Mode and MAC Address Changes of each port group. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one of them is not Reject and has no recorded reason, it is a finding.
+   - If one of them is not Reject and has no recorded reason, it is a finding. No knowledge file names it as a cause of slowness, so the slow flow does not read it.
 
 3.7 Unused port groups (DistributedVirtualPortgroup).
    - Find the port groups that have no VM and no adapter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).

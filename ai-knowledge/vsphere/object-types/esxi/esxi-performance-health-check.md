@@ -51,7 +51,7 @@ flowchart TD
 Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
 
 ### 1. Rule out a problem
-Read only the first phase of each technology flow, and do not open the flows that it names. If a step finds a problem, open the host slow flow once. Then do phases 2 to 4 of this flow.
+Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. Reason: the slow flow finds where the cause is. If a step finds a problem, open the host slow flow once. Then do phases 2 to 4 of this flow.
 
 1.1 Active alerts (HostSystem).
    - Read the vCenter alarms and the VCF Operations alerts that are active on the host, its datastores and its network. Include the hardware alarms.

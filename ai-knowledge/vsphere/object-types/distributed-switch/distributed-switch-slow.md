@@ -28,18 +28,16 @@ flowchart TD
     S31["3.1 Technology flows and the neighbours"]
     S32["3.2 Network I/O Control"]
     S33["3.3 Traffic shaping on the port groups"]
-    S34["3.4 Version of the switch"]
-    S35["3.5 MTU and jumbo frames"]
-    S36["3.6 Link aggregation groups and LACP"]
-    S37["3.7 Security policy of the port groups"]
-    S38["3.8 Events and tasks of known impact"]
+    S34["3.4 MTU and jumbo frames"]
+    S35["3.5 Link aggregation groups and LACP"]
+    S36["3.6 Events and tasks of known impact"]
   end
   subgraph Closing["4. Closing"]
     S41["4.1 Catch-all events and tasks"]
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S41 ~~~ S42 ~~~ S43
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S41 ~~~ S42 ~~~ S43
   S31 -->|one port group| TA["Port group is slow"]
   S31 -->|one host| TB["ESXi host is slow"]
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
@@ -107,20 +105,14 @@ Do this phase in every case. Read the results of phase 2 first.
 3.3 Traffic shaping (DistributedVirtualPortgroup).
    - Read the traffic shaping settings of the port groups. On a distributed switch, traffic shaping caps the bandwidth in both directions. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
 
-3.4 Version of the switch (VmwareDistributedVirtualSwitch).
-   - Read the version of the switch. Compare it with the versions of the hosts and of the vCenter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-
-3.5 MTU (VmwareDistributedVirtualSwitch).
+3.4 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
 
-3.6 Link aggregation groups (VmwareDistributedVirtualSwitch).
+3.5 Link aggregation groups (VmwareDistributedVirtualSwitch).
    - Read the link aggregation groups and the LACP timeout. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
    - If a setting is different between the hosts of the switch, report the difference as a finding.
 
-3.7 Security policy (DistributedVirtualPortgroup).
-   - Make sure that Forged Transmits, Promiscuous Mode and MAC Address Changes are set to Reject. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-
-3.8 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
+3.6 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
    - Search the events and tasks of the switch for a configuration push, a LACP flap and the loss of an uplink.
    - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
 
@@ -145,7 +137,7 @@ Do this phase in every case.
 - The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
 - The drops, the load of the port groups and the uplinks are the problem steps. Each reads one metric and the steps are independent.
 - After the problem steps, the technology flows and the look for what the port groups share.
-- Switch controls come first among the settings: Network I/O Control and traffic shaping explain throughput flat at a round number. The version, MTU, link aggregation groups and security policy follow.
+- Switch controls come first among the settings: Network I/O Control and traffic shaping explain throughput flat at a round number. The MTU and the link aggregation groups follow.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
 ## Interpretation
@@ -257,27 +249,15 @@ steps:
   phase: cause
   kind: setting
   object: VmwareDistributedVirtualSwitch
-  path: Switch version
-  compare: the version of the hosts and of the vCenter
-- step: '3.5'
-  phase: cause
-  kind: setting
-  object: VmwareDistributedVirtualSwitch
   path: MTU of the switch
   compare: the MTU end to end
-- step: '3.6'
+- step: '3.5'
   phase: cause
   kind: setting
   object: VmwareDistributedVirtualSwitch
   path: LAG configuration and LACP timeout
   compare: the other hosts of the switch
-- step: '3.7'
-  phase: cause
-  kind: setting
-  object: DistributedVirtualPortgroup
-  path: Port group policies, Security
-  expected: Reject
-- step: '3.8'
+- step: '3.6'
   phase: cause
   kind: event
   object: VmwareDistributedVirtualSwitch

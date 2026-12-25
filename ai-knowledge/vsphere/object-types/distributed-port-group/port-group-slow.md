@@ -29,16 +29,15 @@ flowchart TD
     S33["3.3 Network I/O Control limits of the vNICs"]
     S34["3.4 Teaming policy"]
     S35["3.5 MTU and jumbo frames"]
-    S36["3.6 Security policy"]
-    S37["3.7 vmnic drivers and firmware"]
-    S38["3.8 Events and tasks of known impact"]
+    S36["3.6 vmnic drivers and firmware"]
+    S37["3.7 Events and tasks of known impact"]
   end
   subgraph Closing["4. Closing"]
     S41["4.1 Catch-all events and tasks"]
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S41 ~~~ S42 ~~~ S43
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S41 ~~~ S42 ~~~ S43
   S31 -->|receive drops, ring full| TA["VM Network slow"]
   S31 -->|one host| TB["ESXi host is slow"]
   S31 -->|several port groups| TC["Distributed switch is slow"]
@@ -116,14 +115,11 @@ Do this phase in every case. Read the results of phase 2 first.
 3.5 MTU (DistributedVirtualPortgroup, HostSystem).
    - Read the MTU and the jumbo frame settings from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
 
-3.6 Security policy (DistributedVirtualPortgroup).
-   - Read Promiscuous Mode, MAC Address Changes and Forged Transmits. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-
-3.7 vmnic drivers and firmware (HostSystem).
+3.6 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and firmware of the vmnics on the hosts. Compare them with the compatibility guide.
    - Ask the network team for the drop counters of the top-of-rack switch. Reason: when that switch is congested and drops a frame, only that switch counts the drop.
 
-3.8 Events and tasks of known impact (DistributedVirtualPortgroup).
+3.7 Events and tasks of known impact (DistributedVirtualPortgroup).
    - Search the events and tasks for a link that went down, an uplink failover, and a change of the port group or its policies.
    - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
 
@@ -147,7 +143,7 @@ Do this phase in every case.
 - The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
 - The drops, the packet rate, the load of the VMs and the uplinks are the problem steps. Each reads one metric and the steps are independent.
 - After the problem steps, the technology flows and the look for what the slow VMs share, before the hand-off to a child.
-- Throttles come first among the settings: a limit explains throughput flat at a round number with spare uplinks. Teaming, MTU, security policy and the vmnic drivers follow.
+- Throttles come first among the settings: a limit explains throughput flat at a round number with spare uplinks. Teaming, MTU and the vmnic drivers follow.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
 ## Interpretation
@@ -265,16 +261,10 @@ steps:
 - step: '3.6'
   phase: cause
   kind: setting
-  object: DistributedVirtualPortgroup
-  path: Port group policies, Security
-  compare: the security policy of the switch
-- step: '3.7'
-  phase: cause
-  kind: setting
   object: HostSystem
   path: vmnic driver and firmware versions of each host
   compare: the compatibility guide and the other hosts
-- step: '3.8'
+- step: '3.7'
   phase: cause
   kind: event
   object: DistributedVirtualPortgroup

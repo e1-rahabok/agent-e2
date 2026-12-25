@@ -45,7 +45,7 @@ flowchart TD
 Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
 
 ### 1. Rule out a problem
-Read only the first phase of each technology flow, and do not open the flows that it names. If a step finds a problem, open the resource pool slow flow once. Then do phases 2 to 4 of this flow. A pool divides only CPU and memory, so it has no storage step and no network step. It has no performance score.
+Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. Reason: the slow flow finds where the cause is. If a step finds a problem, open the resource pool slow flow once. Then do phases 2 to 4 of this flow. A pool divides only CPU and memory, so it has no storage step and no network step. It has no performance score.
 
 1.1 Active alerts (ResourcePool).
    - Read the vCenter alarms and the VCF Operations alerts that are active on the pool and its VMs. Include the CPU and memory contention alerts of the pool.
@@ -59,7 +59,7 @@ Read only the first phase of each technology flow, and do not open the flows tha
 1.3 Memory problem (ResourcePool).
    - Read phase 1 of [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), the phase Problem. It names the readings and their limits.
    - If VM Memory Latency is above its row, there is a problem, also when it is one VM only. Open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](resource-pool-slow.md).
-   - If only the ballooned, compressed or swapped memory is above its row, it is an early sign. Read it in phase 2.
+   - If only the ballooned, compressed or swapped memory is above its row, no VM waits yet, so it is an early sign. Read it in phase 2. The next step reads the paging of the Guest OS, which makes it a problem.
 
 1.4 VM memory problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md), the phase Problem, for the VMs with the highest readings. It names the readings and their limits.

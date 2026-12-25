@@ -104,7 +104,7 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.5 Security policy (DistributedVirtualPortgroup).
    - Read Promiscuous Mode, MAC Address Changes and Forged Transmits. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one of them is not Reject and has no recorded reason, it is a finding.
+   - If one of them is not Reject and has no recorded reason, it is a finding. No knowledge file names it as a cause of slowness, so the slow flow does not read it.
 
 3.6 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and the firmware of the vmnics on the hosts.
@@ -246,7 +246,7 @@ steps:
   kind: setting
   object: DistributedVirtualPortgroup
   path: Port group policies, Security
-  compare: the security policy of the switch
+  expected: Reject
 - step: '3.6'
   phase: setting
   kind: setting
