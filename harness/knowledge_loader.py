@@ -3,7 +3,7 @@
 - Index ai-knowledge/**/*.md.
 - Split each file at '## Metadata'; the yaml block becomes filter fields, never text.
 - Chunk the body by '## ' heading; prefix each chunk with title and id.
-- Leave out Mermaid charts: they repeat the numbered steps for GitHub.
+- Leave out Mermaid charts (ARCHITECTURE.md, section Ingest, step 3).
 - Keep only the id of a file link: [`id`](path.md) becomes `id`. The path is for reviewers on GitHub.
 """
 import glob
