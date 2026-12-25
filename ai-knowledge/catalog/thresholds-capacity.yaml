@@ -126,11 +126,11 @@ rules:
   operator: '>'
   value: 50
   unit: '%'
-  description: 'The VM''s vCPU count as a percentage of the host''s physical cores, not threads.'
-  meaning: Monster VM (default). Cores, not threads.
+  description: 'The VM''s vCPU count as a percentage of the host''s threads divided by the threads per core (2 with Hyper-Threading).'
+  meaning: Monster VM (default). Host threads divided by threads per core.
   source: knowledge-base
   kb: vsphere/object-types/cluster/models/cluster-risk
-  quote: '| CPU | 50% of the host''s physical cores. Cores, not threads. |'
+  quote: '| CPU | 50% of the host''s threads divided by the threads per core (2 with Hyper-Threading). |'
   interval: 5m
 - id: monster-vm-memory
   metric: Monster VM memory size
