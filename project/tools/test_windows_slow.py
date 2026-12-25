@@ -19,7 +19,7 @@ FILTER, FLUSH, VBS = 'File filter drivers', 'Large cache flush', 'Virtualization
 NEEDED = {  # what the step of each cause must name
     FILTER: ('fltmc instances', 'Avg. Disk sec/Transfer', 'the application reports slow IO', 'two times: at the start and at the end of the slow period'),
     FLUSH: ('file server', 'remote clients'),
-    VBS: ('msinfo32', 'VM Options > Virtualization Based Security'),
+    VBS: ('msinfo32', 'VM Options > Virtualization Based Security', 'sched.mem.enableNestedTiering', 'does not support VBS with memory tiering'),
 }
 
 
@@ -115,6 +115,9 @@ class WindowsSlowCausesTest(unittest.TestCase):
         line = next(x for x in self.text.splitlines() if 'To turn VBS off' in x)
         self.assertIn('Windows before vSphere', self.planted(line, '   - To turn VBS off, clear the setting in vSphere, then turn it off in Windows.'))
 
+    def test_missing_memory_tiering_statement_fails(self):
+        line = next(x for x in self.text.splitlines() if 'sched.mem.enableNestedTiering' in x and x.startswith('   - '))
+        self.assertIn('does not name "does not support VBS with memory tiering"', self.planted(line, '   - If the host has memory tiering, read `sched.mem.enableNestedTiering`.'))
 
 if __name__ == '__main__':
     unittest.main()

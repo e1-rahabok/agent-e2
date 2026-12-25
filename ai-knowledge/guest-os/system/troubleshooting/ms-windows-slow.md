@@ -102,6 +102,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If Windows shows Running or Enabled but not running, and the VM setting is off, the two sides differ. This difference is a possible cause. Reason: Broadcom states that the VBS options that stay in Windows can cause performance issues after VBS is turned off in vSphere. Turn VBS off in Windows too, or turn the VM setting on again.
    - If Windows shows Enabled but not running, and the VM setting is on, VBS does not run, so its cost is not the cause. Report the state to the Windows team. Reason: Windows does not have the protection that its policy asks for.
    - If Windows shows Running, and the VM setting is on, VBS is a possible cause. It is not proof.
+   - If the host has memory tiering, read the VM's advanced setting `sched.mem.enableNestedTiering`. By default, memory tiering is off for a VM with nested virtualization, so a VBS VM keeps its memory in DRAM. The vSphere 9.1 documentation lets a VBS VM opt in with `sched.mem.enableNestedTiering = TRUE`, and says to test the workload first. Performance Best Practices for vSphere 9.1 states that vSphere 9.1 does not support VBS with memory tiering. Treat the opt-in as unsupported: do not recommend it, and report a VM that has it as a possible cause of the slowness, with the host's NVMe read bandwidth for that VM.
    - For a possible cause, read the CPU model of the ESXi host that ran the VM in the slow period. On Intel, Broadcom recommends Skylake-EP or later for the best performance, and Sandy Bridge can be slow. On AMD, Broadcom asks for Zen 2 (Rome) or later, and an older CPU can be slow.
    - For a possible cause, read the date when VBS was turned on. If the application was already slow before that date, VBS does not explain the start of the slowness.
    - To prove the cause, measure the slow transaction of step 1.1 on a test copy of the VM, with VBS on and then with VBS off. Broadcom gives no figure for the slowdown, so do not quote one.
@@ -134,6 +135,7 @@ Do this phase in every case. It needs the results of every step of phase 2.
 - Application reports slow IO, Windows disk counters and VM disk latency good → the delay is above the disk counters, in a file filter driver.
 - Disk queue high, VM disk latency good → the delay is real for the application, but invisible to vSphere.
 - VBS on in Windows and in vSphere → a normal, supported security setup with a possible cost. Prove the cost before anyone gives up the protection.
+- VBS on, and the VM opted in to memory tiering → Broadcom does not support the combination in vSphere 9.1. Report it, whatever the counters show.
 - Nothing high in Windows, users still slow → the VM, or a dependency outside the VM: continue in vm-slow.
 
 ## Misconceptions
@@ -143,6 +145,7 @@ Do this phase in every case. It needs the results of every step of phase 2.
 - "The antivirus slows the disk, so Avg. Disk sec/Transfer shows it" → the counter starts below the antivirus driver. Compare it with the IO time that the application reports.
 - "Page-in is high, so Windows is short of memory" → binaries, mapped files and prefetch cause page-in; look for page-in and page-out with a high disk queue.
 - "Windows runs its own hypervisor for VBS, so ESXi is not the hypervisor any more" → ESXi still runs the VM. The Windows hypervisor runs inside the VM, as a second layer.
+- "Memory tiering works for a VBS VM, because the documentation has an opt-in" → the documentation names the setting, and Performance Best Practices for vSphere 9.1 states that VBS with memory tiering is not supported. Both hold: a setting exists, and support does not.
 - "Clear the VBS setting in vSphere to turn VBS off" → the Windows options stay on and can cause performance issues. Turn VBS off in Windows first.
 - "Windows is slow, so the VM is slow" → Windows and the VM are separate realms; a wait inside Windows is not a vSphere problem.
 
@@ -183,9 +186,10 @@ related:
 - vsphere/architecture/vm-vs-guest-os
 - guest-os/system/guest-os-performance
 source:
-  document: 'Knowledge base synthesis of the files in internal_derive; step 2.7: Performance Best Practices for VMware vSphere 9.1 (revision 20260624); vSphere 9.1 documentation (PDF built 2026-11-02); Microsoft Learn, Windows security, Windows drivers, Windows Server and SQL Server documentation (fetched 2026-12-24)'
+  document: 'Knowledge base synthesis of the files in internal_derive; step 2.7: Performance Best Practices for VMware vSphere 9.1 (revision 20260624, Microsoft Virtualization-Based Security, p. 56); vSphere 9.1 documentation (PDF built 2026-11-02); Microsoft Learn, Windows security, Windows drivers, Windows Server and SQL Server documentation (fetched 2026-12-24)'
   path: 'Step 2.5: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-sql-io-performance, https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-io-virtual-file-stats-transact-sql, https://learn.microsoft.com/troubleshoot/sql/database-engine/security/antivirus-and-sql-server, https://learn.microsoft.com/en-us/windows-hardware/test/assessments/minifilter-diagnostics, https://learn.microsoft.com/windows-hardware/drivers/ifs/allocated-altitudes. Step 2.6: the Microsoft document of guest-os/memory/windows-memory. Step 2.7: Performance Best Practices p. 56 (Microsoft Virtualization-Based Security); vSphere Security pp. 1735-1739 (https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/virtualization-based-security-best-practices.html); Microsoft, states in msinfo32 (https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-enclaves-no-attestation-plan) and memory integrity (https://learn.microsoft.com/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity)'
-corrections: []
+corrections:
+- 'Step 2.7, memory tiering: the vSphere 9.1 documentation (Memory Tiering over NVMe, Virtual Machine Profiles, p. 1846) says a VBS VM can opt in to memory tiering with sched.mem.enableNestedTiering = TRUE. Performance Best Practices for vSphere 9.1 (p. 56) says vSphere 9.1 does not support VBS with memory tiering. The knowledge base follows the stricter statement: unsupported.'
 review_notes:
 - 'To check: Section ''Checks'': the order of steps 2.1 to 2.4 (CPU, memory, disk, network) against field practice; step 1.1 (quantify in Guest OS counters first) is settled.'
 status: draft
