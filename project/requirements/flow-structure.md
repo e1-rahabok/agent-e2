@@ -292,7 +292,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 14 steps in all, in the dotted form (R-E2-081): the alerts are phase 1, the Guest OS flows and VM Performance (%) phase 2, the parallel checks phase 3 and the closing steps phase 4
+- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 15 steps in all, in the dotted form (R-E2-081): the alerts are phase 1, the Guest OS flows and VM Performance (%) phase 2, the parallel checks phase 3 and the closing steps phase 4
 - And steps 2.1 and 2.2, the Guest OS flows and VM Performance (%), are drawn in one box
 - And step 2.1 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
 - And the parallel checks run in every case, whatever VM Performance (%) shows, so no arrow leads to them
@@ -371,17 +371,18 @@ Test scenarios:
 - T-E2-069c (anywhere, manual by QA): open the Level 1 file on GitHub, click each of the nine boxes, and read the title of the page that opens.
 
 
-### R-E2-070 Windows slow checks virtualization-based security
+### R-E2-070 VM slow checks Windows virtualization-based security
 
 Milestone: M4.
 
-Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flow read only waits, so an administrator could finish it and never learn that VBS was on. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
+Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flows read only waits, so an administrator could finish them and never learn that VBS was on. vSphere has a setting for VBS on each VM, so the check stands with the other settings of the VM. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
 
-Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."; and in [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "I agree", to a list whose third item adds VBS to the Windows configuration review.
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."; and in [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "I agree", to a list whose third item adds VBS to the Windows configuration review; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-and-vbs-places.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-and-vbs-places.md): "add to VM slow then not Guest OS. Part of setting or config check".
 
-- Given the flow Windows is slow
-- When its chart and numbered steps are read
-- Then one step checks VBS, after the network step and before the verdict, and the flow reaches it on every path, also when no wait was found
+- Given the flow VM slow
+- When its chart, numbered steps and `steps` data are read
+- Then one step checks VBS, in the parallel group beside VMware Tools, the virtual hardware version and Fault Tolerance, and it applies to a Windows VM only
+- And Windows slow has no VBS step, and its verdict names no VBS
 - And the step reads the VBS state in Windows and the Virtualization Based Security setting of the VM in vSphere, and gives each combination its result
 - And the step reads the CPU generation of the ESXi host, with Broadcom's recommendation for Intel and for AMD
 - And the step says that VBS that is on is a possible cause and no proof, says how to prove it, and gives no figure for the slowdown
@@ -391,7 +392,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And Linux slow does not change
 
 Test scenarios:
-- T-E2-070a (anywhere, automated, written in project/tools/test_windows_slow.py): the check fails when the VBS step is missing, when it stands before the network step or after the verdict, when a path goes round it, when one of its two readings is missing, or when vSphere comes before Windows in the order to turn VBS off.
+- T-E2-070a (anywhere, automated, written in project/tools/test_vbs_step.py): the check fails when VM slow has no VBS step among its parallel checks, when Windows slow has one, when one of the two readings is missing, or when vSphere comes before Windows in the order to turn VBS off.
 - T-E2-070b (anywhere, manual by QA): QA compares each fact of the step with the Broadcom and Microsoft documents, and finds no figure for the slowdown.
 - T-E2-070c (anywhere, a fresh reader): the reader follows the step for each combination of the two readings without a guess.
 - T-E2-070d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
@@ -464,7 +465,7 @@ Milestone: M4.
 
 Why: three causes of a slow VM were in no flow, and no counter of the VM names them. An old EVC mode (Enhanced vMotion Compatibility) hides CPU features, so software that needs one of them runs slower with no CPU Ready. EVC is a setting of the cluster and reaches all its VMs, so its check belongs to the cluster, once. A VM with Fault Tolerance slows down to wait for its secondary VM, while its own host looks idle. A disk extension pauses the VM.
 
-Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-in-cluster-slow-only.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-in-cluster-slow-only.md): "make it part of Cluster Slow flow, not VM. Config check."
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-and-vbs-places.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-and-vbs-places.md): "make it part of Cluster Slow flow, not VM. Config check."
 
 - Given the flows VM slow and Cluster is slow
 - When their chart, numbered steps and `steps` data are read
