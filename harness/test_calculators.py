@@ -149,6 +149,34 @@ class MetricBandTest(unittest.TestCase):
         self.assertIn('VM Performance: now 31.5% orange, worst 17% red, 5th percentile 80% green', line)  # PCM D-131
 
 
+class ScoreEdgeTest(unittest.TestCase):
+    """A score on a band limit is in the worse band, as in part_score and the adapter's kpi_score."""
+
+    def test_score_band_on_each_limit(self):
+        self.assertEqual([arithmetic_calculator.score_band(x) for x in (100, 75.01, 75, 50.01, 50, 25.01, 25, 0)],
+                         ['green', 'green', 'yellow', 'yellow', 'orange', 'orange', 'red', 'red'])
+
+    def test_part_score_agrees_on_each_limit(self):
+        for v in (25, 50, 75):
+            score, band = arithmetic_calculator.part_score(v, (0, 25, 50, 75, 100)[::-1])
+            self.assertEqual((score, band), (v, arithmetic_calculator.score_band(v)))
+
+    def now_band(self, name, now):
+        f = {'asked_about_metric': {'name': 'Peak CPU Co-stop among any vCPU', 'unit': '%', 'now': 0, 'worst': {'v': 0}},
+             'other_metrics': {'Cluster': {'metrics': [{'name': name, 'unit': '%', 'now': now, 'worst': {'v': now}}]}}}
+        q = 'q\n\n' + pipeline_inputs.FACTS_HEADING + '\n' + json.dumps(f)
+        return band_calculator.metric_band_lines(q, CAT)[0]
+
+    def test_performance_on_each_limit(self):
+        for v, band in ((75, 'yellow'), (50, 'orange'), (25, 'red')):
+            self.assertIn(f'Cluster Performance: now {v}% {band}', self.now_band('Cluster Performance', v))
+
+    def test_risk_and_consumption_on_each_limit(self):
+        for name in ('Cluster Risk', 'Cluster Consumption'):
+            for v, band in ((25, 'yellow'), (50, 'orange'), (75, 'red')):
+                self.assertIn(f'{name}: now {v}% {band}', self.now_band(name, v))
+
+
 class ProblemValueTest(unittest.TestCase):
     """"Is 48% a problem?" (SG-S-01, 2026-11-24): the live answer said "a problem because it is orange". A colour is the label
     the limits give a value; the reason is what the VMs waited for, how broad, how long (performance-kpi-design, section Is
