@@ -80,7 +80,7 @@ price vs Gold = 0.5 × (1 / CPU overcommit) + 0.5 × (1 / memory overcommit)
 - If one VM may be the size of the host, overcommit with good performance is not possible.
 
 - Technical ceiling, by logical CPUs and the overcommit ratio: [`sp5-framework/capacity/vm-size`](../capacity/vm-size.md), section Maximum VM size. It is not the class size.
-- Size per class, CPU and memory (Gold up to 2 CCDs or compute tiles, Silver 1, Bronze 0.5; 4 GB per vCPU): [`sp5-framework/capacity/vm-size`](../capacity/vm-size.md), section Size per class.
+- Size per class, CPU and memory (Gold up to the threads of one CCD or compute tile, Silver half, Bronze a quarter; 4 GB per vCPU): [`sp5-framework/capacity/vm-size`](../capacity/vm-size.md), section Size per class.
 - Free tier: 1 vCPU, 4 GB, 100 GB disk.
 
 ## Soft products

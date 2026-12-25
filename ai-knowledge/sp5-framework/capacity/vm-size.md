@@ -22,13 +22,15 @@ Below is what is technically possible. This is the technical ceiling, counted in
 
 ## Size per class
 - Not a fixed number: it follows the CPU architecture of the host. A VM size calculator is planned after release 1.0.
-- General advice, counted in vCPUs against the physical threads of one CPU building block: an AMD EPYC CCD or an Intel Xeon compute tile. Threads are the one unit of every CPU check of this knowledge base, because a vCPU runs on one hardware thread and cannot run on two threads of a core, here and in the NUMA node check of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), step 2.3, so that a size to plan for and the limit that explains a slow VM are the same number. Threads and cores are related and not interchangeable. The thread is the unit of supply and placement, the capacity side. The core is the unit of speed, the performance side: two busy threads of one core each get 62.5% of the core, 37.5% less throughput. A VM that fills all the threads of a block puts vCPUs on both threads of a core and pays that penalty, so size below the limit when the VM is busy.
+- General advice, counted in vCPUs against the physical threads of one CPU building block: an AMD EPYC CCD or an Intel Xeon compute tile. Threads are the unit of the L3 domain check and of the NUMA node check, here and in step 2.3 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), because a vCPU runs on one hardware thread and cannot run on two threads of a core. A size to plan for and the limit that explains a slow VM are then the same number. The monster VM of Cluster Risk is a separate rule of the author and counts the cores of the host (see [`vsphere/object-types/cluster/models/cluster-risk`](../../vsphere/object-types/cluster/models/cluster-risk.md)). Threads and cores are related and not interchangeable. The thread is the unit of supply and placement, the capacity side. The core is the unit of speed, the performance side: two busy threads of one core each get 62.5% of the core, 37.5% less throughput. A VM that fills all the threads of a block puts vCPUs on both threads of a core and pays that penalty, so size below the limit when the VM is busy.
 
 | Class | Maximum vCPU | Memory |
 |---|---|---|
-| Gold | 2 × the threads of one CCD or compute tile | 4 GB per vCPU |
-| Silver | 1 × | 4 GB per vCPU |
-| Bronze | 0.5 × | 4 GB per vCPU |
+| Gold | 1 × the threads of one CCD or compute tile | 4 GB per vCPU |
+| Silver | 0.5 × | 4 GB per vCPU |
+| Bronze | 0.25 × | 4 GB per vCPU |
+
+- The multipliers are halved against the earlier count in cores, so the vCPU limits stay the same on a host with two threads per core. Gold fills one L3 domain and no more.
 
 - Memory stays within the memory of the VM's NUMA node; more fetches remote memory across the fabric.
 - Why: NUMA optimization keeps the vCPU threads next to the memory controllers they use. Threads that cross a die boundary to reach remote memory spend clock cycles crossing the fabric, and the application slows.

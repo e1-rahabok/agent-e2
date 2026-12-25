@@ -53,7 +53,7 @@
 - NUMA controls, sizing, snoop modes and processor-specific settings: see [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
 
 ## Misconceptions
-- "A VM with more vCPUs than cores per node is as fast as one that fits" → wide VMs can access remote memory and have higher average memory latency.
+- "A VM with more vCPUs than threads per node is as fast as one that fits" → wide VMs can access remote memory and have higher average memory latency.
 - "Remote memory means the VM is wide, or ESXi keeps moving it between nodes" → a VM with one home node whose memory exceeds the node has steady remote memory. Steady NRMEM over samples is placement, not migration.
 - "Pin the VM to its node with CPU and memory affinity to make memory local" → affinity takes the VM out of NUMA management (no rebalancing, no memory migration) and cannot make memory larger than the node local.
 

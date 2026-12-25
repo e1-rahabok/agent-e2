@@ -17,8 +17,8 @@
 ## Compute
 - **Relative size**: the VM must not exceed its ESXi host. With Hyper-Threading, count physical cores, not logical processors.
 - **NUMA**:
-  - more vCPUs than cores per NUMA node → the VM spans NUMA nodes and reads remote memory. Keep it within one NUMA node;
-  - more vCPUs than cores per L3 domain (AMD CCD or CCX, Intel compute tile with SNC on) → the VM pays a cache cost. The domain size depends on the CPU generation: read it from the host ([`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md), section Size per class);
+  - more vCPUs than threads per NUMA node → the VM spans NUMA nodes and reads remote memory. Keep it within one NUMA node;
+  - more vCPUs than threads per L3 domain (AMD CCD or CCX, Intel compute tile with SNC on) → the VM pays a cache cost. The domain size depends on the CPU generation: read it from the host ([`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md), section Size per class);
   - vSocket and vCore configured per vNUMA practice: [`vsphere/technology/cpu/concepts/virtual-numa`](../../../technology/cpu/concepts/virtual-numa.md).
 - **Large VMs**:
   - vMotion, Storage vMotion and backup take longer;
