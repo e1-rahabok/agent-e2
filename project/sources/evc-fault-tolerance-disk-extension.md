@@ -4,7 +4,7 @@
 - Date: 2026-12-24
 
 ## Purpose and how to review
-- This note supports the steps EVC mode, Fault Tolerance and Known vCenter events and tasks of VM slow, and the step EVC mode of Cluster is slow.
+- This note supports the steps Fault Tolerance and Known vCenter events and tasks of VM slow, and the step EVC mode of Cluster is slow.
 - Written by Claude in its own words. Each claim has a tag, and the tag has a link in the section Evidence. A claim with no tag is Claude's own reasoning.
 - Evidence marked Read: Claude read the page. Evidence marked Search summary: Claude read only the summary that a search engine returned, because the Broadcom article did not load. It is a lead.
 

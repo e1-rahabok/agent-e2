@@ -22,7 +22,7 @@
   - Temp drive and data drives used the same way on every server. The number of data drives varies, so assign them from Z: backwards.
 - **Virtualization-based security (Windows)**
   - Read it on both sides: the state in Windows and the setting of the VM in vSphere. The two must agree.
-  - It can cost performance, more on an older host CPU. The checks and the order to turn it off: [`guest-os/system/troubleshooting/ms-windows-slow`](troubleshooting/ms-windows-slow.md), step Virtualization-based security.
+  - It can cost performance, more on an older host CPU. The checks and the order to turn it off: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step Virtualization-based security.
 - **Applications**
   - Know what runs inside. A VM or host name saying webserver does not prove a web server runs.
   - Discover key processes and their connections (Telegraf, service discovery). Shared, overcommitted resources are easier to run when the workload is known; monitoring and troubleshooting need it; some ISVs require it for licensing.

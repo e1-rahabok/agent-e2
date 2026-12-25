@@ -103,7 +103,11 @@ Do this phase in every case. Read the results of phase 2 first.
    - Compare the EVC mode of the cluster with that mode. The EVC mode of the cluster must not be behind the actual CPU.
    - If the EVC mode of the cluster is behind that mode, raise it. Then power each VM off and on. Reason: a running VM keeps its old mode.
    - If the EVC mode of the cluster equals that mode and some hosts have a newer CPU, the oldest hosts hold the mode down. The VMs on the newer hosts do not see the newer features until the oldest hosts leave the cluster.
-   - If EVC is off, or the mode equals the CPU of all the hosts, the EVC mode of the cluster is not the cause.
+   - Find the VMs whose mode is behind the mode of the cluster. In the VMs tab of the cluster, read the column EVC CPU Mode for each slow VM, and compare it with the EVC mode of the cluster.
+   - If the column is empty, the VM is powered off and has no EVC mode of its own. It takes the mode of the cluster at power-on.
+   - If a VM is behind and has an EVC mode of its own, raise that mode while the VM is powered off. The mode of the VM cannot be newer than the mode of the cluster.
+   - If a VM is behind and has no EVC mode of its own, power the VM off and on. A restart of the Guest OS is not enough. Reason: a running VM keeps the mode that it had at power-on.
+   - If EVC is off, or the mode equals the CPU of all the hosts, the EVC mode of the cluster is not the cause. A VM that is behind can still be slow.
    - An old EVC mode slows only software that uses a CPU feature that the mode hides, such as encryption that needs AES-NI. If the slow VMs do not run such software, the EVC mode is not the cause.
    - Reason: EVC hides CPU features. EVC does not lower the CPU frequency, so the cluster can be slow for this software with no Ready or Co-stop.
 
@@ -155,6 +159,7 @@ Do this phase in every case.
 | ESXi error packets | NIC | Check vmnic driver and firmware. |
 
 ## Misconceptions
+- "The VM runs on a new CPU, so it uses all the features of that CPU" → an old EVC mode hides the newer features until the mode is raised and the VM is powered off and on.
 - "Few VMs affected means the cluster is fine" → depth matters: one VM can be badly hit.
 - "Cluster Performance (%) is green, so the cluster is not slow" → the KPI measures contention only. A host held at a low frequency runs its VMs slower with no Ready or Co-stop.
 - "Cluster utilization is low, so contention cannot come from load" → one hot host is full while the cluster total is low.
@@ -235,7 +240,7 @@ steps:
   phase: cause
   kind: setting
   object: ClusterComputeResource
-  path: summary.currentEVCModeKey
+  path: summary.currentEVCModeKey, and EVC CPU Mode (column of the VMs tab; runtime.minRequiredEVCModeKey is the nearest property of the vSphere API) for its VMs
   compare: the newest EVC mode that all the hosts support (the oldest summary.maxEVCModeKey of the hosts)
 - step: '3.6'
   phase: cause
@@ -291,10 +296,11 @@ related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
 source:
-  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 649-656; VMware EVC performance white paper (ESXi 5.1)
+  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 649-657; VMware EVC performance white paper (ESXi 5.1)
   path: Provider Objects > Performance > Cluster Performance (%) > Troubleshooting; project/sources/evc-fault-tolerance-disk-extension.md
 corrections: []
 review_notes:
+- "Step 3.5: the vSphere API reference calls runtime.minRequiredEVCModeKey a general indicator of the CPU features that the VM uses: the EVC mode with the fewest features that could admit the VM. Compare it with the column EVC CPU Mode in the lab, for a VM with an EVC mode of its own and for a VM that kept an old mode"
 - 'To check: step 3.2, a power cap in the host''s management controller. Source to read in full and cite: Broadcom KB article "All hosts are running at a reduced CPU clock speed" (https://knowledge.broadcom.com/external/article/431738, found by search on 2026-12-21; the page did not load for the fetch, so it is not read). Then add the cause to vsphere/technology/cpu/configuration/host-power-management with its version and date.'
 status: draft
 ```
