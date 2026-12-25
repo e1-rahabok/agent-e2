@@ -292,7 +292,7 @@ Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-2
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 15 steps in all, in the dotted form (R-E2-081): the alerts are phase 1, the Guest OS flows and VM Performance (%) phase 2, the parallel checks phase 3 and the closing steps phase 4
+- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 14 steps in all, in the dotted form (R-E2-081): the alerts are phase 1, the Guest OS flows and VM Performance (%) phase 2, the parallel checks phase 3 and the closing steps phase 4
 - And steps 2.1 and 2.2, the Guest OS flows and VM Performance (%), are drawn in one box
 - And step 2.1 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
 - And the parallel checks run in every case, whatever VM Performance (%) shows, so no arrow leads to them
@@ -458,20 +458,22 @@ Test scenarios:
 - T-E2-074b (anywhere, automated by the rules check): the chart, the steps and the links of the flow agree.
 
 
-### R-E2-071 VM slow checks EVC, Fault Tolerance and a disk extension, and Cluster slow checks EVC
+### R-E2-071 VM slow checks Fault Tolerance and a disk extension, and Cluster slow checks EVC
 
 Milestone: M4.
 
-Why: three causes of a slow VM were in no flow, and no counter of the VM names them. An old EVC mode (Enhanced vMotion Compatibility) hides CPU features, so software that needs one of them runs slower with no CPU Ready. A VM with Fault Tolerance slows down to wait for its secondary VM, while its own host looks idle. A disk extension pauses the VM.
+Why: three causes of a slow VM were in no flow, and no counter of the VM names them. An old EVC mode (Enhanced vMotion Compatibility) hides CPU features, so software that needs one of them runs slower with no CPU Ready. EVC is a setting of the cluster and reaches all its VMs, so its check belongs to the cluster, once. A VM with Fault Tolerance slows down to wait for its secondary VM, while its own host looks idle. A disk extension pauses the VM.
 
-Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-in-cluster-slow-only.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-in-cluster-slow-only.md): "make it part of Cluster Slow flow, not VM. Config check."
 
 - Given the flows VM slow and Cluster is slow
 - When their chart, numbered steps and `steps` data are read
-- Then VM slow has a step for the EVC mode and a step for Fault Tolerance in its parallel group, beside VMware Tools and the virtual hardware version, and both lead to the known bugs step
+- Then VM slow has a step for Fault Tolerance in its parallel group, beside VMware Tools and the virtual hardware version
+- And VM slow has no step for the EVC mode
 - And Cluster is slow has a step for the EVC mode of the cluster among its settings, after the DRS settings
-- And each EVC step compares the EVC mode with the actual CPU, says that only software that uses a hidden CPU feature is slower, and says that a running VM keeps its old mode until it is powered off and on
+- And the EVC step compares the EVC mode with the actual CPU, says that only software that uses a hidden CPU feature is slower, and says that a running VM keeps its old mode until it is powered off and on
 - And the EVC step of the cluster separates a mode that can be raised from a mode that the oldest host holds down
+- And the EVC step of the cluster finds the VMs whose mode is behind the mode of the cluster: a VM with an EVC mode of its own, and a VM that kept an old mode since its last power-on
 - And the Fault Tolerance step reads the host, the network and the datastore of the Secondary VM, because the Primary VM waits for it
 - And the known events step of VM slow searches for a disk extension in the slow period and compares its stun time with a row of the threshold catalog
 - And that row says that no vendor document gives a limit for this stun, and that it takes the limit of the vMotion stun time
@@ -479,7 +481,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And neither flow gains a check that the author did not name
 
 Test scenarios:
-- T-E2-071a (anywhere, automated, written in project/tools/test_flow_steps.py): the check of the real files fails when VM slow has no EVC or Fault Tolerance step in its parallel group, when its known events step does not search for a disk extension, or when Cluster is slow has no EVC step.
+- T-E2-071a (anywhere, automated, written in project/tools/test_flow_steps.py): the check of the real files fails when VM slow has no Fault Tolerance step in its parallel group, when VM slow has an EVC step, when its known events step does not search for a disk extension, or when Cluster is slow has no EVC step.
 - T-E2-071b (anywhere, manual by QA): QA finds each vendor fact of the new steps in the source note and on the page that the note names.
 - T-E2-071c (anywhere, a fresh reader): the reader follows each new step for each of its outcomes without a guess.
 - T-E2-071d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
