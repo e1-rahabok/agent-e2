@@ -254,9 +254,11 @@ def step(values, better='higher', change=None, width=12):
 
 def score_band(score):
     """The band of a 0-100% score where higher is better: green 100-75, yellow 75-50, orange 50-25, red 25-0
-    (sp5-framework/performance/performance-kpi-design, section Scoring)."""
+    (sp5-framework/performance/performance-kpi-design, section Scoring). A score on a limit is in the worse band, as in
+    part_score: 75 is yellow, 50 is orange, 25 is red. For a score where higher is worse (Risk, Consumption) pass 100 minus
+    it: a Risk of 75 is a score of 25, red."""
     for at, band in zip(SCORE_AT, BANDS):
-        if score >= at - 25:
+        if score > at - 25:
             return band
     return 'red'
 

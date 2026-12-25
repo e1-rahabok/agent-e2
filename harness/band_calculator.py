@@ -60,8 +60,7 @@ def metric_band_lines(question, cat):
                 return None
             if not score:
                 return arithmetic_calculator.part_score(v, lim['limits'])[1]
-            b = arithmetic_calculator.score_band(v)
-            return arithmetic_calculator.BANDS[3 - arithmetic_calculator.BANDS.index(b)] if worse_up else b
+            return arithmetic_calculator.score_band(100 - v if worse_up else v)
         sl = cat.score_line(name) if score else None
         worse_up = bool(sl and sl['direction'] == 'above') or m.get('better') == 'lower' or \
             (not score and lim['limits'][-1] > lim['limits'][0])
