@@ -220,7 +220,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
 - **Green zone**: The change window: the agreed time when approved changes, deployments and patches may enter production. Downtime inside it is excluded from Operational Availability.
   - Also called: Change window, maintenance window, authorized execution window
   - File: [`sp5-framework/concepts/sla-metrics`](sp5-framework/concepts/sla-metrics.md)
-- **Health check**: Check of one object type (VM, host, cluster), never a technology or a single pillar, in the order availability, performance, security, capacity, with configuration as the drill-down. The what; a superset of troubleshooting. A failed step opens a troubleshooting flow.
+- **Health check**: Check of one object type (VM, host, cluster), never a technology or a single pillar, in the order availability, performance, security, capacity, with configuration as the drill-down. The what; a superset of troubleshooting. A failed step opens a troubleshooting flow. Its performance check is the performance health check: one object with no known problem, first the problem checks, then what can cause slowness later.
   - Also called: what to monitor, monitoring checklist, verification, daily check
   - File: [`sp5-framework/concepts/health-check`](sp5-framework/concepts/health-check.md)
 - **Insight**: A top-down reading of alerts, symptoms and findings, with their context and supporting metrics. Proactive; no ticket, no automatic close.

@@ -1,12 +1,12 @@
 # Standard of a flow
 
-Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers, reviewers and any model that writes or reads a flow. Not indexed. This page is the only place that states what an arrow and a step number mean, and the order of the steps of a Level 2 flow; every other file links here. The reviewer checks that, since a lint cannot tell a restated order from other text. `rules_check.py` checks structure: each flow's chart, steps and `steps` data agree; each step number that a file cites exists; and a line that says "Entered from" or "Started from" cites a step that opens the citing flow. The requirements behind it, with their reasons and sources, are R-E2-055 to R-E2-068, R-E2-071 and R-E2-081 to R-E2-085 in [flow-structure.md](../requirements/flow-structure.md); this page states the result as one standard and does not replace them.
+Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers, reviewers and any model that writes or reads a flow. Not indexed. This page is the only place that states what an arrow and a step number mean, and the order of the steps of a Level 2 flow; every other file links here. The reviewer checks that, since a lint cannot tell a restated order from other text. `rules_check.py` checks structure: each flow's chart, steps and `steps` data agree; each step number that a file cites exists; and a line that says "Entered from" or "Started from" cites a step that opens the citing flow. The requirements behind it, with their reasons and sources, are R-E2-055 to R-E2-068, R-E2-071, R-E2-081 to R-E2-086 and R-E2-088 in [flow-structure.md](../requirements/flow-structure.md); this page states the result as one standard and does not replace them.
 
 A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder. Level 1 is the pillar, here performance management, and its map of how the objects relate ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md)). Every Level 2 flow follows the same shape, so a reader, a model and the lint all know where to look. The Level 3 flows it calls (the technologies) are separate flows.
 
 ## Arrows and step numbers
 
-This form holds for the Level 2 and the Level 3 flows (R-E2-081, R-E2-082). A flow whose steps are numbered 1, 2, 3 is in the older numbered form. It keeps the rules of [flows.md](flows.md) until it is rewritten, and one flow never mixes the two.
+This form holds for the Level 2 and the Level 3 flows (R-E2-081, R-E2-082) and for the performance health checks (R-E2-086). A flow whose steps are numbered 1, 2, 3 is in the older numbered form. It keeps the rules of [flows.md](flows.md) until it is rewritten, and one flow never mixes the two.
 
 What an arrow means:
 - An arrow means that a result leads somewhere: to a follow-up, to a later phase or to another flow. The result is written on the arrow.
@@ -79,6 +79,23 @@ What VM slow adds (R-E2-066):
 - VM Performance (%) is read for the counters that are bad. They show which technology flow needs the most attention, and all four technology flows still run: these counters serve monitoring and are too shallow to troubleshoot with.
 - Its closing steps are the known bugs with their follow-up, the known logs, then the known events and tasks, then one step for the unknown (kind `unknown`).
 
+## The performance health check of an object
+
+An object has two performance flows (R-E2-086). The slow flow starts from a problem and looks for its cause. The performance health check starts with no problem and looks for what can become one. It is the performance check of the health check of the object, which keeps its five checks.
+
+- File: `<object>-performance-health-check` in the folder of the object, with the name of its slow flow: `vm-slow` and `vm-performance-health-check`. Kind `health-check`, pillar `performance` only. Template: [performance-health-check.md](../templates/performance-health-check.md).
+- Four phases in one order. Each entry of `steps` carries `phase`:
+  1. Rule out a problem (`rule-out`). The active alerts, the score of the object when it has one, and the first phase of each technology flow that the slow flow opens. Every step opens the slow flow when its reading is not green, and opens no other flow. The step of a technology has the kind `flow-phase`: it names the flow and the phase (`flow_phase: 1. Problem`) and does not repeat the metrics or the limits.
+  2. Early signs (`early-sign`). A reading that is still good and moves the wrong way, against a longer period of the same object. A limit comes from the threshold catalog. Where the catalog has none, the step reports the trend and gives no number.
+  3. Settings (`setting`). One setting for each step. The step says what makes the setting a finding when nothing is slow, and links the file that explains it.
+  4. Changes and known bugs (`change`). The changes since the last check, then the known bugs of the versions in use.
+- Phases 2 to 4 run in every case, also when phase 1 found a problem. They open no flow.
+- Name a technology flow in phase 1 without "→": the step reads one phase of it and does not go there.
+- To choose the flow of a check, ask: can it explain a slowness that exists? If yes, it belongs to the slow flow. If it can only cause slowness later, it belongs to the health check. If both are true, both flows hold it, and each asks its own question.
+- The Guest OS has a check of its own, so the health check of a VM has no Guest OS step. A technology has no health check.
+- The two flows name each other in `related`.
+- `rules_check.py` fails a performance health check of another shape. It prints a flag for each slow flow whose object has no performance health check yet, and does not fail (R-E2-088).
+
 ## Steps to build the flow of an object
 
 1. Find the object's metrics: the KPI or model rows of [`catalog/thresholds-performance`](../../ai-knowledge/catalog/thresholds-performance.yaml) that quantify its slowness. Each becomes one problem step. An object with no counters of its own (a folder) reads its members.
@@ -129,3 +146,4 @@ In the `steps` data, step '1.1' reads `phase: entry`, `kind: alarm`; step '2.1' 
 
 ## Flows that follow the standard
 - The eight flows: VM, ESXi host, cluster, resource pool, datastore, VM folder, port group, distributed switch.
+- One performance health check: VM.
