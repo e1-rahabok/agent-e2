@@ -452,6 +452,12 @@ class PerformanceHealthCheckTest(unittest.TestCase):  # T-E2-086a, T-E2-086b
     def test_the_last_step_is_the_known_bug(self):
         self.fails_with('the last step is the known-bug search', lambda s: s[:-1])
 
+    def test_the_last_phase_reads_tasks_events_and_logs(self):
+        for number in ('4.1', '4.2'):
+            self.fails_with('one step for the vCenter tasks and one for the vCenter events', lambda s, n=number: [e for e in s if e['step'] != n])
+        self.fails_with('no step for the logs', lambda s: [e for e in s if e['step'] != '4.3'])
+        self.fails_with('the tasks and events, then the logs', lambda s: s[:-4] + [s[-2], s[-4], s[-3], s[-1]])
+
     def test_the_two_flows_name_each_other(self):
         flows = copy.deepcopy(self.flows)
         flows[flow_steps.VM_SLOW]['related'].remove(self.HEALTH)

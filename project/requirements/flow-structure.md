@@ -766,18 +766,21 @@ Milestone: M4.
 
 Why: troubleshooting starts from a problem and looks for the one cause that explains it. A health check starts with no problem and looks for what could become one. In one flow, a reader with a slow VM works through checks that explain nothing, and a reader with a healthy VM looks for a cause that does not exist. The health check of an object had one performance step, the score, and no preventive check.
 
-Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md): "Every objects should have 2 separate flows. The health check starts with troubleshooting to rule out problem then perform the preventive check." and, to Claude's proposal: "Makes sense. Build and merge".
+Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md): "Every objects should have 2 separate flows. The health check starts with troubleshooting to rule out problem then perform the preventive check." and, to Claude's proposal: "Makes sense. Build and merge". On the last phase, the same day: "going forward for completeness, we have to add vCenter tasks, vCenter events, and logs." and "For all objects".
 
 - Given an object that has a performance troubleshooting flow, its slow flow
 - When its performance health check is written
 - Then it is one file, `<object>-performance-health-check`, in the folder of the object, with the kind `health-check` and the pillar performance only
-- And it has the dotted form (R-E2-081) and four phases in this order: rule out a problem, early signs, settings, changes and known bugs
+- And it has the dotted form (R-E2-081) and four phases in this order: rule out a problem, early signs, settings, then tasks, events, logs and known bugs
 - And the first phase reads the active alerts, the score of the object when it has one, and the first phase of each technology flow that the slow flow opens. It names that phase and does not repeat its metrics or its limits
 - And the first phase leads to one flow only, the slow flow of the object, when a reading is not green. It looks for no cause itself
 - And phases 2 to 4 run in every case, also when the first phase found a problem. Their findings are reported after the problem
 - And an early sign compares a reading with a longer period of the same object. A limit comes from the threshold catalog; where the catalog has none, the step reports the trend and gives no number
 - And a settings step says what makes the setting a finding when nothing is slow, and links the file that explains the setting. It does not repeat the explanation
 - And a step in the health check can read the same setting as a step of the slow flow. The slow flow asks if the setting explains the slowness, and the health check asks if it can cause slowness later
+- And the last phase reads the vCenter tasks, the vCenter events, the logs and the known bugs, one step each, in this order. The first three read the time since the last check, not a slow period. Only what failed, repeats, is new or was not planned is a finding, because a harmless event and almost every log line say nothing
+- And until the author adds the specific tasks, events and log lines of an object, its steps name only what a knowledge file supports, and the phase says that the list is not complete
+- And an object with no log of its own reads the log of the components that act for it, by [log-files.md](../../ai-knowledge/vsphere/architecture/log-files.md)
 - And the Guest OS has a health check of its own, so the health check of the VM has no Guest OS step
 - And the health check of the object still has its five checks, availability, performance, security and compliance, capacity, configuration. Its performance check opens the performance health check, and its configuration check keeps the items that do not affect performance
 - And a technology, such as CPU, has no health check of its own
@@ -785,7 +788,7 @@ Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-2
 - And the slow flow and the performance health check name each other in `related`
 
 Test scenarios:
-- T-E2-086a (anywhere, automated, written in project/tools/test_flow_steps.py): the rules check fails a performance health check whose phases are missing or out of order, whose first step is not the active alerts, whose first phase leads to another flow than the slow flow of its object or has a step that does not lead to it, whose first phase leaves out a technology flow that the slow flow opens, or whose later phases hold a step of a wrong kind.
+- T-E2-086a (anywhere, automated, written in project/tools/test_flow_steps.py): the rules check fails a performance health check whose phases are missing or out of order, whose first step is not the active alerts, whose first phase leads to another flow than the slow flow of its object or has a step that does not lead to it, whose first phase leaves out a technology flow that the slow flow opens, or whose later phases hold a step of a wrong kind, or whose last phase lacks the step for the tasks, the step for the events or the step for the logs, or has no known-bug search at the end.
 - T-E2-086b (anywhere, automated, written in project/tools/test_flow_steps.py): a step that names a phase of another flow fails when that flow or that phase does not exist.
 - T-E2-086c (anywhere, manual by QA): for each settings step and each early sign, QA finds the fact in the file that the step links, and finds no limit that the catalog does not hold.
 - T-E2-086d (anywhere, a fresh reader): the reader follows the VM performance health check for a green VM with a CPU limit and an old snapshot, and for a VM with high CPU Ready, without a guess.

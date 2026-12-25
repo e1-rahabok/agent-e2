@@ -148,7 +148,7 @@ HEALTH_PHASES = {  # R-E2-086: the phases of a performance health check, in orde
     'rule-out': ('alarm', 'metric', 'flow-phase'),
     'early-sign': ('metric', 'setting'),
     'setting': ('setting',),
-    'change': ('event', 'known-bug'),
+    'change': ('event', 'log', 'known-bug'),
 }
 
 
@@ -181,7 +181,7 @@ def flow_phase_problems(k, entry, text, ctx):
 def health_problems(flow_id, meta, entries, dotted, ctx):
     """R-E2-086, T-E2-086a: the shape of a performance health check. Phase 1 rules out a problem: the active alerts first, and the first
     phase of each technology flow that the slow flow opens. Each of its steps leads to the slow flow of the object and to nothing else.
-    Phases 2 to 4 read the early signs, the settings, then the changes and the known bugs, and lead to no other flow."""
+    Phases 2 to 4 read the early signs, the settings, then the tasks and events, the logs and the known bugs, and lead to no other flow."""
     out, names = [], list(HEALTH_PHASES)
     if not dotted:
         out.append('steps: a performance health check has the dotted form (R-E2-081)')
@@ -202,6 +202,14 @@ def health_problems(flow_id, meta, entries, dotted, ctx):
             out.append(f'steps: step {e["step"]} is in phase {e["phase"]}, so its kind is {" or ".join(HEALTH_PHASES[e["phase"]])}, not {e.get("kind")}')
     if entries[-1].get('kind') != 'known-bug':
         out.append('steps: the last step is the known-bug search')
+    last = [e.get('kind') for e in entries if e['phase'] == 'change']
+    order = list(HEALTH_PHASES['change'])
+    if last.count('event') < 2:
+        out.append('steps: the last phase has one step for the vCenter tasks and one for the vCenter events (kind event)')
+    if 'log' not in last:
+        out.append('steps: the last phase has no step for the logs (kind log)')
+    if all(k in order for k in last) and last != sorted(last, key=order.index):
+        out.append('steps: the last phase reads the tasks and events, then the logs, then the known bugs')
     slow = slow_flow_of(flow_id, ctx['flows'])
     if not slow:
         return out + ['steps: the object of this performance health check has no slow flow']

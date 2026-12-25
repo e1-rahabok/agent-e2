@@ -21,9 +21,11 @@ flowchart TD
   subgraph Settings["3. Settings"]
     S31["3.1 <setting>"]
   end
-  subgraph Changes["4. Changes and known bugs"]
-    S41["4.1 Changes since the last check"]
-    S42["4.2 Known bugs"]
+  subgraph Changes["4. Tasks, events, logs and known bugs"]
+    S41["4.1 vCenter tasks"]
+    S42["4.2 vCenter events"]
+    S43["4.3 Logs"]
+    S44["4.4 Known bugs"]
   end
   S11 -->|performance alert| T["<slow flow title>"]
   S12 -->|not green| T
@@ -59,20 +61,26 @@ Do this phase in every case.
    - Read <setting>.
    - If <condition>, it is a finding. Reason: <how it can cause slowness later>. See `<file that explains it>`.
 
-### 4. Changes and known bugs
-Do this phase in every case.
+### 4. Tasks, events, logs and known bugs
+Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check, and the last month on a first check.
 
-4.1 Changes since the last check (<object>).
-   - Search the events and tasks since the last check for <changes>.
+4.1 vCenter tasks (<object>).
+   - Search the vCenter tasks for <changes>, and for every task that ended in error.
 
-4.2 Known bugs (<object>).
+4.2 vCenter events (<object>).
+   - Search the vCenter events for <what can happen to the object>, and for an event that repeats. Leave out <the harmless events>.
+
+4.3 Logs (<object>).
+   - Search <the log of the object, or of the components that act for it> for errors and warnings that are new or more frequent. A hit is unlikely.
+
+4.4 Known bugs (<object>).
    - Search the Broadcom knowledge base for performance bugs of <versions>.
 
 ## Order rationale
 - <Reason for each phase's position.>
 
 ## Interpretation
-- Report the problem first, then the early signs, the settings, the changes and the known bugs.
+- Report the problem first, then the early signs, the settings, then the tasks, events, logs and known bugs.
 
 ## Misconceptions
 - Wrong conclusion → correct conclusion.
