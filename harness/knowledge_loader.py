@@ -35,7 +35,7 @@ def split(path):
     head = s[m[-1].end():].rstrip().removesuffix('```')
     return yaml.safe_load(head) or {}, s[:i]
 
-# A Mermaid chart repeats the numbered steps for GitHub; the model reads the steps (project/knowledge-rules/flows.md).
+# Mermaid charts: see ARCHITECTURE.md, section Ingest, step 3.
 MERMAID = re.compile(r'\n```mermaid\n.*?\n```[ \t]*(?=\n)', re.S)
 
 # A file link [`id`](relative/path.md) is clickable on GitHub; the model reads only the id.

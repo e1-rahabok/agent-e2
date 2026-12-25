@@ -10,7 +10,7 @@ the view cannot drift from what the model gets:
   2. the up-front line, when the file has one (it reaches every answer);
   3. glossary entries that point to the file;
   4. the catalog rows the file brings as exact facts;
-  5. what the model never gets: the parts that ARCHITECTURE.md, section Ingest, leaves out.
+  5. what the model never gets: the parts that ARCHITECTURE.md, section Ingest, step 3, leaves out.
 Not shown: how a question ranks the chunks. The retrieval check (benchmark/runner/retrieval_check.py) measures that.
 """
 import os
