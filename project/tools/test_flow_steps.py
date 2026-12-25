@@ -382,7 +382,7 @@ def settings_missing(steps, vm):
         return any(e.get('phase') == phase and e.get('kind') == kind and word in str(e.get(field)) for e in steps)
     if not vm:
         return [] if has('cause', 'setting', 'path', 'EVCModeKey') else ['EVC']
-    checks = {'EVC': has('problem', 'setting', 'path', 'EVCModeKey'), 'Fault Tolerance': has('problem', 'setting', 'path', 'faultToleranceState'),
+    checks = {'no EVC': not any('EVC' in str(e.get('path')) for e in steps), 'Fault Tolerance': has('problem', 'setting', 'path', 'faultToleranceState'),
               'disk extension': has('closing', 'event', 'search', 'disk extension')}
     return [k for k, ok in checks.items() if not ok]
 
@@ -396,8 +396,9 @@ class EvcFaultToleranceDiskExtensionTest(unittest.TestCase):  # T-E2-071a
 
     def test_a_removed_check_is_named(self):
         steps = real_steps(flow_steps.VM_SLOW)
-        for word, name in (('EVCModeKey', 'EVC'), ('faultToleranceState', 'Fault Tolerance')):
-            self.assertEqual(settings_missing([e for e in steps if word not in str(e.get('path'))], True), [name])
+        self.assertEqual(settings_missing([e for e in steps if 'faultToleranceState' not in str(e.get('path'))], True), ['Fault Tolerance'])
+        evc = next(e for e in real_steps(self.CLUSTER_SLOW) if 'EVCModeKey' in str(e.get('path')))
+        self.assertEqual(settings_missing(steps + [dict(evc, phase='problem')], True), ['no EVC'])
         event = copy.deepcopy(steps)
         for e in event:
             if e.get('search'):

@@ -4,7 +4,7 @@
 - Date: 2026-12-24
 
 ## Purpose and how to review
-- This note supports the steps EVC mode, Fault Tolerance and Known vCenter events and tasks of VM slow, and the step EVC mode of Cluster is slow.
+- This note supports the steps Fault Tolerance and Known vCenter events and tasks of VM slow, and the step EVC mode of Cluster is slow.
 - Written by Claude in its own words. Each claim has a tag, and the tag has a link in the section Evidence. A claim with no tag is Claude's own reasoning.
 - Evidence marked Read: Claude read the page. Evidence marked Search summary: Claude read only the summary that a search engine returned, because the Broadcom article did not load. It is a lead.
 
@@ -13,6 +13,8 @@
 - The EVC mode cannot hold more features than the host with the smallest feature set in the cluster has [E1].
 - EVC hides CPU features only. A VM still gets the higher clock speed and the larger core count of a newer host [E1].
 - A VM can have an EVC mode of its own. It overrides the mode of the cluster, and it cannot be newer than the mode of the cluster. It can be changed only when the VM is powered off [E2].
+- For a powered-off VM, the pane Configure, VMware EVC of the VM always shows the EVC status that is set on the VM itself. For a powered-on VM with no EVC mode of its own, the same pane shows the inherited mode [E2].
+- A VM fails to power on when its own EVC mode is newer than the mode of its cluster [E2].
 - A VM with no EVC mode of its own takes the mode of its cluster or its host at power-on [E2].
 - A running VM keeps its EVC mode when the mode of the cluster is raised. The VM gets the new features only after it is powered off and on. A restart of the Guest OS, or a suspend and resume, is not enough [E3] [E4].
 - The vSphere Client shows the EVC mode of each VM in the column EVC CPU Mode of the VMs tab of a cluster or a host [E4].

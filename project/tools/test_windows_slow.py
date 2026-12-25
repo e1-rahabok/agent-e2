@@ -1,5 +1,5 @@
-"""T-E2-070a, T-E2-072a and T-E2-073a: the causes that the flow Windows is slow checks between its counters and its verdict: file filter
-drivers, a large cache flush, and virtualization-based security (VBS). Each fault is planted in a copy of the text, so the test proves
+"""T-E2-072a and T-E2-073a: the causes that the flow Windows is slow checks between its counters and its verdict: file filter
+drivers and a large cache flush. Each fault is planted in a copy of the text, so the test proves
 that the check finds it."""
 import os
 import re
@@ -15,11 +15,10 @@ import flow_numbers  # noqa: E402
 import knowledge_loader  # noqa: E402
 
 FLOW = os.path.join(ROOT, 'ai-knowledge', 'guest-os', 'system', 'troubleshooting', 'ms-windows-slow.md')
-FILTER, FLUSH, VBS = 'File filter drivers', 'Large cache flush', 'Virtualization-based security'
+FILTER, FLUSH = 'File filter drivers', 'Large cache flush'
 NEEDED = {  # what the step of each cause must name
     FILTER: ('fltmc instances', 'Avg. Disk sec/Transfer', 'the application reports slow IO', 'two times: at the start and at the end of the slow period'),
     FLUSH: ('file server', 'remote clients'),
-    VBS: ('msinfo32', 'VM Options > Virtualization Based Security', 'sched.mem.enableNestedTiering', 'does not support VBS with memory tiering'),
 }
 
 
@@ -46,9 +45,6 @@ def problems(text):
     for line in steps[at['Disk']][1].splitlines():
         if 'Avg. Disk sec/Transfer is high' in line and re.search(r'filter driver|antivirus|application', line):
             out.append('the disk step gives a high Avg. Disk sec/Transfer as the sign of a layer above the counter')
-    turn_off = next((x for x in steps[at[VBS]][1].splitlines() if 'To turn VBS off' in x), '')
-    if not 0 <= turn_off.find('in Windows') < turn_off.find('in vSphere'):
-        out.append('the order to turn VBS off does not put Windows before vSphere')
     return out
 
 
@@ -67,7 +63,7 @@ class WindowsSlowCausesTest(unittest.TestCase):
         match = re.search(rf'^(\d+\.\d+) {name}.*?(?=^\d+\.\d+ |^##)', self.text, re.M | re.S)
         return match.group(1), match.group(0)
 
-    def test_the_flow_checks_the_three_causes(self):
+    def test_the_flow_checks_the_two_causes(self):
         self.assertEqual(problems(self.text), [])
 
     def test_a_missing_step_fails(self):
@@ -111,13 +107,6 @@ class WindowsSlowCausesTest(unittest.TestCase):
             new = f'the IO waits inside Windows, in {layer}'
             self.assertIn('layer above the counter', self.planted('the IO waits inside Windows, between the partition manager and the virtual disk', new))
 
-    def test_vsphere_before_windows_fails(self):
-        line = next(x for x in self.text.splitlines() if 'To turn VBS off' in x)
-        self.assertIn('Windows before vSphere', self.planted(line, '   - To turn VBS off, clear the setting in vSphere, then turn it off in Windows.'))
-
-    def test_missing_memory_tiering_statement_fails(self):
-        line = next(x for x in self.text.splitlines() if 'sched.mem.enableNestedTiering' in x and x.startswith('   - '))
-        self.assertIn('does not name "does not support VBS with memory tiering"', self.planted(line, '   - If the host has memory tiering, read `sched.mem.enableNestedTiering`.'))
 
 if __name__ == '__main__':
     unittest.main()

@@ -71,7 +71,7 @@ rows:
   unless: '\bvbscript\b|\.vbs\b'
   means: Windows virtualization-based security VBS nested virtualization
   note: 'Windows VBS runs a small hypervisor inside the VM; ESXi stays the hypervisor of the VM. Read it on both sides, in Windows and in the VM setting in vSphere. It is a possible cause of slowness and no proof.'
-  files: [guest-os/system/troubleshooting/ms-windows-slow]
+  files: [vsphere/object-types/vm/troubleshooting/vm-slow]
 - id: cpu-usage-high
   match: ['cpu (usage|utili[sz]ation|util|load|busy)\b[^.?\n]{0,30}\b(high|9\d ?%|100 ?%|maxed|pegged|spike)', '\bhigh cpu (usage|utili[sz]ation|load)']
   unless: '\b(esxi?|host)\b'

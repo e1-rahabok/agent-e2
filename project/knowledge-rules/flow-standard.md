@@ -75,7 +75,7 @@ How the levels connect (R-E2-061, R-E2-062):
 What VM slow adds (R-E2-066):
 - Phase 2 holds two more entry steps, read together: the Guest OS flows (2.1) and VM Performance (%) (2.2). They run in parallel because an AI runs the checks and both results are needed. The parallel checks are phase 3 and the closing steps are phase 4.
 - The Guest OS step opens the Windows and the Linux flow, and leads to no other step. The Guest OS is a separate realm. The flow of the VM holds the step only because one VM runs one Guest OS. Its result is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it. In the `steps` data its `then` is `{result: end}`, which ends this branch and not the flow. The verdict step of the Windows and the Linux flow says not to open VM slow again when VM slow opened it.
-- Its parallel checks also hold the other checks of the VM: VMware Tools, the virtual hardware version, the EVC mode and Fault Tolerance (R-E2-071).
+- Its parallel checks also hold the other checks of the VM: VMware Tools, the virtual hardware version, Fault Tolerance (R-E2-071) and, for a Windows VM, virtualization-based security (R-E2-070). The EVC mode is a check of Cluster is slow (R-E2-071).
 - VM Performance (%) is read for the counters that are bad. They show which technology flow needs the most attention, and all four technology flows still run: these counters serve monitoring and are too shallow to troubleshoot with.
 - Its closing steps are the known bugs with their follow-up, the known logs, then the known events and tasks, then one step for the unknown (kind `unknown`).
 

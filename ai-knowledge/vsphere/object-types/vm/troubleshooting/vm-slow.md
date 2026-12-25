@@ -22,8 +22,8 @@ flowchart TD
     S34["3.4 Network slow"]
     S35["3.5 VMware Tools"]
     S36["3.6 Virtual hardware version"]
-    S37["3.7 EVC mode"]
-    S38["3.8 Fault Tolerance"]
+    S37["3.7 Fault Tolerance"]
+    S38["3.8 Virtualization-based security (Windows VM)"]
   end
   subgraph Closing["4. Closing"]
     S41["4.1 Known bugs"]
@@ -91,19 +91,7 @@ Do this phase in every case. Read all the results before phase 4.
    - Read the virtual hardware version of the VM. Compare it with the ESXi version and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md).
    - Reason: a VM on an old version does not have the newer virtual devices. A VM with a version above the version of the host cannot move to that host.
 
-3.7 EVC mode (VirtualMachine).
-   - Read the EVC mode of the VM (Enhanced vMotion Compatibility): the column EVC CPU Mode in the VMs tab of its cluster or host.
-   - If the column is empty, the VM is powered off and has no EVC mode of its own. Power the VM on, and read the column again.
-   - Read the newest EVC mode that the CPU of its host supports: the property `vCommunity|Configuration|Max EVC` of the host, which the VCF vCommunity Adapter publishes, or `summary.maxEVCModeKey` of the host in the vSphere API.
-   - Compare the two modes. The EVC mode of the VM must not be behind the actual CPU.
-   - If the EVC mode is not behind, EVC is not the cause. A powered-on VM with no EVC mode of its own, outside an EVC cluster, shows the mode of its host.
-   - If the EVC mode is behind, the VM does not see the newer CPU features. Only software that uses a hidden feature is slower, such as encryption that needs AES-NI. Ask the application team if the slow software uses such a feature.
-   - Reason: EVC hides CPU features. EVC does not lower the CPU frequency, so no CPU counter of the VM shows the loss.
-   - If the VM has an EVC mode of its own, raise that mode while the VM is powered off. The mode of the VM cannot be newer than the mode of its cluster.
-   - If the cluster or the host already has a newer EVC mode than the VM, power the VM off and on. A restart of the Guest OS is not enough. Reason: a running VM keeps the mode that it had at power-on.
-   - If the EVC mode of the cluster holds the VM back, the setting belongs to the cluster. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](../../cluster/configuration/cluster-configuration-review.md), section EVC mode.
-
-3.8 Fault Tolerance (VirtualMachine).
+3.7 Fault Tolerance (VirtualMachine).
    - Read the Fault Tolerance state of the VM. If Fault Tolerance is off, it is not the cause.
    - If Fault Tolerance is on, find the host and the datastore of the Secondary VM. Read them for the slow period: the CPU of the host, the Fault Tolerance logging network, and the latency of the datastore. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md), section Fault Tolerance.
    - If the host, the logging network or the datastore of the Secondary VM is short of capacity, that shortage slows the Primary VM. Reason: ESXi slows the Primary VM so that the Secondary VM can keep up.
@@ -112,6 +100,22 @@ Do this phase in every case. Read all the results before phase 4.
    - If the users complain about network response, compare the packet latency with the time before Fault Tolerance was on. Reason: Fault Tolerance adds packet latency, in the order of milliseconds.
    - Search the slow period for a start of Fault Tolerance, a power-on or a failover of the VM. Reason: each of these starts a full synchronization, which loads the vMotion network and the CPU for a time.
    - If the Secondary VM is the cause, remove the shortage. For the CPU or the logging network, move the Secondary VM to a host with less load. For the CPU, a CPU reservation on the Primary VM also helps, because it applies to both VMs. For the datastore, turn Fault Tolerance off and on, and place the Secondary VM on another datastore.
+
+3.8 Virtualization-based security (VirtualMachine).
+   - Do this step only when the Guest OS is Windows. Do it also when the other steps found a cause. Reason: virtualization-based security (VBS) is a setting, and no counter of the VM or of Windows names VBS as the cause.
+   - VBS is a security feature of Windows. Windows runs a small hypervisor inside the VM and isolates a part of the memory. ESXi stays the hypervisor of the VM. Broadcom calls this nested virtualization and states that it can impact performance.
+   - In Windows, open System Information (`msinfo32.exe`). Read `Virtualization-based security` in the System Summary. The value is Running, Enabled but not running, or Not enabled.
+   - In the vSphere Client, read the VM setting Edit Settings > VM Options > Virtualization Based Security. To read the setting for many VMs, show the VBS column in the list of virtual machines.
+   - If Windows shows Not enabled, VBS is not the cause.
+   - If Windows shows Running or Enabled but not running, and the VM setting is off, the two sides differ. This difference is a possible cause. Reason: Broadcom states that the VBS options that stay in Windows can cause performance issues after VBS is turned off in vSphere. Turn VBS off in Windows too, or turn the VM setting on again.
+   - If Windows shows Enabled but not running, and the VM setting is on, VBS does not run, so its cost is not the cause. Report the state to the Windows team. Reason: Windows does not have the protection that its policy asks for.
+   - If Windows shows Running, and the VM setting is on, VBS is a possible cause. It is not proof.
+   - If the host has memory tiering, read the VM's advanced setting `sched.mem.enableNestedTiering`. By default, memory tiering is off for a VM with nested virtualization, so a VBS VM keeps its memory in DRAM. The vSphere 9.1 documentation lets a VBS VM opt in with `sched.mem.enableNestedTiering = TRUE`, and says to test the workload first. Performance Best Practices for vSphere 9.1 states that vSphere 9.1 does not support VBS with memory tiering. Treat the opt-in as unsupported: do not recommend it, and report a VM that has it as a possible cause of the slowness, with the host's NVMe read bandwidth for that VM.
+   - For a possible cause, read the CPU model of the ESXi host that ran the VM in the slow period. On Intel, Broadcom recommends Skylake-EP or later for the best performance, and Sandy Bridge can be slow. On AMD, Broadcom asks for Zen 2 (Rome) or later, and an older CPU can be slow.
+   - For a possible cause, read the date when VBS was turned on. If the application was already slow before that date, VBS does not explain the start of the slowness.
+   - To prove the cause, measure the transaction that the users call slow on a test copy of the VM, with VBS on and then with VBS off. Broadcom gives no figure for the slowdown, so do not quote one.
+   - Ask the security team before VBS is turned off. Reason: Credential Guard and memory integrity need VBS.
+   - To turn VBS off, do the Windows side first: turn off the VBS options in Windows, and restart Windows. Then power off the VM, and clear the Virtualization Based Security setting in vSphere.
 
 ### 4. Closing
 Do this phase in every case.
@@ -137,7 +141,7 @@ Do this phase in every case.
    - If a disk extension ran in the slow period, search vmware.log of the VM at the time of the task for `Checkpoint_Unstun: vm stopped for`. The number is the stun time in microseconds.
    - Compare the stun time with the row flow-vm-disk-extension-stun-time. If the stun time is above the row, the disk extension explains a freeze at that time. If the stun time is below the row, the disk extension is not the cause.
    - If vmware.log has no such line, read the duration of the task. The stun time is not longer than the task. If the duration is below the row, the disk extension is not the cause. If the duration is above the row, report the disk extension as a possible cause, because the stun time is unknown.
-   - Reason: ESXi stuns the VM while it extends a disk, and for longer when the disk is eager zeroed thick. A stun explains a short freeze. It does not explain a VM that is slow all day.
+   - Reason: ESXi stuns the VM while it extends a disk, and for longer when the disk is eager zeroed thick. A stun is a short pause, and a short pause can be the complaint. Slowness normally comes in short bursts at random times, and a 1-minute average hides them.
    - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance, and so a documented remediation.
 
 4.3 Unknown: bugs, events, tasks, logs (VirtualMachine).
@@ -152,7 +156,7 @@ Do this phase in every case.
 - Alerts come first: they are event based and already analysed, so they are the cheapest way to see the past, and the platform has already reached a conclusion.
 - The Guest OS flows and VM Performance (%) are two independent checks. An AI runs the checks, so both run at the same time, and both results are needed. The Guest OS flows lead to no check of the VM, because the Guest OS is a separate realm ([`vsphere/architecture/vm-vs-guest-os`](../../../architecture/vm-vs-guest-os.md)). The two results meet at the end, in the answer.
 - VM Performance (%) is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
-- The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version, EVC mode, Fault Tolerance). These others are settings that no counter of the VM names as the cause.
+- The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version, Fault Tolerance, virtualization-based security). These others are settings that no counter of the VM names as the cause.
 - Known and unknown are split. A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The known log entries follow the known bugs, because a known bug names the entry to search for. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.
 - Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
 
@@ -160,11 +164,15 @@ Do this phase in every case.
 - Contention on one resource → that resource's flow, then configuration, known bug and log for the cause.
 - No VM contention, and the Guest OS flow found a wait inside the Guest OS → the Guest OS is short of vCPU or memory, or the application is the bottleneck.
 - Contention and a configuration finding (a limit, an old version) → fix the configuration first.
+- VBS on in Windows and in vSphere → a normal, supported security setup with a possible cost. Prove the cost before anyone gives up the protection.
+- VBS on, and the VM opted in to memory tiering → Broadcom does not support the combination in vSphere 9.1. Report it, whatever the counters show.
 - No contention, queues normal, configuration clean, no known bug, nothing in the logs → not a vSphere cause.
 
 ## Misconceptions
-- "The VM runs on a new CPU, so it uses all the features of that CPU" → an old EVC mode hides the newer features until the mode is raised and the VM is powered off and on.
 - "The host of the VM is idle, so no host slows this VM" → with Fault Tolerance, a busy host of the Secondary VM slows the Primary VM.
+- "Windows runs its own hypervisor for VBS, so ESXi is not the hypervisor any more" → ESXi still runs the VM. The Windows hypervisor runs inside the VM, as a second layer.
+- "Memory tiering works for a VBS VM, because the documentation has an opt-in" → the documentation names the setting, and Performance Best Practices for vSphere 9.1 states that VBS with memory tiering is not supported. Both hold: a setting exists, and support does not.
+- "Clear the VBS setting in vSphere to turn VBS off" → the Windows options stay on and can cause performance issues. Turn VBS off in Windows first.
 - "The VM's CPU Usage is 95%, so it is short of CPU" → Usage is consumption and includes Turbo; check Ready, Co-stop and Run first.
 - "The daily chart is flat, so nothing happened" → read the 20-second peak in the complaint window.
 - "The Guest OS run queue is high, so the host is overloaded" → the run queue is inside the Guest OS; check VM contention first.
@@ -244,14 +252,14 @@ steps:
   phase: problem
   kind: setting
   object: VirtualMachine
-  path: EVC CPU Mode (column of the VMs tab; runtime.minRequiredEVCModeKey is the nearest property of the vSphere API)
-  compare: the newest EVC mode that the CPU of its host supports (summary.maxEVCModeKey of the host)
+  path: runtime.faultToleranceState
+  compare: off, or on with the load of the host, the logging network and the datastore of the Secondary VM
 - step: '3.8'
   phase: problem
   kind: setting
   object: VirtualMachine
-  path: runtime.faultToleranceState
-  compare: off, or on with the load of the host, the logging network and the datastore of the Secondary VM
+  path: config.flags.vbsEnabled (Edit Settings > VM Options > Virtualization Based Security)
+  compare: the state of Virtualization-based security in System Information (msinfo32) of Windows
 - step: '4.1'
   phase: closing
   kind: known-bug
@@ -280,7 +288,6 @@ steps:
   then: {nothing found: end}
 internal_derive:
 - vsphere/object-types/vm/configuration/vm-configuration-review
-- vsphere/object-types/cluster/configuration/cluster-configuration-review
 - vcf-operations/features/peak-20-second-metrics
 - vsphere/object-types/cluster/cluster-slow
 - vsphere/object-types/esxi/esxi-slow
@@ -307,11 +314,11 @@ related:
 - vsphere/object-types/vm/vm-health-check
 - vsphere/architecture/vm-vs-guest-os
 source:
-  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 649-657, 969, 1530, 2008-2009; Performance Best Practices for VMware vSphere 9.1 (revision 20260624), pp. 84-85
-  path: project/sources/evc-fault-tolerance-disk-extension.md
-corrections: []
+  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 969, 1530, 1735-1739, 1846, 2008-2009; Performance Best Practices for VMware vSphere 9.1 (revision 20260624), pp. 56, 84-85; Microsoft Learn, Windows security and SQL Server documentation (fetched 2026-12-24)
+  path: 'project/sources/evc-fault-tolerance-disk-extension.md. Step 3.8: Performance Best Practices p. 56 (Microsoft Virtualization-Based Security); the flag vbsEnabled in the vSphere API reference (https://developer.broadcom.com/xapis/virtual-infrastructure-json-api/latest/data-structures/VirtualMachineFlagInfo/); vSphere Security pp. 1735-1739 (https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/virtualization-based-security-best-practices.html); Microsoft, states in msinfo32 (https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-enclaves-no-attestation-plan) and memory integrity (https://learn.microsoft.com/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity)'
+corrections:
+- 'Step 3.8, memory tiering: the vSphere 9.1 documentation (Memory Tiering over NVMe, Virtual Machine Profiles, p. 1846) says a VBS VM can opt in to memory tiering with sched.mem.enableNestedTiering = TRUE. Performance Best Practices for vSphere 9.1 (p. 56) says vSphere 9.1 does not support VBS with memory tiering. The knowledge base follows the stricter statement: unsupported.'
 review_notes:
-- "Step 3.7: the vSphere API reference calls runtime.minRequiredEVCModeKey a general indicator of the CPU features that the VM uses: the EVC mode with the fewest features that could admit the VM. Compare it with the column EVC CPU Mode in the lab, for a VM with an EVC mode of its own and for a VM that kept an old mode"
 - "Step 4.2: no source shows the line `Checkpoint_Unstun` for a disk extension; Broadcom KB 452032 and KB 432796 show it for snapshots and a hot add, read as search summaries. Check it on a disk extension in the lab, and open https://knowledge.broadcom.com/external/article/452032"
 - "Step 4.2: the stun limit of a disk extension is the limit of the vMotion stun time; no vendor document gives one (Q-E2-274)"
 status: draft
