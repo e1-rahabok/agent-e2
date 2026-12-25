@@ -54,7 +54,7 @@ Each entry:
 
 ### Q-E2-276 · Health check · The tasks, events and log lines that matter for performance
 
-- Files: [VM performance health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md), steps 4.1 to 4.3, and the same steps of the other nine objects when they are built.
+- Files: [VM performance health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md), steps 4.1 to 4.3, and the same steps of the other nine objects, listed in [health-check.md](../ai-knowledge/sp5-framework/concepts/health-check.md).
 - Now: each step names only what a knowledge file already holds, for example a task that ended in error, an HA restart, and the vmkernel log. It says that the list is not complete.
 - Question: which vCenter tasks, vCenter events and log lines of each object can cause slowness later, or show it early?
 - Recommended: add them for one object at a time, the VM first. The author said on 2026-12-25 that the details come later.

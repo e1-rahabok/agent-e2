@@ -455,6 +455,7 @@ class PerformanceHealthCheckTest(unittest.TestCase):  # T-E2-086a, T-E2-086b
     def test_the_last_phase_reads_tasks_events_and_logs(self):
         for number in ('4.1', '4.2'):
             self.fails_with('one step for the vCenter tasks and one for the vCenter events', lambda s, n=number: [e for e in s if e['step'] != n])
+        self.fails_with('one step for the vCenter tasks and one for the vCenter events', lambda s: self.entry(s, '4.2').update(search=self.entry(s, '4.1')['search']))
         self.fails_with('no step for the logs', lambda s: [e for e in s if e['step'] != '4.3'])
         self.fails_with('the tasks and events, then the logs', lambda s: s[:-4] + [s[-2], s[-4], s[-3], s[-1]])
 
@@ -483,7 +484,7 @@ class PerformanceHealthCheckTest(unittest.TestCase):  # T-E2-086a, T-E2-086b
 
     def test_objects_without_a_health_check_are_listed(self):  # R-E2-088
         missing = flow_steps.without_health_check(self.flows)
-        self.assertNotIn(flow_steps.VM_SLOW, missing)
+        self.assertEqual(missing, [])
         without = {i: m for i, m in self.flows.items() if i != self.HEALTH}
         self.assertEqual(flow_steps.without_health_check(without), sorted(missing + [flow_steps.VM_SLOW]))
 

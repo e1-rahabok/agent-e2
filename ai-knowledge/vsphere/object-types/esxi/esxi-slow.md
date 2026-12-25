@@ -245,6 +245,7 @@ internal_derive:
 related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
+- vsphere/object-types/esxi/esxi-performance-health-check
 source:
   document: Knowledge base; Broadcom KB 321363
   path: 'Step 4.2, TSC disabled as reference timer: https://knowledge.broadcom.com/external/article/321363'

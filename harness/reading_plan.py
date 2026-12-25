@@ -29,6 +29,14 @@ OBJECT_WORDS = (
     ('ResourcePool', r'\bresource pools?\b'),
     ('guest', r'\b(guest( os)?|windows|linux|perfmon|task manager|iostat|vmstat|/proc)\b'),
 )
+# Objects with a health check that OBJECT_WORDS does not tell apart: only the choice of a health check uses them (R-E2-088).
+HEALTH_OBJECT_WORDS = (
+    ('StoragePod', r'\bdatastore clusters?\b'),
+    ('DistributedVirtualPortgroup', r'\b(distributed )?port ?groups?\b'),
+    ('VmwareDistributedVirtualSwitch', r'\b((distributed|virtual) (virtual )?switch(es)?|dvswitch(es)?|dvs|vds)\b'),
+    ('Windows', r'\bwindows\b(?! of time)'),
+    ('Linux', r'\blinux\b'),
+)
 OBJECT_PREFIX = re.compile(r'^(VM|ESXi|Guest OS|Cluster|Datastore|Resource pool|Host)\s+', re.I)
 COUNTER_KEY = re.compile(r'\b([a-z]+\.[a-zA-Z]+(?:\.[a-zA-Z]+)?)\b')
 TROUBLESHOOT = re.compile(r'\b(slow|troubleshoot\w*|what (do|should|would) (you|i|we) check|root cause|cause[sd]?|why (is|are|does|do)|'
@@ -188,12 +196,23 @@ def _asks(question):
 
 
 def _first_object(text):
-    """The object type that a text names first, or None. A VM folder is an object of its own."""
+    """The object that a text names first, or None. A VM folder is an object of its own, and so are Windows and Linux: "the Windows guest OS"."""
     folder = re.search(r'\bfolders?\b', text, re.I)
     if folder and not re.search(r'\bvm\b.{0,20}\bin (the |a )?folder', text, re.I):
         return 'Folder'
-    found = [(m.start(), o) for o, p in OBJECT_WORDS for m in [re.search(p, text, re.I)] if m]
-    return min(found)[1] if found else None
+    found = [(m.start(), o) for o, p in HEALTH_OBJECT_WORDS + OBJECT_WORDS for m in [re.search(p, text, re.I)] if m]
+    first = min(found, key=lambda x: x[0])[1] if found else None   # of two at one place, the first of the lists: Windows before guest
+    if first == 'guest':   # "the guest OS runs Linux"
+        return next((o for o in ('Windows', 'Linux') if re.search(rf'\b{o}\b', text, re.I)), first)
+    return first
+
+
+def _object_of(doc):
+    """The object of a health check file, in the words of _first_object. A file of the Guest OS has no vCenter object: its name says which."""
+    for name, word in (('Windows', '/ms-windows-'), ('Linux', '/linux-')):
+        if word in doc.id:
+            return name
+    return (doc.meta.get('object') or [None])[0]
 
 
 def flow_kind_of(question):
@@ -223,7 +242,7 @@ def best_flow(retriever, question, kind):
     checks, asks = _asks(question)
     of = ' '.join(HEALTH_CHECK_OF.findall(' '.join(checks)))   # "the 12 VMs and the health check of this cluster": the cluster
     main = _first_object(of) or _first_object(' '.join(checks) or asks) or _first_object(question)   # "the datastore of VM db01": the check is about the datastore
-    best = next((i for i in found if (docs[i].meta.get('object') or [None])[0] == main), None)
+    best = next((i for i in found if _object_of(docs[i]) == main), None)
     if best is None and main:
         return []   # no health check of that object exists, and the one of another object misleads
     best = best or found[0]
@@ -234,6 +253,13 @@ def best_flow(retriever, question, kind):
     return [i for i in wanted if i in docs][:1]
 
 
+def _search(retriever, query, k):
+    """The k best files for a query, without the performance health checks. They share their words with the slow flows and the metric files,
+    and would take the place of a file that explains. A question about health gets the one it needs from best_flow."""
+    wide = retriever.search(query, k=k + sum(i.endswith(PERFORMANCE_HEALTH) for i in retriever.docs))
+    return [h for h in wide if not h['id'].endswith(PERFORMANCE_HEALTH)][:k]
+
+
 def plan(retriever, question, cfg, case=None):
     """Ordered tiers of file ids for one question. case: the model's reading (case_reading.py, stage 1) or None.
     Returns (tiers, matched term rows, search hits)."""
@@ -241,7 +267,7 @@ def plan(retriever, question, cfg, case=None):
     matched = user_terms.match(question) if cfg.get('term_map', True) else []
     if cfg.get('term_map', True):
         matched += user_terms.case_labels(case, matched)   # a product label the case read from a screenshot (Q-E2-208)
-    hits = retriever.search(user_terms.query(search_text(question), matched), k=cfg.get('search_k', 6))
+    hits = _search(retriever, user_terms.query(search_text(question), matched), cfg.get('search_k', 6))
     top = [h['id'] for h in hits]
     tiers = {'flow': [], 'named': [], 'search': top[:3], 'mechanism': [], 'claims': [], 'search_rest': top[3:], 'more': []}
     kind = (case or {}).get('kind')
@@ -265,7 +291,7 @@ def plan(retriever, question, cfg, case=None):
             found.append(c.strip())   # an open question: the parts the model read; options are taken from the text
     for c in found[:cfg.get('plan_claims_max', 10)]:
         q = c if len(c.split()) >= 8 or not stem else f'{stem} {c}'
-        ids = [h['id'] for h in retriever.search(q, k=2)]
+        ids = [h['id'] for h in _search(retriever, q, 2)]
         tiers['claims'] += ids[:1]
         second += ids[1:2]
     base = tiers['named'] + top[:2] + tiers['flow']   # a flow's internal_derive lists the files its steps read; after the named files'

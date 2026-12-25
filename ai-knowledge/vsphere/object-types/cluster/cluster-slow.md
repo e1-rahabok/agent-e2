@@ -297,6 +297,7 @@ internal_derive:
 related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
+- vsphere/object-types/cluster/cluster-performance-health-check
 source:
   document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 649-657; VMware EVC performance white paper (ESXi 5.1)
   path: Provider Objects > Performance > Cluster Performance (%) > Troubleshooting; project/sources/evc-fault-tolerance-disk-extension.md

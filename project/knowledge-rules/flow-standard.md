@@ -83,18 +83,18 @@ What VM slow adds (R-E2-066):
 
 An object has two performance flows (R-E2-086). The slow flow starts from a problem and looks for its cause. The performance health check starts with no problem and looks for what can become one. It is the performance check of the health check of the object, which keeps its five checks.
 
-- File: `<object>-performance-health-check` in the folder of the object, with the name of its slow flow: `vm-slow` and `vm-performance-health-check`. Kind `health-check`, pillar `performance` only. Template: [performance-health-check.md](../templates/performance-health-check.md).
+- File: `<object>-performance-health-check` in the folder of the object, with the name of its slow flow: `vm-slow` and `vm-performance-health-check`. The files of Windows and Linux are in `guest-os/system`. Kind `health-check`, pillar `performance` only. Template: [performance-health-check.md](../templates/performance-health-check.md).
 - Four phases in one order. Each entry of `steps` carries `phase`:
   1. Rule out a problem (`rule-out`). The active alerts, the score of the object when it has one, and the first phase of each technology flow that the slow flow opens. Every step opens the slow flow when its reading is not green, and opens no other flow. The step of a technology has the kind `flow-phase`: it names the flow and the phase (`flow_phase: 1. Problem`) and does not repeat the metrics or the limits.
   2. Early signs (`early-sign`). A reading that is still good and moves the wrong way, against a longer period of the same object. A limit comes from the threshold catalog. Where the catalog has none, the step reports the trend and gives no number.
   3. Settings (`setting`). One setting for each step. The step says what makes the setting a finding when nothing is slow, and links the file that explains it.
-  4. Tasks, events, logs and known bugs (`change`). One step each, in this order: the vCenter tasks (what was changed, what ended in error), the vCenter events (what happened, what repeats), the logs (kind `log`), then the known bugs of the versions in use. The first three read the time since the last check. A finding is what failed, repeats, is new or was not planned. An object with no log of its own names the log of the components that act for it ([log-files](../../ai-knowledge/vsphere/architecture/log-files.md)).
+  4. Tasks, events, logs and known bugs (`change`). One step each, in this order: the vCenter tasks (what was changed, what ended in error; its `search` starts with "vCenter tasks"), the vCenter events (what happened, what repeats; its `search` starts with "vCenter events"), the logs (kind `log`), then the known bugs of the versions in use. The first three read the time since the last check. A finding is what failed, repeats, is new or was not planned. An object with no log of its own names the log of the components that act for it ([log-files](../../ai-knowledge/vsphere/architecture/log-files.md)).
 - Phases 2 to 4 run in every case, also when phase 1 found a problem. They open no flow.
 - Name a technology flow in phase 1 without "→": the step reads one phase of it and does not go there.
 - To choose the flow of a check, ask: can it explain a slowness that exists? If yes, it belongs to the slow flow. If it can only cause slowness later, it belongs to the health check. If both are true, both flows hold it, and each asks its own question.
 - The Guest OS has a check of its own, so the health check of a VM has no Guest OS step. A technology has no health check.
 - The two flows name each other in `related`.
-- `rules_check.py` fails a performance health check of another shape. It prints a flag for each slow flow whose object has no performance health check yet, and does not fail (R-E2-088).
+- `rules_check.py` fails a performance health check of another shape. It also fails an object that has a slow flow and no performance health check (R-E2-088).
 
 ## Steps to build the flow of an object
 
@@ -146,4 +146,4 @@ In the `steps` data, step '1.1' reads `phase: entry`, `kind: alarm`; step '2.1' 
 
 ## Flows that follow the standard
 - The eight flows: VM, ESXi host, cluster, resource pool, datastore, VM folder, port group, distributed switch.
-- One performance health check: VM.
+- The ten performance health checks: VM, ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder, Windows, Linux.

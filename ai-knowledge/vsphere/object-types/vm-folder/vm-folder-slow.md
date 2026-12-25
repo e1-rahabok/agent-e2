@@ -221,6 +221,7 @@ related:
 - vsphere/architecture/tasks-and-events
 - sp5-framework/performance/performance-management
 - vsphere/architecture/vm-vs-guest-os
+- vsphere/object-types/vm-folder/vm-folder-performance-health-check
 source:
   document: Knowledge base
 corrections: []
