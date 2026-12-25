@@ -15,7 +15,7 @@
 - Drivers: correct and current.
 
 ## Compute
-- **Relative size**: the VM must not exceed its ESXi host. With Hyper-Threading, count physical cores, not logical processors.
+- **Relative size**: the VM must not exceed its ESXi host. Count the host's threads divided by the threads per core (2 with Hyper-Threading): 48 host threads allow 24 vCPUs.
 - **NUMA**:
   - more vCPUs than threads per NUMA node → the VM spans NUMA nodes and reads remote memory. Keep it within one NUMA node;
   - more vCPUs than threads per L3 domain (AMD CCD or CCX, Intel compute tile with SNC on) → the VM pays a cache cost. The domain size depends on the CPU generation: read it from the host ([`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md), section Size per class);
@@ -52,7 +52,7 @@
 - **RDM**: keep few. RDMs cause LUN sprawl and leave unused RDM objects on the array. Look for RDMs used where a VMDK would do, unused or hardly used, and oversized.
 
 ## Misconceptions
-- "The VM has 48 vCPUs and the host has 48 logical processors, so it fits" → count physical cores. 48 vCPUs on 24 cores with Hyper-Threading competes for cores.
+- "The VM has 48 vCPUs and the host has 48 logical processors, so it fits" → divide the threads by 2 with Hyper-Threading: the limit is 24 vCPUs. 48 vCPUs on 24 cores competes for cores.
 - "A VM within one NUMA node shares one cache" → an AMD socket has several L3 domains (CCD or CCX); a VM larger than one domain spans them, even inside one NUMA node.
 - "Enable CPU hot add on every VM for flexibility" → it deactivates vNUMA; large VMs lose memory locality.
 - "Guest OS run queue is missing, so the Guest OS is fine" → an old VMware Tools version does not report it. Check the Tools version.

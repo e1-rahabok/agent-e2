@@ -51,7 +51,7 @@ Per host, then the worst host is kept.
 ## Monster VM
 | Resource | A VM is a monster when it has more than | Example |
 |---|---|---|
-| CPU | 50% of the host's physical cores. Cores, not threads. | 64 cores, 128 threads: above 32 vCPU |
+| CPU | 50% of the host's threads divided by the threads per core (2 with Hyper-Threading). | 128 threads, Hyper-Threading on: 50% of 128 ÷ 2 = above 32 vCPU |
 | Memory | 40% of the host's DRAM, or 256 GB, whichever is smaller. NVMe tiering does not count. | 768 GB DRAM + 768 GB NVMe: 40% is 307 GB, so 256 GB |
 
 - The ratio compares the largest VM with that size: 1 is exactly the monster size; above 1 it is a monster.
@@ -91,7 +91,7 @@ Per host, then the worst host is kept.
 - "Cluster average utilization shows risk" → use the worst host.
 - "Cluster Risk fell, so the cluster is safer" → a worse sub-metric can lower it when the score is already high; read the sub-metrics.
 - "Memory consumed is low against DRAM + NVMe" → risk is measured against DRAM only.
-- "A monster VM is one above half the host threads" → half the physical cores, not threads; memory above 40% of DRAM or 256 GB, whichever is smaller.
+- "A monster VM is one above half the host threads" → half the threads, divided by 2 with Hyper-Threading, which is a quarter of the threads; memory above 40% of DRAM or 256 GB, whichever is smaller.
 
 ## Metadata
 ```yaml
