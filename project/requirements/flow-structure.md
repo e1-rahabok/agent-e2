@@ -386,6 +386,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the step reads the CPU generation of the ESXi host, with Broadcom's recommendation for Intel and for AMD
 - And the step says that VBS that is on is a possible cause and no proof, says how to prove it, and gives no figure for the slowdown
 - And the step gives the order to turn VBS off: in Windows first, then in vSphere, with the security team's decision
+- And, for a host with memory tiering, the step says that VBS VMs stay out of memory tiering by default, that the vSphere 9.1 documentation names an opt-in setting, that Performance Best Practices for vSphere 9.1 states that VBS with memory tiering is not supported, and that the knowledge base treats the opt-in as unsupported
 - And each fact names its Broadcom or Microsoft document in the metadata of the file
 - And the Guest OS configuration review lists VBS as a setting to check and links the flow for the steps
 - And Linux slow does not change
