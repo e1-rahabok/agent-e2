@@ -22,8 +22,8 @@
 
 ## Performance: two flows for one object
 - Troubleshooting (`<object>-slow`): a problem exists. The flow finds the one cause that explains it. A check that cannot explain the slowness does not belong there.
-- Performance health check (`<object>-performance-health-check`): no problem is known. The flow reads the settings, the metrics and the events that can cause a problem later. It is the performance check of the object's health check, and it does not replace the other four.
-- It starts with the problem checks of troubleshooting, to rule out a problem. If one is not green, the slow flow of the object takes over the search for the cause. Then the preventive part runs: early signs, settings, changes and known bugs.
+- Performance health check (`<object>-performance-health-check`): no problem is known. The flow reads the settings, the metrics, the tasks, the events and the logs that can cause a problem later. It is the performance check of the object's health check, and it does not replace the other four.
+- It starts with the problem checks of troubleshooting, to rule out a problem. If one is not green, the slow flow of the object takes over the search for the cause. Then the preventive part runs: early signs, settings, then vCenter tasks, vCenter events, logs and known bugs.
 - One setting can stand in both flows with a different question. A CPU limit: did it cause this Ready (troubleshooting), or will it hurt when the load grows (health check)?
 - VM: [`vsphere/object-types/vm/vm-performance-health-check`](../../vsphere/object-types/vm/vm-performance-health-check.md) and [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md). The other objects have the slow flow only.
 

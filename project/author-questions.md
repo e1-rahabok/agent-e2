@@ -52,6 +52,14 @@ Each entry:
 
 ## Future release
 
+### Q-E2-276 · Health check · The tasks, events and log lines that matter for performance
+
+- Files: [VM performance health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md), steps 4.1 to 4.3, and the same steps of the other nine objects when they are built.
+- Now: each step names only what a knowledge file already holds, for example a task that ended in error, an HA restart, and the vmkernel log. It says that the list is not complete.
+- Question: which vCenter tasks, vCenter events and log lines of each object can cause slowness later, or show it early?
+- Recommended: add them for one object at a time, the VM first. The author said on 2026-12-25 that the details come later.
+- Answer:
+
 ### Q-E2-274 · Performance > VM slow · The stun limit of a disk extension
 
 - Files: [VM slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md), step 4.2; [thresholds-performance.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-performance.yaml), row flow-vm-disk-extension-stun-time.
@@ -161,16 +169,6 @@ Each entry:
   - B. Claude drafts the branches from section Interpretation; I review the charts.
   - C. Leave them as straight lines.
 - Recommended: B. The branches are already written in Interpretation; turning them into arrows is drafting, and you review the result visually.
-- Answer:
-
-### Q-E2-261 · Health check · Is the log a performance check?
-
-- Files: [Health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/health-check.md), sections Order of checks and the chart; [flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md), the Order line.
-- Now: flows.md and the file's text give performance as contention, consumption, configuration, known bug. The chart had a fifth step, Log, after known bug. The chart now follows the text (2026-11-24).
-- Question: does the performance part of a health check read logs?
-  - A. No. Keep it as now.
-  - B. Yes, last, after known bug. Add it to the text and flows.md.
-- Recommended: A. Plan, Not doing: log analysis (logs are mostly about availability and security, not performance); availability and security already read logs.
 - Answer:
 
 ### Q-E2-258 · Capacity > Cluster Consumption · The grey band: when is a cluster underused?

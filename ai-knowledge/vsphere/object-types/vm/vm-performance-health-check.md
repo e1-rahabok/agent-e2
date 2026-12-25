@@ -38,11 +38,13 @@ flowchart TD
     S312["3.12 Fault Tolerance"]
     S313["3.13 Virtualization-based security (Windows VM)"]
   end
-  subgraph Changes["4. Changes and known bugs"]
-    S41["4.1 Changes since the last check"]
-    S42["4.2 Known bugs"]
+  subgraph Changes["4. Tasks, events, logs and known bugs"]
+    S41["4.1 vCenter tasks"]
+    S42["4.2 vCenter events"]
+    S43["4.3 Logs"]
+    S44["4.4 Known bugs"]
   end
-  S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S15 ~~~ S16 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S310 ~~~ S311 ~~~ S312 ~~~ S313 ~~~ S41 ~~~ S42
+  S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S15 ~~~ S16 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S310 ~~~ S311 ~~~ S312 ~~~ S313 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
   S11 -->|performance alert| T["Users say the VM is slow"]
   S12 -->|not green| T
   S13 -->|problem| T
@@ -172,15 +174,29 @@ Do this phase in every case. Each step asks if the setting can make the VM slow 
    - If the two sides differ, or the VM opted in to memory tiering, it is a finding.
    - If both are on, it is a normal security setup. Report it as a known cost, and do not advise to turn it off.
 
-### 4. Changes and known bugs
-Do this phase in every case.
+### 4. Tasks, events, logs and known bugs
+Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check of a VM, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. A task records an operation, and an event records something that happened. Not every operation leaves an event, so read both. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
 
-4.1 Changes since the last check (VirtualMachine).
-   - Search the vCenter events and tasks of the VM since the last check, or of the last month on a first check: a reconfiguration, a snapshot, a vMotion, an HA restart, an upgrade of VMware Tools or the virtual hardware.
+4.1 vCenter tasks (VirtualMachine).
+   - Search the vCenter tasks of the VM for a change: a reconfiguration, a disk extension, a snapshot, an upgrade of VMware Tools or the virtual hardware.
    - If a change was not planned, it is a finding.
+   - If a task ended in error, it is a finding, also when a later try succeeded. Report the task, its time and its error.
    - If the score or a counter started to move after a change, report the two together. The same time is a hint, and no proof.
 
-4.2 Known bugs (VirtualMachine).
+4.2 vCenter events (VirtualMachine).
+   - Search the vCenter events of the VM for what happened to it: an HA restart, a vMotion, a power operation that nobody asked for.
+   - Leave out the harmless events: a planned vMotion, a planned snapshot, a planned power on. See [`sp5-framework/outputs/daily-health-check-dashboards`](../../../sp5-framework/outputs/daily-health-check-dashboards.md).
+   - If the VM was restarted by HA, it is a finding. Reason: something failed, and it can fail again.
+   - If the VM moves by vMotion much more often than before, or its downtime in a vMotion grows, it is an early sign. Reason: vMotion is a leading indicator of a larger performance problem. The downtime is a metric of VCF Operations Log Management, see [`vsphere/object-types/vm/vmotion`](vmotion.md).
+
+4.3 Logs (VirtualMachine).
+   - Search vmware.log of the VM, in its folder on the datastore, and the vmkernel log of its host, for errors and warnings that contain the name of the VM. If the VM moved, search the vmkernel log of each host that ran it. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. A line that was always there is not. Reason: almost all log lines are not useful.
+   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
+   - Do not read the log of the Guest OS here. The Guest OS has a check of its own.
+   - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof that the VM is healthy.
+
+4.4 Known bugs (VirtualMachine).
    - Search the Broadcom knowledge base for performance bugs of the VMware Tools version, the virtual hardware version and the ESXi build that the VM uses.
    - If a known bug fits the versions and the settings of the VM, it is a finding, also when the VM shows no sign of it. Give the documented remediation.
 
@@ -192,7 +208,7 @@ Do this phase in every case.
 - No Guest OS step: the Guest OS is a separate realm with a check of its own ([`vsphere/architecture/vm-vs-guest-os`](../../architecture/vm-vs-guest-os.md)).
 
 ## Interpretation
-- Report in this order: the problem and what the VM slow flow found, then the early signs, then the settings, then the changes and the known bugs.
+- Report in this order: the problem and what the VM slow flow found, then the early signs, then the settings, then the tasks, events, logs and known bugs.
 - No problem and no finding → the VM is healthy for performance. Say that the other pillars were not checked.
 - No problem and a setting to correct → the VM is fast today. Plan the correction as a normal change, and do not call the setting a cause.
 - A setting that the VM slow flow also reads → there, the question is if it explains the slowness. Here, the question is if it can cause slowness later.
@@ -380,8 +396,21 @@ steps:
   kind: event
   object: VirtualMachine
   window: since the last health check
-  search: reconfiguration, snapshot, vMotion, HA restart, VMware Tools or virtual hardware upgrade
+  search: vCenter tasks of the VM - a reconfiguration, a disk extension, a snapshot, a VMware Tools or virtual hardware upgrade, and every task that ended in error
 - step: '4.2'
+  phase: change
+  kind: event
+  object: VirtualMachine
+  window: since the last health check
+  search: vCenter events of the VM - an HA restart, an unplanned power operation, vMotion more often or with a longer downtime than before
+- step: '4.3'
+  phase: change
+  kind: log
+  file: vmware.log of the VM and the vmkernel log of each host that ran it
+  object: VirtualMachine
+  keywords: errors and warnings that contain the name of the VM, new or more frequent since the last health check
+  unlikely: true
+- step: '4.4'
   phase: change
   kind: known-bug
   terms: VMware Tools version, virtual hardware version, ESXi build, performance
@@ -397,6 +426,10 @@ internal_derive:
 - vsphere/technology/network/vm-network-slow
 - vsphere/technology/memory/metrics/comparisons/vm-memory-metrics
 - vsphere/technology/storage/concepts/snapshot-impact
+- vsphere/architecture/tasks-and-events
+- vsphere/architecture/log-files
+- vsphere/object-types/vm/vmotion
+- sp5-framework/outputs/daily-health-check-dashboards
 - vsphere/technology/cpu/concepts/virtual-numa
 - vsphere/technology/cpu/configuration/cpu-affinity
 - vsphere/technology/cpu/configuration/latency-sensitivity

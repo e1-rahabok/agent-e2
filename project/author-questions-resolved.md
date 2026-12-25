@@ -4,6 +4,17 @@ Answered questions, moved out of [author-questions.md](author-questions.md) on 2
 
 ## Resolved
 
+### Q-E2-261 · Health check · Is the log a performance check?
+
+- Files: [Health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/health-check.md), sections Order of checks and the chart; [flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md), the Order line.
+- Now: flows.md and the file's text give performance as contention, consumption, configuration, known bug. The chart had a fifth step, Log, after known bug. The chart now follows the text (2026-11-24).
+- Question: does the performance part of a health check read logs?
+  - A. No. Keep it as now.
+  - B. Yes, last, after known bug. Add it to the text and flows.md.
+- Recommended: A. Plan, Not doing: log analysis (logs are mostly about availability and security, not performance); availability and security already read logs.
+- Answer: B, for the performance health check. The author, 2026-12-25: "going forward for completeness, we have to add vCenter tasks, vCenter events, and logs." and "For all objects".
+- Applied: the last phase of a performance health check reads the tasks, the events and the logs, one step each (R-E2-086 in [flow-structure.md](requirements/flow-structure.md)). The known bugs come after the logs, because the text of a log line is looked up in the known bugs. The log lines that matter are Q-E2-276.
+
 ### Q-E2-273 · Folders · The name of ai-knowledge/sp5-framework
 
 - Files: [`ai-knowledge/sp5-framework/`](https://github.com/e1-rahabok/agent-e2/tree/main/ai-knowledge/sp5-framework); every file id under it starts with `sp5-framework/`; private-cloud-manager's `author-papers/sp5-framework-media/` uses the same word.
