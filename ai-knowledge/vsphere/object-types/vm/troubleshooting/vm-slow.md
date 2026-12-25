@@ -311,6 +311,7 @@ internal_derive:
 - vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io
 related:
 - vsphere/architecture/log-files
+- vsphere/object-types/vm/vm-performance-health-check
 - vsphere/object-types/vm/vm-health-check
 - vsphere/architecture/vm-vs-guest-os
 source:

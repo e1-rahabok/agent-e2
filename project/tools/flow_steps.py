@@ -6,7 +6,7 @@ relationship of the pillar's Level 1 file. A flow with no `steps` block is not c
 
 An entry:
     - step: 1                          # the number or letter of the numbered step
-      kind: metric                     # metric, setting, event, log, alarm, known-bug, unknown or handoff
+      kind: metric                     # metric, setting, event, log, alarm, known-bug, unknown, flow-phase or handoff
       object: VirtualMachine
       metric: CPU Ready                # kind fields: see KINDS
       test: flow-vm-vmotion-downtime   # a catalog row id, or <object>/<key> for a KPI row
@@ -35,6 +35,7 @@ KINDS = {
     'alarm': (('alarm', 'object'), ()),
     'known-bug': (('terms', 'source'), ()),
     'unknown': (('window', 'search'), ()),  # catch-all bugs, events, tasks and logs, presented to the VMware admin to interpret
+    'flow-phase': (('flow', 'flow_phase'), ()),  # reads one phase of another flow and nothing else of it (R-E2-086)
     'handoff': (('flow',), ()),  # the relationship is checked with the hand-offs: it may be absent between two flows of one object
 }
 HAND_OFF_TEXT = re.compile(r'→[^→.;\n`]{0,30}?`([a-z0-9][a-z0-9/-]+)`')
@@ -69,7 +70,7 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
     ctx: {'flows': {id: meta}, 'level1': {pillar: meta}, 'rows': set, 'titles': set}."""
     entries = meta.get('steps')
     if entries is None:
-        return []
+        return ['a performance health check holds its steps as data: `steps` is missing (R-E2-086)'] if is_performance_health(flow_id) else []
     out = []
     if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
         return ['`steps` must be a list of entries']
@@ -99,6 +100,8 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
         for g in groups:
             if not any(e.get(f) for f in g):
                 out.append(f'steps: step {k} (kind {kind}) needs one of {" or ".join(g)}')
+        if kind == 'flow-phase':
+            out += flow_phase_problems(k, e, text.get(k, ''), ctx)
         if kind == 'log' and e.get('unlikely') is not True:
             out.append(f'steps: step {k} (kind log) needs `unlikely: true`: a hit is unlikely and the step says so')
         if kind == 'metric':
@@ -127,7 +130,10 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
         out.append(f'steps: `then` of step {a} goes to step {b}, but the numbered step {a} has no "→ step {b}"')
     for a, b in sorted(text_edges - edges):
         out.append(f'steps: the numbered step {a} says "→ step {b}", but `then` of step {a} has no outcome to step {b}')
-    out += phase_problems(flow_id, entries, dotted)
+    if is_performance_health(flow_id):
+        out += health_problems(flow_id, meta, entries, dotted, ctx)
+    else:
+        out += phase_problems(flow_id, entries, dotted)
     out += vm_slow_entry_problems(flow_id, entries, dotted)
     out += handoff_problems(flow_id, meta, entries, steps_text, ctx)
     return out
@@ -135,6 +141,95 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
 
 PHASES = ('entry', 'problem', 'cause', 'closing')
 VM_SLOW = 'vsphere/object-types/vm/troubleshooting/vm-slow'  # R-E2-066: two more entry steps, more kinds in its parallel group, four closing steps
+
+
+HEALTH_SUFFIX = '-performance-health-check'
+HEALTH_PHASES = {  # R-E2-086: the phases of a performance health check, in order, and the kinds of step each one takes
+    'rule-out': ('alarm', 'metric', 'flow-phase'),
+    'early-sign': ('metric', 'setting'),
+    'setting': ('setting',),
+    'change': ('event', 'known-bug'),
+}
+
+
+def is_performance_health(flow_id):
+    return flow_id.endswith(HEALTH_SUFFIX)
+
+
+def slow_flow_of(flow_id, flows):
+    """The slow flow of the object of a performance health check: vm-performance-health-check -> vm-slow. None when there is none."""
+    name = flow_id.rsplit('/', 1)[-1][:-len(HEALTH_SUFFIX)] + '-slow'
+    return next((f for f in sorted(flows) if f.rsplit('/', 1)[-1] == name and '/technology/' not in f), None)
+
+
+def flow_phase_problems(k, entry, text, ctx):
+    """T-E2-086b: a step that reads one phase of another flow names a flow and a phase that exist, and its text names the flow."""
+    flow, phase = entry.get('flow'), str(entry.get('flow_phase'))
+    if not flow or not entry.get('flow_phase'):
+        return []  # KINDS reports the missing field
+    if flow not in ctx['flows']:
+        return [f'steps: step {k} reads a phase of {flow}, which is no flow']
+    out = []
+    known = ctx.get('phases', {}).get(flow) or []
+    if phase not in known:
+        out.append(f'steps: step {k} reads phase "{phase}" of {flow}, which has {", ".join(known) or "no phases"}')
+    if f'`{flow}`' not in text:
+        out.append(f'steps: step {k} reads a phase of {flow}, which its numbered step does not name')
+    return out
+
+
+def health_problems(flow_id, meta, entries, dotted, ctx):
+    """R-E2-086, T-E2-086a: the shape of a performance health check. Phase 1 rules out a problem: the active alerts first, and the first
+    phase of each technology flow that the slow flow opens. Each of its steps leads to the slow flow of the object and to nothing else.
+    Phases 2 to 4 read the early signs, the settings, then the changes and the known bugs, and lead to no other flow."""
+    out, names = [], list(HEALTH_PHASES)
+    if not dotted:
+        out.append('steps: a performance health check has the dotted form (R-E2-081)')
+    wrong = [e for e in entries if e.get('phase') not in HEALTH_PHASES]
+    if wrong:
+        return out + [f'steps: step {e.get("step")} has phase "{e.get("phase")}"; use {", ".join(names)}' for e in wrong]
+    for number, name in enumerate(names, 1):
+        numbers = {str(e.get('step')).split('.')[0] for e in entries if e['phase'] == name}
+        if numbers != {str(number)}:
+            out.append(f'steps: phase {number} of a performance health check is "{name}"; ' + (f'its steps stand in phase {", ".join(sorted(numbers))}' if numbers else 'it has no step'))
+    rank = [names.index(e['phase']) for e in entries]
+    if rank != sorted(rank):
+        out.append(f'steps: the phases must run {", then ".join(names)}')
+    if entries[0].get('kind') != 'alarm':
+        out.append('steps: the first step reads the active alerts: phase rule-out, kind alarm')
+    for e in entries:
+        if e.get('kind') not in HEALTH_PHASES[e['phase']]:
+            out.append(f'steps: step {e["step"]} is in phase {e["phase"]}, so its kind is {" or ".join(HEALTH_PHASES[e["phase"]])}, not {e.get("kind")}')
+    if entries[-1].get('kind') != 'known-bug':
+        out.append('steps: the last step is the known-bug search')
+    slow = slow_flow_of(flow_id, ctx['flows'])
+    if not slow:
+        return out + ['steps: the object of this performance health check has no slow flow']
+    for e in entries:
+        opened = {f for _, f, _ in handoff_records([e])}
+        if e['phase'] == 'rule-out':
+            if opened != {slow}:
+                out.append(f'steps: step {e["step"]} opens {", ".join(sorted(map(str, opened))) or "no flow"}; a step that rules out a problem opens {slow} and no other flow')
+        elif opened:
+            out.append(f'steps: step {e["step"]} opens {", ".join(sorted(map(str, opened)))}; only the steps that rule out a problem open a flow')
+    first = [e for e in entries if e.get('kind') == 'flow-phase']
+    for e in first:
+        if not str(e.get('flow_phase')).startswith('1. '):
+            out.append(f'steps: step {e["step"]} reads phase "{e.get("flow_phase")}"; ruling out a problem reads the first phase only')
+    opens = {f for _, f, _ in handoff_records(ctx['flows'][slow].get('steps') or []) if str(f).startswith('vsphere/technology/')}
+    for f in sorted(opens - {e.get('flow') for e in first}):
+        out.append(f'steps: {slow} opens {f}, and no step of phase 1 reads its first phase')
+    for a, b, there in ((flow_id, slow, meta), (slow, flow_id, ctx['flows'][slow])):
+        if b not in (there.get('related') or []):
+            out.append(f'the metadata of {a} does not name {b} in `related`')
+    return out
+
+
+def without_health_check(flows):
+    """R-E2-088: the slow flows of an object that have no performance health check yet. flows: {id: meta}."""
+    slow = [f for f in flows if f.endswith('-slow') and '/technology/' not in f and flows[f].get('retriever_guide') == 'troubleshooting']
+    have = {slow_flow_of(f, flows) for f in flows if is_performance_health(f)}
+    return sorted(set(slow) - have)
 
 
 def targets(entry):

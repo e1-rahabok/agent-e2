@@ -9,7 +9,7 @@ Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../
 | metric-meaning | What does this number mean on this object? | `metrics/`, `models/`, `tools/`; `<object>-performance` (KPI) | `metric.md` |
 | term-meaning | What does this term mean? | [`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md) | - |
 | what-to-set | What should be configured, and why? Which alerts does this object type get, and why? | `configuration/`; `<object>-alerts` | `configuration.md`, `alerts.md` |
-| health-check | Is this object healthy? What do I check, in what order (the what)? | `<object>-health-check` | `health-check.md` |
+| health-check | Is this object healthy? What do I check, in what order (the what)? | `<object>-health-check`, `<object>-performance-health-check` | `health-check.md`, `performance-health-check.md` |
 | troubleshooting | It is down or slow (complaint, alert, failed health check step). Why? What do I check, in what order? | `troubleshooting/`, or the parent folder for a single flow | `troubleshooting.md` |
 | decision-tree | Can it, should it, how much? One operational question, ending in a choice to act | `decision-tree/`, or the parent folder for a single tree | `decision-tree.md` |
 

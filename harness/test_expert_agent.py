@@ -675,6 +675,39 @@ class PlannerTest(unittest.TestCase):
         self.assertTrue(reading_plan.HEALTH_CHECK.search('The scheduled host health-check reads these values'))
         self.assertIsNone(reading_plan.HEALTH_CHECK.search('Why is the VM slow?'))
 
+    def flow_of(self, question):
+        kind = reading_plan.flow_kind_of(question)
+        found = reading_plan.best_flow(Retriever(DOCS, CHUNKS), question, kind) if kind else []
+        return kind, found[0].rsplit('/', 1)[-1] if found else None
+
+    def test_health_question_reads_the_right_health_check(self):  # T-E2-087a
+        five, performance = 'vm-health-check', 'vm-performance-health-check'
+        for flow, questions in ((five, (
+                'Is this VM healthy?', 'Run a health check on VM ACB001.', 'You run the health check on this VM. Which statements are correct?',
+                'What does the VM health check cover, and in what order?', 'Is VM db01 healthy, at risk or wasteful?', 'Check the health of VM web03.',
+                'You run the VM health check from the vSphere Client performance charts. Which statements are correct?')), (performance, (
+                'Is the performance of VM ACB001 healthy?', 'Run a performance health check on VM db01.', 'How do I prevent this VM from becoming slow?',
+                'Nobody complains about this VM. What can make it slow later?', 'Which settings of VM db01 can slow it down when the load grows?',
+                'How do I avoid performance problems on this VM?', 'What should I check on a VM before users complain about performance?',
+                'How is the performance health of the payroll VM?', 'What could slow down this VM next month?', 'How can I prevent contention on my VM?'))):
+            for q in questions:
+                self.assertEqual(self.flow_of(q), ('health-check', flow), q)
+
+    def test_problem_question_stays_troubleshooting(self):  # T-E2-087a: neighbours that hold the same words
+        for q in ('Why is VM ACB001 slow?', 'The host is healthy, so why is the VM slow?', 'Users say the VM is slow. The VM looks healthy.',
+                  'The VM is slow. How do I prevent it next time?', 'The app team says VM db01 is slow. Where do I start?',
+                  'Users complain that the VM is sluggish, but its health check was green yesterday. Why?', 'Troubleshoot the performance of VM db01.',
+                  'VM Performance (%) is healthy and users still complain the VM is slow.', 'What caused the VM to be slow this morning?'):
+            self.assertEqual(self.flow_of(q)[0], 'troubleshooting', q)
+
+    def test_health_words_in_facts_do_not_choose_the_flow(self):  # T-E2-087a: a long prompt uses them in its facts
+        q = '- The array is healthy.\n- DRS prevents contention on the other hosts.\n- Disk latency is 40 ms.\n\nWhich counters show the wait?'
+        self.assertNotEqual(reading_plan.flow_kind_of(q), 'health-check')
+        self.assertNotEqual(reading_plan.flow_kind_of('Which value do you expect on a healthy host?'), 'health-check')
+
+    def test_an_object_without_performance_health_check_reads_its_health_check(self):
+        self.assertEqual(self.flow_of('Is the performance of ESXi host esx05 healthy?'), ('health-check', 'esxi-health-check'))
+
     def test_search_text_keeps_table_header_only(self):
         q = 'Why is it slow?\n\nAttachment a.csv:\n```csv\nTime,VM CPU Ready (%)\n09:00,1.2\n09:05,8.4\n```'
         t = reading_plan.search_text(q)

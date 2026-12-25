@@ -7,6 +7,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'harness'))
+import flow_executor  # noqa: E402
 import flow_steps  # noqa: E402
 import knowledge_loader  # noqa: E402
 import rules_check  # noqa: E402
@@ -385,6 +386,100 @@ def settings_missing(steps, vm):
     checks = {'no EVC': not any('EVC' in str(e.get('path')) for e in steps), 'Fault Tolerance': has('problem', 'setting', 'path', 'faultToleranceState'),
               'disk extension': has('closing', 'event', 'search', 'disk extension')}
     return [k for k, ok in checks.items() if not ok]
+
+
+class PerformanceHealthCheckTest(unittest.TestCase):  # T-E2-086a, T-E2-086b
+    HEALTH = 'vsphere/object-types/vm/vm-performance-health-check'
+    CPU = 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow'
+
+    @classmethod
+    def setUpClass(cls):
+        docs, _ = knowledge_loader.load()
+        cls.flows = {i: d.meta for i, d in docs.items()}
+        cls.phases = {i: [f'{n}. {name}' for n, name, _ in flow_executor.phases_of(docs[i])] for i in flow_executor.flow_ids(docs)}
+        cls.text = dict(flow_executor.steps_of(docs[cls.HEALTH]))
+
+    def messages(self, change=None, flows=None, dotted=True):
+        meta = copy.deepcopy(self.flows[self.HEALTH])
+        if change:
+            meta['steps'] = change(meta['steps']) or meta['steps']
+        ctx = {'flows': flows or self.flows, 'phases': self.phases}
+        out = flow_steps.health_problems(self.HEALTH, meta, meta['steps'], dotted, ctx)
+        for e in meta['steps']:
+            if e.get('kind') == 'flow-phase':
+                out += flow_steps.flow_phase_problems(e['step'], e, self.text.get(e['step'], ''), ctx)
+        return out
+
+    def fails_with(self, words, change=None, **kw):
+        msgs = self.messages(change, **kw)
+        self.assertTrue(any(words in m for m in msgs), msgs)
+
+    @staticmethod
+    def entry(steps, number):
+        return next(e for e in steps if e['step'] == number)
+
+    def test_the_real_flow_passes(self):
+        self.assertEqual(self.messages(), [])
+
+    def test_a_missing_phase_fails(self):
+        self.fails_with('phase 2 of a performance health check is "early-sign"; it has no step', lambda s: [e for e in s if e['phase'] != 'early-sign'])
+
+    def test_phases_out_of_order_fail(self):
+        self.fails_with('the phases must run', lambda s: [e for e in s if e['phase'] != 'early-sign'] + [e for e in s if e['phase'] == 'early-sign'])
+
+    def test_an_unknown_phase_fails(self):
+        self.fails_with('has phase "cause"', lambda s: self.entry(s, '3.1').update(phase='cause'))
+
+    def test_the_first_step_is_the_alerts(self):
+        self.fails_with('the first step reads the active alerts', lambda s: s[1:])
+
+    def test_a_first_phase_step_that_opens_another_flow_fails(self):
+        self.fails_with('step 1.3 opens', lambda s: self.entry(s, '1.3').update(handoffs=[{'flow': self.CPU}]))
+
+    def test_a_first_phase_step_that_opens_no_flow_fails(self):
+        self.fails_with('step 1.2 opens no flow', lambda s: self.entry(s, '1.2').pop('handoffs') and None)
+
+    def test_a_left_out_technology_flow_fails(self):
+        self.fails_with(f'opens {self.CPU}, and no step of phase 1 reads', lambda s: [e for e in s if e['step'] != '1.3'])
+
+    def test_a_wrong_kind_in_a_later_phase_fails(self):
+        for number, kind in (('2.1', 'event'), ('3.1', 'metric'), ('4.1', 'setting')):
+            self.fails_with(f'step {number} is in phase', lambda s, n=number, k=kind: self.entry(s, n).update(kind=k))
+
+    def test_a_later_phase_that_opens_a_flow_fails(self):
+        self.fails_with('only the steps that rule out a problem open a flow', lambda s: self.entry(s, '3.1').update(handoffs=[{'flow': flow_steps.VM_SLOW}]))
+
+    def test_the_last_step_is_the_known_bug(self):
+        self.fails_with('the last step is the known-bug search', lambda s: s[:-1])
+
+    def test_the_two_flows_name_each_other(self):
+        flows = copy.deepcopy(self.flows)
+        flows[flow_steps.VM_SLOW]['related'].remove(self.HEALTH)
+        self.fails_with(f'the metadata of {flow_steps.VM_SLOW} does not name', flows=flows)
+
+    def test_the_numbered_form_fails(self):
+        self.fails_with('has the dotted form', dotted=False)
+
+    def test_no_steps_data_fails(self):
+        self.assertTrue(flow_steps.problems(self.HEALTH, {}, [], set(), set(), CTX))
+
+    def test_a_phase_that_does_not_exist_fails(self):
+        self.fails_with('reads phase "1. Alerts"', lambda s: self.entry(s, '1.3').update(flow_phase='1. Alerts'))
+
+    def test_a_later_phase_of_a_technology_flow_fails(self):
+        self.fails_with('reads the first phase only', lambda s: self.entry(s, '1.3').update(flow_phase='2. Cause'))
+
+    def test_a_flow_that_does_not_exist_fails(self):
+        self.fails_with('which is no flow', lambda s: self.entry(s, '1.3').update(flow='vsphere/technology/cpu/vm-cpu-gone'))
+
+    def test_the_text_names_the_flow(self):
+        self.assertTrue(flow_steps.flow_phase_problems('1.3', {'flow': self.CPU, 'flow_phase': '1. Problem'}, 'CPU problem', {'flows': self.flows, 'phases': self.phases}))
+
+    def test_objects_without_a_health_check_are_listed(self):  # R-E2-088
+        missing = flow_steps.without_health_check(self.flows)
+        self.assertNotIn(flow_steps.VM_SLOW, missing)
+        without = {i: m for i, m in self.flows.items() if i != self.HEALTH}
+        self.assertEqual(flow_steps.without_health_check(without), sorted(missing + [flow_steps.VM_SLOW]))
 
 
 class EvcFaultToleranceDiskExtensionTest(unittest.TestCase):  # T-E2-071a

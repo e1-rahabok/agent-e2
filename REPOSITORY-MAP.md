@@ -34,11 +34,12 @@ Where each thing lives. For people; not indexed. How the parts work together: [A
 A flow is an expert's order of checks. Three kinds, named by `retriever_guide` (health-check, troubleshooting, decision-tree); the agent finds them by that metadata, wherever the file sits: the reading plan puts the best flow of the question's kind first (tier 1, [harness/AGENT.md](harness/AGENT.md), section 4.2), and the model follows its numbered steps. Code taking the branches is to build (Q-E2-166). Lint ([`project/tools/rules_check.py`](project/tools/rules_check.py)) fails when a flow file is missing from the tables below, and the map of hand-offs at the end is generated. What each kind is: [Health check](ai-knowledge/sp5-framework/concepts/health-check.md); the word: [glossary](ai-knowledge/glossary.md), entry Flow. Placement: a flow sits at its entry point, the object and layer where the symptom or question is stated, and hands off to another flow at an object or realm boundary ([placement.md](project/knowledge-rules/placement.md), Flows). Lint checks that these tables list every flow and that the map of hand-offs below is current.
 
 ### Health checks: is this object healthy?
-Started by a schedule or a request, never by a problem. Always on one object type, never on a technology or a pillar; every pillar in order: availability, performance, security, capacity. The parent includes its children, except across a realm (the Guest OS is not part of the VM or host check). A failed step opens a troubleshooting flow.
+Started by a schedule or a request, never by a problem. Always on one object type, never on a technology or a pillar; every pillar in order: availability, performance, security, capacity. The performance check of an object is a flow of its own, the performance health check, because it holds many checks: it rules out a problem, then prevents the next one. The parent includes its children, except across a realm (the Guest OS is not part of the VM or host check). A failed step opens a troubleshooting flow.
 
 | Object | File |
 |---|---|
 | VM | [`vsphere/object-types/vm/vm-health-check`](ai-knowledge/vsphere/object-types/vm/vm-health-check.md) |
+| VM, performance only | [`vsphere/object-types/vm/vm-performance-health-check`](ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md) |
 | ESXi host | [`vsphere/object-types/esxi/esxi-health-check`](ai-knowledge/vsphere/object-types/esxi/esxi-health-check.md) |
 | vSphere cluster | [`vsphere/object-types/cluster/cluster-health-check`](ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md) |
 
@@ -99,6 +100,7 @@ flowchart LR
     F4["cluster-health-check"]
     F11["esxi-health-check"]
     F17["vm-health-check"]
+    F18["vm-performance-health-check"]
   end
   subgraph troubleshooting["Troubleshooting"]
     F0["guest-os-cpu-queue-high"]
@@ -114,34 +116,34 @@ flowchart LR
     F14["vm-folder-slow"]
     F15["vm-insufficient-resources-in-drs-cluster"]
     F16["vm-slow"]
-    F20["cluster-cpu-slow"]
-    F21["esxi-cpu-slow"]
-    F22["resource-pool-cpu-slow"]
-    F23["run-vs-used-gap"]
-    F24["vm-cpu-slow"]
-    F25["vm-other-wait-high"]
-    F26["cluster-memory-slow"]
-    F29["esxi-memory-slow"]
-    F30["resource-pool-memory-slow"]
-    F31["vm-memory-slow"]
-    F32["cluster-network-slow"]
-    F33["esxi-network-slow"]
-    F34["vm-network-slow"]
-    F36["cluster-storage-slow"]
-    F37["esxi-storage-slow"]
-    F38["vm-storage-slow"]
+    F21["cluster-cpu-slow"]
+    F22["esxi-cpu-slow"]
+    F23["resource-pool-cpu-slow"]
+    F24["run-vs-used-gap"]
+    F25["vm-cpu-slow"]
+    F26["vm-other-wait-high"]
+    F27["cluster-memory-slow"]
+    F30["esxi-memory-slow"]
+    F31["resource-pool-memory-slow"]
+    F32["vm-memory-slow"]
+    F33["cluster-network-slow"]
+    F34["esxi-network-slow"]
+    F35["vm-network-slow"]
+    F37["cluster-storage-slow"]
+    F38["esxi-storage-slow"]
+    F39["vm-storage-slow"]
   end
   subgraph decision_tree["Decision trees"]
     F6["can-cluster-take-a-host-out"]
     F7["can-cluster-take-more-vms"]
-    F18["host-cpu-capacity-headroom"]
-    F19["oversized-vm-downsizing"]
-    F27["is-memory-tiering-slowing-host"]
-    F28["is-overcommit-affecting-vm"]
-    F35["datastore-space-headroom"]
+    F19["host-cpu-capacity-headroom"]
+    F20["oversized-vm-downsizing"]
+    F28["is-memory-tiering-slowing-host"]
+    F29["is-overcommit-affecting-vm"]
+    F36["datastore-space-headroom"]
   end
-  F0 --> F24
-  F1 --> F31
+  F0 --> F25
+  F1 --> F32
   F2 --> F0
   F2 --> F1
   F2 --> F16
@@ -151,79 +153,81 @@ flowchart LR
   F4 --> F5
   F4 --> F7
   F4 --> F15
-  F4 --> F19
+  F4 --> F20
   F5 --> F12
   F5 --> F13
-  F5 --> F20
-  F5 --> F26
-  F5 --> F32
-  F5 --> F36
+  F5 --> F21
+  F5 --> F27
+  F5 --> F33
+  F5 --> F37
   F8 --> F12
-  F8 --> F37
   F8 --> F38
+  F8 --> F39
   F9 --> F10
   F9 --> F12
   F9 --> F16
-  F9 --> F34
+  F9 --> F35
   F10 --> F9
   F10 --> F12
   F11 --> F4
-  F11 --> F18
+  F11 --> F19
   F12 --> F8
   F12 --> F9
   F12 --> F13
   F12 --> F16
-  F12 --> F21
-  F12 --> F29
-  F12 --> F31
-  F12 --> F33
-  F12 --> F37
+  F12 --> F22
+  F12 --> F30
+  F12 --> F32
+  F12 --> F34
+  F12 --> F38
   F13 --> F5
   F13 --> F12
   F13 --> F16
-  F13 --> F22
-  F13 --> F30
+  F13 --> F23
   F13 --> F31
+  F13 --> F32
   F14 --> F2
   F14 --> F3
-  F15 --> F24
-  F15 --> F31
+  F15 --> F25
+  F15 --> F32
   F16 --> F2
   F16 --> F3
-  F16 --> F24
-  F16 --> F31
-  F16 --> F34
-  F16 --> F38
-  F21 --> F20
-  F21 --> F24
-  F22 --> F20
+  F16 --> F25
+  F16 --> F32
+  F16 --> F35
+  F16 --> F39
+  F17 --> F18
+  F18 --> F16
   F22 --> F21
-  F23 --> F24
-  F24 --> F2
-  F24 --> F3
-  F24 --> F21
-  F24 --> F22
+  F22 --> F25
+  F23 --> F21
+  F23 --> F22
   F24 --> F25
-  F25 --> F24
-  F26 --> F29
-  F26 --> F30
-  F29 --> F26
-  F29 --> F27
-  F29 --> F37
-  F30 --> F26
-  F30 --> F29
+  F25 --> F2
+  F25 --> F3
+  F25 --> F22
+  F25 --> F23
+  F25 --> F26
+  F26 --> F25
+  F27 --> F30
+  F27 --> F31
+  F30 --> F27
+  F30 --> F28
+  F30 --> F38
   F31 --> F27
-  F31 --> F29
   F31 --> F30
-  F32 --> F33
-  F33 --> F32
+  F32 --> F28
+  F32 --> F30
+  F32 --> F31
+  F33 --> F34
   F34 --> F33
-  F36 --> F32
-  F36 --> F37
+  F35 --> F34
   F37 --> F33
-  F37 --> F36
-  F38 --> F16
+  F37 --> F38
+  F38 --> F34
   F38 --> F37
+  F39 --> F16
+  F39 --> F38
   click F0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click F1 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click F2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
@@ -242,27 +246,28 @@ flowchart LR
   click F15 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
   click F16 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
   click F17 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-health-check.md" "VM: health check" _blank
-  click F18 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
-  click F19 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
-  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
-  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
-  click F22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
-  click F23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
-  click F24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
-  click F25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
-  click F26 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
-  click F27 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
-  click F28 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md" "Is memory overcommit affecting this VM?" _blank
-  click F29 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
-  click F30 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
-  click F31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
-  click F32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
-  click F33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
-  click F34 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
-  click F35 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/datastore-space-headroom.md" "Will this datastore run out of space?" _blank
-  click F36 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
-  click F37 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
-  click F38 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
+  click F18 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md" "VM: performance health check" _blank
+  click F19 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
+  click F20 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
+  click F21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
+  click F22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click F23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
+  click F24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
+  click F25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click F26 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
+  click F27 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
+  click F28 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
+  click F29 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md" "Is memory overcommit affecting this VM?" _blank
+  click F30 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
+  click F31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
+  click F32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  click F33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
+  click F34 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
+  click F35 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
+  click F36 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/datastore-space-headroom.md" "Will this datastore run out of space?" _blank
+  click F37 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
+  click F38 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
+  click F39 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
 ```
 
 ## Proof: not deployed
@@ -290,5 +295,5 @@ flowchart LR
 | [`project/terms.md`](project/terms.md) | Repository terms (words to avoid when writing knowledge: [`project/knowledge-rules/vocabulary.md`](project/knowledge-rules/vocabulary.md)) |
 | [`project/sources/`](project/sources) | Source documents: book chapters, vendor PDFs, technical notes. The author adds them; Claude may edit them |
 | [`project/knowledge-rules/`](project/knowledge-rules) | Rules for knowledge files, one module each: placement, flows, metadata, thresholds, writing, terminology, vocabulary (words to avoid) |
-| [`project/templates/`](project/templates) | Templates for knowledge files: concept, metric, configuration, alerts (one object type), screen, and the three flow kinds (health check, troubleshooting, decision tree) |
+| [`project/templates/`](project/templates) | Templates for knowledge files: concept, metric, configuration, alerts (one object type), screen, and the flow kinds (health check, performance health check, troubleshooting, decision tree) |
 | [`project/tools/`](project/tools) | `rules_check.py` and `rules_check_values.yaml` (checks and allowed values), `link_rewriter.py` and `moved_ids.yaml` (old file ids → current ids), `markdown_tidy.py`, `kpi_csv_sync.py`, `author_replies.py`, `question_renumber.py`, `question_coverage.py` (what the question set covers: counts per tag value), `product_diagram.py` (the Product diagram of ARCHITECTURE.md), `knowledge_diagram.py` (the knowledge diagram of KNOWLEDGE-ENGINEERING.md), `document_diagrams.py` and `diagram_kit.py` (the other diagrams of the root documents and their shared helpers), `diagram_text.py` (the text of each SVG diagram, generated under its image; lint checks it), `model_view.py` (what the model gets from a knowledge file, for review), `flow_map_diagram.py` (the map of hand-offs between flows, section Flows) |

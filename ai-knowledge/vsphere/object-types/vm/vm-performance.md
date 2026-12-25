@@ -5,7 +5,7 @@
 - It scores the VM as a virtual motherboard: is ESXi giving it the CPU, memory, disk and network it asks for? What happens inside Windows or Linux is scored by Guest OS Performance (%) ([`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md)).
 - Not a built-in VCF Operations metric. Scored on every powered-on VM; a powered-off VM gets no score: its stats are old.
 - VM Guest OS KPI: the average of VM Performance (%) and Guest OS Performance (%), one score per VM for the application team. A VM without VMware Tools has no Guest OS Performance, so its VM Guest OS KPI is its VM Performance alone.
-- Use: the performance step of the VM health check ([`vsphere/object-types/vm/vm-health-check`](vm-health-check.md)); when it drops, open the sub-metric that pulls it down.
+- Use: a problem check of the VM performance health check ([`vsphere/object-types/vm/vm-performance-health-check`](vm-performance-health-check.md)); when it drops, open the sub-metric that pulls it down.
 
 ## Sub-metrics
 | Group | Sub-metric | Source (VCF Operations) | Catalog row (KPI) |

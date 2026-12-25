@@ -3,7 +3,7 @@
 ## Definition
 - A check of one object across every pillar: is it up, is it fast, is it safe (health at present time; safe is the question of risk), then capacity (health in the future time). The what: is the object healthy, at risk, or wasteful.
 - Always on an object type: VM, ESXi host, cluster, datastore, vSAN cluster, VCF Operations itself. Never on a technology: CPU, memory, storage and network are parts of an object, read inside its health check (VM CPU contention is a step of the VM health check).
-- Never on one pillar. Health is a property of the object; a pillar is one aspect of it. A capacity-only check misses a cluster that has room for 50 VMs and has lost HA; a performance-only check misses a host that runs fast on an unsupported version.
+- The health check of an object never covers one pillar alone. Health is a property of the object; a pillar is one aspect of it. A capacity-only check misses a cluster that has room for 50 VMs and has lost HA; a performance-only check misses a host that runs fast on an unsupported version.
 - Proactive: no complaint and no alert starts it. Two types: the check by the system, daily, not weekly; and the check by a human, a VMware System Admin, ideally twice a day (start of the working day, before leaving the office), who adds a weekly and a monthly cadence with a longer data range. A check also runs on request (before a change, after a migration, on an estate seen for the first time). Cadence: [`sp5-framework/concepts/proactive-operations`](proactive-operations.md).
 
 ## Parent and children
@@ -19,6 +19,13 @@
 - The availability, performance and security steps use the same order of checks as the reactive flows (down, slow, breached). Reactive enters one pillar directly; the health check walks the three present-health pillars and then reads capacity.
 - Detection is the harder half. There is no symptom to anchor on, most metrics are fine, and the object count is large. KPIs and models (0-100%, colour coded) keep the check to about 5 minutes when nothing is wrong.
 - Capacity, with the waste read inside it, is checked but never troubleshot: there is no incident to explain, only a plan to compare with.
+
+## Performance: two flows for one object
+- Troubleshooting (`<object>-slow`): a problem exists. The flow finds the one cause that explains it. A check that cannot explain the slowness does not belong there.
+- Performance health check (`<object>-performance-health-check`): no problem is known. The flow reads the settings, the metrics and the events that can cause a problem later. It is the performance check of the object's health check, and it does not replace the other four.
+- It starts with the problem checks of troubleshooting, to rule out a problem. If one is not green, the slow flow of the object takes over the search for the cause. Then the preventive part runs: early signs, settings, changes and known bugs.
+- One setting can stand in both flows with a different question. A CPU limit: did it cause this Ready (troubleshooting), or will it hurt when the load grows (health check)?
+- VM: [`vsphere/object-types/vm/vm-performance-health-check`](../../vsphere/object-types/vm/vm-performance-health-check.md) and [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md). The other objects have the slow flow only.
 
 ## Order of checks
 ```mermaid
@@ -63,7 +70,7 @@ flowchart TD
 
 ## Health checks vs other flows
 - Most questions in VCF operations are not health checks. Three kinds of question are answered by a flow, each with its own `retriever_guide`:
-  - Health check (`<object>-health-check` files): is this object healthy? Starts from a schedule or a request, on one object type, every pillar.
+  - Health check (`<object>-health-check` files): is this object healthy? Starts from a schedule or a request, on one object type, every pillar. Its performance check is the `<object>-performance-health-check` file.
   - Troubleshooting (`troubleshooting/`): why is it down or slow? Starts from a known problem: a complaint, an alert, a failed health check step.
   - Decision tree (`decision-tree/`): can it, should it, how much? Starts from one operational question and ends in a choice to act, with its reason. Examples: can this cluster take more VMs ([`vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms`](../../vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md)), does this host have CPU headroom ([`vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom`](../../vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md)), should this VM be downsized ([`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md)).
 - A health check may read the result of a decision tree as one of its steps: the cluster health check reads whether the cluster is closed. The decision tree is still not a health check.
@@ -104,6 +111,7 @@ flowchart TD
 
 ## Misconceptions
 - "Run a capacity health check on this cluster" → there is no capacity health check. Name the operational question (can it take more VMs, how long until full) and answer it with its decision tree; say the other pillars were not checked.
+- "A VM with a CPU limit is a slow VM" → a limit that the load does not reach slows nothing. The health check reports it as a risk; troubleshooting names it only when it explains the slowness.
 - "Run a CPU health check" → a health check is on an object type, not a technology. Check the VM, host or cluster; CPU is a step inside it.
 - "The application inside the VM is slow, so the ESXi host is unhealthy" → the Guest OS is a separate realm. Check host and VM contention; if both are green, the cause is inside the Guest OS.
 - "Health check and troubleshooting are the same thing" → troubleshooting starts from a known problem and asks why; the health check first finds out whether there is a problem.
@@ -144,6 +152,7 @@ internal_derive:
 related:
 - vsphere/object-types/cluster/cluster-health-check
 - vsphere/object-types/vm/vm-health-check
+- vsphere/object-types/vm/vm-performance-health-check
 - vsphere/object-types/esxi/esxi-health-check
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - vsphere/architecture/vm-vs-guest-os

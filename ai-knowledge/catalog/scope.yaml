@@ -374,10 +374,22 @@ answered_with_flow:
     kind: health-check
     flow: vsphere/object-types/vm/vm-health-check
     entered_from: []
-    hands_off_to: []
+    hands_off_to: [vm-performance-health-check]
     examples:
       - Run a health check on VM ACB001.
       - Is anything wrong with db01 that I should know about?
+
+  - id: vm-performance-health-check
+    question: Nobody complains about this VM. What can make it slow later, and how do I prevent it?
+    object: VirtualMachine
+    kind: health-check
+    flow: vsphere/object-types/vm/vm-performance-health-check
+    entered_from: [vm-health-check]
+    hands_off_to: [vm-slow]
+    examples:
+      - Is the performance of VM ACB001 healthy?
+      - Which settings of db01 can slow it down when the load grows?
+    not_this: "Users say the VM is slow: a problem exists, see vm-slow."
 
   - id: esxi-health-check
     question: Is this ESXi host healthy, at risk or wasteful?

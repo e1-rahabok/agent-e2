@@ -1090,6 +1090,9 @@ def check_flows(docs, bad, flag=lambda path, msg: None):
         bad(f'{KB}/{i}.md', msg)
     import flow_steps
     ctx = flow_steps_context(docs)
+    ctx['phases'] = {i: [f'{n}. {name}' for n, name, _ in flow_executor.phases_of(flow_docs[i])] for i in flow_executor.flow_ids(flow_docs)}
+    for i in flow_steps.without_health_check(ctx['flows']):
+        flag(f'{KB}/{i}.md', 'the object has this slow flow and no performance health check yet (R-E2-088)')
     for i in flow_executor.flow_ids(flow_docs):
         meta = docs[i][0]
         if meta.get('steps') is not None:

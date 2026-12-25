@@ -116,7 +116,7 @@ The agent plans in code, from what the knowledge base records about itself ([`ha
 
 | Tier | Files | Form |
 |---|---|---|
-| 1 Flow | A troubleshooting, health-check or decision-tree question (the case's kind; without a case, a named health check, else the troubleshooting words): its best flow file of that kind | Whole |
+| 1 Flow | A troubleshooting, health-check or decision-tree question (the case's kind; without a case, code reads the words: a named health check, a question if an object is healthy or how to prevent slowness, else the troubleshooting words; a problem that exists wins over the word healthy): its best flow file of that kind. For a health check, a question about performance reads the performance health check of the object, and any other the one with five checks | Whole |
 | 2 Named | Files the question names exactly, strongest name first: term-map rows; titles of two or more words, hyphenated names and counter keys resolved through the catalog; the metrics of the case; last, titles matched by one plain word (Latency, Wait, Disk). Kept for the objects the question names | The first 3 whole (`plan_named_whole`), the rest as best sections |
 | 3 Search | Top 3 hits of hybrid search on the question | Whole |
 | 4 Mechanism | `same_name` and `internal_derive` (up to 8 each) of the named files, the top 2 hits, then the flow (the files its steps read) | Best sections, 400 tokens each |
