@@ -96,7 +96,7 @@
 | Open | A public dashboard any owner can use: transparency builds trust |
 
 - Java VMs and databases: size from the application's own memory limit first ([`guest-os/system/guest-os-sizing`](../../guest-os/system/guest-os-sizing.md), section Applications that manage their own memory).
-- Hardware sizes: no fixed vCPU count. Above the host's L3 domain a VM pays a cache cost; above the cores of its NUMA node it reads remote memory ([`sp5-framework/capacity/vm-size`](vm-size.md)). The Hyper-Threading penalty depends on whether the sibling thread is busy (host load, or more vCPUs than the NUMA node has cores), not on VM size against a CCD.
+- Hardware sizes: no fixed vCPU count. Above the host's L3 domain a VM pays a cache cost; above the threads of its NUMA node it reads remote memory ([`sp5-framework/capacity/vm-size`](vm-size.md)). The Hyper-Threading penalty depends on whether the sibling thread is busy (host load, or more vCPUs than the NUMA node has threads), not on VM size against a CCD.
 
 ## Monster VMs Capacity Management
 
