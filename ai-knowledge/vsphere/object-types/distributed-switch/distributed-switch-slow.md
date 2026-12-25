@@ -32,15 +32,14 @@ flowchart TD
     S35["3.5 MTU and jumbo frames"]
     S36["3.6 Link aggregation groups and LACP"]
     S37["3.7 Security policy of the port groups"]
-    S38["3.8 Unused port groups"]
-    S39["3.9 Events and tasks of known impact"]
+    S38["3.8 Events and tasks of known impact"]
   end
   subgraph Closing["4. Closing"]
     S41["4.1 Catch-all events and tasks"]
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S41 ~~~ S42 ~~~ S43
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S41 ~~~ S42 ~~~ S43
   S31 -->|one port group| TA["Port group is slow"]
   S31 -->|one host| TB["ESXi host is slow"]
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
@@ -121,10 +120,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.7 Security policy (DistributedVirtualPortgroup).
    - Make sure that Forged Transmits, Promiscuous Mode and MAC Address Changes are set to Reject. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
 
-3.8 Unused port groups (DistributedVirtualPortgroup).
-   - Find the port groups that have no VM and no adapter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-
-3.9 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
+3.8 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
    - Search the events and tasks of the switch for a configuration push, a LACP flap and the loss of an uplink.
    - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
 
@@ -149,7 +145,7 @@ Do this phase in every case.
 - The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
 - The drops, the load of the port groups and the uplinks are the problem steps. Each reads one metric and the steps are independent.
 - After the problem steps, the technology flows and the look for what the port groups share.
-- Switch controls come first among the settings: Network I/O Control and traffic shaping explain throughput flat at a round number. The version, MTU, link aggregation groups, security policy and unused port groups follow.
+- Switch controls come first among the settings: Network I/O Control and traffic shaping explain throughput flat at a round number. The version, MTU, link aggregation groups and security policy follow.
 - Catch-all events, the log and the knowledge base come last, the same for every object.
 
 ## Interpretation
@@ -283,12 +279,6 @@ steps:
   expected: Reject
 - step: '3.8'
   phase: cause
-  kind: setting
-  object: DistributedVirtualPortgroup
-  path: Port groups with no connected port
-  expected: None
-- step: '3.9'
-  phase: cause
   kind: event
   object: VmwareDistributedVirtualSwitch
   window: the slow window
@@ -331,6 +321,7 @@ internal_derive:
 related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
+- vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
 source:
   document: Knowledge base
 corrections: []

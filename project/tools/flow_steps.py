@@ -204,8 +204,9 @@ def health_problems(flow_id, meta, entries, dotted, ctx):
         out.append('steps: the last step is the known-bug search')
     last = [e.get('kind') for e in entries if e['phase'] == 'change']
     order = list(HEALTH_PHASES['change'])
-    if last.count('event') < 2:
-        out.append('steps: the last phase has one step for the vCenter tasks and one for the vCenter events (kind event)')
+    searches = [str(e.get('search')) for e in entries if e['phase'] == 'change' and e.get('kind') == 'event']
+    if [sum(s.startswith(f'vCenter {what}') for s in searches) for what in ('tasks', 'events')] != [1, 1]:
+        out.append('steps: the last phase has one step for the vCenter tasks and one for the vCenter events (kind event, `search` starts with those words)')
     if 'log' not in last:
         out.append('steps: the last phase has no step for the logs (kind log)')
     if all(k in order for k in last) and last != sorted(last, key=order.index):
@@ -234,7 +235,7 @@ def health_problems(flow_id, meta, entries, dotted, ctx):
 
 
 def without_health_check(flows):
-    """R-E2-088: the slow flows of an object that have no performance health check yet. flows: {id: meta}."""
+    """R-E2-088: the slow flows of an object that have no performance health check. flows: {id: meta}."""
     slow = [f for f in flows if f.endswith('-slow') and '/technology/' not in f and flows[f].get('retriever_guide') == 'troubleshooting']
     have = {slow_flow_of(f, flows) for f in flows if is_performance_health(f)}
     return sorted(set(slow) - have)

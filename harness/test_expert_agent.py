@@ -713,14 +713,31 @@ class PlannerTest(unittest.TestCase):
             self.assertNotEqual(self.flow_of(q)[0], 'health-check', q)
 
     def test_the_health_check_is_of_the_object_that_the_question_names_first(self):  # T-E2-087a
-        for q, flow in (('Is the VM folder Prod healthy?', None), ('Is the datastore of VM db01 healthy?', None), ('Is the Windows guest OS of VM db01 healthy?', None),
+        for q, flow in (('Is the VM folder Prod healthy?', 'vm-folder-performance-health-check'), ('Is the datastore of VM db01 healthy?', 'datastore-performance-health-check'),
+                        ('Is the Windows guest OS of VM db01 healthy?', 'ms-windows-performance-health-check'), ('Is the guest OS of VM db01 healthy?', None), ('Is the datastore cluster healthy?', None),
                         ('Is VM db01 on host esx05 healthy?', 'vm-health-check'), ('Is cluster PROD-CL02 healthy?', 'cluster-health-check'),
                         ('Give me a health check of every host in PROD-CL02.', 'esxi-health-check'),
                         ('Which statements about the 12 VMs and the health check of this cluster are correct?', 'cluster-health-check')):
             self.assertEqual(self.flow_of(q), ('health-check', flow), q)
 
-    def test_an_object_without_performance_health_check_reads_its_health_check(self):
-        self.assertEqual(self.flow_of('Is the performance of ESXi host esx05 healthy?'), ('health-check', 'esxi-health-check'))
+    def test_a_performance_health_check_comes_only_as_the_flow(self):  # R-E2-087: it takes no place in the other tiers
+        for q, flow in (('The VMs of the resource pool RP-Web show high CPU Ready since the CPU limit changed. Which counters show it?', False),
+                        ('Is the performance of the resource pool RP-Web healthy?', True)):
+            tiers = reading_plan.plan(Retriever(DOCS, CHUNKS), q, {})[0]
+            self.assertEqual([i for i in tiers['flow'] if i.endswith(reading_plan.PERFORMANCE_HEALTH)] != [], flow, q)
+            self.assertEqual([i for t in ('search', 'search_rest', 'claims') for i in tiers[t] if i.endswith(reading_plan.PERFORMANCE_HEALTH)], [], q)
+
+    def test_each_object_has_a_performance_health_check(self):  # T-E2-088c
+        for words, name, five in (('ESXi host esx05', 'esxi', True), ('cluster PROD-CL02', 'cluster', True), ('resource pool Gold', 'resource-pool', False), ('datastore DS-07', 'datastore', False),
+                                  ('port group web-prod', 'port-group', False), ('distributed switch DVS-01', 'distributed-switch', False), ('VM folder Prod', 'vm-folder', False),
+                                  ('Windows server db01', 'ms-windows', False), ('Linux server app02', 'linux-os', False)):
+            performance = f'{name}-performance-health-check'
+            for q in (f'Is the performance of {words} healthy?', f'Run a performance health check on {words}.', f'How do I prevent {words} from becoming slow?'):
+                self.assertEqual(self.flow_of(q), ('health-check', performance), q)
+            for q in (f'Is {words} healthy?', f'Run a health check on {words}.'):
+                self.assertEqual(self.flow_of(q), ('health-check', f'{name}-health-check' if five else performance), q)
+            for q in (f'Why is {words} slow?', f'Users complain that {words} is slow. Is it healthy?'):
+                self.assertEqual(self.flow_of(q)[0], 'troubleshooting', q)
 
     def test_search_text_keeps_table_header_only(self):
         q = 'Why is it slow?\n\nAttachment a.csv:\n```csv\nTime,VM CPU Ready (%)\n09:00,1.2\n09:05,8.4\n```'

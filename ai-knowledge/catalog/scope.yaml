@@ -44,7 +44,7 @@ answered_with_flow:
     object: VirtualMachine (Guest OS layer)
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/ms-windows-slow
-    entered_from: [vm-slow, vm-folder-slow]
+    entered_from: [vm-slow, vm-folder-slow, ms-windows-performance-health-check]
     hands_off_to: [guest-os-cpu-queue-high, guest-os-memory-pressure]
     examples:
       - Task Manager shows 100% CPU on our Windows VM. Is vSphere the cause?
@@ -56,7 +56,7 @@ answered_with_flow:
     object: VirtualMachine (Guest OS layer)
     kind: troubleshooting
     flow: guest-os/system/troubleshooting/linux-os-slow
-    entered_from: [vm-slow, vm-folder-slow]
+    entered_from: [vm-slow, vm-folder-slow, linux-os-performance-health-check]
     hands_off_to: [guest-os-cpu-queue-high, guest-os-memory-pressure]
     examples:
       - top shows a high load average on app02. Is ESXi starving it?
@@ -69,7 +69,7 @@ answered_with_flow:
     object: ClusterComputeResource
     kind: troubleshooting
     flow: vsphere/object-types/cluster/cluster-slow
-    entered_from: [vm-slow, cluster-health-check]
+    entered_from: [vm-slow, cluster-health-check, cluster-performance-health-check]
     hands_off_to: [cluster-memory-slow, cluster-storage-slow, cluster-network-slow]
     examples:
       - Many VMs in PROD-CL02 got slow at 10 am. Why?
@@ -82,7 +82,7 @@ answered_with_flow:
     object: HostSystem
     kind: troubleshooting
     flow: vsphere/object-types/esxi/esxi-slow
-    entered_from: [vm-slow, esxi-health-check]
+    entered_from: [vm-slow, esxi-health-check, esxi-performance-health-check]
     hands_off_to: [cluster-slow, resource-pool-slow, datastore-slow, port-group-slow, esxi-cpu-contention, esxi-memory-slow, host-disk-latency, vm-memory-latency, esxi-network-slow]
     examples:
       - All the VMs on esx07 got slow this morning. Is the host the cause?
@@ -95,7 +95,7 @@ answered_with_flow:
     object: ResourcePool
     kind: troubleshooting
     flow: vsphere/object-types/resource-pool/resource-pool-slow
-    entered_from: [vm-slow, esxi-slow, vm-starved-in-drs-cluster]
+    entered_from: [vm-slow, esxi-slow, vm-starved-in-drs-cluster, resource-pool-performance-health-check]
     hands_off_to: [esxi-slow, resource-pool-cpu-contention, vm-memory-latency, resource-pool-memory-slow]
     examples:
       - Every VM in pool Gold is slow and the hosts are idle. Is the pool the cause?
@@ -108,7 +108,7 @@ answered_with_flow:
     object: Datastore
     kind: troubleshooting
     flow: vsphere/object-types/datastore/datastore-slow
-    entered_from: [vm-slow, esxi-slow, cluster-storage-slow]
+    entered_from: [vm-slow, esxi-slow, cluster-storage-slow, datastore-performance-health-check]
     hands_off_to: [esxi-slow, host-disk-latency, vm-disk-latency]
     examples:
       - Every VM on datastore DS-12 is slow since 9 am. Is the datastore the cause?
@@ -122,7 +122,7 @@ answered_with_flow:
     object: DistributedVirtualPortgroup
     kind: troubleshooting
     flow: vsphere/object-types/distributed-port-group/port-group-slow
-    entered_from: [vm-slow, esxi-slow, cluster-network-slow]
+    entered_from: [vm-slow, esxi-slow, cluster-network-slow, port-group-performance-health-check]
     hands_off_to: [vm-slow, esxi-slow, vm-rx-drops, distributed-switch-slow]
     examples:
       - Every VM on port group Prod-Web drops packets. Is the port group the cause?
@@ -135,7 +135,7 @@ answered_with_flow:
     object: VmwareDistributedVirtualSwitch
     kind: troubleshooting
     flow: vsphere/object-types/distributed-switch/distributed-switch-slow
-    entered_from: [port-group-slow, cluster-network-slow]
+    entered_from: [port-group-slow, cluster-network-slow, distributed-switch-performance-health-check]
     hands_off_to: [port-group-slow, esxi-slow]
     examples:
       - Three port groups on dvs-prod drop packets at the same time. Is the switch the cause?
@@ -148,7 +148,7 @@ answered_with_flow:
     object: Folder
     kind: troubleshooting
     flow: vsphere/object-types/vm-folder/vm-folder-slow
-    entered_from: []
+    entered_from: [vm-folder-performance-health-check]
     hands_off_to: [windows-slow, linux-slow]
     examples:
       - All the Internet Banking web servers in one folder are slow. Is the folder the cause?
@@ -397,7 +397,7 @@ answered_with_flow:
     kind: health-check
     flow: vsphere/object-types/esxi/esxi-health-check
     entered_from: []
-    hands_off_to: [esxi-cpu-contention, esxi-memory-slow]
+    hands_off_to: [esxi-performance-health-check]
     examples:
       - Check the health of esx05.
       - Give me a health check of every host in PROD-CL02.
@@ -408,10 +408,118 @@ answered_with_flow:
     kind: health-check
     flow: vsphere/object-types/cluster/cluster-health-check
     entered_from: []
-    hands_off_to: []
+    hands_off_to: [cluster-performance-health-check]
     examples:
       - How healthy is PROD-CL02?
       - Daily health check of our clusters.
+
+  - id: esxi-performance-health-check
+    question: Nobody complains about this ESXi host. What can make it slow later, and how do I prevent it?
+    object: HostSystem
+    kind: health-check
+    flow: vsphere/object-types/esxi/esxi-performance-health-check
+    entered_from: [esxi-health-check]
+    hands_off_to: [esxi-slow]
+    examples:
+      - Is the performance of esx05 healthy?
+      - Which settings of this host can make its VMs slow later?
+    not_this: "Users report slowness: a problem exists, see esxi-slow."
+
+  - id: cluster-performance-health-check
+    question: Nobody complains about this cluster. What can make it slow later, and how do I prevent it?
+    object: ClusterComputeResource
+    kind: health-check
+    flow: vsphere/object-types/cluster/cluster-performance-health-check
+    entered_from: [cluster-health-check]
+    hands_off_to: [cluster-slow]
+    examples:
+      - Is the performance of PROD-CL02 healthy?
+      - How do I prevent slowness in this cluster?
+    not_this: "Users report slowness: a problem exists, see cluster-slow."
+
+  - id: resource-pool-performance-health-check
+    question: Nobody complains about this resource pool. What can make it slow later, and how do I prevent it?
+    object: ResourcePool
+    kind: health-check
+    flow: vsphere/object-types/resource-pool/resource-pool-performance-health-check
+    entered_from: []
+    hands_off_to: [resource-pool-slow]
+    examples:
+      - Is the resource pool Gold healthy?
+      - Can the limit of this pool make its VMs slow later?
+    not_this: "Users report slowness: a problem exists, see resource-pool-slow."
+
+  - id: datastore-performance-health-check
+    question: Nobody complains about this datastore. What can make it slow later, and how do I prevent it?
+    object: Datastore
+    kind: health-check
+    flow: vsphere/object-types/datastore/datastore-performance-health-check
+    entered_from: []
+    hands_off_to: [datastore-slow]
+    examples:
+      - Is datastore DS-07 healthy?
+      - What can make this datastore slow later?
+    not_this: "Users report slowness: a problem exists, see datastore-slow."
+
+  - id: port-group-performance-health-check
+    question: Nobody complains about this distributed port group. What can make it slow later, and how do I prevent it?
+    object: DistributedVirtualPortgroup
+    kind: health-check
+    flow: vsphere/object-types/distributed-port-group/port-group-performance-health-check
+    entered_from: []
+    hands_off_to: [port-group-slow]
+    examples:
+      - Is the port group web-prod healthy?
+      - Which policy of this port group can slow its VMs later?
+    not_this: "Users report slowness: a problem exists, see port-group-slow."
+
+  - id: distributed-switch-performance-health-check
+    question: Nobody complains about this distributed switch. What can make it slow later, and how do I prevent it?
+    object: VmwareDistributedVirtualSwitch
+    kind: health-check
+    flow: vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
+    entered_from: []
+    hands_off_to: [distributed-switch-slow]
+    examples:
+      - Is the distributed switch DVS-01 healthy?
+      - Run a performance health check on our distributed switch.
+    not_this: "Users report slowness: a problem exists, see distributed-switch-slow."
+
+  - id: vm-folder-performance-health-check
+    question: Nobody complains about this VM folder. What can make it slow later, and how do I prevent it?
+    object: Folder
+    kind: health-check
+    flow: vsphere/object-types/vm-folder/vm-folder-performance-health-check
+    entered_from: []
+    hands_off_to: [vm-folder-slow]
+    examples:
+      - Is the VM folder Prod healthy?
+      - What do the VMs of this folder share that can slow them later?
+    not_this: "Users report slowness: a problem exists, see vm-folder-slow."
+
+  - id: ms-windows-performance-health-check
+    question: Nobody complains about the application on Windows. What can make it slow later, and how do I prevent it?
+    object: VirtualMachine (Guest OS layer)
+    kind: health-check
+    flow: guest-os/system/ms-windows-performance-health-check
+    entered_from: []
+    hands_off_to: [windows-slow]
+    examples:
+      - Is the Windows guest OS of VM db01 healthy?
+      - Which settings inside Windows can slow the application later?
+    not_this: "Users report slowness: a problem exists, see windows-slow."
+
+  - id: linux-os-performance-health-check
+    question: Nobody complains about the application on Linux. What can make it slow later, and how do I prevent it?
+    object: VirtualMachine (Guest OS layer)
+    kind: health-check
+    flow: guest-os/system/linux-os-performance-health-check
+    entered_from: []
+    hands_off_to: [linux-slow]
+    examples:
+      - Is the Linux guest OS of VM app02 healthy?
+      - Which settings inside Linux can slow the application later?
+    not_this: "Users report slowness: a problem exists, see linux-slow."
 
   - id: cluster-take-more-vms
     question: Can this cluster take N more VMs, a project, or a VM upsize?

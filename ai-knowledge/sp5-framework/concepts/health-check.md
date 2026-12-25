@@ -25,7 +25,16 @@
 - Performance health check (`<object>-performance-health-check`): no problem is known. The flow reads the settings, the metrics, the tasks, the events and the logs that can cause a problem later. It is the performance check of the object's health check, and it does not replace the other four.
 - It starts with the problem checks of troubleshooting, to rule out a problem. If one is not green, the slow flow of the object takes over the search for the cause. Then the preventive part runs: early signs, settings, then vCenter tasks, vCenter events, logs and known bugs.
 - One setting can stand in both flows with a different question. A CPU limit: did it cause this Ready (troubleshooting), or will it hurt when the load grows (health check)?
-- VM: [`vsphere/object-types/vm/vm-performance-health-check`](../../vsphere/object-types/vm/vm-performance-health-check.md) and [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md). The other objects have the slow flow only.
+- VM: [`vsphere/object-types/vm/vm-performance-health-check`](../../vsphere/object-types/vm/vm-performance-health-check.md) and [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md).
+- ESXi host: [`vsphere/object-types/esxi/esxi-performance-health-check`](../../vsphere/object-types/esxi/esxi-performance-health-check.md) and [`vsphere/object-types/esxi/esxi-slow`](../../vsphere/object-types/esxi/esxi-slow.md).
+- vSphere cluster: [`vsphere/object-types/cluster/cluster-performance-health-check`](../../vsphere/object-types/cluster/cluster-performance-health-check.md) and [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md).
+- Resource pool: [`vsphere/object-types/resource-pool/resource-pool-performance-health-check`](../../vsphere/object-types/resource-pool/resource-pool-performance-health-check.md) and [`vsphere/object-types/resource-pool/resource-pool-slow`](../../vsphere/object-types/resource-pool/resource-pool-slow.md).
+- Datastore: [`vsphere/object-types/datastore/datastore-performance-health-check`](../../vsphere/object-types/datastore/datastore-performance-health-check.md) and [`vsphere/object-types/datastore/datastore-slow`](../../vsphere/object-types/datastore/datastore-slow.md).
+- Distributed port group: [`vsphere/object-types/distributed-port-group/port-group-performance-health-check`](../../vsphere/object-types/distributed-port-group/port-group-performance-health-check.md) and [`vsphere/object-types/distributed-port-group/port-group-slow`](../../vsphere/object-types/distributed-port-group/port-group-slow.md).
+- Distributed switch: [`vsphere/object-types/distributed-switch/distributed-switch-performance-health-check`](../../vsphere/object-types/distributed-switch/distributed-switch-performance-health-check.md) and [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../vsphere/object-types/distributed-switch/distributed-switch-slow.md).
+- VM folder: [`vsphere/object-types/vm-folder/vm-folder-performance-health-check`](../../vsphere/object-types/vm-folder/vm-folder-performance-health-check.md) and [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md).
+- Windows: [`guest-os/system/ms-windows-performance-health-check`](../../guest-os/system/ms-windows-performance-health-check.md) and [`guest-os/system/troubleshooting/ms-windows-slow`](../../guest-os/system/troubleshooting/ms-windows-slow.md).
+- Linux: [`guest-os/system/linux-os-performance-health-check`](../../guest-os/system/linux-os-performance-health-check.md) and [`guest-os/system/troubleshooting/linux-os-slow`](../../guest-os/system/troubleshooting/linux-os-slow.md).
 
 ## Order of checks
 ```mermaid
@@ -157,6 +166,15 @@ related:
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - vsphere/architecture/vm-vs-guest-os
 - vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+- vsphere/object-types/esxi/esxi-performance-health-check
+- vsphere/object-types/cluster/cluster-performance-health-check
+- vsphere/object-types/resource-pool/resource-pool-performance-health-check
+- vsphere/object-types/datastore/datastore-performance-health-check
+- vsphere/object-types/distributed-port-group/port-group-performance-health-check
+- vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
+- vsphere/object-types/vm-folder/vm-folder-performance-health-check
+- guest-os/system/ms-windows-performance-health-check
+- guest-os/system/linux-os-performance-health-check
 images:
   - path: ../../../images/present-future-health-diagram.drawio.svg
     product: [vsphere, vcf-operations]

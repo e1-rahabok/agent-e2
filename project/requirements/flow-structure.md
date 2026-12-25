@@ -788,7 +788,7 @@ Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-2
 - And the slow flow and the performance health check name each other in `related`
 
 Test scenarios:
-- T-E2-086a (anywhere, automated, written in project/tools/test_flow_steps.py): the rules check fails a performance health check whose phases are missing or out of order, whose first step is not the active alerts, whose first phase leads to another flow than the slow flow of its object or has a step that does not lead to it, whose first phase leaves out a technology flow that the slow flow opens, or whose later phases hold a step of a wrong kind, or whose last phase lacks the step for the tasks, the step for the events or the step for the logs, or has no known-bug search at the end.
+- T-E2-086a (anywhere, automated, written in project/tools/test_flow_steps.py): the rules check fails a performance health check whose phases are missing or out of order, whose first step is not the active alerts, whose first phase leads to another flow than the slow flow of its object or has a step that does not lead to it, whose first phase leaves out a technology flow that the slow flow opens, or whose later phases hold a step of a wrong kind, or whose last phase lacks the step for the tasks, the step for the events or the step for the logs, or has two steps for the one and none for the other, or has no known-bug search at the end.
 - T-E2-086b (anywhere, automated, written in project/tools/test_flow_steps.py): a step that names a phase of another flow fails when that flow or that phase does not exist.
 - T-E2-086c (anywhere, manual by QA): for each settings step and each early sign, QA finds the fact in the file that the step links, and finds no limit that the catalog does not hold.
 - T-E2-086d (anywhere, a fresh reader): the reader follows the VM performance health check for a green VM with a CPU limit and an old snapshot, and for a VM with high CPU Ready, without a guess.
@@ -828,8 +828,9 @@ Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-2
 - And each step of its slow flow is read with one question: can it explain a slowness that exists? A step that cannot moves to the health check, and the pull request lists it. The first is the step Unused port groups of Distributed switch is slow
 - And a VM folder, which has no setting of its own that affects performance, reads its members and names their flows
 - And the Level 1 chart keeps opening the slow flows, because a box holds one link
-- And the rules check fails an object that has a slow flow and no performance health check. Until the last of the nine is built, it prints the missing ones and does not fail
+- And the rules check fails an object that has a slow flow and no performance health check.
 
 Test scenarios:
 - T-E2-088a (anywhere, automated by the rules check): each of the ten objects has both flows.
+- T-E2-088c (anywhere, automated, written in harness/test_expert_agent.py): a question about the health of each of the nine objects opens its performance health check, or its health check with five checks where it has one, and a question about its slowness does not.
 - T-E2-088b (anywhere, manual by QA): QA reads each step of the slow flows with the question above, and finds none that explains no slowness.

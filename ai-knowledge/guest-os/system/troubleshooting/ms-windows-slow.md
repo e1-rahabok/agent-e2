@@ -162,6 +162,7 @@ related:
 - guest-os/system/troubleshooting/linux-os-slow
 - vsphere/architecture/vm-vs-guest-os
 - guest-os/system/guest-os-performance
+- guest-os/system/ms-windows-performance-health-check
 source:
   document: 'Knowledge base synthesis of the files in internal_derive; Microsoft Learn, Windows drivers, Windows Server and SQL Server documentation (fetched 2026-12-24)'
   path: 'Step 2.5: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-sql-io-performance, https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-io-virtual-file-stats-transact-sql, https://learn.microsoft.com/troubleshoot/sql/database-engine/security/antivirus-and-sql-server, https://learn.microsoft.com/en-us/windows-hardware/test/assessments/minifilter-diagnostics, https://learn.microsoft.com/windows-hardware/drivers/ifs/allocated-altitudes. Step 2.6: the Microsoft document of guest-os/memory/windows-memory.'

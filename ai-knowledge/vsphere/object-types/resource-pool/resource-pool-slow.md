@@ -273,6 +273,7 @@ internal_derive:
 related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
+- vsphere/object-types/resource-pool/resource-pool-performance-health-check
 source:
   document: Knowledge base
 corrections: []
