@@ -758,3 +758,75 @@ Result on 2026-12-24:
 | The three questions of the set that read a flow, points of 69 | 37 | 34 |
 
 The instruction reaches only three questions of the answer set, and on these the result is equal within chance. So the higher mean credit is no proof of a gain. The gain is proven on the made-up flows only.
+
+
+### R-E2-086 An object has two performance flows: troubleshooting and health check
+
+Milestone: M4.
+
+Why: troubleshooting starts from a problem and looks for the one cause that explains it. A health check starts with no problem and looks for what could become one. In one flow, a reader with a slow VM works through checks that explain nothing, and a reader with a healthy VM looks for a cause that does not exist. The health check of an object had one performance step, the score, and no preventive check.
+
+Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md): "Every objects should have 2 separate flows. The health check starts with troubleshooting to rule out problem then perform the preventive check." and, to Claude's proposal: "Makes sense. Build and merge".
+
+- Given an object that has a performance troubleshooting flow, its slow flow
+- When its performance health check is written
+- Then it is one file, `<object>-performance-health-check`, in the folder of the object, with the kind `health-check` and the pillar performance only
+- And it has the dotted form (R-E2-081) and four phases in this order: rule out a problem, early signs, settings, changes and known bugs
+- And the first phase reads the active alerts, the score of the object when it has one, and the first phase of each technology flow that the slow flow opens. It names that phase and does not repeat its metrics or its limits
+- And the first phase leads to one flow only, the slow flow of the object, when a reading is not green. It looks for no cause itself
+- And phases 2 to 4 run in every case, also when the first phase found a problem. Their findings are reported after the problem
+- And an early sign compares a reading with a longer period of the same object. A limit comes from the threshold catalog; where the catalog has none, the step reports the trend and gives no number
+- And a settings step says what makes the setting a finding when nothing is slow, and links the file that explains the setting. It does not repeat the explanation
+- And a step in the health check can read the same setting as a step of the slow flow. The slow flow asks if the setting explains the slowness, and the health check asks if it can cause slowness later
+- And the Guest OS has a health check of its own, so the health check of the VM has no Guest OS step
+- And the health check of the object still has its five checks, availability, performance, security and compliance, capacity, configuration. Its performance check opens the performance health check, and its configuration check keeps the items that do not affect performance
+- And a technology, such as CPU, has no health check of its own
+- And [flow-standard.md](../knowledge-rules/flow-standard.md) states this shape once, with a template in [`project/templates/`](../templates)
+- And the slow flow and the performance health check name each other in `related`
+
+Test scenarios:
+- T-E2-086a (anywhere, automated, written in project/tools/test_flow_steps.py): the rules check fails a performance health check whose phases are missing or out of order, whose first step is not the active alerts, whose first phase leads to another flow than the slow flow of its object or has a step that does not lead to it, whose first phase leaves out a technology flow that the slow flow opens, or whose later phases hold a step of a wrong kind.
+- T-E2-086b (anywhere, automated, written in project/tools/test_flow_steps.py): a step that names a phase of another flow fails when that flow or that phase does not exist.
+- T-E2-086c (anywhere, manual by QA): for each settings step and each early sign, QA finds the fact in the file that the step links, and finds no limit that the catalog does not hold.
+- T-E2-086d (anywhere, a fresh reader): the reader follows the VM performance health check for a green VM with a CPU limit and an old snapshot, and for a VM with high CPU Ready, without a guess.
+
+
+### R-E2-087 A question about health opens the health check, and a question about a problem opens the slow flow
+
+Milestone: M4.
+
+Why: two flows for one object help only when Agent E2 opens the right one. "Is this VM healthy?" named no health check, so the choice of flow did not see it.
+
+Source: DESIGN-2; R-E2-086; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md).
+
+- Given a question with no case, or a case without a kind
+- When the reading plan chooses the flow
+- Then a question that asks if an object is healthy, or how to prevent a performance problem, gets a flow of the kind health check
+- And a question that asks why an object is slow gets a troubleshooting flow, as before
+- And a question about the performance health of an object gets its performance health check, and a question about its health check in general gets the health check with the five checks
+- And a question that tells of a problem and holds the word healthy gets the troubleshooting flow, such as "The host is healthy, so why is the VM slow?"
+
+Test scenarios:
+- T-E2-087a (anywhere, automated, written in harness/test_expert_agent.py): at least 20 wordings for a VM, of both kinds and with neighbours that must not change, get the right flow.
+- T-E2-087b (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+
+### R-E2-088 The other nine objects get their performance health check
+
+Milestone: M4.
+
+Why: the author reads the VM flow first, so a correction to its shape is made once and not ten times.
+
+Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md): "Every objects should have 2 separate flows."
+
+- Given the VM performance health check, read by the author
+- When the ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder, Windows and Linux are built
+- Then each has a performance health check of the shape of R-E2-086
+- And each step of its slow flow is read with one question: can it explain a slowness that exists? A step that cannot moves to the health check, and the pull request lists it. The first is the step Unused port groups of Distributed switch is slow
+- And a VM folder, which has no setting of its own that affects performance, reads its members and names their flows
+- And the Level 1 chart keeps opening the slow flows, because a box holds one link
+- And the rules check fails an object that has a slow flow and no performance health check. Until the last of the nine is built, it prints the missing ones and does not fail
+
+Test scenarios:
+- T-E2-088a (anywhere, automated by the rules check): each of the ten objects has both flows.
+- T-E2-088b (anywhere, manual by QA): QA reads each step of the slow flows with the question above, and finds none that explains no slowness.
