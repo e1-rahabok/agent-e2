@@ -65,7 +65,7 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
    - If a busy host is beside idle hosts and DRS does not move VMs, this is the cause.
 
 2.4 Monster VMs (VirtualMachine, ClusterComputeResource).
-   - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the physical cores of its host. See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.
+   - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the threads of its host divided by the threads per core (2 with Hyper-Threading). See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.
    - Count the monster VMs. Reason: a few wide VMs can each fill a host, so the size and the count are both important.
    - A monster VM causes contention even when the utilization is low. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 
