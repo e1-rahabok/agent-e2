@@ -465,7 +465,7 @@ Milestone: M4.
 
 Why: three causes of a slow VM were in no flow, and no counter of the VM names them. An old EVC mode (Enhanced vMotion Compatibility) hides CPU features, so software that needs one of them runs slower with no CPU Ready. EVC is a setting of the cluster and reaches all its VMs, so its check belongs to the cluster, once. A VM with Fault Tolerance slows down to wait for its secondary VM, while its own host looks idle. A disk extension pauses the VM.
 
-Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-and-vbs-places.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-and-vbs-places.md): "make it part of Cluster Slow flow, not VM. Config check."
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-and-vbs-places.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-and-vbs-places.md): "make it part of Cluster Slow flow, not VM. Config check." and "It is normally microbursts and random, so it may be slow for just 5 seconds, and then it is normal for the next 55 seconds."
 
 - Given the flows VM slow and Cluster is slow
 - When their chart, numbered steps and `steps` data are read
@@ -478,6 +478,7 @@ Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-2
 - And the Fault Tolerance step reads the host, the network and the datastore of the Secondary VM, because the Primary VM waits for it
 - And the known events step of VM slow searches for a disk extension in the slow period and compares its stun time with a row of the threshold catalog
 - And that row says that no vendor document gives a limit for this stun, and that it takes the limit of the vMotion stun time
+- And the known events step does not contrast a stun with a VM that is slow all day: it says that slowness normally comes in short bursts, which a 1-minute average hides
 - And each vendor fact is in one source note in [project/sources/](../sources), with its document and page, and a fact read only in a search summary is marked as such
 - And neither flow gains a check that the author did not name
 
