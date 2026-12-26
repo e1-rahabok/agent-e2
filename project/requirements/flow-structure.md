@@ -25,6 +25,7 @@ Source: DESIGN-2; Q-E2-166; the author, 2026-12-21; [flows.md](../knowledge-rule
 - And no flow has a second file of the same content
 - And the rules check fails when the chart, the numbered steps and the `steps` list differ: a numbered step with no entry, an entry with no numbered step, an outcome (`then`) that has no arrow in the chart or no "→ step N" in the text, and the reverse
 - And a flow with no `steps` block is not checked yet; the check starts for each flow when its block is added
+- And in a flow in the dotted form (R-E2-081) `step` is a quoted text such as '2.10', and an outcome in `then` names a follow-up or the number of a phase, which stands in the text as "→ phase N"
 
 Test scenarios:
 - T-E2-055a (anywhere, automated, written in project/tools/test_flow_steps.py): a `steps` entry whose `then` target is not an arrow of the chart fails the check.
@@ -69,7 +70,7 @@ Source: DESIGN-2; the author, 2026-12-21: "The code or harness or agent should k
 - And the id of a relationship is the id of its from box, a hyphen and the id of its to box (`vm-esxi`), so the same pair twice is not possible and a renamed box renames its ids
 - And the file lists its boxes as `nodes` (id, name, object type) beside the `relationships`, and the Relationships table shows each id
 - And the lint fails when the chart, the Relationships table and the list differ: an arrow with no entry, an entry with no arrow, another question, a red arrow not marked `host_only`, a box with no entry
-- And each `handoff` step of a flow between two objects names the id of its relationship, which the Level 1 file of the flow's pillar lists and which runs from the object of this flow to the object of the next flow; a hand-off between two flows of the same object names none
+- And each `handoff` step of a flow between two objects names the id of its relationship, which the Level 1 file of the flow's pillar lists and which runs from the object of this flow to the object of the next flow; a hand-off between two flows of the same object names none. The object of a flow is the one in its name: VM Storage slow is about the VM, also when it reads metrics of the datastore
 - And each object with a score has a "slow" flow ([R-E2-051](flow-naming.md)); an object with no score yet is listed as a gap
 - And a rename of a flow updates the Level 1 file in the same pull request
 
@@ -108,22 +109,20 @@ Test scenarios:
 - T-E2-058b (anywhere, manual review): the author reads each parent flow (cluster, host, pool, datastore, switch) and finds a step that looks for what the affected children share, before the hand-off to a child, and finds no step order that checks depth first or breadth first.
 - T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children.
 
-### R-E2-059 The steps of a Level 2 flow run in one order: the problem, the cause, then logs and the knowledge base
+### R-E2-059 The steps of a Level 2 flow run in one order: the alerts, the problem, the cause, then logs and the knowledge base
 
 Milestone: M4.5.
 
-Why: a cause looked for before the problem is measured has nothing to explain, and a flow whose last steps differ by object cannot be read or run the same way.
+Why: an alert is event based and already analyzed, so it is the easy way to check the past. A cause looked for before the problem is measured has nothing to explain, and a flow whose last steps differ by object cannot be read or run the same way.
 
-Source: DESIGN-2; the author, 2026-12-22. Recorded in the workspace's [2026-12-22-level-2-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-step-order.md).
+Source: DESIGN-2; the author, 2026-12-22. Recorded in the workspace's [2026-12-22-level-2-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-step-order.md). The author, 2026-12-24, on the VM folder slow chart, whose alerts stood at step 3: "shouldn't it start with alert?" Recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md).
 
 The author's ruling (2026-12-22): "For the level 2 drawing, where it is per object, standardize the flow. First steps, determine the problem, the what. This is typically matrix, a set of matrix. It is never an event because the matrix quantifies the problems. 1 step per metric. It can be parallel as the metrics are independent. Once we know the problems, then we can look for the cause. This is where step 2 onwards are. The cause can be settings, can be events, can be property. The last steps are always always the same regardless of object types. We're checking for logs and known bugs, the knowledge base. Obviously the log entries and queries are different for each type, and obviously the KB article query search are different per object." (The author wrote "matrix" where the flow files say metric.)
 
 - Given a Level 2 flow of an object
 - When its steps are written
-- Then the first steps determine the problem: each reads one metric, and none reads an event
-- And the metric steps may run in parallel, because the metrics are independent
-- And the steps after them look for the cause: a setting, an event or a property
-- And the last steps are the same for every object type: a search of the object's logs, then a search of the knowledge base for known bugs
+- Then its steps follow the order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, the only page that does
+- And the first step of every Level 2 flow, step 1.1, reads the active alerts. The phases after it run in every case, whatever the alerts show (R-E2-081)
 - And the log files, the keywords and the search terms differ by object type
 
 The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-events-logs-tasks.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-events-logs-tasks.md)): "We classify events into 2: The first one is we know exactly what to search and know their impact. The impact is known and documented. Put these as part of the flow. The second one is a catch all. VMware VCF product changes, and they may add or update events. Human expert is needed to interpret if their impact on performance is real. Put these at the last. Same thing with logs. Make sense?" On the log step of an object with no log: "Yes. Also, vCenter server should have log entries for cluster. I think Folder has no log, only event and task? I'm unsure." On the parallel marker: "You decide as you know better what the LLM needs and what the code/harness will do. Recommend to me." And: "Other than events, logs, there is also vCenter Tasks and Alerts (vCenter Alarm, VCF Operations Alerts)."
@@ -132,19 +131,19 @@ The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-
 Claude's reading, pending the author's word. It is not the author's rule until the author confirms it:
 - The problem steps can be several, so the cause steps start after the last of them. "Step 2 onwards" is read as the first step after the problem steps.
 - A vCenter task follows the same split as an event: known impact in the flow, catch-all at the end.
-- The closing order is: catch-all events and tasks, catch-all logs, then the knowledge base.
+- The closing order and the order of the cause steps are in [flow-standard.md](../knowledge-rules/flow-standard.md).
 - The rebuilt order of the eight flows is the proposal `proposals/2026-12-22-level-2-rebuilt-step-order.md` in the project files, built on the author's go-ahead (see below).
 - The audit of the eight slow flows is `reports/2026-12-22-level-2-step-order-audit.md` in the project files.
 
 The author's answers (2026-12-22, recorded in the workspace's [2026-12-22-level-2-alerts-and-build.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-alerts-and-build.md)): asked whether an alert is the first cause step, "Yes". Asked whether to keep the 15 problem steps of VM slow, "no limit. Can be 100 if needed." And: "Go ahead and build".
-- So an alert, a vCenter alarm or a VCF Operations alert, is the first cause step, and the number of problem steps has no limit.
+- So the number of problem steps has no limit. The place of the alerts, the first cause step in this answer, is replaced by the 2026-12-24 input above: the alerts are step 1.
 
 The author's answer (2026-12-22, recorded in the workspace's [2026-12-22-expandable-reservation-step.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-expandable-reservation-step.md)): asked whether to add the expandable reservation step to the resource pool flow, "Yes. Expandable reservation is a setting".
 - So resource pool slow has one setting step for the Fixed or Expandable setting of the pool and its parents, after the reservations step.
 
 Test scenarios:
-- T-E2-059b (anywhere, automated, written in project/tools/test_flow_steps.py): a flow whose steps carry `phase` fails the check when a problem step is not a metric, the phases are out of order, the first cause step is not an alarm, or the closing steps do not end with a log search and a known-bug search.
-- T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the metric steps first, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
+- T-E2-059b (anywhere, automated, written in project/tools/test_flow_steps.py): a flow whose steps carry `phase` fails the check when step 1 is not an alarm, a problem step is neither a metric nor a technology flow, the phases are out of order, or the closing steps do not end with a log search and a known-bug search.
+- T-E2-059a (anywhere, manual review): the author reads each Level 2 flow and finds the active alerts at step 1.1, then the metric steps, one metric in each, no event among them, then the cause steps, then a log step and a knowledge base step.
 
 ### R-E2-060 The parallel metric steps of a flow are marked as one group
 
@@ -156,11 +155,12 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 
 - Given a Level 2 flow with several problem steps
 - When the chart, the numbered steps and the `steps` list are written
-- Then the chart holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
-- And a line before step 1 says that steps 1 to N are independent, are read in any order, and that every result is read before step N+1
-- And each entry of `steps` has a `phase`: `problem`, `cause` or `closing`
-- And the lint fails when the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, the first cause step is not an alarm, or the closing steps do not end with the log search and the known-bug search
+- Then the chart draws an arrow from step 1, the active alerts, to each problem step, holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
+- And a line before step 1 says that step 1 comes first, that steps 2 to N are independent and are read in any order, and that every result is read before step N+1
+- And each entry of `steps` has a `phase`: `entry`, `problem`, `cause` or `closing`
+- And the lint fails when step 1 is not an alarm in the entry phase, the entry phase of a flow other than VM slow holds another step, step 1 does not lead to every problem step, the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, or the closing steps do not end with the log search and the known-bug search
 - And the chart's limit of about 15 nodes counts the Problem group as one node
+- And a flow in the dotted form (R-E2-081) draws no arrow from the alerts to the problem steps and none from the problem steps to the first cause step: the box of the phase shows what runs together, and its text says when the phase runs. The kinds of step in each phase and the order of the phases stay the same
 
 Test scenarios:
 - T-E2-060a (anywhere, automated, written in project/tools/test_flow_steps.py): each fault in the list above fails the check.
@@ -178,17 +178,24 @@ The author's ruling on levels (2026-12-22, recorded in the workspace's [2026-12-
 - The author's answers (recorded in the workspace's [2026-12-22-four-levels.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-four-levels.md)): a Level 3 flow is named "Object Technology slow" ("Agree"); on flows that point to each other, "Both. Level 3 will be interconnected. So it can get messy as there are many more diagrams at Level 3."; Windows and Linux slow are Level 2 ("Level 2"); the technology files are renamed ("BTW, go ahead rename them"), by another change.
 - The author's ruling on the shape (recorded in the workspace's [2026-12-22-level-2-calls-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-calls-level-3.md)): "Level 2: VM slow. 1 file. Level 3: VM CPU slow, VM Memory slow, VM Storage slow, VM Network slow. 4 files. Level 2 file has links to the level 3 files. So in VM slow, there is 1 step called (CPU Slow). If I click it, it opens VM CPU slow. If you do that, you logically will not have 15 technology metrics right?"
 - Claude's reading, open to the author's correction: a Level 2 flow has one problem step for each technology of its object, and each opens a Level 3 flow; the technology metrics are read in the first step or steps of the Level 3 flow. flow-standard.md states it. VM slow, ESXi host, cluster and resource pool are rebuilt this way.
+- Claude's reading, pending the author's word: the datastore, port group, distributed switch and VM folder have no technology of their own, so their Level 2 flows keep their metrics. The point is open in the workspace's [2026-12-22-level-2-calls-level-3.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-level-2-calls-level-3.md).
 
 - Given the rules of R-E2-058 to R-E2-060
 - When a writer or a model builds or reviews a Level 2 flow
 - Then [flow-standard.md](../knowledge-rules/flow-standard.md) states the rules once, with the steps to build a flow of an object and a worked example drawn from a real flow
-- And it states the author's definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow has one step for each technology, which opens the Level 3 flow, where the technology metrics are read
-- And it links to R-E2-058 to R-E2-060 for the author's words and marks Claude's design as Claude's
+- And it states the definition of Level 0 to Level 3 (overall, pillar, object type, technology) and that a Level 2 flow has one step for each technology, which opens the Level 3 flow, where the technology metrics are read
+- And it states each rule as a rule in force, with no date, no name of who ruled it and no quote, and links to these requirements, which hold the sources
+- And the rules check fails a rule file, a template, the plan or the body of a knowledge file that says who ruled something or gives the date of a ruling; any date fails in a rule file or a template, and other dates pass in the plan
 - And [flows.md](../knowledge-rules/flows.md), [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md) and the troubleshooting template point to it
+- And it is the only page that states the order of the steps; the other rule files, the template and the plan link to it, and a reviewer checks that
+- And the rules check fails a knowledge file that cites a step of a flow, by a link to the flow followed by "step N", when the flow has no step N, or, on a line that says "Entered from" or "Started from", when step N does not open the citing file
 
 Test scenarios:
 - T-E2-061a (anywhere, automated by the rules check, link check): each link of flow-standard.md and each pointer above resolves.
-- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the three phases, what the first cause step is and what the closing steps are, and can name the file that holds the author's words.
+- T-E2-061b (anywhere, manual review): a reader who has read only flow-standard.md can say the four phases, what step 1 is and what the closing steps are, and can name the file that holds the requirements and their sources.
+- T-E2-061c (anywhere, automated, written in project/tools/test_rules_check.py): a dated ruling, "Author correction" and "Claude's reading" each fail the check in a rule file, and a ruling with its date also fails in the plan; a line on what the author edits, or a step that waits until the author has answered, passes.
+- T-E2-061d (anywhere, automated, written in project/tools/test_rules_check.py): a cited step that does not exist fails the check, and so does an "Entered from" or "Started from" line that cites a step that does not open the citing flow, including a step that opens no flow; a flow with no `steps` data and a citation with no step number pass.
+- T-E2-061e (anywhere, manual review): QA searches the rule files, the template, the plan and the maps for a second statement of the step order and finds none.
 
 ### R-E2-062 A Level 3 flow is named by its object, its technology and "slow"
 
@@ -217,7 +224,7 @@ Milestone: M4.5.
 
 Why: a Level 2 flow opens one technology flow for each technology of its object. Five of those flows did not exist, and five stopped after a few metric checks, with no causes, events, logs or known bugs. The author reviews the facts in one document before reading the charts.
 
-Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams."
+Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-22-complete-level-3-from-sources.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-22-complete-level-3-from-sources.md): "Write a document from the sources. [...] This enables me to review the accuracy and source." and "Using the document you created, complete the Level 3 diagrams." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "So Level 3 goes back up to Level 2 and check the logs, event, task? I agree."
 
 - Given the objects VM, ESXi host, cluster and resource pool, and the technologies CPU, memory, storage and network
 - When the technology flows are complete
@@ -225,11 +232,11 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 - And a resource pool has no storage flow and no network flow, because a pool controls CPU and memory only
 - And one note in [project/sources/](../sources) holds the facts from the Internet and the vendor documents: written in Claude's own words, each claim tagged to an entry of its Evidence section with a link, and an article that was read only as a search summary marked as such
 - And each fact that a flow takes from outside the knowledge base is in that note, and the flow names the note in `source.path`
-- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then events, the log and the Broadcom knowledge base. The event step and the log step say that the chance of a hit is low. The knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
-- And a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts, as the author answered for objects without a log (2026-12-22, R-E2-059)
+- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then returns to its Level 2 flow. It has no events, tasks, log or knowledge base step: the Level 2 flow reads them once for all of its technologies (flow-standard.md). The event step and the log step of the Level 2 flow say that the chance of a hit is low. Its knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20, recorded in the workspace's [2026-12-20-level-2-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-20-level-2-flows.md))
+- And the Level 2 flow of a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts (R-E2-059)
 - And a flow takes a threshold only from the catalog; a different number in a source is reported in the note, and the flow does not use it
 - And each Level 2 flow of the ESXi host, cluster and resource pool opens the technology flow of each of its technologies
-- And the four CPU flows keep their steps and their order; Cluster CPU slow and Resource pool CPU slow gain one step, the log, between the events and the knowledge base
+- And the four CPU flows keep their steps and their order, and none has an events, tasks, log or knowledge base step
 
 Test scenarios:
 - T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.
@@ -279,20 +286,551 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts, Guest OS, then the counters.
+Why: the author reviewed the order of VM slow and ruled that the issue is checked from the top: alerts first, then the Guest OS and the VM counters in parallel. The Guest OS is a separate realm from the VM: a result inside Windows or Linux does not choose or start a check of the VM. The flow holds the Guest OS step only because one VM runs one Guest OS.
 
-Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret."
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-vm-slow-step-order.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-vm-slow-step-order.md): "Guest OS Flows should be at the top as the issue should be checked from the top.", "It should be alert first.", "Step 3 checks 5 things in parallel", and "There are known and unknown. Known log entries, events, tasks means the remediation action must be supplied so the Agent E2 knows what to do. Unknown means Agent E2 presents back some results to VMware Admin to manually interpret." The author, 2026-12-24, recorded in the workspace's [2026-12-24-flow-order-rulings.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-flow-order-rulings.md): "Step 2 should be 2 parallel steps: Guest OS and VM." The author, 2026-12-24, recorded in the workspace's [2026-12-24-guest-os-step-separate-realm.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-guest-os-step-separate-realm.md): "Step 2 Guest OS, ONLY connects or links to Windows and Linux. Delete all other arrows as Guest OS is a separate realm. The only reason why we include them in VM object is the 1:1 mapping".
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then step 1 reads the active alerts, step 2 opens the Windows or the Linux flow, and step 3 reads VM Performance (%) and notes the counters that are bad
-- And steps 4 to 9 run in parallel: CPU, Memory, Storage and Network slow (each is clickable and opens its Level 3 flow, with no separate box), then the other checks of the VM in this file (VMware Tools, Virtual hardware version)
-- And the closing steps follow, the known first, each in its own step, with a documented remediation: 10 known bugs, 11 known vCenter events and tasks, 12 known logs; then 13, the unknown (bugs, events, tasks, logs), which the flow presents to the VMware admin to interpret
+- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 15 steps in all, in the dotted form (R-E2-081): the alerts are phase 1, the Guest OS flows and VM Performance (%) phase 2, the parallel checks phase 3 and the closing steps phase 4
+- And steps 2.1 and 2.2, the Guest OS flows and VM Performance (%), are drawn in one box
+- And step 2.1 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
+- And the parallel checks run in every case, whatever VM Performance (%) shows, so no arrow leads to them
+- And the known logs are the follow-up of the known bugs, because the log search uses the log entries that the known bugs name
+- And the result of the Guest OS flow is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it
+- And when VM slow opened the Windows or the Linux flow, that flow does not open VM slow again: its verdict step says so, beside the condition that opens VM slow for a reader who started in the Guest OS
+- And each of the four technology steps is clickable and opens its Level 3 flow, with no separate box
+- And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
 - And the chart has no box for a Level 3 flow: the step itself opens the flow
-- And the steps data uses the phase `entry` for steps 1 to 3
+- And the steps data uses the phase `entry` for steps 1.1, 2.1 and 2.2
 
 Test scenarios:
-- T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in a flow that has an entry phase.
+- T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in VM slow.
 - T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
+- T-E2-066c (anywhere, automated, written in project/tools/test_flow_steps.py): VM slow fails the check when its Guest OS step leads to any step, when it opens a flow other than the Windows and the Linux flow, when it opens only one of the two, when it is missing, when its box in the chart lacks the arrow to the Windows box or to the Linux box or has any other arrow, or, in the numbered form, when VM Performance (%) does not lead to every parallel check. The Windows and the Linux flow fail when a step opens VM slow without the line that says not to open it again.
+- T-E2-066d (anywhere, manual by QA): on GitHub, the Guest OS box of the chart has two arrows out, to Windows is slow and Linux is slow, and each of these boxes opens its flow.
 
+
+### R-E2-067 Every arrow in a flow chart is solid
+
+Milestone: M4.5.
+
+Why: a box that opens another flow already shows the link, so a dotted line and a legend add nothing.
+
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-solid-lines-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-solid-lines-in-flows.md): "No need. It's obvious there is a link, so having dotted is unnecessary. Make the lines same. Solid line."
+
+- Given any Level 2 or Level 3 flow file
+- When its Mermaid chart is read
+- Then every arrow is `-->`, with no `-.->` arrow and no legend
+
+Test scenarios:
+- T-E2-067a (anywhere, manual by QA): search `ai-knowledge/` for `-.->`; it finds no flow chart.
+- T-E2-067b (anywhere, automated by test_flow_steps.py): a hand-off arrow drawn solid is read like a dotted one.
+
+
+### R-E2-068 A Level 3 flow ends with a line that returns to its parent flow
+
+Milestone: M4.5.
+
+Why: Agent E2 reads a flow file whole and keeps no record of which flow opened it, so a Level 3 flow that ends without a way back leaves the model at the end of a technology with no place to continue. The line names the parent and the step to resume. The harness does not do it by itself: the flow executor serves one step at a time and holds no parent (harness/flow_executor.py), and the reading plan reads one flow and its linked files.
+
+Source: DESIGN-2; the author, 2026-12-23, recorded in the workspace's [2026-12-23-return-to-parent-flow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-23-return-to-parent-flow.md): "Level 3 flow should end with a step that goes back to Level 2. This enables Agent E2 to follow back up." and, after the first wording was unclear: "Your earlier suggestion of going back to parent makes sense. Use that instead."
+
+- Given any Level 3 flow, a technology flow of an object such as VM CPU slow
+- When its text is read
+- Then its last lines hold one line "Return to the parent flow:" that links the Level 2 flow of its object and names the step to continue with, which is the step after the parallel checks
+- And the line tells the reader that a Level 3 flow that opened this flow comes first
+- And the chart has no box for it, no Stop box, and every arrow stays solid
+
+Test scenarios:
+- T-E2-068a (anywhere, automated by test_rules_check.py): the rules check fails a Level 3 flow with no return line, with two, or with a line that names another Level 3 flow.
+- T-E2-068c (anywhere, automated by test_rules_check.py): the rules check fails a return line that names another step than the one after the parent's parallel group.
+- T-E2-068b (anywhere, manual by QA): read the 14 Level 3 flows; each line names its own object's Level 2 flow and the step that follows that flow's parallel group.
+
+
+### R-E2-069 Each Level 1 box opens its Level 2 flow
+
+Milestone: M4.5.
+
+Why: the reader of the Level 1 chart picks an object and goes to its flow from the box, the way a Level 2 box opens its Level 3 flow. The list under the chart names the flows, and a reader of the chart does not see it.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-level-1-boxes-open-level-2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-level-1-boxes-open-level-2.md): "Shouldn't the box on Level 1 links to the corresponding files in Level 2. The box on Level 2 already connects to Level 3."
+
+- Given the Level 1 file of a pillar
+- When its Mermaid chart is read on GitHub
+- Then each box with one Level 2 flow has a click line that opens that flow's file on GitHub, in the form that a Level 2 chart uses for its Level 3 flows
+- And a box with several Level 2 flows opens the section Next flow of each box, which links each of them, because a Mermaid box holds one link
+- And a box with no Level 2 flow has no click line
+- And the boxes, arrows and labels of the chart do not change
+- And the lint fails when the click lines and the section Next flow of each box differ
+
+Test scenarios:
+- T-E2-069a (anywhere, automated, written in project/tools/test_pillar_map.py): nine boxes of the performance chart have a click line, four have none, and every file a click line names exists.
+- T-E2-069b (anywhere, automated, written in project/tools/test_pillar_map.py): a missing click line, a click line to another flow, a click line on a box with no flow, two click lines on one box and a click line in another form each fail the check.
+- T-E2-069c (anywhere, manual by QA): open the Level 1 file on GitHub, click each of the nine boxes, and read the title of the page that opens.
+
+
+### R-E2-070 VM slow checks Windows virtualization-based security
+
+Milestone: M4.
+
+Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flows read only waits, so an administrator could finish them and never learn that VBS was on. vSphere has a setting for VBS on each VM, so the check stands with the other settings of the VM. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-vbs-in-windows-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-vbs-in-windows-slow.md): "Add to Windows slow."; and in [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "I agree", to a list whose third item adds VBS to the Windows configuration review; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-and-vbs-places.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-and-vbs-places.md): "add to VM slow then not Guest OS. Part of setting or config check".
+
+- Given the flow VM slow
+- When its chart, numbered steps and `steps` data are read
+- Then one step checks VBS, in the parallel group beside VMware Tools, the virtual hardware version and Fault Tolerance, and it applies to a Windows VM only
+- And Windows slow has no VBS step, and its verdict names no VBS
+- And the step reads the VBS state in Windows and the Virtualization Based Security setting of the VM in vSphere, and gives each combination its result
+- And the step reads the CPU generation of the ESXi host, with Broadcom's recommendation for Intel and for AMD
+- And the step says that VBS that is on is a possible cause and no proof, says how to prove it, and gives no figure for the slowdown
+- And the step gives the order to turn VBS off: in Windows first, then in vSphere, with the security team's decision
+- And, for a host with memory tiering, the step says that VBS VMs stay out of memory tiering by default, that the vSphere 9.1 documentation names an opt-in setting, that Performance Best Practices for vSphere 9.1 states that VBS with memory tiering is not supported, and that the knowledge base treats the opt-in as unsupported
+- And each fact names its Broadcom or Microsoft document in the metadata of the file
+- And the Guest OS configuration review lists VBS as a setting to check and links the flow for the steps
+- And Linux slow does not change
+
+Test scenarios:
+- T-E2-070a (anywhere, automated, written in project/tools/test_vbs_step.py): the check fails when VM slow has no VBS step among its parallel checks, when Windows slow has one, when one of the two readings is missing, or when vSphere comes before Windows in the order to turn VBS off.
+- T-E2-070b (anywhere, manual by QA): QA compares each fact of the step with the Broadcom and Microsoft documents, and finds no figure for the slowdown.
+- T-E2-070c (anywhere, a fresh reader): the reader follows the step for each combination of the two readings without a guess.
+- T-E2-070d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+
+### R-E2-072 Windows slow finds a delay in a file filter driver
+
+Milestone: M4.
+
+Why: an antivirus or backup product puts a file filter driver above the point where Windows collects its disk counters. The disk step said that a high Avg. Disk sec/Transfer points to a filter driver, which is wrong: that counter cannot see the delay. A reader who followed the step blamed the wrong part, or found nothing.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "Add to Windows slow. Fix the wrong place." and "Fix Agent E2".
+
+- Given the flow Windows is slow
+- When its disk step finds a high Avg. Disk sec/Transfer and a low virtual disk latency of the VM
+- Then the step places the wait between the partition manager and the virtual disk, and names no filter driver, antivirus or application as the cause
+- And one later step, before the verdict, checks file filter drivers: the sign is that the application reports slow IO while the Windows disk counters look normal
+- And that step lists the filter drivers with `fltmc instances`, and says how to prove which one is the cause
+- And it does not tell the reader to turn the antivirus off in production
+- And the file on the Windows storage path shows the filter drivers above the partition manager
+
+Test scenarios:
+- T-E2-072a (anywhere, automated, written in project/tools/test_windows_slow.py): the check fails when the disk step names a filter driver or the antivirus as the reason for a high Avg. Disk sec/Transfer, when the filter driver step is missing or on no path to the verdict, or when it lacks the command.
+- T-E2-072b (anywhere, manual by QA): QA compares each fact with the Microsoft documents that the files name.
+- T-E2-072c (anywhere, manual by QA): QA searches the knowledge files and the benchmark questions for the old sign, and finds none.
+
+
+### R-E2-073 Windows slow checks a large cache flush on a file server
+
+Milestone: M4.
+
+Why: Microsoft states that a file server can slow down while it receives heavy writes from remote clients, because Windows then writes a large amount of cached data to disk at once. The flow had no step for it. No source was found for the same claim on standby pages, so the flow does not make that claim.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "Add only the large cache flush."
+
+- Given the flow Windows is slow
+- When its steps are read
+- Then one step, before the verdict, checks the large cache flush, and says that it applies to a file server that receives writes from remote clients
+- And the step separates Windows Server 2016 and later from earlier versions
+- And the limit and the registry value stand once, in the file on Windows memory, with the Microsoft document as source
+- And no file says that a flush of standby pages slows Windows
+
+Test scenarios:
+- T-E2-073a (anywhere, automated, written in project/tools/test_windows_slow.py): the check fails when the step is missing, when it is on no path to the verdict, or when it does not name the file server.
+- T-E2-073b (anywhere, manual by QA): QA compares each fact and number with the Microsoft document.
+
+
+### R-E2-074 The Guest OS CPU flow gives Microsoft's limits for driver work
+
+Milestone: M4.
+
+Why: driver work in Windows (deferred procedure calls, DPC) stops every thread on its processor while it runs. The flow told the reader to read % DPC Time and % Interrupt Time and gave no limit, so the reader could not tell a high value from a normal one.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-windows-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-windows-slow-causes.md): "Add as extra reference in Windows CPU slow."
+
+- Given the flow Guest OS CPU queue is high
+- When a reader follows its in-guest cause step on Windows
+- Then the step says that a DPC blocks the threads of its processor, and links the file that holds Microsoft's limits
+- And the limits for % DPC Time and % Interrupt Time and the guideline for the length of one DPC stand once, in the file on the processor counters, each with its Microsoft document
+- And the steps, their order and the Linux text of the flow do not change
+
+Test scenarios:
+- T-E2-074a (anywhere, manual by QA): QA compares each limit with the Microsoft documents.
+- T-E2-074b (anywhere, automated by the rules check): the chart, the steps and the links of the flow agree.
+
+
+### R-E2-071 VM slow checks Fault Tolerance and a disk extension, and Cluster slow checks EVC
+
+Milestone: M4.
+
+Why: three causes of a slow VM were in no flow, and no counter of the VM names them. An old EVC mode (Enhanced vMotion Compatibility) hides CPU features, so software that needs one of them runs slower with no CPU Ready. EVC is a setting of the cluster and reaches all its VMs, so its check belongs to the cluster, once. A VM with Fault Tolerance slows down to wait for its secondary VM, while its own host looks idle. A disk extension pauses the VM.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-evc-disk-extension-fault-tolerance.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-evc-disk-extension-fault-tolerance.md): "EVC. Ensure EVC setting is not behind the actual CPU. EVC can slow software that uses a CPU feature it hides.", "Disk extension. If there was a disk extension task at the time of slowness, check the stun time was below threshold." and "Fault Tolerant. Check the performance impact."; the author, 2026-12-25, recorded in [2026-12-25-evc-mode-and-vbs-places.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-evc-mode-and-vbs-places.md): "make it part of Cluster Slow flow, not VM. Config check." and "It is normally microbursts and random, so it may be slow for just 5 seconds, and then it is normal for the next 55 seconds."
+
+- Given the flows VM slow and Cluster is slow
+- When their chart, numbered steps and `steps` data are read
+- Then VM slow has a step for Fault Tolerance in its parallel group, beside VMware Tools and the virtual hardware version
+- And VM slow has no step for the EVC mode
+- And Cluster is slow has a step for the EVC mode of the cluster among its settings, after the DRS settings
+- And the EVC step compares the EVC mode with the actual CPU, says that only software that uses a hidden CPU feature is slower, and says that a running VM keeps its old mode until it is powered off and on
+- And the EVC step of the cluster separates a mode that can be raised from a mode that the oldest host holds down
+- And the EVC step of the cluster finds the VMs whose mode is behind the mode of the cluster: a VM with an EVC mode of its own, and a VM that kept an old mode since its last power-on
+- And the Fault Tolerance step reads the host, the network and the datastore of the Secondary VM, because the Primary VM waits for it
+- And the known events step of VM slow searches for a disk extension in the slow period and compares its stun time with a row of the threshold catalog
+- And that row says that no vendor document gives a limit for this stun, and that it takes the limit of the vMotion stun time
+- And the known events step does not contrast a stun with a VM that is slow all day: it says that slowness normally comes in short bursts, which a 1-minute average hides
+- And each vendor fact is in one source note in [project/sources/](../sources), with its document and page, and a fact read only in a search summary is marked as such
+- And neither flow gains a check that the author did not name
+
+Test scenarios:
+- T-E2-071a (anywhere, automated, written in project/tools/test_flow_steps.py): the check of the real files fails when VM slow has no Fault Tolerance step in its parallel group, when VM slow has an EVC step, when its known events step does not search for a disk extension, or when Cluster is slow has no EVC step.
+- T-E2-071b (anywhere, manual by QA): QA finds each vendor fact of the new steps in the source note and on the page that the note names.
+- T-E2-071c (anywhere, a fresh reader): the reader follows each new step for each of its outcomes without a guess.
+- T-E2-071d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+
+### R-E2-075 Linux slow finds a memory stall that has no swap, and huge page compaction
+
+Milestone: M4.
+
+Why: Linux can hold an application back on memory while it does not swap. The kernel compacts memory to build a huge page, frees page cache, or reads back a page that it dropped too early. The Guest OS memory flow stopped when it saw no swap, so it missed these stalls.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "add to Linux slow" and "I agree".
+
+- Given the flow Linux is slow and the flow Guest OS memory is under pressure
+- When the slow Guest OS is Linux
+- Then step 1 of the memory flow reads the memory pressure of Linux before the flow can stop, and a memory pressure above 0 continues the flow with no swap
+- And the memory flow says what to read when the kernel gives no pressure stall information
+- And Linux slow has one step for huge page compaction, directly after the memory step, on every path
+- And the step reads a counter that shows that processes stalled for compaction, at two times in the slow period, and the huge page setting that decides which applications stall
+- And the Windows part of the memory flow does not change
+
+Test scenarios:
+- T-E2-075a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the compaction step is missing, when it does not follow the memory step, when a path goes round it, when its counter or its setting is missing, or when step 1 of the memory flow does not read the Linux memory pressure.
+- T-E2-075b (anywhere, manual by QA): QA compares each fact with the Linux kernel documentation and the kernel source.
+- T-E2-075c (anywhere, a fresh reader): the reader follows both flows for a Linux VM with memory pressure and no swap, and reaches the compaction step without a guess.
+- T-E2-075d (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower. This scenario covers R-E2-075 to R-E2-078.
+
+
+### R-E2-076 Linux slow checks the network interrupt work of each vCPU
+
+Milestone: M4.
+
+Why: Linux processes received packets in software interrupts, on the vCPU that took the interrupt of the receive queue. One vCPU can be full with this work while the others are idle. The run queue can then stay below the vCPU count, so the CPU step does not open the CPU flow, and no step named this cause.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "Add to Linux slowness".
+
+- Given the flow Linux is slow
+- When its chart and numbered steps are read
+- Then one step checks the network interrupt work, directly after the step on receive drops, on every path, whatever the run queue shows
+- And the step reads the software interrupt time of each vCPU and never only the average of all vCPUs
+- And the step tells network work from other software interrupt work before it names the network
+- And the step gives no limit that no source states
+- And the flow does not name io_uring, because no source links it to this slowness
+
+Test scenarios:
+- T-E2-076a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the step is missing, when it does not follow the receive drops, when a path goes round it, when the reading for each vCPU is missing, or when the flow names io_uring.
+- T-E2-076b (anywhere, manual by QA): QA compares each fact with the Linux kernel documentation, the kernel source and the manual page of mpstat.
+
+
+### R-E2-077 Linux slow checks the audit rules when the system time is high
+
+Milestone: M4.
+
+Why: Linux evaluates each system call rule of the audit system for each system call of every program. Many rules add kernel time to every application, and no wait counter shows it.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "I agree".
+
+- Given the flow Linux is slow
+- When its chart and numbered steps are read
+- Then one step reads the system time and, if the system time is higher than in a normal period, lists the audit rules
+- And the step says that audit rules are a possible cause and no proof, says how to prove it, and leaves the decision to change a rule to the security team
+- And the step stands after the measured waits, on every path
+
+Test scenarios:
+- T-E2-077a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the step is missing, when it does not follow the step on network interrupt work, the last of the measured waits, when a path goes round it, when the system time or the list of rules is missing, or when the security team is missing.
+- T-E2-077b (anywhere, manual by QA): QA compares each fact with the manual pages of auditctl and mpstat.
+
+
+### R-E2-078 Linux slow checks the clock source, and ESXi slow searches for a disabled time stamp counter
+
+Milestone: M4.
+
+Why: an application that reads the time often becomes slow when Linux uses another clock source than the time stamp counter (TSC) of the CPU. The same symptom comes from the host when ESXi stops using its TSC as the reference timer. The two checks belong to two objects, so they stand in two flows.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-linux-slow-causes.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-linux-slow-causes.md): "I agree".
+
+- Given the flow Linux is slow and the flow ESXi host is slow
+- When their chart and numbered steps are read
+- Then Linux slow has one step that reads the clock source of Linux, compares it with `tsc`, and says where Linux writes why it left the TSC
+- And the step is the last one before the verdict, because it reads a setting and the steps before it measure
+- And the log step of ESXi slow searches the vmkernel log for "TSC disabled as reference timer"
+- And Linux slow does not read the ESXi log, because the ESXi host is another object
+- And the metadata of ESXi slow says that the Broadcom article was read only as a search summary, and which ESXi releases it names
+
+Test scenarios:
+- T-E2-078a (anywhere, automated, written in project/tools/test_linux_slow.py): the check fails when the clock step is missing, when a path goes round it, when it is not the last step before the verdict, or when the log step of ESXi slow does not hold the search text.
+- T-E2-078b (anywhere, manual by QA): QA compares each Linux fact with the kernel source and the manual page of the vDSO, and confirms that the unread Broadcom article is marked in the metadata.
+
+
+### R-E2-079 VM CPU slow reads Other Wait in its contention step
+
+Milestone: M4.
+
+Why: a vCPU can be blocked by a snapshot, a vMotion, disk IO or network IO while Ready, Co-stop and Overlap are green. The contention step read only these three, so it cleared the VM and sent the reader to the Guest OS. The two metrics that open the flow do not show this wait either: VM CPU Contention counts Other Wait only below 1%, and CPU Latency never counts it.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-other-wait-in-vm-cpu-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-other-wait-in-vm-cpu-slow.md): "Step 2: you miss Other Wait. See Agent E2 documentation."
+
+- Given the flow VM CPU slow
+- When its chart and numbered steps are read
+- Then step 1.2 reads the 20-second peak of four waits: Ready, Co-stop, Overlap and Other Wait
+- And the limit of Other Wait is a flow row of the performance catalog, 1% on the 20-second peak, and the step names the row and not the number
+- And the step clears the VM, and opens the flow of the Guest OS, only when all four waits are clear
+- And Other Wait above its row opens the flow `vm-other-wait-high`, and does not lead to phase 2 by itself, because the causes in phase 2 are not causes of Other Wait
+- And Ready, Co-stop or Overlap that is not green leads to phase 2, whatever Other Wait shows
+- And VM Performance (%) still leaves Other Wait out, because the score runs on idle VMs too
+
+Test scenarios:
+- T-E2-079a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 1.2 does not read Other Wait, when it does not name the catalog row, when the row is missing, when the chart has no arrow from step 1.2 to the Other Wait flow, or when the step clears the VM on three waits.
+- T-E2-079b (anywhere, manual by QA): QA finds each fact of step 1.2 in the knowledge files on Other Wait, Contention and Latency, and the 1% in the author's dashboard.
+- T-E2-079c (anywhere, manual by QA): QA follows the flow for four VMs: only Other Wait high, only Ready high, both high, and none high. Each ends where this requirement says.
+
+
+### R-E2-080 The Other Wait flow tells a blocked VM from an idle VM, and returns to VM CPU slow
+
+Milestone: M4.
+
+Why: the flow stopped when Run was low and called the VM idle. The states of a vCPU always add up to 100%, so a VM that is truly blocked also has a low Run. Only some ESXi builds count idle time as Other Wait. The flow also ended with a bare stop, so a reader who came from VM CPU slow had no place to continue.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-other-wait-in-vm-cpu-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-other-wait-in-vm-cpu-slow.md): "Step 2: you miss Other Wait. See Agent E2 documentation."
+
+- Given the flow `vm-other-wait-high`
+- When its chart and numbered steps are read
+- Then step 1 reads Run, Idle and Other Wait as 5-minute averages, because the 20-second peaks of different metrics can come from different moments
+- And a low Run leads to the check of the ESXi build, and does not end the flow
+- And only a low Run on an affected ESXi build is idle time counted wrongly. The flow then says to read Other Wait as clear and to return to step 1.2 of VM CPU slow
+- And every other result leads to the checks of a real wait: what the affected VMs share, then snapshots, then the actions
+- And the flow names VM CPU slow as the flow to return to
+
+Test scenarios:
+- T-E2-080a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 1 can end the flow, when the build check is missing, or when the return to VM CPU slow is missing.
+- T-E2-080b (anywhere, manual by QA): QA follows the flow for the two VMs of benchmark question [L4-045](../../benchmark/questions/L4-045-other-wait-after-backup.md) and gets the answers of its key.
+
+
+### R-E2-081 An arrow in a flow means that a result leads somewhere
+
+Milestone: M4.
+
+Why: an arrow reads as "it causes", and in most flows many arrows carried only the order of the steps. VM CPU slow had an arrow from Limit to Host Thread Utilization, and neither depends on the other. An AI reads the values at the same time, so an order that no result needs misleads the model and the reviewer about what depends on what.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "It gives the impression of "it causes", when in reality some of them are merely sequence." and "Obviously, when AI checks, it can check in parallel."
+
+- Given a flow in the dotted form (a flow whose steps have dotted numbers, R-E2-082)
+- When its chart and its text are read
+- Then steps that do not depend on each other stand in one box, the box of their phase, with no arrow between them
+- And an arrow goes from a step to its own follow-up, to a later phase or to the box of another flow, and to nothing else
+- And each arrow is solid and carries the result that leads there
+- And an arrow goes to another flow only when the Level 1 chart draws a relationship between the two objects, in either direction, or when both flows are about one object. Without a relationship the step names the flow in words
+- And the text of the step names the same places as its arrows: "→ step 2.2.1", "→ phase 2" or "→" and the id of the flow
+- And each phase after the first says when it runs: only for a result, which names the step that finds it, or in every case
+- And the chart shows the phases from top to bottom, and the steps of a phase in the order of their numbers, one below the other. Links that draw no line (`~~~`) do this, because GitHub otherwise puts boxes with no arrow between them in any order. Code writes the links
+- And a flow in the numbered form (1, 2, 3) keeps its rules until it is rewritten, and no flow mixes the two forms
+
+Test scenarios:
+- T-E2-081a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails an arrow with no result on it, a dotted arrow, an arrow between two steps of one level, an arrow back to an earlier phase, an arrow from a box that is no step, a place in the text with no arrow, an arrow with no place in the text, a step outside the box of its phase, a phase after the first that does not say when it runs, and an arrow to the flow of an object with no relationship.
+- T-E2-081b (anywhere, manual by QA): for each arrow of a rewritten flow, QA reads the result on it and finds the same result in the text of the step.
+- T-E2-081c (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a chart without the links that put its boxes in order, and a chart with other links; the links add no arrow.
+- T-E2-081d (anywhere, manual by QA): QA opens each changed flow on GitHub and reads the phases, and the steps inside each phase, from top to bottom in the order of their numbers. A drawing with another version of Mermaid does not prove this: versions 11 and 12 place the boxes differently.
+
+
+### R-E2-082 The steps of a flow have dotted numbers, with no limit on their length
+
+Milestone: M4.
+
+Why: with next letters or next numbers, a reader cannot see which step a follow-up belongs to. A dotted number names it: 2.4.1 follows 2.4 and nothing else. A long number does no harm by itself. A deep chain of follow-ups does: with the number alone, Gemma 4 31B named the right steps of made-up flows in 9 of 24 runs at three parts and in 3 of 24 at seven parts. With the condition written out it named them in 21 and in 14.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "using dotted seems logical. Capping is not." and "Obviously we should flag it and prevent it. I am asking as I want the method to be foolproof."
+
+- Given a flow in the dotted form
+- When its steps are numbered
+- Then the first number is the phase, the steps of a phase are 2.1, 2.2, 2.3, and a follow-up adds one part to the number of the step that opens it
+- And the numbers of one level start at 1 and have no gap, each follow-up has its parent, and the text holds the steps in the order of their numbers
+- And another flow keeps its name and has no number
+- And an empty line stands before each step, because GitHub otherwise joins it to the line above
+- And the title of each phase box in the chart starts with the heading of the phase, and a number stands once in the chart, for a step and for a phase
+- And a step box may use its own words, and does not start with the name of another step
+- And the text of each follow-up starts with its condition, which names the step that opens it: "Do this step only when Host Thread Utilization is busy."
+- And a follow-up that needs a second result names the other step in the same line
+- And a number has no limit on its length
+- And the rules check prints a flag for each number of four or more parts, shows it on the pull request, and does not fail. The writer then removes an order that was numbered as a follow-up, or moves the branch to its own flow. QA reads each flag
+
+Test scenarios:
+- T-E2-082a (anywhere, automated, written in project/tools/test_flow_numbers.py): the check fails a gap, a missing parent, a step out of order, a phase with no heading, a follow-up with no arrow from its parent, a follow-up whose text has no condition or names another step, a line that starts with a wrong number such as 2.3a, a step with no empty line before it, two boxes with one number, a phase box with another name than its phase, a step box with the name of another step, and first lines of Checks that name a step which does not exist, also after "steps such as".
+- T-E2-082b (anywhere, automated, written in project/tools/test_flow_numbers.py): a flow with a number of three parts gets no flag, one with four parts and one with seven parts get a flag, and none of the three fails.
+
+
+### R-E2-083 The code reads a step number of any length
+
+Milestone: M4.
+
+Why: the code read "step 2.4.1" as "step 2" and gave no error, so a wrong step number passed every check. YAML reads an unquoted 2.10 as the number 2.1, and a database column for whole numbers does the same.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "Any issue with Agent 2 if it ends up long, for whatever reason?"
+
+- Given a step number of any length, in a flow, in another file that names the step, in the `steps` data or in a catalog row
+- When the flow executor, the rules check or the catalog database reads it
+- Then it reads the whole number, and 2.1 and 2.10 stay two steps
+- And a number that names no step fails the rules check, also when its first part names one, in a list of steps, with a letter behind it, and beside a word that is no flow
+- And a step number belongs to another flow only when the id or the title of a known flow stands beside it
+- And the rules check fails a dotted number in YAML that has no quotes
+- And for a step of a flow in the dotted form the flow executor gives the step that opens it, the steps that run beside it and its follow-ups, and does not name a next step
+- And a flow in the numbered or lettered form reads as before
+- And the search by words leaves the step numbers of the knowledge files out, so a number in a question, such as 5 VMs, finds no step 5
+
+Test scenarios:
+- T-E2-083a (anywhere, automated, written in harness/test_flow_executor.py): a flow with a number of seven parts gives every step with its whole number, and "step 2.4.1" in a text is read as 2.4.1.
+- T-E2-083b (anywhere, automated, written in project/tools/test_flow_numbers.py): a citation, an arrow, a `steps` entry and a catalog row that name 2.9.1 fail when the flow has only 2.1 to 2.4, and so does an unquoted 2.10.
+- T-E2-083d (anywhere, automated, written in harness/test_flow_executor.py): a step number in a knowledge file is no word of the search, and a value such as 5%, 4x or the 6 of "6 months retention" is.
+- T-E2-083c (anywhere, automated, written in harness/test_catalog_database.py): the step 2.10 of a catalog row comes back from the database as 2.10.
+
+
+### R-E2-084 Every troubleshooting flow takes the dotted form, in batches
+
+Milestone: M4.
+
+Why: a reader and the model meet several flows in one case, so two meanings of an arrow confuse both. The flows change in batches, so that QA compares every line of a batch with the old text.
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "For example, Limit has nothing to do with Host Utilization." and "I'm good. Go fix all levels".
+
+- Given the 14 Level 3 flows, the eight Level 2 flows, Windows is slow and Linux is slow
+- When a batch takes the dotted form
+- Then no fact, limit, link or hand-off is lost, added or made stronger, and a mistake found on the way is corrected and listed in the pull request
+- And each old arrow is read against the text of its step before it goes: an arrow whose condition only the text states becomes an arrow with that result, or its condition is corrected
+- And every file, catalog row and requirement that names a step of the flow names its new number
+- And after a change of a flow's name or step numbers has merged here, whoever made it corrects the steps that Private Cloud Manager names, as R-REPO-015 in its [clean-up.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/spec/requirements/clean-up.md) asks
+- And VM CPU slow is the first flow: phase 1 holds Consumption and Contention, phase 2 holds Limit, Host Thread Utilization, VM size and NUMA, and CPU affinity. Phase 2 runs only when Ready, Co-stop or Overlap is not green. Share is step 2.2.1, because shares act only on a busy host
+- And in VM CPU slow, a VM that has its own limit and sits in a pool gets both limits read
+- And the Level 0 and the Level 1 charts are read against the meaning of an arrow (R-E2-081). They show questions and relationships, so their boxes get no step numbers
+- And isvara.io does not change
+
+Test scenarios:
+- T-E2-084a (anywhere, automated by the rules check): each rewritten flow passes the checks of R-E2-081 to R-E2-083.
+- T-E2-084b (anywhere, manual by QA): QA compares each line of the old and the new text, and finds each fact and each hand-off.
+- T-E2-084c (anywhere, a fresh reader): the reader follows VM CPU slow for a VM with a limit on a busy host, a VM on a free host, a VM with only Other Wait high and a VM with green waits, without a guess.
+- T-E2-084d (anywhere, automated by `retrieval_check.py`): for each batch the numbers before and after are reported, and context recall is not lower.
+- T-E2-084e (anywhere, manual by QA): QA lists each old arrow of a flow with what became of it.
+- T-E2-084f (anywhere, automated, written in project/tools/test_flow_numbers.py): a file that cites a step which a flow in the numbered form does not have fails the check, also when that flow has no `steps` data.
+
+
+### R-E2-085 Agent E2 goes through the steps of a flow one by one before it answers
+
+Milestone: M4.
+
+Why: a follow-up of a follow-up is where the model loses track. On 240 made-up flows of 16 steps, with numbers of up to three, five or seven parts, Agent E2 names exactly the right steps in 133 without this instruction and in 239 with it. The model writes the work before the answer, and code removes it. It becomes certain only when code runs the steps, which is not built (Q-E2-166).
+
+Source: DESIGN-2; the author, 2026-12-24, recorded in the workspace's [2026-12-24-dotted-numbers-in-flows.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-24-dotted-numbers-in-flows.md): "I want the method to be foolproof."
+
+- Given a question for which the plan chose a troubleshooting flow
+- When Agent E2 writes the answer
+- Then its instructions tell it to decide for each step, in the order of the numbers, whether the condition holds, and to leave out a step whose condition does not hold and every step under it
+- And it writes this work first, in a block of its own. The instruction stands in the system prompt and again after the question, because in one place only the model took more wrong steps: 213 and 211 of 240 right, against 239 in both
+- And code removes the block at the start of the reply, so the reader never sees it, and the trace of the answer keeps it
+- And a first reply that does not start with a well-formed block, or that holds only the block, is asked for once more without the instruction. A clarifying question to the user needs no block
+- And in two places the text can be good without a block, so code looks there for these forms of the work: a steps tag at the start, `</steps>` without its opening tag, "above: done", "above: open" or "above: left out" anywhere, and a line that starts with a dotted number and ends with "; do", "; open" or "; leave out" (also with a colon or "known"). The places are the text after a well-formed block, and the reply of the follow-up turn for a missing metric. With such a form after the block of a first reply, Agent E2 asks once more; in the follow-up turn, the draft stays the answer
+- And code changes a reply only when the instruction was sent. A `<steps>` that stands in the user's question and in the answer stays
+- And the messages for a question without a troubleshooting flow, and for a multiple choice question, do not change
+- And `flow_steps: false` in `service_config.yaml` turns it off
+
+Test scenarios:
+- T-E2-085a (anywhere, automated, with the gateway key): the answer set runs with the instruction off and on, with a spending limit under US$10, and the two results are reported. The instruction stays only if the result is not lower. A question that got worse is asked ten times each way, because three answers change by chance.
+- T-E2-085b (anywhere, automated by [flow_steps_check.py](../../benchmark/runner/flow_steps_check.py), with the gateway key): made-up flows of three, five and seven parts run with the instruction off and on, and the right answers are not fewer.
+- T-E2-085c (anywhere, automated by [test_expert_agent.py](../../harness/test_expert_agent.py)): with a flow the instruction stands in both places, without a flow the messages are the same as before, no part of the work reaches the reader when the first reply has a malformed block or none, or when a form named above stands in the two other places; a `<steps>` of the user's own text stays, and a reply that holds only the work still gives an answer.
+
+Result on 2026-12-24:
+
+| Test | Off | On |
+|---|---|---|
+| Made-up flows, right of 240 | 133 | 239 |
+| Made-up flows, second run by QA | 144 | 239 |
+| Answer set, 14 questions three times: mean credit | 0.64 | 0.71 |
+| Answer set: confidently wrong | 11.9% | 4.8% |
+| The three questions of the set that read a flow, points of 69 | 37 | 34 |
+
+The instruction reaches only three questions of the answer set, and on these the result is equal within chance. So the higher mean credit is no proof of a gain. The gain is proven on the made-up flows only.
+
+
+### R-E2-086 An object has two performance flows: troubleshooting and health check
+
+Milestone: M4.
+
+Why: troubleshooting starts from a problem and looks for the one cause that explains it. A health check starts with no problem and looks for what could become one. In one flow, a reader with a slow VM works through checks that explain nothing, and a reader with a healthy VM looks for a cause that does not exist. The health check of an object had one performance step, the score, and no preventive check.
+
+Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md): "Every objects should have 2 separate flows. The health check starts with troubleshooting to rule out problem then perform the preventive check." and, to Claude's proposal: "Makes sense. Build and merge". On the last phase, the same day: "going forward for completeness, we have to add vCenter tasks, vCenter events, and logs." and "For all objects".
+
+- Given an object that has a performance troubleshooting flow, its slow flow
+- When its performance health check is written
+- Then it is one file, `<object>-performance-health-check`, in the folder of the object, with the kind `health-check` and the pillar performance only
+- And it has the dotted form (R-E2-081) and four phases in this order: rule out a problem, early signs, settings, then tasks, events, logs and known bugs
+- And the first phase reads the active alerts, the score of the object when it has one, and the first phase of each technology flow that the slow flow opens. It names that phase and does not repeat its metrics or its limits
+- And the first phase leads to one flow only, the slow flow of the object, when a reading is not green. It looks for no cause itself
+- And phases 2 to 4 run in every case, also when the first phase found a problem. Their findings are reported after the problem
+- And an early sign compares a reading with a longer period of the same object. A limit comes from the threshold catalog; where the catalog has none, the step reports the trend and gives no number
+- And a settings step says what makes the setting a finding when nothing is slow, and links the file that explains the setting. It does not repeat the explanation
+- And a step in the health check can read the same setting as a step of the slow flow. The slow flow asks if the setting explains the slowness, and the health check asks if it can cause slowness later
+- And the last phase reads the vCenter tasks, the vCenter events, the logs and the known bugs, one step each, in this order. The first three read the time since the last check, not a slow period. Only what failed, repeats, is new or was not planned is a finding, because a harmless event and almost every log line say nothing
+- And until the author adds the specific tasks, events and log lines of an object, its steps name only what a knowledge file supports, and the phase says that the list is not complete
+- And an object with no log of its own reads the log of the components that act for it, by [log-files.md](../../ai-knowledge/vsphere/architecture/log-files.md)
+- And the Guest OS has a health check of its own, so the health check of the VM has no Guest OS step
+- And the health check of the object still has its five checks, availability, performance, security and compliance, capacity, configuration. Its performance check opens the performance health check, and its configuration check keeps the items that do not affect performance
+- And a technology, such as CPU, has no health check of its own
+- And [flow-standard.md](../knowledge-rules/flow-standard.md) states this shape once, with a template in [`project/templates/`](../templates)
+- And the slow flow and the performance health check name each other in `related`
+
+Test scenarios:
+- T-E2-086a (anywhere, automated, written in project/tools/test_flow_steps.py): the rules check fails a performance health check whose phases are missing or out of order, whose first step is not the active alerts, whose first phase leads to another flow than the slow flow of its object or has a step that does not lead to it, whose first phase leaves out a technology flow that the slow flow opens, or whose later phases hold a step of a wrong kind, or whose last phase lacks the step for the tasks, the step for the events or the step for the logs, or has two steps for the one and none for the other, or has no known-bug search at the end.
+- T-E2-086b (anywhere, automated, written in project/tools/test_flow_steps.py): a step that names a phase of another flow fails when that flow or that phase does not exist.
+- T-E2-086c (anywhere, manual by QA): for each settings step and each early sign, QA finds the fact in the file that the step links, and finds no limit that the catalog does not hold.
+- T-E2-086d (anywhere, a fresh reader): the reader follows the VM performance health check for a green VM with a CPU limit and an old snapshot, and for a VM with high CPU Ready, without a guess.
+
+
+### R-E2-087 A question about health opens the health check, and a question about a problem opens the slow flow
+
+Milestone: M4.
+
+Why: two flows for one object help only when Agent E2 opens the right one. "Is this VM healthy?" named no health check, so the choice of flow did not see it.
+
+Source: DESIGN-2; R-E2-086; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md).
+
+- Given a question with no case, or a case without a kind
+- When the reading plan chooses the flow
+- Then a question that asks if an object is healthy, or how to prevent a performance problem, gets a flow of the kind health check
+- And a question that asks why an object is slow gets a troubleshooting flow, as before
+- And a question about the performance health of an object gets its performance health check, and a question about its health check in general gets the health check with the five checks
+- And a question that tells of a problem and holds the word healthy gets the troubleshooting flow, such as "The host is healthy, so why is the VM slow?"
+
+Test scenarios:
+- T-E2-087a (anywhere, automated, written in harness/test_expert_agent.py): at least 20 wordings for a VM, of both kinds and with neighbours that must not change, get the right flow.
+- T-E2-087b (anywhere, automated by `retrieval_check.py`): the numbers before and after are reported, and context recall is not lower.
+
+
+### R-E2-088 The other nine objects get their performance health check
+
+Milestone: M4.
+
+Why: the author reads the VM flow first, so a correction to its shape is made once and not ten times.
+
+Source: DESIGN-2; the author, 2026-12-25, recorded in the workspace's [2026-12-25-health-check-and-troubleshooting.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-25-health-check-and-troubleshooting.md): "Every objects should have 2 separate flows."
+
+- Given the VM performance health check, read by the author
+- When the ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder, Windows and Linux are built
+- Then each has a performance health check of the shape of R-E2-086
+- And each step of its slow flow is read with one question: can it explain a slowness that exists? A step that cannot moves to the health check, and the pull request lists it. The steps are Unused port groups, Version of the switch and Security policy of Distributed switch is slow, and Security policy of Port group is slow
+- And a VM folder, which has no setting of its own that affects performance, reads its members and names their flows
+- And the Level 1 chart keeps opening the slow flows, because a box holds one link
+- And the rules check fails an object that has a slow flow and no performance health check.
+
+Test scenarios:
+- T-E2-088a (anywhere, automated by the rules check): each of the ten objects has both flows.
+- T-E2-088c (anywhere, automated, written in harness/test_expert_agent.py): a question about the health of each of the nine objects opens its performance health check, or its health check with five checks where it has one, and a question about its slowness does not.
+- T-E2-088b (anywhere, manual by QA): QA reads each step of the slow flows with the question above, and finds none that explains no slowness.

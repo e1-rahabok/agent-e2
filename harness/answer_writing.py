@@ -6,6 +6,7 @@ the knowledge base text and the question) as `prepare_messages` returns them; th
 (`write_draft`). Consensus samples share the one prepared message list (answer_modes.py).
 """
 import json
+import re
 
 import answer_progress
 import answer_prompts
@@ -13,7 +14,57 @@ import answer_shape
 import chat_messages
 import public_web_lookup
 import upfront_knowledge
+import user_clarification
 import user_terms
+
+
+STEPS_BLOCK = re.compile(r'\s*<steps>(.*?)</steps>', re.S | re.I)
+STEPS_TAG = re.compile(r'\W*?(?:<|&lt;)\s*/?\s*steps?\b', re.I)
+WORK = re.compile(r'\babove\W{1,4}(?:done|open|left out)\b'                                                                # "above: done"
+                  r'|^\W*(?:step )?\d+(?:\.\d+)+\b[^\n]*[;:] *(?:do|done|open|leave out)(?:, known)?\W*$', re.M | re.I)   # "2.2 Load: do, known"
+
+
+def reads_flow(docs, tiers):
+    """True when the plan chose a troubleshooting flow for the question. tiers: the tier of each file of the reading set."""
+    return any(t == 'flow' and i in docs and docs[i].meta.get('retriever_guide') == 'troubleshooting' for i, t in tiers.items())
+
+
+def _told(msgs):
+    """True when the messages hold the order to write the steps."""
+    parts = [p.get('text', '') for m in msgs for p in ([{'text': m['content']}] if isinstance(m['content'], str) else m['content'])]
+    return any(answer_prompts.FLOW_STEPS in p for p in parts)
+
+
+def _without_order(msgs):
+    """The messages without the order to write the steps, for the second try."""
+    def cut(c):
+        return c.replace(answer_prompts.FLOW_STEPS, '') if isinstance(c, str) else [{**p, 'text': cut(p['text'])} if 'text' in p else p for p in c]
+    return [{**m, 'content': cut(m['content'])} for m in msgs]
+
+
+def _holds_work(text):
+    """True when the text for the reader holds work: it starts with a tag, closes a block that it did not open, or has a form of WORK."""
+    return bool(STEPS_TAG.match(text) or WORK.search(text)
+                or len(re.findall('</steps>', text, re.I)) > len(re.findall('<steps>', text, re.I)))
+
+
+def without_steps(res, trace, msgs, first=True):
+    """The reply without the model's work on the steps of a flow (R-E2-085); the trace keeps the work. msgs: the messages of the
+    call. Without the order in them the reply stays as it is, so a <steps> of the user's own text stays too. Only a well-formed
+    block at the start is the work. A reply with a malformed block has no answer for the reader: its content is empty. The same
+    holds for a first reply with no block, except a clarifying question to the user. In the follow-up turn (first=False) many
+    good answers have no block, so they stay."""
+    text = res.get('content') or ''
+    if not text.strip() or not _told(msgs):
+        return res
+    block = STEPS_BLOCK.match(text)
+    work, answer = (block.group(1), text[block.end():]) if block else ('', text)
+    needed = first and not user_clarification.CLARIFY.match(text)
+    broken = (needed and not block) or _holds_work(answer) or '<steps' in work.lower()
+    if not block and not broken:
+        return res
+    answer_progress.step(trace, 'flow_steps', 'malformed' if broken else '', (text if broken else work).strip().split('\n'))
+    return {**res, 'content': '' if broken else answer.strip()}
 
 
 def earlier_questions(history):
@@ -28,7 +79,7 @@ def history_msgs(history):
     return out
 
 
-def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, case, reading, computed, cover, history, shape):
+def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, case, reading, computed, cover, history, shape, tiers=None):
     """The messages of the answer, from what stages 1 to 4 made. p: the prompts of the answer kind (answer_prompts.PROMPTS[kind]).
     Returns (messages, the shape of an open answer or None, the answer format line)."""
     shape = shape() if callable(shape) else shape   # the service reads the shape beside stage 1 and hands over what it will have by now
@@ -39,6 +90,9 @@ def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, ca
         system = system.replace(answer_shape.OPEN_FORMAT, answer_shape.FORMATS[shape])
         answer_progress.step(trace, 'shape', '', shape)
     system += answer_prompts.ANSWER_RULES + (answer_prompts.OPEN_SHAPE if kind != 'choice' else '')
+    by_step = kind != 'choice' and cfg.get('flow_steps', True) and reads_flow(retriever.docs, tiers or {})
+    steps = answer_prompts.FLOW_STEPS if by_step else ''
+    system += steps
     if kind != 'choice' and cfg.get('term_map', True) and user_terms.label_hits(asked, case):
         system += user_terms.LABEL_ORDER   # the teaching order of a product label, inside the answer shape (Q-E2-208)
     up_front = upfront_knowledge.build(retriever.docs, cfg.get('primer') or {})
@@ -56,7 +110,8 @@ def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, ca
             + f'Knowledge base:\n{reading}'
             + ('\n\n' + public_web_lookup.block(pages) if pages else '')
             + (f'\n\n{answer_prompts.CONTINUES}' if history else '')
-            + f'\n\nQuestion:\n{question}')
+            + f'\n\nQuestion:\n{question}'
+            + steps)
     msgs = [{'role': 'system', 'content': system}] + history_msgs(history) + [chat_messages.user_message(text, images)]
     return msgs, shape, fmt
 
@@ -67,4 +122,10 @@ def write_draft(client, model, msgs, cfg, trace, kw):
         answer_progress.step(trace, 'context_over', cfg.get('context_window'), 'prompt larger than the deployed window')
     res = client.chat(model, msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **kw)
     answer_progress.step(trace, 'answer', '', (res.get('content') or '')[:400], res)
-    return res
+    out = without_steps(res, trace, msgs)
+    if (res.get('content') or '').strip() and not out['content']:   # only the work, a malformed block or none: ask once more, without the order
+        msgs = _without_order(msgs)
+        res = client.chat(model, msgs, temperature=cfg.get('temperature'), max_tokens=cfg['max_tokens'], **kw)
+        answer_progress.step(trace, 'answer', '', (res.get('content') or '')[:400], res)
+        out = res
+    return out

@@ -187,7 +187,7 @@ s4 = box(X4, ys, W4, '4 Ask? (kind chat)', ['allowed when the case has', 'a miss
                                             'or a premise term row hits', 'yes: prompt chat, model', 'may reply CLARIFY:',
                                             'no: prompt chat_final', 'choice, open: never ask'], 'stage')
 s5p = box(X5, ys, W5, 'Prompt', ['answer_prompts.py: rules by', 'kind + ANSWER_RULES', '+ OPEN_SHAPE (open kinds)',
-                                 '+ LABEL_ORDER (label hit)', '+ up-front block', 'user: case JSON, Computed',
+                                 '+ FLOW_STEPS (a flow read)', '+ LABEL_ORDER (label hit)', '+ up-front block', 'user: case JSON, Computed',
                                  '(exact), coverage note,', 'Knowledge base: reading set,', 'web block (untrusted),',
                                  'question + images (chat_', 'messages.py); over_window:', 'flag > 128K'], 'stage')
 s5 = box(X6, ys, W6, '5 Answer', ['answer_writing.py', 'card sampling, 4,000', 'tokens max', 'ANSWER + REASON,',

@@ -16,6 +16,7 @@ import knowledge_loader  # noqa: E402
 import answer_modes  # noqa: E402
 import answer_check  # noqa: E402
 import answer_prompts  # noqa: E402
+import answer_writing  # noqa: E402
 import expert_agent  # noqa: E402
 import pipeline_inputs  # noqa: E402
 import public_web_lookup  # noqa: E402
@@ -171,6 +172,103 @@ class ModesTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FlowStepsTest(unittest.TestCase):
+    """R-E2-085: with a troubleshooting flow, the model first writes its steps in a block, and the reader never sees it."""
+    CFG = dict(ModesTest.CFG, flow_steps=True)
+    SLOW = 'My VM is slow. CPU Ready peaks at 9% and the host CPU Thread Utilization is 97%. What do I check next?'
+    CASE = json.dumps({'kind': 'troubleshooting', 'metrics': [{'name': 'CPU Ready', 'object': 'VM'}], 'objects': ['VM']})
+    WORK = '<steps>\n1.1; do\n2.2; busy; do\n</steps>\n'
+
+    def run_with(self, replies, question=None, kind='open', case=None, **cfg):
+        """(the answer, the messages of each writing call, the trace)."""
+        cli, seen = ModesTest._scripted(replies, case=case or self.CASE)(), []
+        chat = cli.chat
+
+        def record(model, messages, **kw):
+            if not kw.get('deterministic'):
+                seen.append(messages)
+            return chat(model, messages, **kw)
+        cli.chat = record
+        res, _, trace = answer_modes.answer('agent-e2', cli, 'mock', question or self.SLOW, [], dict(self.CFG, **cfg), Retriever(DOCS, CHUNKS), kind=kind)
+        return res['content'], seen, trace
+
+    @staticmethod
+    def told(messages):
+        """How often the messages hold the instruction."""
+        return sum(m['content'].count(answer_prompts.FLOW_STEPS) for m in messages if isinstance(m['content'], str))
+
+    def test_the_instruction_stands_before_and_after_the_question(self):
+        _, seen, _ = self.run_with(['Check the shares.'])
+        self.assertIn(answer_prompts.FLOW_STEPS, seen[0][0]['content'])
+        self.assertTrue(seen[0][-1]['content'].endswith(answer_prompts.FLOW_STEPS))
+
+    def test_no_instruction_without_a_flow_or_switched_off_or_for_letters(self):
+        meaning = json.dumps({'kind': 'metric-meaning', 'metrics': [], 'objects': ['VM']})
+        self.assertEqual(self.told(self.run_with(['x'], question='What is VM CPU Ready?', case=meaning)[1][0]), 0)
+        self.assertEqual(self.told(self.run_with(['x'], flow_steps=False)[1][0]), 0)
+        self.assertEqual(self.told(self.run_with(['ANSWER: A\nREASON: x'], question=self.SLOW + '\n\nA. Shares.\nB. Nothing.', kind='choice')[1][0]), 0)
+
+    def test_the_work_is_taken_out_and_kept_in_the_trace(self):
+        text, seen, trace = self.run_with([self.WORK + 'Check the shares.'], gap_followup=False)
+        self.assertEqual(text, 'Check the shares.')
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(next(s['output'] for s in trace if s['action'] == 'flow_steps'), ['1.1; do', '2.2; busy; do'])
+
+    def test_only_the_work_asks_once_more_without_it(self):
+        for cut in (self.WORK, '<steps>\n1.1; do\n2.2; bu'):
+            text, seen, _ = self.run_with([cut, 'Check the shares.'], gap_followup=False)
+            self.assertEqual(text, 'Check the shares.')
+            self.assertEqual([self.told(m) for m in seen], [2, 0])
+
+    def test_the_work_is_taken_out_of_the_gap_turn_too(self):
+        draft = 'The VM CPU Overlap shows the interrupt time.'
+        text, seen, trace = self.run_with([self.WORK + draft, self.WORK + 'Check the shares.'], context_tokens=1200)
+        self.assertIn('gap', [s['action'] for s in trace])
+        self.assertEqual(text, 'Check the shares.')
+        for only_work in (self.WORK, 'Step 2.2; above: done; busy; do\nCheck.', '2.2 Load: do, known.\nCheck.', '<steps >\n1.1\n</steps>\nCheck.'):
+            text, _, _ = self.run_with([self.WORK + draft, only_work], context_tokens=1200)
+            self.assertEqual(text, draft, only_work)   # the draft stays
+        text, _, _ = self.run_with([self.WORK + draft, 'Check the shares.'], context_tokens=1200)
+        self.assertEqual(text, 'Check the shares.')    # a good second answer often has no block
+
+    def test_a_malformed_block_asks_once_more(self):
+        """None of the work reaches the reader, whatever form the model gave it."""
+        line = '2.2; above: done; busy; do'
+        for reply in (f'{line}\n</steps>\nCheck.', f'<steps>\n<steps>\n{line}\n</steps>\n1.1; do\n</steps>\nCheck.', f'<steps >\n{line}\n</steps>\nCheck.',
+                      f'<steps id="1">\n{line}\n</steps>\nCheck.', f'<step>\n{line}\n</step>\nCheck.', f'&lt;steps&gt;\n{line}\n&lt;/steps&gt;\nCheck.',
+                      f'{line}\n\nCheck.', '1.1 Latency: open.\n2. Load: do, known.\nCheck.', f'Here is the work.\n<steps>\n{line}\n</steps>\nCheck.',
+                      self.WORK + self.WORK + 'Check.', self.WORK + f'<steps>\n{line}', f'```\n<steps>\n{line}\n</steps>\n```\nCheck.'):
+            text, seen, _ = self.run_with([reply, 'Check the shares.'], gap_followup=False)
+            self.assertEqual(text, 'Check the shares.', reply)
+            self.assertEqual([self.told(m) for m in seen], [2, 0], reply)
+
+    def test_the_tag_of_the_user_stays_in_the_answer(self):
+        """A question can hold <steps> itself, for example in a log. Only the block of the work goes."""
+        answer = 'The `<steps>` tag lists the steps of the job:\n<steps><step>1</step></steps>\nCheck the shares.'
+        for cfg, reply in (({'flow_steps': False}, answer), ({'flow_steps': False}, answer[5:]), ({}, self.WORK + answer)):
+            text, seen, _ = self.run_with([reply], question=self.SLOW + ' My log has <steps><step>1</step></steps>.', gap_followup=False, **cfg)
+            self.assertEqual((text, len(seen)), (reply.replace(self.WORK, ''), 1))
+
+    def test_a_plain_answer_with_numbers_stays(self):
+        answer = '1. Check the shares: step 2.2.1 of VM CPU slow.\n2. The host is busy; add a host.\n\n- 97% is above the limit.'
+        for good in (answer, '1. Port 443: open\n2. Limit removed: done'):
+            text, seen, _ = self.run_with([self.WORK + good], gap_followup=False)
+            self.assertEqual((text, len(seen)), (good, 1))
+
+    def test_a_first_reply_without_a_block_asks_once_more(self):
+        """The first reply always starts with the block. Without it, work in any form can stand in the text."""
+        line = 'Step 2.2; above: done; Ready high; 9%; do, known'
+        for reply in ('Check the host.', f'{line}\nCheck.', f'**{line}**\nCheck.', f'Here is the work:\n<steps>\n{line}\n</steps>\nCheck.', '2.2; done; free; left out\nCheck.',
+                      '| 2.2 | done | busy | do |\nCheck.', '2.2 - busy -> do\nCheck.', f'[steps]\n{line}\n[/steps]\nCheck.', self.WORK + f'{line}\nCheck.'):
+            text, seen, _ = self.run_with([reply, 'Check the shares.'], gap_followup=False)
+            self.assertEqual((text, [self.told(m) for m in seen]), ('Check the shares.', [2, 0]), reply)
+
+    def test_a_clarifying_question_needs_no_block(self):
+        ask = {'content': 'CLARIFY:\n1. Which VM? because the page shows two'}
+        told = [{'role': 'user', 'content': 'x' + answer_prompts.FLOW_STEPS}]
+        self.assertEqual(answer_writing.without_steps(ask, [], told), ask)
 
 
 class PrimerTest(unittest.TestCase):
@@ -388,7 +486,7 @@ class ClarifyTest(unittest.TestCase):
         self.assertIn('Clarifying:', c.systems[0])
 
     def test_second_round_must_answer(self):
-        c = self.Scripted(['CLARIFY:\n1. again?', 'Answer: the VM has contention.'])
+        c = self.Scripted(['CLARIFY:\n1. again?', '<steps>\n1.1; do\n</steps>\nAnswer: the VM has contention.'])
         out = answer_modes.converse('agent-e2', c, 'm', ['Add vCPUs?', 'CLARIFY:\n1. What problem?', 'Users say it is slow.'],
                              [], self.CFG, Retriever(DOCS, CHUNKS))
         self.assertEqual(out['type'], 'answer')
@@ -576,6 +674,70 @@ class PlannerTest(unittest.TestCase):
         self.assertTrue(reading_plan.HEALTH_CHECK.search('You run the health check on this VM. Which statements are correct?'))
         self.assertTrue(reading_plan.HEALTH_CHECK.search('The scheduled host health-check reads these values'))
         self.assertIsNone(reading_plan.HEALTH_CHECK.search('Why is the VM slow?'))
+
+    def flow_of(self, question):
+        kind = reading_plan.flow_kind_of(question)
+        found = reading_plan.best_flow(Retriever(DOCS, CHUNKS), question, kind) if kind else []
+        return kind, found[0].rsplit('/', 1)[-1] if found else None
+
+    def test_health_question_reads_the_right_health_check(self):  # T-E2-087a
+        five, performance = 'vm-health-check', 'vm-performance-health-check'
+        for flow, questions in ((five, (
+                'Is this VM healthy?', 'Run a health check on VM ACB001.', 'You run the health check on this VM. Which statements are correct?',
+                'What does the VM health check cover, and in what order?', 'Is VM db01 healthy, at risk or wasteful?', 'Check the health of VM web03.',
+                'You run the VM health check from the vSphere Client performance charts. Which statements are correct?')), (performance, (
+                'Is the performance of VM ACB001 healthy?', 'Run a performance health check on VM db01.', 'How do I prevent this VM from becoming slow?',
+                'Nobody complains about this VM. What can make it slow later?', 'Which settings of VM db01 can slow it down when the load grows?',
+                'How do I avoid performance problems on this VM?', 'What should I check on a VM before users complain about performance?',
+                'How is the performance health of the payroll VM?', 'Can the snapshot make the VM slow later?', 'What does the VM health check cover for performance?',
+                'Will the backup snapshot of this large database VM slow it down?', 'What could slow down this VM next month?', 'How can I prevent contention on my VM?'))):
+            for q in questions:
+                self.assertEqual(self.flow_of(q), ('health-check', flow), q)
+
+    def test_problem_question_stays_troubleshooting(self):  # T-E2-087a: neighbours that hold the same words
+        for q in ('Why is VM ACB001 slow?', 'The host is healthy, so why is the VM slow?', 'Users say the VM is slow. The VM looks healthy.',
+                  'The VM is slow. How do I prevent it next time?', 'The app team says VM db01 is slow. Where do I start?',
+                  'Users complain that the VM is sluggish, but its health check was green yesterday. Why?', 'Troubleshoot the performance of VM db01.',
+                  'VM Performance (%) is healthy and users still complain the VM is slow.', 'What caused the VM to be slow this morning?',
+                  'Users report the VM is lagging. Is the VM healthy?', 'The VM is healthy but a user says it feels laggy. What should I check?',
+                  'The application on the VM is timing out. Is the VM healthy?', 'The VM hangs for a few seconds. Is it healthy?'):
+            self.assertEqual(self.flow_of(q)[0], 'troubleshooting', q)
+
+    def test_health_words_in_facts_do_not_choose_the_flow(self):  # T-E2-087a: a long prompt uses them in its facts
+        q = '- The array is healthy.\n- DRS prevents contention on the other hosts.\n- Disk latency is 40 ms.\n\nWhich counters show the wait?'
+        self.assertNotEqual(reading_plan.flow_kind_of(q), 'health-check')
+        self.assertNotEqual(reading_plan.flow_kind_of('Which value do you expect on a healthy host?'), 'health-check')
+
+    def test_a_question_about_a_reading_is_no_health_check(self):  # T-E2-087a
+        for q in ('Is VM memory ballooning healthy?', 'Which counter shows whether a VM is healthy?', 'VM has CPU Ready of 8%. Is this healthy?'):
+            self.assertNotEqual(self.flow_of(q)[0], 'health-check', q)
+
+    def test_the_health_check_is_of_the_object_that_the_question_names_first(self):  # T-E2-087a
+        for q, flow in (('Is the VM folder Prod healthy?', 'vm-folder-performance-health-check'), ('Is the datastore of VM db01 healthy?', 'datastore-performance-health-check'),
+                        ('Is the Windows guest OS of VM db01 healthy?', 'ms-windows-performance-health-check'), ('Is the guest OS of VM db01 healthy?', None), ('Is the datastore cluster healthy?', None),
+                        ('Is VM db01 on host esx05 healthy?', 'vm-health-check'), ('Is cluster PROD-CL02 healthy?', 'cluster-health-check'),
+                        ('Give me a health check of every host in PROD-CL02.', 'esxi-health-check'),
+                        ('Which statements about the 12 VMs and the health check of this cluster are correct?', 'cluster-health-check')):
+            self.assertEqual(self.flow_of(q), ('health-check', flow), q)
+
+    def test_a_performance_health_check_comes_only_as_the_flow(self):  # R-E2-087: it takes no place in the other tiers
+        for q, flow in (('The VMs of the resource pool RP-Web show high CPU Ready since the CPU limit changed. Which counters show it?', False),
+                        ('Is the performance of the resource pool RP-Web healthy?', True)):
+            tiers = reading_plan.plan(Retriever(DOCS, CHUNKS), q, {})[0]
+            self.assertEqual([i for i in tiers['flow'] if i.endswith(reading_plan.PERFORMANCE_HEALTH)] != [], flow, q)
+            self.assertEqual([i for t in ('search', 'search_rest', 'claims') for i in tiers[t] if i.endswith(reading_plan.PERFORMANCE_HEALTH)], [], q)
+
+    def test_each_object_has_a_performance_health_check(self):  # T-E2-088c
+        for words, name, five in (('ESXi host esx05', 'esxi', True), ('cluster PROD-CL02', 'cluster', True), ('resource pool Gold', 'resource-pool', False), ('datastore DS-07', 'datastore', False),
+                                  ('port group web-prod', 'port-group', False), ('distributed switch DVS-01', 'distributed-switch', False), ('VM folder Prod', 'vm-folder', False),
+                                  ('Windows server db01', 'ms-windows', False), ('Linux server app02', 'linux-os', False)):
+            performance = f'{name}-performance-health-check'
+            for q in (f'Is the performance of {words} healthy?', f'Run a performance health check on {words}.', f'How do I prevent {words} from becoming slow?'):
+                self.assertEqual(self.flow_of(q), ('health-check', performance), q)
+            for q in (f'Is {words} healthy?', f'Run a health check on {words}.'):
+                self.assertEqual(self.flow_of(q), ('health-check', f'{name}-health-check' if five else performance), q)
+            for q in (f'Why is {words} slow?', f'Users complain that {words} is slow. Is it healthy?'):
+                self.assertEqual(self.flow_of(q)[0], 'troubleshooting', q)
 
     def test_search_text_keeps_table_header_only(self):
         q = 'Why is it slow?\n\nAttachment a.csv:\n```csv\nTime,VM CPU Ready (%)\n09:00,1.2\n09:05,8.4\n```'

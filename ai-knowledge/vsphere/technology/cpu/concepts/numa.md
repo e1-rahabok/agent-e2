@@ -12,11 +12,12 @@
 ## VM categories
 | Category | vCPU placement | Memory placement | Memory access |
 |---|---|---|---|
-| VM with vCPUs ≤ cores per physical NUMA node | All vCPUs in one NUMA node | Preferentially local to that node | All accesses local. Lowest memory access latency. |
-| "Wide" VM: vCPUs > cores per physical NUMA node | Two or more NUMA nodes | Preferentially local to those nodes | Some vCPUs may access remote memory. Higher average memory access latency. |
+| VM with vCPUs ≤ threads per physical NUMA node | All vCPUs in one NUMA node | Preferentially local to that node | All accesses local. Lowest memory access latency. |
+| "Wide" VM: vCPUs > threads per physical NUMA node | Two or more NUMA nodes | Preferentially local to those nodes | Some vCPUs may access remote memory. Higher average memory access latency. |
 
 - vCPUs fit one node, memory does not: the VM stays one NUMA client with one home node, and new memory comes from that node until the node's memory is used; the rest lands on another node. That remote memory is steady: no rebalancing makes it local, because the home node cannot hold it. Typical cause: memory raised past one node's capacity. Fix by sizing the memory to fit one node, from what the guest needs, or by splitting the VM into NUMA clients that each fit a node ([`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md)).
-- A VM with no more vCPUs than cores per NUMA node can have a slight performance advantage.
+- A VM with no more vCPUs than threads per NUMA node can have a slight performance advantage.
+- Unit: threads, because a vCPU runs on one hardware thread and cannot run on two threads of a core. The core stays the unit of speed: two busy threads of one core each get 62.5% of it ([`vsphere/technology/cpu/concepts/hyper-threading`](hyper-threading.md)). It is the unit of every CPU check here (VM size, VM CPU slow step 2.3), so one VM gets one verdict. Broadcom's Performance Best Practices for vSphere 9.1 (pp. 29-30) counts cores per node and counts logical processors only when `numa.vcpu.preferHT` is set ([`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md)). Without that option a VM above the cores and within the threads of a node still lands on full cores with remote memory, or is split: read it as at risk, and check N%L and NRMEM.
 - Wide VM latency increase can be reduced with vNUMA. See [`vsphere/technology/cpu/concepts/virtual-numa`](virtual-numa.md).
 
 ## Scheduler mechanics
@@ -52,7 +53,7 @@
 - NUMA controls, sizing, snoop modes and processor-specific settings: see [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
 
 ## Misconceptions
-- "A VM with more vCPUs than cores per node is as fast as one that fits" → wide VMs can access remote memory and have higher average memory latency.
+- "A VM with more vCPUs than threads per node is as fast as one that fits" → wide VMs can access remote memory and have higher average memory latency.
 - "Remote memory means the VM is wide, or ESXi keeps moving it between nodes" → a VM with one home node whose memory exceeds the node has steady remote memory. Steady NRMEM over samples is placement, not migration.
 - "Pin the VM to its node with CPU and memory affinity to make memory local" → affinity takes the VM out of NUMA management (no rebalancing, no memory migration) and cannot make memory larger than the node local.
 

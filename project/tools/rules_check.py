@@ -12,6 +12,7 @@ glob.glob = lambda pattern, **kw: [p.replace(os.sep, '/') for p in _glob_native(
 HARNESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness')
 sys.path.insert(0, HARNESS)
 from knowledge_loader import split, NOT_INDEXED, FILE_LINK, KNOWLEDGE_DIR as KB  # noqa: E402  (the parser the harness uses, so lint and retrieval read files the same way)
+from flow_executor import DOTTED, STEP_KEY, step_numbers  # noqa: E402
 
 # Old id -> current id for moved knowledge files. A repository tool, not product: the harness never reads it.
 MOVED_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'moved_ids.yaml')
@@ -36,8 +37,10 @@ def load_allowed():
 
 def main():
     allowed = load_allowed()
-    problems = []
+    problems, flags = [], []
     def bad(path, msg): problems.append(f'{path}: {msg}')
+    def flag(path, msg):  # to look at, and no failure; GitHub shows it on the pull request
+        flags.append(f'::warning file={path}::{msg}' if os.environ.get('GITHUB_ACTIONS') else f'FLAG {path}: {msg}')
     if allowed.pop('_phrase_copy', False):
         bad(TERMS, 'avoid_ai_speak: the flagged phrases are held once, in the workspace\'s writing/flagged-phrases.yaml (R-WS-006); remove the copy')
     if allowed.get('avoid_ai_speak') is None:
@@ -314,7 +317,7 @@ def main():
     check_terminology(pdocs, bad)
     check_catalog(allowed, ids, {fm.get('id'): FILE_LINK.sub(r'\1', body) for fm, body in docs.values()}, bad)
     check_metric_names(allowed, bad)
-    check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad, flag)
     check_flow_map(bad, pdocs)
     check_pillar_maps({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_scope(pdocs, bad)
@@ -323,6 +326,8 @@ def main():
         bad('KNOWLEDGE-ENGINEERING.md', msg)
     check_source_document({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_dates_in_sentences({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_attributions({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
+    check_step_citations({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_image_text(allowed, bad)
     check_diagram_text(bad)
     check_titles(bad)  # titles and headings are machine input: harness/knowledge_loader.py puts both in front of every chunk (Q-E2-181)
@@ -333,7 +338,8 @@ def main():
         if os.path.normpath(img) not in linked_images:
             bad(img, 'image not linked from any knowledge file')
 
-    for p in problems: print(p)
+    for p in flags + problems: print(p)
+    if flags: print(f'{len(flags)} flags to look at; a flag does not fail')
     print(f'{len(docs)} knowledge files checked, {len(problems)} problems')
     return 1 if problems else 0
 
@@ -590,8 +596,28 @@ ROW_CLASSES = CLASSES + ('all', 'production', 'non-production')
 OPERATORS = ['>', '>=', '<', '<=', '=', 'range']
 # Alerts fire on one object type, so the recommended alerts live with the object type (2026-11-12).
 ALERT_FILE = re.compile(r'vsphere/object-types/([a-z-]+)/\1-alerts|guest-os/guest-os-alerts')
-FLOW_CHECKS = re.compile(r'^## Checks, in order\s*$', re.M)
-FLOW_STEP = re.compile(r'^(\d+)\.\s', re.M)
+FLOW_CHECKS = re.compile(r'^## Checks(?:, in order)?\s*$', re.M)
+FLOW_STEP = re.compile(rf'^(\d+(?=\.\s)|{DOTTED}(?=\.?\s))', re.M)
+
+
+def flow_row_step_problems(r, bodies, bad):
+    """The step of a flow row, and each step its meaning names, exist in its kb flow file. The dotted number is quoted text."""
+    step = r.get('step')
+    if isinstance(step, float):
+        bad(f'put the dotted step {step} in quotes: YAML reads 2.10 as the number 2.1'); return
+    if isinstance(step, bool) or not (isinstance(step, int) or re.fullmatch(DOTTED, str(step))):
+        bad('step must be the number of a step in the kb flow file'); return
+    if r.get('kb') not in bodies:
+        return
+    m = FLOW_CHECKS.search(bodies[r['kb']])
+    steps = FLOW_STEP.findall(bodies[r['kb']][m.end():].split('\n## ', 1)[0]) if m else []
+    if not steps:
+        bad(f'kb {r["kb"]} has no section "## Checks" with numbered steps: a flow row names a flow file'); return
+    named = [n for part in re.findall(r'\bsteps? ([^;)]*)', str(r.get('meaning') or '')) for n in step_numbers(f'steps {part}')]
+    for n in dict.fromkeys([str(step), *named]):
+        if n not in steps:
+            bad(f'no step {n} in {r["kb"]}')
+
 ALERT_VALUE = re.compile(r'\d+(?:[.,]\d+)?\s?(?:%|ms|GHz|MHz|MB|GB|IOPS|minutes?|cycles?)(?![a-z])')
 
 
@@ -728,13 +754,7 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
         if not str(r.get('id', '')).startswith('flow-'): bad(path, f'{w}: id must start with flow-')
         if r.get('unit') in (None, ''): bad(path, f'{w}: unit missing')
         if r.get('operator') == 'range': bad(path, f'{w}: a flow test is one comparison, not a range')
-        if not isinstance(r.get('step'), int) or isinstance(r.get('step'), bool):
-            bad(path, f'{w}: step must be the number of a step in the kb flow file'); return
-        if r.get('kb') in bodies:
-            m = FLOW_CHECKS.search(bodies[r['kb']])
-            steps = FLOW_STEP.findall(bodies[r['kb']][m.end():].split('\n## ', 1)[0]) if m else []
-            if not steps: bad(path, f'{w}: kb {r["kb"]} has no "## Checks, in order": a flow row names a flow file')
-            elif str(r['step']) not in steps: bad(path, f'{w}: no step {r["step"]} in {r["kb"]}')
+        flow_row_step_problems(r, bodies, lambda msg: bad(path, f'{w}: {msg}'))
     def kb_ok(path, where, ref):
         if ref and ref not in ids and not ref.startswith('catalog/'):
             bad(path, f'{where}: kb "{ref}" does not exist')
@@ -912,6 +932,92 @@ def check_dates_in_sentences(docs, bad):
             bad(f'{KB}/{i}.md', f'line {n} has a date inside a sentence ("{text}"): drop it; a ruling and its date live in the workspace\'s spec/author-input')
 
 
+# Who ruled something, or whose reading it is: a history note that a rule or a fact does not need. A sentence on what the author
+# does (edits a chart, reviews a file, answers a question) names a role and passes.
+WHO = r"(?:the author|E1|Iwan(?: Rahabok)?|Claude)"
+RULED = r"(?:ruled|decided|said|answered|approved|ordered|rejected|confirmed|asked for|chose)"
+SOURCE_WORD = r"(?:definition|correction|answer|decision|order|word|book|reading|design|recommendation)s?"
+RULED_BY = re.compile('|'.join([
+    r"\bthe author, \d{4}-\d{2}-\d{2}|\((?:the author|E1)[;,)]|\(author, (?:\d{4}-|Q-)",
+    rf"\b{WHO} (?:has |had )?{RULED}\b",
+    rf"(?<!\bbe )\b(?:ruled|decided|approved|ordered|rejected|requested|asked for) by {WHO}\b",
+    rf"\b(?:per|according to) {WHO}\b",
+    rf"\b(?:author|E1|Iwan|Claude)'s (?:\w+ )?rul(?:e|ing)s?\b",
+    rf"\b(?:author|E1|Iwan|Claude)'s (?:(?:first|second|third|earlier|own) )?{SOURCE_WORD}(?::| ?\(| of (?:\d|the same day))",
+    rf"(?:^|[.;|(])\s*(?:the )?(?:author|E1|Iwan|Claude)'s (?:(?:first|second|third|earlier|own) )?{SOURCE_WORD}\s*(?:[.;,|)]|$)",
+    rf"\b(?:by|is|to) (?:the )?(?:author|E1|Iwan|Claude)'s (?:decision|order|correction|reading|design|recommendation)\b",
+    r"\b(?:has|follows|in) the author's order\b|\bauthor correction\b|\bthe author's (?:first|second|third|earlier) reviews?\b",
+    r"\bClaude's (?:\w+ )?(?:reading|design|recommendation)\b",
+    r"\b(?:ruled|rulings?|decided|approved|ordered)(?: on| of|,|:)? \(?\d{4}-\d{2}-\d{2}\b",
+    r"\b\d{4}-\d{2}-\d{2} rulings?\b",
+]), re.I)
+# "Wait until the author has answered" names a step to wait for, not a ruling.
+CONDITION = re.compile(rf"\b(?:when|until|if|once|after|before|unless|whether) {WHO} (?:has |had )?{RULED}\b", re.I)
+LINK_TARGET = re.compile(r'\]\([^)\s]*\)|https?://\S+|`[^`]*`')
+RULE_FILES = ['project/knowledge-rules/*.md', 'project/templates/*.md']
+
+
+def attribution_problems(text, dates):
+    """Lines that say who ruled something, and with `dates` also lines that hold a date (a link target or code may hold one).
+    Rule: the workspace's writing/README.md, in the paragraph on who ruled it or when. Requirement: R-E2-061."""
+    out = []
+    for n, line in enumerate(text.split('\n'), 1):
+        plain = CONDITION.sub('', LINK_TARGET.sub(']', line).replace('\u2019', "'"))
+        if RULED_BY.search(plain) or (dates and DATE.search(plain)):
+            out.append((n, line.strip()[:90]))
+    return out
+
+
+def check_attributions(docs, bad):
+    """Rule files and templates hold no ruling's author or date; the plan and the body of a knowledge file name no ruling's author and no ruling's date.
+    Any other date passes in the plan, such as a benchmark round's. Requirements, questions and records are not read: they hold the sources."""
+    texts = [(p, open(p, encoding='utf-8').read(), True) for g in RULE_FILES for p in sorted(glob.glob(g))]
+    texts.append(('project/plan.md', open('project/plan.md', encoding='utf-8').read(), False))
+    texts += [(f'{KB}/{i}.md', body, False) for i, (_, body) in docs.items()]
+    for path, text, dates in texts:
+        for n, line in attribution_problems(text, dates):
+            bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
+
+
+def step_citation_problems(doc_id, body, steps_of, names=None):
+    """A knowledge file that cites a step of a flow, "[`flow id`](path), step N" or "[`flow id`](path) (step N)", cites a step that exists.
+    On a line that says "Entered from" or "Started from", the cited step also opens the citing flow. `steps_of` maps a flow id to its
+    `steps` data (R-E2-061), `names` a flow id to its title. "step N of [`flow id`](path)" and a list of steps read the same way.
+    Only step numbers are checked: a step order written in other words is a review matter, not a lint one."""
+    import flow_executor
+    out = []
+    for line in body.split('\n'):
+        origin = re.search(r'\b(?:Entered|Started) from\b', line)
+        for start, flow, n in [(s, f, n) for s, f, found in flow_executor.cited_steps(line, names or dict.fromkeys(steps_of, '')) for n in found]:
+            steps = steps_of.get(flow)
+            if not steps:
+                continue
+            step = next((s for s in steps if str(s.get('step')) == n), None)
+            if step is None:
+                out.append(f'cites step {n} of {flow}, which has no step {n}')
+                continue
+            targets = ([step['flow']] if step.get('flow') else []) + [h.get('flow') for h in step.get('handoffs') or []]
+            if origin and origin.start() < start and doc_id not in targets and step.get('handoffs', ()) is not None:
+                opens = ', '.join(targets) or 'no flow'
+                out.append(f'says it is entered from step {n} of {flow}, which opens {opens} and not {doc_id}')
+    return out
+
+
+def check_step_citations(docs, bad):
+    import flow_executor
+    import flow_numbers
+    steps_of = {i: fm['steps'] for i, (fm, _) in docs.items() if isinstance(fm.get('steps'), list)}
+    flow_docs = {i: _FlowDoc(i, fm, body) for i, (fm, body) in docs.items()}
+    flows = flow_executor.flow_ids(flow_docs)
+    for i in flows:  # a flow in the dotted form is checked without `steps` data too, from its text
+        steps = flow_executor.steps_of(flow_docs[i])
+        if i not in steps_of and steps:   # a flow in either form: its text holds the steps
+            steps_of[i] = flow_numbers.as_data(steps, flows)
+    for i, (_, body) in docs.items():
+        for msg in step_citation_problems(i, body, steps_of, flow_executor.names_of(flow_docs)):
+            bad(f'{KB}/{i}.md', msg)
+
+
 COPYING_TITLE = 'Copying Agent E2'
 EMBEDDING_SUBSECTION = 'Cutting Agent E2 into skills and answer quality'  # R-E2-042 names the facts, not the heading's words
 
@@ -967,30 +1073,87 @@ def check_pillar_maps(docs, bad):
                 bad(f'{KB}/{i}.md', msg)
 
 
-def check_flows(docs, bad):
+class _FlowDoc:
+    """A knowledge file as the flow executor reads it, with its links kept."""
+    def __init__(self, i, fm, body):
+        self.id, self.meta, self.title = i, fm, body.lstrip().split('\n', 1)[0].lstrip('# ')
+        parts = [p.strip() for p in re.split(r'\n(?=## )', body.strip()) if p.strip()]
+        self.sections = [(p.split('\n', 1)[0].lstrip('# ').strip() if p.startswith('## ') else 'Intro', p) for p in parts]
+
+
+def check_flows(docs, bad, flag=lambda path, msg: None):
     """Flow files must parse into steps for the flow executor (harness/flow_executor.py); step references must exist."""
     import flow_executor
-
-    class _Doc:
-        def __init__(self, i, fm, body):
-            self.id, self.meta, self.title = i, fm, body.lstrip().split('\n', 1)[0].lstrip('# ')
-            parts = [p.strip() for p in re.split(r'\n(?=## )', body.strip()) if p.strip()]
-            self.sections = [(p.split('\n', 1)[0].lstrip('# ').strip() if p.startswith('## ') else 'Intro', p) for p in parts]
-    flow_docs = {i: _Doc(i, fm, body) for i, (fm, body) in docs.items()}
+    import flow_numbers
+    flow_docs = {i: _FlowDoc(i, fm, body) for i, (fm, body) in docs.items()}
     for i, msg in flow_executor.check(flow_docs):
         bad(f'{KB}/{i}.md', msg)
     import flow_steps
     ctx = flow_steps_context(docs)
+    ctx['phases'] = {i: [f'{n}. {name}' for n, name, _ in flow_executor.phases_of(flow_docs[i])] for i in flow_executor.flow_ids(flow_docs)}
+    for i in flow_steps.without_health_check(ctx['flows']):
+        bad(f'{KB}/{i}.md', 'the object has this slow flow and no performance health check (R-E2-088)')
     for i in flow_executor.flow_ids(flow_docs):
         meta = docs[i][0]
         if meta.get('steps') is not None:
             charts = [c for c in MERMAID_BLOCK.findall(docs[i][1]) if re.match(r'\s*(flowchart|graph)\b', c)]
-            edges, boxes = chart_edges(charts[0]) if charts else (set(), set())
+            if flow_executor.is_dotted(flow_executor.steps_of(flow_docs[i])) and charts:
+                chart = flow_numbers.Chart(charts[0])
+                edges, boxes = chart.step_edges(), chart.steps()
+            else:
+                edges, boxes = chart_edges(charts[0]) if charts else (set(), set())
             for msg in flow_steps.problems(i, meta, flow_executor.steps_of(flow_docs[i]), edges, boxes, ctx):
                 bad(f'{KB}/{i}.md', msg)
+            for msg in flow_steps.vm_slow_chart_problems(i, meta['steps'], charts[0] if charts else ''):
+                bad(f'{KB}/{i}.md', msg)
+    import pillar_map
+    pairs = {(r['from'], r['to']) for fm in ctx['level1'].values() for r in pillar_map.relationships(fm or {}).values()}
+    next_step = {i: step_after_parallel(docs[i][0], flow_executor.steps_of(flow_docs[i])) for i in flow_executor.flow_ids(flow_docs)}
     for i in flow_executor.flow_ids(flow_docs):
-        for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), set(flow_executor.flow_ids(flow_docs))):
+        for msg in flow_chart_problems(docs[i][1], flow_executor.steps_of(flow_docs[i]), flow_executor.names_of(flow_docs), i, flow_executor.phases_of(flow_docs[i])):
             bad(f'{KB}/{i}.md', msg)
+        if flow_executor.is_dotted(flow_executor.steps_of(flow_docs[i])):
+            charts = [c for c in MERMAID_BLOCK.findall(docs[i][1]) if re.match(r'\s*(flowchart|graph)\b', c)]
+            for msg in flow_numbers.relationship_problems(i, flow_numbers.Chart(charts[0]), pairs) if charts and ctx['level1'] else ():
+                bad(f'{KB}/{i}.md', msg)
+        for msg in flow_numbers.flags(flow_executor.steps_of(flow_docs[i])):
+            flag(f'{KB}/{i}.md', msg)
+        for msg in flow_steps.guest_os_reopen_problems(i, flow_executor.steps_of(flow_docs[i])):
+            bad(f'{KB}/{i}.md', msg)
+        for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs)), next_step):
+            bad(f'{KB}/{i}.md', msg)
+
+
+RETURN_LINE = re.compile(r'^Return to the parent flow: \[`([^`]+)`\]', re.M)
+CONTINUE_AT = re.compile(r'^Return to the parent flow: .*? Continue there at (.+?), the step after its parallel checks\.', re.M)
+
+
+def step_after_parallel(meta, steps_text):
+    """The name of the step that follows the problem group of a Level 2 flow, without its object types; None when the flow has no such group."""
+    if any('.' in k for k, _ in steps_text):  # the dotted form: the first step of the phase after the problem group
+        last = max((int(str(e['step']).split('.')[0]) for e in meta.get('steps') or [] if e.get('phase') == 'problem'), default=None)
+        text = dict(steps_text).get(f'{last + 1}.1') if last else None
+        return re.sub(r' \([^()]*\)\.$', '', text.split('\n')[0].strip()) if text else None
+    nexts = {str(t) for e in meta.get('steps') or [] if e.get('phase') == 'problem' for t in (e.get('then') or {}).values()}
+    text = dict(steps_text).get(nexts.pop()) if len(nexts) == 1 else None
+    return re.sub(r' \([^()]*\)\.$', '', text.split('\n')[0].strip()) if text else None
+
+
+def return_line_problems(flow_id, body, flows, next_step=None):
+    """A Level 3 flow (a technology flow named '<object> <technology> slow', under vsphere/technology/) ends with one line that returns
+    to its Level 2 flow, so the agent can follow back up (R-E2-068). The line names a Level 2 flow of an object type, not a drawn box.
+    `next_step` maps a Level 2 flow to the name of the step after its parallel group, which the line names as the step to continue with."""
+    if not (flow_id.startswith('vsphere/technology/') and flow_id.endswith('-slow')):
+        return []
+    found = RETURN_LINE.findall(body)
+    if len(found) != 1:
+        return [f'a Level 3 flow ends with one line "Return to the parent flow: [`<flow id>`](...)" (R-E2-068); found {len(found)}']
+    if found[0] not in flows or '/object-types/' not in found[0]:
+        return [f'the return line names {found[0]}, which is not a Level 2 flow of an object type']
+    want, at = (next_step or {}).get(found[0]), CONTINUE_AT.search(body)
+    if want and (not at or at.group(1) != want):
+        return [f'the return line continues at "{at.group(1) if at else "no step"}"; the step after the parallel checks of {found[0]} is "{want}"']
+    return []
 
 
 def flow_steps_context(docs):
@@ -1014,17 +1177,15 @@ MERMAID_BLOCK = re.compile(r'```mermaid\n(.*?)\n```', re.S)
 CHART_NODE = re.compile(r'([A-Za-z_]\w*)\s*(?:\(\[|\[\[|\[\(|\(\(|\{\{|\[|\{|\(|>)(.*?)(?:\]\)|\]\]|\)\]|\)\)|\}\}|\]|\}|\))\s*$')
 CHART_ARROW = re.compile(r'\s*(?:-->|-\.->|==>)\s*(?:\|[^|]*\|\s*)?')
 STEP_NODE = re.compile(r'^"?(\d+|[a-h])\.\s')
-STEP_BRANCH = re.compile(r'→\s*(?:go to\s+)?step\s+(\d+|[a-h])\b', re.I)
+STEP_BRANCH = re.compile(rf'→\s*(?:go to\s+)?step\s+({STEP_KEY})\b', re.I)
 
 
-def chart_edges(chart):
-    """Step-to-step edges of a Mermaid flowchart: {(from, to)}, step keys as text, and the set of step keys with a box.
-    A box is a step when its text starts with the step key ('1. ...', 'a. ...'). An arrow through boxes that are not steps
-    (another flow, a verdict) counts as an edge between the steps on either side."""
+def chart_graph(chart):
+    """(step key of each box that is a step, {box: boxes its arrows go to}) of a Mermaid flowchart, by box id."""
     key, succ = {}, {}
     for line in chart.split('\n')[1:]:
         line = line.strip()
-        if not line or line.startswith(('subgraph', 'end', '%%', 'classDef', 'class ', 'style', 'direction', 'linkStyle', 'click')):
+        if not line or line.startswith(('subgraph', 'end', '%%', 'classDef', 'class ', 'style', 'direction', 'linkStyle', 'click')) or '~~~' in line:
             continue
         groups = []
         for part in CHART_ARROW.split(line):
@@ -1043,6 +1204,14 @@ def chart_edges(chart):
         for a, b in zip(groups, groups[1:]):
             for x in a:
                 succ.setdefault(x, set()).update(b)
+    return key, succ
+
+
+def chart_edges(chart):
+    """Step-to-step edges of a Mermaid flowchart: {(from, to)}, step keys as text, and the set of step keys with a box.
+    A box is a step when its text starts with the step key ('1. ...', 'a. ...'). An arrow through boxes that are not steps
+    (another flow, a verdict) counts as an edge between the steps on either side."""
+    key, succ = chart_graph(chart)
     edges = set()
     for node, k in key.items():
         seen, todo = set(), list(succ.get(node, ()))
@@ -1062,12 +1231,17 @@ def chart_edges(chart):
 CHART_CLICK = re.compile(r'^\s*click\s+\w+\s+"[^"]*/ai-knowledge/([^"]+)\.md"', re.M)
 
 
-def flow_chart_problems(text, steps, flows=None):
+def flow_chart_problems(text, steps, flows=None, flow_id=None, phases=()):
     """A flow needs one Mermaid flowchart that matches its steps: a box per step, and the same branches. A step's branches
-    are its '→ step N'; a step with none ends the flow."""
+    are its '→ step N'; a step with none ends the flow. A flow in the dotted form has its own rules (flow_numbers.py)."""
     charts = [c for c in MERMAID_BLOCK.findall(text) if re.match(r'\s*(flowchart|graph)\b', c)]
     if not charts:
         return ['flow without a Mermaid flowchart: the chart is the master of the flow (project/knowledge-rules/flows.md)']
+    if any('.' in k for k, _ in steps):
+        import flow_numbers
+        m = FLOW_CHECKS.search(text)
+        checks = text[m.end():].split('\n## ', 1)[0] if m else ''
+        return flow_numbers.line_problems(checks) + flow_numbers.intro_problems(checks, {k for k, _ in steps}, flows or {}) + flow_numbers.problems(flow_id, charts[0], steps, list(phases), flows or {}) + flow_numbers.layout_problems(charts[0])
     edges, boxes = chart_edges(charts[0])
     keys = [k.lower() for k, _ in steps]
     out = []

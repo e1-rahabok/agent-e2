@@ -14,7 +14,7 @@
 - The VM and the Guest OS are separate realms ([`sp5-framework/concepts/realms-and-layers`](../concepts/realms-and-layers.md)): the VM is a virtual motherboard, and the hypervisor cannot see into the Guest OS that runs on it. So VM Performance (%) and Guest OS Performance (%) are two KPIs, not one.
 - Pros: the direction of troubleshooting is clear; each score is higher (a single number dilutes less).
 - Cons: twice the metrics; application teams see both as infrastructure and ask for one number.
-- For the application team the two are one entity: report the VM GOS KPI, the average of VM Performance (%) and Guest OS Performance (%).
+- For the application team the two are one entity: report the VM Guest OS KPI (VM GOS KPI), the average of VM Performance (%) and Guest OS Performance (%). The tier score of a business application averages it over the VMs of the tier ([`sp5-framework/performance/business-application-kpi`](business-application-kpi.md)).
 ![Guest OS and VM metrics used in the KPIs](images/guest-os-and-vm-performance-kpi-metrics.png)
 
 ## Metric qualification
@@ -60,6 +60,7 @@
 
 ## Scoring
 - Each metric maps to a score: green 100-75, yellow 75-50, orange 50-25, red 25-0.
+- A score exactly on a limit is in the worse band: 75 is yellow, 50 is orange, 25 is red. For Cluster Risk and Cluster Consumption, where higher is worse, the same rule gives 25 yellow, 50 orange and 75 red.
 - Five limits per metric: the values where the score is 100, 75, 50, 25 and 0. Inside a range the score falls in a straight line. Past the 0 limit it stays 0; before the best limit it stays 100. In the catalog each cell holds them as [best, green, yellow, orange, zero-at], the adapter's terms: a limit is where a colour band ends. Red is a range, not open ended: without the zero-at limit no score can be computed.
 - Direction: lower is better for most metrics (CPU Ready), so the limits go up. Higher is better for a few (Guest OS free memory), so the limits go down. One calculation handles both.
 - The best limit is not always 0. For ESXi CPU Imbalance it is 1, one running thread per running core, so every value up to 1 scores 100.

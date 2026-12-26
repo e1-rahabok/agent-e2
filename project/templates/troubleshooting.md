@@ -1,6 +1,6 @@
 # <Symptom: what is down or slow, on which object>
 
-<!-- A Level 2 flow of an object follows the standard of project/knowledge-rules/flow-standard.md: a Problem group of metric steps, then the causes with alerts first, then the same closing steps. -->
+<!-- A Level 2 flow of an object follows the standard of project/knowledge-rules/flow-standard.md, which owns the order of its steps. The same page states what an arrow and a step number mean, for Level 2 and Level 3. -->
 
 ## Symptom
 - What is observed, on which object. The known problem that starts it: a user complaint, an alert, or a failed health check step.
@@ -8,18 +8,49 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. <metric> above <threshold>?] -->|yes| S2[2. <next check>]
-  S1 -->|no| S4[4. <next check>]
+  subgraph Problem["1. Problem"]
+    S11["1.1 <metric>"]
+    S12["1.2 <metric>"]
+  end
+  subgraph Cause["2. Cause"]
+    S21["2.1 <setting>"]
+    S22["2.2 <metric>"]
+  end
+  S12 -->|above its limit| Cause
+  S22 -->|busy| S221["2.2.1 <follow-up>"]
 ```
 ![<what the author's diagram shows>](../../images/<name>.png)
 
-## Checks, in order
-1. <Metric> (<object>).
+## Checks
+Steps of one phase, such as 2.1 and 2.2, are independent: do them together. A longer number is a follow-up: 2.2.1 follows 2.2 only.
+
+### 1. Problem
+
+1.1 <Metric> (<object>).
    - Read <metric> in the slow period. The limit is the row <row> of <catalog file>.
-   - If <metric> is above the limit, → step 2.
-   - If <metric> is not above the limit, → step 4.
    - Reason: <why this step finds the cause>.
-2. Performance troubleshooting: contention first, then consumption, then context (the Triple See Method; context is typically configuration). Availability troubleshooting: the availability order of [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md).
+
+1.2 <Metric> (<object>).
+   - If <metric> is above the limit, → phase 2.
+   - If <metric> is not above the limit, <what that proves>.
+
+### 2. Cause
+Do this phase only when <name of step 1.2> is above its limit.
+
+2.1 <Setting> (<object>).
+   - Read <setting>.
+
+2.2 <Metric> (<object>).
+   - If <metric> is busy, → step 2.2.1.
+
+2.2.1 <Follow-up> (<object>).
+   - Do this step only when <name of step 2.2> is busy.
+
+<!-- Performance troubleshooting: contention first, then consumption, then context (the Triple See Method; context is typically configuration). Availability troubleshooting: the availability order of [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md). -->
+
+<!-- A Level 3 flow (a technology flow, <object> <technology> slow) ends with one line, after its last step:
+Return to the parent flow: [`<Level 2 flow id>`](<relative path>), the <Level 2 title> flow. Continue there at <step name>, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+No box in the chart, no Stop box (R-E2-068). -->
 
 ## Order rationale
 - <Reason for each step's position.>

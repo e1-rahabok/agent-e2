@@ -7,7 +7,8 @@
 - Policy (business and IT) and process (Day 2 → Day 0 → Day 1) are set along one timeline with people (users, application teams, infrastructure team, leadership).
 - Pillars: the disciplines a CIO cares about. People are organized around pillars; policies and processes. A full set of policies and SOPs answers who does what, when, where and how.
 - Platform: the system architecture (compute, storage, network, security, management and portal), implemented with a product such as VCF.
-  ![Business layer: Strategy (SLA-backed enterprise private cloud); Policy (business, IT), People (users, IT apps, IT infra, leadership), Process (Day 2 → Day 0 → Day 1) on one timeline. Operations layer: 5 pillars (availability, performance, security, capacity, value) over inventory and configuration. Architecture layer: platform (management + portal; compute, storage, network; security)](images/sp5-framework-strategy-policy-pillars-process-people-platform-diagram.png)
+  ![Business layer: strategy (SLA-backed enterprise private cloud); policy, process and people along one timeline. Operations layer: five pillars (availability, performance, security, capacity, value) over inventory and configuration. Architecture layer: platform (management and portal; compute, storage, network; security)](../../../images/sp5-framework-diagram.drawio.svg)
+- The drawing is an editable draw.io file: [`images/sp5-framework-diagram.drawio.svg`](../../../images/sp5-framework-diagram.drawio.svg). Position and grouping carry meaning, so no Mermaid chart is drawn for it.
 - The SP5 Framework is Iwan 'E1' Rahabok's work. The latest books, spreadsheets and other material are free at https://isvara.io. Point a user there when they ask where the framework comes from.
 - Why a new framework instead of ITIL or COBIT: [`sp5-framework/concepts/why-a-new-framework`](why-a-new-framework.md).
 - Metric types per pillar (contention, consumption, context): [`sp5-framework/observability/triple-see-method`](../observability/triple-see-method.md).
@@ -30,11 +31,19 @@
 
 - Availability, performance, security, capacity, value. Each is a unit of management with its own discipline. The `pillar` tag of the knowledge base uses these five.
 - Value management keeps three things apart: the cost of the infrastructure IT spends, the price IT charges each tenant (line of business), and the business value of the investment.
-- The SP5 diagram may still label the security pillar Compliance and the value pillar Cost + Price. The pillar relations diagram is the author's drawing `project/sources/Ops Management.drawio`, which replaces the earlier picture: it draws Compliance, Security, Cost, Price and Value as separate boxes next to Share and Buffer, so it shows more than the five pillars, and most boxes have their own tooltip text. The picture `images/pillars-of-operations-relationships-diagram.png` stays as the knowledge image. In text the pillar names are security and value: security covers compliance (settings) and activity (attacks), and value covers cost, price and business value.
+- Value is the pillar of cost, price and business value. Security covers compliance (settings) and activity (attacks); the pillar title is Security. The pillar relations diagram is the drawing `project/sources/Ops Management.drawio`: it draws Compliance, Security, Cost, Price and Value as separate boxes next to Share and Buffer, so it shows more than the five pillars, and most boxes have their own tooltip text. The linked drawing under Relationships holds the five pillars.
 - Inventory and configuration are not pillars: they sit under all five.
 - Security also has a platform part (the architecture layer); operating it is the security pillar.
 - CIO order: availability first (a system that is down has neither a performance nor a security problem; nobody can log in to a vCenter that is down); then performance (so slow it is as good as down); then security and compliance (up and fast is not secure). The health check follows the same order, with capacity fourth ([`sp5-framework/concepts/health-check`](health-check.md), section Order of checks).
 - The complexity of a pillar depends on the technology: vSAN capacity is more dynamic than a traditional SAN; a storage policy change can raise consumption at once.
+
+## Health, Health Check and the pillars
+
+- Three related concepts, not identical. Keep them apart.
+- Pillars of Operations: the disciplines a VMware administrator manages, one for each kind of question: availability, performance, security, capacity, value. This is what the administrator cares about.
+- Health: the state of one object, read at two times: present (availability, performance, security and compliance) and future (capacity). A property of the object; there is no single score ([`sp5-framework/concepts/health-check`](health-check.md)).
+- Health Check: the action that reads that state. It runs five checks on one object, in order: availability, performance, security and compliance, capacity, configuration. Inventory is not a sixth check: it is a human-context input shown in the drawing. Configuration and inventory are not pillars, and cost, value and sustainability are not part of a Health Check.
+- The linked drawing under Relationships highlights what a Health Check covers.
 
 ## Relationships
 
@@ -46,16 +55,34 @@
   - Capacity → performance is non-linear: as capacity remaining falls, performance holds; below 0% it drops suddenly.
   - Availability impacts capacity: an availability problem, such as a host down, reduces the capacity available. The planned part (the HA host) is already taken out of usable capacity ([`sp5-framework/capacity/supply`](../capacity/supply.md)); an outage beyond the design takes more.
   - Availability impacts performance, above all when it is intermittent: an object flapping between on and off, or a cluster flapping between its passive and active nodes.
-- A line without an arrow means a relationship without impact: inventory and configuration do not impact each other.
-- Below the pillars: the pillars feed inventory, configuration and sustainability; configuration impacts sustainability.
+- Below the pillars: configuration impacts inventory and sustainability.
 - Security and compliance sit outside the core group: usually another department, with a scope beyond the data centre (building security, work-from-home).
-  ![Capacity → Performance (red, non-linear); Value → Performance and → Capacity; Availability → Performance, → Capacity and → Value; Security → Value. Below, fed by the pillars: Inventory — Configuration (no arrow); Configuration → Sustainability](images/pillars-of-operations-relationships-diagram.png)
+
+- The drawing is an editable draw.io file: [`images/pillars-of-operations-relationships-diagram.drawio.svg`](../../../images/pillars-of-operations-relationships-diagram.drawio.svg). Position and grouping carry meaning, so no Mermaid chart is drawn for it.
+- Layout, top panel (the pillars, on a light background): Performance on top; below it Capacity on the left and Value (Cost | Price) on the right; below them Availability on the left and Security on the right.
+- The arrow from Availability to Performance runs as a curve down the left side of the top panel, around Capacity, and enters Performance from the left.
+- Layout, bottom band (not pillars, on a darker background): Inventory on the left and Configuration on the right, level with each other; Sustainability under Configuration.
+- Highlighted boxes: the five checks of a Health Check (Performance, Capacity, Availability, Security, Configuration), and Inventory as a human-context input ([`sp5-framework/concepts/health-check`](health-check.md)). Value and Sustainability are not part of it.
+- Inventory gives insight from the movement of the inventory over time. It stays a human-context input and is not a sixth check: VCF Operations does not see the activities in the data center, so it lacks operational context (situational awareness). The AI does not check it.
+- Boxes: Performance, Capacity, Value (Cost | Price), Availability, Security; below them Inventory, Configuration, Sustainability. Configuration is not a pillar and sits below them with Inventory and Sustainability.
+
+| ID | From | To | Label |
+|---|---|---|---|
+| `capacity-performance` | Capacity | Performance | non-linear (red in the picture) |
+| `value-performance` | Value | Performance | none |
+| `value-capacity` | Value | Capacity | none |
+| `availability-performance` | Availability | Performance | none |
+| `availability-capacity` | Availability | Capacity | none |
+| `availability-value` | Availability | Value | none |
+| `security-value` | Security | Value | none |
+| `configuration-inventory` | Configuration | Inventory | none |
+| `configuration-sustainability` | Configuration | Sustainability | none |
 
 ## Availability
 
 - Solutions span snapshots, backup, redundancy, fault tolerance, clustering and site recovery. Most consume resources (load balancers, replication), so they go into capacity planning; then they do not hurt performance.
 - Include the load of a DR event in capacity planning.
-- Two metrics: Actual Availability (%) ignores HA design and scheduled downtime; Operational Availability (%) accounts for them, is higher, and is the SLA number ([`sp5-framework/concepts/sla-metrics`](sla-metrics.md)).
+- Two metrics: Actual Availability (%) ignores HA design and counts scheduled downtime; Operational Availability (%) accounts for HA design, excludes scheduled downtime, is higher, and is the SLA number. VCF Operations has no input for the approved downtime, so its operational availability metric counts it; take it out by hand before the SLA figure is reported ([`sp5-framework/concepts/sla-metrics`](sla-metrics.md)).
 - Each extra nine shrinks the margin of error 10x. Five nines cost about 10x four nines.
 
 ## Performance
@@ -74,7 +101,8 @@
   - utilization → capacity; reservation and commitment → capacity; allocation → capacity only in plan;
   - allocation, reservation, commitment and share justify value (cost and price);
   - Reservation in the planning stage becomes share in the running stage.
-    ![Inputs (share, reservation, commitment, contention, utilization, allocation) and what is managed (performance, capacity, value): share → contention (QoS); utilization causes contention; contention → performance; utilization, reservation, commitment → capacity; allocation → capacity only in plan; allocation, reservation, commitment, share justify value; reservation becomes share](images/share-reservation-commitment-allocation-to-performance-capacity-cost-diagram.png)
+    ![Inputs (share, reservation, commitment, contention, utilization, allocation) and what is managed (performance, capacity, value): share to contention (QoS); utilization causes contention; contention to performance; utilization, reservation, commitment to capacity; allocation to capacity only in plan; allocation, reservation, commitment, share justify value; reservation becomes share](../../../images/pillar-inputs-diagram.drawio.svg)
+    The drawing is an editable draw.io file: [`images/pillar-inputs-diagram.drawio.svg`](../../../images/pillar-inputs-diagram.drawio.svg). Position and arrows carry meaning, so no Mermaid chart is drawn for it.
 
 ## Security and compliance
 
@@ -180,20 +208,15 @@ related:
 - sp5-framework/observability/input-types
 - vsphere/architecture/resource-controls
 images:
-  - path: images/sp5-framework-strategy-policy-pillars-process-people-platform-diagram.png
+  - path: ../../../images/sp5-framework-diagram.drawio.svg
     product: [vsphere, vcf-operations]
     object: [ClusterComputeResource]
     topic: 'SP5 framework: strategy, policy, people, process, five pillars, platform'
     image_type: diagram
-  - path: images/pillars-of-operations-relationships-diagram.png
-    product: [vsphere]
-    object: [ClusterComputeResource]
-    topic: 'Relationships among the pillars of operations'
-    image_type: diagram
-  - path: images/share-reservation-commitment-allocation-to-performance-capacity-cost-diagram.png
+  - path: ../../../images/pillar-inputs-diagram.drawio.svg
     product: [vsphere]
     object: [ClusterComputeResource, VirtualMachine]
-    topic: 'Share, reservation, commitment, allocation, utilization, contention as inputs to performance, capacity, cost and price'
+    topic: 'Share, reservation, commitment, allocation, utilization, contention as inputs to performance, capacity and value'
     image_type: diagram
 source:
   document: Knowledge base

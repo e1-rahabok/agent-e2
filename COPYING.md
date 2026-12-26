@@ -71,26 +71,26 @@ else:
 - Keep [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Cutting Agent E2 into skills and answer quality
-- Measured at commit 685bf5c with `python3 project/tools/flow_closure.py --table --commit 685bf5c`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
+- Measured at commit eb9296b with `python3 project/tools/flow_closure.py --table --commit eb9296b`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
 
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 312 |
-| flow files | 39 |
-| files each flow reaches, all links, fewest | 302 |
-| files each flow reaches, all links, most | 303 |
-| files all flows reach together, all links | 304 |
-| flows in the largest group with the same mechanism-link block | 22 |
-| files in that block | 197 |
-| flows that reach at least one file of that block | 38 |
-| core files under 10 or more flows, mechanism links | 197 |
-| most flows that reach one file, mechanism links | 35 |
+| knowledge files | 328 |
+| flow files | 49 |
+| files each flow reaches, all links, fewest | 319 |
+| files each flow reaches, all links, most | 320 |
+| files all flows reach together, all links | 320 |
+| flows in the largest group with the same mechanism-link block | 26 |
+| files in that block | 201 |
+| flows that reach at least one file of that block | 48 |
+| core files under 10 or more flows, mechanism links | 202 |
+| most flows that reach one file, mechanism links | 45 |
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
-| flow files that name a threshold id | 3 |
-| flow files that name a metric key | 26 |
+| flow files that name a threshold id | 12 |
+| flow files that name a metric key | 34 |
 <!-- flow_closure:end -->
 
 - What a cut into one skill for each flow meets, by the measure in the table:

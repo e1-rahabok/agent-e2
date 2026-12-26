@@ -29,11 +29,36 @@ OBJECT_WORDS = (
     ('ResourcePool', r'\bresource pools?\b'),
     ('guest', r'\b(guest( os)?|windows|linux|perfmon|task manager|iostat|vmstat|/proc)\b'),
 )
+# Objects with a health check that OBJECT_WORDS does not tell apart: only the choice of a health check uses them (R-E2-088).
+HEALTH_OBJECT_WORDS = (
+    ('StoragePod', r'\bdatastore clusters?\b'),
+    ('DistributedVirtualPortgroup', r'\b(distributed )?port ?groups?\b'),
+    ('VmwareDistributedVirtualSwitch', r'\b((distributed|virtual) (virtual )?switch(es)?|dvswitch(es)?|dvs|vds)\b'),
+    ('Windows', r'\bwindows\b(?! of time)'),
+    ('Linux', r'\blinux\b'),
+)
 OBJECT_PREFIX = re.compile(r'^(VM|ESXi|Guest OS|Cluster|Datastore|Resource pool|Host)\s+', re.I)
 COUNTER_KEY = re.compile(r'\b([a-z]+\.[a-zA-Z]+(?:\.[a-zA-Z]+)?)\b')
 TROUBLESHOOT = re.compile(r'\b(slow|troubleshoot\w*|what (do|should|would) (you|i|we) check|root cause|cause[sd]?|why (is|are|does|do)|'
                           r'complain\w*|drops?|dropped|fail\w*|spike\w*|high|degrad\w*)\b', re.I)  # the troubleshooting words: flow tier without a case
 HEALTH_CHECK = re.compile(r'\bhealth[- ]?checks?\b', re.I)  # a question that runs a health check reads the health-check flow first
+HEALTH_CHECK_OF = re.compile(r'\bhealth[- ]?checks? (?:of|on|for) ([^.?!,]*)', re.I)
+HEALTHY = re.compile(r'(?<!\ba )\b(un)?healthy\b|\bhealth of\b|\bperformance health\b', re.I)  # it asks if an object is healthy (R-E2-087); "on a healthy host" does not
+PREVENT = re.compile(r"\b(prevent\w*|avoid|before (it|they|the \w+|users?|anyone) (\w+ )?(slows?|gets?|becomes?|complains?|notices?)|(can|could|will|may|might) ([\w-]+ ){0,8}slow)\b", re.I)
+SLOWNESS = re.compile(r'\b(slow\w*|performance|contention|bottleneck\w*)\b', re.I)
+# A complaint, or an object that is slow now or was slow. It wins over the words above, and over a named health check.
+COMPLAINT = re.compile(r"\b(complain\w*|sluggish|lag|lags|laggy|lagging|unresponsive|not respond\w*|hangs?|hanging|freez\w+|frozen|stutter\w*|(time|times|timed|timing) out|takes? (too|very|so) long|"
+                       r"(is|are|was|were|been|feels?|runs?|running|still) (\w+ )?(slow|slower))\b", re.I)
+PROBLEM = re.compile(r'\b(why|root cause|troubleshoot\w*|what caused)\b', re.I)  # it wins over the words above, and not over a named health check
+NO_COMPLAINT = re.compile(r'\b(nobody|no ?one|no users?|without|not) (\w+ )?complain\w*', re.I)
+# "Is this Ready of 8% healthy?" asks what a reading means, and "which counter shows ..." asks for a counter: neither asks for a health check.
+READING = (r'(?:balloon\w*|swap\w*|compress\w*|ready|co-?stop|contention|latency|usage|utili[sz]ation|iops|throughput|drops?|dropped|consum\w+|queue|overlap|overcommit\w*|'
+           r'ratio|counters?|metrics?|values?|readings?|levels?|percentage)')
+READING_ASK = re.compile(rf'\b(which|what) ([\w-]+ ){{0,3}}{READING}\b|\b(is|are) [^.?!]*\b{READING}\b[^.?!]*\bhealthy\b', re.I)
+NUMBER = re.compile(r'\b\d[\d.,]*\s?(%|ms\b|us\b|[KMG]Bps\b|IOPS\b)', re.I)
+THIS_HEALTHY = re.compile(r'\b(is|are) (this|that|it|these|those)( value| number)? (un)?healthy\b', re.I)
+PERFORMANCE_CHECK = re.compile(r'\bperformance health\b|\bhealth[- ]?checks? [^.?!]*\bfor performance\b|\bhealth[- ]?checks? (of|for|on|about) (the |its )?performance\b', re.I)  # a named health check, of performance only
+PERFORMANCE_HEALTH = '-performance-health-check'
 
 
 def _tok(text):
@@ -162,6 +187,79 @@ def search_text(question):
     return TABLE_BLOCK.sub(lambda m: m.group(1), question)
 
 
+def _asks(question):
+    """(sentences that name a health check, the text that asks). The text that asks is every sentence with a question mark, and the whole of
+    a request of one or two sentences: a long prompt uses the same words in its facts and its options."""
+    sentences = [x for x in re.split(r'(?<=[.?!])\s+|\n+', question) if x.strip()]
+    asks = sentences if len(sentences) <= 2 else [x for x in sentences if x.rstrip().endswith('?')]
+    return [x for x in sentences if HEALTH_CHECK.search(x)], ' '.join(asks)
+
+
+def _first_object(text):
+    """The object that a text names first, or None. A VM folder is an object of its own, and so are Windows and Linux: "the Windows guest OS"."""
+    folder = re.search(r'\bfolders?\b', text, re.I)
+    if folder and not re.search(r'\bvm\b.{0,20}\bin (the |a )?folder', text, re.I):
+        return 'Folder'
+    found = [(m.start(), o) for o, p in HEALTH_OBJECT_WORDS + OBJECT_WORDS for m in [re.search(p, text, re.I)] if m]
+    first = min(found, key=lambda x: x[0])[1] if found else None   # of two at one place, the first of the lists: Windows before guest
+    if first == 'guest':   # "the guest OS runs Linux"
+        return next((o for o in ('Windows', 'Linux') if re.search(rf'\b{o}\b', text, re.I)), first)
+    return first
+
+
+def _object_of(doc):
+    """The object of a health check file, in the words of _first_object. A file of the Guest OS has no vCenter object: its name says which."""
+    for name, word in (('Windows', '/ms-windows-'), ('Linux', '/linux-')):
+        if word in doc.id:
+            return name
+    return (doc.meta.get('object') or [None])[0]
+
+
+def flow_kind_of(question):
+    """The kind of flow a question asks for when no case names it, or None (R-E2-087). A named health check is one, unless its own sentence
+    tells of a complaint. The words healthy and prevent count in the text that asks. A question if a reading is healthy asks what the
+    number means, so it is no health check. A question that tells of a problem is troubleshooting,
+    also when it holds them."""
+    named, asks = _asks(question)
+    if named and not all(COMPLAINT.search(x) for x in named):
+        return 'health-check'
+    told = NO_COMPLAINT.sub(' ', PREVENT.sub(' ', question))   # "before users complain" and "nobody complains" tell of no problem
+    about_a_reading = READING_ASK.search(asks) or (THIS_HEALTHY.search(asks) and NUMBER.search(question))
+    if (HEALTHY.search(asks) and not about_a_reading) or (PREVENT.search(asks) and SLOWNESS.search(asks)):
+        return 'troubleshooting' if COMPLAINT.search(told) or PROBLEM.search(told) else 'health-check'
+    return 'troubleshooting' if TROUBLESHOOT.search(question) else None
+
+
+def best_flow(retriever, question, kind):
+    """[the best flow file of one kind]. An object has a health check with five checks and a performance health check, which share most
+    words. So search picks the object, by either file, and the question picks the file: performance, or the five checks."""
+    docs = retriever.docs
+    health = kind == 'health-check'
+    found = [h['id'] for h in retriever.search(search_text(question), filters={'retriever_guide': kind}, k=len(docs) if health else 2, min_hits=1)
+             if docs.get(h['id']) and docs[h['id']].meta.get('retriever_guide') == kind]
+    if not health or not found:
+        return found[:1]
+    checks, asks = _asks(question)
+    of = ' '.join(HEALTH_CHECK_OF.findall(' '.join(checks)))   # "the 12 VMs and the health check of this cluster": the cluster
+    main = _first_object(of) or _first_object(' '.join(checks) or asks) or _first_object(question)   # "the datastore of VM db01": the check is about the datastore
+    best = next((i for i in found if _object_of(docs[i]) == main), None)
+    if best is None and main:
+        return []   # no health check of that object exists, and the one of another object misleads
+    best = best or found[0]
+    five = best if not best.endswith(PERFORMANCE_HEALTH) else best.replace(PERFORMANCE_HEALTH, '-health-check')
+    performance = five.replace('-health-check', PERFORMANCE_HEALTH)
+    asked = PERFORMANCE_CHECK.search(' '.join(checks)) if checks else SLOWNESS.search(asks) or PREVENT.search(asks)
+    wanted = (performance, five) if asked else (five, performance)
+    return [i for i in wanted if i in docs][:1]
+
+
+def _search(retriever, query, k):
+    """The k best files for a query, without the performance health checks. They share their words with the slow flows and the metric files,
+    and would take the place of a file that explains. A question about health gets the one it needs from best_flow."""
+    wide = retriever.search(query, k=k + sum(i.endswith(PERFORMANCE_HEALTH) for i in retriever.docs))
+    return [h for h in wide if not h['id'].endswith(PERFORMANCE_HEALTH)][:k]
+
+
 def plan(retriever, question, cfg, case=None):
     """Ordered tiers of file ids for one question. case: the model's reading (case_reading.py, stage 1) or None.
     Returns (tiers, matched term rows, search hits)."""
@@ -169,16 +267,15 @@ def plan(retriever, question, cfg, case=None):
     matched = user_terms.match(question) if cfg.get('term_map', True) else []
     if cfg.get('term_map', True):
         matched += user_terms.case_labels(case, matched)   # a product label the case read from a screenshot (Q-E2-208)
-    hits = retriever.search(user_terms.query(search_text(question), matched), k=cfg.get('search_k', 6))
+    hits = _search(retriever, user_terms.query(search_text(question), matched), cfg.get('search_k', 6))
     top = [h['id'] for h in hits]
     tiers = {'flow': [], 'named': [], 'search': top[:3], 'mechanism': [], 'claims': [], 'search_rest': top[3:], 'more': []}
     kind = (case or {}).get('kind')
     flow_kind = kind if kind in FLOW_KINDS else None
     if not flow_kind and kind in (None, ''):
-        flow_kind = 'health-check' if HEALTH_CHECK.search(question) else 'troubleshooting' if TROUBLESHOOT.search(question) else None
+        flow_kind = flow_kind_of(question)
     if flow_kind:
-        tiers['flow'] = [h['id'] for h in retriever.search(search_text(question), filters={'retriever_guide': flow_kind}, k=2, min_hits=1)
-                         if docs.get(h['id']) and docs[h['id']].meta.get('retriever_guide') == flow_kind][:1]
+        tiers['flow'] = best_flow(retriever, question, flow_kind)
     # Named files in order of strength: term-map rows, then names of two or more words, hyphenated names and counter
     # keys, then the case's metrics, then files named by one plain word of their title (Latency, Wait, Disk), of which
     # 9% were needed (retrieval check 2026-11-15). Only the first plan_named_whole files are read whole.
@@ -194,7 +291,7 @@ def plan(retriever, question, cfg, case=None):
             found.append(c.strip())   # an open question: the parts the model read; options are taken from the text
     for c in found[:cfg.get('plan_claims_max', 10)]:
         q = c if len(c.split()) >= 8 or not stem else f'{stem} {c}'
-        ids = [h['id'] for h in retriever.search(q, k=2)]
+        ids = [h['id'] for h in _search(retriever, q, 2)]
         tiers['claims'] += ids[:1]
         second += ids[1:2]
     base = tiers['named'] + top[:2] + tiers['flow']   # a flow's internal_derive lists the files its steps read; after the named files'
@@ -253,6 +350,7 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
                 if t in WHOLE and not (t == 'named' and named_whole is not None and n > named_whole):
                     whole.add(i)
     budget, parts, used = budget or cfg['context_tokens'], [], []
+    budget_total = budget
     notes = user_terms.block(matched)
     if notes:
         parts.append(notes)
@@ -279,7 +377,11 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
     for t in ORDER:
         for i in tiers[t]:
             tier_of.setdefault(i, t)
-    return '\n\n'.join(parts), used, hits, {i: tier_of.get(i) for i in used}
+    text = '\n\n'.join(parts)
+    limit = (budget_total) * 4   # the budget in characters: rounding of each block must not add up past it
+    if len(text) // 4 > budget_total:
+        text = text[:limit]
+    return text, used, hits, {i: tier_of.get(i) for i in used}
 
 
 def coverage(tiers):

@@ -20,7 +20,7 @@
 
 - Capacity: Cluster Risk (%) is the leading indicator for both pillars ([`vsphere/object-types/cluster/models/cluster-risk`](../../vsphere/object-types/cluster/models/cluster-risk.md)). Capacity reads Cluster Performance (%) to close a cluster; the KPI design stays here.
 - Availability first: a system that is down has no performance problem. Unreachable or failing is down: the availability process, not a slow flow. Errors and drops are contention metrics with an availability impact ([`sp5-framework/observability/triple-see-method`](../observability/triple-see-method.md)).
-- Configuration is a drill-down under every pillar, not a pillar: a limit or an outdated version causes contention that load does not explain.
+- Configuration is the fifth check of a health check: a limit or an outdated version causes contention that load does not explain.
 - Value: one set of KPI levels for every class. A Gold VM scores higher because its design causes less contention, not because its target is lower. Performance has no SLA ([`sp5-framework/performance/kpi-vs-sla`](kpi-vs-sla.md)).
 - The Guest OS is a separate realm. Slowness inside Windows or Linux is not VM or host health; it has its own KPI and flows ([`sp5-framework/concepts/realms-and-layers`](../concepts/realms-and-layers.md)).
 
@@ -33,7 +33,7 @@
 ## KPIs
 | Layer | Object | KPI | How it reads its consumers | File |
 |---|---|---|---|---|
-| Business | Application | Business application KPI | Tier: average of members; application: worst tier | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
+| Business | Application | Business application KPI | Tier: average of its members, the VM Guest OS KPI for a VM; application: worst of its Kubernetes namespaces and VM tiers | [`sp5-framework/performance/business-application-kpi`](business-application-kpi.md) |
 | Guest OS | Windows, Linux | Guest OS Performance (%) | One operating system | [`guest-os/system/guest-os-performance`](../../guest-os/system/guest-os-performance.md) |
 | Consumer | VM | VM Performance (%) | One virtual motherboard | [`vsphere/object-types/vm/vm-performance`](../../vsphere/object-types/vm/vm-performance.md) |
 | Provider | ESXi host | ESXi Performance (%) | Worst VM and 90th percentile; host bad packets | [`vsphere/object-types/esxi/esxi-performance`](../../vsphere/object-types/esxi/esxi-performance.md) |
@@ -49,8 +49,8 @@
 |---|---|
 | Users say the VM is slow | [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md) |
 | Windows or Linux is slow | [`guest-os/system/troubleshooting/ms-windows-slow`](../../guest-os/system/troubleshooting/ms-windows-slow.md), [`guest-os/system/troubleshooting/linux-os-slow`](../../guest-os/system/troubleshooting/linux-os-slow.md) |
-| VM Performance (%) yellow or worse | [`vsphere/object-types/vm/vm-health-check`](../../vsphere/object-types/vm/vm-health-check.md), steps 2-6 |
-| ESXi Performance (%) yellow or worse | [`vsphere/object-types/esxi/esxi-health-check`](../../vsphere/object-types/esxi/esxi-health-check.md), step 3 |
+| VM Performance (%) yellow or worse | [`vsphere/object-types/vm/vm-health-check`](../../vsphere/object-types/vm/vm-health-check.md), step 2 |
+| ESXi Performance (%) yellow or worse | [`vsphere/object-types/esxi/esxi-health-check`](../../vsphere/object-types/esxi/esxi-health-check.md), step 2 |
 | Cluster Performance (%) yellow or worse | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
 | A VM gets less than it demands in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
 | CPU Ready, Co-stop or Contention high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |

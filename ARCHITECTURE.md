@@ -143,7 +143,7 @@ Boxes, nested as drawn:
   - n34 **2 Plan: reading_plan.reading_set**: code only; same question, same set T1 Flow: best file of the case kind, filter retriever_guide; whole T2 Named: term rows, titles, counter keys, case metrics; first 3 whole T3 Search: hits 1-3, whole (k 10) T4 Mechanism: same_name and internal_derive (8) of named, top 2 hits and the flow T5 Claims: one search per option, at most 20 T6 Rest: hits 4-10, 2nd claim hit, related: 4 out + 4 back Pack 32K in tier order: term notes, catalog facts, then files whole or best sections, 400 tokens each
   - n35 **3 Compute (exact)**: computed_facts.compute, before the model reads: counter in ms + chart interval (20 s, 300 s, 1,800 s, 7,200 s, 1 day) + vCPUs: % of one vCPU and % per vCPU, with source reading_plan.coverage: weak when no flow and no named file to build: flow path, band verdict, capacity plan
   - n36 **4 Ask? (kind chat)**: allowed when the case has a missing fact or a premise, or a premise term row hits yes: prompt chat, model may reply CLARIFY: no: prompt chat_final choice, open: never ask
-  - n37 **Prompt**: answer_prompts.py: rules by kind + ANSWER_RULES + OPEN_SHAPE (open kinds) + LABEL_ORDER (label hit) + up-front block user: case JSON, Computed (exact), coverage note, Knowledge base: reading set, web block (untrusted), question + images (chat_ messages.py); over_window: flag > 128K
+  - n37 **Prompt**: answer_prompts.py: rules by kind + ANSWER_RULES + OPEN_SHAPE (open kinds) + FLOW_STEPS (a flow read) + LABEL_ORDER (label hit) + up-front block user: case JSON, Computed (exact), coverage note, Knowledge base: reading set, web block (untrusted), question + images (chat_ messages.py); over_window: flag > 128K
   - n38 **5 Answer**: answer_writing.py card sampling, 4,000 tokens max ANSWER + REASON, a file id per claim; knowledge base first, it wins on conflict
   - n39 **6 Check**: answer_followup.gaps: names a metric file not in the reading set: add its best sections (reading_plan.sections_of, at most 2 files), answer again answer_check.check (kind choice): a hard issue gets one repair turn grounding: numbers and file ids
   - n40 **answer_modes.converse**: turn 1: kind chat turn 3: question + asked + reply, kind chat_final answer_modes.answer( agent-e2), kind: choice, open, chat, chat_final
@@ -369,11 +369,11 @@ Each mechanism below addresses one failure of a small model. None needs the Inte
 - Retrieve the matching flow file first: the object's health check, the troubleshooting flow for the symptom, or the decision tree for the question. Retrieve its `internal_derive` metric files with it.
 - Follow the numbered steps in `## Checks, in order`, starting at step 1. Do not skip to a later step.
 - At each step, name the metric and object, compare the value with the stated threshold, and take the branch the step gives. Still to build: the comparison and the branch as code (executable steps), with the model then explaining the path.
-- The Mermaid chart is not in the model's text (Ingest, step 3); the numbered steps are the flow. A reviewer checks that the chart and the steps agree.
+- The numbered steps are the flow. A reviewer checks that the chart and the steps agree (what the model reads: Ingest, step 3).
 - When the user has given a value, apply it to the step. When not, ask for that metric's value, or state both branches.
 - Stop at the step that gives a conclusion, and state the path taken: step numbers, values, thresholds and their sources.
 - When no flow matches, say so, then answer from the metric and concept files. Do not invent a flow or a threshold.
-- Troubleshooting follows the check order of [`project/knowledge-rules/flows.md`](project/knowledge-rules/flows.md), unless the file states another order. (The order has one place; it was restated here without configuration.)
+- The performance troubleshooting flows follow the step order of [`project/knowledge-rules/flow-standard.md`](project/knowledge-rules/flow-standard.md). Other troubleshooting follows the check order of [`project/knowledge-rules/flows.md`](project/knowledge-rules/flows.md), unless the file states another order. (The order has one place; it was restated here without configuration.)
 
 ### Trace
 Recorded for every answer in the benchmark (`traces.jsonl`). The service stores nothing: it returns the files read, the computed lines, the topic decision, the shape, the model and the knowledge commit, and an answer log at a site is the caller's to keep.

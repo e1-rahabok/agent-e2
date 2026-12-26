@@ -76,6 +76,15 @@ flowchart TD
   classDef blue fill:#e3edf9,stroke:#2a62b0,stroke-width:2px,color:#10264a
   classDef note fill:none,stroke:none,color:#222222
   linkStyle 2,7,15,19 stroke:#c62828,stroke-width:2.5px,color:#c62828
+  click cluster "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
+  click esxi "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
+  click rp "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
+  click vm "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click ds "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
+  click pg "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
+  click dvs "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
+  click folder "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md" "VM folder is slow" _blank
+  click gos "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/performance/performance-level-1.md#next-flow-of-each-box" "Windows is slow or Linux is slow" _blank
 ```
 
 ## Relationships
@@ -123,7 +132,7 @@ The chart boxes show only the object name. Everything else about an object is in
 | Resource pool | ResourcePool | Spans the hosts of its VMs; limits and shares starve VMs while room is left |
 | VM (virtual motherboard) | VirtualMachine | Contention of vCPU, memory, disk and network |
 | Guest OS | Windows or Linux | Slow inside the OS, or caused by the VM |
-| Business Application | Business application | Tier score is the average of its members; the application score is the worst tier |
+| Business Application | Business application | Tier score is the average of its members, the VM Guest OS KPI for a VM; the application score is the worst of its Kubernetes namespaces and VM tiers |
 | Datastore | Datastore | Parent with an engine: the file system is passive, the engine is the array behind a LUN, or vSAN on its ESXi hosts; disk latency reaches the VM |
 | Datastore cluster | StoragePod | In the model, no line yet: vSAN is the priority for VMware Cloud Foundation |
 | Port group | DistributedVirtualPortgroup | Spans the hosts of its VMs; Rx drops have their own flow |
@@ -149,7 +158,7 @@ The chart boxes show only the object name. Everything else about an object is in
 | Applications | No score yet | none yet |
 
 ## Next flow of each box
-- Each box with a Level 2 flow opens it. A box with no Level 2 flow stays plain.
+- In the chart, a click on a box with one Level 2 flow opens that flow. A click on the Guest OS box opens this section, because a box holds one link and Guest OS has two flows. A box with no Level 2 flow stays plain.
 - Cluster: [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md).
 - ESXi host: [`vsphere/object-types/esxi/esxi-slow`](../../vsphere/object-types/esxi/esxi-slow.md).
 - Resource pool: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../vsphere/object-types/resource-pool/resource-pool-slow.md).

@@ -11,13 +11,12 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Availability: future] --> S2[2. VM Performance green?]
-  S2 -->|no| P["Read the sub-metrics in the VM Performance file"]
-  P --> S3[3. Configuration]
-  S2 -->|yes| S3
-  S3 --> S4[4. Capacity: sizing]
-  S4 -.->|oversized| D4["Downsizing a large, idle VM"]
-  click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
+  S1[1. Availability Check] --> S2[2. Performance Check]
+  S2 --> S3[3. Security and Compliance Check]
+  S3 --> S4[4. Capacity Check]
+  S4 --> S5[5. Configuration Check]
+  S2 -->|performance| P2["VM: performance health check"]
+  click P2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md" "VM: performance health check" _blank
 ```
 
 ## Principle
@@ -27,22 +26,19 @@ flowchart TD
 - The VM is the virtual motherboard. Run queue, page-outs and disk queue inside the guest belong to the Guest OS layer. See [`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md).
 
 ## Checks, in order
-Order: availability, performance, security, capacity; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
-1. Availability (VirtualMachine). Future, after 1.0: VM down, restarted by HA, unresponsive; mostly from logs and events. State what was not checked. → step 2.
-2. Performance: VM Performance (%) (VirtualMachine). Combines the VM contention metrics into one KPI with colour bands. Start here at scale ([`vsphere/object-types/vm/vm-performance`](vm-performance.md)). Green → step 3. Yellow or worse → read the sub-metrics in the reading order of that file (section Reading order when the score is not green): CPU, memory, storage and network contention, then consumption → [`vsphere/object-types/vm/vm-performance`](vm-performance.md). → step 3.
-3. Configuration (VirtualMachine). [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md). Also the drill-down when an earlier step failed: a configuration issue can cause an availability, performance or security problem, and known bugs are mostly configuration (older version, incompatible settings). Limits, shares and reservations explain contention the host does not cause ([`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md)). vMotion stun time: [`vsphere/object-types/vm/vmotion`](vmotion.md). → step 4.
-4. Capacity: sizing (VirtualMachine). Consumption sizes the VM; waste is read here:
-   - CPU: Run, Usage, Demand. Usage includes Turbo; compare with Run before upsizing ([`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../../technology/cpu/metrics/comparisons/consumption-metrics.md)). Oversized → [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md).
-   - Memory: VM Memory Consumed is the VM's footprint on ESXi, not the Guest OS need ([`vsphere/technology/memory/metrics/virtual-motherboard/consumed`](../../technology/memory/metrics/virtual-motherboard/consumed.md)); size the VM's memory from Guest OS metrics ([`guest-os/system/guest-os-sizing`](../../../guest-os/system/guest-os-sizing.md)).
-   - Storage: IOPS and throughput ([`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../../technology/storage/metrics/virtual-motherboard/iops.md)). Network: throughput ([`vsphere/technology/network/metrics/virtual-motherboard/throughput`](../../technology/network/metrics/virtual-motherboard/throughput.md)).
-   - Idle VM: [`vsphere/technology/cpu/metrics/virtual-motherboard/idle-vm`](../../technology/cpu/metrics/virtual-motherboard/idle-vm.md).
-- Not checked in 1.0: security and compliance (future phase).
+Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
+1. Availability (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-availability`](vm-availability.md). → step 2.
+2. Performance (VirtualMachine). Run the performance health check → [`vsphere/object-types/vm/vm-performance-health-check`](vm-performance-health-check.md). It first rules out a problem with VM Performance (%), the contention of each technology and the alerts, and opens the VM slow flow when one is not green. Then it reads the early signs, the settings, the vCenter tasks and events, the logs and the known bugs. At scale, read VM Performance (%) of every VM first and start with the worst ([`vsphere/object-types/vm/vm-performance`](vm-performance.md)). → step 3.
+3. Security and compliance (VirtualMachine). Future, after 1.0. State what was not checked. → step 4.
+4. Capacity: sizing (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-capacity`](vm-capacity.md): consumption sizes the VM, and waste is read there. → step 5.
+5. Configuration (VirtualMachine). [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md). The items that the first four checks do not cover, for example a configured guest operating system that does not match the one installed. The settings that affect performance, such as limits and VMware Tools, are read in step 2. Also read this file when an earlier step failed: a configuration issue can cause an availability or security problem, and known bugs are mostly configuration (older version, incompatible settings).
 
 ## Order rationale
 - Availability first: a VM that is down has no performance problem.
+- Performance has a flow of its own, because it holds many checks: the problem first, then what can become one.
 - Contention before consumption (read in the VM Performance file): consumption sizes the VM; it does not show whether the VM suffers.
 - No Guest OS step: the Guest OS is a separate realm. The hypervisor neither sees nor controls its run queue, disk queue or page-outs, so they do not decide the health of the VM. The Guest OS is checked as its own object.
-- Capacity last: sizing the VM is done when there is no problem.
+- Capacity after availability, performance and security: sizing the VM is done when there is no problem. Configuration last: the first four checks cover most of it.
 
 ## Interpretation
 - Present health and future health are read separately, never as one score.
@@ -76,6 +72,7 @@ object:
 - VirtualMachine
 internal_derive:
 - sp5-framework/concepts/health-check
+- vsphere/object-types/vm/vm-performance-health-check
 - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 - vsphere/technology/memory/vm-memory-slow
 - vsphere/technology/network/vm-network-slow
@@ -104,6 +101,8 @@ internal_derive:
 - vsphere/technology/network/metrics/virtual-motherboard/throughput
 - vsphere/technology/cpu/metrics/virtual-motherboard/idle-vm
 related:
+- vsphere/object-types/vm/vm-availability
+- vsphere/object-types/vm/vm-capacity
 - sp5-framework/concepts/health-check
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - vsphere/object-types/esxi/esxi-health-check

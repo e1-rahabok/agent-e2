@@ -7,7 +7,7 @@
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Ready, Co-stop, Overlap high?] -->|yes| E1[Contention flow]
+  S1[1. Ready, Co-stop, Overlap or Other Wait high?] -->|yes| E1[VM CPU slow]
   S1 -->|no| S2[2. System and Overlap ms]
   S2 --> S3[3. Power management and frequency]
   S3 --> S4[4. Sibling threads busy?]
@@ -16,7 +16,7 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Contention (VirtualMachine): Ready, Co-stop, Overlap. High → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md). Low → step 2.
+1. Contention (VirtualMachine): Ready, Co-stop, Overlap and Other Wait. Any of them high → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md). Low → step 2.
 2. System (ms) and Overlap (ms) (VirtualMachine): they move Used away from Run ([`vsphere/technology/cpu/metrics/virtual-motherboard/system`](../metrics/virtual-motherboard/system.md)). → step 3.
 3. Configuration, host (HostSystem). The host power management policy and the actual frequency (esxtop %A/MPERF) ([`vsphere/technology/cpu/concepts/power-states`](../concepts/power-states.md)). → step 4.
 4. Hyper-Threading (HostSystem). Whether sibling threads are busy ([`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md)).

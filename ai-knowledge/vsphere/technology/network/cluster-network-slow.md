@@ -2,100 +2,96 @@
 
 ## Symptom
 - VMs on several hosts of one cluster lose packets or get low throughput, traffic between hosts is slow, or the network row of Cluster Performance (%) is yellow or worse.
-- Started from the Network slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 6 of [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md), or from step 8 of [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../storage/troubleshooting/cluster-storage-slow.md).
+- Started from the Network slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 3.2 of [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md), or from step 2.6 of [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../storage/troubleshooting/cluster-storage-slow.md).
 - The flow looks for what the hosts share: the way traffic is spread over them, the settings end to end, and the physical switches.
 
 ## Flow
 ```mermaid
 flowchart TD
-  S1[1. Highest bad network packets among the hosts, and throughput per host] --> S2[2. What the affected hosts share]
-  S2 -.->|one host| TE[ESXi Network slow]
-  S2 -.->|one port group| TP[Port group is slow]
-  S2 -.->|whole switch| TS[Distributed switch is slow]
-  S2 -.->|one VM| TV[VM Network slow]
-  S2 -->|hosts of one rack| S8
-  S2 --> S3[3. Traffic piled on few hosts]
-  S3 --> S4[4. vMotion, vSAN and backup bursts]
-  S4 --> S5[5. MTU end to end]
-  S5 --> S6[6. VLAN on every trunk port]
-  S6 --> S7[7. Teaming against the physical switch]
-  S7 --> S8[8. Physical switches]
-  S8 --> S9[9. vCenter events]
-  S9 --> S10[10. Logs of the hosts side by side]
-  S10 --> S11[11. Broadcom KB articles]
+  subgraph Problem["1. Problem"]
+    S11["1.1 Bad network packets and throughput per host"]
+    S12["1.2 What the affected hosts share"]
+  end
+  subgraph Cause["2. Traffic and settings"]
+    S21["2.1 Traffic piled on few hosts"]
+    S22["2.2 vMotion, vSAN and backup bursts"]
+    S23["2.3 MTU end to end"]
+    S24["2.4 VLAN on every trunk port"]
+    S25["2.5 Teaming against the physical switch"]
+  end
+  subgraph Physical["3. Physical network"]
+    S31["3.1 Physical switches"]
+  end
+  S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31
+  S12 -->|one host| TE["ESXi Network slow"]
+  S12 -->|no pattern| Cause
+  S12 -->|hosts of one rack, or no pattern| Physical
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
-  click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
-  click TS "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
-  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
 ```
 
-## Checks, in order
-1. Bad network packets and throughput per host (ClusterComputeResource, HostSystem).
+## Checks
+Steps such as 2.1 and 2.2 are independent: do them together.
+
+### 1. Problem
+
+1.1 Bad network packets and throughput per host (ClusterComputeResource, HostSystem).
    - Read the row `ClusterComputeResource/Highest ESXi Bad Network Packets`: the error packets and the dropped packets of the worst host. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md) and [`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md).
    - Read ESXi Network Throughput and Packets of each host. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md).
    - Read VM Network Packets Dropped for the transmit drops of the VMs (row `VirtualMachine/Network Dropped Tx`).
-   - Continue with step 2 even when all these metrics are clean. Reason: a physical switch can lose packets, and these metrics do not show it.
-   - Go to → step 2.
-2. What the affected hosts share (ClusterComputeResource).
-   - If only one VM is affected, open the flow → [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md).
+   - Do What the affected hosts share even when all these metrics are clean. Reason: a physical switch can lose packets, and these metrics do not show it.
+
+1.2 What the affected hosts share (ClusterComputeResource).
+   - If only one VM is affected, open the flow [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md).
    - If only one host is affected, open the flow → [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md).
-   - If one port group is affected on several hosts, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../../object-types/distributed-port-group/port-group-slow.md).
-   - If all the port groups of one switch are affected, open the flow → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../object-types/distributed-switch/distributed-switch-slow.md).
-   - If several hosts of one rack are affected, suspect the physical switch. → step 8.
-   - If there is no pattern, → step 3.
-3. Traffic piled on few hosts (ClusterComputeResource).
+   - If one port group is affected on several hosts, open the flow [`vsphere/object-types/distributed-port-group/port-group-slow`](../../object-types/distributed-port-group/port-group-slow.md).
+   - If all the port groups of one switch are affected, open the flow [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../object-types/distributed-switch/distributed-switch-slow.md).
+   - If several hosts of one rack are affected, suspect the physical switch. → phase 3.
+   - If there is no pattern, → phase 2 and → phase 3.
+
+### 2. Traffic and settings
+Do this phase only when What the affected hosts share shows no pattern. Do all the steps, also when one of them finds a cause.
+
+2.1 Traffic piled on few hosts (ClusterComputeResource).
    - Find the hosts that run the VMs with the most traffic.
    - If these VMs are on one or two hosts, the adapters of those hosts fill while the adapters of the other hosts are idle.
    - Read the DRS option Network Congestion. It sets how strongly DRS balances the network. DRS counts the network bandwidth since vSphere 7.0. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md).
    - DRS also balances CPU and memory, so the traffic can stay on few hosts. A rule that keeps the VMs with the most traffic apart corrects this.
-   - Go to → step 4.
-4. vMotion, vSAN and backup bursts (ClusterComputeResource).
+
+2.2 vMotion, vSAN and backup bursts (ClusterComputeResource).
    - Compare the start of the slow period with the migrations, the vSAN resync and the backup schedule.
    - Reason: vMotion tries to use all the bandwidth that it finds. A host that enters maintenance mode starts many vMotions at the same time.
    - If the traffic types share adapters, read the Network I/O Control shares. The shares prevent one traffic type from starving the others. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
-   - Go to → step 5.
-5. MTU end to end (HostSystem).
+
+2.3 MTU end to end (HostSystem).
    - Compare the MTU of the VMkernel port, the virtual switch and every physical switch port on the path. They must be the same.
    - Test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping.
    - Reason: with an MTU mismatch, small packets pass and large packets are lost. A ping works, and vMotion, vSAN or NFS stalls.
-   - Go to → step 6.
-6. VLAN on every trunk port (VmwareDistributedVirtualSwitch).
+
+2.4 VLAN on every trunk port (VmwareDistributedVirtualSwitch).
    - Run the health check of the distributed switch. It finds VLAN, MTU and teaming mismatches on the access switch port. Turn the health check off after use.
    - Reason: a VLAN that is missing on one trunk port stops only the traffic that uses that uplink, so the loss looks random.
-   - Go to → step 7.
-7. Teaming against the physical switch (VmwareDistributedVirtualSwitch).
+
+2.5 Teaming against the physical switch (VmwareDistributedVirtualSwitch).
    - Compare the teaming policy of the port groups with the port configuration of the physical switch, host by host. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
    - If the policy is IP hash and the physical switch has no matching EtherChannel, this is a cause. The team loses packets and one port is overloaded.
-   - Go to → step 8.
-8. Physical switches (ClusterComputeResource).
+
+### 3. Physical network
+Do this phase only when What the affected hosts share shows the hosts of one rack, or no pattern.
+
+3.1 Physical switches (ClusterComputeResource).
    - Read the TCP retransmits of the hosts and of the Guest OS. Ask the network team for the discard counters of the switch.
    - Reason: no vSphere counter shows a congested top-of-rack switch. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
    - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
    - If the hosts of the cluster are in different racks, their traffic goes through more switches.
-   - Go to → step 9.
-9. vCenter events (ClusterComputeResource).
-   - Search the events of the cluster in the slow period for link and uplink redundancy events on several hosts.
-   - Search for a change of a distributed switch or a port group, a burst of migrations, and hosts that enter maintenance mode.
-   - The chance of a hit is low, because slowness does not usually cause an event.
-   - Go to → step 10.
-10. Logs of the hosts side by side (HostSystem).
-   - A cluster has no log of its own. Search vobd.log and vmkernel.log of several hosts for link lines of the same minute. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - If many hosts have link lines in the same minute, suspect the physical switch.
-   - If only one host has link lines, suspect its cable or adapter.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
-   - Go to → step 11.
-11. Broadcom KB articles (ClusterComputeResource).
-   - Search for "network packet loss DRS workload concentration", "MTU mismatch vMotion network" and "packet loss top-of-rack switch". Add the switch version and the ESXi build.
-   - The list of articles changes, so it is not in the knowledge base.
-   - Broadcom's site has more content about performance than events and logs have. A search can still give no result.
+
+Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Order rationale
 - The hosts' counters first, though a clean result does not end the flow: a physical switch hides its drops from vSphere.
-- What the affected hosts share next: one host, one port group or one switch has a flow of its own.
-- Spread and bursts of traffic before settings: both can be read from the metrics already open.
+- What the affected hosts share decides the next phase: one host, one port group or one switch has a flow of its own.
+- The steps of phase 2 do not depend on each other. A person who does one step at a time reads the spread and the bursts of traffic before the settings: both can be read from the metrics already open.
 - MTU, then VLAN, then teaming: settings that must match end to end.
-- The physical switches last among the causes, because another team holds the evidence.
-- Events, logs and KB last. The logs are read side by side, because agreement between hosts is the finding.
+- The physical switches have a phase of their own, because another team holds the evidence.
 
 ## Interpretation
 - Drops on one host: that host. Drops on the hosts of one rack: the switch of that rack.
@@ -146,7 +142,7 @@ source:
   path: 'project/sources/technology-slow-flows.md > Network: causes at the cluster; project/sources/technology-slow-flows.md > Events; project/sources/technology-slow-flows.md > Known bug search terms'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'': the order of steps 3 to 8 is Claude''s judgment; no source gives an order.'
-- 'To check: Section ''Checks, in order'', step 3: a search summary of Broadcom KB 453380, not read in full, says DRS counts CPU and memory only (https://knowledge.broadcom.com/external/article/453380). Performance Best Practices for vSphere 9.1, p. 78, and the vSphere 9.1 documentation, p. 1894, say it counts network bandwidth; the flow follows them.'
+- 'To check: Section ''Checks'': the order of steps 2.1 to 2.5 and 3.1 is Claude''s judgment; no source gives an order.'
+- 'To check: Section ''Checks'', step 2.1: a search summary of Broadcom KB 453380, not read in full, says DRS counts CPU and memory only (https://knowledge.broadcom.com/external/article/453380). Performance Best Practices for vSphere 9.1, p. 78, and the vSphere 9.1 documentation, p. 1894, say it counts network bandwidth; the flow follows them.'
 status: draft
 ```

@@ -22,7 +22,7 @@ class ModelViewTest(unittest.TestCase):
         for c in CHUNKS:
             if c.doc is DOCS[VCPU]:
                 self.assertIn(c.text, text)
-        self.assertNotIn('stateDiagram-v2', text)   # the chart never reaches the model
+        self.assertNotIn('stateDiagram-v2', text)   # see ARCHITECTURE.md, Ingest, step 3
         self.assertIn('Mermaid charts: 1.', text)
 
     def test_up_front_line_shown(self):

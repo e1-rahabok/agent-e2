@@ -45,7 +45,7 @@
 | queueLatency | QAVG | Must always be 0. Above 0: workload too high; the array cannot process data fast enough. |
 | totalReadLatency, totalWriteLatency | GAVG | kernelLatency + deviceLatency. |
 
-- The knowledge base uses lower values: the flow tests of [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md), step 1.
+- The knowledge base uses lower values: the flow tests of [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md), step 1.1.
 - The documentation's device remedy names spindles (move the VMDK to a volume with more spindles, add disks to the LUN): the 15 ms guidance dates from spinning-disk arrays. Flash arrays run far lower; compare with the array's own baseline.
 - Documentation actions: more VM memory for guest caching (less IO); antivirus on-demand scans off for VMDK and VMEM files; array-side statistics; Storage vMotion to spread IO-heavy VMs; spread busy LUNs across adapters; adequate HBA and RAID controller queue depth (Disk.SchedNumReqOutstanding); multipathing when IO exceeds one HBA; preallocated virtual disks.
 

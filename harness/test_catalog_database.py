@@ -2,8 +2,10 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
+import catalog_database  # noqa: E402
 import reading_plan  # noqa: E402
 from knowledge_search import Retriever  # noqa: E402
 from test_support import DOCS, CHUNKS, CAT  # noqa: E402
@@ -140,16 +142,28 @@ class CatalogTest(unittest.TestCase):
     def test_flow_tests_come_with_their_flow(self):
         # A flow row is shown with its flow file, labelled with the step that compares it (thresholds-performance.yaml, flow).
         f = CAT.facts_for(['vsphere/technology/storage/troubleshooting/esxi-storage-slow'])
-        self.assertIn('- Flow test, step 1: ESXi Disk Kernel Latency (KAVG) > 0.5 ms', f)
-        self.assertIn('- Flow test, step 1: ESXi Disk Device Latency (DAVG) > 5 ms', f)
+        self.assertIn('- Flow test, step 1.1: ESXi Disk Kernel Latency (KAVG) > 0.5 ms', f)
+        self.assertIn('- Flow test, step 1.1: ESXi Disk Device Latency (DAVG) > 5 ms', f)
         self.assertNotIn('Flow test', CAT.facts_for(['vsphere/object-types/vm/vm-alerts']))
         r = CAT.thresholds(name='ESXi Disk Kernel Latency (KAVG)')['thresholds'][0]
-        self.assertEqual((r['use'], r['step'], r['source']), ('flow', 1, 'knowledge-base'))
+        self.assertEqual((r['use'], r['step'], r['source']), ('flow', '1.1', 'knowledge-base'))
+
+    def test_dotted_step_is_kept_whole(self):  # T-E2-083c: a whole-number column turns 2.10 into 2.1
+        def rows(name):
+            data = real(name)
+            if name == 'thresholds-performance.yaml':
+                data = {**data, 'flow': [{**r, 'step': '2.10'} for r in data['flow'][:1]]}
+            return data
+        real = catalog_database.load_yaml
+        with mock.patch.object(catalog_database, 'load_yaml', rows):
+            c = catalog_database.Catalog(DOCS)
+        r = c._q("SELECT step FROM thresholds WHERE use = 'flow'")
+        self.assertEqual([x['step'] for x in r], ['2.10'])
 
     def test_every_threshold_section_loaded(self):
         uses = {r['use'] for r in CAT._q('SELECT DISTINCT use FROM thresholds')}
         self.assertEqual(uses, {'decision', 'rule', 'change', 'flow'})
-        self.assertEqual(CAT.stats()['thresholds'], 52)  # 2 flow rows for the vMotion downtime and stun time (2026-12-21); 4 cost and price rows (R-E2-037, 2026-12-06); 13 + 25 planning defaults (capacity calculator, 2026-11-11); 3 class minimum rows archived (Q-E2-162); 2 flow tests (Q-E2-195); 6 score change (2026-11-22, Q-E2-258, Q-E2-259)
+        self.assertEqual(CAT.stats()['thresholds'], 56)  # 1 flow row for Other Wait in VM CPU slow (R-E2-079); 1 flow row for the stun time of a disk extension (R-E2-071); 2 flow rows for the host levels of VM CPU slow (2026-12-23); 2 flow rows for the vMotion downtime and stun time (2026-12-21); 4 cost and price rows (R-E2-037, 2026-12-06); 13 + 25 planning defaults (capacity calculator, 2026-11-11); 3 class minimum rows archived (Q-E2-162); 2 flow tests (Q-E2-195); 6 score change (2026-11-22, Q-E2-258, Q-E2-259)
         self.assertEqual(CAT.stats()['symptoms'], 40)
         self.assertEqual(CAT.stats()['alerts'], 33)  # one alert per object type: ESXi, resource pool, cluster contention split; ESXi drops virtual and physical (2026-11-12)
         self.assertEqual(CAT.stats()['sizing'], 1)  # Guest OS memory utilization for sizing: two-sided, with grey

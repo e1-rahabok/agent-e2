@@ -3,7 +3,7 @@
 ## Definition
 - A check of one object across every pillar: is it up, is it fast, is it safe (health at present time; safe is the question of risk), then capacity (health in the future time). The what: is the object healthy, at risk, or wasteful.
 - Always on an object type: VM, ESXi host, cluster, datastore, vSAN cluster, VCF Operations itself. Never on a technology: CPU, memory, storage and network are parts of an object, read inside its health check (VM CPU contention is a step of the VM health check).
-- Never on one pillar. Health is a property of the object; a pillar is one aspect of it. A capacity-only check misses a cluster that has room for 50 VMs and has lost HA; a performance-only check misses a host that runs fast on an unsupported version.
+- The health check of an object never covers one pillar alone. Health is a property of the object; a pillar is one aspect of it. A capacity-only check misses a cluster that has room for 50 VMs and has lost HA; a performance-only check misses a host that runs fast on an unsupported version.
 - Proactive: no complaint and no alert starts it. Two types: the check by the system, daily, not weekly; and the check by a human, a VMware System Admin, ideally twice a day (start of the working day, before leaving the office), who adds a weekly and a monthly cadence with a longer data range. A check also runs on request (before a change, after a migration, on an estate seen for the first time). Cadence: [`sp5-framework/concepts/proactive-operations`](proactive-operations.md).
 
 ## Parent and children
@@ -20,34 +20,39 @@
 - Detection is the harder half. There is no symptom to anchor on, most metrics are fine, and the object count is large. KPIs and models (0-100%, colour coded) keep the check to about 5 minutes when nothing is wrong.
 - Capacity, with the waste read inside it, is checked but never troubleshot: there is no incident to explain, only a plan to compare with.
 
+## Performance: two flows for one object
+- Troubleshooting (`<object>-slow`): a problem exists. The flow finds the one cause that explains it. A check that cannot explain the slowness does not belong there.
+- Performance health check (`<object>-performance-health-check`): no problem is known. The flow reads the settings, the metrics, the tasks, the events and the logs that can cause a problem later. It is the performance check of the object's health check, and it does not replace the other four.
+- It starts with the problem checks of troubleshooting, to rule out a problem. If one is not green, the slow flow of the object takes over the search for the cause. Then the preventive part runs: early signs, settings, then vCenter tasks, vCenter events, logs and known bugs.
+- One setting can stand in both flows with a different question. A CPU limit: did it cause this Ready (troubleshooting), or will it hurt when the load grows (health check)?
+- VM: [`vsphere/object-types/vm/vm-performance-health-check`](../../vsphere/object-types/vm/vm-performance-health-check.md) and [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md).
+- ESXi host: [`vsphere/object-types/esxi/esxi-performance-health-check`](../../vsphere/object-types/esxi/esxi-performance-health-check.md) and [`vsphere/object-types/esxi/esxi-slow`](../../vsphere/object-types/esxi/esxi-slow.md).
+- vSphere cluster: [`vsphere/object-types/cluster/cluster-performance-health-check`](../../vsphere/object-types/cluster/cluster-performance-health-check.md) and [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md).
+- Resource pool: [`vsphere/object-types/resource-pool/resource-pool-performance-health-check`](../../vsphere/object-types/resource-pool/resource-pool-performance-health-check.md) and [`vsphere/object-types/resource-pool/resource-pool-slow`](../../vsphere/object-types/resource-pool/resource-pool-slow.md).
+- Datastore: [`vsphere/object-types/datastore/datastore-performance-health-check`](../../vsphere/object-types/datastore/datastore-performance-health-check.md) and [`vsphere/object-types/datastore/datastore-slow`](../../vsphere/object-types/datastore/datastore-slow.md).
+- Distributed port group: [`vsphere/object-types/distributed-port-group/port-group-performance-health-check`](../../vsphere/object-types/distributed-port-group/port-group-performance-health-check.md) and [`vsphere/object-types/distributed-port-group/port-group-slow`](../../vsphere/object-types/distributed-port-group/port-group-slow.md).
+- Distributed switch: [`vsphere/object-types/distributed-switch/distributed-switch-performance-health-check`](../../vsphere/object-types/distributed-switch/distributed-switch-performance-health-check.md) and [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../vsphere/object-types/distributed-switch/distributed-switch-slow.md).
+- VM folder: [`vsphere/object-types/vm-folder/vm-folder-performance-health-check`](../../vsphere/object-types/vm-folder/vm-folder-performance-health-check.md) and [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md).
+- Windows: [`guest-os/system/ms-windows-performance-health-check`](../../guest-os/system/ms-windows-performance-health-check.md) and [`guest-os/system/troubleshooting/ms-windows-slow`](../../guest-os/system/troubleshooting/ms-windows-slow.md).
+- Linux: [`guest-os/system/linux-os-performance-health-check`](../../guest-os/system/linux-os-performance-health-check.md) and [`guest-os/system/troubleshooting/linux-os-slow`](../../guest-os/system/troubleshooting/linux-os-slow.md).
+
 ## Order of checks
 ```mermaid
 flowchart TD
   S0([Health check of one object]) --> A1
   subgraph PH["Health at present time"]
-    subgraph AV["1. Is it up? Availability"]
-      A1[Log] --> A2[Saturation] --> A3[Configuration] --> A4[Known bug]
-    end
-    subgraph PF["2. Is it fast? Performance"]
-      P1[Contention] --> P2[Consumption] --> P3[Configuration] --> P4[Known bug] --> P5[Log]
-    end
-    subgraph SC["3. Is it safe? Security and compliance"]
-      S1[Configuration] --> S2[Known bug] --> S3[Log]
-    end
+    A1["1. Is it up? Availability"] -->|up| P1["2. Is it fast? Performance"]
+    P1 --> S1["3. Is it safe? Security and compliance"]
   end
   subgraph FH["Health in the future time: will it be enough?"]
-    subgraph CP["Capacity"]
-      C1[Consumption] --> C2[Configuration] --> C3[Inventory] --> C4[Waste]
-    end
+    C1["4. Capacity"]
   end
-  A4 -->|up| P1
-  P5 --> S1
-  A4 -->|up| C1
-  A4 -->|down| X([Stop: report what failed])
-  P5 -.->|a step fails| T([Troubleshooting flow of that step])
-  S3 -.->|a step fails| T
-  S3 --> D([Done])
-  C4 --> D
+  S1 --> C1
+  C1 --> G1["5. Configuration"]
+  A1 -->|down| X([Stop: report what failed])
+  P1 -->|a step fails| T([Troubleshooting flow of that step])
+  S1 -->|a step fails| T
+  G1 --> D([Done])
 ```
 - The chart is the full design. Release 1.0 checks performance and capacity on every object and availability on the cluster only (see Interpretation).
 - Is it up? Availability first: a system that is down has no performance problem and cannot be attacked.
@@ -57,12 +62,8 @@ flowchart TD
 - Capacity reads performance. If the object struggles to serve its current load, it cannot take more, so its practical capacity is 0. The contention itself is measured under Is it fast?; capacity does not measure it again.
 - Capacity at 0% means writes fail and the object goes down. That failure is an availability failure and is found under Is it up?; it is not a reason to put capacity before the other steps.
 - Within each pillar, the what before the why: establish the fact, then explain it.
-- The checks inside each pillar, in order:
-  - Availability: log, saturation, configuration, known bug.
-  - Performance: contention, consumption, configuration, known bug, log.
-  - Security and compliance: configuration, known bug, log.
-  - Capacity: consumption, configuration, inventory, waste.
-- Configuration and known bugs sit inside each pillar, not after them: a configuration issue or a bug can cause an outage, slowness or a security loophole.
+- A health check always runs five checks, in this order: availability, performance, security and compliance, capacity, configuration. Cost, value and sustainability are not part of it: other teams run them separately.
+- Configuration comes last. The first four checks already cover most configuration problems; the fifth holds the minor items left, for example the operating system setting of a VM that does not match its Guest OS. A failed check can also send you to the configuration of its object as the drill-down.
 
 ## Running the daily check
 - Top down: clusters first, worst first; then the hosts of a failing cluster; then its VMs. A parent's verdict tells where to look next.
@@ -78,7 +79,7 @@ flowchart TD
 
 ## Health checks vs other flows
 - Most questions in VCF operations are not health checks. Three kinds of question are answered by a flow, each with its own `retriever_guide`:
-  - Health check (`<object>-health-check` files): is this object healthy? Starts from a schedule or a request, on one object type, every pillar.
+  - Health check (`<object>-health-check` files): is this object healthy? Starts from a schedule or a request, on one object type, every pillar. Its performance check is the `<object>-performance-health-check` file.
   - Troubleshooting (`troubleshooting/`): why is it down or slow? Starts from a known problem: a complaint, an alert, a failed health check step.
   - Decision tree (`decision-tree/`): can it, should it, how much? Starts from one operational question and ends in a choice to act, with its reason. Examples: can this cluster take more VMs ([`vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms`](../../vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md)), does this host have CPU headroom ([`vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom`](../../vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md)), should this VM be downsized ([`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md)).
 - A health check may read the result of a decision tree as one of its steps: the cluster health check reads whether the cluster is closed. The decision tree is still not a health check.
@@ -92,11 +93,11 @@ flowchart TD
 - IT uses the word health everywhere and rarely defines it. Trying to cover everything makes the definition too broad.
 - What counts as healthy depends on the object, the aspect and the scope. A score that covers everything drops when anything is imperfect, so it reads low while the environment runs well.
 - The same holds outside IT. A person can be physically fit and still ill in another sense; a country can be a strong economy and weak in some of its provinces. A health statement needs its aspect and its scope.
-- So there is no single health score. The definition of health (present health and future health, below) is separate from the action of checking it: the health check runs availability, performance and security on one object and reads capacity as future health, with configuration as the drill-down ([`sp5-framework/concepts/health-check`](health-check.md)).
+- So there is no single health score. The definition of health (present health and future health, below) is separate from the action of checking it: the health check runs availability, performance, security and compliance, capacity and configuration on one object, and reads capacity as future health ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Health has two times, present and future, and maps to the pillars of operations. Present health is reality, the actual state: is it up (availability), is it fast (performance), is it safe (security and compliance). Future health is risk, the potential: will it be enough (capacity).
-- Inventory is left out: it describes the environment, not its health.
-![Present Health (now): reality, actual. 1 Is it up? Availability Management. 2 Is it fast? Performance Management. 3 Is it safe? Security and Compliance Management. Future Health (future): risk, potential. Will it be enough? Capacity Management. An arrow runs from now to future](images/present-future-health-diagram.png)
-- The author's drawing sets two times, now and future.
+- Inventory is human context outside the five checks: it describes the environment and its movement over time, not its health. In the picture it sits under Supporting Information with Configuration.
+![Health: what exactly is health, and why it is hard to define. Present health, in sequence with arrows between: Is it up? Availability. Is it fast? Performance. Is it safe? Security, Compliance. Future health: Will it be healthy? Capacity. A sequence arrow across the top reads The sequence of a Health Check. Each box has its description under it. Supporting Information: Configuration and Inventory](../../../images/present-future-health-diagram.drawio.svg)
+- The drawing is an editable draw.io file: [`images/present-future-health-diagram.drawio.svg`](../../../images/present-future-health-diagram.drawio.svg). Four columns in order with arrows between them, the sequence of a Health Check across the top, a description under each box, then a Supporting Information panel with Configuration and Inventory. Position and grouping carry meaning, so no Mermaid chart is drawn for it.
 
 ## Present health
 - Reality, the actual state. Three questions, asked in this order: is it up, is it fast, is it safe.
@@ -106,7 +107,7 @@ flowchart TD
 - Is it safe? Security and compliance management. No problem has happened yet, but one becomes likely if nothing is done. An exposure is not a breach: an actual incident (unauthorized access, suspicious commands on ESXi consoles) has already happened.
 - Compliance: verifiable configuration baselines against policy and regulation, read in the present.
 - Risk belongs to the present time although it concerns the future: operations management must anticipate and prevent.
-- Configuration (incorrect, outdated, complex or suboptimal settings, versions out of support) is read inside each pillar and feeds safety. Fix the most urgent first.
+- Configuration (incorrect, outdated, complex or suboptimal settings, versions out of support) is the fifth check of a health check, and a failed earlier check can also send you to it. Fix the most urgent first.
 - Example: a vSphere cluster without HA. While all hosts run, availability is 100% and performance is fine, but one host failure takes VMs down.
 
 ## Future health
@@ -119,6 +120,7 @@ flowchart TD
 
 ## Misconceptions
 - "Run a capacity health check on this cluster" → there is no capacity health check. Name the operational question (can it take more VMs, how long until full) and answer it with its decision tree; say the other pillars were not checked.
+- "A VM with a CPU limit is a slow VM" → a limit that the load does not reach slows nothing. The health check reports it as a risk; troubleshooting names it only when it explains the slowness.
 - "Run a CPU health check" → a health check is on an object type, not a technology. Check the VM, host or cluster; CPU is a step inside it.
 - "The application inside the VM is slow, so the ESXi host is unhealthy" → the Guest OS is a separate realm. Check host and VM contention; if both are green, the cause is inside the Guest OS.
 - "Health check and troubleshooting are the same thing" → troubleshooting starts from a known problem and asks why; the health check first finds out whether there is a problem.
@@ -159,15 +161,25 @@ internal_derive:
 related:
 - vsphere/object-types/cluster/cluster-health-check
 - vsphere/object-types/vm/vm-health-check
+- vsphere/object-types/vm/vm-performance-health-check
 - vsphere/object-types/esxi/esxi-health-check
 - vsphere/object-types/vm/troubleshooting/vm-slow
 - vsphere/architecture/vm-vs-guest-os
 - vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+- vsphere/object-types/esxi/esxi-performance-health-check
+- vsphere/object-types/cluster/cluster-performance-health-check
+- vsphere/object-types/resource-pool/resource-pool-performance-health-check
+- vsphere/object-types/datastore/datastore-performance-health-check
+- vsphere/object-types/distributed-port-group/port-group-performance-health-check
+- vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
+- vsphere/object-types/vm-folder/vm-folder-performance-health-check
+- guest-os/system/ms-windows-performance-health-check
+- guest-os/system/linux-os-performance-health-check
 images:
-  - path: images/present-future-health-diagram.png
+  - path: ../../../images/present-future-health-diagram.drawio.svg
     product: [vsphere, vcf-operations]
     object: [ClusterComputeResource]
-    topic: 'Present health and future health, as the author drew them'
+    topic: 'Present health and future health'
     image_type: diagram
 source:
   document: Knowledge base

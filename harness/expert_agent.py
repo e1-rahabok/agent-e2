@@ -56,7 +56,7 @@ def prepare(client, model, question, images, cfg, trace, retriever, kind, prompt
             p = prompts['chat_final']
         answer_progress.step(trace, 'ask', '', ('allowed: ' + ', '.join(reasons)) if reasons else 'no: nothing missing, no premise')
     msgs, shape, fmt = answer_writing.prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, case, reading,
-                                                       computed, cover, history, shape)
+                                                       computed, cover, history, shape, tiers)
     return {'case': case, 'used': used, 'seen': reading + '\n' + computed, 'format': fmt, 'shape': shape, 'msgs': msgs, 'kw': kw}
 
 

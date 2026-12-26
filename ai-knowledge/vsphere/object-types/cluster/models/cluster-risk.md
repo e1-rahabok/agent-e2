@@ -39,7 +39,7 @@ Per host, then the worst host is kept.
 - Threads = 2 × cores when Hyper-Threading is available and active, else the cores.
 
 ## DRAM as the memory base
-- Cluster Risk has no memory consumed row, by the author's decision: Memory Consumed (DRAM and NVMe) ÷ DRAM passes 100% on a tiered host by design, so it would read orange or red on a healthy tiered host, and the memory rows overlap. Ballooned, swapped + zipped and active memory cover the pressure.
+- Cluster Risk has no memory consumed row: Memory Consumed (DRAM and NVMe) ÷ DRAM passes 100% on a tiered host by design, so it would read orange or red on a healthy tiered host, and the memory rows overlap. Ballooned, swapped + zipped and active memory cover the pressure.
 - Every memory % and ratio is against the host's DRAM (the DIMMs). A memory tier such as NVMe is never added.
 - Reason: VMs run in DRAM; NVMe holds only cold pages. A % of DRAM + NVMe looks smaller than the real pressure. There is no use case in Cluster Risk for the expanded capacity. Cluster Consumption uses it for capacity ([`vsphere/object-types/cluster/models/cluster-consumption`](cluster-consumption.md)).
 - Source: host `mem:DRAM\|memory_tier_total_capacity`; fallback `mem\|host_provisioned`. With neither, the host's memory rows are left out, never scored against a guess.
@@ -51,7 +51,7 @@ Per host, then the worst host is kept.
 ## Monster VM
 | Resource | A VM is a monster when it has more than | Example |
 |---|---|---|
-| CPU | 50% of the host's physical cores. Cores, not threads. | 64 cores, 128 threads: above 32 vCPU |
+| CPU | 50% of the host's threads divided by the threads per core (2 with Hyper-Threading). | 128 threads, Hyper-Threading on: 50% of 128 ÷ 2 = above 32 vCPU |
 | Memory | 40% of the host's DRAM, or 256 GB, whichever is smaller. NVMe tiering does not count. | 768 GB DRAM + 768 GB NVMe: 40% is 307 GB, so 256 GB |
 
 - The ratio compares the largest VM with that size: 1 is exactly the monster size; above 1 it is a monster.
@@ -91,7 +91,7 @@ Per host, then the worst host is kept.
 - "Cluster average utilization shows risk" → use the worst host.
 - "Cluster Risk fell, so the cluster is safer" → a worse sub-metric can lower it when the score is already high; read the sub-metrics.
 - "Memory consumed is low against DRAM + NVMe" → risk is measured against DRAM only.
-- "A monster VM is one above half the host threads" → half the physical cores, not threads; memory above 40% of DRAM or 256 GB, whichever is smaller.
+- "A monster VM is one above half the host threads" → half the threads, divided by 2 with Hyper-Threading, which is a quarter of the threads; memory above 40% of DRAM or 256 GB, whichever is smaller.
 
 ## Metadata
 ```yaml

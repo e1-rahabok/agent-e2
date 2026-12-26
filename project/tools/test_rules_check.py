@@ -69,6 +69,71 @@ def links(path, text, waiting=()):
     return rules_check.link_problems(path, text, exists=PATHS.__contains__, waiting=waiting)
 
 
+class ReturnLineTest(unittest.TestCase):  # T-E2-068a
+    PARENT = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+    CHILD = 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow'
+    FLOWS = {PARENT, CHILD}
+    LINE = 'Return to the parent flow: [`' + PARENT + '`](x.md), the VM slow flow.'
+
+    def test_line_present_passes(self):
+        self.assertEqual(rules_check.return_line_problems(self.CHILD, 'text\n\n' + self.LINE + '\n', self.FLOWS), [])
+
+    def test_line_missing_fails(self):
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, 'text', self.FLOWS))
+
+    def test_line_twice_fails(self):
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, self.LINE + '\n' + self.LINE, self.FLOWS))
+
+    def test_parent_must_be_a_level_2_flow(self):
+        body = 'Return to the parent flow: [`' + self.CHILD + '`](x.md).'
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, body, self.FLOWS))
+
+    def test_continue_step_is_the_one_after_the_parallel_group(self):  # T-E2-068c
+        meta = {'steps': [{'step': 1, 'phase': 'entry', 'then': {'cpu': 2}}, {'step': 2, 'phase': 'problem', 'then': {'done': 3}}]}
+        name = rules_check.step_after_parallel(meta, [('1', 'Active alerts (X).'), ('2', 'CPU slow (X).'), ('3', 'Known bugs (X, Y).\n   - Search.')])
+        self.assertEqual(name, 'Known bugs')
+        line = self.LINE + ' Continue there at {}, the step after its parallel checks.'
+        nexts = {self.PARENT: name}
+        self.assertEqual(rules_check.return_line_problems(self.CHILD, line.format('Known bugs'), self.FLOWS, nexts), [])
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, line.format('Active alerts'), self.FLOWS, nexts))
+        self.assertTrue(rules_check.return_line_problems(self.CHILD, self.LINE, self.FLOWS, nexts))
+
+    def test_level_2_flow_needs_no_line(self):
+        self.assertEqual(rules_check.return_line_problems(self.PARENT, 'text', self.FLOWS), [])
+
+
+class StepCitationTest(unittest.TestCase):  # T-E2-061d
+    STEPS = {'vm/vm-slow': [
+        {'step': 2, 'flow': 'guest/windows', 'handoffs': [{'flow': 'guest/linux'}]},
+        {'step': 3, 'metric': 'VM Performance (%)'},
+        {'step': 4, 'flow': 'tech/vm-cpu'}, {'step': 5, 'flow': 'tech/vm-memory'}, {'step': 6, 'flow': 'tech/vm-storage'},
+        {'step': 7, 'flow': 'tech/vm-network'}]}
+
+    def check(self, doc_id, text):
+        return rules_check.step_citation_problems(doc_id, text, self.STEPS)
+
+    def test_an_origin_line_citing_the_step_that_opens_the_flow_passes(self):
+        self.assertEqual(self.check('guest/linux', 'Started from [`vm/vm-slow`](../vm-slow.md), step 2, or from a folder.'), [])
+        self.assertEqual(self.check('guest/windows', 'Entered from [`vm/vm-slow`](x.md) (step 2), an alert.'), [])
+        self.assertEqual(self.check('tech/vm-memory', 'Entered from [`vm/vm-slow`](x.md) (step 5), an alert.'), [])
+
+    def test_the_four_stale_origin_lines_of_the_old_flows_fail(self):  # as they stood before the step order changed
+        self.assertTrue(self.check('guest/windows', 'Started from [`vm/vm-slow`](x.md), step 7, or from a folder.'))
+        self.assertTrue(self.check('guest/linux', 'Started from [`vm/vm-slow`](x.md), step 7, or from a folder.'))
+        self.assertTrue(self.check('tech/vm-memory', 'Entered from [`vm/vm-slow`](x.md) (step 3), a health check.'))
+        self.assertTrue(self.check('tech/vm-storage', 'Entered from [`vm/vm-slow`](x.md) (step 4), a health check.'))
+
+    def test_a_missing_step_fails_on_any_line(self):
+        self.assertTrue(self.check('a', 'See [`vm/vm-slow`](x.md), step 12.'))
+
+    def test_another_citation_needs_only_an_existing_step(self):
+        self.assertEqual(self.check('a', 'Read [`vm/vm-slow`](x.md), step 4, first.'), [])
+
+    def test_a_flow_with_no_steps_data_and_a_citation_with_no_number_pass(self):
+        self.assertEqual(self.check('a', 'Entered from [`other/flow`](x.md), step 4.'), [])
+        self.assertEqual(self.check('a', 'Entered from [`vm/vm-slow`](x.md) for the order.'), [])
+
+
 class LinkCheckTest(unittest.TestCase):
     """The link search of R-REPO-004 (test T-REPO-004b): no file links to a path that does not exist."""
 
@@ -150,6 +215,61 @@ class DateCheckTest(unittest.TestCase):
 
     def test_a_sentence_without_a_date_passes(self):
         self.assertEqual(rules_check.date_problems("The drawing sets two times."), [])
+
+
+class AttributionCheckTest(unittest.TestCase):
+    """T-E2-061c. The failing lines stood in the rule files."""
+    FAIL = [
+        "  - The author's rule (2026-12-21, R-E2-058): a Level 2 flow is for one instance of its object.",
+        'The box shows the link, and the author ruled on 2026-12-23 that a dotted line is unnecessary.',
+        'No dotted arrow, no legend (the author, 2026-12-23).',
+        "Look for what the affected children share (the author's second ruling).",
+        'The Guest OS is a separate layer. Author correction.',
+        "Claude's reading of it, open to the author's correction:",
+        "This is Claude's recommendation.",
+        'The pillar is named Security, as the author ruled.',
+        "Cluster Risk has no memory consumed row, by the author's decision.",
+        'Decided by the author: solid arrows.', 'Solid arrows, as ruled by the author.', 'Approved by the author.',
+        "The author's decision: solid arrows.", "Solid arrows (author's ruling).", "The layer is separate. Author's correction.",
+        "| VM | A VM has no OS of its own. Author's book. |", "VM CPU slow follows the author's order: consumption, contention.",
+        'The author asked for solid arrows.', 'Per the author, arrows are solid.', "Iwan's rule: solid arrows.", 'Claude decided the order.',
+        "- Claude's reading of the two classes: known events first.", "Claude's reading of it is one step each.",
+        "This order is Claude's own design.", "The closing order and the marker are Claude's design, open to correction.",
+        'Solid arrows (ruling of 2026-12-21).', 'Ruled on 2026-12-21: solid arrows.',
+    ]
+    PASS = [
+        'The author edits the chart; Claude then updates the numbered steps to match.',
+        'When the author corrects a wording mistake, add it here.',
+        'The note waits for the author\'s review of its facts.',
+        "Reference numbers for the author's release decision.",
+        "Needs the author's decision before it enters a milestone.",
+        'To check on a tiered host (author, with the live lab).',
+        'Wait until the author has answered the question.', 'When the author has approved the file, set status: reviewed.',
+        'Leave the line until the author has confirmed the number.', 'If the author said yes in the review, delete the note.',
+        "The author's answers go in the Answer line.", "Copy the author's words into spec/author-input.",
+        "Apply the author's corrections to the file.", "The author's definition of a pillar is the glossary entry.",
+        'Every file must be approved by the author.', "Built, waiting for QA and the author's review: five linked flows.",
+        'Done when the flows are confirmed by the author.',
+        'A Level 2 flow is for one instance of its object (R-E2-058).',
+        '[the record](https://example.com/spec/author-input/2026-12-23-solid-lines-in-flows.md)',
+    ]
+
+    def test_a_line_that_says_who_ruled_fails(self):
+        for line in self.FAIL:
+            with self.subTest(line=line):
+                self.assertEqual(len(rules_check.attribution_problems(line, False)), 1)
+
+    def test_a_line_on_what_the_author_does_passes(self):
+        for line in self.PASS:
+            with self.subTest(line=line):
+                self.assertEqual(rules_check.attribution_problems(line, True), [])
+
+    def test_a_date_fails_in_a_rule_file_only(self):
+        for line in ('The round of 2026-11-16 stays the record.', 'The round of 2026-11-16 answered 291 questions.',
+                     'Release level decided after the round of 2026-11-16.'):
+            with self.subTest(line=line):
+                self.assertEqual(len(rules_check.attribution_problems(line, True)), 1)
+                self.assertEqual(rules_check.attribution_problems(line, False), [])
 
 
 if __name__ == '__main__':

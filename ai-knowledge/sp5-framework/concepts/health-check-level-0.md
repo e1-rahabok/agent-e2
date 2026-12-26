@@ -5,24 +5,32 @@
 - Level 0 is the concept map of health. It names no task and no actor. It sits above the pillars; Level 1 maps the objects of one pillar, and Level 2 holds one troubleshooting flow for each object.
 - Present Health, now: reality, the actual state. Three questions, asked in this order: 1. Is it up? Availability Management. 2. Is it fast? Performance Management. 3. Is it safe? Security and Compliance Management.
 - Future Health, in the future: risk, the potential. One question: Will it be enough? Capacity Management.
-- Arrow: one arrow, from Now to Future.
+- Arrow: one arrow, from Present Health to Future Health.
 - Is it safe? stays under Present Health: see the Note.
 - The order and the reason for each step are in [`sp5-framework/concepts/health-check`](health-check.md), section Order of checks; this file does not restate them.
-- Configuration is not drawn: it is read inside each pillar ([`sp5-framework/concepts/health-check`](health-check.md)).
+- Configuration is not drawn: it is the fifth check of a health check, below the drawing ([`sp5-framework/concepts/health-check`](health-check.md)).
 - Release 1.0 checks performance and capacity on every object, and availability on the cluster only. Security and compliance are a future phase.
 
 ## Diagram
 ```mermaid
 flowchart LR
-  PH["Present Health"]
-  FH["Future Health"]
-  N["Now"]
-  T["Future"]
-  RA["Reality.<br>Actual."]
-  RP["Risk.<br>Potential."]
-  ST["1. Is it up? Availability Management.<br>2. Is it fast? Performance Management.<br>3. Is it safe? Security and Compliance Management."]
-  CA["Will it be enough?<br>Capacity Management."]
-  N ==> T
+  subgraph PH["Present Health"]
+    direction TB
+    N["Now"]
+    RA["Reality.<br>Actual."]
+    ST["1. Is it up? Availability Management.<br>2. Is it fast? Performance Management.<br>3. Is it safe? Security and Compliance Management."]
+    N --- RA --- ST
+  end
+  subgraph FH["Future Health"]
+    direction TB
+    T["Future"]
+    RP["Risk.<br>Potential."]
+    CA["Will it be enough?<br>Capacity Management."]
+    T --- RP --- CA
+  end
+  PH ==> FH
+  classDef note fill:none,stroke:none
+  class RA,RP note
 ```
 
 ## Relationships
@@ -95,6 +103,6 @@ source:
 corrections: []
 review_notes:
 - "The drawing writes 'Is is up?'; the file reads 'Is it up?'. Confirm with the owner of the drawing."
-- "The drawing does not place Configuration. It is read inside each pillar; confirm with the owner of the drawing."
+- "The drawing does not place Configuration. It is the fifth check of a health check, after capacity."
 status: draft
 ```

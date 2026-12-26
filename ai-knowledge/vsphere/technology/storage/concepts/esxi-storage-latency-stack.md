@@ -19,7 +19,7 @@ GAVG = KAVG + DAVG
 - High QAVG: check queue depths at each level of the stack.
 - High DAVG: the fabric or the array (front-end ports, CPU, cache, back-end ports, spindles). Array reports low latency: the fabric or HBA configuration.
 - The bulk of latency should come from the device.
-- The KAVG and DAVG levels that decide the next step are catalog rows of the flow [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../troubleshooting/esxi-storage-slow.md), step 1.
+- The KAVG and DAVG levels that decide the next step are catalog rows of the flow [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../troubleshooting/esxi-storage-slow.md), step 1.1.
 
 ## NFS
 - An NFS datastore has no SCSI device and no HBA. In esxtop it is an {NFS} pseudo-device: [`vsphere/tools/esxtop/storage`](../../../tools/esxtop/storage.md).

@@ -3,7 +3,7 @@
 - Index ai-knowledge/**/*.md.
 - Split each file at '## Metadata'; the yaml block becomes filter fields, never text.
 - Chunk the body by '## ' heading; prefix each chunk with title and id.
-- Leave out Mermaid charts: they repeat the numbered steps for GitHub.
+- Leave out Mermaid charts (ARCHITECTURE.md, section Ingest, step 3).
 - Keep only the id of a file link: [`id`](path.md) becomes `id`. The path is for reviewers on GitHub.
 """
 import glob
@@ -35,7 +35,7 @@ def split(path):
     head = s[m[-1].end():].rstrip().removesuffix('```')
     return yaml.safe_load(head) or {}, s[:i]
 
-# A Mermaid chart repeats the numbered steps for GitHub; the model reads the steps (project/knowledge-rules/flows.md).
+# Mermaid charts: see ARCHITECTURE.md, section Ingest, step 3.
 MERMAID = re.compile(r'\n```mermaid\n.*?\n```[ \t]*(?=\n)', re.S)
 
 # A file link [`id`](relative/path.md) is clickable on GitHub; the model reads only the id.

@@ -8,14 +8,14 @@ This file holds Voice C: technical text for a model. It is the only home of thes
 - [`harness/knowledge_loader.py`](../../harness/knowledge_loader.py) cuts a file at every `##` heading. Each piece reaches the model alone, with only the file title and that heading in front.
 - The model does not see the page, so the order of the page explains nothing.
 
-## Editing a knowledge file (author's checklist)
+## Editing checklist for a knowledge file
 1. Each bullet stands alone. No "it", "this" or "the above" pointing to another bullet or section; name the thing again. A person finds that repetitive, and the model needs it.
 2. The reason stands in the same bullet as its fact: "X, because Y". The reason lets the model apply the fact to a new case. State the mechanism, not only the definition.
 3. Check each metric and term name against the metric files and the glossary. A typo in a name breaks search; a typo in prose costs little.
 4. A new name needs the glossary first. Another name users say goes into the Also called line of its entry, not into the text.
 5. Misconceptions go in `## Misconceptions`, in the user's words: "wrong belief" → correct reading (format: KNOWLEDGE-ENGINEERING.md, section 4). Search finds a misconception through those words. Every metric file ends its body with this section.
 6. A number comes with unit, object, interval and source. A threshold in prose also needs a row in the threshold catalog.
-7. A small grammar mistake costs nothing, and elegance adds nothing. Drop stories, personal asides and text aimed at human motivation; keep a one-line analogy only when it explains a mechanism a user may ask about. No date inside a sentence, such as "the drawing of <date>": the rules check fails it (rule: the workspace's writing rules, on who ruled it or when).
+7. A small grammar mistake costs nothing, and elegance adds nothing. Drop stories, personal asides and text aimed at human motivation; keep a one-line analogy only when it explains a mechanism a user may ask about. No date inside a sentence, such as "the drawing of <date>", and no word on who ruled a fact or a rule, or when. The rules check fails both in knowledge files, in the files of this folder and in the templates. In the [plan](../plan.md) it fails who ruled and the date of a ruling, and lets other dates pass, such as a benchmark round's (rule: the workspace's writing rules, on who ruled it or when).
 8. No introduction and no transition. They take up the model's context and state no fact.
 9. Leave `## Metadata` to Claude: review notes, corrections and links are kept consistent there.
 10. After editing: commit, or tell Claude which files changed. Claude runs lint, updates the glossary, term map, threshold catalog and links, notes the source in the metadata, runs the retrieval check (Q-E2-206) and merges.
@@ -34,7 +34,7 @@ This file holds Voice C: technical text for a model. It is the only home of thes
 - Flagged phrases: lint checks them in diagram labels; the review checks them in the text.
 - One vSphere object type per metric file (exceptions: KNOWLEDGE-ENGINEERING.md, section 5).
 - Refer to another knowledge file as a link with its id: ``[`id`](relative/path.md)``. GitHub makes it clickable for review; the harness keeps only `id` for the model ([`ARCHITECTURE.md`](../../ARCHITECTURE.md), section Ingest). The same in every Markdown file of the repository, [`ai-knowledge/glossary.md`](../../ai-knowledge/glossary.md) included: its parser keeps only `id` as well. [`project/tools/link_rewriter.py`](../tools/link_rewriter.py) adds missing links; lint fails on a bare id.
-- Formulas as plain text. Diagrams as Mermaid plus a text explanation. The model never gets the chart, so every fact a chart shows is also in the text; never write "the diagram shows" (check with [`project/tools/model_view.py`](../tools/model_view.py)).
+- Formulas as plain text. Diagrams as Mermaid plus a text explanation. Every fact a chart shows is also in the text ([`ARCHITECTURE.md`](../../ARCHITECTURE.md), section Ingest, step 3); never write "the diagram shows" (check with [`project/tools/model_view.py`](../tools/model_view.py)).
 - A table survives chunking only when it is simple, so prefer one bullet block per row when rows carry explanations.
 - Every metric file says whether the counter is for operations: its use, or "not for operations" with the reason. The vSphere Client and VCF Operations show counters that only serve the kernel, and administrators misuse them; Agent E2 advises on which metrics matter.
 - CPU scheduling language: a vCPU is a thread in the scheduler. It demands runtime. The kernel decides how much runtime it gets. Avoid "need", "want", "wish".
@@ -51,7 +51,7 @@ This file holds Voice C: technical text for a model. It is the only home of thes
 | Wrong conclusion → correct reading | The misconception retrieves its correction | The misconception is explicit and reviewable |
 | Tables only when simple | Rows survive chunking | Scannable |
 | Exact data in YAML, prose in markdown | Lookups are exact; prose stays short | Data is reviewable as a table |
-| Mermaid plus text for diagrams | The model reads the steps; the chart is left out of its text | GitHub renders the chart |
+| Mermaid plus text for diagrams | The text carries every fact | GitHub renders the chart |
 
 - The table is for knowledge files. Root documents are not indexed and are for people, so their diagrams are hand-laid SVG ([`project/tools/document_diagrams.py`](../tools/document_diagrams.py)), with the text of the diagram generated from the SVG under it ([`project/tools/diagram_text.py`](../tools/diagram_text.py); lint checks it). Mermaid stays in knowledge files and flows, where lint checks the chart against the numbered steps.
 

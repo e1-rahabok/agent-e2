@@ -52,6 +52,23 @@ Each entry:
 
 ## Future release
 
+### Q-E2-276 · Health check · The tasks, events and log lines that matter for performance
+
+- Files: [VM performance health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md), steps 4.1 to 4.3, and the same steps of the other nine objects, listed in [health-check.md](../ai-knowledge/sp5-framework/concepts/health-check.md).
+- Now: each step names only what a knowledge file already holds, for example a task that ended in error, an HA restart, and the vmkernel log. It says that the list is not complete.
+- Question: which vCenter tasks, vCenter events and log lines of each object can cause slowness later, or show it early?
+- Recommended: add them for one object at a time, the VM first. The author said on 2026-12-25 that the details come later.
+- Answer:
+
+### Q-E2-274 · Performance > VM slow · The stun limit of a disk extension
+
+- Files: [VM slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md), step 4.2; [thresholds-performance.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-performance.yaml), row flow-vm-disk-extension-stun-time.
+- Now: a disk extension explains a freeze when its stun time is above 1 second. This is the limit of the vMotion stun time. Broadcom says that a disk extension stuns the VM, and gives no duration and no limit.
+- Question: which stun time of a disk extension is a problem in the field?
+- Options: 1 second, as for vMotion; or a higher value, because a disk extension is rare and planned, which hides a freeze of a few seconds.
+- Recommended: 1 second. In both cases the VM is paused, so the users see the same freeze.
+- Answer:
+
 ### Q-E2-271 · Performance and capacity > Metric pages · An empty host's score, and the estate summary of the clusters
 
 - Files: [ESXi Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-performance.md), section Misconceptions; [Cluster Performance (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-performance.md); [Cluster and ESXi availability metrics](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/metrics/availability.md), section Roll-up; [Performance dashboards](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/outputs/performance-dashboards.md), section Misconceptions.
@@ -78,6 +95,8 @@ Each entry:
   2. A namespace. A: a namespace is a tier, so the application is the worst of its tiers and namespaces, and the pack changes after 1.0. B: the highest, as the pack.
   3. The enterprise. A: add the average to business-application-kpi. B: leave it out.
 - Recommended: 1 B: the application runs in the Guest OS, and the application team reads one number per VM. 2 A: microservices also serve a request in sequence, and the highest value hides the slowest part. 3 B: business leaders read IT per application (it-leaders-dashboards), and an average of the crown jewels hides the one that suffers.
+- Answered, item 1: B, the VM Guest OS KPI. Author (2026-12-23), on "Agent E2 says VM Performance only": "Agent E2 is wrong". Applied: business-application-kpi (KPI structure, Misconceptions), performance-kpi-design, performance-level-1, the performance README and the user terms.
+- Answered, item 2: A, the worst. Author (2026-12-23): "yes it should be worst (K8 Namespace, VM Tier)". Applied in the same files; the adapter follows (R-ADP-030). Item 3 is open.
 - Answer:
 
 ### Q-E2-269 · Availability > Cluster · Operational availability with N+k
@@ -150,16 +169,6 @@ Each entry:
   - B. Claude drafts the branches from section Interpretation; I review the charts.
   - C. Leave them as straight lines.
 - Recommended: B. The branches are already written in Interpretation; turning them into arrows is drafting, and you review the result visually.
-- Answer:
-
-### Q-E2-261 · Health check · Is the log a performance check?
-
-- Files: [Health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/concepts/health-check.md), sections Order of checks and the chart; [flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md), the Order line.
-- Now: flows.md and the file's text give performance as contention, consumption, configuration, known bug. The chart had a fifth step, Log, after known bug. The model never sees the chart, so the chart now follows the text (2026-11-24).
-- Question: does the performance part of a health check read logs?
-  - A. No. Keep it as now.
-  - B. Yes, last, after known bug. Add it to the text and flows.md.
-- Recommended: A. Plan, Not doing: log analysis (logs are mostly about availability and security, not performance); availability and security already read logs.
 - Answer:
 
 ### Q-E2-258 · Capacity > Cluster Consumption · The grey band: when is a cluster underused?
@@ -306,6 +315,7 @@ Each entry:
   - B. Operational Availability. Maintenance does not count; the 25% row goes.
   - C. A third score. The file gives it its own name.
 - Recommended: C. The state score measures operations maturity (a host left in maintenance too long is a finding); the SLA measures the service. Two purposes, two names.
+- Related ruling, author (2026-12-23), on approved planned downtime in the cluster score: "Not possible to count as there is no input to VCF Operations. Document as limitation in Agent E2". Applied: availability and sla-metrics state the limitation, and the 25% row stays. The name of the score is still open.
 - Answer:
 
 ### Q-E2-226 · SP5 > Availability · Usable hosts during maintenance: 8 or 9 of 10?
