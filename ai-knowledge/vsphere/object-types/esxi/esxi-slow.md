@@ -120,7 +120,7 @@ Do this phase in every case.
 ## Interpretation
 | Finding | Possible cause | Action |
 |---|---|---|
-| Many VMs wait, one sub-metric red | Contention of that resource | The detail flow of that sub-metric. |
+| Many VMs wait, and only one sub-metric is red | Contention of that resource | The detail flow of that sub-metric. |
 | VMs slow, KPI green, host frequency far below base | ESXi power policy Low Power or Custom, or a BIOS profile that holds the CPU at a low frequency | Move the policy back to Balanced and the BIOS to OS controlled; re-read %A/MPERF. |
 | One host slower than its peers | The host differs in power policy, BIOS profile, drivers or firmware | Make the host identical to its peers. |
 
