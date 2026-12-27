@@ -77,15 +77,15 @@ else:
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 328 |
+| knowledge files | 329 |
 | flow files | 49 |
-| files each flow reaches, all links, fewest | 319 |
-| files each flow reaches, all links, most | 320 |
-| files all flows reach together, all links | 320 |
+| files each flow reaches, all links, fewest | 320 |
+| files each flow reaches, all links, most | 321 |
+| files all flows reach together, all links | 321 |
 | flows in the largest group with the same mechanism-link block | 26 |
-| files in that block | 201 |
+| files in that block | 202 |
 | flows that reach at least one file of that block | 48 |
-| core files under 10 or more flows, mechanism links | 202 |
+| core files under 10 or more flows, mechanism links | 203 |
 | most flows that reach one file, mechanism links | 45 |
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
