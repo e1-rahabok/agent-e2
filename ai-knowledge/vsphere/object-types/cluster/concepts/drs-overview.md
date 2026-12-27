@@ -7,11 +7,14 @@
 - Watch for manual recommendations. Unaddressed manual recommendations can stop DRS from generating new recommendations.
 - Watch for DRS faults caused by affinity rule violations. Fixing them can significantly help load balancing.
 - Since vSphere 7.0, the Cluster DRS Score replaces the cluster balance metric. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../configuration/drs-migration-levels.md).
+- DRS balances for the DRS Score of the VMs, and an even spread of memory across hosts is not its goal. A cluster with uneven host memory and no waiting VM needs no action.
+- DRS moves VMs between hosts and cannot add memory. When the cluster as a whole has no free usable memory, DRS has nothing to balance.
 
 ## Host homogeneity
 - Group hosts that are as similar as possible in CPU and memory. This improves predictability and stability.
 - When hosts have compatible CPUs but different frequencies or memory amounts, DRS prefers hosts with more memory and higher CPU frequency for VMs, other things being equal.
 - Reason: those hosts have more capacity for peak loads.
+- A smaller host holds a larger part of the same VMs, so it reclaims memory first. A large VM also fits on fewer hosts.
 
 ## vMotion compatibility
 - vMotion is not supported across incompatible CPUs.

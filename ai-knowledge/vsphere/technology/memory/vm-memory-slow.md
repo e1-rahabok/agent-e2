@@ -49,7 +49,7 @@ The waits of the VM. Do all the steps, because VM Memory Latency does not show t
 
 1.2 Balloon (VirtualMachine).
    - Read VM Memory Ballooned and the paging of the Guest OS.
-   - If VM Memory Ballooned is above the first level of its row, and the Guest OS is paging, → phase 2, also when VM Memory Latency is low. Reason: the balloon can slow the guest, and VM Memory Latency does not show it.
+   - If VM Memory Ballooned is above the first level of its row, and the Guest OS is paging, → phase 2, also when VM Memory Latency is low.
 
 1.3 NVMe wait (VirtualMachine).
    - Do this step only when the host has memory tiering. Read the NVMe read bandwidth and the NVMe wait of the VM. See [`vsphere/object-types/cluster/cluster-performance`](../../object-types/cluster/cluster-performance.md), section NVMe wait formula. If the NVMe wait is above 0, → phase 2.
@@ -71,7 +71,7 @@ Do this phase only when Latency is high, when Balloon shows a ballooned VM whose
    - Read the memory Limit of the VM.
    - Read VM Memory Consumed, the memory that the VM holds on the host. Very high consumption can cause VM Memory Latency.
    - If VM Memory Consumed stays flat near the limit, the limit is the cause, even when the host has free memory. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md) and [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - Action: remove the limit of the VM. After someone removes or raises the limit, the wait ends slowly. Reason: a swapped page comes back only when the guest touches it.
+   - Action: remove the limit of the VM. After someone removes or raises the limit, the wait ends slowly.
    - If the VM has no limit and VM Memory Consumed is still flat, or if other VMs of the pool also wait, the cause is the limit of the pool or of a parent pool. Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
 
 2.3 Shares and reservation (VirtualMachine).
@@ -89,11 +89,9 @@ Do this phase only when Latency is high, when Balloon shows a ballooned VM whose
 2.5 Balloon driver (VirtualMachine).
    - Find out if the balloon driver is installed and if VMware Tools runs. VMware Tools installs the driver. See [`vsphere/technology/memory/concepts/ballooning`](concepts/ballooning.md) and [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
    - If this VM has swap and no balloon, and the VMs beside it balloon, the missing driver is the cause.
-   - Reason: without the driver, or when VMware Tools does not run, ESXi cannot balloon the VM. ESXi then compresses and swaps sooner, and both cost more.
 
 2.6 Remote memory across NUMA nodes (VirtualMachine).
    - In esxtop, read N%L, the share of local memory. See [`vsphere/tools/esxtop/memory`](../../tools/esxtop/memory.md), section NUMA.
-   - Reason: memory of another NUMA node is slower than local memory, and VM Memory Latency does not show this.
    - A VM is at risk when it has more vCPUs or more memory than one node. A VM is also at risk when CPU Hot Add is on. On virtual hardware 19 and older, CPU Hot Add hides the NUMA layout from the guest. See [`vsphere/technology/cpu/concepts/numa`](../cpu/concepts/numa.md) and [`vsphere/technology/cpu/concepts/virtual-numa`](../cpu/concepts/virtual-numa.md).
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
