@@ -39,7 +39,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
      - VM Memory Latency (row `VirtualMachine/Memory Wait`).
      - VM Memory Ballooned (row `VirtualMachine/Memory Ballooned`).
      - VM Memory Compressed and Swapped (row `VirtualMachine/Memory Zip Swap`).
-   - Compare them with the VMs of other pools on the same hosts. Reason: a pool problem follows the pool across hosts, and a host problem follows the host.
+   - Compare them with the VMs of other pools on the same hosts.
    - Read ESXi Memory State of those hosts. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md).
    - If the state is High and only the VMs of one pool have ballooned, compressed or swapped memory, the problem is in the pool.
    - If only the VMs of this pool wait, → phase 2.
@@ -50,29 +50,27 @@ Steps such as 2.1 and 2.2 are independent: do them together.
 Do this phase only when Where the wait sits shows that the wait follows the pool. Do all the steps, also when one of them finds a cause.
 
 2.1 Memory limit on the pool or a parent (ResourcePool).
-   - Read the memory Limit of the pool and of every parent pool up to the cluster. Reason: a VM that shows Unlimited can be under the limit of a parent pool.
+   - Read the memory Limit of the pool and of every parent pool up to the cluster.
    - If there is a limit, the limit is the cause. The total Consumed of the pool then stays flat near the limit.
-   - Reason: ESXi enforces a limit at all times. The VMs balloon, compress and swap while the host has free memory. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
-   - After someone raises the limit, the wait ends slowly. Reason: a swapped page comes back only when the guest touches it.
+   - See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
+   - After someone raises the limit, the wait ends slowly.
 
 2.2 Shares against sibling pools (ResourcePool).
-   - If the hosts have free memory, the shares are not the cause. Reason: shares act only under contention, and only on the memory that the reservations leave. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
-   - Compare the memory shares of the pool with its sibling pools. Example: if Gold must get twice the memory of Silver, Gold needs twice the shares.
-   - Read the active memory of the VMs also. Reason: ESXi takes more memory from a VM that has much idle memory.
+   - If the hosts have free memory, the shares are not the cause. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
+   - Compare the memory shares of the pool with its sibling pools.
+   - Read the active memory of the VMs also.
 
 2.3 Pools and VMs at one level (ResourcePool).
    - Look for VMs at the same level as the pool. Each level must hold only pools or only VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Siblings and Scalable Shares.
-   - Reason: a VM beside a pool competes with the whole pool as an equal. Each VM that is added at that level makes the part of the pool smaller.
 
 2.4 Crowded pool (ResourcePool).
-   - If Scalable Shares is on, this step is not the cause. Reason: the shares of the pool follow its VMs.
+   - If Scalable Shares is on, this step is not the cause.
    - If Scalable Shares is off, divide the shares of the pool by the number of its VMs. Compare the result with a VM of a sibling pool.
-   - Reason: with Scalable Shares off, all the VMs divide the shares of the pool. Each VM gets less when the pool has more VMs.
 
 2.5 Reservations of siblings and parents (ResourcePool).
-   - Read the memory reservations of the sibling pools, the parent pools and the VMs. Reason: shares divide only the memory that the reservations leave, so a large reservation leaves less for this pool.
+   - Read the memory reservations of the sibling pools, the parent pools and the VMs.
    - A VM reservation holds memory harder than a pool reservation. A VM keeps the memory that it touched once, even when the VM is idle. A pool reservation goes to the VMs of the pool that use their memory. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
-   - If the hosts are short of memory, open the cluster flow to read the capacity and the balance → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md). Reason: the settings of a pool apply across the cluster.
+   - If the hosts are short of memory, open the cluster flow to read the capacity and the balance → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
 
 2.6 Expandable reservation (ResourcePool).
    - Read the memory reservation type of the pool and of each parent pool: Expandable or Fixed. Expandable is the default. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md).

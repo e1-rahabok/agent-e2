@@ -18,6 +18,7 @@
   - balloon driver too slow for current demand;
   - balloon at its maximum size (Mem.CtlMaxPercent, default 65% of configured memory; sched.mem.maxmemctl per VM; or the guest-type maximum).
 - Ballooning lets the guest choose which pages to give back. Host swapping picks pages without guest knowledge.
+- Without the driver, or when VMware Tools does not run, ESXi cannot balloon the VM. It compresses and swaps sooner, and both cost more.
 - Compression cache: up to 10% of VM memory by default (Mem.MemZipMaxPct, 5-100%). Compressed pages beyond the cache are swapped.
 - Swap space reserved per VM = configured memory - memory reservation. In practice only a fraction is used.
 - Guest swap (page file) should be at least configured memory - memory reservation, because ballooning pushes the guest to page.

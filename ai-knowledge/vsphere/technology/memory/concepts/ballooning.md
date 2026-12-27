@@ -7,6 +7,7 @@
 - Purpose: the guest gives up the pages it values least, so ESXi reclaims memory without picking pages blind, as host swapping does (vSphere 9.1 documentation, Memory Balloon Driver, p. 1839).
 - The VM initiates the reallocation, so Balloon Target can be 0 while Ballooned is still above 0 (vSphere 9.1 documentation, p. 2073).
 - Balloon Target above 0: the hypervisor has asked this VM to give back memory through the balloon driver.
+- The balloon can slow the guest while VM Memory Latency stays low: the guest pages out its own pages to feed the balloon, and VM Memory Latency does not count the balloon.
 - A 1 GB balloon does not free 1 GB in ESXi when the pages were shared (TPS). It can be less.
 - The Guest OS allocates to the balloon from Free pages first, then Cache, then Modified, then In Use.
 - The Guest OS must have enough swap space configured for ballooning: at least configured memory minus the memory reservation (vSphere 9.1 documentation, Swap Space and Memory Overcommitment, p. 1874).
