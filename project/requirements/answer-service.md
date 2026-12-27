@@ -178,7 +178,7 @@ Source: SCOPE-6 ("an answer may take minutes; no streaming, but the user always 
 - Given a caller that sends `POST /v1/answer` with `"async": true`
 - When the service accepts it
 - Then it replies at once with HTTP 202 and `{"job": "<id>", "state": "queued"}`
-- And `GET /v1/jobs/<id>` returns `state` (queued, running, done or failed), `stage` (one of topic, shape, understand, plan, compute, steps, write, check, rewrite), `phase` (only while the stage is `steps`: `{"number": 2, "of": 4, "name": "Cause"}`, the phase of the flow at work, with the number of phases that run), `elapsed_s` and `updated_at`
+- And `GET /v1/jobs/<id>` returns `state` (queued, running, done or failed), `stage` (one of topic, shape, understand, plan, compute, steps, write, check, rewrite), `phase` (only while the stage is `steps`: `{"number": 2, "of": 3, "name": "Cause"}`: the flow's own number of the phase at work, the flow's count of phases and the phase's name; a skipped phase is passed over, so phase 3 follows phase 1 when phase 2 is skipped), `elapsed_s` and `updated_at`
 - And while the job is queued or running, `updated_at` changes at least every 10 seconds, also during a long model call
 - And when the job is done, the reply holds `result`, the same object a synchronous `/v1/answer` returns
 
