@@ -13,7 +13,9 @@ section The service). The answer is the shipped pipeline, `answer_modes.converse
        isvara.io), "page": "<knowledge file id>" (optional: the article a reader has open; read first; 400 when it is no file),
        "attachments": [{"name": "...", "type": "image/png" (optional), "data": "<base64>"}, ...] (optional: up to 5 images,
        PNG, JPEG or WebP, 5 MB each, and 3 CSV files, 2 MB each; the type is read from the content; one that cannot be read
-       is refused with 400 naming it), "async": true (optional: start a job, see below)}
+       is refused with 400 naming it), "async": true (optional: start a job, see below), "flow_executor": true (optional: decide a troubleshooting
+       flow phase by phase before the answer; more correct and slower, so only a caller that starts a job and shows its
+       progress asks for it)}
     -> 200 {"type": "answer" | "clarify", "content": "...", "questions": [...], "files_read": [...],
             "lead": "...", "computed": [...], "topic": {"continues": true | false, "by": "user" | "first" | "code" |
             "model" | "unsure"}, "shape": "...", "page_values": true | false, "model": "...", "knowledge_commit": "...",
@@ -32,7 +34,8 @@ section The service). The answer is the shipped pipeline, `answer_modes.converse
             "understand" | "plan" | "compute" | "steps" | "write" | "check" | "rewrite", "elapsed_s": n, "updated_at": "<ISO time>",
             "result": {the /v1/answer reply} (when done), "error": {"reason": "model_error" | "time_limit" | "internal_error",
             "message": "..."} (when failed)}
-    phase: only in the stage "steps", the phase of the troubleshooting flow that runs: {"number": 2, "of": 4, "name": "Cause"}.
+    phase: only in the stage "steps", the phase of the troubleshooting flow at work: {"number": 2, "of": 3, "name": "Cause"},
+    the flow's own number and its count of phases. A skipped phase is passed over: 3 can follow 1.
     updated_at moves at least every 10 seconds while the job is queued or running. A job ends after 10 minutes with time_limit.
     A finished or failed job can be read for 15 minutes, then 404; a restart of the service loses its jobs. At most 4 jobs run
     at once and 20 wait; one more is refused with 429 and Retry-After. A call without "async" returns the answer in one reply.
@@ -688,7 +691,8 @@ class Service:
         else:
             turns = [question_text(body, lead, **extra)]
         progress.enter('understand')
-        out = answer_modes.converse('agent-e2', self.client, self.model, turns, [a.part() for a in attachments], self.cfg,
+        out = answer_modes.converse('agent-e2', self.client, self.model, turns, [a.part() for a in attachments],
+                                    {**self.cfg, 'flow_executor_asked': body.get('flow_executor') is True},
                                     self.retriever, history, shape, self.doc_for(body['page']).id if body.get('page') else None)
         progress.enter('check')
         asks = asks or asked.result()

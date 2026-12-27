@@ -25,6 +25,7 @@ from model_client import MockClient, ParamClient  # noqa: E402
 from knowledge_search import Retriever  # noqa: E402
 import answer_prompts  # noqa: E402
 import public_web_lookup  # noqa: E402
+import flow_answer_check  # noqa: E402
 import flow_steps_check  # noqa: E402
 import screen_answer_check  # noqa: E402
 import reference_modes  # noqa: E402
@@ -1651,6 +1652,39 @@ class FlowStepsCheckTest(unittest.TestCase):
         names = {'Amber Load', 'Basil Wait'}
         self.assertEqual(flow_steps_check.named_steps('Amber Load is busy.\n**STEPS:** Basil Wait', names), {'Basil Wait'})
         self.assertEqual(flow_steps_check.named_steps('Amber Load', names), set())
+
+
+class FlowAnswerCheckTest(unittest.TestCase):
+    """The question set and the limits of T-E2-096e, offline."""
+    @staticmethod
+    def rows(credit, seconds, i='a'):
+        return [{'id': i, 'credit': c, 'seconds': s, 'calls': 3} for c, s in zip(credit, seconds)]
+
+    def test_the_set_is_complete_and_a_gap_is_found(self):
+        docs = flow_answer_check_docs()
+        questions = flow_answer_check.load()
+        self.assertEqual(flow_answer_check.problems(questions, docs), [])
+        self.assertTrue(flow_answer_check.problems([q for q in questions if q['group'] != 'vm-cpu-slow'], docs))
+        self.assertTrue(flow_answer_check.problems([{**questions[0], 'reads': 'no/such-flow'}, *questions[1:]], docs))
+        self.assertTrue(flow_answer_check.problems([{**q, 'code': False} for q in questions], docs))
+
+    def test_the_limits(self):
+        check = flow_answer_check
+        off = check.figures(self.rows([1] * 10, [10] * 10))
+        self.assertEqual(check.verdict(check.figures(self.rows([1] * 10, [290] * 9 + [590])), off), [])
+        self.assertTrue(check.verdict(check.figures(self.rows([1] * 10, [290] * 8 + [310] * 2)), off))
+        self.assertTrue(check.verdict(check.figures(self.rows([1] * 10, [10] * 9 + [601])), off))
+        self.assertTrue(check.verdict(check.figures(self.rows([1] * 9 + [0], [10] * 10)), off))
+
+    def test_a_question_that_was_answered_more_often_weighs_the_same(self):
+        rows = self.rows([0] * 10, [1] * 10) + self.rows([1] * 3, [1] * 3, 'b')
+        self.assertEqual(flow_answer_check.figures(rows)['credit'], 0.5)
+        self.assertEqual(flow_answer_check.lower({True: rows, False: self.rows([1], [1]) + self.rows([1], [1], 'b')}), ['a'])
+
+
+def flow_answer_check_docs():
+    import knowledge_loader
+    return knowledge_loader.load()[0]
 
 
 class ScreenAnswerCheck(unittest.TestCase):

@@ -1,20 +1,21 @@
 """What does the flow executor cost, and does it keep the answers right? (R-E2-096, T-E2-096e in project/requirements/flow-structure.md)
 
     python3 benchmark/runner/flow_answer_check.py --check     # the questions are complete: no model call
-    python3 benchmark/runner/flow_answer_check.py             # 14 questions, executor on and off, 3 answers each; stops at US$5
+    python3 benchmark/runner/flow_answer_check.py             # 16 questions, executor on and off, 3 answers each; stops at US$5
     python3 benchmark/runner/flow_answer_check.py --only ds   # the questions whose id starts with this
 
 Inputs: flow_answer_check.yaml (the questions with their keys), harness/service_config.yaml (the shipped service) and the grader of the
 answer set (answer_grader.py, free-text-rubric.md). The two settings run side by side, so a slow gateway slows both. When Agent E2 asks
 the user for a reading, the scripted reply follows and the time of both answers counts.
 A question that scores lower with the executor is answered again, up to 10 times each way, before it counts.
-Output: a line for each question, then for each setting the median time of an answer, the median and the longest number of model calls, and
-the mean credit; and the report benchmark/results/flow-answer-check-<date>/report.md with every answer. Exit code: 1 when the credit
-is lower with the executor or its median time is above --max-ratio or --max-seconds, 9 when the spending limit stopped the check.
+Output: a line for each question, then for each setting the median, the 90th percentile and the slowest time of an answer, the median and
+the largest number of model calls, and the mean credit; and the report benchmark/results/flow-answer-check-<date>/report.md with every
+answer. Exit code: 1 when the credit is lower with the executor, when fewer than 9 of 10 of its answers take at most 300 seconds, or when
+one takes more than 600 seconds; 9 when the spending limit stopped the check.
 """
 import argparse
-import copy
 import datetime
+import math
 import os
 import statistics
 import sys
@@ -32,7 +33,7 @@ import flow_steps_check  # noqa: E402
 SET_FILE = os.path.join(HERE, 'flow_answer_check.yaml')
 RUNS, MORE_RUNS = 3, 10
 MAX_COST_USD = 5
-MAX_RATIO = 1.5
+MOST_SECONDS, MOST_SHARE, LAST_SECONDS = 300, 0.9, 600   # 9 of 10 answers within 5 minutes, every answer within the job limit
 GROUPS = {'vm-cpu-slow': 4, 'steps-data': 4}   # at least this many questions
 NEEDED = ('id', 'group', 'reads', 'question', 'key_points', 'likely_wrong', 'knowledge')
 
@@ -56,13 +57,13 @@ def problems(questions, docs):
     return out
 
 
-def one(service, grader, q, rubric):
-    """One graded answer: its credit (0 to 1), seconds, model calls, the flow that the plan chose, and its text."""
+def one(service, grader, q, rubric, on=True):
+    """One graded answer, asked with the executor on or off: its credit (0 to 1), seconds, model calls, the flow that the plan chose, and its text."""
     calls, flows, asked = [], [], []
 
     class Counted:
         def answer(self, body):
-            out = service.answer(body)
+            out = service.answer({**body, 'flow_executor': on})
             calls.append((out.get('usage') or {}).get('model_calls', 0))
             asked.append(out.get('type') == 'clarify')
             trace = service.traces.get(out.get('trace_id')) or {}
@@ -79,7 +80,9 @@ def figures(rows):
     by_id = {}
     for r in rows:
         by_id.setdefault(r['id'], []).append(r['credit'])
-    return {'answers': len(rows), 'median_seconds': round(statistics.median(r['seconds'] for r in rows), 1), 'max_seconds': round(max(r['seconds'] for r in rows), 1),
+    seconds = sorted(r['seconds'] for r in rows)
+    return {'answers': len(rows), 'median_seconds': round(statistics.median(seconds), 1), 'p90_seconds': round(seconds[math.ceil(0.9 * len(seconds)) - 1], 1),
+            'max_seconds': round(seconds[-1], 1), 'share_in_time': round(sum(s <= MOST_SECONDS for s in seconds) / len(seconds), 3),
             'median_calls': statistics.median(r['calls'] for r in rows), 'max_calls': max(r['calls'] for r in rows),
             'credit': round(statistics.mean(statistics.mean(c) for c in by_id.values()), 3)}
 
@@ -91,22 +94,22 @@ def lower(rows):
     return [i for i in dict.fromkeys(r['id'] for r in rows[True]) if mean(True, i) < mean(False, i) - 1e-9]
 
 
-def verdict(on, off, max_ratio=MAX_RATIO, max_seconds=None):
+def verdict(on, off):
     """The limits that the executor misses."""
     out = []
     if on['credit'] < off['credit']:
         out.append(f'credit {on["credit"]} is lower than {off["credit"]}')
-    if max_seconds is not None and on['median_seconds'] > max_seconds:
-        out.append(f'median time {on["median_seconds"]} s is above {max_seconds} s')
-    if max_seconds is None and on['median_seconds'] > max_ratio * off['median_seconds']:
-        out.append(f'median time {on["median_seconds"]} s is above {max_ratio} times {off["median_seconds"]} s')
+    if on['share_in_time'] < MOST_SHARE:
+        out.append(f'only {on["share_in_time"]:.0%} of the answers take at most {MOST_SECONDS} s')
+    if on['max_seconds'] > LAST_SECONDS:
+        out.append(f'the slowest answer, {on["max_seconds"]} s, is above {LAST_SECONDS} s')
     return out
 
 
 def report(rows, sums, missed, spent):
     out = [f'# Flow answer check, {datetime.date.today().isoformat()}', '', f'- Result: {"FAIL: " + "; ".join(missed) if missed else "PASS"}', f'- Spent: US${spent:.2f}', '',
-           '| Executor | Answers | Median seconds | Longest | Median model calls | Most calls | Credit |', '|---|---|---|---|---|---|---|']
-    out += [f'| {"on" if on else "off"} | ' + ' | '.join(str(sums[on][k]) for k in ('answers', 'median_seconds', 'max_seconds', 'median_calls', 'max_calls', 'credit')) + ' |' for on in (True, False)]
+           '| Executor | Answers | Median seconds | 90th percentile | Slowest | Median model calls | Most calls | Credit |', '|---|---|---|---|---|---|---|---|']
+    out += [f'| {"on" if on else "off"} | ' + ' | '.join(str(sums[on][k]) for k in ('answers', 'median_seconds', 'p90_seconds', 'max_seconds', 'median_calls', 'max_calls', 'credit')) + ' |' for on in (True, False)]
     for on in (True, False):
         out += ['', f'## Answers with the executor {"on" if on else "off"}', '']
         for r in rows[on]:
@@ -122,8 +125,6 @@ def main():
     ap.add_argument('--only', help='only the questions whose id starts with this')
     ap.add_argument('--workers', type=int, default=8)
     ap.add_argument('--max-cost-usd', type=float, default=MAX_COST_USD, help='stop at this much spending')
-    ap.add_argument('--max-ratio', type=float, default=MAX_RATIO, help='the median time with the executor, at most this many times the time without it')
-    ap.add_argument('--max-seconds', type=float, help='a limit on the median time in seconds, in place of --max-ratio')
     ap.add_argument('--check', action='store_true', help='check the questions and stop: no model call')
     a = ap.parse_args()
     import answer_service
@@ -137,17 +138,16 @@ def main():
             return 1 if found else 0
     with open(a.config, encoding='utf-8') as f:
         cfg = yaml.safe_load(f)
-    gateway, rubric, services = GatewayClient(cfg['gateway']), answer_grader.rubric(), {}
+    gateway, rubric = GatewayClient(cfg['gateway']), answer_grader.rubric()
     grader, stop = flow_steps_check.priced(gateway, gateway, a.max_cost_usd)
-    for on in (True, False):
-        services[on] = answer_service.Service({**copy.deepcopy(cfg), 'flow_executor': on})
-        services[on]._client = flow_steps_check.Priced(services[on]._client, grader.prices)
-    stop.list_price = lambda: grader.cost + sum(s._client.cost for s in services.values())
+    service = answer_service.Service(cfg)
+    service.client = answers = flow_steps_check.Priced(service.client, grader.prices)
+    stop.list_price = lambda: grader.cost + answers.cost
     rows = {True: [], False: []}
 
     def answer(jobs):
         with ThreadPoolExecutor(a.workers) as pool:
-            done = pool.map(lambda j: None if stop.reached() else one(services[j[0]], grader, j[1], rubric), jobs)
+            done = pool.map(lambda j: None if stop.reached() else one(service, grader, j[1], rubric, j[0]), jobs)
             for (on, _), r in zip(jobs, done):
                 if r:
                     rows[on].append(r)
@@ -169,7 +169,7 @@ def main():
         print('STOPPED at the spending limit')
         return 9
     sums = {on: figures(rows[on]) for on in rows}
-    missed = verdict(sums[True], sums[False], a.max_ratio, a.max_seconds)
+    missed = verdict(sums[True], sums[False])
     folder = os.path.join(answer_grader.RESULTS_DIR, f'flow-answer-check-{datetime.date.today().isoformat()}')
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'report.md'), 'w', encoding='utf-8') as f:

@@ -110,7 +110,7 @@ def decide_by_code(entry, title, case, cat):
         return {'state': TO_READ, 'by': 'code', 'value': None, 'result': NOT_GIVEN, 'row': entry['test'], 'holds': None}
     if len({f[3] for f in found}) > 1:   # two hosts: say which value belongs to which
         found = [(f'{f[0]} ({f[3]})' if f[3] else f[0], *f[1:]) for f in found]
-    return {'state': KNOWN, 'by': 'code', 'value': ', '.join(f[0] for f in found), 'result': '; '.join(f'{f[0]}: {f[2]}' for f in found),
+    return {'state': KNOWN, 'by': 'code', 'value': ', '.join(f[0] for f in found), 'result': '; '.join(f'{f[0]}: {f[2]}' for f in found) + f" ({row['limit']})",
             'row': entry['test'], 'holds': any(f[1] for f in found)}
 
 
@@ -308,12 +308,12 @@ def run(client, model, doc, question, case, case_text, retriever, docs, cat, tra
         res = client.chat(model, r.messages(phase, given, code, ask, judge, question, case_text, retriever), max_tokens=MAX_TOKENS, deterministic=True, **kw)
         answer_progress.step(trace, 'flow_phase', phase[0], (res.get('content') or '').strip().split('\n'), res)
         return res.get('content')
-    for place, phase in enumerate(r.phases, 1):
-        answer_progress.flow_phase(place, len(r.phases), phase[1])
+    for phase in r.phases:
         state, by = r.phase_state(phase[0])
         phases.append({'phase': phase[0], 'name': phase[1], 'condition': r.conditions[phase[0]] or None, 'by': by,
                        'state': {KNOWN: 'runs'}.get(state, state)})
         if state == KNOWN:
+            answer_progress.flow_phase(int(phase[0]), len(r.phases), phase[1])   # a phase that does not run is passed over
             r.one_phase(phase, call)
             continue
         for k in r.titles:

@@ -38,6 +38,11 @@ class Progress:
                 self.seconds[self.stage] = self.seconds.get(self.stage, 0) + now - self._since
             self.stage, self.phase, self._since, self.updated = stage, phase, now, now
 
+    def now(self):
+        """(stage, phase) of one moment: the phase always belongs to the stage beside it."""
+        with self.lock:
+            return self.stage, self.phase
+
     def touch(self):
         self.updated = self.clock()
 

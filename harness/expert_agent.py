@@ -53,7 +53,9 @@ def prepare(client, model, question, images, cfg, trace, retriever, kind, prompt
         answer_progress.step(trace, 'compute', '', computed.split('\n')[1:])
     cover = reading_plan.coverage(tiers)
     answer_progress.step(trace, 'coverage', '', cover)
-    flow = flow_decisions.flow_for(retriever.docs, tiers) if kind != 'choice' and cfg.get('flow_executor', False) else None
+    # The request asks for the executor, and the setting can switch it off for every request (R-E2-096).
+    by_code = kind != 'choice' and cfg.get('flow_executor_asked') is True and cfg.get('flow_executor') is not False
+    flow = flow_decisions.flow_for(retriever.docs, tiers) if by_code else None
     p = prompts[kind]
     if kind == 'chat':                                                                                   # 4
         reasons = [r for r in user_clarification.reasons(case, asked) if not (flow and r == 'missing fact')]   # the flow asks for its own
