@@ -153,7 +153,3 @@ chart_rules_pending:
   - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
   - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
-  - vsphere/object-types/cluster/cluster-slow
-  - vsphere/object-types/esxi/esxi-slow
-  - vsphere/object-types/resource-pool/resource-pool-slow
-  - vsphere/object-types/vm/troubleshooting/vm-slow

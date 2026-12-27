@@ -9,15 +9,16 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
   subgraph Problem["2. Problem"]
     S21["2.1 ESXi Performance (%)"]
-    S22["2.2 CPU slow"]
-    S23["2.3 Memory slow"]
-    S24["2.4 Storage slow"]
-    S25["2.5 Network slow"]
+    S22["2.2 Check CPU of the host"]
+    S23["2.3 Check memory of the host"]
+    S24["2.4 Check storage of the host"]
+    S25["2.5 Check network of the host"]
   end
   subgraph Cause["3. Cause"]
     S31["3.1 What the affected VMs share, and the children"]
@@ -30,20 +31,25 @@ flowchart TD
     S43["4.3 Known bug"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|one VM, memory latency high| TA["VM Memory slow"]
-  S31 -->|one resource pool| TB["Resource pool is slow"]
-  S31 -->|one datastore, several hosts| TC["Datastore is slow"]
-  S31 -->|one port group, several hosts| TD["Port group is slow"]
-  S31 -->|one VM, other complaint| TE["Users say the VM is slow"]
-  click S22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
-  click S23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
-  click S24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
-  click S25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
+  S31 -->|one VM, memory latency high| TA(["Next object: VM Memory slow"])
+  S31 -->|one resource pool| TB(["Next object: Resource pool is slow"])
+  S31 -->|one datastore, several hosts| TC(["Next object: Datastore is slow"])
+  S31 -->|one port group, several hosts| TD(["Next object: Port group is slow"])
+  S31 -->|one VM, other complaint| TE(["Next object: Users say the VM is slow"])
+  click LS22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click LS23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
+  click LS24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
+  click LS25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  S22 -->|always| LS22(["Details: ESXi CPU slow"])
+  S23 -->|always| LS23(["Details: ESXi Memory slow"])
+  S24 -->|always| LS24(["Details: ESXi Storage slow"])
+  S25 -->|always| LS25(["Details: ESXi Network slow"])
+  class LS22,LS23,LS24,LS25,TA,TB,TC,TD,TE detail
 ```
 
 ## Checks
