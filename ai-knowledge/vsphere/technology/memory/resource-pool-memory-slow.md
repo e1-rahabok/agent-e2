@@ -37,10 +37,11 @@ Steps such as 2.1 and 2.2 are independent: do them together.
      - VM Memory Latency (row `VirtualMachine/Memory Wait`).
      - VM Memory Ballooned (row `VirtualMachine/Memory Ballooned`).
      - VM Memory Compressed and Swapped (row `VirtualMachine/Memory Zip Swap`).
-   - Compare them with the VMs of other pools on the same hosts.
+   - Compare them with the VMs of other pools on the same hosts. Reason: a pool problem follows the pool across hosts, and a host problem follows the host.
    - Read ESXi Memory State of those hosts. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md).
    - If the state is High and only the VMs of one pool have ballooned, compressed or swapped memory, the problem is in the pool.
    - If only the VMs of this pool wait, → phase 2.
+   - If VMs have swapped memory and do not wait, the pressure is in the past. The guest did not ask for those pages since.
    - If other pools on the same hosts also wait, and the state is Soft or worse, the host is the cause. Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md).
 
 ### 2. Cause
@@ -78,23 +79,8 @@ Do this phase only when Where the wait sits shows that the wait follows the pool
 
 Return to the parent flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../object-types/resource-pool/resource-pool-slow.md), the Resource pool slow flow. Continue there at What the slow VMs share, and the neighbours, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- Where the wait sits first: a pool problem follows the pool across hosts, and a host problem follows the host. This one read picks the flow.
-- The steps of phase 2 are independent. Read by hand, the limit comes before the shares: a limit explains reclaimed memory with free host memory on one read; shares need a host short of memory.
-- Shares, then the two structures that dilute them, then the reservations that decide what the shares divide.
-- Expandable after reservation: it changes who holds the spare reservation.
-
-## Interpretation
-- Reclaimed memory in the pool only, hosts in the High State: a limit on the pool or on a parent.
-- Reclaimed memory in the pool, hosts Soft or worse, a High pool with many VMs: dilution of shares.
-- Reclaimed memory in many pools on the same hosts: the host is short of memory; the ESXi flow finds why.
-- Swapped memory above 0 and no memory wait: past pressure. The guest has not asked for those pages since.
-
 ## Misconceptions
 - "The hosts have free memory, so the pool cannot be short" → a limit on the pool is enforced on a host with free memory too.
-- "A pool reservation is split equally among its VMs" → it goes to the VMs that use their memory.
-- "A pool with High shares protects each of its VMs" → without Scalable Shares the pool's shares are divided among its VMs; a crowded High pool can give each VM less than a sibling VM.
-- "Raising the limit ends the slowness at once" → swapped pages return only when the guest touches them.
 
 ## Metadata
 ```yaml

@@ -874,7 +874,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - And the file `vm-other-wait-high` is retired, with a line in [moved_ids.yaml](../tools/moved_ids.yaml) that sends its id to `vm-cpu-slow`. Every link, chart box, click line, `internal_derive` entry, scope entry (`catalog/scope.yaml`), benchmark `knowledge` and `knowledge_main` line, test and the REPOSITORY-MAP use the new place
 - And the chart of VM CPU slow gains at most four boxes and is shown to the author as a picture in the pull request
 - And the tests of the old flow ([test_other_wait.py](../tools/test_other_wait.py), [test_flow_executor.py](../../harness/test_flow_executor.py)) test the same behaviours in the new place, with no check weaker
-- And the merge is kept only when the retrieval check, run before and after on the same method (BM25 only), shows 255 of 291 questions complete or more, reading set recall of 96% or more, and no question with its main file missing. Questions whose needed files name the old id are changed to the new id before the second run, and both numbers are reported
+- And the merge is kept only when the retrieval check, run before and after on the same method (BM25 only), shows 255 of 291 questions complete or more, a count of needed files found not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%; the count is the figure, not the rounded percentage), and no question with its main file missing. Questions whose needed files name the old id are changed to the new id before the second run, and both numbers are reported
 - And when the picture is not readable or a number falls, the builder stops, keeps both files and reports to the architect; the author decides
 
 Test scenarios:
@@ -959,12 +959,12 @@ Why: removing text changes what the model reads, so each batch is measured on th
 
 Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flow-sections.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flow-sections.md).
 
-- Given R-E2-092 and R-E2-093 merged
+- Given R-E2-092 and R-E2-093 merged, and the reading plan requirement R-E2-097 built and merged before batch 2. Batch 1 took the count of needed files found from 1,000 to 999 of 1,044. From the fix on, every batch shows at least 1,000
 - When the performance flow files are converted, in batches: CPU, memory, storage, network, objects
-- Then the files are those of `ai-knowledge/` with `retriever_guide` troubleshooting, health-check or decision-tree and `pillar` performance, listed by `project/tools/flow_files.py` from the metadata (48 on 2026-12-27, before R-E2-090 and R-E2-091 change the count). Each batch is a named subset of that list, and the last batch leaves no file out
+- Then the files are those of `ai-knowledge/` with `retriever_guide` troubleshooting, health-check or decision-tree and `pillar` performance, listed by [`project/tools/flow_files.py`](../tools/flow_files.py) from the metadata (48 on 2026-12-27, before R-E2-090 and R-E2-091 change the count). Each batch is a named subset of that list, and the last batch leaves no file out
 - And each batch has its own pull request, and the pull request lists, per file, each removed line as kept in Checks, moved with a link, or dropped with its reason
 - And a file-reading check runs before and after each batch on the same set: for every file of the batch, at least 3 questions that need that file (the answer-set questions that name it, then new ones in [`screen_answer_check.yaml`](../../benchmark/runner/screen_answer_check.yaml) for the rest, with neighbours that must not change), answered by the real model through `screen_answer_check.py`. A question that was right before and wrong after stops the batch, and the answers are read and quoted in the pull request
-- And `retrieval_check.py`, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, reading set recall 96% and no question with its main file missing
+- And `retrieval_check.py`, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, and no question with its main file missing. The count of needed files found, not its rounded percentage, is the figure: it is not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%)
 - And the size of each converted file in tokens is not higher after than before
 - And before the first batch, the isvara export is read for any use of Interpretation, Order rationale or Misconceptions of a flow, and the result stands in the pull request
 - And the Misconceptions lines of the files with `up_front` follow R-E2-093
@@ -989,7 +989,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - And the explanation of option F, which compares Ready with Net Run, is reworded so that it compares a peak with an average honestly, or compares two figures of the same kind, and still reaches the same verdict
 - And the question names no Other Wait value, and its `knowledge` list names the files the answer needs: the vCPU decision tree, Co-stop and Ready, and VM CPU slow only if QA finds a claim of the answer that only it holds
 - And the row `add-vcpu` lists at most two files, because only two are read: the vCPU decision tree [`vm-needs-more-vcpus`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) first, then the file that the row's note most needs. `rules_check.py` fails a term map row with more files than `term_map_files`
-- And the retrieval check, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, reading set recall 96% and no question with its main file missing. The file list of 0107 and of L4-043 is read in both runs
+- And the retrieval check, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, and no question with its main file missing. The count of needed files found, not its rounded percentage, is the figure: it is not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%). The file list of 0107 and of L4-043 is read in both runs
 - And the Other Wait content reaches the reading set of 0107 only through the fold of R-E2-090, and the pull request says which file brought it before and after
 
 Test scenarios:
@@ -1006,9 +1006,9 @@ Why: the reading plan reads the main flow whole. For any other flow it gives the
 
 Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pull request 733).
 
-- Given a flow file that the reading plan gives by sections (a flow of any tier but `flow`, or any flow when the budget cannot hold it whole)
+- Given a flow file that the reading plan gives by sections: a flow of any tier but `flow` (cap `plan_section_tokens`, 400 tokens), or a flow of a tier read whole that the budget left cannot hold (cap: the budget left, as today)
 - When the best section is Checks and it is longer than `plan_section_tokens`
-- Then the reading plan gives the first line of Checks, and the steps of Checks that match the question best, in file order, within `plan_section_tokens`
+- Then the reading plan gives the first line of Checks, and the steps of Checks that match the question best, in file order, within the cap
 - And a kept step keeps its phase heading and its whole text, with the number of its parent step when it is a follow-up (2.2.1 keeps the line of 2.2)
 - And the steps are read by [flow_executor.py](../../harness/flow_executor.py) (`steps_of`, `phases_of`), so the dotted form and the numbered form both work; a flow it cannot split is given as before
 - And at least one step is always kept, as at least one section is today
@@ -1018,35 +1018,39 @@ Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pul
 
 Test scenarios:
 - T-E2-097a (anywhere, automated by [test_harness.py](../../harness/test_harness.py) or a new test file): a planted flow with 20 steps and a question that matches two of them gives those two with their phase headings, within the cap; a short Checks section is unchanged; a flow read whole is unchanged.
-- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. After: at least 999 of 1,044 needed files, at least 255 of 291 questions complete, reading set recall at least 96%, and no main file missing. The batch-1 branch run against the fixed plan gives the same or better.
+- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. Before: main, with batch 1, gives 999 of 1,044 needed files. After: at least 1,000, which is the count before batch 1, so the floor does not accept that loss, at least 255 of 291 questions complete, and no main file missing.
 - T-E2-097c (anywhere, automated): the tokens of Checks given for ESXi Memory slow as a non-main flow, before and after.
 - T-E2-097d (anywhere, manual by QA): QA reads the output for three questions and finds the right steps with their phase headings.
 
-### R-E2-096 Code runs the steps of a flow, and the model decides what code cannot
+### R-E2-096 Code runs a flow phase by phase, and the model decides what code cannot
 
 Milestone: M4.
 
-Why: the instruction to go through the steps asks the model to do it and checks its work. It becomes certain only when code runs them (Q-E2-166). A model that reads a long flow whole can skip a step, and a small local model more often. The author asked for it on 2026-12-27. It is generic code: it reads any flow in the dotted form, so it waits for no flow clean-up. A back and forth costs a model call each time, so the design keeps the calls few and the requirement measures the time.
+Why: the instruction to go through the steps asks the model to do it and checks its work. It becomes certain only when code runs the steps (Q-E2-166). A model that reads a long flow whole can skip a step, and a small local model more often. The author asked for it on 2026-12-27. It is generic code: it reads any flow in the dotted form from its text, so it waits for no flow clean-up and no `steps` data. 8 of the 24 dotted flows have `steps` data on 2026-12-27, and VM CPU slow has none. Each phase is a model call, so the executor costs time, and the requirement measures it.
 
 Source: DESIGN-2; Q-E2-166; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flow-executor.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flow-executor.md): "build it. It's a generic code that does not need to wait until every flow is defined right?"
 
 - Given a question for which the plan chose a troubleshooting flow in the dotted form
 - When Agent E2 answers
-- Then code goes through the phases of the flow in order, with [flow_executor.py](../../harness/flow_executor.py) reading the steps, and no phase starts before the one before it is decided
-- And a step that has a `steps` entry with a catalog row, and whose value the case holds, is decided by code with the harness calculators. It makes no model call. The model never sees the number compared with a limit typed in a prompt
-- And the steps of one phase go to the model in one call, with the results of the code steps of that phase as facts. A follow-up step (2.2.1) is asked only when its parent step holds
-- And a step whose value the case lacks is not guessed: in a conversation the agent asks once, and in a single answer the model states both branches and what to read, as Q-E2-166 says
-- And a step with no `steps` entry is a step for the model, with its text and the metric files it names. A flow with no steps data at all runs as one phase for the model, which is today's behaviour with R-E2-085's instruction
+- Then code goes through the phases of the flow in order, reading them from the text of the flow with [flow_executor.py](../../harness/flow_executor.py) (`phases_of`, `steps_of`). A flow with no `steps` data runs the same way, and the model decides every step
+- And a step that has a `steps` entry with a catalog row, and whose value the case holds, is decided by code with the harness calculators and no model call. The `steps` data only adds steps that code decides
+- And a phase that starts with a condition ("Do this phase only when...") is skipped, with every step in it left out, when the condition does not hold. Code decides the condition when code decided every step the condition reads. Otherwise the model decides it in the call that holds the step the condition reads, or, when no call holds it, in the last call that ran, which then ends with the question whether the condition holds. Each call carries the condition line of its own phase. A phase with no condition always runs
+- And the steps of one phase go to the model in one call, with the results of the code steps of that phase as facts. A follow-up step (2.2.1) whose parent the model decides goes in the same call, and the model judges only that step's own condition. Code leaves the follow-up out when its parent is left out or does not hold. A follow-up whose parent code decides is added only when the parent holds
+- And a hand-off in a step ("open the flow → X") is written in the trace and named in the answer as the next flow. The executor does not open it, so one answer never runs two flows
+- And a step whose value the case lacks is decided by neither. In a conversation the agent asks once, and only when the user gave some readings and one missing reading decides a branch. Otherwise it answers with both branches: "My datastore is slow. What do I check?" gets the full answer, not a question. In a single answer the model states both branches for that step. Later phases still run, unless their condition depends on that step. A condition that depends on it is stated as unknown, with both branches
+- And a reading the user gave is never lost: code takes every value of the case, in the user's words and units, and a value that the case holds is not asked for again
+- And a catalog row that compares a series, such as a score change row (change-vm-performance), is never compared with one value by code: that step is for the model
 - And the model's last call writes the answer from the trace of the decided steps. The trace names each step, who decided it (code or model), the value and the result, and it is kept with the answer
-- And `flow_executor: false` in `service_config.yaml` turns the executor off and leaves R-E2-085 in force. `flow_executor` and `flow_steps` are never both used on one answer
-- And the answer shows no step work to the reader, and a multiple choice question does not change
-- And the number of model calls for a flow is the number of phases that hold a model step, plus one for the answer. It is never one call for each step
+- And the number of model calls for a flow is the number of phases that run and hold a model step, plus one for the answer. It is never one call for each step
+- And `flow_executor: false` in `service_config.yaml` turns the executor off and leaves the instruction of R-E2-085 in force. The two are never used on one answer. The answer shows no step work to the reader, and a multiple choice question does not change
 - And the code does not edit a flow, a catalog row or generated code, and weakens no test
 
 Test scenarios:
-- T-E2-096a (anywhere, automated by [test_flow_executor.py](../../harness/test_flow_executor.py)): with a fake model, a flow of three phases runs in order, a code step makes no model call, the steps of one phase go in one call, and a follow-up is skipped when its parent does not hold.
-- T-E2-096b (anywhere, automated): a missing value ends the phase with the two-branch statement in a single answer, and with one question in a conversation.
+- T-E2-096a (anywhere, automated by [test_flow_executor.py](../../harness/test_flow_executor.py)): with a fake model, a flow of three phases with no `steps` data runs in order, a skipped phase leaves out its steps, the condition of phase 3 that reads a step of phase 1 is decided in phase 1's call when phase 2 is skipped (VM CPU slow), and in no model call when code decided every step it reads, a code step makes no model call, the steps of one phase go in one call, a follow-up of a model-decided parent goes in the parent's call, and a follow-up of a code-decided parent is skipped when the parent does not hold.
+- T-E2-096b (anywhere, automated): a missing value gives one question in a conversation and the two branches in a single answer, a later phase still runs, a condition on the missing step is stated as unknown, and a hand-off is traced and not opened, a reading the user gave (KAVG 3 ms, DAVG 2 ms) is not asked for again, a question with no readings gets both branches, and a series row is left to the model.
 - T-E2-096c (anywhere, automated): `flow_executor: false` gives the messages of R-E2-085, and the two never run together.
-- T-E2-096d (anywhere, automated by [flow_steps_check.py](../../benchmark/runner/flow_steps_check.py), with the gateway key, spending limit US$5): the made-up flows of three, five and seven parts, executor on against R-E2-085 alone. Right answers are not fewer.
-- T-E2-096e (anywhere, automated, with the gateway key, spending limit US$5): the answer set questions that read a flow, three runs each, executor on and off, on the shipped model. The report holds the median time of an answer, the median number of model calls, and the credit. The executor stays on only when the credit is not lower and the median time is at most 1.5 times the time with it off. When the time is above the limit, the builder stops and reports to the architect, and the author decides.
+- T-E2-096d (anywhere, automated by [flow_steps_check.py](../../benchmark/runner/flow_steps_check.py), with the gateway key): the made-up flows are rebuilt with three or more phases, a condition on two of them, a hand-off, and `steps` data on some steps and none on the others. The check gets a spending limit option and stops at it. The runs with the executor on and with R-E2-085 alone are compared, and the right answers are not fewer. Spending limit US$1.
+- T-E2-096e (anywhere, automated, with the gateway key): a set of at least 12 questions that read a flow, in a file of the benchmark folder: at least 4 for VM CPU slow, at least 4 for flows with `steps` data, and at least 4 with values that code can compare to a catalog row. Three runs each, executor on and off, on the shipped model. The report holds the median time of an answer, the median number of model calls, and the credit. A question that scores lower with the executor is run ten times each way before it counts. The executor stays on only when the credit is not lower and the median time is at most 1.5 times the time with it off. When the time is above the limit, the builder stops and reports the numbers to the architect, and the author decides. Spending limit US$5.
 - T-E2-096f (anywhere, manual by QA): QA reads the trace of three answers and finds each step with who decided it and its value, and finds no typed number.
+
+Spending: the two runs together stay below US$6, under the US$10 that needs the author's go.

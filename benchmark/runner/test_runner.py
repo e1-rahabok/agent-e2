@@ -26,6 +26,7 @@ from knowledge_search import Retriever  # noqa: E402
 import answer_prompts  # noqa: E402
 import public_web_lookup  # noqa: E402
 import flow_steps_check  # noqa: E402
+import screen_answer_check  # noqa: E402
 import reference_modes  # noqa: E402
 import test_expert_agent  # noqa: E402
 from test_support import CHUNKS, DOCS  # noqa: E402
@@ -1602,6 +1603,21 @@ class FlowStepsCheckTest(unittest.TestCase):
         names = {'Amber Load', 'Basil Wait'}
         self.assertEqual(flow_steps_check.named_steps('Amber Load is busy.\n**STEPS:** Basil Wait', names), {'Basil Wait'})
         self.assertEqual(flow_steps_check.named_steps('Amber Load', names), set())
+
+
+class ScreenAnswerCheck(unittest.TestCase):
+    """The file-reading check of R-E2-094 in screen_answer_check.py."""
+
+    def test_a_question_that_needs_a_file_fails_without_it(self):
+        ask = {'page_values': False, 'shape': ['explain'], 'reads': 'a/flow'}
+        out = {'content': 'x', 'shape': 'explain', 'files_read': ['a/flow', 'a/metric']}
+        self.assertEqual(screen_answer_check.check(ask, out, ''), [])
+        self.assertEqual(screen_answer_check.check(ask, {**out, 'files_read': ['a/metric']}, ''), ['did not read a/flow'])
+
+    def test_only_takes_an_id_or_the_letters_of_an_id(self):
+        asks = [{'id': i} for i in ('S01', 'S02', 'MEM01')]
+        self.assertEqual([x['id'] for x in screen_answer_check.chosen(asks, 'S02,MEM')], ['S02', 'MEM01'])
+        self.assertEqual(screen_answer_check.chosen(asks, None), asks)
 
 
 if __name__ == '__main__':
