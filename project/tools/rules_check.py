@@ -847,6 +847,8 @@ def check_catalog(allowed, ids, bodies, bad, docs=None):
                     if not r.get(k): bad(path, f'{w}: {k} missing')
                 if r.get('id') in seen: bad(path, f'{w}: duplicate id')
                 seen.add(r.get('id'))
+                if term_row_too_long(r, TERM_MAP_FILES()):
+                    bad(path, f'{w}: {len(r["files"])} files, but the reading plan reads {TERM_MAP_FILES()} for each row (term_map_files): list at most that many, the most needed first')
                 if r.get('label'):
                     lb = r['label']
                     if r.get('note'): bad(path, f'{w}: a label row has no note: its note comes from the glossary entry "{lb}" (one home)')
@@ -1020,6 +1022,20 @@ def check_step_citations(docs, bad):
 
 COPYING_TITLE = 'Copying Agent E2'
 EMBEDDING_SUBSECTION = 'Cutting Agent E2 into skills and answer quality'  # R-E2-042 names the facts, not the heading's words
+
+
+def term_row_too_long(row, limit):
+    """R-E2-095: a term map row lists more files than the reading plan reads for it."""
+    return len(row.get('files') or []) > limit
+
+
+def TERM_MAP_FILES():
+    """The files of a term map row that the reading plan reads: the lowest `term_map_files` of the runner and the service configuration."""
+    values = []
+    for name in ('benchmark/runner/runner_config.yaml', 'harness/service_config.yaml'):
+        with open(name, encoding='utf-8') as f:
+            values.append(yaml.safe_load(f).get('term_map_files', 2))
+    return min(values)
 
 
 def embedding_problems(text, tool_table, architecture=''):

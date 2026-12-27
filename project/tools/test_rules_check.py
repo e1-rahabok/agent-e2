@@ -134,6 +134,16 @@ class StepCitationTest(unittest.TestCase):  # T-E2-061d
         self.assertEqual(self.check('a', 'Entered from [`vm/vm-slow`](x.md) for the order.'), [])
 
 
+class TermMapRowTest(unittest.TestCase):  # T-E2-095a
+    def test_a_row_with_three_files_fails_and_two_pass(self):
+        self.assertTrue(rules_check.term_row_too_long({'files': ['a', 'b', 'c']}, 2))
+        self.assertFalse(rules_check.term_row_too_long({'files': ['a', 'b']}, 2))
+        self.assertFalse(rules_check.term_row_too_long({'id': 'label row'}, 2))
+
+    def test_the_limit_is_the_lower_of_the_two_configurations(self):
+        self.assertEqual(rules_check.TERM_MAP_FILES(), 2)
+
+
 class LinkCheckTest(unittest.TestCase):
     """The link search of R-REPO-004 (test T-REPO-004b): no file links to a path that does not exist."""
 
