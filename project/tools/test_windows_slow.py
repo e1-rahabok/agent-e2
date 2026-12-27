@@ -75,7 +75,8 @@ class WindowsSlowCausesTest(unittest.TestCase):
             number, step = self.step(name)
             rest = self.text.replace(step, '')
             before = rest.replace('\n2.4 Network', '\n' + step.replace(number, '2.0', 1) + '2.4 Network')
-            after = rest.replace('\n## Order rationale', '\n' + step.replace(number, '3.2', 1) + '\n## Order rationale')
+            end = re.search(r'\n## Checks.*?(\n## )', rest, re.S).start(1)  # the section after Checks
+            after = rest[:end] + '\n' + step.replace(number, '3.2', 1) + rest[end:]
             for moved in (before, after):
                 self.assertIn(f'the step {name} does not stand after', ' '.join(problems(moved)))
 
