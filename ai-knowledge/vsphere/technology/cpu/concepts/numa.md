@@ -20,6 +20,12 @@
 - Unit: threads, because a vCPU runs on one hardware thread and cannot run on two threads of a core. The core stays the unit of speed: two busy threads of one core each get 62.5% of it ([`vsphere/technology/cpu/concepts/hyper-threading`](hyper-threading.md)). It is the unit of every CPU check here (VM size, VM CPU slow step 2.3), so one VM gets one verdict. Broadcom's Performance Best Practices for vSphere 9.1 (pp. 29-30) counts cores per node and counts logical processors only when `numa.vcpu.preferHT` is set ([`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md)). Without that option a VM above the cores and within the threads of a node still lands on full cores with remote memory, or is split: read it as at risk, and check N%L and NRMEM.
 - Wide VM latency increase can be reduced with vNUMA. See [`vsphere/technology/cpu/concepts/virtual-numa`](virtual-numa.md).
 
+## L3 domain
+- An L3 domain is an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile.
+- A VM within one L3 domain has no NUMA effect. A VM larger than one domain spans domains.
+- Free threads can sit on different compute tiles.
+- Many large VMs relative to an AMD EPYC CCD or an Intel Xeon compute tile add to the imbalance of a somewhat busy host.
+
 ## Scheduler mechanics
 - Each VM gets a home node at power-on, chosen to balance CPU and memory load across nodes. Its vCPUs run only on that node; new memory comes from that node.
 - Wide VMs are split into NUMA clients, each managed as a normal single-node client. ESXi measures inter-node latency at boot and places a wide VM's clients on nodes close to each other.

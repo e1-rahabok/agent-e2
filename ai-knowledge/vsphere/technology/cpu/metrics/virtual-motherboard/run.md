@@ -4,6 +4,7 @@
 - Static-frequency CPU utilization, from the VM vantage point.
 - The ESXi equivalent is called Utilization. See [`vsphere/technology/cpu/metrics/host/utilization`](../host/utilization.md).
 - Source: ESXi provides Run in ms. vSphere Web Services API 9.1 defines `cpu.run` as time the VM is scheduled to run.
+- Name: vSphere calls it Run. VCF Operations calls it Net Run (Run minus Overlap, added in July 2024). The two are fairly similar. See [`vsphere/technology/cpu/metrics/virtual-motherboard/net-run`](net-run.md).
 - Relevance for operations: capacity and Guest OS sizing, because frequency and Hyper-Threading do not move it (section Outside Run's accounting). Remove Overlap first (Net Run).
 
 ## Reservation

@@ -3,6 +3,7 @@
 ## Meaning
 - Run minus the time the vCPU was interrupted by the kernel.
 - Added to VCF Operations in July 2024.
+- Name: VCF Operations calls it Net Run. vSphere calls the metric Run and has no Net Run. The two are fairly similar. See [`vsphere/technology/cpu/metrics/virtual-motherboard/run`](run.md).
 - Relevance for operations: Guest OS sizing and capacity: the Run input with the interrupted time removed (section Reason); VM CPU alert symptoms in the threshold catalog test it.
 
 ## Formula
