@@ -7,6 +7,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Latency per virtual disk, read and write"]
   end
@@ -21,10 +22,11 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
   S11 -->|high, or high in the Guest OS only| Cause
-  S11 -->|low| TV["Users say the VM is slow"]
-  S27 -->|many VMs of one host or datastore| TE["ESXi Storage slow"]
+  S11 -->|low| TV(["Details: Users say the VM is slow"])
+  S27 -->|many VMs of one host or datastore| TE(["Next object: ESXi Storage slow"])
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
+  class TV,TE detail
 ```
 
 ## Checks
