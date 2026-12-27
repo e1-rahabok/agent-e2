@@ -18,6 +18,15 @@
 - Windows: confirm the drop at the host (vsish `rxSummary`, running out of buffers). No Windows counter is confirmed to carry the ring-full count.
 - So the drop is visible to the hypervisor and to the guest. It is caused and fixed in the guest (larger ring, CPU), which is why the Guest OS owner fixes it.
 
+## Single receive queue
+- A VMXNET3 adapter with one receive queue has all its receive interrupts processed by one vCPU. That vCPU can saturate while the VM's other vCPUs idle, and the ring fills because it is not drained (Broadcom KB 440347).
+- Symptoms of a single receive queue: running out of buffers and # of times the 1st ring is full rise in rxSummary; moving the VM to another host does not help (Broadcom KB 440347).
+- Raising the VMXNET3 receive rings to their maximum does not stop drops caused by a single receive queue: a larger ring absorbs a burst, it does not drain faster (Broadcom KB 440347).
+- The fix is Receive Side Scaling (RSS) in the Guest OS, with several receive queues spread over the vCPUs. Windows: VMXNET3 adapter Properties, Advanced tab, Maximum Number of RSS queues. Linux: the vmxnet3 driver parameter `num_rqs` (Broadcom KB 440347).
+- The number of receive queues a VM can use is capped by its vCPU count: a 4-vCPU VM uses at most 4 (Broadcom KB 440347).
+- Check the active queues on the host: `vsish -e ls /net/portsets/<switch>/ports/<port>/vmxnet3/rxqueues/` lists one directory per queue (Broadcom KB 440347).
+- Guest RSS spreads receive work over vCPUs inside the VM. Host-side RSS on the physical NIC is a separate setting ([`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](../configuration/rss-and-interrupt-coalescing.md)).
+
 ## Drop by an NSX Distributed Firewall rule
 - An NSX Distributed Firewall rule that drops or rejects a VM's traffic discards the frames in the filter on the VM's port (vmware-sfw), at the boundary of the port's I/O chain, before the guest receives them or after the guest sent them.
 - The hypervisor counts these drops on the VM: esxtop %DRPRX or %DRPTX of the VM's port, and the vCenter real-time network charts of the VM.
@@ -61,6 +70,8 @@ sequenceDiagram
 - "A receive drop on the VM means the physical network dropped it" → a full guest receive ring drops it inside the host; check the guest's CPU, the vCPU's Ready and the ring size.
 - "The hypervisor cannot see a VMXNET3 ring drop" → it counts it at the port and the VM (%DRPRX, droppedRx); the guest sees it too.
 - "vCenter shows receive drops on the VM, so the guest's ring must be full" → a Distributed Firewall rule drops frames before the guest; check the guest's out-of-buffer count and the filter statistics.
+- "The largest receive ring fixes every receive drop" → with one receive queue, one vCPU drains the ring; turn on RSS in the guest instead.
+- "Configure more receive queues than vCPUs for headroom" → the queues a VM can use are capped by its vCPU count.
 
 ## Metadata
 ```yaml
@@ -79,13 +90,14 @@ object:
 - DistributedVirtualPortgroup
 internal_derive:
 - vsphere/technology/network/metrics/virtual-motherboard/packets-dropped
+- vsphere/technology/network/configuration/rss-and-interrupt-coalescing
 related:
 - vsphere/technology/network/metrics/host/packets-dropped
 - vsphere/tools/esxtop/network
 - sp5-framework/concepts/realms-and-layers
 source:
-  document: Knowledge base; Broadcom KB 449113 (ESXi 8.x, NSX 4.x); Broadcom KB 312565 (dropped receive packets at the virtual switch port, all ESXi versions)
-  path: Scenario 1 (RX, guest buffer exhaustion); Scenario 2 (TX, top-of-rack congestion); KB 449113, Packet drops observed on VMXNET3 vNIC due to Distributed Firewall policy
+  document: Knowledge base; Broadcom KB 449113 (ESXi 8.x, NSX 4.x); Broadcom KB 312565 (dropped receive packets at the virtual switch port, all ESXi versions); Broadcom KB 440347 (Mitigating VMXNET3 adapter packet drops due to single receive queue, all ESXi versions); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)
+  path: Scenario 1 (RX, guest buffer exhaustion); Scenario 2 (TX, top-of-rack congestion); KB 449113, Packet drops observed on VMXNET3 vNIC due to Distributed Firewall policy; section Single receive queue from KB 440347; vSphere 9.1 documentation, Network Adapter Basics, VMXNET 3 multiqueue (RSS in Windows) (p. 981)
 corrections: []
 review_notes:
 - 'To check: Section ''Drop by an NSX Distributed Firewall rule'': Broadcom KB 449113 lists ESXi 8.x and NSX 4.x only (read 2026-11-15); check on vSphere 9.1 with NSX in VCF 9.1, https://knowledge.broadcom.com/external/article/449113.'

@@ -24,6 +24,7 @@ Average packet size (bytes) = rate (KBps) × 1,024 / packets per second
 
 ## Misconceptions
 - "Usage rate above link speed is impossible" → it adds both directions.
+- "The team has room, so no uplink is full" → the average hides one full uplink. Read each vmnic.
 
 ## Metadata
 ```yaml

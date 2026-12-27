@@ -39,6 +39,7 @@ Packets Dropped (%) = dropped / (dropped + delivered) × 100
 ## Misconceptions
 - "Packets Dropped (%) at 95% means an outage" → short spikes at low throughput, driven by receive drops.
 - "No complaints, so transmit drops are harmless" → TCP hides them through retransmits.
+- "vCenter shows the drop reason" → it counts the drop only. On the host, vsish shows why the receive ring dropped it and pktcap-uw shows the reason of any other drop.
 
 ## Metadata
 ```yaml
