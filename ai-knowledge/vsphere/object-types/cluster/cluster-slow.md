@@ -57,7 +57,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1 reads a me
 
 1.1 Active alerts (ClusterComputeResource).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the cluster, its hosts and its datastores.
-   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Problem
 Do this phase in every case.
@@ -93,18 +93,17 @@ Do this phase in every case. Read the results of phase 2 first.
 3.2 ESXi power policy (HostSystem).
    - Read the power policy of each host. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
    - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed in the Cluster CPU slow flow. A host speed below the base frequency shows that the policy held the host back.
-   - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
+   - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance.
    - Compare the policies of the hosts in the cluster. Hosts with different policies show as one host that is slower than its peers.
    - If the VMs are slow with no Ready or Co-stop and the host frequency is far below the base, set the policy back to Balanced, the default, and the BIOS to OS controlled. Use High Performance only for a workload that needs it. Then read %A/MPERF again.
 
 3.3 BIOS power profile and C-state settings (HostSystem).
    - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).
-   - Reason: a profile that lowers the frequency or puts cores to sleep adds latency.
    - Read the power cap in the management controller. A power cap has the same effect, and it can be set when a power supply has failed. No vendor article confirms this yet (see review_notes).
 
 3.4 DRS settings and rules (ClusterComputeResource).
    - Read the automation level and the migration threshold of DRS. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md).
-   - Read the VM-host and VM-VM affinity rules. Reason: a rule can hold VMs together or apart.
+   - Read the VM-host and VM-VM affinity rules.
    - Read the shares of the VMs that are siblings of a resource pool, and find out if the shares are unbalanced.
    - If many VMs are slow because VMs that are siblings of a resource pool make the VMs of the pool suffer, fix the hierarchy of the resource pools.
    - If many VMs are slow because some VMs have large shares, review the shares.
@@ -114,7 +113,7 @@ Do this phase in every case. Read the results of phase 2 first.
    - Read the EVC mode of the cluster (Enhanced vMotion Compatibility): Configure, VMware EVC. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), section EVC mode.
    - Read the newest EVC mode that the CPU of each host supports: the property `vCommunity|Configuration|Max EVC` of the host, which the VCF vCommunity Adapter publishes, or `summary.maxEVCModeKey` of the host in the vSphere API. The oldest of these modes is the newest mode that the cluster can have.
    - Compare the EVC mode of the cluster with that mode. The EVC mode of the cluster must not be behind the actual CPU.
-   - If the EVC mode of the cluster is behind that mode, raise it. Then power each VM off and on. Reason: a running VM keeps its old mode.
+   - If the EVC mode of the cluster is behind that mode, raise it. Then power each VM off and on.
    - If the EVC mode of the cluster equals that mode and some hosts have a newer CPU, the oldest hosts hold the mode down. The VMs on the newer hosts do not see the newer features until the oldest hosts leave the cluster.
    - Find the VMs whose mode is behind the mode of the cluster. In the VMs tab of the cluster, read the column EVC CPU Mode for each slow VM, and compare it with the EVC mode of the cluster.
    - If the column is empty, the VM is powered off and has no EVC mode of its own. It takes the mode of the cluster at power-on.
@@ -124,24 +123,22 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the pane shows that EVC is deactivated, the VM has no mode of its own. Power the VM on. It takes the mode of the cluster.
    - If EVC is off, or the mode equals the CPU of all the hosts, the EVC mode of the cluster is not the cause. A VM that is behind can still be slow.
    - An old EVC mode slows only software that uses a CPU feature that the mode hides, such as encryption that needs AES-NI. If the slow VMs do not run such software, the EVC mode is not the cause.
-   - Reason: EVC hides CPU features. EVC does not lower the CPU frequency, so the cluster can be slow for this software with no Ready or Co-stop.
 
 3.6 Host configuration differences (HostSystem).
    - Find storage or networks that are not present on all the hosts. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md).
    - Compare the BIOS, the power policy, the drivers and the firmware of the hosts.
-   - Reason: when the hosts differ, a VM performs differently after a move to another host.
    - If one host is slower than its peers and its power policy, BIOS profile or firmware is different, make the host identical to its peers.
 
 3.7 Events and tasks of known impact (ClusterComputeResource).
    - Search the events and tasks of the cluster for an HA failover or restart, and for a burst of DRS migrations.
    - Search for a host that is in maintenance mode or disconnected, and for a host that lost a path.
-   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
+   - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 4. Closing
 Do this phase in every case.
 
 4.1 Catch-all events and tasks (ClusterComputeResource).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a cluster reconfiguration, a host that was added or removed.
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a cluster reconfiguration, a host that was added or removed.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 

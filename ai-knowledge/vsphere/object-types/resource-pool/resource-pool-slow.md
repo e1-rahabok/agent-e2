@@ -56,7 +56,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Steps 2.1 and 2.2 e
 
 1.1 Active alerts (ResourcePool).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the pool and its VMs. Include the CPU and memory contention alerts of the resource pool. See [`vsphere/object-types/resource-pool/resource-pool-alerts`](resource-pool-alerts.md).
-   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Problem
 Do this phase in every case.
@@ -79,22 +79,20 @@ Do this phase in every case. Read the results of phase 2 first.
    - If only one VM of the pool is slow and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
 
 3.2 CPU limit (ResourcePool).
-   - Read the CPU Limit of the pool and of every parent pool up to the cluster. Reason: a VM that shows Unlimited can be under the limit of a parent pool.
+   - Read the CPU Limit of the pool and of every parent pool up to the cluster.
    - If VM CPU Ready is high while the host has spare CPU, suspect a CPU limit.
    - If VM CPU Ready is high in this pool only, the host has spare CPU, and the CPU Usage of the pool stays flat at a round number, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
-   - If a sibling pool waits and this pool does not, read the limit of the sibling pool. Reason: a limit caps only its own pool.
+   - If a sibling pool waits and this pool does not, read the limit of the sibling pool.
 
 3.3 Memory limit (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
-   - Reason: ESXi enforces a memory limit at all times. The VMs balloon, compress and swap while the host has free memory.
    - If the VMs of this pool only balloon, compress or swap, and the host has free memory, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
 
 3.4 Shares (ResourcePool).
-   - Compare the shares of the pool with its sibling pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md). Example: a Gold pool that must get twice as much as a Silver pool needs twice the shares.
-   - Reason: shares act only under contention, and only on the resources that the reservations leave.
+   - Compare the shares of the pool with its sibling pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
 
 3.5 Reservations (ResourcePool, HostSystem, ClusterComputeResource).
-   - Read the reservations of the sibling pools and the parent pools. Reason: a large reservation on one of them leaves less for this pool.
+   - Read the reservations of the sibling pools and the parent pools.
    - Read the derived reservation of each host and of the cluster. It is the sum of the reservations of all the pools and VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
    - If the derived reservation of the host is large and the shares divide little, the reservations of other pools and VMs leave little. Lower the reservations, or add capacity.
 
@@ -105,7 +103,6 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.7 Pool structure (ResourcePool).
    - Look for pools and VMs at the same level, and for nested pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
-   - Reason: both structures dilute the shares of each VM.
 
 3.8 Scalable Shares (ResourcePool).
    - Read the Scalable Shares setting of the pool. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
@@ -114,13 +111,13 @@ Do this phase in every case. Read the results of phase 2 first.
 3.9 Tasks and events of known impact (ResourcePool).
    - Search the tasks and events for a change of the limit, the shares or the reservation of the pool or a parent pool.
    - Search for VMs that moved into or out of the pool.
-   - Compare the time of each change with the slow period. Reason: each of these changes the share that the pool gets.
+   - Compare the time of each change with the slow period.
 
 ### 4. Closing
 Do this phase in every case.
 
 4.1 Catch-all events and tasks (ResourcePool).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a pool that was created or removed, a cluster reconfiguration.
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a pool that was created or removed, a cluster reconfiguration.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 

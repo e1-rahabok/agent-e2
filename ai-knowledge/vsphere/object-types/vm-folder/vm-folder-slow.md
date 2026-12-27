@@ -44,7 +44,7 @@ Steps such as 3.1 and 3.2 are independent: do them together. The limits of the m
 
 1.1 Active alerts (Folder, VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VMs of the folder. A folder has no alert of its own.
-   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Problem
 Do this phase in every case.
@@ -95,7 +95,7 @@ Do this phase in every case. Read the results of phase 2 first.
 Do this phase in every case.
 
 4.1 Catch-all events and tasks (Folder).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a reorganization of the folders, a bulk operation on the VMs.
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a reorganization of the folders, a bulk operation on the VMs.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 

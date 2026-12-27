@@ -39,6 +39,7 @@
 
 ## Nested pools
 - Nested pools are often folders by mistake. Each level adds complexity to performance management; avoid sub-pools.
+- A VM that shows Unlimited can be under the limit of a parent pool.
 
 ## Misconceptions
 - "A resource pool is a folder for VMs" → it divides resources; a single or nested pool adds complexity without purpose.

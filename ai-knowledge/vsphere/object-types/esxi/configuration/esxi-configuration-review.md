@@ -61,6 +61,7 @@
 ## Consistency within a cluster
 - Identical: CPU model, generation and frequency; memory size and speed; BIOS and ESXi versions; BIOS and ESXi power management; storage paths (count and policy); hardware drivers and firmware.
 - Devices of one type in the same bus or slot on every host: easier automated install, administration and troubleshooting.
+- On a host that differs from its peers, the same VM performs differently after a move.
 
 ## Misconceptions
 - "Turn off Hyper-Threading for predictable performance" → it costs a large share of capacity; keep it on unless a workload proves otherwise.

@@ -94,6 +94,7 @@ flowchart TB
 
 ## Reference
 - Detailed scientific treatment: Benjamin Serebrin and Daniel Hecht, https://link.springer.com/chapter/10.1007%2F978-3-642-29737-3_26
+- A result in one realm does not replace a check in the other: the VM does not see the queues inside the Guest OS, and the Guest OS does not see the waits of the VM.
 
 ## Misconceptions
 - "Guest OS crashed, so the VM is down" → wrong. The VM is available while BIOS runs; the Guest OS is unavailable.

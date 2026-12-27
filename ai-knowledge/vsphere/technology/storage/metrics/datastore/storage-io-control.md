@@ -30,6 +30,7 @@ Normalized Latency = sum(device latency x IO count) / sum(IO count), adjusted fo
 - Weighting by IO count stops an idle host with a few slow IOs from dominating the value.
 - With SIOC enabled, Host Maximum Queue Depth per datastore can change over time when congestion is detected at the array. See [`vsphere/technology/storage/metrics/host/datastore`](../host/datastore.md).
 - Activity above 0 means SIOC was throttling. From VCF 9.0 shares no longer decide which VM gets the IO: High disk shares do not protect a VM from a VM on another host; an IOPS limit on the noisy VM's disks does.
+- The normalized latency holds only the device latency over all hosts, so comparing it with the latency that the VMs observe separates the device from the layers above it.
 
 ## Misconceptions
 - "Normalized Latency is low, so VMs see low latency" → it excludes kernel queuing. Compare with VM observed latency.
