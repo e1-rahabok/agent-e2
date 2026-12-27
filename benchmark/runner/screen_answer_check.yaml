@@ -2073,3 +2073,18 @@ asks:
     shape: [diagnose, advise, general, explain]
     must: ['next problem|other|another|later|future']
     reads: guest-os/system/ms-windows-performance-health-check
+  - id: GOS18
+    page: sg-api-1617 Performance
+    question: Explain if a run queue of 6 in vmstat on any Linux with 8 vCPUs means that threads wait for a vCPU.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['includ|count(s|ed|ing)? (the )?running|already running|currently running', 'no\b|not|below|less|fewer|under']
+    reads: guest-os/cpu/metrics/run-queue
+  - id: GOS19
+    page: sg-api-1617 Performance
+    question: Explain if a Processor Queue Length of 6 that lasts on any Windows with 8 vCPUs means that threads wait for a vCPU.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['wait', 'exclud|not includ|not count|only (the )?(threads|waiting|ready)|leaves']
+    must_not: ['no threads? (are |is )?wait']
+    reads: guest-os/cpu/metrics/run-queue
