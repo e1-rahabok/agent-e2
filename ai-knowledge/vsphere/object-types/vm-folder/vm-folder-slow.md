@@ -11,6 +11,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
@@ -29,10 +30,11 @@ flowchart TD
   S11 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S41 ~~~ S42 ~~~ S43
   S21 -->|several not green| S211["2.1.1 Sub-metric of each member that is not green"]
   S31 -->|no shared object| S311["3.1.1 Shared factor inside the VMs"]
-  S311 -->|Windows VM| TA["Windows is slow"]
-  S311 -->|Linux VM| TB["Linux is slow"]
+  S311 -->|Windows VM| TA(["Next object: Windows is slow"])
+  S311 -->|Linux VM| TB(["Next object: Linux is slow"])
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
+  class TA,TB detail
 ```
 
 ## Checks
