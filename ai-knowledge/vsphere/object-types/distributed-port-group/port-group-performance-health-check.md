@@ -43,7 +43,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the port group slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -71,7 +71,7 @@ If a step finds a problem, open the port group slow flow once. Then do phases 2 
    - If there are transmit drops or confirmed receive drops, there is a problem. Open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](port-group-slow.md).
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
 
 2.1 Trend of the packet rate (DistributedVirtualPortgroup).
    - Read the packet rate of the port group in Distributed Switch Packets (switch, port and LAG), now and over a longer period. Compare the same hours. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
@@ -80,10 +80,11 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
 2.2 Trend of the uplink load (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic, on each host that runs VMs of the port group, now and over a longer period. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
    - If the throughput keeps rising toward the link speed, it is an early sign. Reason: the uplinks are shared, and the network has no fixed upper limit for each workload.
+   - If the uplinks get busier and the port group does not, the load comes from another port group of the switch. Read the performance health check of the switch.
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link. Compare each direction.
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
 
 3.1 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group, for both directions.
@@ -131,17 +132,6 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.4 Known bugs (DistributedVirtualPortgroup).
    - Search the Broadcom knowledge base for performance bugs of the vmnic driver, the firmware and the ESXi build of the hosts.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
-
-## Order rationale
-- The problem comes first. An object that is slow now needs its cause, and a list of settings delays it.
-- The early signs come before the settings, because they show movement on this object. A setting shows only what is possible.
-- The phases after the first run also when there is a problem. The next problem does not wait for this one.
-
-## Interpretation
-- Report in this order: the problem and what the slow flow found, then the early signs, then the settings, then the tasks, events, logs and known bugs.
-- No problem and no finding → the object is healthy for performance. Say that the other pillars were not checked.
-- No problem and a setting to correct → plan the correction as a normal change, and do not call the setting a cause.
-- The uplinks get busier and the port group does not → the load comes from another port group of the switch. Read the performance health check of the switch.
 
 ## Misconceptions
 - "The switch total shows few drops, so the ports are fine" → the total hides one port. Read each port.

@@ -42,7 +42,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
 
 ### 1. Rule out a problem
 Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. Reason: the slow flow finds where the cause is. If a step finds a problem, open the resource pool slow flow once. Then do phases 2 to 4 of this flow. A pool divides only CPU and memory, so it has no storage step and no network step. It has no performance score.
@@ -67,7 +67,7 @@ Read only the first phase of each technology flow, and do not open the flows tha
    - If the paging of the Guest OS is not known, the balloon alone is no problem yet. Report that the paging is not known.
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
 
 2.1 Trend of the wait for CPU (VirtualMachine).
    - Read VM CPU Ready of the VMs in the pool, now and over a longer period. The limit is the row `VirtualMachine/CPU Ready`.
@@ -78,7 +78,7 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
    - If one is above the first level of its row or keeps rising while the hosts have free memory, it is an early sign. Reason: a memory limit of the pool is enforced at all times. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause. Read the limits first. Reason: a limit holds the VMs back at any load, and shares and reservations act only when the hosts are busy. If one pool has many findings, and no contract and no class of service is behind it, ask if the pool is needed.
 
 3.1 CPU limit of the pool and its parents (ResourcePool).
    - Read the CPU limit of the pool and of every parent pool up to the cluster.
@@ -131,18 +131,6 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.4 Known bugs (ResourcePool).
    - Search the Broadcom knowledge base for performance bugs of the vCenter and ESXi builds, resource pools and Scalable Shares.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
-
-## Order rationale
-- The problem comes first. An object that is slow now needs its cause, and a list of settings delays it.
-- The early signs come before the settings, because they show movement on this object. A setting shows only what is possible.
-- The phases after the first run also when there is a problem. The next problem does not wait for this one.
-- The limits come first among the settings, because a limit holds the VMs back at any load. Shares and reservations act only when the hosts are busy.
-
-## Interpretation
-- Report in this order: the problem and what the slow flow found, then the early signs, then the settings, then the tasks, events, logs and known bugs.
-- No problem and no finding → the object is healthy for performance. Say that the other pillars were not checked.
-- No problem and a setting to correct → plan the correction as a normal change, and do not call the setting a cause.
-- Many findings on one pool with no contract and no class of service behind it → ask if the pool is needed.
 
 ## Misconceptions
 - "No VM of the pool waits, so the pool is set up well" → shares show their effect only under contention. Read them before it comes.

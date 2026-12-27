@@ -41,7 +41,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
 
 ### 1. Rule out a problem
 Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. Reason: the slow flow finds where the cause is. If a step finds a problem, open the datastore slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -66,11 +66,11 @@ Read only the first phase of each technology flow, and do not open the flows tha
    - If the free space is near 0 and something on the datastore can still grow, treat it as an outage in progress, and open the flow → [`vsphere/object-types/datastore/datastore-slow`](datastore-slow.md). Reason: a full datastore stops the VMs that must write.
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
 
 2.1 Trend of the device latency (HostSystem).
    - Read the device latency in ESXi Disk (device) metrics, for each host that mounts the datastore, now and over a longer period. The limit is the row `flow-esxi-disk-device-latency`.
-   - If it keeps rising below its limit, it is an early sign. Reason: the array or the fabric takes longer for each IO, and all the VMs of the datastore share it.
+   - If it keeps rising below its limit, it is an early sign. Reason: the datastore is shared, so every VM on it feels a slow device. If it rises on every host, look at the array or the fabric. If it rises on one host, look at that host, its adapter or its path.
 
 2.2 Trend of the disk latency of the VMs (VirtualMachine).
    - Read VM Disk Latency of the VMs on the datastore, now and over a longer period. The limit is the row `VirtualMachine/Disk Latency`.
@@ -85,7 +85,7 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
    - If a snapshot is older than one day after its change request, it is an early sign. Reason: it grows with every write, and the reads can become slower. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../vm/configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
 
 3.1 IOPS limit (VirtualMachine).
    - Read the IOPS limit of each virtual disk on the datastore. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../../technology/storage/metrics/virtual-motherboard/iops.md), section IOPS limit.
@@ -125,21 +125,8 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
    - Search the Broadcom knowledge base for performance bugs of the storage driver, the firmware and the ESXi build of the hosts.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
-## Order rationale
-- The problem comes first. An object that is slow now needs its cause, and a list of settings delays it.
-- The early signs come before the settings, because they show movement on this object. A setting shows only what is possible.
-- The phases after the first run also when there is a problem. The next problem does not wait for this one.
-- The hosts come before the VMs, because the datastore is shared: a slow device is felt by every VM on it.
-
-## Interpretation
-- Report in this order: the problem and what the slow flow found, then the early signs, then the settings, then the tasks, events, logs and known bugs.
-- No problem and no finding → the object is healthy for performance. Say that the other pillars were not checked.
-- No problem and a setting to correct → plan the correction as a normal change, and do not call the setting a cause.
-- The device latency rises on every host → the array or the fabric. It rises on one host → that host, its adapter or its path.
-
 ## Misconceptions
 - "The datastore is 60% used, so it is safe" → the thin disks can take their unwritten space at any time. Compare that space with the free space.
-- "The datastore is nearly full, so it is slow" → on SSD, space does not change the speed. A full datastore stops the VMs.
 - "The IOPS limit is never reached, so it is harmless" → the VM meets it when its load grows, and the array shows nothing.
 
 ## Metadata

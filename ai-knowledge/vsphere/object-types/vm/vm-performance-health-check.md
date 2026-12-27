@@ -55,7 +55,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the VM is healthy for performance, and that the other pillars were not checked. This flow has no Guest OS step. Reason: the Guest OS is a separate realm with a check of its own ([`vsphere/architecture/vm-vs-guest-os`](../../architecture/vm-vs-guest-os.md)).
 
 ### 1. Rule out a problem
 Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its readings. Do not open the flows that it names, and do not go to its next phase. Reason: those look for a cause, and a VM with no problem has no cause to find. If a step finds a problem, open the VM slow flow once, whatever the number of steps that find one. Then do phases 2 to 4 of this flow.
@@ -90,7 +90,7 @@ Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its re
    - If there are no drops, there is no problem. The throughput alone is not one.
 
 ### 2. Early signs
-Do this phase in every case. An early sign is a reading that is still good and moves the wrong way. Compare the time since the last check with a longer period of the same VM, such as the last month. On the first check of a VM, or when the date of the last check is not known, read the last month. Where no limit is named, report the trend and give no number as a limit.
+Do this phase in every case. An early sign is a reading that is still good and moves the wrong way. Compare the time since the last check with a longer period of the same VM, such as the last month. On the first check of a VM, or when the date of the last check is not known, read the last month. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
 
 2.1 Trend of the score (VirtualMachine).
    - Read VM Performance (%) over the longer period. Compare the present value with the median of the period, by the row change-vm-performance.
@@ -114,12 +114,13 @@ Do this phase in every case. An early sign is a reading that is still good and m
    - If a snapshot is older than one day after its change request, it is a finding. Reason: a forgotten snapshot grows and slows the VM. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can make the VM slow when the load grows or the VM moves. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded.
+Do this phase in every case. Each step asks if the setting can make the VM slow when the load grows or the VM moves. The VM slow flow asks if the same setting explains the slowness. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
 
 3.1 Limits (VirtualMachine).
    - Read the CPU limit and the memory limit of the VM and of every resource pool above it, the IOPS limit of each virtual disk, and the bandwidth limit of each network adapter.
    - If the VM has a limit, it is a finding, also when it does not bind today. Reason: the Guest OS cannot see a limit, and the VM meets it when its load grows. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Limit.
    - If a resource pool above the VM has a limit, check that it is the size that the tenant bought. A limit with no such reason is a finding.
+   - If an early sign of phase 2 is on the same resource as a setting of this phase, such as rising CPU Ready and a CPU limit, correct the setting first.
 
 3.2 Shares (VirtualMachine).
    - Read the CPU shares for each vCPU and the memory shares for each GB. Compare them with the normal values or the values of the class of service.
@@ -199,20 +200,6 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.4 Known bugs (VirtualMachine).
    - Search the Broadcom knowledge base for performance bugs of the VMware Tools version, the virtual hardware version and the ESXi build that the VM uses.
    - If a known bug fits the versions and the settings of the VM, it is a finding, also when the VM shows no sign of it. Give the documented remediation.
-
-## Order rationale
-- The problem comes first. A VM that is slow now needs its cause, and a list of settings delays it.
-- Phase 1 reads only the first phase of each technology flow. The rest of those flows looks for a cause.
-- The early signs come before the settings, because they show movement on this VM. A setting shows only what is possible.
-- The phases after the first run also when there is a problem. The next problem does not wait for this one.
-- No Guest OS step: the Guest OS is a separate realm with a check of its own ([`vsphere/architecture/vm-vs-guest-os`](../../architecture/vm-vs-guest-os.md)).
-
-## Interpretation
-- Report in this order: the problem and what the VM slow flow found, then the early signs, then the settings, then the tasks, events, logs and known bugs.
-- No problem and no finding → the VM is healthy for performance. Say that the other pillars were not checked.
-- No problem and a setting to correct → the VM is fast today. Plan the correction as a normal change, and do not call the setting a cause.
-- A setting that the VM slow flow also reads → there, the question is if it explains the slowness. Here, the question is if it can cause slowness later.
-- An early sign and a setting on the same resource, such as rising CPU Ready and a CPU limit → correct this setting first.
 
 ## Misconceptions
 - "The VM has a CPU limit, so it is slow" → a limit that the load does not reach slows nothing today. It is a risk, and the readings of phase 1 show if it is a problem.
