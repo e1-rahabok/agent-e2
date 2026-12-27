@@ -35,7 +35,7 @@ Each entry has a status, the user's prompt, why a consultant beats a plain LLM, 
 - Code computes: the decision tree step by step: each score against its band; the new VMs added to allocation, reservation and the expected peak; the HA admission result.
 - The model explains: the answer (yes, yes with a condition, no) and the score that decides it; what to fix first when it is no.
 - Knowledge: [can-cluster-take-more-vms](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md), [cluster-consumption](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/cluster-consumption.md), [cluster-risk](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/cluster-risk.md), [cluster-performance](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-performance.md), [admission-control-and-cluster-state](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/concepts/admission-control-and-cluster-state.md)
-- Gaps and blockers: the decision tree runs as code only once flows are executable (Q-E2-166). Step 6 (one orange and one green) is open in the tree.
+- Gaps and blockers: the decision tree runs as code only if flows become executable (parked, R-E2-096). Step 6 (one orange and one green) is open in the tree.
 - Author notes:
 
 ### C02 · Can I take a host out?
@@ -46,7 +46,7 @@ Each entry has a status, the user's prompt, why a consultant beats a plain LLM, 
 - Code computes: the cluster with N-1 or N-2 hosts: utilization at the peak, reservations against the unreserved memory of each remaining host, HA failover capacity left.
 - The model explains: whether it is safe, and if not, which VMs or settings block it.
 - Knowledge: [can-cluster-take-a-host-out](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md), [admission-control-and-cluster-state](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/concepts/admission-control-and-cluster-state.md), [drs-overview](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/concepts/drs-overview.md), [resource-controls](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/architecture/resource-controls.md)
-- Gaps and blockers: Q-E2-166 (executable steps). Q-E2-222 (does a host in maintenance mode lower availability).
+- Gaps and blockers: Q-E2-166 (executable steps, parked in R-E2-096). Q-E2-222 (does a host in maintenance mode lower availability).
 - Author notes:
 
 ### C03 · Rightsize a VM, or reclaim capacity across many VMs
@@ -79,7 +79,7 @@ Each entry has a status, the user's prompt, why a consultant beats a plain LLM, 
 - Code computes: each value against its KPI band and threshold row; the branch to the next step.
 - The model explains: what is healthy, what is not and why, and which flow opens next.
 - Knowledge: [cluster-health-check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md), [esxi-health-check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-health-check.md), [vm-health-check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-health-check.md)
-- Gaps and blockers: Q-E2-166 (executable steps; thresholds for flow tests, point 4). Availability is after 1.0 in the checks themselves.
+- Gaps and blockers: Q-E2-166 (executable steps, parked in R-E2-096; thresholds for flow tests, point 4). Availability is after 1.0 in the checks themselves.
 - Author notes:
 
 ### C06 · Configuration review
