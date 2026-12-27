@@ -103,6 +103,11 @@ rows:
   means: rightsizing Ready Co-stop Guest OS run queue NUMA
   note: 'More vCPUs can raise CPU Ready and Co-stop and break NUMA fit. Add vCPUs only when the Guest OS run queue shows a CPU bottleneck and the VM has no contention.'
   files: [vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus, vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
+- id: busy-end-of-period
+  match: ['\b(busy|busiest|worst) end\b', '\b(peak|busy|worst) (values?|hours?|samples?) (instead of|rather than|and not|not) (the )?(period )?average']
+  means: Close for Business worst end window Worst Percent capacity cluster
+  note: 'A capacity decision reads the worst end of the window, not the average: Close for Business summarizes each score by the value with only the Worst Percent (default 5%) of the samples worse than it.'
+  files: [vsphere/object-types/cluster/models/close-for-business]
 - id: add-memory
   premise: true
   match: ['(add|more|increase|give it)( more)? (ram|memory)\b', 'needs? more (ram|memory)']
