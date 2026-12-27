@@ -114,6 +114,15 @@ Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](.
 - Latency Sensitivity is a setting that makes a VM take cores from the other VMs of the host, so it is a check at the ESXi host, in the flow of the host. The VM that this flow troubleshoots is the one that waits.
 - VMware Tools, the virtual hardware version, the events, the log and the known bugs are checked once, at VM slow, and not repeated here.
 
+## Interpretation
+- Ready high with Usage flat at the limit: the VM is held back by design; raise or remove the limit, or accept it.
+- Ready high on a host with free cores and no limit: the resource pool or the VM itself (size, NUMA, settings).
+- Ready high on many VMs of one host: the ESXi flow finds why the host is busy.
+- Co-stop high on a wide VM: fewer vCPUs, or a VM within one NUMA node.
+- Usage far below Run: frequency or Hyper-Threading, read in the ESXi flow. Applications rarely notice Hyper-Threading.
+- Other Wait high with Ready, Co-stop and Overlap green: the vCPU is blocked, or the VM is idle and ESXi counts the idle time wrongly. The Other Wait flow tells them apart.
+- Ready, Co-stop, Overlap and Other Wait clear: no issue at the VM level; the Guest OS flow is next.
+
 ## Misconceptions
 - "CPU Latency above 37.5% means CPU starvation" → Hyper-Threading and frequency alone can cause it; Contention leaves both out.
 - "Contention and Latency are the same" → only before Aria Operations 8.18.
@@ -159,9 +168,6 @@ internal_derive:
 - vsphere/technology/cpu/configuration/numa-settings
 - vsphere/technology/cpu/concepts/virtual-numa
 - vsphere/technology/cpu/concepts/numa
-- vsphere/technology/cpu/concepts/hyper-threading
-- vsphere/technology/cpu/metrics/virtual-motherboard/run
-- vsphere/technology/cpu/metrics/virtual-motherboard/net-run
 - vsphere/tools/esxtop/memory
 - vsphere/technology/cpu/configuration/cpu-affinity
 - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
