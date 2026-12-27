@@ -87,7 +87,7 @@ Arrows: `-->` solid, `..>` dashed.
   - `ai-knowledge/`: Level 400 mechanisms, metrics, misconceptions and flows (health checks, troubleshooting, decision trees), plus exact data in [`ai-knowledge/catalog/`](ai-knowledge/catalog). Up-front text and domain code in `harness/` act on it ([`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md), section 2). Version 1.0 covers vSphere 9.1 metrics, the VCF Operations metrics and models computed on vSphere objects, and the Guest OS layer, for performance and capacity. The end scope is the private cloud stack (vSAN, NSX, Kubernetes, and VCF Operations beyond its vSphere metrics).
   - `harness/`: the software around the model. It holds:
     - Hybrid retrieval and link expansion.
-    - The exact tools: catalog lookup and calculator. The planning calculator and the flow executor are built, but the agent does not call them yet.
+    - The exact tools: catalog lookup and calculator. The planning calculator is built, but the agent does not call it yet; the flow executor is built and parked (R-E2-096), and the agent does not call it.
     - The answer verifier, web fetch and search, and the agent itself.
     - The service for callers ([`harness/answer_service.py`](harness/answer_service.py), section The service) and its parts: the topic decision, the answer shape and the suggested questions.
 
@@ -204,7 +204,7 @@ Notes on the diagram:
 - Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement between samples comes from the reasoning, because every sample used the same search.
 - The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.
 - Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.
-- Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into the answer is still open work.
+- Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring the planning calculator into the answer is still open work, and wiring the flow executor is parked (R-E2-096).
 - Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.
 
 Arrows: `-->` solid, `..>` dashed.
@@ -214,7 +214,7 @@ Arrows: `-->` solid, `..>` dashed.
 - Read it left to right through the agent band: 1 Understand, 2 Plan, 3 Compute, 4 Ask, Prompt, 5 Answer, 6 Check, Consensus. The stage view, with its evidence, is in [`harness/AGENT.md`](harness/AGENT.md), section 3.
 - Orange lines are the model calls. Call 1 reads the case (temperature 0). Call 2 writes the draft. Call 3 (the gap follow-up) and call 4 (the repair) run only when the agent finds a gap or a hard verifier issue. Consensus repeats 5 and 6 on the same reading set.
 - Purple dashed lines show agent code calling a tool. The model calls no tool and never chooses a file.
-- Grey dashed lines are built but not yet called: the `flow_executor.py` executable steps and the `capacity_calculator.py` planning calculator.
+- Grey dashed lines are built but not called: the `flow_executor.py` executable steps (parked, R-E2-096) and the `capacity_calculator.py` planning calculator (not yet called).
 - Source: [`project/tools/product_diagram.py`](project/tools/product_diagram.py) draws the SVG. Change it along with any change to `harness/` that the diagram shows, and run it from the repository root. The diagram is laid out by hand. Mermaid's automatic layout put the stages out of order at this size. The Repository diagram is drawn by [`project/tools/document_diagrams.py`](project/tools/document_diagrams.py) in the same way.
 
 ## 1. Parts
@@ -222,7 +222,7 @@ Arrows: `-->` solid, `..>` dashed.
 |---|---|---|---|
 | Knowledge | Level 400 facts, mechanisms, misconceptions, flows (markdown) and exact data (YAML catalog); up-front misconceptions | `ai-knowledge/` | Nothing. It is the first source, and where it speaks, it wins. |
 | Agent | The expert's procedure as code: six stages from question to checked answer ([`harness/AGENT.md`](harness/AGENT.md)) | [`harness/expert_agent.py`](harness/expert_agent.py) (the stages in order), [`harness/case_reading.py`](harness/case_reading.py), [`harness/reading_plan.py`](harness/reading_plan.py), [`harness/computed_facts.py`](harness/computed_facts.py), [`harness/answer_writing.py`](harness/answer_writing.py), [`harness/answer_followup.py`](harness/answer_followup.py) | The case, the reading set, which exact tools run on which values, whether to ask, and when the answer is accepted. |
-| Harness | The execution environment and the guardrails: hybrid search engine (BM25 + vectors), SQLite catalog, calculator, planning calculator and flow executor (not yet called), web fetch and search, budgets, and the answer verifier | `harness/` | Nothing on its own. It runs what the agent asks for and enforces the limits. |
+| Harness | The execution environment and the guardrails: hybrid search engine (BM25 + vectors), SQLite catalog, calculator, planning calculator and flow executor (not called; the executor is parked, R-E2-096), web fetch and search, budgets, and the answer verifier | `harness/` | Nothing on its own. It runs what the agent asks for and enforces the limits. |
 | Service | The boundary to callers (PCM): three endpoints, no state ([`harness/answer_service.py`](harness/answer_service.py)) | [`harness/answer_service.py`](harness/answer_service.py), `topic_decision.py`, `answer_shape.py`, `user_suggestions.py` | Whether a question continues the topic, the answer shape, the opening (code, from the calculator), the suggested questions by situation; the wording a screen needs. Never what is read. |
 | Model | An open-weight vision LLM on local GPUs ([`benchmark/models.md`](benchmark/models.md)). Vision is a hard requirement: the model reads the pixels of every uploaded screenshot ([MISSION.md](MISSION.md), Non-functional) | served by vLLM, llama.cpp or Ollama | How to read the question and the images into the case, and how to turn the reading set into an answer: which options are right, which mechanism applies. It does not choose what to read. |
 
@@ -259,7 +259,7 @@ Each mechanism below addresses one failure of a small model. None needs the Inte
 | Calls a Guest OS metric a VM metric | A separate `guest-os/` layer; the `layer` tag; a lint rule | Knowledge |
 | Gets a unit, rollup, statistics level or arithmetic wrong | Catalog lookup and calculator | Harness |
 | Loses track in a multi-step capacity plan (six numbers, three classes, HA) | Planning calculator (`capacity_calculator.py`): the agent computes from the case's inputs and the model explains. Built; still to wire into stage 3 | Harness |
-| Skips steps or jumps to a conclusion | The flow comes first in the reading set (tier 1) and the model follows its numbered steps. Still to build: the flow executor, where the agent compares the case's values with each step's test and takes the branch | Knowledge + agent |
+| Skips steps or jumps to a conclusion | The flow comes first in the reading set (tier 1) and the model follows its numbered steps. The flow executor, where code compares the case's values with each step's test and takes the branch, is parked (R-E2-096) | Knowledge + agent |
 | Does not know which file it needs | Reading plan: named files, their mechanism links, one search per claim | Knowledge + agent |
 | Invents a threshold | Rule: quote a threshold only with its source; the thresholds catalog; the verifier flags numbers not in the text | Knowledge + harness |
 | Guesses when unsure | Unsure option; consensus of samples on one reading set; claims with no file marked as not settled | Agent |
@@ -368,7 +368,7 @@ Each mechanism below addresses one failure of a small model. None needs the Inte
 ### Flow questions (`health-check`, `troubleshooting`, `decision-tree`)
 - Retrieve the matching flow file first: the object's health check, the troubleshooting flow for the symptom, or the decision tree for the question. Retrieve its `internal_derive` metric files with it.
 - Follow the numbered steps in `## Checks, in order`, starting at step 1. Do not skip to a later step.
-- At each step, name the metric and object, compare the value with the stated threshold, and take the branch the step gives. Still to build: the comparison and the branch as code (executable steps), with the model then explaining the path.
+- At each step, name the metric and object, compare the value with the stated threshold, and take the branch the step gives. The comparison and the branch as code (executable steps) are parked (R-E2-096); today the model takes the branch.
 - The numbered steps are the flow. A reviewer checks that the chart and the steps agree (what the model reads: Ingest, step 3).
 - When the user has given a value, apply it to the step. When not, ask for that metric's value, or state both branches.
 - Stop at the step that gives a conclusion, and state the path taken: step numbers, values, thresholds and their sources.

@@ -3,7 +3,7 @@ short_title: Memory Tiering Demo
 about: |
   - A replay of one root cause analysis, step by step. The cluster, its readings and the problem are a scenario; every Agent E2 answer is the recorded output of the Agent E2 pipeline (a local model reading the knowledge base), unedited.
   - Agent E2 runs on site, in its own UI. At each step the L2 specialist attaches the readings from VCF Operations and vCenter and asks one narrow question; Agent E2 finds the facts in them and explains them. The specialist connects the steps, writes the root cause and proposes the fix.
-  - Agent E2 does not fetch the readings itself yet. That needs executable flow steps, which name the metrics a question needs, and a VCF Operations connector; both are planned. The vCommunity management pack is the enhanced one: VM Performance and Cluster Performance score NVMe wait.
+  - Agent E2 does not fetch the readings itself yet. That needs executable flow steps, which name the metrics a question needs (set aside for now), and a VCF Operations connector (planned). The vCommunity management pack is the enhanced one: VM Performance and Cluster Performance score NVMe wait.
   - A boxed number comes from Agent E2's code (stage 3), not from the model.
   - One run per question, recorded on 2026-11-19 after the relabel (the readings are attached by the specialist), kept as it came, flaws included.
 incident: {id: PRB-20931, priority: RCA, title: 'Payments API slow on Tuesday morning (INC-48213, resolved)', summary: 'The problem has disappeared. Business asks why it happened and how to avoid it.', escalated: 'assigned to L2 vSphere for RCA', now: 'L1 does not perform RCA', user: 'L2 vSphere specialist'}
