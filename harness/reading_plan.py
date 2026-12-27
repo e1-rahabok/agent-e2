@@ -20,6 +20,8 @@ import re
 import catalog_database
 import user_terms
 import answer_check
+import flow_executor
+from knowledge_search import tokens
 
 OBJECT_WORDS = (
     ('VirtualMachine', r'\b(vms?|virtual machines?|vcpus?|vmdks?|vnics?)\b'),
@@ -312,11 +314,63 @@ WHOLE = ('flow', 'named', 'search')  # read in full (named: the first plan_named
 
 def sections_of(retriever, doc_id, query, cap):
     """The best sections of one file for a query, within cap tokens (the gap follow-up of answer_followup.py, stage 6)."""
-    return _sections(retriever, doc_id, retriever.bm25.scores(query), cap)
+    return _sections(retriever, doc_id, retriever.bm25.scores(query), cap, query)
 
 
-def _sections(retriever, doc_id, scores, cap):
-    """The best sections of one file for the question, in file order, within cap tokens (at least the best one)."""
+def _checks_steps(retriever, doc, text, query, cap):
+    """The first line of a Checks section and the steps that match the query best, in file order, within cap tokens (R-E2-097).
+    A kept step keeps its phase heading and its whole text; a follow-up (2.2.1) keeps the line of its parent step (2.2).
+    At least one step is kept. None when the flow cannot be split into steps: the section is then given as it is."""
+    steps = flow_executor.steps_of(doc)
+    if not steps:
+        return None
+    lines = text.split('\n')
+    intro = next((l for l in lines[1:] if l.strip() and not l.startswith('#') and not flow_executor.DOTTED_LINE.match(l) and not flow_executor.STEP_LINE.match(l.strip())), '')
+    if intro and text.index(intro) > min((text.find(f'\n{k}') for k, _ in steps if text.find(f'\n{k}') >= 0), default=len(text)):
+        intro = ''   # a line after the first step belongs to that step
+    phase = {num: f'### {num}. {name}' for num, name, _ in flow_executor.phases_of(doc)}
+    asked, idf = set(tokens(query)), retriever.bm25.idf
+    own = {k: t for k, t in steps}
+
+    def line(key, body):
+        return f'{key} {body}' if '.' in key else f'{key}. {body}'
+
+    def score(text):
+        return sum(idf.get(w, 0.0) for w in set(tokens(text)) & asked)
+
+    ranked = sorted(range(len(steps)), key=lambda n: (-score(steps[n][1]), n))   # the same question gives the same steps
+    keep, used = [], _tok(f'{lines[0]}\n{intro}')
+    seen_phase, seen_parent = set(), set()
+    for n in ranked:
+        key, body = steps[n]
+        head = phase.get(key.split('.')[0]) if '.' in key else None
+        parent = flow_executor.parent_of(key)
+        extra = [x for x in (head if head not in seen_phase else None,
+                             f'{parent} {own[parent].split(chr(10))[0]}' if parent in own and parent not in seen_parent else None) if x]
+        t = _tok('\n'.join(extra + [line(key, body)]))
+        if keep and (used + t > cap or not score(body)):   # only a step that matches, and the first one in any case
+            continue
+        keep.append(n)
+        used += t
+        seen_phase.add(head)
+        seen_parent.add(parent)
+    out, shown_phase = [lines[0]] + ([intro] if intro else []), set()
+    for n in sorted(keep):
+        key, body = steps[n]
+        head = phase.get(key.split('.')[0]) if '.' in key else None
+        if head and head not in shown_phase:
+            out += ['', head]
+            shown_phase.add(head)
+        parent = flow_executor.parent_of(key)
+        if parent in own and not any(steps[m][0] == parent for m in keep):
+            out.append(f'{parent} {own[parent].split(chr(10))[0]}')
+        out += ['', line(key, body)]
+    return '\n'.join(out)
+
+
+def _sections(retriever, doc_id, scores, cap, query=None):
+    """The best sections of one file for the question, in file order, within cap tokens (at least the best one).
+    A Checks section of a flow that is longer than cap gives its matching steps (R-E2-097); query is the question they are matched to."""
     idx = [n for n, c in enumerate(retriever.chunks) if c.doc.id == doc_id]
     best = sorted(idx, key=lambda n: -scores[n])
     keep, used = [], 0
@@ -327,8 +381,13 @@ def _sections(retriever, doc_id, scores, cap):
         keep.append(n)
         used += t
     d = retriever.docs[doc_id]
-    body = '\n\n'.join(d.sections[idx.index(n)][1] for n in sorted(keep))
-    return f'### {d.title} (sections)\nid: {d.id} | status: {d.status}\n{body}'
+    body = []
+    for n in sorted(keep):
+        head, text = d.sections[idx.index(n)]
+        if query is not None and flow_executor.is_flow(d) and head.lower().startswith('checks') and _tok(text) > cap:
+            text = _checks_steps(retriever, d, text, query, cap) or text
+        body.append(text)
+    return f'### {d.title} (sections)\nid: {d.id} | status: {d.status}\n' + '\n\n'.join(body)
 
 
 def reading_set(retriever, question, cfg, budget=None, case=None, first_file=None):
@@ -365,7 +424,7 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
         d = retriever.docs[i]
         block = f'### {d.title}\nid: {d.id} | status: {d.status}\n{d.body}'
         if cap and (i not in whole or _tok(block) > budget):
-            block = _sections(retriever, i, scores, min(cap, budget) if i not in whole else budget)
+            block = _sections(retriever, i, scores, min(cap, budget) if i not in whole else budget, question)
         if _tok(block) > budget:
             block = block[:budget * 4]
         parts.append(block)

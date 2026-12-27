@@ -84,7 +84,7 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 ### Consistency of the hosts of a cluster
 - Specified in [project/requirements/host-consistency.md](requirements/host-consistency.md), workspace milestone M4: the list of settings, a calculator that compares the hosts, and a configuration step in the cluster flows. Not built: the catalog file `host-consistency.yaml`, the calculator and the flow step. The author reviews the list and its impact levels. Rows that rest on the Internet alone are marked in the file.
 ### Knowledge base
-- Specified, not built (R-E2-097 in [flow-structure.md](requirements/flow-structure.md)): a flow that is not read whole gives the matching steps of a long Checks section, not all of it. It blocks batch 2 of R-E2-094.
+- R-E2-097 built, waiting for QA (in [flow-structure.md](requirements/flow-structure.md)): a flow that is not read whole gives the matching steps of a long Checks section, not all of it. It blocks batch 2 of R-E2-094.
 - Specified, not built (R-E2-096 in [flow-structure.md](requirements/flow-structure.md)): code runs the steps of a flow, phase by phase, and the model decides only what code cannot. Kept only if credit does not fall and the median time of an answer stays within 1.5 times.
 - R-E2-093 built, waiting for QA: the flow templates and rules drop Order rationale and Interpretation, and `rules_check.py` lists the files still to convert (`flow_sections_pending`) for R-E2-094.
 - R-E2-094, the conversion in batches: the memory flows are built, waiting for QA. Still to convert, listed by [project/tools/flow_files.py](https://github.com/e1-rahabok/agent-e2/blob/main/project/tools/flow_files.py): CPU, storage, network and objects.
