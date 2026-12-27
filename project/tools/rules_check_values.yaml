@@ -79,6 +79,48 @@ metric_comma_pending:
 - 'Cluster Consumption (%), 95th percentile of the last 24 hours'
 - 'Cluster Performance (%), 5th percentile of the last 24 hours (higher is better)'
 - 'Cluster Risk (%), 95th percentile of the last 24 hours'
+# Performance flow files that still have a Reason: or Example: line in Checks (R-E2-101). R-E2-094 converts them in batches and removes each id here.
+# The rules check fails a listed file that has none, and an unlisted file that has one.
+reason_lines_pending:
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - guest-os/memory/guest-os-memory-pressure
+  - vsphere/technology/memory/cluster-memory-slow
+  - vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+  - vsphere/technology/memory/esxi-memory-slow
+  - vsphere/technology/memory/resource-pool-memory-slow
+  - vsphere/technology/memory/vm-memory-slow
+  - vsphere/technology/storage/troubleshooting/cluster-storage-slow
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
+  - vsphere/technology/network/cluster-network-slow
+  - vsphere/technology/network/esxi-network-slow
+  - vsphere/technology/network/vm-network-slow
+  - guest-os/system/linux-os-performance-health-check
+  - guest-os/system/ms-windows-performance-health-check
+  - guest-os/system/troubleshooting/linux-os-slow
+  - guest-os/system/troubleshooting/ms-windows-slow
+  - vsphere/object-types/cluster/cluster-health-check
+  - vsphere/object-types/cluster/cluster-performance-health-check
+  - vsphere/object-types/cluster/cluster-slow
+  - vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+  - vsphere/object-types/datastore/datastore-performance-health-check
+  - vsphere/object-types/datastore/datastore-slow
+  - vsphere/object-types/distributed-port-group/port-group-performance-health-check
+  - vsphere/object-types/distributed-port-group/port-group-slow
+  - vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
+  - vsphere/object-types/distributed-switch/distributed-switch-slow
+  - vsphere/object-types/esxi/esxi-health-check
+  - vsphere/object-types/esxi/esxi-performance-health-check
+  - vsphere/object-types/esxi/esxi-slow
+  - vsphere/object-types/resource-pool/resource-pool-performance-health-check
+  - vsphere/object-types/resource-pool/resource-pool-slow
+  - vsphere/object-types/vm-folder/vm-folder-performance-health-check
+  - vsphere/object-types/vm-folder/vm-folder-slow
+  - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+  - vsphere/object-types/vm/troubleshooting/vm-slow
+  - vsphere/object-types/vm/vm-health-check
+  - vsphere/object-types/vm/vm-performance-health-check
+
 # Performance flow files that still have ## Order rationale or ## Interpretation (R-E2-093). R-E2-094 converts them in batches and removes each id here.
 # The rules check fails a listed file that no longer has either section, and an unlisted file that has one.
 flow_sections_pending:
@@ -111,9 +153,3 @@ chart_rules_pending:
   - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
   - vsphere/object-types/vm/troubleshooting/vm-slow
   - vsphere/object-types/vm/vm-performance-health-check
-  - vsphere/technology/network/cluster-network-slow
-  - vsphere/technology/network/esxi-network-slow
-  - vsphere/technology/network/vm-network-slow
-  - vsphere/technology/storage/troubleshooting/cluster-storage-slow
-  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
-  - vsphere/technology/storage/troubleshooting/vm-storage-slow

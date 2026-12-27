@@ -30,6 +30,12 @@
 - Above 100%: Turbo.
 ![Only the first vCPU is busy; the others are near 0](../../images/vm-cpu-usage-disparity-only-first-vcpu-busy.png)
 
+## Example: downsizing a 104-vCPU VM
+- Usage (%) never above 40% in 90 days, Demand marginally higher, Idle about 20%.
+- Guest Run Queue low. Context Switch high at times.
+- Co-stop max 0.006%, Ready max 0.14%. Downsizing may not lower them, and they are irrelevant here.
+- Refund and performance arguments do not work. The remaining argument: how the vCPUs are used (Usage Disparity).
+
 ## Misconceptions
 - "Disparity means the guest is broken" → it is an observation, not a diagnosis.
 - "Usage cannot exceed 100% on one vCPU" → Turbo can push it above 100%.

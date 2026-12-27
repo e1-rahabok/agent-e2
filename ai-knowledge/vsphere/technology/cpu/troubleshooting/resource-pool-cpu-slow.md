@@ -34,32 +34,33 @@ Steps such as 2.1 and 2.2 are independent: do them together.
 
 1.1 Where the wait sits (ResourcePool, VirtualMachine, HostSystem).
    - Read the peaks of the VMs in the pool (rows `VirtualMachine/CPU Ready` and `VirtualMachine/CPU Co-Stop`), the total CPU Usage of the pool, and the ESXi CPU Core Utilization of their hosts ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
-   - If the hosts have spare CPU, the problem is in the pool. If a host is full, the problem is in the host. Reason: a pool problem follows the pool across hosts, and a host problem follows the host.
+   - If the hosts have spare CPU, the problem is in the pool. If a host is full, the problem is in the host.
    - If the total CPU Usage of the pool stays flat near a round number, suspect a CPU limit.
    - Read the row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host that they run on. Compare them with the VMs of other pools on the same hosts. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set.
    - If the VMs of this pool wait and the other pools on the same hosts wait little, → phase 2.
    - If the other pools on the same hosts also wait, the host is the cause. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
 
 ### 2. Cause
-Do this phase only when Where the wait sits shows that the wait follows the pool. Do all the steps, also when one of them finds a cause. If you do one step at a time, read the limit, then the shares, then the reservations. Reason: a limit explains Ready with spare host CPU on one read, and shares need a busy host. Read the shares before the reservations, because shares are the setting that is wrong most often.
+Do this phase only when Where the wait sits shows that the wait follows the pool. Do all the steps, also when one of them finds a cause. If you do one step at a time, read the limit, then the shares, then the reservations.
 
 2.1 Limit on the pool or a parent (ResourcePool).
    - Read the CPU Limit of the pool and of every parent pool up to the cluster.
    - If the pool or a parent pool has a limit, the limit is the cause. A pool at its limit has a flat total CPU Usage, near a round number, while its hosts have spare CPU. The total CPU Usage of a pool that is not capped varies with its load.
-   - Reason: VM CPU Ready includes the time that a limit holds the VM back. vCenter reports this time as Max Limited, and esxtop counts it as %MLMTD inside %RDY.
+   - Read the time that the limit holds a VM back: Max Limited in vCenter, or %MLMTD in esxtop. It is part of VM CPU Ready.
    - A limit caps only its own pool and the pools and VMs below it. It cannot cause contention in a sibling pool, and it frees CPU for the siblings.
    - If a sibling pool has VM CPU Ready while the hosts have spare CPU, look for a limit on that sibling pool.
    - The limit applies across the cluster. The load of the pool on other hosts can thus cap a VM on this host.
 
 2.2 Shares against sibling pools (ResourcePool).
-   - If the hosts are not busy, the shares are not the cause. Reason: shares act only under contention, and only on the CPU that the reservations leave. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
-   - Compare the shares of the pool with its sibling pools. Example: if Gold must get twice the CPU of Silver, Gold needs twice the shares.
+   - Check this setting before the reservations. It is wrong most often.
+   - If the hosts are not busy, the shares are not the cause. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
+   - Compare the shares of the pool with its sibling pools. If one pool must get twice the CPU of another, it needs twice the shares.
    - Read the Scalable Shares setting. If it is off, the pool has one fixed value that all its VMs divide. Each VM gets less when the pool has more VMs, while a sibling VM keeps all its shares. If it is on, the shares of the pool follow its VMs.
    - Look for pools and VMs at the same level. A level with both is a mistake. Each level must hold only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM gets: on a busy host, this dilution of shares explains the Ready.
-   - If the hosts are busy, open the cluster flow to read the capacity and the balance → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md). Reason: the settings of a pool apply across the cluster.
+   - If the hosts are busy, open the cluster flow to read the capacity and the balance → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
 
 2.3 Reservations of siblings and parents (ResourcePool).
-   - Read the CPU reservations of the sibling pools and the parent pools. Reason: shares divide only the CPU that the reservations leave, so a large reservation leaves less for this pool.
+   - Read the CPU reservations of the sibling pools and the parent pools. A large reservation leaves less CPU for the shares of this pool. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
    - A reservation is important only under contention.
    - Read the reservation type: fixed or expandable. One expandable child pool can take all the spare reservation of the parent.
 

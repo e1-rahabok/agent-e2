@@ -46,13 +46,13 @@ flowchart TD
 ## Checks
 Steps such as 3.1 and 3.2 are independent: do them together. Steps 2.1.1 and 2.1.2 follow 2.1 only.
 
-If utilization is high, the cause is load: phase 2 and the flow of the cluster. If utilization is not high and VMs are still slow, the cause is configuration, of two kinds. Self configuration is the settings of this host: phase 3. Children configuration is the settings and the size of the VMs on this host: phase 4. The two are independent. The flow does not repeat the checks that ESXi host is slow does once for every technology (alerts, what the VMs share, the host against its peers, events and tasks, log, known bugs).
+If utilization is high, the cause is load: phase 2 and the flow of the cluster. If utilization is not high and VMs are still slow, the cause is configuration, of two kinds. Self configuration is the settings of this host: phase 3. Children configuration is the settings and the size of the VMs on this host: phase 4. The two are independent.
 
 ### 1. Problem
 
 1.1 VM Ready and Co-Stop (HostSystem, VirtualMachine).
    - Read the worst VM and the 90th percentile: the rows Worst VM CPU Ready, Worst VM CPU Co-Stop, 90th Percentile VM CPU Ready and 90th Percentile VM CPU Co-Stop of HostSystem in `catalog/thresholds-performance` (kb [`vsphere/object-types/esxi/esxi-performance`](../../../object-types/esxi/esxi-performance.md)). The adapter publishes them as `vCommunity|ESXi Performance|<name>`.
-   - Reason: the contention counters of the host are an average of its VMs, and they hide the VM that waits. See [`vsphere/technology/cpu/metrics/comparisons/host-contention-metrics`](../metrics/comparisons/host-contention-metrics.md).
+   - Do not read the contention counters of the host. See [`vsphere/technology/cpu/metrics/comparisons/host-contention-metrics`](../metrics/comparisons/host-contention-metrics.md).
    - If all four rows are green and Host speed is not far below the base frequency, the host is not the cause. Return to the parent flow, as the last line of this flow says.
    - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The host is not performing. The cause is that VM or those VMs. A low Host speed still counts, and this flow goes on only for it. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
    - If a 90th percentile row is not green, many VMs wait. → phase 2.
@@ -67,7 +67,7 @@ Do this phase only when VM Ready and Co-Stop shows that many VMs wait.
 2.1 Thread and Core Utilization (HostSystem).
    - Read ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)) and ESXi CPU Core Utilization ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)).
    - Compare them with the host CPU symptom rows in `catalog/thresholds-alerts`, and with the rows host-cpu-cores-free and host-cpu-thread-utilization-target in `catalog/thresholds-capacity`.
-   - Do not read the Usage in %. Reason: it includes Turbo, which is speed. It does not show capacity. Usage above 100% on a busy host with no waiting VM is Turbo, not overload.
+   - Do not read the Usage in %. Usage above 100% on a busy host with no waiting VM is Turbo, not overload. See [`vsphere/technology/cpu/metrics/host/usage`](../metrics/host/usage.md).
    - If the host is busy by the symptom rows, utilization is high. The host is out of CPU. → step 2.1.1.
    - If the host is busier than its peers (placement), or if every host is busy (capacity), open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md) for DRS, balance and capacity. Compare the host with the other hosts of its cluster in Cluster Inter-Host Imbalance. See [`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md).
    - If cores are free by the row host-cpu-cores-free, utilization is not high, and the VMs still wait. The host has the capacity, and the cause is configuration. → step 2.1.2, → phase 3 and → phase 4.
@@ -76,14 +76,13 @@ Do this phase only when VM Ready and Co-Stop shows that many VMs wait.
 2.1.1 Hypervisor CPU (HostSystem).
    - Do this step only when Thread and Core Utilization is high.
    - Read the Usage of the resource groups system, vim and iofilters. Compare it with the group user. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
-   - Reason: the VMs cannot use the CPU that the kernel, vSAN and NSX take.
    - Network packets and storage IOPS raise the CPU use of the kernel. NSX Enhanced Data Path polls the NIC and takes whole cores.
    - If the share of the hypervisor is high, size the host with the static values for its stack, or move VMs.
 
 2.1.2 Imbalance and hot core (HostSystem).
    - Do this step only when Thread and Core Utilization is not high.
    - Read ESXi CPU Imbalance, the count of running threads divided by the count of running cores. See [`vsphere/technology/cpu/metrics/host/imbalance`](../metrics/host/imbalance.md). The row Worst ESXi CPU Imbalance in `catalog/thresholds-risk` uses the same ratio for the hosts of a cluster. The adapter publishes it as `vCommunity|Cluster Risk|Worst ESXi CPU Imbalance`.
-   - Read Peak Core Usage, the busiest core. Reason: the average hides this core. See [`vsphere/technology/cpu/metrics/host/peak-core-usage`](../metrics/host/peak-core-usage.md).
+   - Read Peak Core Usage, the busiest core. See [`vsphere/technology/cpu/metrics/host/peak-core-usage`](../metrics/host/peak-core-usage.md).
    - If ESXi CPU Core Utilization is below two times ESXi CPU Thread Utilization, some cores run two threads while other cores are idle.
    - The scheduler puts vCPUs on separate cores before it puts two threads on one core. If a host with idle cores has two threads on one core, the cause is in the settings of the host or of its VMs.
 
@@ -91,15 +90,15 @@ Do this phase only when VM Ready and Co-Stop shows that many VMs wait.
 Do this phase only when Thread and Core Utilization is not high, or when Host speed is far below the base frequency. If only Host speed opens this phase, do the steps ESXi power policy, BIOS power profile and C-state settings, and Hyper-Threading.
 
 3.1 ESXi power policy (HostSystem).
-   - If ESXi CPU Usage (%) is below ESXi CPU Core Utilization (%), the clock speed has dropped (frequency scaling). Throughput falls with it. Set the power policy of the host to High Performance for frequency-sensitive applications. Reason: High Performance prevents frequency scaling.
+   - If ESXi CPU Usage (%) is below ESXi CPU Core Utilization (%), the clock speed has dropped (frequency scaling). Throughput falls with it. Set the power policy of the host to High Performance for frequency-sensitive applications.
    - Read the power policy of the host. See [`vsphere/technology/cpu/configuration/host-power-management`](../configuration/host-power-management.md). The policy asks for a lower frequency, and the power controller of the processor sets it.
-   - If the policy is Low Power, or a Custom policy that lowers the frequency, look at Host speed. A host speed below the base frequency shows that the policy held the host back.
-   - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
+   - If the policy is Low Power, or a Custom policy that lowers the frequency, look at Host speed. A host speed below the base frequency shows that the policy held the host back: set it to High Performance.
+   - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance.
    - CPU Latency counts the effect of the frequency. CPU Contention leaves it out.
 
 3.2 BIOS power profile and C-state settings (HostSystem).
    - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../concepts/power-states.md).
-   - Reason: the BIOS settings can override the ESXi power policy. A profile that lowers the frequency or puts cores to sleep adds latency.
+   - If the profile lowers the frequency or puts cores to sleep, it is a cause, whatever the ESXi power policy says.
 
 3.3 Hyper-Threading (HostSystem).
    - Read whether Hyper-Threading is on.
@@ -124,12 +123,13 @@ Do this phase only when Thread and Core Utilization is not high.
 
 4.3 Large VMs (VirtualMachine).
    - Find the VMs of the host whose vCPU count is above the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. A VM is counted in vCPUs, and the host in physical threads.
-   - If the host has one, check its VM CPU Co-Stop against the rows in `catalog/thresholds-performance`. Reason: VM CPU Co-stop rises with the vCPU count, because a vCPU waits for its siblings. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
+   - If the host has one, check its VM CPU Co-Stop against the rows in `catalog/thresholds-performance`. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
    - If a large VM has Ready or Co-stop that is not green, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md) and do its size check.
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Misconceptions
+- "This flow checks the alerts, what the VMs share, the peers of the host, the events and tasks, the log and the known bugs" → they are not steps here: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md) checks them once for every technology.
 - "Usage above 100% means the host is overloaded" → Usage is measured against the base clock. Turbo pushes it past 100%.
 
 ## Metadata

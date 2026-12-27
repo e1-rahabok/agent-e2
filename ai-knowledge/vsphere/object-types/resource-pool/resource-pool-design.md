@@ -25,6 +25,7 @@
 - On: a pool's shares follow its VMs: the sum of its VMs' shares × 4, 2 or 1 for High, Normal or Low. Dilution inside the pool is gone.
 - On, with siblings: a Normal pool's VMs weigh twice a sibling Normal VM, and that weight moves with every VM added to the pool. Hard to read, so siblings stay a design error.
 - Recommend Scalable Shares on for clusters with pools.
+- When the VMs of a pool wait on busy hosts, shares are the setting that is wrong most often. Read them before the reservations.
 - Compare sibling pool values: if Gold should get 2x Silver, its shares must give 2x.
 - Default share values per level: [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
 
