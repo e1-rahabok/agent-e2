@@ -61,8 +61,8 @@ Two types of problems. Do both.
 1.1 Consumption (VirtualMachine).
 
 - Read VM CPU Usage and VM CPU Run (the row `VirtualMachine/CPU Run`, VM CPU Net Run, 5-minute average) and compare them. See [`vsphere/technology/cpu/metrics/virtual-motherboard/run`](../metrics/virtual-motherboard/run.md), [`vsphere/technology/cpu/metrics/virtual-motherboard/net-run`](../metrics/virtual-motherboard/net-run.md) and [`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../metrics/comparisons/consumption-metrics.md).
-- If VM CPU Usage is lower than VM CPU Run than what Hyper-Threading can account for, there is issue with CPU frequency caused by power saving. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). The example and the reading are in [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md). If the question is whether the VM needs more vCPUs, open the decision tree → [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../decision-tree/vm-needs-more-vcpus.md).
-- If VM CPU Run is above 95% (the row CPU Run of VM Performance (%)), the VM needs more vCPU.
+- If VM CPU Usage is lower than VM CPU Run than what Hyper-Threading can account for, there is issue with CPU frequency caused by power saving. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). The example and the reading are in [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md).
+- If VM CPU Run is above 95% (the row CPU Run of VM Performance (%)), the VM needs more vCPU. Open → [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../decision-tree/vm-needs-more-vcpus.md)
 
 1.2 Contention (VirtualMachine).
 
@@ -77,7 +77,7 @@ Two types of problems. Do both.
 
 ### 2. Cause
 
-Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. More than one cause can be true at the same time, so do all the steps, also when one of them finds a cause. Latency Sensitivity is not a step here: it makes a VM take cores from the other VMs of the host, and this flow is about the VM that waits. ESXi CPU slow checks it.
+Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. More than one cause can be true at the same time, so do all the steps. Latency Sensitivity is not a step here: it makes a VM take cores from the other VMs of the host, and this flow is about the VM that waits. ESXi CPU slow checks it.
 
 2.1 Limit (VirtualMachine).
 
