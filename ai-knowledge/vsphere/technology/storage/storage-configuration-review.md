@@ -19,6 +19,8 @@
 - Paths: a single path has no redundancy; too many paths add complexity.
 - Shared by more than one cluster: harder capacity monitoring and performance troubleshooting.
 - Datastore cluster: members that differ cause capacity or performance problems.
+- Paths: a host that lacks some paths makes a VM slow after it moves there. With an active-passive array, such a host can also make the LUN jump between the storage processors.
+- Locking: a datastore without hardware-assisted locking (ATS) uses SCSI reservations. A reservation locks the whole device for each metadata change, and every other host waits. A snapshot, a power-on and a file that grows are metadata changes.
 
 ## Other components
 - LUN: unused (no VMFS or vVols on it). Inconsistent priority, such as Gold at the array and Silver in vSphere.

@@ -55,7 +55,6 @@ Do this phase only when What the slow VMs share shows several datastores and sev
 2.1 Load of all hosts on the array (HostSystem, Datastore).
    - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, suspect the array or the fabric. If it is high on one host only, suspect that host, its adapter or its path. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
    - Add the IOPS and the throughput of all the hosts and datastores on that array. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
-   - Reason: many hosts and LUNs together can fill the queue of the array while no single host looks busy. The array then answers "busy" or "queue full", and ESXi must send the IO again.
    - Ask the storage team to confirm this with the counters of the array.
 
 2.2 Queue settings equal on every host (HostSystem).
@@ -66,13 +65,11 @@ Do this phase only when What the slow VMs share shows several datastores and sev
 
 2.3 Paths and zoning equal on every host (HostSystem).
    - Make sure that every host reaches every LUN through the same number of paths. With an active-passive array, make sure that every host reaches every LUN through every storage processor. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
-   - Compare the path policy of the hosts.
-   - Reason: a VM becomes slow after it moves to a host that lacks some paths. Such a host can also make the LUN jump between the storage processors.
+   - Compare the path policy of the hosts. See [`vsphere/technology/storage/storage-configuration-review`](../storage-configuration-review.md), section Datastore.
 
 2.4 VMFS locking (Datastore).
    - Run `esxcli storage vmfs lockmode list`. It shows the lock mode of each datastore.
-   - If a datastore cannot use hardware-assisted locking (ATS), it uses SCSI reservations.
-   - Reason: a reservation locks the whole device for each metadata change, and every other host waits. A snapshot, a power-on and a file that grows are metadata changes.
+   - If a datastore cannot use hardware-assisted locking (ATS), it uses SCSI reservations. See [`vsphere/technology/storage/storage-configuration-review`](../storage-configuration-review.md), section Datastore.
 
 2.5 Work at fixed hours (Datastore).
    - Plot the latency over several days.
@@ -82,7 +79,7 @@ Do this phase only when What the slow VMs share shows several datastores and sev
 2.6 Storage network (ClusterComputeResource).
    - If the storage is vSAN, NFS or iSCSI, read the error packets and the dropped packets on the storage uplinks, and compare the MTU from end to end.
    - If there are errors or drops, or if the MTU does not match, open the flow → [`vsphere/technology/network/cluster-network-slow`](../../network/cluster-network-slow.md).
-   - Reason: this storage runs on Ethernet, so a lost packet is a slow IO. A small loss costs much, because the sender waits before it sends again. See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
+   - See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
    - If the storage is Fibre Channel, or if there are no errors, no drops and no MTU mismatch, the storage network is not the cause.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.

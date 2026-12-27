@@ -25,6 +25,7 @@
 - IO above the limit waits in the ESXi kernel queue: esxtop shows high QAVG, inside KAVG and GAVG, with normal DAVG (Broadcom KB 426790).
 - mClock, the ESXi IO scheduler, counts an IO above 32 KB as several: a 100 IOPS limit with 320 KB IOs caps at about 10 IOs per second.
 - VCF Operations per virtual disk: IOPS Limit property, IOPS per GB metric.
+- A limit holds the IO back while the storage is idle: IOPS that stays flat at a round number points at a limit.
 
 ## Misconceptions
 - "Latency is high, so the array is slow" → an IOPS limit shows as high QAVG and KAVG with normal DAVG; check the disk's limit.

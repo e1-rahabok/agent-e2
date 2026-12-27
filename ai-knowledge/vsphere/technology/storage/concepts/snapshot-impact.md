@@ -7,6 +7,7 @@
 - vSAN ESA native snapshots keep no delta chain: a B-tree maps each block to its snapshot, so this read signature does not apply.
 - The .vmsd metadata file is updated on every snapshot create and delete.
 ![Datastore read IOPS rises when a snapshot exists](../images/datastore-read-iops-rise-with-vm-snapshot.png)
+- A snapshot adds IO and latency. When it is removed, the VM pauses for short periods; heavy IO or slow storage makes the pauses longer.
 
 ## Space
 - A snapshot can exceed the size of its VMDK, especially for thin disks snapshotted early while nearly empty.

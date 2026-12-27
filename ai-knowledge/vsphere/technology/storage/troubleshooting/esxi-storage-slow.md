@@ -41,7 +41,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - For the depth, use the worst peak among the VMs. Never use the average of the host, because it hides the VM that is slow.
    - For the breadth, use the 90th percentile of the peaks. This limit is lower than the depth limit.
    - Read the throughput of each datastore and each path of the host. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
-   - Split the total latency (GAVG) into the kernel latency (KAVG) and the device latency (DAVG). Reason: the ESXi host owns the first, the array and the fabric own the second. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
+   - Split the total latency (GAVG) into the kernel latency (KAVG) and the device latency (DAVG). See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
    - If KAVG is above the catalog row flow-esxi-disk-kernel-latency, → step 1.1.1 and → phase 2.
    - If DAVG is above the catalog row flow-esxi-disk-device-latency, → step 1.1.2 and → phase 2.
 
@@ -62,14 +62,14 @@ Do this phase only when Worst VM disk latency shows a high KAVG or a high DAVG. 
 
 2.1 Per adapter and path (HostSystem).
    - Read the latency of each adapter and each path. Read the read latency and the write latency separately. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
-   - Use the 95th or 99th percentile. Do not use the maximum. Reason: one bad path hides in the host total, and one outlier sample is not a host problem.
+   - Use the 95th or 99th percentile. Do not use the maximum.
 
 2.2 Read vs write (HostSystem).
    - If only the write latency is high, this is as expected when the reads hit the cache.
 
 2.3 NVMe memory-tier device (HostSystem).
    - If the latency is high and the IO is near zero, the device wakes up from a power-saving state. This wake-up is the cause.
-   - Do not discard the reading. Reason: the VMs that read at that time did wait. The NVMe Wait of those VMs shows how much.
+   - Do not discard the reading. Read the NVMe Wait of the VMs that read at that time: it shows how much they waited. See [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md), section Memory Wait.
 
 2.4 Path policy and lost paths (HostSystem).
    - Read the path policy of each LUN. Compare it with the advice of the array vendor.
@@ -81,7 +81,7 @@ Do this phase only when Worst VM disk latency shows a high KAVG or a high DAVG. 
 2.5 Fabric errors and lost packets (HostSystem).
    - For Fibre Channel, read the invalid words and the CRC errors of each adapter. If they increase on an adapter, suspect a cable, a transceiver or a port.
    - For IP storage (NFS, iSCSI, vSAN), read the drops and errors on the storage uplinks. If there are any, open the flow → [`vsphere/technology/network/esxi-network-slow`](../../network/esxi-network-slow.md).
-   - Reason: on IP storage the recovery from a lost packet is slow, so a small loss costs much more than its share. See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
+   - See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
 
 2.6 Driver, firmware and slot (HostSystem).
    - Read the driver and the firmware of the storage adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
