@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Transmit drops, receive drops and throughput"]
   end
@@ -25,9 +26,10 @@ flowchart TD
   S11 -->|receive drops| Receive
   S11 -->|transmit drops| S111["1.1.1 Reason of the transmit drop"]
   S11 -->|transmit drops, or no drops| Path
-  S32 -->|errors, drops or a full vmnic| TE["ESXi Network slow"]
+  S32 -->|errors, drops or a full vmnic| TE(["Next object: ESXi Network slow"])
   S32 -->|clean, with room| S321["3.2.1 Latency without drops"]
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
+  class TE detail
 ```
 
 ## Checks
