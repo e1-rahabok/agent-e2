@@ -11,6 +11,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
@@ -38,14 +39,15 @@ flowchart TD
     S43["4.3 Known bug"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|receive drops, ring full| TA["VM Network slow"]
-  S31 -->|one host| TB["ESXi host is slow"]
-  S31 -->|several port groups| TC["Distributed switch is slow"]
-  S31 -->|one VM much higher| TD["Users say the VM is slow"]
+  S31 -->|receive drops, ring full| TA(["Next object: VM Network slow"])
+  S31 -->|one host| TB(["Next object: ESXi host is slow"])
+  S31 -->|several port groups| TC(["Next object: Distributed switch is slow"])
+  S31 -->|one VM much higher| TD(["Next object: Users say the VM is slow"])
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  class TA,TB,TC,TD detail
 ```
 
 ## Checks

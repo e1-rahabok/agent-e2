@@ -9,6 +9,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
@@ -40,12 +41,13 @@ flowchart TD
     S43["4.3 Known bug"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S29 ~~~ S210 ~~~ S211 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|kernel latency high| TA["ESXi Storage slow"]
-  S31 -->|one host| TB["ESXi host is slow"]
-  S31 -->|one VM much higher| TC["VM Storage slow"]
+  S31 -->|kernel latency high| TA(["Next object: ESXi Storage slow"])
+  S31 -->|one host| TB(["Next object: ESXi host is slow"])
+  S31 -->|one VM much higher| TC(["Next object: VM Storage slow"])
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
+  class TA,TB,TC detail
 ```
 
 ## Checks

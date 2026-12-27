@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Rule out a problem"]
     S11["1.1 Active alerts"]
     S12["1.2 Drops per port"]
@@ -35,11 +36,12 @@ flowchart TD
     S44["4.4 Known bugs"]
   end
   S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
-  S11 -->|performance alert| T["Distributed switch is slow"]
-  S12 -->|drops| T["Distributed switch is slow"]
-  S13 -->|drops| T["Distributed switch is slow"]
-  S14 -->|above its row| T["Distributed switch is slow"]
+  S11 -->|performance alert| T(["Details: Distributed switch is slow"])
+  S12 -->|drops| T(["Details: Distributed switch is slow"])
+  S13 -->|drops| T(["Details: Distributed switch is slow"])
+  S14 -->|above its row| T(["Details: Distributed switch is slow"])
   click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
+  class T detail
 ```
 
 ## Checks

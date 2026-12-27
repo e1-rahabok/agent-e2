@@ -102,24 +102,11 @@ chart_rules_pending:
   - guest-os/system/ms-windows-performance-health-check
   - guest-os/system/troubleshooting/linux-os-slow
   - guest-os/system/troubleshooting/ms-windows-slow
-  - vsphere/object-types/cluster/cluster-performance-health-check
-  - vsphere/object-types/cluster/cluster-slow
-  - vsphere/object-types/datastore/datastore-performance-health-check
-  - vsphere/object-types/datastore/datastore-slow
-  - vsphere/object-types/distributed-port-group/port-group-performance-health-check
-  - vsphere/object-types/distributed-port-group/port-group-slow
-  - vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
-  - vsphere/object-types/distributed-switch/distributed-switch-slow
-  - vsphere/object-types/esxi/esxi-performance-health-check
-  - vsphere/object-types/esxi/esxi-slow
-  - vsphere/object-types/resource-pool/resource-pool-performance-health-check
-  - vsphere/object-types/resource-pool/resource-pool-slow
-  - vsphere/object-types/vm-folder/vm-folder-performance-health-check
-  - vsphere/object-types/vm-folder/vm-folder-slow
-  - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
-  - vsphere/object-types/vm/troubleshooting/vm-slow
-  - vsphere/object-types/vm/vm-performance-health-check
   - vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
   - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
   - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - vsphere/object-types/cluster/cluster-slow
+  - vsphere/object-types/esxi/esxi-slow
+  - vsphere/object-types/resource-pool/resource-pool-slow
+  - vsphere/object-types/vm/troubleshooting/vm-slow
