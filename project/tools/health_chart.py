@@ -119,6 +119,17 @@ def flow_problems(chart):
         if STEP_NUMBER.match(PREFIX.sub('', text)) or STEP_NUMBER.match(text):
             out.append(f'the link box {name} ("{text}") carries a step number (R-E2-100)')
     for src, dst, label in edge_list:
+        if dst in links and src not in links and not label and re.match(r'\d+\.\d+', texts.get(src, '')):
+            out.append(f'the arrow from {src} to the link box {dst} has no label: a step that always opens a flow has one arrow to its link box, labelled "always" (R-E2-100)')
+    for line in lines:
+        if re.match(r'\s*(click|class|classDef|style|linkStyle|flowchart|graph|subgraph|end|direction)\b', line):
+            continue
+        bare = NODE.sub(lambda m: m.group(1), line)
+        parts = [t.strip() for t in bare.split('~~~')]
+        for left, right in zip(parts, parts[1:]):
+            if left.split() and right.split() and right.split()[0] in links and re.match(r'\d+\.\d+', texts.get(left.split()[-1], '')):
+                out.append(f'the step {left.split()[-1]} reaches the link box {right.split()[0]} by an invisible link: use one arrow labelled "always" (R-E2-100)')
+    for src, dst, label in edge_list:
         if src in links:
             out.append(f'the link box {src} has an arrow out, to {dst}; a link box leads nowhere (R-E2-100)')
     seen = {}

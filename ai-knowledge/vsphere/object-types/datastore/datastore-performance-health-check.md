@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Rule out a problem"]
     S11["1.1 Active alerts"]
     S12["1.2 Storage problem on a host"]
@@ -33,11 +34,12 @@ flowchart TD
     S44["4.4 Known bugs"]
   end
   S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
-  S11 -->|performance alert| T["Datastore is slow"]
-  S12 -->|problem| T["Datastore is slow"]
-  S13 -->|problem| T["Datastore is slow"]
-  S14 -->|near 0| T["Datastore is slow"]
+  S11 -->|performance alert| T(["Details: Datastore is slow"])
+  S12 -->|problem| T(["Details: Datastore is slow"])
+  S13 -->|problem| T(["Details: Datastore is slow"])
+  S14 -->|near 0| T(["Details: Datastore is slow"])
   click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
+  class T detail
 ```
 
 ## Checks

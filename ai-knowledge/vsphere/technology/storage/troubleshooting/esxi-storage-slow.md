@@ -69,7 +69,7 @@ Do this phase only when Worst VM disk latency shows a high KAVG or a high DAVG. 
 
 2.3 NVMe memory-tier device (HostSystem).
    - If the latency is high and the IO is near zero, the device wakes up from a power-saving state. This wake-up is the cause.
-   - Do not discard the reading.
+   - Do not discard the reading. Read the NVMe Wait of the VMs that read at that time: it shows how much they waited. See [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md), section Memory Wait.
 
 2.4 Path policy and lost paths (HostSystem).
    - Read the path policy of each LUN. Compare it with the advice of the array vendor.

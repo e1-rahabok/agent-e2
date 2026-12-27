@@ -32,6 +32,17 @@
 - Usually lower than Core Utilization. Without Hyper-Threading, equal to it.
 - See [`vsphere/technology/cpu/concepts/hyper-threading`](../../concepts/hyper-threading.md).
 
+## Example: busy host
+- 40 cores, 80 threads. Demand about 130%. Usage flat at 100%: an ESXi 7 host, where Usage was capped. From vSphere 8.0 Update 3 Usage is not capped and reads above 100% when Turbo runs cores above base frequency (Broadcom KB 417702; [`vsphere/technology/cpu/metrics/host/usage`](usage.md)).
+- Core Utilization 85%: about 6 cores free, unless limits apply.
+- Thread Utilization 62%: about 30 threads free.
+- Host Ready peaked at 128 s with 250 vCPUs: 514 ms per vCPU, about 2.5%.
+- Per VM over 7 hours: Ready about 2%, Co-stop below 0.1%. VMs average 15.29 vCPUs. Some had limits.
+- Conclusion: no CPU performance problem despite Demand 130% and Usage at the 100% cap.
+
+## Example: lightly loaded host
+- Core Utilization 48%. Usage below Core Utilization: the clock speed dropped to save power: ESXi asked for a lower frequency and the processor set it.
+
 ## Misconceptions
 - "ESXi Utilization = sum of VM Run + kernel" → different vantage points. See [`vsphere/technology/cpu/concepts/cpu-measurement-levels`](../../concepts/cpu-measurement-levels.md).
 - "Thread Utilization 50%, so half the host is free" → in space, yes: half the threads are free. In speed, no: every core may already run one thread, and a second thread shares the core (Hyper-Threading delivers about 1.25x per core, not 2x). Check Core Utilization for the speed effect.

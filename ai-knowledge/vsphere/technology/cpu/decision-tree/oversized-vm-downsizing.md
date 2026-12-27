@@ -11,28 +11,22 @@ flowchart TD
   S2 --> S3[3. Contention]
   S3 --> S4[4. Usage Disparity]
   S4 --> S5[5. Usage against Run]
-  S5 --> E5[Downsize or keep, see Interpretation]
+  S5 --> E5[Downsize or keep, see Verdicts]
 ```
 
 ## Checks, in order
-1. Utilization over a long window (example: 90 days): Usage (%), Demand, Idle (%). → step 2.
-2. Guest OS: CPU Run Queue and Context Switch. → step 3.
+1. Utilization over a long window, such as 90 days: Usage (%), Demand, Idle (%). → step 2.
+2. Guest OS: CPU Run Queue and Context Switch. A downsize can raise the queue, by an amount the vCPU count alone does not predict (Ready, Co-stop and NUMA move with it): verify after the change ([`guest-os/cpu/metrics/run-queue`](../../../../guest-os/cpu/metrics/run-queue.md), section After a change of the vCPU count). → step 3.
 3. Contention: Co-stop, Ready, Other Wait, Swap Wait. → step 4.
-4. Usage Disparity: Peak among vCPUs, Max - Min. → step 5.
+4. Usage Disparity: Peak among vCPUs, Max - Min. A worked VM: [`vsphere/technology/cpu/metrics/virtual-motherboard/usage-disparity`](../metrics/virtual-motherboard/usage-disparity.md). → step 5.
 5. Compare Usage with Run: Usage above 90% with Run below 90% is likely Turbo, not demand.
 
-## Interpretation
-- Example: 104-vCPU VM, Usage (%) never above 40% in 90 days, Demand marginally higher, Idle about 20%.
-- Guest Run Queue low. A downsize can raise the queue, by an amount the vCPU count alone does not predict (Ready, Co-stop and NUMA move with it): verify after the change ([`guest-os/cpu/metrics/run-queue`](../../../../guest-os/cpu/metrics/run-queue.md), section After a change of the vCPU count).
-- Context Switch high at times.
-- Co-stop max 0.006%, Ready max 0.14%. Downsizing may not lower them, and they are irrelevant here.
-- Refund and performance arguments do not work. The remaining argument: how the vCPUs are used (Usage Disparity).
-- All vCPUs balanced and low: the application cannot use even one vCPU. Questions the vendor's sizing and license cost.
-- Imbalanced: some vCPUs saturated. Shows real demand on few vCPUs.
+## Verdicts
+- All vCPUs balanced and low → the application cannot use even one vCPU. Questions the vendor's sizing and license cost.
+- Imbalanced, some vCPUs saturated → real demand on few vCPUs.
 
 ## Misconceptions
 - "Low utilization alone convinces the owner" → owners who paid do not care. Show vCPU usage disparity.
-- "Usage above 90%, so upsize" → Turbo inflates Usage. Check Run.
 
 ## Metadata
 ```yaml

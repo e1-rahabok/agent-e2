@@ -10,6 +10,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
@@ -18,10 +19,10 @@ flowchart TD
     S22["2.2 VM Performance (%)"]
   end
   subgraph Checks["3. Checks of the VM"]
-    S31["3.1 CPU slow"]
-    S32["3.2 Memory slow"]
-    S33["3.3 Storage slow"]
-    S34["3.4 Network slow"]
+    S31["3.1 Check CPU of the VM"]
+    S32["3.2 Check memory of the VM"]
+    S33["3.3 Check storage of the VM"]
+    S34["3.4 Check network of the VM"]
     S35["3.5 VMware Tools"]
     S36["3.6 Virtual hardware version"]
     S37["3.7 Fault Tolerance"]
@@ -34,14 +35,19 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S41 ~~~ S42 ~~~ S43
   S41 -->|a known bug names a log entry| S411["4.1.1 Known logs"]
-  S21 -->|Windows VM| TA["Windows is slow"]
-  S21 -->|Linux VM| TB["Linux is slow"]
-  click S31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
-  click S32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
-  click S33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
-  click S34 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
+  S21 -->|Windows VM| TA(["Next object: Windows is slow"])
+  S21 -->|Linux VM| TB(["Next object: Linux is slow"])
+  click LS31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click LS32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  click LS33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
+  click LS34 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
+  S31 -->|always| LS31(["Details: VM CPU slow"])
+  S32 -->|always| LS32(["Details: VM Memory slow"])
+  S33 -->|always| LS33(["Details: VM Storage slow"])
+  S34 -->|always| LS34(["Details: VM Network slow"])
+  class LS31,LS32,LS33,LS34,TA,TB detail
 ```
 
 ## Checks

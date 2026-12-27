@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Rule out a problem"]
     S11["1.1 Active alerts"]
     S12["1.2 VM Performance (%)"]
@@ -45,13 +46,14 @@ flowchart TD
     S44["4.4 Known bugs"]
   end
   S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S15 ~~~ S16 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S310 ~~~ S311 ~~~ S312 ~~~ S313 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
-  S11 -->|performance alert| T["Users say the VM is slow"]
+  S11 -->|performance alert| T(["Details: Users say the VM is slow"])
   S12 -->|not green| T
   S13 -->|problem| T
   S14 -->|problem| T
   S15 -->|problem| T
   S16 -->|problem| T
   click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  class T detail
 ```
 
 ## Checks

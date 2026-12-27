@@ -9,15 +9,16 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
   subgraph Problem["2. Problem"]
     S21["2.1 Cluster Performance (%)"]
-    S22["2.2 CPU slow"]
-    S23["2.3 Memory slow"]
-    S24["2.4 Storage slow"]
-    S25["2.5 Network slow"]
+    S22["2.2 Check CPU of the cluster"]
+    S23["2.3 Check memory of the cluster"]
+    S24["2.4 Check storage of the cluster"]
+    S25["2.5 Check network of the cluster"]
   end
   subgraph Cause["3. Cause"]
     S31["3.1 What the affected VMs share, then the child flow"]
@@ -34,14 +35,19 @@ flowchart TD
     S43["4.3 Known bug"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|the slow VMs share a host| TA["ESXi host is slow"]
-  S31 -->|the slow VMs share a resource pool| TB["Resource pool is slow"]
-  click S22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
-  click S23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
-  click S24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
-  click S25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
+  S31 -->|the slow VMs share a host| TA(["Next object: ESXi host is slow"])
+  S31 -->|the slow VMs share a resource pool| TB(["Next object: Resource pool is slow"])
+  click LS22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
+  click LS23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
+  click LS24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
+  click LS25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
+  S22 -->|always| LS22(["Details: Cluster CPU slow"])
+  S23 -->|always| LS23(["Details: Cluster Memory slow"])
+  S24 -->|always| LS24(["Details: Cluster Storage slow"])
+  S25 -->|always| LS25(["Details: Cluster Network slow"])
+  class LS22,LS23,LS24,LS25,TA,TB detail
 ```
 
 ## Checks
