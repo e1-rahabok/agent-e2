@@ -44,6 +44,7 @@
 - CPU run queue of 3 per vCPU: halfway through yellow (2 to 4) scores 62.5, weight 2.83. KPI = (3 × 100 + 62.5 × 2.83) / (3 + 2.83) ≈ 81.8.
 - 192 MB free memory: halfway through orange (256 down to 128) scores 37.5, weight 5.66. KPI ≈ 59.16.
 - Missing data: a sub-metric with no data, or a stat older than 10 minutes, is left out, never counted as perfect.
+- The score has no network reading, and one bad counter can hide in a green score.
 
 ## Misconceptions
 - "Guest OS memory latency is in the KPI" → Windows and Linux do not track it.

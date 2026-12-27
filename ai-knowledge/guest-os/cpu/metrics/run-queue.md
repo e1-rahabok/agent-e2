@@ -7,6 +7,7 @@
 ## Meaning
 - Threads in the processor queue. Windows excludes running threads; Linux includes them.
 - The primary Guest OS CPU performance counter: whether the CPU keeps up with demand.
+- A VM that waits makes the queues inside the Guest OS worse, so read the VM contention also when the cause is inside the Guest OS.
 - An 8-vCPU VM runs 8 threads in parallel; more demand queues. Include the queue in Guest OS sizing.
 - VMware Tools counter: guest.processor.queue. Windows source: Win32_PerfFormattedData_PerfOS_System ProcessorQueueLength (WMI).
 - Relevance for operations: Guest OS performance (the KPI row Peak run queue length per vCPU), alerting (Guest OS alert symptoms in the threshold catalog) and Guest OS sizing.
@@ -40,7 +41,7 @@
 
 ## Cases
 - 8-vCPU VM at 52% with queue 53 (a PerfMon total; VCF Operations would show 6.6 per vCPU): expected about 8. Queue cycled 14-59 (sharp rise in 5-10 minutes, slow fall over an hour) and trended up over 7 days (possible leak). Ready, Co-stop, Other Wait, memory contention and disk latency were low. vCPU Run was very imbalanced (gap above 140%). A thread blocked on a lock (mutex, semaphore, critical section) is in the Wait state and is not in the queue: the queue counts Ready threads only. A long queue while some vCPUs idle points at threads that cannot use those vCPUs (processor affinity, work bound to one vCPU). High Privileged Time with low User Time points at driver or kernel work (DPC, interrupts).
-- High queue while idle: the application created many threads. 20-second spikes are much smaller in the 5-minute average.
+- High queue while idle: the application created many threads. More vCPUs make it worse, with more context switching. 20-second spikes are much smaller in the 5-minute average.
 ![Imbalanced vCPU run with a high queue](../images/windows-high-run-queue-with-imbalanced-vcpu-run.png)
 
 ## Misconceptions

@@ -26,6 +26,7 @@
 - PhysicalDisk statistics are tracked by the partition manager. LogicalDisk statistics are tracked at the volume level, by the volume manager.
 - A counter at the partition manager covers a request from that layer down: disk class driver, Storport, adapter driver, device, and back. It leaves out the file system and the file filter drivers above it.
 - Microsoft's sign of a delay in a file filter driver: the application reports a high IO time and the disk counters do not. The delay is then between the application and the partition manager. A high Avg. Disk sec/Transfer says nothing about a file filter driver.
+- SQL Server reports its IO time in `sys.dm_io_virtual_file_stats`. The values are totals since the SQL Server service started, so one reading is not the latency of a slow period: take the difference of two.
 - `fltmc instances`, run with administrator rights, lists the file filter drivers and the volumes they attach to.
 - Continuous monitoring of the disk counters can cost up to a few percent CPU on a server with a heavy I/O load. Enable them on a sampling basis or for a diagnosis.
 

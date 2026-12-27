@@ -20,6 +20,7 @@
 ## Interpretation
 - Windows documentation: the queue length per physical disk should average below 2. The guideline counts spindles; a virtual disk has none.
 - High guest queue with low I/O rate: the time per I/O is long (queue = I/O rate x time per I/O). Read the response time.
+- Paging reads and writes the disk, so a disk queue can be a memory shortage. Read the memory before the disk.
 - Requests at the virtual disk equal the I/O rate times the vCenter virtual disk latency. Compare with VM outstanding IO.
 - First test, in time rather than in requests: compare the Guest OS time per I/O (Avg. Disk sec/Transfer, await) with the vCenter virtual disk latency for the same period. When the two are close, almost all of the time per I/O is spent at or below the virtual disk (ESXi queues, the storage path, the array), and the Guest OS adds little.
 - The guest queue minus the requests at the virtual disk is the concurrency spent above the virtual disk: Guest OS queues, the driver and the completion path. A remainder of a few requests is within the difference between two tools that sample and average separately; it is not a count of requests blocked in the guest.

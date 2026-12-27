@@ -9,6 +9,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Rule out a problem"]
     S11["1.1 Active alerts"]
     S12["1.2 Guest OS Performance (%)"]
@@ -38,17 +39,18 @@ flowchart TD
     S44["4.4 Known bugs"]
   end
   S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S15 ~~~ S16 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
-  S11 -->|performance alert| T["Windows is slow"]
-  S12 -->|not green| T["Windows is slow"]
-  S13 -->|high| T["Windows is slow"]
-  S14 -->|high| T["Windows is slow"]
-  S15 -->|high with a disk queue| T["Windows is slow"]
-  S16 -->|confirmed drops| T["Windows is slow"]
+  S11 -->|performance alert| T(["Details: Windows is slow"])
+  S12 -->|not green| T
+  S13 -->|high| T
+  S14 -->|high| T
+  S15 -->|high with a disk queue| T
+  S16 -->|confirmed drops| T
   click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
+  class T detail
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. See [`sp5-framework/concepts/health-check`](../../sp5-framework/concepts/health-check.md), section Performance: two flows for one object. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that Windows is healthy for performance, and that the VM below it and the other pillars were not checked. A finding in the Guest OS belongs to the team that owns the Guest OS. Tell the VMware admin which team that is, when it is known.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the Windows slow flow once. Then do phases 2 to 4 of this flow. The limits are the rows of the Guest OS in `catalog/thresholds-performance`. VMware Tools delivers these readings. Without VMware Tools, say that they are not known.
@@ -62,7 +64,7 @@ If a step finds a problem, open the Windows slow flow once. Then do phases 2 to 
 1.2 Guest OS Performance (%) (VirtualMachine).
    - Read Guest OS Performance (%) and its colour band. See [`guest-os/system/guest-os-performance`](guest-os-performance.md).
    - If it is not green, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](troubleshooting/ms-windows-slow.md).
-   - If it is green, still do the next steps. Reason: the score has no network reading, and one bad counter can hide in a green score.
+   - If it is green, still do the next steps.
 
 1.3 CPU queue (VirtualMachine).
    - Read the Guest OS CPU Run Queue. The limit is the row `Guest OS/Guest CPU Run Queue per vCPU`. The metric of VCF Operations is already per vCPU. See [`guest-os/cpu/metrics/run-queue`](../cpu/metrics/run-queue.md).
@@ -74,11 +76,11 @@ If a step finds a problem, open the Windows slow flow once. Then do phases 2 to 
 
 1.5 Paging (VirtualMachine).
    - Read the page-out rate, a sub-metric of Guest OS Performance (%). The limit is the row `Guest OS/Guest Page-Out Rate`.
-   - If it is worse than green in its row and the disk queue is high too, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](troubleshooting/ms-windows-slow.md). Reason: paging alone does not always mean that memory is short.
+   - If it is worse than green in its row and the disk queue is high too, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](troubleshooting/ms-windows-slow.md).
 
 1.6 Receive drops (VirtualMachine).
    - Read the receive drops in VM Network Packets Dropped. How to confirm a receive drop is in [`vsphere/technology/network/vm-network-slow`](../../vsphere/technology/network/vm-network-slow.md), phase 1.
-   - If the drops are confirmed, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](troubleshooting/ms-windows-slow.md). Reason: the receive ring of the guest is full, and its cause is inside the Guest OS.
+   - If the drops are confirmed, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](troubleshooting/ms-windows-slow.md).
 
 ### 2. Early signs
 Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit.
@@ -93,7 +95,7 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
 
 2.3 Committed memory (Guest OS).
    - Read % Committed in PerfMon, now and over a longer period. The guidance is in [`guest-os/memory/windows-memory`](../memory/windows-memory.md), section Other counters.
-   - If it keeps rising toward the guidance, or the commit limit grows, it is an early sign. Reason: Windows grows the page file under memory pressure.
+   - If it keeps rising toward the guidance, or the commit limit grows, it is an early sign.
 
 ### 3. Settings
 Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded.
@@ -109,15 +111,15 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.3 Page file (Guest OS).
    - Read if Windows manages the size of the page file.
-   - If the page file is disabled or has a fixed size with no recorded reason, it is a finding. Reason: with the page file disabled, applications crashed while memory was free. See [`guest-os/memory/windows-memory`](../memory/windows-memory.md), sections Page file and Other counters.
+   - If the page file is disabled or has a fixed size with no recorded reason, it is a finding. See [`guest-os/memory/windows-memory`](../memory/windows-memory.md), sections Page file and Other counters.
 
 3.4 File filter drivers (Guest OS).
    - List the file filter drivers and their volumes with `fltmc instances`. Antivirus, backup and encryption products install one.
-   - If the data files of a database or another application are not excluded from the scan as its vendor recommends, it is a finding. Reason: the delay of a filter driver does not show in the disk counters of Windows. See [`guest-os/storage/windows-storage-io-path`](../storage/windows-storage-io-path.md).
+   - If the data files of a database or another application are not excluded from the scan as its vendor recommends, it is a finding. See [`guest-os/storage/windows-storage-io-path`](../storage/windows-storage-io-path.md).
 
 3.5 Agents (Guest OS).
    - List the agents and their total footprint.
-   - If two agents do the same work, or an agent is not meant to be on this VM, it is a finding. Reason: agents add up, and they add up on every VM. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), section Checks.
+   - If two agents do the same work, or an agent is not meant to be on this VM, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), section Checks.
 
 3.6 Virtualization-based security (Guest OS).
    - Read the state in Windows. Compare it with the setting of the VM in vSphere.
@@ -125,7 +127,7 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.7 Memory limit of the application (Guest OS).
    - Read the memory limit of the application, such as the JVM heap or the database memory. Compare it with the memory of the Guest OS.
-   - If the limit is larger than what the Guest OS can give, it is a finding. Reason: once the application fills it, the Guest OS pages and the application waits on the disk. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
+   - If the limit is larger than what the Guest OS can give, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. vCenter records the tasks and events of the VM. What happens inside Windows is in the logs of Windows. See [`vsphere/architecture/tasks-and-events`](../../vsphere/architecture/tasks-and-events.md).
@@ -141,7 +143,7 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.3 Logs (Guest OS).
    - Search the System event log and the Application event log of Windows for errors and warnings, for example about drivers, disks and services that started or stopped.
-   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. Reason: almost all log lines are not useful.
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
    - If the meaning of a line is not known, give it to the administrator of Windows, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
@@ -149,18 +151,7 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
    - Search Microsoft Learn for known performance problems of the Windows version and patch level. Search the Broadcom knowledge base for those of the drivers and the VMware Tools version.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
-## Order rationale
-- The problem comes first. An object that is slow now needs its cause, and a list of settings delays it.
-- The early signs come before the settings, because they show movement on this object. A setting shows only what is possible.
-- The phases after the first run also when there is a problem. The next problem does not wait for this one.
-
-## Interpretation
-- Report in this order: the problem and what the slow flow found, then the early signs, then the settings, then the tasks, events, logs and known bugs.
-- No problem and no finding → Windows is healthy for performance. Say that the VM below it and the other pillars were not checked.
-- A finding in the Guest OS belongs to the team that owns the Guest OS. Tell the VMware admin which team that is, when it is known.
-
 ## Misconceptions
-- "Free memory is low, so Windows needs more memory" → low free memory with healthy other readings is no waste and no problem.
 - "The disk counters of Windows are good, so the antivirus costs nothing" → the counters start below the file filter drivers.
 - "Windows is healthy, so the VM is" → the Guest OS cannot see what the VM waits for. The VM has its own check.
 
