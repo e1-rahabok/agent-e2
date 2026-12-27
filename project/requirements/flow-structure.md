@@ -939,30 +939,38 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - When the change is built
 - Then a flow has Symptom (or Question), Flow, Checks and Misconceptions, then Metadata
 - And the reason of a step is a line `Reason:` in the step
-- And Misconceptions keep the lines about the choice of steps. A line about one metric moves to that metric's file, with the `up_front` marker moved with it where one stands
-- And a file whose content is its interpretation table keeps it under a heading that names what it is
+- And a decision tree keeps one section named Verdicts, in place of Interpretation, where the section holds the choice that the tree ends in and no line repeats a step. A comparison file (the file that R-E2-091 makes from `run-vs-used-gap`) is not a flow and keeps its interpretation table under its own heading
+- And Misconceptions keep the lines about the choice of steps. A line about one metric moves to that metric's file. When that line carries an `up_front` marker, the marker moves with it in the same change, and the old file loses the `up_front` key; a line that stays keeps its marker
+- And an Interpretation that holds actions (the list in `vm-memory-slow`) moves its actions into the step that they follow, as lines of that step
 - And the tests that use `## Order rationale` as an anchor (`test_vbs_step`, `test_windows_slow`, `test_linux_slow`) use the next section, and `rules_check.py` fails no flow for lacking the removed sections
+- And `rules_check.py` fails a performance flow file that still has `## Order rationale`, or a `## Interpretation` that is not one of the exceptions above
 - And the change merges before any batch of R-E2-094
 
 Test scenarios:
 - T-E2-093a (anywhere, automated): the rules check and the unit tests pass.
-- T-E2-093b (anywhere, manual by QA): QA reads the templates and the rules and finds no mention of the removed sections.
+- T-E2-093b (anywhere, automated by the rules check): a planted performance flow with `## Order rationale` fails, and a planted decision tree with `## Verdicts` passes.
+- T-E2-093c (anywhere, manual by QA): QA reads the templates and the rules and finds no mention of the removed sections.
 
 ### R-E2-094 The performance flow files follow the flow sections, in measured batches
 
 Milestone: M4.
 
-Why: removing text changes what the model reads, so each batch is measured.
+Why: removing text changes what the model reads, so each batch is measured on the files it changes. `flow_steps_check.py` uses made-up flows and cannot show this.
 
 Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flow-sections.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flow-sections.md).
 
 - Given R-E2-092 and R-E2-093 merged
-- When the 48 performance flow files are converted, in batches: CPU, memory, storage, network, objects
-- Then each batch has its own pull request, and the pull request lists, per file, each removed line as kept in Checks, moved with a link, or dropped with its reason
-- And `retrieval_check.py` and `flow_steps_check.py` run before and after each batch on the same set, and the numbers stand in the pull request. A drop stops the batch
+- When the performance flow files are converted, in batches: CPU, memory, storage, network, objects
+- Then the files are those of `ai-knowledge/` with `retriever_guide` troubleshooting, health-check or decision-tree and `pillar` performance, listed by `project/tools/flow_files.py` from the metadata (48 on 2026-12-27, before R-E2-090 and R-E2-091 change the count). Each batch is a named subset of that list, and the last batch leaves no file out
+- And each batch has its own pull request, and the pull request lists, per file, each removed line as kept in Checks, moved with a link, or dropped with its reason
+- And a file-reading check runs before and after each batch on the same set: for every file of the batch, at least 3 questions that need that file (the answer-set questions that name it, then new ones in `benchmark/runner/screen_answer_check.yaml` for the rest, with neighbours that must not change), answered by the real model through `screen_answer_check.py`. A question that was right before and wrong after stops the batch, and the answers are read and quoted in the pull request
+- And `retrieval_check.py`, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, reading set recall 96% and no question with its main file missing
+- And the size of each converted file in tokens is not higher after than before
 - And before the first batch, the isvara export is read for any use of Interpretation, Order rationale or Misconceptions of a flow, and the result stands in the pull request
-- And the Misconceptions lines of the files with `up_front` stay in place
+- And the Misconceptions lines of the files with `up_front` follow R-E2-093
 
 Test scenarios:
-- T-E2-094a (anywhere, automated): rules check, unit tests, retrieval check and flow steps check, before and after.
-- T-E2-094b (anywhere, manual by QA): QA samples three files of each batch against git history and finds each removed line accounted for.
+- T-E2-094a (anywhere, automated by the rules check): after the last batch, no file of the list has `## Order rationale` or a non-exempt `## Interpretation`; a planted file fails.
+- T-E2-094b (anywhere, automated by `retrieval_check.py`): the numbers above, before and after, per batch.
+- T-E2-094c (anywhere, manual by QA, real model): QA runs the file-reading check of one batch itself, before and after, and reads each answer that changed.
+- T-E2-094d (anywhere, manual by QA): QA samples three files of each batch against git history and finds each removed line accounted for.
