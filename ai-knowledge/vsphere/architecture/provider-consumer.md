@@ -6,6 +6,12 @@
 - vSphere counters are more complex than physical machine counters: more components, plus inconsistencies caused by virtualization.
 - When virtualized, CPU, memory, disk and network each behave differently than on a physical machine.
 
+## ESXi and cluster performing
+- An ESXi host performs when none of its powered-on VMs faces contention. The job of a host is to serve its VMs, so its contention is the contention of its VMs. Contention is a VM waiting for a resource: CPU Ready and Co-stop, Memory Wait and disk latency. The one reading that belongs to the host is the bad packets of its physical network.
+- A cluster is a set of ESXi hosts, and performs by the same definition over the VMs of all its hosts. Its sub-metrics and limits are those of a host. Cluster Performance (%) differs in the span, and in the packets row, which takes the host with the most bad packets. See [`vsphere/object-types/esxi/esxi-performance`](../object-types/esxi/esxi-performance.md) and [`vsphere/object-types/cluster/cluster-performance`](../object-types/cluster/cluster-performance.md).
+- The score answers what: VMs face contention, how many and how badly. It does not answer why. The cause can be a VM, a resource pool, a datastore, a port group, a setting, another host or the host itself. The flow reads the what first and looks for the why after it.
+- A host held at a low frequency runs its VMs slower with no contention, so every row can be green. That is a cause of its own, read in the CPU flows.
+
 ## Two kinds of provider metric
 | Kind | Meaning | Example |
 |---|---|---|

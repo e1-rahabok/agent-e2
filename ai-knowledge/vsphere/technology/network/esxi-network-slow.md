@@ -3,6 +3,7 @@
 ## Symptom
 - The physical adapters of one host drop packets or report errors, one of them runs near its link speed, or the network row of ESXi Performance (%) is yellow or worse.
 - Started from the Network slow step of [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), or from step 3.2 of [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md).
+- The bad packets of its physical network are the one reading that belongs to the host in the definition of a performing host ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). The VMs of the host are read in the other flows.
 - The flow covers what the host owns: its adapters, their team and their driver. A drop inside a physical switch is in no counter of the host.
 
 ## Flow

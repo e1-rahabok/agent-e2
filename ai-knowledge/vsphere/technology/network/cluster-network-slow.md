@@ -3,7 +3,7 @@
 ## Symptom
 - VMs on several hosts of one cluster lose packets or get low throughput, traffic between hosts is slow, or the network row of Cluster Performance (%) is yellow or worse.
 - Started from the Network slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 3.2 of [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md), or from step 2.6 of [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../storage/troubleshooting/cluster-storage-slow.md).
-- The flow looks for what the hosts share: the way traffic is spread over them, the settings end to end, and the physical switches.
+- A cluster is a set of ESXi hosts and takes the host with the most bad packets as its network reading ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). The flow looks for what the hosts share: the way traffic is spread over them, the settings end to end, and the physical switches.
 
 ## Flow
 ```mermaid

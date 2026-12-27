@@ -3,7 +3,8 @@
 ## Definition
 - One score per ESXi host, 0-100%. 100 is perfect.
 - It measures actual contention, not potential. It quantifies the problem; it does not explain the root cause.
-- ESXi is a provider: it has no contention of its own. The KPI reads the contention of the powered-on VMs running on the host, plus the host's own physical network. See [`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md).
+- ESXi is a provider: it has no contention of its own. The KPI reads the contention of the powered-on VMs running on the host, plus the host's own physical network. See [`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing.
+- The score says what: VMs face contention. It does not say why: the cause can lie in a VM, a resource pool, a datastore, a port group, a setting or another host.
 - Not a built-in VCF Operations metric. 9 sub-metrics.
 - Use: the first step of the ESXi health check ([`vsphere/object-types/esxi/esxi-health-check`](esxi-health-check.md)). When the score drops, open the 9 sub-metrics of that host.
 
