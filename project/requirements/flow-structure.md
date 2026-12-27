@@ -1100,15 +1100,18 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 
 - Given the performance flow files listed by [`project/tools/flow_files.py`](../tools/flow_files.py)
 - When the change is built
-- Then no step of Checks holds a line that starts with `Reason:` or `Example:`
+- Then no flow holds a theory line, as defined below (`Reason:`, `Example:` and the forms listed there)
 - And each removed line is kept in the knowledge file the step links (the metric or concept file) when that file does not say it, moved with the line's link, or dropped with its reason, as in R-E2-092; the pull request lists each
 - And the conditions, comparisons, actions and links of every step stay as they are
-- And the lines that say a thing is not a step here, such as the Latency Sensitivity line of VM CPU slow, stay until the author decides where the pointer goes (a Misconceptions line, none, or a section); they are not removed by this requirement
+- And the lines that say a thing is not a step here, such as the Latency Sensitivity line of VM CPU slow, become one line of Misconceptions each: what is not a step and the flow that checks it, with no theory and no `Reason:`. No new section holds them (the author, 2026-12-27: one section, not two; then "Plan --> Build --> QA --> Merge. No need my approval for simple items like this."). A batch moves each such line
+- And a theory line is any line of a flow that starts, after its list marker, with `Reason`, `Reasons`, `Reason to`, `Example`, `Examples`, `For example`, `Why` or `Because`, in any letter case, with a colon or a space after. The check reads every section of a performance flow except Misconceptions and the chart, so a heading such as `## Example: busy host` and an Interpretation section are read too; the flows that have no `## Checks` heading (`is-overcommit-affecting-vm`, with `## Step a` to `## Step d`) are read the same way
+- And a performance flow with none of `## Checks`, `## Step` headings or `## Verdicts` fails, so renaming `## Checks` hides no flow
+- And an id of the pending list that matches no flow file fails the check, so a typo is reported
 - And the changes are made in the batches of R-E2-094 (CPU, memory, storage, network, objects), each with the retrieval check before and after on the same method, at least the numbers of the before run, and the file-reading check that R-E2-094 already asks for; the author waived any further test of the rule (2026-12-27: "No need. Build it.")
 - And `rules_check.py` fails a performance flow with a `Reason:` or `Example:` line in Checks, except the flows of a pending list that each batch shortens
 
 Test scenarios:
-- T-E2-101a (anywhere, automated by the rules check, with a unit test in project/tools): a planted flow with a `Reason:` line fails, and one with an `Example:` line fails; a flow with neither passes. Flows not yet converted are named in a pending list, as `flow_sections_pending` does, and the list loses the flows of each batch; a flow outside the list with such a line fails.
+- T-E2-101a (anywhere, automated by the rules check, with a unit test in project/tools): a planted flow with a `Reason:` line fails, and so does one with `Reason to start here:`, `Examples:`, `For example:`, `Why:`, `Because`, an `## Example:` heading, or a line in a `## Step a` section; a flow with none passes; a flow with no Checks, Step or Verdicts heading fails; a pending id with no file fails. Flows not yet converted are named in a pending list, as `flow_sections_pending` does, and the list loses the flows of each batch; a flow outside the list with such a line fails.
 - T-E2-101b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after each batch, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
 - T-E2-101c (anywhere, manual by QA): QA reads each changed flow, finds each removed line in the pull request's list with its place or reason, and finds no step that lost a condition or an action.
 
