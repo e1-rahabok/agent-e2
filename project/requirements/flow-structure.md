@@ -1002,25 +1002,28 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the reading plan reads the main flow whole. For any other flow it gives the best sections within 400 tokens (`plan_section_tokens`), and always at least one whole section. The clean-up of the flow sections removed Order rationale and Interpretation, so the best section is often all of Checks. On the first batch of that clean-up, ESXi Memory slow went from 259 to 1,307 tokens in a reading set, and one needed file fell out of the 32,000-token budget: 998 of 1,044 needed files found, against 999 before. Checks holds many steps, and a question matches only some of them.
+Why: the reading plan reads the flow the question is about whole. For a flow it reached only through a link from another file it gives the best sections within 400 tokens (`plan_section_tokens`), and always at least one whole section. The clean-up of the flow sections removed Order rationale and Interpretation, so the best section is often all of Checks. On the first batch of that clean-up, ESXi Memory slow went from 259 to 1,307 tokens in a reading set, and one needed file fell out of the 32,000-token budget: 998 of 1,044 needed files found, against 999 before. Checks holds many steps, and a question matches only some of them. The first build cut every flow of a tier but `flow`, and QA found that the plan puts the flow a question is about into the tiers claims and search_rest for some questions (VM Memory Latency causes, actions that end the memory wait, a slow host in the Soft state). The cut then took it from 9 or 10 steps to 3, and 78 of 78 answers on the real model fell to 70 of 78. The retrieval check cannot see this: it counts a file as found when three of its steps arrive.
 
-Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pull request 733).
+Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pull request 733); QA's report on pull request 738.
 
-- Given a flow file that the reading plan gives by sections: a flow of any tier but `flow` (cap `plan_section_tokens`, 400 tokens), or a flow of a tier read whole that the budget left cannot hold (cap: the budget left, as today)
+- Given a flow file that the reading plan gives by sections, and that the plan reached only through a link from another file it read (the tier mechanism, and the tier more for a file that no search of the question's own words found): cap `plan_section_tokens`, 400 tokens
+- And a flow that the question's own words found is given as on main before this requirement, with its Checks section never cut to matching steps. The question's own words found it when any tier that holds it is a search of those words: flow, named, search, claims, search_rest, and the second hits of the claim searches that the tier more holds. A flow in several tiers counts as found by the question when one of them is such a search
 - When the best section is Checks and it is longer than `plan_section_tokens`
 - Then the reading plan gives the first line of Checks, and the steps of Checks that match the question best, in file order, within the cap
 - And a kept step keeps its phase heading and its whole text, with the number of its parent step when it is a follow-up (2.2.1 keeps the line of 2.2)
 - And the steps are read by [flow_executor.py](../../harness/flow_executor.py) (`steps_of`, `phases_of`), so the dotted form and the numbered form both work; a flow it cannot split is given as before
 - And at least one step is always kept, as at least one section is today
+- And the line below a phase heading, such as "Do this phase only when...", stays with the kept steps of its phase, and a parent's line is printed once, however many of its follow-ups are kept
 - And a section other than Checks, a flow read whole, and a Checks section within the cap are unchanged
 - And the same question gives the same steps every time
 - And the count of tokens of a reading set that holds ESXi Memory slow as a non-main flow is back near its size before R-E2-093: at most 400 tokens for Checks, plus the heading lines
 
 Test scenarios:
-- T-E2-097a (anywhere, automated by [test_harness.py](../../harness/test_harness.py) or a new test file): a planted flow with 20 steps and a question that matches two of them gives those two with their phase headings, within the cap; a short Checks section is unchanged; a flow read whole is unchanged.
-- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. Before: main, with batch 1, gives 999 of 1,044 needed files. After: at least 1,000, which is the count before batch 1, so the floor does not accept that loss, at least 255 of 291 questions complete, and no main file missing.
+- T-E2-097a (anywhere, automated by [test_harness.py](../../harness/test_harness.py) or a new test file): a planted flow with 20 steps and a question that matches two of them gives those two with their phase headings, within the cap; a short Checks section is unchanged; a flow read whole is unchanged, a flow found by the question's words in claims, search_rest or a second hit of a claim search keeps its Checks section whole, the "Do this phase only when..." line stays with its phase, and two follow-ups kept without their parent print the parent's line once.
+- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. Before: main, with batch 1, gives 999 of 1,044 needed files. After: at least 1,000 of 1,044, the count before batch 1, so the floor does not accept that loss; at least 255 of 291 questions complete; and no main file missing. The builder reports the tier in which the file lost on batch 1 sat.
 - T-E2-097c (anywhere, automated): the tokens of Checks given for ESXi Memory slow as a non-main flow, before and after.
 - T-E2-097d (anywhere, manual by QA): QA reads the output for three questions and finds the right steps with their phase headings.
+- T-E2-097e (anywhere, automated, with the gateway key, by [screen_answer_check.py](../../benchmark/runner/screen_answer_check.py) or the memory question set): the 26 memory questions MEM01 to MEM26 on the shipped model, 3 runs each, on main and with the change, run at the same time. With the change the passes are not fewer than on main (78 of 78 on 2026-12-27). Any question that fails is run 8 times each way. Spending limit US$2.
 
 ### R-E2-096 Code runs a flow phase by phase, and the model decides what code cannot
 
