@@ -6,6 +6,7 @@
 
 ## Meaning
 - Threads in the processor queue. Windows excludes running threads; Linux includes them.
+- So a Windows queue that lasts always means that threads wait for a vCPU. On Linux, threads wait only when the total queue is above the vCPU count, which is a value above 1 per vCPU.
 - The primary Guest OS CPU performance counter: whether the CPU keeps up with demand.
 - A VM that waits makes the queues inside the Guest OS worse, so read the VM contention also when the cause is inside the Guest OS.
 - An 8-vCPU VM runs 8 threads in parallel; more demand queues. Include the queue in Guest OS sizing.
