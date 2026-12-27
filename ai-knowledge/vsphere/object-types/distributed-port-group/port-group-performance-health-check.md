@@ -45,7 +45,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the port group slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -73,15 +73,15 @@ If a step finds a problem, open the port group slow flow once. Then do phases 2 
    - If there are transmit drops or confirmed receive drops, there is a problem. Open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](port-group-slow.md).
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings.
 
 2.1 Trend of the packet rate (DistributedVirtualPortgroup).
    - Read the packet rate of the port group in Distributed Switch Packets (switch, port and LAG), now and over a longer period. Compare the same hours. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
-   - If it keeps rising, report the trend and the VMs that carry it. Reason: one VM with very high traffic can leave the others a fraction of the link.
+   - If it keeps rising, report the trend and the VMs that carry it.
 
 2.2 Trend of the uplink load (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic, on each host that runs VMs of the port group, now and over a longer period. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
-   - If the throughput keeps rising toward the link speed, it is an early sign. Reason: the uplinks are shared, and the network has no fixed upper limit for each workload.
+   - If the throughput keeps rising toward the link speed, it is an early sign.
    - If the uplinks get busier and the port group does not, the load comes from another port group of the switch. Read the performance health check of the switch.
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link. Compare each direction.
 
@@ -90,12 +90,12 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.1 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group, for both directions.
-   - If traffic shaping is on with no recorded reason, it is a finding, also when the traffic is below the average bandwidth today. Reason: it caps the traffic while the uplinks have spare capacity.
+   - If traffic shaping is on with no recorded reason, it is a finding, also when the traffic is below the average bandwidth today.
 
 3.2 Limits of Network I/O Control (VirtualMachine).
    - Read the limit, the shares and the reservation of each network adapter on the port group. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
-   - If an adapter has a limit with no recorded reason, it is a finding. Reason: the limit applies also when the uplinks are not busy.
-   - If the Network Offloads compatibility setting is on, it is a finding. Reason: Network I/O Control is then off, and nothing protects the port group from its neighbours.
+   - If an adapter has a limit with no recorded reason, it is a finding.
+   - If the Network Offloads compatibility setting is on, it is a finding.
 
 3.3 Teaming policy (DistributedVirtualPortgroup).
    - Read the teaming policy of the port group. Compare it with the policy of the switch. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
@@ -103,7 +103,7 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.4 MTU (DistributedVirtualPortgroup).
    - Read the MTU of the switch, the VMkernel adapters and the physical network, from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one hop has a smaller MTU, it is a finding. Reason: small frames pass and large frames are dropped, so the fault can stay unseen until large transfers start.
+   - If one hop has a smaller MTU, it is a finding.
 
 3.5 Security policy (DistributedVirtualPortgroup).
    - Read Promiscuous Mode, MAC Address Changes and Forged Transmits. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
@@ -123,11 +123,11 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.2 vCenter events (DistributedVirtualPortgroup).
    - Search the vCenter events of the switch and of the hosts that run VMs of the port group for a link that went down and an uplink failover.
-   - If one of them happened, it is a finding, also when the link came back. If it repeats, report how often. Reason: with one uplink less, the others carry its traffic.
+   - If one of them happened, it is a finding, also when the link came back. If it repeats, report how often.
 
 4.3 Logs (HostSystem).
    - Search the vmkernel log of the hosts that run VMs of the port group for link, driver and uplink lines. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. Reason: almost all log lines are not useful.
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
    - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 

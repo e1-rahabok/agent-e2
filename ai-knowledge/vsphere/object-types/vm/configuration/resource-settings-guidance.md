@@ -34,6 +34,9 @@
 - In one sample of 1,500 VMs, most sat at 1,000 per vCPU, with others at 4,000, 2,000, 1,500, 800, 650, 500, 250, 125 and 0. Some VMs carried resource pool values (4,000 CPU, 163,840 memory) on 1-2 vCPU VMs: 163,840 memory shares on a 1 GB VM is 160 shares per MB, 16x Normal.
 ![Shares per vCPU across about 1,500 VMs, sorted: about 1,330 VMs at 1,000; outliers at 4,000, 2,000, 1,500, 800, 650, 500, 250, 125 and 0](../images/vm-cpu-shares-per-vcpu-across-vms-scatter.png)
 - Values that drift usually come from an API resize (default shares not recalculated) or hand-set values copied from resource pools.
+- The Guest OS cannot see a limit, and the VM meets it when its load grows.
+- Shares do nothing until the host is short of capacity, and then the VM gets less than its class, or takes it from others.
+- A reservation on a VM that is not important narrows the hosts that DRS can choose.
 
 ## Misconceptions
 - "Reservation is a target to aim for" → reservation is a minimum. Shares divide the rest.

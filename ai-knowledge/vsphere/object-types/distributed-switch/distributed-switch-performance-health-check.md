@@ -45,7 +45,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked. If the findings are all on one port group, do the performance health check of that port group. If they are all on one host, do the one of that host.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked. If the findings are all on one port group, do the performance health check of that port group. If they are all on one host, do the one of that host.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the distributed switch slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -70,19 +70,19 @@ If a step finds a problem, open the distributed switch slow flow once. Then do p
    - If it is above the first level of its row, open the flow → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](distributed-switch-slow.md).
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings.
 
 2.1 Trend of multicast and broadcast (VmwareDistributedVirtualSwitch).
    - Read the packets in Distributed Switch Packets (switch, port and LAG). Calculate the share of the multicast and broadcast packets, now and over a longer period. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
-   - If the share keeps rising, it is an early sign. Reason: every VM of the broadcast domain spends CPU on these packets.
+   - If the share keeps rising, it is an early sign.
 
 2.2 Trend per port group (VmwareDistributedVirtualSwitch).
    - Read VM Network Throughput. Add the throughput of the VMs, for each port group, now and over a longer period.
-   - If one port group takes a growing share of the load, it is an early sign. Reason: the port groups share the uplinks. See [`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network.
+   - If one port group takes a growing share of the load, it is an early sign. See [`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network.
 
 2.3 Trend of the uplink load (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic, on each host of the switch, now and over a longer period. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
-   - If the throughput keeps rising toward the link speed, it is an early sign. Reason: the uplinks are shared, and the network has no fixed upper limit for each workload.
+   - If the throughput keeps rising toward the link speed, it is an early sign.
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link. Compare each direction.
 
 ### 3. Settings
@@ -90,20 +90,20 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.1 Network I/O Control (VmwareDistributedVirtualSwitch).
    - Read the state and the version of Network I/O Control, and the shares, the reservation and the limit of each traffic type. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
-   - If it is off or below version 3, it is a finding. Reason: nothing then divides a full uplink between the traffic types. A switch that was upgraded from an older version can still be below version 3.
-   - If a traffic type has a limit with no recorded reason, it is a finding. Reason: a limit applies also when the uplinks are not busy.
+   - If it is off or below version 3, it is a finding. A switch that was upgraded from an older version can still be below version 3.
+   - If a traffic type has a limit with no recorded reason, it is a finding.
 
 3.2 Traffic shaping (DistributedVirtualPortgroup).
    - Read the traffic shaping settings of the port groups. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - If it is on with no recorded reason, it is a finding. Reason: it caps the bandwidth in both directions while the uplinks have spare capacity.
+   - If it is on with no recorded reason, it is a finding.
 
 3.3 Version of the switch (VmwareDistributedVirtualSwitch).
    - Read the version of the switch. Compare it with the versions of the hosts and of the vCenter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If it is behind, it is a finding. Reason: a switch can stay on an older Network I/O Control. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
+   - If it is behind, it is a finding. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
 
 3.4 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one hop has a smaller MTU, it is a finding. Reason: small frames pass and large frames are dropped, so the fault can stay unseen until large transfers start.
+   - If one hop has a smaller MTU, it is a finding.
 
 3.5 Link aggregation groups (VmwareDistributedVirtualSwitch).
    - Read the link aggregation groups and the LACP timeout. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
@@ -115,7 +115,7 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.7 Unused port groups (DistributedVirtualPortgroup).
    - Find the port groups that have no VM and no adapter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If there is one, it is a finding. Reason: it is a security risk, because anyone can use the path and it tends not to be monitored. It slows nothing today, so the switch slow flow does not read it.
+   - If there is one, it is a finding. It slows nothing today, so the switch slow flow does not read it.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. A switch has no log of its own. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -131,7 +131,7 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.3 Logs (VmwareDistributedVirtualSwitch).
    - Search the vCenter Server log for the configuration pushes of the switch. Search the vmkernel log of its hosts for link, LACP and driver lines. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. Reason: almost all log lines are not useful.
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
    - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 

@@ -36,7 +36,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, what the VMs share, the VMs that differ from their peers, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the VMs of the folder are healthy for performance, as far as their scores show, and that the other pillars were not checked. If a finding is on one VM, do the performance health check of that VM.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, what the VMs share, the VMs that differ from their peers, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the VMs of the folder are healthy for performance, as far as their scores show, and that the other pillars were not checked. If a finding is on one VM, do the performance health check of that VM.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the folder slow flow once. Then do phases 2 to 4 of this flow.
@@ -53,7 +53,7 @@ If a step finds a problem, open the folder slow flow once. Then do phases 2 to 4
    - If all are green, no VM of the folder is known to be slow. A score leaves out some readings, so the check of an important VM is its own performance health check.
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings.
 
 2.1 Trend of the scores (VirtualMachine).
    - Compare the present VM Performance (%) of each VM with its median over a longer period. The limit is the row `change-vm-performance`.
@@ -64,7 +64,7 @@ Do this phase in every case. A folder has no performance setting, so the steps c
 
 3.1 Shared objects (VirtualMachine).
    - Write down the host, the datastore, the port group and the resource pool of each VM, side by side.
-   - If most VMs of the folder use one of these objects, report the object. It is no fault. Reason: when that object gets slow, all these VMs get slow together, so its own performance health check comes first.
+   - If most VMs of the folder use one of these objects, report the object. It is no fault.
 
 3.2 VM settings that differ (VirtualMachine).
    - Compare the limits, the shares, the reservations, the virtual hardware version and the VMware Tools version of the VMs with the same role.
@@ -72,7 +72,7 @@ Do this phase in every case. A folder has no performance setting, so the steps c
 
 3.3 Guest OS versions, agents and schedules (VirtualMachine).
    - Compare the operating system, the patch level, the agents and the schedules of backup, scan and batch.
-   - If all the VMs start a backup, a scan or a batch at the same time, it is a finding. Reason: the load arrives together on the objects that they share.
+   - If all the VMs start a backup, a scan or a batch at the same time, it is a finding.
    - If one VM has another version or another agent than its peers, it is a finding. See [`guest-os/system/guest-os-configuration-review`](../../../guest-os/system/guest-os-configuration-review.md).
 
 ### 4. Tasks, events, logs and known bugs
@@ -89,7 +89,7 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.3 Logs (Folder).
    - Search the vCenter Server log for errors of the tasks on the folder. Search vmware.log of its VMs for errors and warnings that several VMs have. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. Reason: almost all log lines are not useful.
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
    - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 

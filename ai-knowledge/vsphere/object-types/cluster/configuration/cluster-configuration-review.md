@@ -37,6 +37,9 @@
 - **Stretched cluster**: more complex. It gives disaster avoidance, not disaster recovery; DR is still required.
 - **Site Recovery cluster**: protected VMs from the other site must be counted in capacity.
 - Cluster size cap from business continuity: [`sp5-framework/concepts/purpose-driven-architecture`](../../../../sp5-framework/concepts/purpose-driven-architecture.md).
+- With DRS off or in manual mode, every host must keep its own room for a peak, and a late approval acts on a condition that has changed.
+- A rule that ties many VMs to few hosts makes a sub-cluster that can starve its VMs while the cluster has capacity.
+- A VM with an old EVC mode does not see the newer CPU features, and software that uses such a feature, for example encryption, is slower.
 
 ## Misconceptions
 - "EVC slows the CPU" → EVC hides CPU features. The frequency does not change, and only software that uses a hidden feature is slower.

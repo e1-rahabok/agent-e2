@@ -57,6 +57,9 @@
 - Once activated, `NetSchedHClkMaxHwQueue` determines how many hardware transmit queues can be used.
 - A switch that was upgraded from an older version can still be below NetIOC version 3.
 - A limit applies even when the switch is not saturated.
+- Without Network I/O Control, or below version 3, nothing divides a full uplink between the traffic types.
+- A limit on a traffic type applies also when the uplinks are not busy.
+- The Network Offloads compatibility setting turns Network I/O Control off, so nothing protects a port group from its neighbours.
 
 ## Misconceptions
 - "NetIOC limits receive traffic" → NetIOC controls transmit only.

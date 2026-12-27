@@ -20,6 +20,7 @@
 ## Metric scope
 - Virtual disk metrics exclude snapshot IO and space.
 - Datastore metrics include them.
+- A forgotten snapshot grows with every write, and the reads can become slower.
 
 ## Misconceptions
 - "Datastore IOPS above virtual disk IOPS means another VM" → on VMFS, check for snapshots on this VM.

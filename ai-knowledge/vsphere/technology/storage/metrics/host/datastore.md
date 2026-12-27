@@ -29,6 +29,9 @@
 - A host sending unmap regularly is normal on thin-provisioned arrays. Unmap Size near 0 for weeks on a thin datastore with deletions: check that space reclamation is on, and that a file on the datastore is open. A VMFS6 datastore releases blocks only while at least one of its files is open, for example the files of a powered-on VM (vSphere 9.1 documentation, p. 1535).
 - Space left to reclaim in a VM: compare Guest OS used space with virtual disk used space ([`sp5-framework/capacity/reclamation`](../../../../../sp5-framework/capacity/reclamation.md), section TRIM and unmap).
 - The counters of one host show only the view of that host.
+- A datastore is shared, so every VM on it feels a slow device. A rise on every host points to the array or the fabric, and a rise on one host points to that host, its adapter or its path.
+- A host with fewer paths than before feels the next failure or the next peak sooner, also after the path came back.
+- A host that is not set like its peers gives the same VM a different disk performance after a move.
 
 ## Misconceptions
 - "Host datastore IOPS = datastore total" → one host's share only.

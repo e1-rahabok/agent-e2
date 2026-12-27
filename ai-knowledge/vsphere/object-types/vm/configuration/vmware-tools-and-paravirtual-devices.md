@@ -17,6 +17,7 @@
 - Tools status in the VM summary: not installed, not running, or out of date.
 - Adapter type of each virtual NIC and of each SCSI controller in the VM's hardware: VMXNET3 and VMware Paravirtual are the paravirtual ones. A VM with Tools running and an E1000e adapter still pays the emulation cost until the adapter changes.
 - A VM that Tools cannot help: a guest OS with no Tools or no paravirtual driver, and an appliance whose vendor refuses software it has not certified. PVSCSI supports a boot drive in only some guest operating systems (Broadcom KB 1010398, named in Performance Best Practices, p. 60).
+- An emulated adapter costs more CPU for each request, and the cost shows when the load is high.
 
 ## Misconceptions
 - "Tools only adds a nicer console and a clean shutdown" → it brings the drivers of the paravirtual devices, which cut CPU per I/O under high load.
