@@ -211,7 +211,7 @@ Source: DESIGN-2; the author, 2026-12-22, recorded in the workspace's [2026-12-2
 - And the nine flows are: `vm-cpu-slow`, `esxi-cpu-slow`, `cluster-cpu-slow`, `resource-pool-cpu-slow`, `vm-memory-slow`, `esxi-memory-slow`, `vm-storage-slow`, `esxi-storage-slow`, `vm-network-slow`
 - And each old id has a line in [moved_ids.yaml](../tools/moved_ids.yaml), and every link, chart box, click line, `internal_derive` entry, scope entry, benchmark needed-files line, test and the REPOSITORY-MAP use the new id and title
 - And the text of a flow changes only in its title: a flow that covers part of its technology (`vm-network-slow` covers receive drops only) is not merged or split, and says so in `review_notes`
-- And flows that are symptom sub-flows (`run-vs-used-gap`, `vm-other-wait-high`), the Level 2 flows, Windows and Linux slow and the Guest OS flows keep their names
+- And the Level 2 flows, Windows and Linux slow and the Guest OS flows keep their names
 - And Level 3 flows may link to each other
 
 Test scenarios:
@@ -856,3 +856,54 @@ Test scenarios:
 - T-E2-089a (anywhere, automated by the rules check): the knowledge files pass the rules check after the change.
 - T-E2-089b (anywhere, manual by QA): QA opens each file named above and finds the link to the section, and no second definition.
 - T-E2-089c (anywhere, manual by QA): QA reads each term of the section against the sub-metric rows of ESXi Performance (%) and Cluster Performance (%) and the packets row, and finds no row the definition omits.
+
+### R-E2-090 Other Wait is a phase of VM CPU slow
+
+Milestone: M4.5.
+
+Why: the author reads one Level 3 picture and sees the whole VM CPU problem. No rule or requirement gave a reason for a separate Other Wait file. Its only parent is VM CPU slow, which hands off to it and takes the reader back. Agent E2 reading a smaller file is not a reason. The merge stands only if the picture stays readable and the retrieval check does not fall.
+
+Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-cpu-flows-in-their-parents.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-cpu-flows-in-their-parents.md).
+
+- Given the flows [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) and `vm-other-wait-high`
+- When the merge is built
+- Then VM CPU slow has a third phase for Other Wait, done when Other Wait is above its row, in parallel with phase 2 when Ready, Co-stop or Overlap is not green too
+- And the phase keeps the facts and the order of the old flow: Run, Idle and Other Wait first; the ESXi build only for a low Run, as a step that follows it; breadth; the actions
+- And the snapshot step becomes a hand-off to VM Storage slow, whose step 2.4 already reads snapshots, because a snapshot is read in the storage flow; the old text on what a snapshot does to Other Wait moves into the hand-off line
+- And the loop of the old flow is gone: an idle VM reads Other Wait as clear inside step 1.2, and the file's return line is the one VM CPU slow already has
+- And the file `vm-other-wait-high` is retired, with a line in [moved_ids.yaml](../tools/moved_ids.yaml) that sends its id to `vm-cpu-slow`. Every link, chart box, click line, `internal_derive` entry, scope entry (`catalog/scope.yaml`), benchmark `knowledge` and `knowledge_main` line, test and the REPOSITORY-MAP use the new place
+- And the chart of VM CPU slow gains at most four boxes and is shown to the author as a picture in the pull request
+- And the tests of the old flow ([test_other_wait.py](../tools/test_other_wait.py), [test_flow_executor.py](../../harness/test_flow_executor.py)) test the same behaviours in the new place, with no check weaker
+- And the merge is kept only when the retrieval check, run before and after on the same method (BM25 only), shows 255 of 291 questions complete or more, reading set recall of 96% or more, and no question with its main file missing. Questions whose needed files name the old id are changed to the new id before the second run, and both numbers are reported
+- And when the picture is not readable or a number falls, the builder stops, keeps both files and reports to the architect; the author decides
+
+Test scenarios:
+- T-E2-090a (anywhere, automated by the rules check): the knowledge files pass the rules check, and no active file uses the old id.
+- T-E2-090b (anywhere, automated by `retrieval_check.py`): the numbers above, before and after, in the pull request.
+- T-E2-090c (anywhere, manual by QA): QA renders the chart and reads the picture as a person, and reports if it is not readable in one view.
+- T-E2-090d (anywhere, manual by QA): QA compares each claim of the old flow, from git history, with the new phase, and finds each one kept, or moved with a link, or named as dropped with its reason.
+- T-E2-090e (anywhere, automated): the unit tests of the two files named above pass, with the same number of checks or more.
+
+### R-E2-091 The vCPU question belongs to VM Capacity, and the Run and Used reading is a comparison
+
+Milestone: M4.5.
+
+Why: "someone asks whether the VM needs more vCPUs" is a capacity question. The Run and Used flow answered it, and its host checks (power management, Hyper-Threading) repeat the ESXi CPU slow flow. Three flows link it, so the reading itself stays, as a file that a flow links, not as a flow.
+
+Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-cpu-flows-in-their-parents.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-cpu-flows-in-their-parents.md).
+
+- Given the flow [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md)
+- When the change is built
+- Then a decision tree `vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus` answers "should this VM get more vCPUs", next to [`oversized-vm-downsizing`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md): Run against Usage first, then contention, then the Guest OS run queue, ending in add or keep, with the reason
+- And [`vsphere/object-types/vm/vm-capacity`](../../ai-knowledge/vsphere/object-types/vm/vm-capacity.md), section Sizing, links the new tree, as it links the downsizing tree
+- And the interpretation table, the worked example and the misconceptions of the old flow become the file `vsphere/technology/cpu/metrics/comparisons/run-vs-used`, titled "VM CPU Run and Used differ", with no flow chart. The host steps are not copied: it links ESXi CPU slow, step 2 on the host speed
+- And the file `run-vs-used-gap` is retired, with a line in moved_ids.yaml that sends its id to the comparison file
+- And VM CPU slow step 1.1, ESXi CPU slow, Cluster CPU slow, ESXi slow, Cluster slow, the glossary entry of VM CPU Used, the performance README row, the scope entry and the benchmark question L4-043 name the new files. The question's main file is the new tree, and the comparison file is a needed file
+- And R-E2-062's line that symptom sub-flows keep their names no longer names `run-vs-used-gap` or `vm-other-wait-high`
+- And the change goes in its own pull request, before the Other Wait merge, because both change VM CPU slow. The second pull request merges after the first
+
+Test scenarios:
+- T-E2-091a (anywhere, automated by the rules check): the knowledge files pass the rules check, and no active file uses the old id.
+- T-E2-091b (anywhere, automated by `retrieval_check.py`): the numbers of R-E2-090, before and after, in the pull request; the question bank change is named.
+- T-E2-091c (anywhere, manual by QA): QA compares each claim of the old flow, from git history, with the tree and the comparison file, and finds each one kept, moved with a link, or dropped with its reason.
+- T-E2-091d (anywhere, manual by QA): QA reads the tree against the answers of L4-043 and finds the same answer.
