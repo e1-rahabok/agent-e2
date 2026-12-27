@@ -959,7 +959,7 @@ Why: removing text changes what the model reads, so each batch is measured on th
 
 Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flow-sections.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flow-sections.md).
 
-- Given R-E2-092 and R-E2-093 merged
+- Given R-E2-092 and R-E2-093 merged, and the reading plan requirement R-E2-097 built and merged before batch 1: batch 1 then shows at least the 1,000 of 1,044 needed files of the before run
 - When the performance flow files are converted, in batches: CPU, memory, storage, network, objects
 - Then the files are those of `ai-knowledge/` with `retriever_guide` troubleshooting, health-check or decision-tree and `pillar` performance, listed by `project/tools/flow_files.py` from the metadata (48 on 2026-12-27, before R-E2-090 and R-E2-091 change the count). Each batch is a named subset of that list, and the last batch leaves no file out
 - And each batch has its own pull request, and the pull request lists, per file, each removed line as kept in Checks, moved with a link, or dropped with its reason
@@ -1006,9 +1006,9 @@ Why: the reading plan reads the main flow whole. For any other flow it gives the
 
 Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pull request 733).
 
-- Given a flow file that the reading plan gives by sections (a flow of any tier but `flow`, or any flow when the budget cannot hold it whole)
+- Given a flow file that the reading plan gives by sections: a flow of any tier but `flow` (cap `plan_section_tokens`, 400 tokens), or a flow of a tier read whole that the budget left cannot hold (cap: the budget left, as today)
 - When the best section is Checks and it is longer than `plan_section_tokens`
-- Then the reading plan gives the first line of Checks, and the steps of Checks that match the question best, in file order, within `plan_section_tokens`
+- Then the reading plan gives the first line of Checks, and the steps of Checks that match the question best, in file order, within the cap
 - And a kept step keeps its phase heading and its whole text, with the number of its parent step when it is a follow-up (2.2.1 keeps the line of 2.2)
 - And the steps are read by [flow_executor.py](../../harness/flow_executor.py) (`steps_of`, `phases_of`), so the dotted form and the numbered form both work; a flow it cannot split is given as before
 - And at least one step is always kept, as at least one section is today
