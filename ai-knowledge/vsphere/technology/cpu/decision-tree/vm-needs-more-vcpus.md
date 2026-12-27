@@ -3,7 +3,7 @@
 ## Question
 - Should this VM get more vCPUs, when its owner or application team asks for them?
 - The answer is add or keep, with the reading that shows it.
-- An operational question, answered by a decision tree; not a health check. The VM health check reads it in its capacity step ([`vsphere/object-types/vm/vm-health-check`](../../../object-types/vm/vm-health-check.md)). The opposite question, a large VM that may give vCPUs back, is [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](oversized-vm-downsizing.md).
+- An operational question, answered by a decision tree. The VM health check reads it in its capacity step ([`vsphere/object-types/vm/vm-health-check`](../../../object-types/vm/vm-health-check.md)). The opposite question, a large VM that may give vCPUs back, is [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](oversized-vm-downsizing.md).
 
 ```mermaid
 flowchart TD
