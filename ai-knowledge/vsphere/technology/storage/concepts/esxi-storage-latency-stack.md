@@ -46,6 +46,7 @@ DAVG (NFS) = network latency + remote NAS processing time
 
 ## Misconceptions
 - "Guest latency is measured inside Windows" → it starts at the VMM.
+- "Kernel latency should correlate with device latency" → when both are healthy they need not.
 - "QAVG cannot exceed KAVG" → QAVG includes kernel IO.
 - "NFS has no DAVG" → it has; for NFS, DAVG is network latency plus NAS processing time.
 - "DAVG, KAVG and GAVG are fine below 10 ms (Broadcom KB 344099)" → the KB gives an upper bound for sustained latency on any array. A KAVG of several ms means each command waits most of that time in a VMkernel queue (QAVG); on a flash array a DAVG near 10 ms is many times its normal service time. Read KAVG against QAVG, and DAVG against the latency the array reports.

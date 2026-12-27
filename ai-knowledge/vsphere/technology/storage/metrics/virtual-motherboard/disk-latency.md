@@ -24,6 +24,8 @@
 
 ## Misconceptions
 - "Total latency = average of read and write latency" → it is weighted by command count.
+- "Low IOPS, so latency cannot be a storage problem" → queues add latency at any load.
+- "The VM aggregate latency is fine, so every disk is fine" → read each virtual disk.
 
 ## Metadata
 ```yaml

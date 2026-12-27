@@ -988,3 +988,116 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['vCPU']
+  # --- The file-reading check of the storage flows (R-E2-094): questions that need each flow file, then neighbours that must not change.
+  # vm-storage-slow
+  - id: STO01
+    page: sg-api-1617 Performance
+    question: In general, how do I find the cause of a high VM disk latency? List the causes to check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 4, of: ['IOPS limit|limit', 'snapshot', 'adapter|PVSCSI|Paravirtual', 'abort|reset|dropped', 'outstanding|IOPS', 'host|datastore', 'replication|LUN']}
+    reads: vsphere/technology/storage/troubleshooting/vm-storage-slow
+  - id: STO02
+    page: sg-api-1617 Performance
+    question: In general, the disk latency in the Guest OS is high but VM Disk Latency is low. Where does the IO wait, and what do I change?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['queue', 'Paravirtual|PVSCSI', 'adapter']
+    reads: vsphere/technology/storage/troubleshooting/vm-storage-slow
+  - id: STO03
+    page: sg-api-1617 Performance
+    question: In general, the LUN IOPS is higher than the datastore IOPS behind a slow VM. What does it mean?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['replicat|snapshot']
+    reads: vsphere/technology/storage/troubleshooting/vm-storage-slow
+  - id: STO04
+    page: sg-api-1617 Performance
+    question: In general, the IOPS of a slow virtual disk stays flat at a round number. What do I check?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit']
+    reads: vsphere/technology/storage/troubleshooting/vm-storage-slow
+  # esxi-storage-slow
+  - id: STO05
+    page: sg-esx-110 Performance
+    question: In general, KAVG is high and DAVG is low on a slow ESXi host. Where is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['queue|QAVG', 'kernel|ESXi']
+    reads: vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  - id: STO06
+    page: sg-esx-110 Performance
+    question: In general, DAVG is high on an ESXi host but the array reports low latency. What is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['fabric|HBA']
+    reads: vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  - id: STO07
+    page: sg-esx-110 Performance
+    question: In general, how do I find the cause of slow storage on one ESXi host? List the causes to check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 4, of: ['path', 'adapter|HBA', 'queue|QAVG', 'CRC|cable|transceiver|fabric', 'driver|firmware', 'array', 'NVMe|C-state|BIOS']}
+    reads: vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  - id: STO08
+    page: sg-esx-110 Performance
+    question: Explain why an NVMe memory-tier device can show high latency at near-zero IO, and whether I can ignore it.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['power|sleep|wake', 'NVMe Wait|wait']
+    reads: vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  # cluster-storage-slow
+  - id: STO09
+    page: SG-S-01 Performance
+    question: Explain why all the hosts of any cluster can show a high device latency at the same time, and what to check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['array', 'fabric|queue|IOPS']
+    reads: vsphere/technology/storage/troubleshooting/cluster-storage-slow
+  - id: STO10
+    page: SG-S-01 Performance
+    question: In general, a VM has high disk latency on one host of a cluster and is well on another host. What differs between the hosts?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['path', 'queue']
+    reads: vsphere/technology/storage/troubleshooting/cluster-storage-slow
+  - id: STO11
+    page: SG-S-01 Performance
+    question: Explain what can make the storage latency of any cluster rise at the same hour each day.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['backup|replication|background']
+    reads: vsphere/technology/storage/troubleshooting/cluster-storage-slow
+  - id: STO12
+    page: SG-S-01 Performance
+    question: In general, a cluster on vSAN is slow and its storage uplinks drop 1% of the packets. Does that small loss matter?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['retransmi|again|wait|resen|recover|IOPS']
+    reads: vsphere/technology/storage/troubleshooting/cluster-storage-slow
+  # Neighbours that must not change
+  - id: STO13
+    page: sg-api-1617 Performance
+    question: What does VM Disk Latency measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['virtual disk|millisecond|ms|time']
+  - id: STO14
+    page: sg-esx-110 Performance
+    question: What is the difference between KAVG and DAVG?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['kernel', 'device|array']
+  - id: STO15
+    page: sg-api-1617 Performance
+    question: In general, does high outstanding IO mean a storage problem?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['latency']
+  - id: STO16
+    page: sg-api-1617 Performance
+    question: What does VM Memory Ballooned measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['driver|Guest OS|reclaim']
