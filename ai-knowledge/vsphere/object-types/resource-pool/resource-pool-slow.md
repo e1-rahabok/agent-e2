@@ -9,12 +9,13 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
   subgraph Problem["2. Problem"]
-    S21["2.1 CPU slow"]
-    S22["2.2 Memory slow"]
+    S21["2.1 Check CPU of the pool"]
+    S22["2.2 Check memory of the pool"]
   end
   subgraph Cause["3. Cause"]
     S31["3.1 What the slow VMs share, and the neighbours"]
@@ -33,16 +34,19 @@ flowchart TD
     S43["4.3 Known bug"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|one VM, memory latency high| TA["VM Memory slow"]
-  S31 -->|other pools on the hosts wait too| TB["ESXi host is slow"]
-  S31 -->|every host slow| TC["Cluster is slow"]
-  S31 -->|one VM, other complaint| TD["Users say the VM is slow"]
-  click S21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
-  click S22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
+  S31 -->|one VM, memory latency high| TA(["Next object: VM Memory slow"])
+  S31 -->|other pools on the hosts wait too| TB(["Next object: ESXi host is slow"])
+  S31 -->|every host slow| TC(["Next object: Cluster is slow"])
+  S31 -->|one VM, other complaint| TD(["Next object: Users say the VM is slow"])
+  click LS21 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
+  click LS22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  S21 -->|always| LS21(["Details: Resource pool CPU slow"])
+  S22 -->|always| LS22(["Details: Resource pool Memory slow"])
+  class LS21,LS22,TA,TB,TC,TD detail
 ```
 
 ## Checks

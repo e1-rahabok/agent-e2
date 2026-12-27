@@ -11,6 +11,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Entry["1. Alerts"]
     S11["1.1 Active alerts"]
   end
@@ -38,10 +39,11 @@ flowchart TD
     S43["4.3 Known bug"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|one port group| TA["Port group is slow"]
-  S31 -->|one host| TB["ESXi host is slow"]
+  S31 -->|one port group| TA(["Next object: Port group is slow"])
+  S31 -->|one host| TB(["Next object: ESXi host is slow"])
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
+  class TA,TB detail
 ```
 
 ## Checks

@@ -9,6 +9,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Rule out a problem"]
     S11["1.1 Active alerts"]
     S12["1.2 ESXi Performance (%)"]
@@ -38,14 +39,15 @@ flowchart TD
     S44["4.4 Known bugs"]
   end
   S11 ~~~ S12 ~~~ S13 ~~~ S14 ~~~ S15 ~~~ S16 ~~~ S17 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
-  S11 -->|performance alert| T["ESXi host is slow"]
-  S12 -->|not green| T["ESXi host is slow"]
-  S13 -->|problem| T["ESXi host is slow"]
-  S14 -->|problem| T["ESXi host is slow"]
-  S15 -->|problem| T["ESXi host is slow"]
-  S16 -->|problem| T["ESXi host is slow"]
-  S17 -->|problem| T["ESXi host is slow"]
+  S11 -->|performance alert| T(["Details: ESXi host is slow"])
+  S12 -->|not green| T(["Details: ESXi host is slow"])
+  S13 -->|problem| T(["Details: ESXi host is slow"])
+  S14 -->|problem| T(["Details: ESXi host is slow"])
+  S15 -->|problem| T(["Details: ESXi host is slow"])
+  S16 -->|problem| T(["Details: ESXi host is slow"])
+  S17 -->|problem| T(["Details: ESXi host is slow"])
   click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
+  class T detail
 ```
 
 ## Checks

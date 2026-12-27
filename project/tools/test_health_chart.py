@@ -127,6 +127,19 @@ class FlowChartTest(unittest.TestCase):
         chart = FLOW_GOOD.replace('"2.1.1 Share"', '"2.1.1 Share (high)"').replace('-->|free|', '-->|Share (high)|')
         self.assertTrue(health_chart.flow_problems(chart))
 
+    def test_a_step_that_always_opens_a_flow(self):
+        chart = FLOW_GOOD + '\n  S22["2.2 Check the CPU of the host"] -->|always| LS22(["Details: ESXi CPU slow"])\n  click LS22 "https://example.org" "x" _blank\n  class LS22 detail'
+        self.assertEqual(health_chart.flow_problems(chart), [])
+        self.assertEqual(health_chart.flow_problems(chart.replace('-->|always|', '-->')).__len__(), 1)
+        self.assertTrue(health_chart.flow_problems(chart.replace('-->|always|', '~~~')))
+
+    def test_always_may_repeat_on_different_steps_but_not_on_one(self):
+        base = FLOW_GOOD + '\n  click LA "https://example.org" "x" _blank\n  click LB "https://example.org" "x" _blank\n  class LA,LB detail'
+        two = base + '\n  S22["2.2 a"] -->|always| LA(["Details: A"])\n  S23["2.3 b"] -->|always| LB(["Details: B"])'
+        self.assertEqual(health_chart.flow_problems(two), [])
+        same = base + '\n  S22["2.2 a"] -->|always| LA(["Details: A"])\n  S22 -->|always| LB(["Details: B"])'
+        self.assertTrue(any('always' in m for m in health_chart.flow_problems(same)))
+
     def test_pending_list_matches_the_charts(self):
         """A chart that breaks a rule is in chart_rules_pending, and a clean one is not (the rules check says the same)."""
         import yaml

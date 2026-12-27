@@ -7,6 +7,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   S1[1. Cluster yellow or red?] -->|yes| E1[Fix cluster state]
   S1 -->|no| S2[2. Demand at a limit on VM or any ancestor pool?]
   S2 -->|yes| E2[Raise or remove the limit]
@@ -16,10 +17,11 @@ flowchart TD
   S4 -->|no| S6[6. Check VM sizing and in-guest causes]
   S4 -->|yes| S5[5. Why does DRS not move VMs off the host?]
   S5 --> E5[Remove the blocker or lower the threshold]
-  S6 -->|CPU| T6a["VM CPU slow"]
-  S6 -->|memory| T6b["VM Memory slow"]
+  S6 -->|CPU| T6a(["Details: VM CPU slow"])
+  S6 -->|memory| T6b(["Details: VM Memory slow"])
   click T6a "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
   click T6b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  class T6a,T6b detail
 ```
 
 ## Checks, in order
