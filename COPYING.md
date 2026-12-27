@@ -83,9 +83,9 @@ else:
 | files each flow reaches, all links, most | 321 |
 | files all flows reach together, all links | 321 |
 | flows in the largest group with the same mechanism-link block | 26 |
-| files in that block | 202 |
+| files in that block | 203 |
 | flows that reach at least one file of that block | 48 |
-| core files under 10 or more flows, mechanism links | 203 |
+| core files under 10 or more flows, mechanism links | 204 |
 | most flows that reach one file, mechanism links | 45 |
 | benchmark questions | 299 |
 | benchmark questions with a flow file as main file | 27 |
