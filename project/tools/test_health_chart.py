@@ -99,10 +99,33 @@ class FlowChartTest(unittest.TestCase):
         self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('-->|free|', '-->|Resource pool CPU slow|')))
         self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('-->|free|', '-->|Share|')))
 
-    def test_vm_cpu_slow_fails_before_its_fix(self):
-        """The chart of VM CPU slow on main: two arrows of step 2.2 both say "busy"."""
-        chart = FLOW_GOOD.replace('S21 -->|free| TP', 'S21 -->|busy| TP')
-        self.assertTrue(any('busy' in m for m in health_chart.flow_problems(chart)))
+    def test_vm_cpu_slow_on_main_fails(self):
+        """The chart of VM CPU slow as main had it before its fix (copied from the commit of PR 760): 13 hits."""
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures_vm_cpu_slow_chart.txt'), encoding='utf-8') as f:
+            found = health_chart.flow_problems(f.read())
+        self.assertEqual(len(found), 13)
+        self.assertTrue(any('"busy"' in m for m in found))
+        self.assertEqual(sum('is not in class detail' in m for m in found), 6)
+
+    def test_every_arrow_form_with_a_text_label(self):
+        """Two arrows of one step with one label fail in every form that writes a label."""
+        for form in ('S21 -- busy --> S212', 'S21 == busy ==> S212', 'S21 -. busy .-> S212', 'S21 -- busy --- S212', 'S21 ==>|busy| S212', 'S21 -.->|busy| S212'):
+            chart = FLOW_GOOD.replace('-->|free|', '-->|busy|') + '\n  ' + form
+            self.assertTrue(any('busy' in m for m in health_chart.flow_problems(FLOW_GOOD.replace('S21 -->|free| TP', form.replace('S212', 'TP')).replace('-->|busy| S211', '-->|busy| S211'))), form)
+            self.assertTrue(any('busy' in m for m in health_chart.flow_problems(chart)), form)
+
+    def test_text_label_with_a_hyphen_or_a_bracket(self):
+        chart = FLOW_GOOD.replace('-->|free|', '-- co-stop (high) -->')
+        self.assertEqual(health_chart.flow_problems(chart), [])
+        self.assertTrue(health_chart.flow_problems(chart.replace('co-stop (high)', 'Share')))
+
+    def test_arrow_out_of_a_link_box_in_every_form(self):
+        for form in ('TP -- x --> S21', 'TP ==> S21', 'TP -.-> S21', 'TP --- S21', 'TP -->|x| S21'):
+            self.assertTrue(health_chart.flow_problems(FLOW_GOOD + '\n  ' + form), form)
+
+    def test_box_text_ending_in_a_bracket_keeps_it(self):
+        chart = FLOW_GOOD.replace('"2.1.1 Share"', '"2.1.1 Share (high)"').replace('-->|free|', '-->|Share (high)|')
+        self.assertTrue(health_chart.flow_problems(chart))
 
     def test_pending_list_matches_the_charts(self):
         """A chart that breaks a rule is in chart_rules_pending, and a clean one is not (the rules check says the same)."""

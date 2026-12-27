@@ -324,17 +324,7 @@ def main():
         if i.endswith('-health-check') and not i.endswith('-performance-health-check') and '1. Availability Check' in body:
             for msg in health_chart.problems(MERMAID_BLOCK.search(body).group(1)):
                 bad(f'{KB}/{i}.md', msg)
-    import flow_files
-    pending_charts = allowed.get('chart_rules_pending') or []
-    for d in pdocs.values():
-        if not flow_files.is_flow(d) or '```mermaid' not in d.body:
-            continue
-        found = health_chart.flow_problems(MERMAID_BLOCK.search(d.body).group(1))
-        if found and d.id not in pending_charts:
-            for msg in found:
-                bad(f'{KB}/{d.id}.md', msg)
-        elif not found and d.id in pending_charts:
-            bad(f'{KB}/{d.id}.md', 'listed in chart_rules_pending but its chart follows the rules: remove it from the list (R-E2-100)')
+    check_flow_charts({fm.get('id'): body for fm, body in docs.values()}, pdocs, allowed.get('chart_rules_pending') or [], bad)
     for fm, body in docs.values():
         for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
@@ -534,6 +524,26 @@ def lens_problems(text, forms):
         elif count > 1:
             out.append(f'form "{form}" is under {count} lenses: name it under one')
     return out
+
+
+def check_flow_charts(bodies, pdocs, pending, bad):
+    """The chart of every performance flow follows R-E2-100 (T-E2-100c). A chart that breaks a rule is listed in chart_rules_pending,
+    and a chart that follows the rules is not. `bodies` holds the whole text of each file, the chart included."""
+    import flow_files
+    import health_chart
+    for i, d in pdocs.items():
+        if not flow_files.is_flow(d):
+            continue
+        block = MERMAID_BLOCK.search(bodies.get(i) or '')
+        found = health_chart.flow_problems(block.group(1)) if block else []
+        if found and i not in pending:
+            for msg in found:
+                bad(f'{KB}/{i}.md', msg)
+        elif not found and i in pending:
+            bad(f'{KB}/{i}.md', 'listed in chart_rules_pending but its chart follows the rules: remove it from the list (R-E2-100)')
+    for i in pending:
+        if i not in pdocs or not flow_files.is_flow(pdocs[i]):
+            bad(f'{KB}/{i}.md', 'listed in chart_rules_pending but it is not a performance flow file: remove it from the list (R-E2-100)')
 
 
 def check_flow_map(bad, docs):

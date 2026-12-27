@@ -55,19 +55,15 @@ def problems(chart):
 
 
 # R-E2-100, T-E2-100c: the same rules for the chart of every performance flow (the files `flow_files.py` lists).
-OPS = re.compile(r'\s*(-->|---|-\.->|==>|~~~)\s*(\|[^|]*\|)?\s*')
+_HEAD = '--' + '>'          # the arrow tips are built here so that no pattern reads like an HTML comment end
+_TIPS = [re.escape(t) for t in (_HEAD, '---', '==' + '>', '===', '.-' + '>', '-.-' + '>')]
+_OPEN = r'(?:--|==|-\.)'
+LINK = re.compile(
+    r'\s*(?:' + _OPEN + r'\s+(?P<text>.+?)\s+(?:' + '|'.join(_TIPS) + r')'
+    r'|(?:' + '|'.join(_TIPS) + r'|~~~))(?:\|(?P<pipe>[^|]*)\|)?\s*')
 STEP_NUMBER = re.compile(r'^\d+(\.\d+)*\.?\s')
 PREFIX = re.compile(r'^(Details|Next object):\s*')
-
-
-def _pipe_text_label(line):
-    """Write the label of `A -- text --> B` as `A -->|text| B`, with string search only."""
-    arrow = '--' + '>'
-    start = line.find(' -- ')
-    end = line.find(' ' + arrow + ' ', start + 4) if start >= 0 else -1
-    if start < 0 or end < 0:
-        return line
-    return line[:start] + ' ' + arrow + '|' + line[start + 4:end].strip() + '| ' + line[end + len(arrow) + 2:]
+PAIRS = [('(["', '"])'), ('["', '"]'), ('((', '))'), ('[', ']'), ('(', ')'), ('{', '}'), ('>', ']')]
 
 
 def _plain(text):
@@ -75,7 +71,29 @@ def _plain(text):
 
 
 def _node_text(raw):
-    return re.sub(r'^[\[\(\{>"]+|[\]\)\}"]+$', '', raw).strip()
+    """The text of a node written `["..."]`, `[...]`, `(["..."])`, `((...))`, `(...)`, `{...}` or `>...]`: its own delimiters off, its text intact."""
+    for opening, closing in PAIRS:
+        if raw.startswith(opening) and raw.endswith(closing):
+            return raw[len(opening):len(raw) - len(closing)].strip().strip('"').strip()
+    return raw.strip()
+
+
+def _edges(line):
+    """(source, target, label) of each arrow of a link line, with every arrow form of Mermaid; an invisible link `~~~` is left out."""
+    bare = NODE.sub(lambda m: m.group(1), line)
+    found = list(LINK.finditer(bare))
+    out = []
+    for i, m in enumerate(found):
+        if m.group(0).strip() == '~~~':
+            continue
+        before = bare[(found[i - 1].end() if i else 0):m.start()].strip()
+        after = bare[m.end():(found[i + 1].start() if i + 1 < len(found) else len(bare))].strip()
+        label = (m.group('text') or m.group('pipe') or '').strip()
+        for src in before.split('&'):
+            for dst in after.split('&'):
+                if src.strip() and dst.strip():
+                    out.append((src.strip(), dst.strip(), label))
+    return out
 
 
 def flow_problems(chart):
@@ -88,23 +106,10 @@ def flow_problems(chart):
     edge_list = []
     for line in lines:
         if re.match(r'\s*(click|class|classDef|style|linkStyle|flowchart|graph|subgraph|end|direction)\b', line):
-            if line.strip().startswith('subgraph'):
-                pass
             continue
         for m in NODE.finditer(line):
             texts.setdefault(m.group(1), _node_text(m.group(2)))
-        bare = NODE.sub(lambda m: m.group(1), line)
-        bare = _pipe_text_label(bare)
-        parts = OPS.split(bare.strip())
-        # parts: id, op, label, id, op, label, id ...
-        ids = parts[0::3]
-        ops = parts[1::3]
-        labels = parts[2::3]
-        for i, op in enumerate(ops):
-            if op == '~~~' or i + 1 >= len(ids):
-                continue
-            label = (labels[i] or '').strip('|').strip()
-            edge_list.append((ids[i].strip(), ids[i + 1].strip(), label))
+        edge_list.extend(_edges(line))
     for name in sorted(links):
         text = texts.get(name, '')
         if name not in detail:
@@ -126,9 +131,8 @@ def flow_problems(chart):
         seen.setdefault(key, dst)
     boxes = {}
     for name, text in texts.items():
-        boxes.setdefault(_plain(text), name)
-        boxes.setdefault(_plain(PREFIX.sub('', text)), name)
-        boxes.setdefault(_plain(STEP_NUMBER.sub('', PREFIX.sub('', text))), name)
+        for variant in (text, PREFIX.sub('', text), STEP_NUMBER.sub('', PREFIX.sub('', text))):
+            boxes.setdefault(_plain(variant), name)
     for src, dst, label in edge_list:
         if label and _plain(label) in boxes:
             out.append(f'the arrow from {src} to {dst} carries the label "{label}", which is the text of box {boxes[_plain(label)]} (R-E2-100)')

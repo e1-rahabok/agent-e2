@@ -282,6 +282,37 @@ class AttributionCheckTest(unittest.TestCase):
                 self.assertEqual(rules_check.attribution_problems(line, False), [])
 
 
+class FlowChartListTest(unittest.TestCase):
+    """T-E2-100c: the rules check enforces chart_rules_pending."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness'))
+        import knowledge_loader
+        self.docs = knowledge_loader.load()[0]
+        self.bodies = {i: open(d.path, encoding='utf-8').read() for i, d in self.docs.items()}
+        self.vm = 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow'
+        self.clean = 'vsphere/technology/cpu/troubleshooting/cluster-cpu-slow'
+
+    def run_check(self, pending):
+        out = []
+        rules_check.check_flow_charts(self.bodies, self.docs, pending, lambda path, msg: out.append((path, msg)))
+        return out
+
+    def test_a_chart_off_the_list_fails(self):
+        import yaml
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules_check_values.yaml'), encoding='utf-8') as f:
+            pending = yaml.safe_load(f)['chart_rules_pending']
+        self.assertEqual(self.run_check(pending), [])
+        self.assertTrue(self.run_check([i for i in pending if i != self.vm]))
+
+    def test_a_clean_chart_on_the_list_fails(self):
+        import yaml
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules_check_values.yaml'), encoding='utf-8') as f:
+            pending = yaml.safe_load(f)['chart_rules_pending']
+        self.assertTrue(any('remove it from the list' in m for _, m in self.run_check(pending + [self.clean])))
+        self.assertTrue(any('not a performance flow' in m for _, m in self.run_check(pending + ['no/such/file'])))
+
+
 if __name__ == '__main__':
     unittest.main()
 
