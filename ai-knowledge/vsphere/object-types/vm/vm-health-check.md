@@ -11,12 +11,14 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   S1[1. Availability Check] --> S2[2. Performance Check]
   S2 --> S3[3. Security and Compliance Check]
   S3 --> S4[4. Capacity Check]
   S4 --> S5[5. Configuration Check]
-  S2 -->|performance| P2["VM: performance health check"]
+  S2 --> P2(["Details: VM performance health check"])
   click P2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md" "VM: performance health check" _blank
+  class P2 detail
 ```
 
 ## Principle

@@ -10,16 +10,18 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   S1[1. Availability Check] --> S2[2. Performance Check]
   S2 --> S3[3. Security and Compliance Check]
   S3 --> S4[4. Capacity Check]
   S4 --> S5[5. Configuration Check]
-  S2 -->|performance| P2["ESXi host: performance health check"]
-  S4 -->|CPU headroom| D4["Does this ESXi host have CPU headroom?"]
-  S4 -->|hand over| H4["vSphere cluster: health check"]
+  S2 --> P2(["Details: ESXi host performance health check"])
+  S4 --> D4(["Details: Does this ESXi host have CPU headroom?"])
+  S4 --> H4(["Next object: vSphere cluster health check"])
   click P2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-performance-health-check.md" "ESXi host: performance health check" _blank
   click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
   click H4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-health-check.md" "vSphere cluster: health check" _blank
+  class P2,D4,H4 detail
 ```
 
 ## Principle

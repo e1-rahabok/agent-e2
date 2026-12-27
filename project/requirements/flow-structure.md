@@ -1061,3 +1061,23 @@ Test scenarios:
 - T-E2-096f (anywhere, manual by QA): QA reads the trace of three answers and finds each step with who decided it and its value, and finds no typed number.
 
 Spending: the two runs together stay below US$6, under the US$10 that needs the author's go.
+
+
+### R-E2-100 A health check chart names a thing once, and its link boxes are not steps
+
+Milestone: M4.
+
+Why: the VM health check drew an arrow labelled "performance" from step 2 to a box "VM: performance health check", so the word stood twice. The box sat beside steps 3 to 5 and read as a sixth step.
+
+Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-health-check-chart-duplicate-label.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-health-check-chart-duplicate-label.md): "Does it make sense? You duplicate performance 2x" and "fix it. Also review all other object types".
+
+- Given the five-step health check chart of an object (VM, ESXi host, cluster)
+- When its Mermaid chart is read
+- Then no arrow carries a label, and every arrow is solid (R-E2-067)
+- And a box that opens another flow is in the class `detail` (dashed border, grey fill), starts with "Details:" or, for a hand-over to another object, "Next object:", and has no arrow out
+- And the five steps are the only boxes in the sequence
+- And the performance health charts of the other seven objects keep the condition on the arrow that opens the slow flow: the label is a condition there, and the box has another name
+
+Test scenarios:
+- T-E2-100a (anywhere, automated, written in project/tools/test_health_chart.py and run by the rules check): the check fails a label, a dotted arrow, an arrow out of a link box, a link box outside the class and one without the prefix.
+- T-E2-100b (anywhere, manual by QA): QA opens the three charts on GitHub and finds each link box apart from the steps.
