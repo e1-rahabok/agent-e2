@@ -354,7 +354,7 @@ def _checks_steps(retriever, doc, text, query, cap):
         used += t
         seen_phase.add(head)
         seen_parent.add(parent)
-    out, shown_phase = [lines[0]] + ([intro] if intro else []), set()
+    out, shown_phase, shown_parent = [lines[0]] + ([intro] if intro else []), set(), set()
     for n in sorted(keep):
         key, body = steps[n]
         head = phase.get(key.split('.')[0]) if '.' in key else None
@@ -362,7 +362,8 @@ def _checks_steps(retriever, doc, text, query, cap):
             out += ['', head]
             shown_phase.add(head)
         parent = flow_executor.parent_of(key)
-        if parent in own and not any(steps[m][0] == parent for m in keep):
+        if parent in own and parent not in shown_parent and not any(steps[m][0] == parent for m in keep):
+            shown_parent.add(parent)
             out.append(f'{parent} {own[parent].split(chr(10))[0]}')
         out += ['', line(key, body)]
     return '\n'.join(out)

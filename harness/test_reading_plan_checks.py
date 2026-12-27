@@ -57,6 +57,25 @@ class ChecksStepsTest(unittest.TestCase):
         self.assertIn('2.2 Check number 9 reads gizmo9', out)
         self.assertNotIn('widget9', out)   # only the first line of the parent
 
+    def test_two_follow_ups_print_their_parent_once(self):
+        text = flow_text().replace('2.2.1 Follow-up of the second step reads sprocket.', '2.2.1 Follow-up of the second step reads sprocket.\n   - Read sprocket.\n\n2.2.2 Second follow-up reads sprocket too.')
+        out, _, _ = self.given(text, 'sprocket', cap=150)
+        self.assertIn('2.2.1 Follow-up', out)
+        self.assertIn('2.2.2 Second follow-up', out)
+        self.assertEqual(out.count('2.2 Check number 9'), 1)
+
+    def test_a_flow_read_whole_is_unchanged(self):
+        ret, doc = planted(flow_text())
+        cfg = {'plan_section_tokens': 400, 'context_tokens': 30000}
+        tiers = {'flow': [doc.id], 'named': [], 'search': [], 'mechanism': [], 'claims': [], 'search_rest': [], 'more': []}
+        real = reading_plan.plan
+        reading_plan.plan = lambda *a, **k: (tiers, [], [])
+        try:
+            text, ids, _, _ = reading_plan.reading_set(ret, 'Does gizmo8 explain it?', cfg)
+        finally:
+            reading_plan.plan = real
+        self.assertIn(doc.body, text)
+
     def test_at_least_one_step_and_the_first_line_of_checks(self):
         out, _, _ = self.given(flow_text(), 'gizmo5', cap=50)
         self.assertIn('## Checks\nSteps such as 2.1 and 2.2 are independent', out)
