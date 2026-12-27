@@ -318,6 +318,12 @@ def main():
     check_catalog(allowed, ids, {fm.get('id'): FILE_LINK.sub(r'\1', body) for fm, body in docs.values()}, bad)
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad, flag)
+    import health_chart
+    for fm, body in docs.values():
+        i = fm.get('id') or ''
+        if i.endswith('-health-check') and not i.endswith('-performance-health-check') and '1. Availability Check' in body:
+            for msg in health_chart.problems(MERMAID_BLOCK.search(body).group(1)):
+                bad(f'{KB}/{i}.md', msg)
     for fm, body in docs.values():
         for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)

@@ -6,11 +6,16 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   S1[1. Availability Check] --> S2[2. Performance Check]
   S2 --> S3[3. Security and Compliance Check]
   S3 --> S4[4. Capacity Check]
   S4 --> S5[5. Configuration Check]
+  S2 --> P2(["Details: <Object> performance health check"])
+  click P2 "<link to the performance health check file>" "<Object>: performance health check" _blank
+  class P2 detail
 ```
+A link box opens another flow. It is dashed (`classDef detail`), starts with "Details:" (a hand-over to another object starts with "Next object:"), sits off the steps, and has no arrow out. No arrow has a label: the box says it (R-E2-100).
 
 ## Checks, in order
 Order: availability first, because a system that is down has no performance problem; then performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)). Cost, value and sustainability are not part of a health check.

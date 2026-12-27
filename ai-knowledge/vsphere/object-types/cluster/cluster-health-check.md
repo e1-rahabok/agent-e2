@@ -10,19 +10,20 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   S1[1. Availability Check] --> S2[2. Performance Check]
   S2 --> S3[3. Security and Compliance Check]
   S3 --> S4[4. Capacity Check]
   S4 --> S5[5. Configuration Check]
-  S2 -->|performance| P2["Cluster: performance health check"]
-  S2 -->|VMs short in a DRS cluster| T2b["VM starved of resources in a DRS cluster"]
-  T2b --> S3
-  S4 -->|decision| D5["Can this cluster take more VMs?"]
-  S4 -->|oversized VMs| D6["Downsizing a large, idle VM"]
+  S2 --> P2(["Details: Cluster performance health check"])
+  S2 --> T2b(["Details: VM starved of resources in a DRS cluster"])
+  S4 --> D5(["Details: Can this cluster take more VMs?"])
+  S4 --> D6(["Details: Downsizing a large, idle VM"])
   click P2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-performance-health-check.md" "Cluster: performance health check" _blank
   click T2b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
   click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
   click D6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
+  class P2,T2b,D5,D6 detail
 ```
 
 ## Principle
