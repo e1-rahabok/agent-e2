@@ -303,7 +303,13 @@ class FlowChartListTest(unittest.TestCase):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules_check_values.yaml'), encoding='utf-8') as f:
             pending = yaml.safe_load(f)['chart_rules_pending']
         self.assertEqual(self.run_check(pending), [])
-        self.assertTrue(self.run_check([i for i in pending if i != self.vm]))
+        # the chart broken in memory, so the test holds when the last file leaves the list
+        good = 'TE(["Next object: ESXi CPU slow"])'
+        self.assertIn(good, self.bodies[self.vm])
+        self.bodies[self.vm] = self.bodies[self.vm].replace(good, 'TE[ESXi CPU slow]')
+        self.assertNotIn(self.vm, pending)
+        self.assertTrue(self.run_check(pending))
+        self.assertEqual(self.run_check(pending + [self.vm]), [])
 
     def test_a_clean_chart_on_the_list_fails(self):
         import yaml

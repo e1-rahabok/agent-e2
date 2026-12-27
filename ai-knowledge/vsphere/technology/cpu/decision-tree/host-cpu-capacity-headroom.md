@@ -11,21 +11,20 @@ flowchart TD
   S2 --> S3[3. Thread Utilization]
   S3 --> S4[4. Usage MHz]
   S4 --> S5[5. Peak Core Usage and Imbalance]
-  S5 --> E5[Headroom: yes or no, see Interpretation]
+  S5 --> E5[Headroom: yes or no, see Verdicts]
 ```
 
 ## Checks, in order
-1. Contention first: VM Ready and Co-stop on the host's VMs, per vCPU. → step 2.
-2. Core Utilization (%). → step 3.
-3. Thread Utilization (%). → step 4.
-4. Usage (MHz), for performance. → step 5.
+1. Contention first: VM Ready and Co-stop on the host's VMs, per vCPU. Reason: contention drives the answer. → step 2.
+2. Core Utilization (%), a primary counter. → step 3.
+3. Thread Utilization (%), the other primary counter. → step 4.
+4. Usage (MHz), for performance. It complements the two primary counters. → step 5.
 5. Peak Core Usage and Imbalance.
 
-## Interpretation
-- Primary counters: Core Utilization and Thread Utilization. Complement with Usage (MHz) for performance.
-- Core Utilization below 100% or Thread Utilization below 50%: physical cores are still free. New VMs can go on.
-- Core Utilization at 100% (Thread Utilization at least 50%): watch Thread Utilization. Keep it around 80%-90% per host; cluster level is lower because of the HA host. Check contention.
-- Drive by contention.
+## Verdicts
+- Core Utilization below 100% or Thread Utilization below 50% → physical cores are still free. New VMs can go on.
+- Core Utilization at 100% (Thread Utilization at least 50%) → watch Thread Utilization. Keep it around 80%-90% per host. Check contention.
+- The level to keep for a cluster is lower than the level per host, because of the HA host.
 
 ## Example: busy host
 - 40 cores, 80 threads. Demand about 130%. Usage flat at 100%: an ESXi 7 host, where Usage was capped. From vSphere 8.0 Update 3 Usage is not capped and reads above 100% when Turbo runs cores above base frequency (Broadcom KB 417702; [`vsphere/technology/cpu/metrics/host/usage`](../metrics/host/usage.md)).
@@ -40,7 +39,6 @@ flowchart TD
 
 ## Misconceptions
 - "Demand 130% and Usage at or above 100%, so the host is overloaded" → Usage above 100% is Turbo against base frequency; check Core Utilization, Thread Utilization and Ready.
-- "Thread Utilization below 50% means half the capacity is free" → cores may already be busy.
 
 ## Metadata
 ```yaml

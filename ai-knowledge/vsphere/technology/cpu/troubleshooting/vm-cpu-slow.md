@@ -11,6 +11,7 @@
 
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Consumption: Usage against Run"]
     S12["1.2 Contention: Ready, Co-stop, Overlap, Other Wait"]
@@ -27,25 +28,26 @@ flowchart TD
     S33["3.3 Snapshots"]
   end
   S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S31 ~~~ S32 ~~~ S33
-  S11 -->|Usage far below Run| TE[ESXi CPU slow]
-  S11 -->|asked for more vCPUs| TN[Does this VM need more vCPUs?]
-  S12 -->|all green, Windows VM| TW[Windows is slow]
-  S12 -->|all green, Linux VM| TL[Linux is slow]
+  S11 -->|Usage below Run, more than Hyper-Threading explains| TE(["Next object: ESXi CPU slow"])
+  S11 -->|Run above 95%| TN(["Details: Does this VM need more vCPUs?"])
+  S12 -->|all green, Windows VM| TW(["Next object: Windows is slow"])
+  S12 -->|all green, Linux VM| TL(["Next object: Linux is slow"])
   S12 -->|Other Wait above its limit| Wait
   S12 -->|Ready, Co-stop or Overlap not green| Cause
-  S21 -->|VM in a pool| TP[Resource pool CPU slow]
-  S22 -->|busy| TE
-  S22 -->|busy| S221["2.2.1 Share"]
+  S21 -->|VM in a pool| TP(["Next object: Resource pool CPU slow"])
+  S22 -->|busy: why the host is busy| TE
+  S22 -->|busy: what this VM gets| S221["2.2.1 Share"]
   S22 -->|free| TP
   S221 -->|VM in a pool| TP
   S31 -->|Run low| S311["3.1.1 ESXi build"]
-  S33 -->|snapshot| TS[VM Storage slow]
+  S33 -->|snapshot| TS(["Details: VM Storage slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md" "Does this VM need more vCPUs?" _blank
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
   click TS "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md" "VM Storage slow" _blank
   click TW "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
   click TL "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md" "Linux is slow" _blank
+  class TE,TN,TW,TL,TP,TS detail
 ```
 
 ## Checks

@@ -43,7 +43,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - If the cluster has vSAN, read the vSAN CPU Ready: the CPU Ready of the vSAN system worlds on each host. Reason: a kernel service that waits for CPU slows the storage of every VM.
 
 ### 2. Cause
-Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all the steps, also when one of them finds a cause.
+Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all the steps, also when one of them finds a cause. If no host is high and the total of the cluster is low, the cause is monster VMs, or a limit on a resource pool (the flow Resource pool CPU slow). If you do one step at a time, do DRS before Monster VMs. Reason: DRS fixes placement at no cost, and a monster VM needs a change of the VM.
 
 2.1 Hot hosts (ClusterComputeResource, HostSystem).
    - Read Cluster Inter-Host Imbalance: the count of high hosts divided by the count of low hosts. The metric file defines high and low. See [`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md).
@@ -56,13 +56,13 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
    - Read the row Cluster-wide ESXi CPU Thread Utilization in `catalog/thresholds-capacity` (kb [`vsphere/object-types/cluster/models/cluster-consumption`](../../../object-types/cluster/models/cluster-consumption.md)).
    - The usable capacity is the total capacity minus the capacity that HA and the buffer keep for a host failure. A cluster can thus be full below its total.
    - If this row shows room and VMs wait, the cause is a hot host, DRS or a VM that does not fit. Reason: the total of the cluster hides one full host.
-   - If this row shows no room, the cluster needs capacity.
+   - If this row shows no room, the cluster needs capacity: add hosts or move VMs.
 
 2.3 DRS (ClusterComputeResource).
-   - Read the Cluster DRS Score and the lowest VM DRS Scores.
+   - Read the Cluster DRS Score and the lowest VM DRS Scores. Reason: the cluster score is a weighted average of the VMs, and a good score hides a few VMs with a low score.
    - Read the migration threshold level and the automation level. Level 1 moves VMs only for rules and maintenance. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md).
    - Look for the things that block migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device that is attached to a VM, and powered-on idle VMs. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md).
-   - If a busy host is beside idle hosts and DRS does not move VMs, this is the cause.
+   - If many VMs wait and a busy host is beside idle hosts, the cause is that DRS does not move VMs. Read what blocks the migrations.
 
 2.4 Monster VMs (VirtualMachine, ClusterComputeResource).
    - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the threads of its host divided by the threads per core (2 with Hyper-Threading). See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.
@@ -71,21 +71,9 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- The VMs first: the cluster has no wait of its own, so its VMs score it, at the worst VM and the 90th percentile.
-- Read the hot hosts beside the cluster total: the total stays low while one host is full.
-- The steps of phase 2 do not depend on each other. A person who does one step at a time reads DRS before monster VMs: DRS fixes placement at no cost, and a monster VM needs a change of the VM.
-
-## Interpretation
-- Many VMs wait, one host high and hosts low: DRS does not move VMs. Read the blockers.
-- Many VMs wait, no high host, cluster total high: capacity. Add hosts or move VMs.
-- Many VMs wait, no high host, cluster total low: monster VMs, or a limit on a pool (the pool flow).
-- Cluster DRS Score good and a few VMs wait: the average hides the VMs with a low score.
-
 ## Misconceptions
 - "Cluster utilization is low, so contention cannot come from load" → one host is full while the cluster total is low.
 - "Few VMs affected means the cluster is fine" → depth matters: one VM can be badly hit.
-- "A good Cluster DRS Score means no VM suffers" → the score is a weighted average of the VMs; a few low scores hide in it.
 
 ## Metadata
 ```yaml

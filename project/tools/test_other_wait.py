@@ -117,7 +117,7 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.wait, '5-minute averages', 'peaks')
         self.breaks(c, self.wait, 'continue with the Guest OS flow that step 1.2 names', 'continue with VM slow')
         self.breaks(c, self.wait, 'Do step 2.4 of the flow', 'Do step 1 of the flow')
-        self.breaks(c, self.wait, '  S33 -->|snapshot| TS[VM Storage slow]\n', '')
+        self.breaks(c, self.wait, '  S33 -->|snapshot| TS(["Details: VM Storage slow"])\n', '')
         self.breaks(c, self.wait, '### 3. Other Wait', '### 3. Waiting')
 
     def test_score_leaves_other_wait_out(self):
