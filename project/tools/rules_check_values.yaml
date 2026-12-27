@@ -93,4 +93,3 @@ flow_sections_pending:
   - vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
   - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
-  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
