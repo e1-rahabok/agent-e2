@@ -1953,3 +1953,123 @@ asks:
     shape: [diagnose, advise, general, explain]
     must: ['co-?schedul|harder|raise|increase|worse']
     reads: vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
+  # The Guest OS flows
+  - id: GOS01
+    page: sg-api-1617 Performance
+    question: Explain why the memory is read before the disk when any Linux is slow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['pag(e|ing)|swap', 'shortage|result of|caused by']
+    reads: guest-os/system/troubleshooting/linux-os-slow
+  - id: GOS02
+    page: sg-api-1617 Performance
+    question: Explain what it means when the load average of any Linux is high and its vCPUs are idle.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['IO|I/O|disk', 'not help|no benefit|does not|do not|will not|not (add|the)|wrong']
+    reads: guest-os/system/troubleshooting/linux-os-slow
+  - id: GOS03
+    page: sg-api-1617 Performance
+    question: Explain why the network interrupt work of any Linux is a step of its own, apart from the CPU queue.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['one vCPU|single vCPU', 'run queue|queue']
+    reads: guest-os/system/troubleshooting/linux-os-slow
+  - id: GOS04
+    page: sg-api-1617 Performance
+    question: Explain what it means when the memory pressure of any Linux is above 0 and it does not swap.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['compact', 'page cache']
+    reads: guest-os/system/troubleshooting/linux-os-slow
+  - id: GOS05
+    page: sg-api-1617 Performance
+    question: Explain what to do when nothing is high inside any Linux and its users still report slowness.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['VM slow|VM flow|the VM', 'outside|depend|below']
+    reads: guest-os/system/troubleshooting/linux-os-slow
+  - id: GOS06
+    page: sg-api-1617 Performance
+    question: Explain what to check when the clock source of any Linux is tsc and an application that reads the time often is still slow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['ESXi|host', 'log|TSC']
+    reads: guest-os/system/troubleshooting/linux-os-slow
+  - id: GOS07
+    page: sg-api-1617 Performance
+    question: Explain why the memory is read before the disk when any Windows is slow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['paging|page', 'shortage|result of|caused by']
+    reads: guest-os/system/troubleshooting/ms-windows-slow
+  - id: GOS08
+    page: sg-api-1617 Performance
+    question: Explain what the cause is when an application on any Windows reports slow IO, and the Windows disk counters and the VM disk latency are good.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['filter driver', 'above']
+    reads: guest-os/system/troubleshooting/ms-windows-slow
+  - id: GOS09
+    page: sg-api-1617 Performance
+    question: Explain what it means when the disk queue of any Windows is high and the VM disk latency is good.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['inside Windows|in Windows|within Windows|Guest OS|guest', 'invisible|not see|cannot see|never reach|before']
+    reads: guest-os/system/troubleshooting/ms-windows-slow
+  - id: GOS10
+    page: sg-api-1617 Performance
+    question: Explain whether to add vCPUs when the processor queue of any Windows is high and its vCPUs are idle.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['context switch', 'worse|\bno\b|not']
+    reads: guest-os/system/troubleshooting/ms-windows-slow
+  - id: GOS11
+    page: sg-api-1617 Performance
+    question: Explain why the file filter drivers of any Windows are checked even when its disk counters look normal.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['above|below|before', 'counter']
+    reads: guest-os/system/troubleshooting/ms-windows-slow
+  - id: GOS12
+    page: sg-api-1617 Performance
+    question: Explain in which order to report the findings of a performance health check of any Linux.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['early sign', 'setting', 'log|event|bug']
+    reads: guest-os/system/linux-os-performance-health-check
+  - id: GOS13
+    page: sg-api-1617 Performance
+    question: Explain what to say when a performance health check of any Linux finds no problem and no finding.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['healthy', 'not checked|were not|not cover|other pillar']
+    reads: guest-os/system/linux-os-performance-health-check
+  - id: GOS14
+    page: sg-api-1617 Performance
+    question: Explain who owns a finding of the performance health check of any Linux.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['team|owner|administrator', 'VMware admin|Guest OS']
+    reads: guest-os/system/linux-os-performance-health-check
+  - id: GOS15
+    page: sg-api-1617 Performance
+    question: Explain why the early signs are read before the settings in the performance health check of any Windows.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['movement|moving|moves|trend', 'possible|could|can']
+    reads: guest-os/system/ms-windows-performance-health-check
+  - id: GOS16
+    page: sg-api-1617 Performance
+    question: Explain what to say when a performance health check of any Windows finds no problem and no finding.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['healthy', 'not checked|were not|not cover|other pillar']
+    reads: guest-os/system/ms-windows-performance-health-check
+  - id: GOS17
+    page: sg-api-1617 Performance
+    question: Explain why the performance health check of any Windows goes on after it finds a problem.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['next problem|other|another|later|future']
+    reads: guest-os/system/ms-windows-performance-health-check
