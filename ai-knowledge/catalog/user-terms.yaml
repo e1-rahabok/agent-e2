@@ -65,7 +65,7 @@ rows:
   unless: '\b(datastore folder|content library|vsan|kubernetes|k8s)\b'
   means: VM folder slow troubleshooting flow group of VMs shared Guest OS application breadth
   note: 'A folder is a group of VMs with no counter and no resource control. When all its VMs are slow, they share something: usually the application and the Guest OS, sometimes one host or datastore.'
-  files: [vsphere/object-types/vm-folder/vm-folder-slow, guest-os/system/troubleshooting/ms-windows-slow, guest-os/system/troubleshooting/linux-os-slow]
+  files: [vsphere/object-types/vm-folder/vm-folder-slow, guest-os/system/troubleshooting/ms-windows-slow]
 - id: windows-vbs
   match: ['\bvbs\b', '\bvirtuali[sz]ation[- ]based security\b', '\bcredential guard\b', '\bhvci\b']
   unless: '\bvbscript\b|\.vbs\b'
@@ -102,7 +102,7 @@ rows:
   match: ['(add|more|increase|give it|bump)( more)? (v ?cpus?|cores?|processors?|cpu)\b', '(upsize|scale up) the (vm|cpu)']
   means: rightsizing Ready Co-stop Guest OS run queue NUMA
   note: 'More vCPUs can raise CPU Ready and Co-stop and break NUMA fit. Add vCPUs only when the Guest OS run queue shows a CPU bottleneck and the VM has no contention.'
-  files: [sp5-framework/capacity/rightsizing, vsphere/technology/cpu/metrics/virtual-motherboard/co-stop, vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
+  files: [vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus, vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
 - id: add-memory
   premise: true
   match: ['(add|more|increase|give it)( more)? (ram|memory)\b', 'needs? more (ram|memory)']
@@ -166,7 +166,7 @@ rows:
   match: ['(esxi?|host)\b[^.?\n]{0,40}\b(balloon|swap|compress)', '(balloon|swap|compress)\w*\b[^.?\n]{0,40}\b(esxi?|host)\b']
   means: ESXi Memory Ballooned Swap Used Compressed host memory state
   note: 'On ESXi, ballooned, compressed and swapped memory are what was reclaimed earlier, not what is under pressure now; one can be 0 while the others are not, because reclaim order depends on the memory state and per-VM settings.'
-  files: [vsphere/technology/memory/metrics/comparisons/host-memory-metrics, vsphere/technology/memory/metrics/host/ballooned, vsphere/technology/memory/metrics/host/swap-used]
+  files: [vsphere/technology/memory/metrics/comparisons/host-memory-metrics, vsphere/technology/memory/metrics/host/ballooned]
 - id: disk-latency
   match: ['(disk|storage|i/?o|datastore|san|lun) latency', 'latency (on|of) the (disk|datastore|storage|san|lun)']
   means: VM Disk Latency storage layers datastore device KAVG DAVG
@@ -181,7 +181,7 @@ rows:
   match: ['%rdy', '%cstp', '%mlmtd', '%swpwt', '%used', '%run']
   means: VM CPU Ready Co-stop Run Used esxtop
   note: 'esxtop CPU fields are per world and summed over vCPUs; %RDY includes %MLMTD (time held back by a limit).'
-  files: [vsphere/tools/esxtop/cpu, vsphere/technology/cpu/metrics/comparisons/vm-contention-metrics, vsphere/tools/esxtop/overview]
+  files: [vsphere/tools/esxtop/cpu, vsphere/technology/cpu/metrics/comparisons/vm-contention-metrics]
 - id: iops-high
   match: ['iops (is |are )?(high|too high|maxed)', 'high iops', 'throughput (is )?(high|maxed)']
   means: IOPS throughput latency storage
@@ -232,7 +232,7 @@ rows:
   match: ['\bsiz(e|ing) (the |a |this |my )?(vm|virtual machine)s?\b', '\b(vm|virtual machine) (cpu |memory )?siz(e|ing)\b', 'counter to (size|right-?size)']
   means: Guest OS sizing Net Run run queue
   note: 'VM sizing almost always means Guest OS sizing: Windows or Linux, from Net Run and the Guest OS run queue and memory counters, not VM Demand or Usage. Name that reading; the other meaning is the VM footprint ESXi gives it.'
-  files: [guest-os/system/guest-os-sizing, vsphere/technology/cpu/metrics/virtual-motherboard/net-run, vsphere/architecture/vm-vs-guest-os]
+  files: [guest-os/system/guest-os-sizing, vsphere/technology/cpu/metrics/virtual-motherboard/net-run]
   premise: true
 - id: rightsizing
   match: ['right-?siz', 'oversized', 'undersized', 'downsiz']
