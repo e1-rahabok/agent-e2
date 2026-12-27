@@ -56,7 +56,7 @@ Per host, then the worst host is kept.
 
 - The ratio compares the largest VM with that size: 1 is exactly the monster size; above 1 it is a monster.
 - The three numbers (50%, 40%, 256 GB) are defaults, settable per adapter instance. The ratio limits (1, 2, 3, 4) do not change.
-- Horizontal risk: more monster VMs, unevenly spread across hosts. Vertical risk: bigger VMs. One 96-vCPU VM is riskier than four 24-vCPU VMs.
+- Horizontal risk: more monster VMs, unevenly spread across hosts. Vertical risk: bigger VMs. One 96-vCPU VM is riskier than four 24-vCPU VMs. A few wide VMs can each fill a host, so the size and the count both matter. Let DRS fix the placement first, at no cost: a monster VM needs a change of the VM.
 - Factors: NUMA and L3 domains (their size depends on the CPU generation: AMD CCDs hold 8 to 32 cores, Intel Xeon has compute tiles; a fixed 16-vCPU threshold would flag too many VMs), Hyper-Threading, hypervisor overhead (vSAN + NSX + VMkernel can take more than 10% CPU).
 - Monster VMs cause contention despite low utilization, reservation and allocation.
 

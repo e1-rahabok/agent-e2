@@ -91,6 +91,7 @@
 
 ## CPU metrics
 - Kernel CPU: plot host/iofilters, host/system and host/vim, stacked. Sub-pools are part of them and small (well below 0.5 GHz).
+- The VMs cannot use the CPU that the kernel, vSAN and NSX take. A vSAN service that waits for CPU slows the storage of every VM.
 - Example: top 7 of about 400 hosts by system group: system up to 3.66 GHz, vim up to 0.48 GHz, iofilters near 0; user dominates Usage.
 ![ESXi CPU usage by resource group (system, vim, iofilters, user) with Usage and Demand, top 7 of about 400 hosts](images/esxi-cpu-usage-by-resource-group-system-vim-iofilters-user.png)
 - Counters: Usage, Running, Active. Use Usage: it covers all groups. Running and Active lack host/user and host/opt; Active rolls up as Latest.

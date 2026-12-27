@@ -1791,3 +1791,165 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['frequency|Hyper-Threading', 'limit']
+  # The other seven CPU flows
+  - id: CPU10
+    page: sg-api-1617 Performance
+    question: Explain what to do when many VMs of any ESXi host wait for CPU, cores are free and ESXi CPU Usage is below ESXi CPU Core Utilization.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['power', 'High Performance']
+    reads: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+  - id: CPU11
+    page: sg-api-1617 Performance
+    question: Explain why the self configuration and the children configuration of any ESXi host are checked only when its CPU utilization is not high.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['load', 'configuration|settings']
+    reads: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+  - id: CPU12
+    page: sg-api-1617 Performance
+    question: Explain whether any ESXi host is overloaded when its CPU Usage is above 100% and no VM waits for CPU.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Turbo', '(not|no|rather than|instead of)\b[^.]{0,60}(overload|problem|short|satur|contention|wait)|^no\b']
+    reads: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+  - id: CPU13
+    page: sg-api-1617 Performance
+    question: Explain what to do in the ESXi CPU slow flow when one ESXi host is busy and the other hosts of its cluster are idle.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['DRS', 'cluster']
+    reads: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+  - id: CPU14
+    page: sg-api-1617 Performance
+    question: Explain what the cause is when many VMs of any cluster wait for CPU, one host is high and other hosts are low.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['DRS', 'rule|affinity|automation|threshold']
+    reads: vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
+  - id: CPU15
+    page: sg-api-1617 Performance
+    question: Explain what to look for when many VMs of any cluster wait for CPU, no host is high and the cluster total is low.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['monster|large VM|wide VM', 'limit']
+    reads: vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
+  - id: CPU16
+    page: sg-api-1617 Performance
+    question: Explain why DRS is read before the monster VMs in the CPU slow flow of any cluster, when a person does one step at a time.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['placement|balance|move', 'change|cost|resiz|size']
+    reads: vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
+  - id: CPU17
+    page: sg-api-1617 Performance
+    question: Explain why a few VMs of any cluster can wait for CPU while the Cluster DRS Score is good.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['average', 'low']
+    reads: vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
+  - id: CPU18
+    page: sg-api-1617 Performance
+    question: Explain what the cause is when the CPU Usage of any resource pool is flat at a round number, its hosts have spare CPU and only its VMs have CPU Ready.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit']
+    reads: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
+  - id: CPU19
+    page: sg-api-1617 Performance
+    question: Explain why the limit is read before the shares in the CPU slow flow of any resource pool, when a person does one step at a time.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit', 'busy|contention']
+    reads: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
+  - id: CPU20
+    page: sg-api-1617 Performance
+    question: Explain why the shares of any resource pool are read before the reservations in its CPU slow flow, when a person does one step at a time.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['most often|common|frequent|likely|often']
+    reads: vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
+  - id: CPU21
+    page: sg-api-1617 Performance
+    question: Explain what it means when the Guest OS CPU queue of any VM is high, one vCPU is busy and the rest are idle.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['parallel|single.thread|one thread|serial', 'not help|no benefit|does not|do not|will not|not (add|the)']
+    reads: guest-os/cpu/guest-os-cpu-queue-high
+  - id: CPU22
+    page: sg-api-1617 Performance
+    question: Explain what to do when the Guest OS CPU queue of any Linux VM is high, every vCPU is busy and Steal Time is above 0.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['host|physical|hypervisor', 'VM CPU slow|vm-cpu-slow|VM flow|Ready']
+    reads: guest-os/cpu/guest-os-cpu-queue-high
+  - id: CPU23
+    page: sg-api-1617 Performance
+    question: Explain why the logs and the vendor KB articles are read after the counters when the Guest OS CPU queue of any VM is high.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['counter', 'low|seldom|rare|only add']
+    reads: guest-os/cpu/guest-os-cpu-queue-high
+  - id: CPU24
+    page: sg-api-1617 Performance
+    question: Explain the level to keep the CPU Thread Utilization of any ESXi host at when its Core Utilization is at 100%.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['80', '90']
+    reads: vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
+  - id: CPU25
+    page: sg-api-1617 Performance
+    question: Explain which counters show whether any ESXi host has CPU headroom for more VMs.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Core Utilization', 'Thread Utilization', 'Ready|contention']
+    reads: vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
+  - id: CPU26
+    page: sg-api-1617 Performance
+    question: Explain why the CPU Thread Utilization target of any cluster is lower than the target of one host.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['\bHA\b|High Availability|host failure|failover']
+    reads: vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
+  - id: CPU27
+    page: sg-api-1617 Performance
+    question: Explain which evidence convinces the owner of any large idle VM to give back vCPUs.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['disparity|imbalance|each vCPU|individual vCPU|per vCPU|how the vCPUs']
+    reads: vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+  - id: CPU28
+    page: sg-api-1617 Performance
+    question: Explain what it means when all vCPUs of any large VM are balanced and low.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['one vCPU|single vCPU|vendor|licen']
+    reads: vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+  - id: CPU29
+    page: sg-api-1617 Performance
+    question: Explain what to verify after any large idle VM is downsized.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['queue']
+    reads: vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+  - id: CPU30
+    page: sg-api-1617 Performance
+    question: Explain when any VM needs more vCPUs.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Run', 'queue', 'contention|Ready']
+    reads: vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
+  - id: CPU31
+    page: sg-api-1617 Performance
+    question: Explain whether to add vCPUs when VM CPU Run of any VM is not near full and its owner asks for more speed.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['speed|frequency|clock', 'keep|not add|no\b|not need|not the|wrong']
+    reads: vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
+  - id: CPU32
+    page: sg-api-1617 Performance
+    question: Explain whether to add vCPUs to any VM that has high CPU Ready and Co-stop.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['co-?schedul|harder|raise|increase|worse']
+    reads: vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
