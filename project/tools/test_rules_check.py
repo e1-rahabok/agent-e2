@@ -274,3 +274,39 @@ class AttributionCheckTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FlowSectionTest(unittest.TestCase):  # T-E2-093b
+    META = {'retriever_guide': 'troubleshooting', 'pillar': ['performance']}
+    TREE = {'retriever_guide': 'decision-tree', 'pillar': ['capacity', 'performance']}
+    CLEAN = '# Flow\n\n## Symptom\n- x\n\n## Flow\n\n## Checks\n\n## Misconceptions\n- y\n'
+
+    def problems(self, meta, body, pending=()):
+        return rules_check.flow_section_problems('x/y', meta, body, pending)
+
+    def test_a_flow_with_the_four_sections_passes(self):
+        self.assertEqual(self.problems(self.META, self.CLEAN), [])
+
+    def test_a_planted_order_rationale_fails(self):
+        self.assertTrue(self.problems(self.META, self.CLEAN + '\n## Order rationale\n- z\n'))
+
+    def test_a_planted_interpretation_fails(self):
+        self.assertTrue(self.problems(self.META, self.CLEAN + '\n## Interpretation\n- z\n'))
+
+    def test_a_decision_tree_with_verdicts_passes(self):
+        self.assertEqual(self.problems(self.TREE, self.CLEAN.replace('## Misconceptions', '## Verdicts\n- v\n\n## Misconceptions')), [])
+
+    def test_a_decision_tree_with_interpretation_fails(self):
+        self.assertTrue(self.problems(self.TREE, self.CLEAN + '\n## Interpretation\n- z\n'))
+
+    def test_a_comparison_file_keeps_its_interpretation(self):
+        meta = {'retriever_guide': 'metric-meaning', 'pillar': ['performance']}
+        self.assertEqual(self.problems(meta, self.CLEAN + '\n## Interpretation\n- z\n'), [])
+
+    def test_another_pillar_is_not_checked(self):
+        meta = {'retriever_guide': 'troubleshooting', 'pillar': ['availability']}
+        self.assertEqual(self.problems(meta, self.CLEAN + '\n## Order rationale\n- z\n'), [])
+
+    def test_a_pending_file_passes_until_it_is_converted(self):
+        self.assertEqual(self.problems(self.META, self.CLEAN + '\n## Order rationale\n- z\n', ['x/y']), [])
+        self.assertTrue(self.problems(self.META, self.CLEAN, ['x/y']))

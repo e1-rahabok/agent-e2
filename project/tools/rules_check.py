@@ -318,6 +318,9 @@ def main():
     check_catalog(allowed, ids, {fm.get('id'): FILE_LINK.sub(r'\1', body) for fm, body in docs.values()}, bad)
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad, flag)
+    for fm, body in docs.values():
+        for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
+            bad(f'{KB}/{fm.get("id")}.md', msg)
     check_flow_map(bad, pdocs)
     check_pillar_maps({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_scope(pdocs, bad)
@@ -1122,6 +1125,27 @@ def check_flows(docs, bad, flag=lambda path, msg: None):
             bad(f'{KB}/{i}.md', msg)
         for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs)), next_step):
             bad(f'{KB}/{i}.md', msg)
+
+
+FLOW_KINDS = ('troubleshooting', 'health-check', 'decision-tree')
+
+
+def flow_section_problems(doc_id, meta, body, pending=()):
+    """R-E2-093: a performance flow file has Symptom, Flow, Checks and Misconceptions, and a decision tree also Verdicts.
+    Order rationale fails; Interpretation fails. A file listed in `pending` (rules_check_values.yaml) is still to be converted
+    and passes; the list fails a file that is already converted. A comparison file is no flow kind and keeps its Interpretation."""
+    if meta.get('retriever_guide') not in FLOW_KINDS or 'performance' not in (meta.get('pillar') or []):
+        return []
+    headings = re.findall(r'^## (.+?)\s*$', body, re.M)
+    old = [h for h in ('Order rationale', 'Interpretation') if h in headings]
+    if doc_id in pending:
+        return [] if old else ['listed in flow_sections_pending but it has neither ## Order rationale nor ## Interpretation: remove it from the list (R-E2-093)']
+    out = []
+    if 'Order rationale' in old:
+        out.append('a flow file has no ## Order rationale: the reason of a step is its Reason: line (R-E2-093)')
+    if 'Interpretation' in old:
+        out.append('a flow file has no ## Interpretation: a decision tree has ## Verdicts, a comparison file is not a flow (R-E2-093)')
+    return out
 
 
 RETURN_LINE = re.compile(r'^Return to the parent flow: \[`([^`]+)`\]', re.M)
