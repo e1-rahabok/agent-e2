@@ -86,7 +86,7 @@ input: [text]
 knowledge:
   - vsphere/technology/storage/concepts/snapshot-impact
   - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
-  - vsphere/technology/cpu/troubleshooting/vm-other-wait-high
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - vsphere/technology/cpu/metrics/virtual-motherboard/other-wait
   - vsphere/technology/cpu/concepts/numa
   - vsphere/tools/esxtop/memory

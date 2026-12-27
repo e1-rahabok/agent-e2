@@ -45,7 +45,7 @@ A, B, C, I, J, L
 
 ## Notes
 - Converted from judged to multiple choice (Q-E2-199 F, 2026-11-14). Dropped from the old key: "consolidation briefly stuns the VM" (no knowledge file states it).
-- 2026-11-15 audit: the knowledge base now names the builds of the accounting issue (other-wait, idle, vm-other-wait-high: ESXi 7.0 Update 2 and later, fixed in 8.0 Update 3j). The stem splits the hosts (fs-02 on 8.0 Update 3j, jump-01 on 8.0 Update 2; ESXi 7.0 U3 is past general support), so A is decided and B stays true. L (the update fixes jump-01's accounting) and M (Contention adds Other Wait only below 1%) added; G and K reworded so hedges sit in wrong options too (truth kept).
+- 2026-11-15 audit: the knowledge base now names the builds of the accounting issue (other-wait, idle, the flow vm-other-wait-high, now phase 3 of vm-cpu-slow: ESXi 7.0 Update 2 and later, fixed in 8.0 Update 3j). The stem splits the hosts (fs-02 on 8.0 Update 3j, jump-01 on 8.0 Update 2; ESXi 7.0 U3 is past general support), so A is decided and B stays true. L (the update fixes jump-01's accounting) and M (Contention adds Other Wait only below 1%) added; G and K reworded so hedges sit in wrong options too (truth kept).
 
 ## Metadata
 ```yaml
@@ -61,12 +61,12 @@ input: [text]
 object: [vm]
 tool: [vcf-operations, vcenter]
 knowledge:
-  - vsphere/technology/cpu/troubleshooting/vm-other-wait-high
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - vsphere/technology/cpu/metrics/virtual-motherboard/other-wait
   - vsphere/technology/storage/concepts/snapshot-impact
   - vsphere/technology/cpu/metrics/virtual-motherboard/idle
   - vsphere/technology/cpu/metrics/virtual-motherboard/contention
-knowledge_main: vsphere/technology/cpu/troubleshooting/vm-other-wait-high
+knowledge_main: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 attachments: []
 origin: synthetic
 source_path: "Synthetic, 2026-11-12"
