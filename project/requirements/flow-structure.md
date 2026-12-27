@@ -896,7 +896,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - When the change is built
 - Then a decision tree [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) answers "should this VM get more vCPUs", next to [`oversized-vm-downsizing`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md): Run against Usage first, then contention, then the Guest OS run queue, ending in add or keep, with the reason
 - And [`vsphere/object-types/vm/vm-capacity`](../../ai-knowledge/vsphere/object-types/vm/vm-capacity.md), section Sizing, links the new tree, as it links the downsizing tree
-- And the interpretation table, the worked example and the misconceptions of the old flow become the file [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../../ai-knowledge/vsphere/technology/cpu/metrics/comparisons/run-vs-used.md), titled "VM CPU Run and Used differ", with no flow chart. The host steps are not copied: it links ESXi CPU slow, step 2 on the host speed
+- And the interpretation table, the worked example and the misconceptions of the old flow become the file [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../../ai-knowledge/vsphere/technology/cpu/metrics/comparisons/run-vs-used.md), titled "VM CPU Run and Used differ", with no flow chart. The host steps are not copied: it links ESXi CPU slow, step 1.2 on the host speed
 - And the file `run-vs-used-gap` is retired, with a line in moved_ids.yaml that sends its id to the comparison file
 - And VM CPU slow step 1.1, ESXi CPU slow, Cluster CPU slow, ESXi slow, Cluster slow, the glossary entry of VM CPU Used, the performance README row, the scope entry and the benchmark question L4-043 name the new files. The question's main file is the new tree, and the comparison file is a needed file
 - And R-E2-062's line that symptom sub-flows keep their names no longer names `run-vs-used-gap` or `vm-other-wait-high`
@@ -1002,7 +1002,7 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the reading plan reads the main flow whole. For any other flow it gives the best sections within 400 tokens (`plan_section_tokens`), and always at least one whole section. R-E2-093 removed Order rationale and Interpretation, so the best section is often all of Checks. On the first batch of R-E2-094, ESXi Memory slow went from 259 to 1,307 tokens in a reading set, and one needed file fell out of the 32,000-token budget: 998 of 1,044 needed files found, against 999 before. Checks holds many steps, and a question matches only some of them.
+Why: the reading plan reads the main flow whole. For any other flow it gives the best sections within 400 tokens (`plan_section_tokens`), and always at least one whole section. The clean-up of the flow sections removed Order rationale and Interpretation, so the best section is often all of Checks. On the first batch of that clean-up, ESXi Memory slow went from 259 to 1,307 tokens in a reading set, and one needed file fell out of the 32,000-token budget: 998 of 1,044 needed files found, against 999 before. Checks holds many steps, and a question matches only some of them.
 
 Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pull request 733).
 
@@ -1021,3 +1021,32 @@ Test scenarios:
 - T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. After: at least 999 of 1,044 needed files, at least 255 of 291 questions complete, reading set recall at least 96%, and no main file missing. The batch-1 branch run against the fixed plan gives the same or better.
 - T-E2-097c (anywhere, automated): the tokens of Checks given for ESXi Memory slow as a non-main flow, before and after.
 - T-E2-097d (anywhere, manual by QA): QA reads the output for three questions and finds the right steps with their phase headings.
+
+### R-E2-096 Code runs the steps of a flow, and the model decides what code cannot
+
+Milestone: M4.
+
+Why: the instruction to go through the steps asks the model to do it and checks its work. It becomes certain only when code runs them (Q-E2-166). A model that reads a long flow whole can skip a step, and a small local model more often. The author asked for it on 2026-12-27. It is generic code: it reads any flow in the dotted form, so it waits for no flow clean-up. A back and forth costs a model call each time, so the design keeps the calls few and the requirement measures the time.
+
+Source: DESIGN-2; Q-E2-166; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flow-executor.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flow-executor.md): "build it. It's a generic code that does not need to wait until every flow is defined right?"
+
+- Given a question for which the plan chose a troubleshooting flow in the dotted form
+- When Agent E2 answers
+- Then code goes through the phases of the flow in order, with [flow_executor.py](../../harness/flow_executor.py) reading the steps, and no phase starts before the one before it is decided
+- And a step that has a `steps` entry with a catalog row, and whose value the case holds, is decided by code with the harness calculators. It makes no model call. The model never sees the number compared with a limit typed in a prompt
+- And the steps of one phase go to the model in one call, with the results of the code steps of that phase as facts. A follow-up step (2.2.1) is asked only when its parent step holds
+- And a step whose value the case lacks is not guessed: in a conversation the agent asks once, and in a single answer the model states both branches and what to read, as Q-E2-166 says
+- And a step with no `steps` entry is a step for the model, with its text and the metric files it names. A flow with no steps data at all runs as one phase for the model, which is today's behaviour with R-E2-085's instruction
+- And the model's last call writes the answer from the trace of the decided steps. The trace names each step, who decided it (code or model), the value and the result, and it is kept with the answer
+- And `flow_executor: false` in `service_config.yaml` turns the executor off and leaves R-E2-085 in force. `flow_executor` and `flow_steps` are never both used on one answer
+- And the answer shows no step work to the reader, and a multiple choice question does not change
+- And the number of model calls for a flow is the number of phases that hold a model step, plus one for the answer. It is never one call for each step
+- And the code does not edit a flow, a catalog row or generated code, and weakens no test
+
+Test scenarios:
+- T-E2-096a (anywhere, automated by [test_flow_executor.py](../../harness/test_flow_executor.py)): with a fake model, a flow of three phases runs in order, a code step makes no model call, the steps of one phase go in one call, and a follow-up is skipped when its parent does not hold.
+- T-E2-096b (anywhere, automated): a missing value ends the phase with the two-branch statement in a single answer, and with one question in a conversation.
+- T-E2-096c (anywhere, automated): `flow_executor: false` gives the messages of R-E2-085, and the two never run together.
+- T-E2-096d (anywhere, automated by [flow_steps_check.py](../../benchmark/runner/flow_steps_check.py), with the gateway key, spending limit US$5): the made-up flows of three, five and seven parts, executor on against R-E2-085 alone. Right answers are not fewer.
+- T-E2-096e (anywhere, automated, with the gateway key, spending limit US$5): the answer set questions that read a flow, three runs each, executor on and off, on the shipped model. The report holds the median time of an answer, the median number of model calls, and the credit. The executor stays on only when the credit is not lower and the median time is at most 1.5 times the time with it off. When the time is above the limit, the builder stops and reports to the architect, and the author decides.
+- T-E2-096f (anywhere, manual by QA): QA reads the trace of three answers and finds each step with who decided it and its value, and finds no typed number.
