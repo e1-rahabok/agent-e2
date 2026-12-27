@@ -965,6 +965,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - And each batch has its own pull request, and the pull request lists, per file, each removed line as kept in Checks, moved with a link, or dropped with its reason
 - And a file-reading check runs before and after each batch on the same set: for every file of the batch, at least 3 questions that need that file (the answer-set questions that name it, then new ones in [`screen_answer_check.yaml`](../../benchmark/runner/screen_answer_check.yaml) for the rest, with neighbours that must not change), answered by the real model through `screen_answer_check.py`. A question that was right before and wrong after stops the batch, and the answers are read and quoted in the pull request
 - And `retrieval_check.py`, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, and no question with its main file missing. The count of needed files found, not its rounded percentage, is the figure: it is not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%)
+- And when a ruling of the author changes a question's needed files, the change is made before the before run and the after run alike, and the pull request names it and prints both counts on the changed list. Question 0353 no longer lists `can-cluster-take-more-vms`, since that tree does not cover capacity after a host failure (the author, 2026-12-27, in the workspace's [2026-12-27-capacity-after-a-host-failure.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-capacity-after-a-host-failure.md))
 - And the size of each converted file in tokens is not higher after than before
 - And before the first batch, the isvara export is read for any use of Interpretation, Order rationale or Misconceptions of a flow, and the result stands in the pull request
 - And the Misconceptions lines of the files with `up_front` follow R-E2-093
@@ -1060,3 +1061,23 @@ Test scenarios:
 - T-E2-096f (anywhere, manual by QA): QA reads the trace of three answers and finds each step with who decided it and its value, and finds no typed number.
 
 Spending: the two runs together stay below US$6, under the US$10 that needs the author's go.
+
+
+### R-E2-100 A health check chart names a thing once, and its link boxes are not steps
+
+Milestone: M4.
+
+Why: the VM health check drew an arrow labelled "performance" from step 2 to a box "VM: performance health check", so the word stood twice. The box sat beside steps 3 to 5 and read as a sixth step.
+
+Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-health-check-chart-duplicate-label.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-health-check-chart-duplicate-label.md): "Does it make sense? You duplicate performance 2x" and "fix it. Also review all other object types".
+
+- Given the five-step health check chart of an object (VM, ESXi host, cluster)
+- When its Mermaid chart is read
+- Then no arrow carries a label, and every arrow is solid (R-E2-067)
+- And a box that opens another flow is in the class `detail` (dashed border, grey fill), starts with "Details:" or, for a hand-over to another object, "Next object:", and has no arrow out
+- And the five steps are the only boxes in the sequence
+- And the performance health charts of the other seven objects keep the condition on the arrow that opens the slow flow: the label is a condition there, and the box has another name
+
+Test scenarios:
+- T-E2-100a (anywhere, automated, written in project/tools/test_health_chart.py and run by the rules check): the check fails a label, a dotted arrow, an arrow out of a link box, a link box outside the class and one without the prefix.
+- T-E2-100b (anywhere, manual by QA): QA opens the three charts on GitHub and finds each link box apart from the steps.
