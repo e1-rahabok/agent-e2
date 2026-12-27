@@ -15,16 +15,14 @@ flowchart TD
 
 ## Checks, in order
 1. <Metric, KPI or model> (<object>). <Threshold, with source> → step 2. Otherwise → no: <reason>.
+   - Reason: <what this step rules out, and why it stands first>.
 2. <Next check> (<object>). <Band> → <answer>.
 
-## Order rationale
-- <Reason for each step's position: what an earlier step rules out.>
-
-## Interpretation
-- <Where the tree stopped> → <what the answer means and what to do>.
+## Verdicts
+- <Where the tree stopped> → <the choice to act on and what limits it>. A line here holds the choice the tree ends in, and does not repeat a step.
 
 ## Misconceptions
-- Wrong conclusion → correct conclusion.
+- Wrong choice of step or reading of the tree → correct choice. A line about one metric goes in that metric's file.
 
 ## Metadata
 ```yaml
