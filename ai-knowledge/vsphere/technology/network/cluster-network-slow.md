@@ -81,7 +81,7 @@ Do this phase only when What the affected hosts share shows the hosts of one rac
 
 3.1 Physical switches (ClusterComputeResource).
    - Read the TCP retransmits of the hosts and of the Guest OS. Ask the network team for the discard counters of the switch.
-   - If the counters of the hosts are clean and there are TCP retransmits, a physical switch loses the packets.
+   - If the counters of the hosts are clean, the VMs have no transmit drops and no receive drops, and there are TCP retransmits, a physical switch loses the packets.
    - Reason: no vSphere counter shows a congested top-of-rack switch. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
    - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
    - If the hosts of the cluster are in different racks, their traffic goes through more switches.

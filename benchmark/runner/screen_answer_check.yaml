@@ -1184,7 +1184,7 @@ asks:
     reads: vsphere/technology/network/cluster-network-slow
   - id: NET12
     page: SG-S-01 Performance
-    question: In general, no host of a cluster drops packets but the Guest OS shows TCP retransmits. Where are the packets lost?
+    question: In general, no host and no VM of a cluster drops packets, transmit or receive, but the Guest OS shows TCP retransmits. Where are the packets lost?
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['physical switch|top-of-rack|physical network']
