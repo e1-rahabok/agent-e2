@@ -182,7 +182,7 @@ The agent plans in code, from what the knowledge base records about itself ([`ha
 | The other object's meaning of a label | `same_name` files of every named file are tier 4 | Same-name reminder |
 | The mechanism behind a metric | `internal_derive` closure | The model's `follow_links` |
 | Exact values | Computed facts from the catalog and the calculator | `catalog` and `calculate` calls |
-| Order of checks | The flow file read whole (tier 1); the flow executor takes the branch when the caller asks for it | `flow` tool; the model took the branch |
+| Order of checks | The flow file read whole; the flow executor when asked for | `flow` tool; the model took the branch |
 | One question, one path | Deterministic plan | Lookups chosen per run |
 | Budget | Reading set 32K; context window 128K (`context_window`; a prompt above it is flagged, `context_over`); at most 4 model calls (case, answer, gap, repair) plus consensus samples | 8 tool calls, 12K tokens of tool output |
 
