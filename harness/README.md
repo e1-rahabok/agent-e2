@@ -73,7 +73,7 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 The six stages of `expert_agent.py`, one file each: 1 understand, `case_reading.py`; 2 plan, `reading_plan.py`; 3 compute, `computed_facts.py`; 4 ask, `user_clarification.py`; 5 answer, `answer_writing.py`; 6 check, `answer_followup.py`.
 - The calculator modules (`caller_facts.py`, `counter_calculator.py`, `kpi_calculator.py`, `band_calculator.py`, `arithmetic_calculator.py`, `capacity_calculator.py`) import no agent, no model client and no service: a program with its own agent takes them alone.
 - The benchmark references `baseline` (the model alone) and `web` (the model alone with web search) are in [`benchmark/runner/reference_modes.py`](../benchmark/runner/reference_modes.py): no file in `harness/` imports a benchmark file.
-- Tests: `python3 -m unittest harness/test_harness.py` runs `test_catalog_database.py`, `test_calculators.py`, `test_flow_executor.py`, `test_model_client.py`, `test_expert_agent.py` and `test_answer_service.py`; `test_support.py` holds what they share. Each file runs alone.
+- Tests: `python3 -m unittest harness/test_harness.py` runs `test_catalog_database.py`, `test_calculators.py`, `test_flow_executor.py`, `test_reading_plan_checks.py`, `test_model_client.py`, `test_expert_agent.py` and `test_answer_service.py`; `test_support.py` holds what they share. Each file runs alone.
 
 ## 5. Tools
 The agent's code calls them; the model calls none (`AGENT.md`, section 1).

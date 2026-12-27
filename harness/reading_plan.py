@@ -20,6 +20,8 @@ import re
 import catalog_database
 import user_terms
 import answer_check
+import flow_executor
+from knowledge_search import tokens
 
 OBJECT_WORDS = (
     ('VirtualMachine', r'\b(vms?|virtual machines?|vcpus?|vmdks?|vnics?)\b'),
@@ -260,6 +262,12 @@ def _search(retriever, query, k):
     return [h for h in wide if not h['id'].endswith(PERFORMANCE_HEALTH)][:k]
 
 
+class Tiers(dict):
+    """The tiers of a plan. by_words: the files that a search of the question's own words found (flow, named, search, claims, search_rest
+    and the second hits of the claim searches). A file only reached through a link is not in it (R-E2-097)."""
+    by_words = frozenset()
+
+
 def plan(retriever, question, cfg, case=None):
     """Ordered tiers of file ids for one question. case: the model's reading (case_reading.py, stage 1) or None.
     Returns (tiers, matched term rows, search hits)."""
@@ -269,7 +277,7 @@ def plan(retriever, question, cfg, case=None):
         matched += user_terms.case_labels(case, matched)   # a product label the case read from a screenshot (Q-E2-208)
     hits = _search(retriever, user_terms.query(search_text(question), matched), cfg.get('search_k', 6))
     top = [h['id'] for h in hits]
-    tiers = {'flow': [], 'named': [], 'search': top[:3], 'mechanism': [], 'claims': [], 'search_rest': top[3:], 'more': []}
+    tiers = Tiers({'flow': [], 'named': [], 'search': top[:3], 'mechanism': [], 'claims': [], 'search_rest': top[3:], 'more': []})
     kind = (case or {}).get('kind')
     flow_kind = kind if kind in FLOW_KINDS else None
     if not flow_kind and kind in (None, ''):
@@ -303,6 +311,7 @@ def plan(retriever, question, cfg, case=None):
         if cfg.get('plan_related_back'):
             tiers['more'] += [x['id'] for x in retriever.backlinks(h, 'related')][:cfg.get('plan_related_back')]
     tiers['more'] = second + tiers['more']
+    tiers.by_words = frozenset(tiers['flow'] + tiers['named'] + tiers['search'] + tiers['claims'] + tiers['search_rest'] + second)
     return tiers, matched, hits
 
 
@@ -315,8 +324,61 @@ def sections_of(retriever, doc_id, query, cap):
     return _sections(retriever, doc_id, retriever.bm25.scores(query), cap)
 
 
-def _sections(retriever, doc_id, scores, cap):
-    """The best sections of one file for the question, in file order, within cap tokens (at least the best one)."""
+def _checks_steps(retriever, doc, text, query, cap):
+    """The first line of a Checks section and the steps that match the query best, in file order, within cap tokens (R-E2-097).
+    A kept step keeps its phase heading and its whole text; a follow-up (2.2.1) keeps the line of its parent step (2.2).
+    At least one step is kept. None when the flow cannot be split into steps: the section is then given as it is."""
+    steps = flow_executor.steps_of(doc)
+    if not steps:
+        return None
+    lines = text.split('\n')
+    intro = next((l for l in lines[1:] if l.strip() and not l.startswith('#') and not flow_executor.DOTTED_LINE.match(l) and not flow_executor.STEP_LINE.match(l.strip())), '')
+    if intro and text.index(intro) > min((text.find(f'\n{k}') for k, _ in steps if text.find(f'\n{k}') >= 0), default=len(text)):
+        intro = ''   # a line after the first step belongs to that step
+    phase = {num: f'### {num}. {name}' + (f'\n{rest}' if rest else '') for num, name, rest in flow_executor.phases_of(doc)}
+    asked, idf = set(tokens(query)), retriever.bm25.idf
+    own = {k: t for k, t in steps}
+
+    def line(key, body):
+        return f'{key} {body}' if '.' in key else f'{key}. {body}'
+
+    def score(text):
+        return sum(idf.get(w, 0.0) for w in set(tokens(text)) & asked)
+
+    ranked = sorted(range(len(steps)), key=lambda n: (-score(steps[n][1]), n))   # the same question gives the same steps
+    keep, used = [], _tok(f'{lines[0]}\n{intro}')
+    seen_phase, seen_parent = set(), set()
+    for n in ranked:
+        key, body = steps[n]
+        head = phase.get(key.split('.')[0]) if '.' in key else None
+        parent = flow_executor.parent_of(key)
+        extra = [x for x in (head if head not in seen_phase else None,
+                             f'{parent} {own[parent].split(chr(10))[0]}' if parent in own and parent not in seen_parent else None) if x]
+        t = _tok('\n'.join(extra + [line(key, body)]))
+        if keep and (used + t > cap or not score(body)):   # only a step that matches, and the first one in any case
+            continue
+        keep.append(n)
+        used += t
+        seen_phase.add(head)
+        seen_parent.add(parent)
+    out, shown_phase, shown_parent = [lines[0]] + ([intro] if intro else []), set(), set()
+    for n in sorted(keep):
+        key, body = steps[n]
+        head = phase.get(key.split('.')[0]) if '.' in key else None
+        if head and head not in shown_phase:
+            out += ['', head]
+            shown_phase.add(head)
+        parent = flow_executor.parent_of(key)
+        if parent in own and parent not in shown_parent and not any(steps[m][0] == parent for m in keep):
+            shown_parent.add(parent)
+            out.append(f'{parent} {own[parent].split(chr(10))[0]}')
+        out += ['', line(key, body)]
+    return '\n'.join(out)
+
+
+def _sections(retriever, doc_id, scores, cap, query=None):
+    """The best sections of one file for the question, in file order, within cap tokens (at least the best one).
+    A Checks section of a flow that is longer than cap gives its matching steps (R-E2-097); query is the question they are matched to."""
     idx = [n for n, c in enumerate(retriever.chunks) if c.doc.id == doc_id]
     best = sorted(idx, key=lambda n: -scores[n])
     keep, used = [], 0
@@ -327,15 +389,22 @@ def _sections(retriever, doc_id, scores, cap):
         keep.append(n)
         used += t
     d = retriever.docs[doc_id]
-    body = '\n\n'.join(d.sections[idx.index(n)][1] for n in sorted(keep))
-    return f'### {d.title} (sections)\nid: {d.id} | status: {d.status}\n{body}'
+    body = []
+    for n in sorted(keep):
+        head, text = d.sections[idx.index(n)]
+        if query is not None and flow_executor.is_flow(d) and head.lower().startswith('checks') and _tok(text) > cap:
+            text = _checks_steps(retriever, d, text, query, cap) or text
+        body.append(text)
+    return f'### {d.title} (sections)\nid: {d.id} | status: {d.status}\n' + '\n\n'.join(body)
 
 
 def reading_set(retriever, question, cfg, budget=None, case=None, first_file=None):
     """The reading set: (text, ids used in order, search hits, tier of each id). first_file: a knowledge file the caller
     names (isvara.io's open article, R-E2-022); it is read whole and comes first."""
     tiers, matched, hits = plan(retriever, question, cfg, case)
+    by_words = set(getattr(tiers, 'by_words', ()))
     if first_file in retriever.docs:
+        by_words.add(first_file)
         tiers = {**tiers, 'flow': [first_file] + [i for i in tiers.get('flow', []) if i != first_file]}
         for t in ORDER[1:]:
             tiers[t] = [i for i in tiers.get(t, []) if i != first_file]
@@ -365,7 +434,8 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
         d = retriever.docs[i]
         block = f'### {d.title}\nid: {d.id} | status: {d.status}\n{d.body}'
         if cap and (i not in whole or _tok(block) > budget):
-            block = _sections(retriever, i, scores, min(cap, budget) if i not in whole else budget)
+            block = _sections(retriever, i, scores, min(cap, budget) if i not in whole else budget,
+                              question if i not in by_words else None)   # a file that only a link reached gives matching steps (R-E2-097)
         if _tok(block) > budget:
             block = block[:budget * 4]
         parts.append(block)
