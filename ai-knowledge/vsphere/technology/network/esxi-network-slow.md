@@ -9,6 +9,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Dropped packets, error packets and throughput of each vmnic"]
   end
@@ -26,8 +27,9 @@ flowchart TD
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34
   S11 -->|errors or drops| Link
   S11 -->|errors, drops, or near link speed| Load
-  S32 -->|several hosts| TC["Cluster Network slow"]
+  S32 -->|several hosts| TC(["Next object: Cluster Network slow"])
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
+  class TC detail
 ```
 
 ## Checks

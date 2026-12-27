@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Bad network packets and throughput per host"]
     S12["1.2 What the affected hosts share"]
@@ -23,10 +24,11 @@ flowchart TD
     S31["3.1 Physical switches"]
   end
   S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31
-  S12 -->|one host| TE["ESXi Network slow"]
+  S12 -->|one host| TE(["Next object: ESXi Network slow"])
   S12 -->|no pattern| Cause
   S12 -->|hosts of one rack, or no pattern| Physical
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
+  class TE detail
 ```
 
 ## Checks
