@@ -38,7 +38,7 @@ A, C, D, E, F, I
 - Public source: Performance Best Practices for VMware vSphere 9.1 (revision 20260624), ESX CPU Considerations: PCPU 80% reasonable ceiling, 90% warning, organizations set their own target. Cluster Resources Percentage Admission Control, vSphere 9.1 (TechDocs, page updated 2026-11-09): failover capacity is computed from reservations plus overhead. vSphere HA "Performance degradation VMs tolerate" default 100%.
 - The arithmetic 4 x 72 / 3 = 96% follows from the prompt; the vendor levels (80, 90) are exceeded.
 - Debatable risk: moderate. Whether to add a host, cut load or accept degradation is a business decision, so the key does not require "add a host": it requires the post-failure figure and the reason the host checks and HA stay silent. Hyper-Threading is off in the prompt to keep Core Utilization equal to the share of cores in use.
-- Rests on: esxi-health-check (green with high utilization is a capacity question; step 4 hands over to the cluster) and the vendor facts above.
+- Rests on: esxi-health-check (green with high utilization is a capacity question; step 4 hands over to the cluster), the Close for Business model (option I: its Logic section summarizes each of the 3 scores by its worst end over the window) and the vendor facts above.
 - Synthetic, 2026-11-13, for the coverage gap (project/plan.md).
 - 2026-11-15 audit: the stem line "The ESXi health check of each host reads: no contention, high utilization" removed (it interpreted the values). Dropped as copies of facts other questions keep: old D and G (HA admission control counts reservations, not usage: 0290, 0355), old F (busy hosts are not a defect: 0019, 0431), old H (HA admission refuses at a usage level: 0233) and old J (the degradation warning blocks power-ons: 0240). Letters: A, B, C unchanged; D dropped; E -> D; F, G, H dropped; I -> E; J dropped; K -> F; L -> G; M -> H; N -> I.
 - 2026-12-27: can-cluster-take-more-vms left the needed files. The author ruled that it does not cover capacity after a host failure.
@@ -61,6 +61,7 @@ knowledge:
   - vsphere/object-types/cluster/cluster-health-check
   - vsphere/object-types/cluster/concepts/admission-control-and-cluster-state
   - vsphere/tools/esxtop/cpu
+  - vsphere/object-types/cluster/models/close-for-business
   - vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
 knowledge_main: vsphere/object-types/esxi/esxi-health-check
 attachments: []
