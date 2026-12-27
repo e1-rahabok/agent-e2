@@ -938,7 +938,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - Given the templates for a troubleshooting flow, a performance health check, a health check and a decision tree, and [`writing.md`](../knowledge-rules/writing.md) and [`flows.md`](../knowledge-rules/flows.md)
 - When the change is built
 - Then a flow has Symptom (or Question), Flow, Checks and Misconceptions, then Metadata
-- And the reason of a step is a line `Reason:` in the step
+- And a step holds what to do and what to compare, with no `Reason:` line (R-E2-101 replaces the rule that put the reason in the step)
 - And a decision tree keeps one section named Verdicts, in place of Interpretation, where the section holds the choice that the tree ends in and no line repeats a step. A comparison file (the file that R-E2-091 makes from `run-vs-used-gap`) is not a flow and keeps its interpretation table under its own heading
 - And Misconceptions keep the lines about the choice of steps. A line about one metric moves to that metric's file. When that line carries an `up_front` marker, the marker moves with it in the same change, and the old file loses the `up_front` key; a line that stays keeps its marker
 - And an Interpretation that holds actions (the list in `vm-memory-slow`) moves its actions into the step that they follow, as lines of that step
@@ -1089,3 +1089,26 @@ Test scenarios:
 - T-E2-100b (anywhere, manual by QA): QA opens the three charts on GitHub and finds each link box apart from the steps.
 - T-E2-100c (anywhere, automated, in project/tools/test_health_chart.py and run by the rules check): over every flow file listed by `flow_files.py`, the check fails a link box outside the class `detail`, one without the prefix, one with an arrow out or a step number, two arrows of one step with the same label, and an arrow label equal to a box text. It fails on main for the VM CPU slow chart before the fix.
 - T-E2-100d (anywhere, manual by QA): for each batch, QA opens every changed chart rendered, lists its box labels and finds no repeated label and every link box apart from the steps.
+
+### R-E2-101 A flow says what to do; theory lives in the knowledge files
+
+Milestone: M4.
+
+Why: the flow is read by Agent E2 to run the steps. A Reason line or an example inside a step is theory, and theory belongs in the knowledge file the step links: a second statement can go stale, and the flow grows.
+
+Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flows-say-do-this.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flows-say-do-this.md): "Why do we need an explanation in a flow? Shouldn't the flow document be about "do this", and not explaining the theory or knowledge? The document is for Agent E2, not human. Explanation also belongs in the knowledge, not tasks." and "No need. Build it. This is a simple fix."
+
+- Given the performance flow files listed by [`project/tools/flow_files.py`](../tools/flow_files.py)
+- When the change is built
+- Then no step of Checks holds a line that starts with `Reason:` or `Example:`
+- And each removed line is kept in the knowledge file the step links (the metric or concept file) when that file does not say it, moved with the line's link, or dropped with its reason, as in R-E2-092; the pull request lists each
+- And the conditions, comparisons, actions and links of every step stay as they are
+- And the lines that say a thing is not a step here, such as the Latency Sensitivity line of VM CPU slow, stay until the author decides where the pointer goes (a Misconceptions line, none, or a section); they are not removed by this requirement
+- And the changes are made in the batches of R-E2-094 (CPU, memory, storage, network, objects), each with the retrieval check before and after on the same method, at least the numbers of the before run, and the file-reading check that R-E2-094 already asks for; the author waived any further test of the rule (2026-12-27: "No need. Build it.")
+- And `rules_check.py` fails a performance flow with a `Reason:` or `Example:` line in Checks, except the flows of a pending list that each batch shortens
+
+Test scenarios:
+- T-E2-101a (anywhere, automated by the rules check, with a unit test in project/tools): a planted flow with a `Reason:` line fails, and one with an `Example:` line fails; a flow with neither passes. Flows not yet converted are named in a pending list, as `flow_sections_pending` does, and the list loses the flows of each batch; a flow outside the list with such a line fails.
+- T-E2-101b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after each batch, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
+- T-E2-101c (anywhere, manual by QA): QA reads each changed flow, finds each removed line in the pull request's list with its place or reason, and finds no step that lost a condition or an action.
+
