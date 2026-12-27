@@ -84,9 +84,6 @@ metric_comma_pending:
 reason_lines_pending:
   - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - guest-os/memory/guest-os-memory-pressure
-  - vsphere/technology/network/cluster-network-slow
-  - vsphere/technology/network/esxi-network-slow
-  - vsphere/technology/network/vm-network-slow
   - vsphere/object-types/cluster/cluster-health-check
   - vsphere/object-types/cluster/cluster-performance-health-check
   - vsphere/object-types/cluster/cluster-slow

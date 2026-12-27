@@ -6,6 +6,7 @@
 - Host value is about the sum of vmnic instances.
 - Relevance for operations: alerting and performance troubleshooting: transmit drops on the vmnics drive the ESXi physical network dropped packets alert ([`vsphere/object-types/esxi/esxi-alerts`](../../../../object-types/esxi/esxi-alerts.md)); any drop pattern goes to the network team.
 - On IP storage (NFS, iSCSI, vSAN) the sender waits before it sends a lost packet again, so the IO that lost it is slow, and a small loss costs much more than its share. See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../../../storage/concepts/ip-storage-network-accounting.md).
+- The host uses CPU to process packets. A host that is short of CPU drops or delays packets while the link has room.
 
 ## Observations
 - Transmit: 319 hosts over 3 months: minimal. One host had 362 dropped transmit packets (average 0.6 Gbps, peak 8.38 Gbps). 99th percentile: 0.

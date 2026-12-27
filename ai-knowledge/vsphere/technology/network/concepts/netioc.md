@@ -15,6 +15,7 @@
 - User-defined resource pools are also possible.
 - Each resource pool is associated with a portgroup.
 - Effect: guarantees bandwidth for specific needs, and stops one resource pool from affecting the others.
+- vMotion tries to use all the bandwidth that it finds. A host that enters maintenance mode starts many vMotions at the same time, so such a burst can starve other traffic types that share the adapters.
 
 ## Version
 - NetIOC version 3 (NetIOCv3), introduced in vSphere 6.0, allocates bandwidth at the level of the whole distributed switch. NetIOCv2 allocated at the physical adapter level.

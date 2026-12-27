@@ -13,7 +13,7 @@ flowchart TD
     S11["1.1 Transmit drops, receive drops and throughput"]
   end
   subgraph Receive["2. Receive drops"]
-    S21["2.1 Reason from rxSummary"]
+    S21["2.1 Cause from rxSummary"]
     S22["2.2 Consumption: high packet rate VM"]
     S23["2.3 CPU: the vCPU that drains the ring"]
     S24["2.4 Configuration: ring size and RSS"]
@@ -24,7 +24,7 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S31 ~~~ S32
   S11 -->|receive drops| Receive
-  S11 -->|transmit drops| S111["1.1.1 Reason of the transmit drop"]
+  S11 -->|transmit drops| S111["1.1.1 Cause of the transmit drop"]
   S11 -->|transmit drops, or no drops| Path
   S32 -->|errors, drops or a full vmnic| TE(["Next object: ESXi Network slow"])
   S32 -->|clean, with room| S321["3.2.1 Latency without drops"]
@@ -38,9 +38,9 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 3.2.1 follows 
 ### 1. Problem
 
 1.1 Drops and throughput of each vNIC (VirtualMachine).
-   - Read the transmit drops and the receive drops apart. Reason: they have different causes and owners.
+   - Read the transmit drops and the receive drops apart.
    - Read the transmit drops in VM Network Packets Dropped. The limit is the row `VirtualMachine/Network Dropped Tx`, which the KPI also uses.
-   - Read the receive drops in VM Network Packets Dropped. They have no row. Reason: the KPI leaves them out, because they give too many false positives.
+   - Read the receive drops in VM Network Packets Dropped. They have no row.
    - Read the data rate in VM Network Throughput. See [`vsphere/technology/network/metrics/virtual-motherboard/throughput`](metrics/virtual-motherboard/throughput.md).
    - If there are transmit drops, → step 1.1.1 and → phase 3.
    - If there are receive drops, read the port statistics of the vNIC port. See [`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](metrics/virtual-motherboard/packets-dropped.md).
@@ -50,7 +50,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 3.2.1 follows 
    - If droppedRx is above 0 (example: 2,620), the receive drops are confirmed. → phase 2.
    - If there are no transmit drops and no receive drops, and the VM is still slow, → phase 3.
 
-1.1.1 Reason of the transmit drop (HostSystem).
+1.1.1 Cause of the transmit drop (HostSystem).
    - Do this step only when Drops and throughput of each vNIC shows transmit drops.
    - Run `pktcap-uw --capture Drop` on the host. It shows where the packet was dropped and the reason: a firewall rule, a VLAN mismatch, a checksum fault or the physical adapter. vCenter counts the drop and does not give the reason.
    - If a Distributed Firewall rule rejected the traffic, the drops of the VM increase and the network has no fault. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Drop by an NSX Distributed Firewall rule. If the rule works as intended, no action is necessary.
@@ -59,7 +59,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 3.2.1 follows 
 ### 2. Receive drops
 Do this phase only when Drops and throughput of each vNIC shows receive drops. Do all the steps, also when one of them finds a cause.
 
-2.1 Reason, from the vmxnet3 receive queue summary (VirtualMachine).
+2.1 Cause, from the vmxnet3 receive queue summary (VirtualMachine).
    - Read the receive queue summary of the vNIC port.
    ```text
    vsish -e get /net/portsets/DvsPortset-0/ports/<port>/vmxnet3/rxSummary
@@ -68,7 +68,7 @@ Do this phase only when Drops and throughput of each vNIC shows receive drops. D
    - Read "# of times the 1st ring is full" (example: 354).
    - Read "1st ring size" and "2nd ring size" (example: 512 each).
    - Read the other reasons: fail to map, rx queue stopped, copy failures, large headers, MTU exceeded. If they are 0, they are not the reason.
-   - Do this step before you change anything. Reason: only this summary tells a full ring from the other causes.
+   - Do this step before you change anything.
 
 2.2 Consumption (VirtualMachine).
    - Find out if the VM is a network VM (firewall, router), or a VM that expects high packet rates. See [`vsphere/technology/network/metrics/virtual-motherboard/packets`](metrics/virtual-motherboard/packets.md).

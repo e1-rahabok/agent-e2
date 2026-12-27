@@ -14,6 +14,7 @@
 - MTU mismatch hurts performance.
 - Jumbo frames: on the right networks, end to end. For segments outside your control, detect changes with a discovery protocol (CDP or LLDP).
 - Security policy: Forged Transmits, Promiscuous Mode and MAC Address Changes set to Reject.
+- A VLAN that is missing on one trunk port stops only the traffic that uses that uplink, so the loss looks random.
 
 ## MTU test with vmkping
 - Test the path MTU of a VMkernel port from the host with `vmkping -I <vmk> -d -s <size> <target IP>` (Broadcom KB 344313).
