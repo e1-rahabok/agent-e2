@@ -77,7 +77,9 @@ class VbsStepTest(unittest.TestCase):
 
     def test_a_step_in_another_phase_fails(self):
         number, step = self.step()
-        moved = self.vm.replace(step, '').replace('\n## Order rationale', '\n' + step.replace(number, '4.4', 1) + '\n## Order rationale')
+        moved = self.vm.replace(step, '')
+        end = re.search(r'\n## Checks.*?(\n## )', moved, re.S).start(1)  # the section after Checks
+        moved = moved[:end] + '\n' + step.replace(number, '4.4', 1) + moved[end:]
         self.assertIn('not in the parallel group', ' '.join(problems(moved, self.windows)))
 
     def test_a_step_outside_the_chart_or_the_data_fails(self):

@@ -13,21 +13,15 @@ flowchart TD
 ```
 
 ## Checks, in order
-Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)). Cost, value and sustainability are not part of a health check.
+Order: availability first, because a system that is down has no performance problem; then performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)). Cost, value and sustainability are not part of a health check.
 1. Availability. <What is checked; read it in the object's availability file.> → step 2.
 2. Performance: <KPI> (<object>). Green → step 3. Otherwise → `<troubleshooting id>`.
 3. Security and compliance. <What is checked, or: future, after 1.0.> → step 4.
 4. Capacity: <model> (<object>). <Band, with source; read it in the object's capacity file.> → step 5.
 5. Configuration: `<configuration review id>`. The minor items the first four checks do not cover; also read it when an earlier step failed.
 
-## Order rationale
-- Availability first: a system that is down has no performance problem. Then performance, then security and compliance, then capacity, then configuration.
-
-## Interpretation
-- Present health and future health are read separately, never as one score.
-
 ## Misconceptions
-- Wrong conclusion → correct conclusion.
+- Wrong choice of step or reading of the check → correct choice. Present health and future health are read separately, never as one score.
 
 ## Metadata
 ```yaml

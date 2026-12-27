@@ -76,14 +76,8 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.4 Known bugs (<object>).
    - Search the Broadcom knowledge base for performance bugs of <versions>.
 
-## Order rationale
-- <Reason for each phase's position.>
-
-## Interpretation
-- Report the problem first, then the early signs, the settings, then the tasks, events, logs and known bugs.
-
 ## Misconceptions
-- Wrong conclusion → correct conclusion.
+- Wrong choice of step or reading of the check → correct choice. Only a line that fixes a wrong step choice in this check.
 
 ## Metadata
 ```yaml
