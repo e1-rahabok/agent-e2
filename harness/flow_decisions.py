@@ -103,9 +103,11 @@ def decide_by_code(entry, title, case, cat):
             in_row = v if unit == row['unit'] else arithmetic_calculator.Evaluator().convert(v, unit, row['unit'])
         except (arithmetic_calculator.CalcError, KeyError, TypeError):
             return None
-        found.append((f"{v:g}{'' if unit == '%' else ' '}{unit}", *row['holds'](in_row)))
+        found.append((f"{v:g}{'' if unit == '%' else ' '}{unit}", *row['holds'](in_row), m.get('object')))
     if not found:
         return {'state': TO_READ, 'by': 'code', 'value': None, 'result': NOT_GIVEN, 'row': entry['test'], 'holds': None}
+    if len({f[3] for f in found}) > 1:   # two hosts: say which value belongs to which
+        found = [(f'{f[0]} ({f[3]})' if f[3] else f[0], *f[1:]) for f in found]
     return {'state': KNOWN, 'by': 'code', 'value': ', '.join(f[0] for f in found), 'result': '; '.join(f'{f[0]}: {f[2]}' for f in found),
             'row': entry['test'], 'holds': any(f[1] for f in found)}
 
@@ -281,7 +283,10 @@ class _Run:
                 if r['holds'] and len(r['can_open']) == 1:
                     r['next_flow'] = r['can_open'][0]
                 continue
-            state, reading = _state(said.get(k), above)
+            line = said.get(k) or ('unknown', '', '')
+            if line[0] == 'unknown' and not condition_of(t):
+                line = ('yes', *line[1:])   # a step with no condition of its own is to do, whatever is still to read
+            state, reading = _state(line, above)
             if state == TO_READ and up and up['state'] == TO_READ and condition_of(t):
                 state = OPEN   # its condition reads the step above it, and that reading is not given
             r = self.row(k, state, 'code' if above == LEFT_OUT else 'model', reading)
@@ -316,23 +321,25 @@ def run(client, model, doc, question, case, case_text, retriever, docs, cat, tra
 
 
 def question_for(doc, out, docs):
-    """The one question to the user, or None. It is asked only when the user gave some readings, and one reading that is not given decides a
-    branch: a follow-up or the condition of a phase reads it, or a catalog row compares it and the step says what follows ("If ...").
-    With more than one missing the answer gives the branches."""
-    steps, texts = out['steps'], dict(flow_executor.steps_of(doc))
+    """The one question to the user, or None. It is asked only when the user gave some readings, and one reading that is not given decides
+    where to look: the condition of a phase reads it, or a catalog row compares it and the step says what follows ("If ..."). With more than
+    one missing the answer gives the branches. A follow-up step inside a phase is no reason to ask: its two branches fit in the answer."""
+    texts = dict(flow_executor.steps_of(doc))
     titles = {k: title_of(t) for k, t in texts.items()}
     entries = {str(e['step']): e for e in doc.meta.get('steps') or []}
-    read = {k for p in out['phases'] if p['condition'] for k in steps_read(p['condition'], titles)} | {flow_executor.parent_of(k) for k in titles}
+    opens = {k for p in out['phases'] if p['condition'] for k in steps_read(p['condition'], titles)}
 
     def is_reading(k):   # a known bug or a log is nothing that the user can quote
         return entries[k].get('kind') in ('metric', 'setting') if k in entries else any(
             i in docs and docs[i].meta.get('retriever_guide') == 'metric-meaning' for i in re.findall(r'`([^`\s]+)`', texts[k]))
-    missing = [s for s in steps if s['state'] == TO_READ and (s['step'] in read or s.get('row') and re.search(r'^\s*- If ', texts[s['step']], re.M))
-               and is_reading(s['step'])]
-    if len(missing) != 1 or not any(s['state'] == KNOWN for s in steps):
+    missing = [r for r in out['steps'] if r['state'] == TO_READ and is_reading(r['step'])
+               and (r['step'] in opens or r.get('row') and re.search(r'^\s*- If ', texts[r['step']], re.M))]
+    if len(missing) != 1 or not any(r['state'] == KNOWN for r in out['steps']):
         return None
-    return (f'CLARIFY:\n1. What does {missing[0]["name"]} show in the slow period, with its unit? Say so if you cannot read it, '
-            'because this reading decides where to look next.')
+    step, name = missing[0]['step'], missing[0]['name']
+    read = re.search(r'^\s*- Read ([^`\n]+?)\.(?:\s|$)', texts[step], re.M)   # the words of the flow for what to read
+    return (f'CLARIFY:\n1. Can you read {read.group(1) if read else name} for the slow period, and give each value with its unit? '
+            f'Say so if you cannot, because {name} decides where to look next.')
 
 
 def lines(steps):

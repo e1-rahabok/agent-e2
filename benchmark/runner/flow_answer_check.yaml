@@ -34,7 +34,7 @@ questions:
 - id: cpu-03-other-wait
   group: vm-cpu-slow
   reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
-  question: Users say VM crm-db-02 is slow. CPU Ready is 0.4%, Co-stop is 0%, Overlap is 0.1%, but Other Wait is 22%. What does it mean and what do I check?
+  question: Users say VM crm-db-02 is slow. CPU Ready is 0.4%, Co-stop is 0%, Overlap is 0.1%, but Other Wait is 22%. Why is the VM slow?
   key_points:
   - Ready, Co-stop and Overlap are green, so the VM does not compete for CPU with other VMs.
   - Other Wait of 22% is above its limit. The vCPU is blocked by something other than memory, or the VM is idle and ESXi counts the idle time wrongly.
@@ -149,7 +149,7 @@ questions:
 - id: mem-01-balloon
   group: text
   reads: vsphere/technology/memory/vm-memory-slow
-  question: VM hr-db-01 has slow memory. Memory Latency is only 0.1%, but 12% of its memory is ballooned and Windows is paging heavily. Is memory the problem?
+  question: VM hr-db-01 is slow. Its VM Memory Latency is only 0.1%, but VM Memory Ballooned is 12% and the Guest OS is paging. Is VM memory slow, and what do I check next?
   key_points:
   - Yes. The balloon can slow the guest, and Memory Latency does not show it.
   - The Guest OS pages because the balloon took its memory.

@@ -284,6 +284,15 @@ class FlowReadingTest(unittest.TestCase):
         _, rows, _, _ = self.go(flow, {}, [metric('KAVG', 3000, 'us')])   # the words of the user stay, the comparison converts
         self.assertEqual(rows['2.1']['result'], '3000 us: above its limit')
 
+    def test_the_values_of_two_hosts_keep_their_host(self):
+        _, rows, _, _ = self.go(DOCS[DATASTORE], {}, [metric('KAVG', 6, object='esx-07'), metric('KAVG', 0.1, object='esx-08')])
+        self.assertEqual(rows['2.1']['result'], '6 ms (esx-07): above its limit; 0.1 ms (esx-08): not above its limit')
+
+    def test_a_step_with_no_condition_is_not_open(self):
+        _, rows, _, _ = self.go(made('### 1. Problem\n\n1.1 Load.\n   - Read it.\n\n1.2 Tools.\n   - Do this step only when the Guest OS is Windows.\n'),
+                                {'1.1': 'unknown | - | -', '1.2': 'unknown | - | -'})
+        self.assertEqual((rows['1.1']['state'], rows['1.2']['state']), ('to read', 'open'))
+
     def test_a_value_that_code_cannot_compare_goes_to_the_model(self):
         for unit in ('', None, 'IOPS'):
             cli, rows, _, _ = self.go(DOCS[DATASTORE], {'2.1': 'yes | KAVG 3 is high | -'}, [metric('KAVG', 3, unit)])
@@ -297,8 +306,20 @@ class FlowReadingTest(unittest.TestCase):
     def test_one_missing_reading_that_decides_a_branch_is_asked_once(self):
         flow = DOCS[DATASTORE]
         ask = self.asked(flow, self.go(flow, {}, [metric('KAVG', 3)])[3])
-        self.assertTrue(ask.startswith('CLARIFY:\n1. What does Device latency (DAVG) show'), ask)
+        self.assertTrue(ask.startswith('CLARIFY:\n1. Can you read the device latency in ESXi Disk (device) metrics, for each host for the slow period'), ask)
         self.assertNotIn('KAVG', ask)
+
+    def test_a_missing_follow_up_is_answered_and_not_asked(self):
+        said = {'1.1': 'yes | - | -', '1.2': 'yes | Other Wait 22% | -', 'phase 2': 'no | - | -', 'phase 3': 'yes | - | -'}
+        _, rows, _, out = self.go(DOCS[VM_CPU], said)
+        self.assertEqual((rows['3.1']['state'], rows['3.1.1']['state']), ('to read', 'open'))   # Run and Idle decide only step 3.1.1
+        self.assertIsNone(self.asked(DOCS[VM_CPU], out))
+
+    def test_the_reading_that_opens_a_phase_is_asked(self):
+        _, _, _, out = self.go(DOCS[VM_CPU], {'1.1': 'yes | Usage 2 GHz | -'})
+        ask = self.asked(DOCS[VM_CPU], out)
+        self.assertIn('Can you read the 20-second peaks of VM CPU Ready, VM CPU Co-stop and VM CPU Overlap for the slow period', ask)
+        self.assertTrue(ask.endswith('because Contention decides where to look next.'))
 
     def test_a_question_with_no_reading_gets_both_branches(self):
         flow = DOCS[DATASTORE]
@@ -351,7 +372,7 @@ class FlowAnswerTest(unittest.TestCase):
 
     def test_one_question_in_a_conversation_and_both_branches_in_a_single_answer(self):
         text, cli, _ = self.answer(kind='chat')
-        self.assertTrue(text.startswith('CLARIFY:\n1. What does Device latency (DAVG) show'), text)
+        self.assertTrue(text.startswith('CLARIFY:\n1. Can you read the device latency'), text)
         self.assertEqual(cli.written, [])
         for kind in ('open', 'chat_final'):   # after the reply of the user it never asks again
             text, cli, _ = self.answer(kind=kind)
