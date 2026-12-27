@@ -9,8 +9,8 @@ Related reading: why Agent E2 can win is in [MISSION.md](../MISSION.md); the who
 ## 1. Who decides what
 | Part | Does | Never does |
 |---|---|---|
-| Agent (code) | Builds the case; plans the reading set; runs the catalog and the calculator on the case's values (the flow executor and the planning calculator are still to build, section 4.3); reads the pages the question links; decides whether to ask the user; calls the model; checks the answer; follows up once on a gap | Writes prose; guesses a value |
-| Harness | The tools (hybrid search, catalog, calculator, web; the planning calculator and the flow executor, built but not yet called), budgets, the verifier, the model client | Decides |
+| Agent (code) | Builds the case; plans the reading set; runs the catalog and the calculator on the case's values (the planning calculator is still to build, section 4.3; the flow executor is parked, R-E2-096); reads the pages the question links; decides whether to ask the user; calls the model; checks the answer; follows up once on a gap | Writes prose; guesses a value |
+| Harness | The tools (hybrid search, catalog, calculator, web; the planning calculator, built but not yet called; the flow executor, built and parked, R-E2-096), budgets, the verifier, the model client | Decides |
 | Model | Reads the question and its images into the case (fixed schema); reads the reading set and writes the answer, with a file for each claim | Chooses files or tools; does arithmetic; compares a value with a threshold |
 | Knowledge | The map the agent plans with (file kinds, links, catalog, flows, term map) and the text the model reads | |
 
@@ -143,7 +143,7 @@ The agent plans in code, from what the knowledge base records about itself ([`ha
   - Built: NVMe wait of a VM (`nvme_wait`, `arithmetic_calculator.nvme_wait_pct`): from the case, the VM's NVMe read bandwidth, the host's NVMe read latency and the vCPU count, by the formula of cluster-performance, section NVMe wait formula. Memory Contention does not count this wait.
   - Built: each summation counter given in ms (by the case, or written as `cpu.ready.summation = 8,000 ms`) is converted by `arithmetic_calculator.py`, with its rule's source, to % of one vCPU, and to % per vCPU when the vCPU count is known, for the chart interval the question names (Real-time 20 s, 1 Day 300 s, 1 Week 1,800 s, 1 Month 7,200 s, 1 Year 1 day: [vsphere/tools/vsphere-client/vcenter-statistics](../ai-knowledge/vsphere/tools/vsphere-client/vcenter-statistics.md)).
   - To build: the band of a value against its threshold row for that interval and use, with the source ([project/design-thresholds.md](../project/design-thresholds.md); target: the verdict per use from the catalog).
-  - To build: a troubleshooting or health-check question goes through the flow executor with executable steps (Q-E2-166, approved for 1.0; format in [project/knowledge-rules/flows.md](../project/knowledge-rules/flows.md), Steps as data). Each step names its metric, object and test as data; the agent compares the case's values and takes the branch. The path reaches the model as computed facts: "Flow path (exact): step 1 VM CPU Ready 12% per vCPU at the 20-second peak, orange (row ...) → step 2". At the first step whose value the case lacks, the agent stops: it asks (4.4), or, in a single-turn answer, the model states both branches and what to read. First flow: VM CPU Contention or Latency is high; VM slow next, as the router. Today the flow file is read whole (tier 1) and the model follows its steps.
+  - Parked (R-E2-096): a troubleshooting or health-check question goes through the flow executor with executable steps (Q-E2-166; format in [project/knowledge-rules/flows.md](../project/knowledge-rules/flows.md), Steps as data). Each step names its metric, object and test as data; the agent compares the case's values and takes the branch. The path reaches the model as computed facts: "Flow path (exact): step 1 VM CPU Ready 12% per vCPU at the 20-second peak, orange (row ...) → step 2". At the first step whose value the case lacks, the agent stops: it asks (4.4), or, in a single-turn answer, the model states both branches and what to read. First flow: VM CPU Contention or Latency is high; VM slow next, as the router. Today the flow file is read whole (tier 1) and the model follows its steps.
   - To build: a capacity question with its inputs goes through the planning calculator ([`harness/capacity_calculator.py`](capacity_calculator.py)).
 - The tools run before the model, not on request. A small model does not call a tool it does not know it needs, just as it does not search for a belief it holds, so the agent calls them every time.
 
@@ -181,7 +181,7 @@ The agent plans in code, from what the knowledge base records about itself ([`ha
 | The other object's meaning of a label | `same_name` files of every named file are tier 4 | Same-name reminder |
 | The mechanism behind a metric | `internal_derive` closure | The model's `follow_links` |
 | Exact values | Computed facts from the catalog and the calculator | `catalog` and `calculate` calls |
-| Order of checks | The flow file read whole (tier 1); to build: the flow executor takes the branch (Q-E2-166) | `flow` tool; the model took the branch |
+| Order of checks | The flow file read whole (tier 1); parked: the flow executor takes the branch (R-E2-096) | `flow` tool; the model took the branch |
 | One question, one path | Deterministic plan | Lookups chosen per run |
 | Budget | Reading set 32K; context window 128K (`context_window`; a prompt above it is flagged, `context_over`); at most 4 model calls (case, answer, gap, repair) plus consensus samples | 8 tool calls, 12K tokens of tool output |
 
@@ -202,7 +202,7 @@ Each step is proved by its own check.
 1. Done: the reading plan on the code-only case; the retrieval check (section 4.2).
 2. Done: the case by the model, the summation conversions, the ask rule, the answer prompt and shape, the gap follow-up, the coverage note, and consensus on one reading set; unit tests with the mock client; a live validity sample on one model (every answer readable, 2 model calls each).
 3. Done: the round of 2026-11-16, with Agent E2 and Base on the candidates and the frontier reference ([benchmark/results/README.md](../benchmark/results/README.md)). The next round waits for the author's go ([project/plan.md](../project/plan.md), section Gateway benchmark).
-4. To build, each with unit tests on worked examples, and with the retrieval check where it changes the reading set: the model's case in the retrieval check (`--case-model`); executable flow steps, starting with the VM CPU Contention or Latency flow (Q-E2-166); threshold bands in stage 3; the planning calculator in stage 3; the knowledge changes of section 6.
+4. To build, each with unit tests on worked examples, and with the retrieval check where it changes the reading set: the model's case in the retrieval check (`--case-model`); threshold bands in stage 3; the planning calculator in stage 3; the knowledge changes of section 6.
 
 ## 8. Walkthrough of one question
 Question: "A 4-vCPU VM shows cpu.ready.summation = 8,000 ms in one real-time sample. Which statements are correct?" The options include the rollup and statistics level, 10% Ready and 40% Ready.
