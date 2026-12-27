@@ -36,6 +36,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 3.2.1 follows 
 ### 1. Problem
 
 1.1 Drops and throughput of each vNIC (VirtualMachine).
+   - Read the transmit drops and the receive drops apart. Reason: they have different causes and owners.
    - Read the transmit drops in VM Network Packets Dropped. The limit is the row `VirtualMachine/Network Dropped Tx`, which the KPI also uses.
    - Read the receive drops in VM Network Packets Dropped. They have no row. Reason: the KPI leaves them out, because they give too many false positives.
    - Read the data rate in VM Network Throughput. See [`vsphere/technology/network/metrics/virtual-motherboard/throughput`](metrics/virtual-motherboard/throughput.md).
@@ -65,18 +66,20 @@ Do this phase only when Drops and throughput of each vNIC shows receive drops. D
    - Read "# of times the 1st ring is full" (example: 354).
    - Read "1st ring size" and "2nd ring size" (example: 512 each).
    - Read the other reasons: fail to map, rx queue stopped, copy failures, large headers, MTU exceeded. If they are 0, they are not the reason.
+   - Do this step before you change anything. Reason: only this summary tells a full ring from the other causes.
 
 2.2 Consumption (VirtualMachine).
    - Find out if the VM is a network VM (firewall, router), or a VM that expects high packet rates. See [`vsphere/technology/network/metrics/virtual-motherboard/packets`](metrics/virtual-motherboard/packets.md).
 
 2.3 CPU (VirtualMachine).
    - Find the vCPU that drains the receive ring. Read the Guest OS CPU use of that vCPU, VM CPU Ready ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../cpu/metrics/virtual-motherboard/ready.md)) and VM CPU Co-stop ([`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../cpu/metrics/virtual-motherboard/co-stop.md)).
-   - If that vCPU is busy, or if VM CPU Ready or VM CPU Co-stop holds it back, the ring stays full. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Receive drop, and Broadcom KB 312565.
-   - If one vCPU is busy and the others are idle, the VM uses one receive queue. See the section Single receive queue of the same file.
+   - If that vCPU is busy, or if VM CPU Ready or VM CPU Co-stop holds it back, the ring stays full. The cause is the CPU, and a larger ring only delays the drops. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Receive drop, and Broadcom KB 312565.
+   - If one vCPU is busy and the others are idle, the VM uses one receive queue. Turn on Receive Side Scaling (RSS) in the Guest OS. A larger ring or another host does not help. See the section Single receive queue of the same file.
 
 2.4 Configuration (VirtualMachine).
    - Read the size of the receive ring in the Guest OS driver.
-   - Find out if the VM requests NetQ RSS. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
+   - If the ring gets full and the vCPU that drains it is neither busy nor held back, the ring is too small for the bursts. A ring of 2K in place of 512 is a field suggestion.
+   - For a network VM or a VM with high packet rates, find out if the VM requests NetQ RSS. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
 
 ### 3. Bandwidth and path
 Do this phase only when Drops and throughput of each vNIC shows transmit drops, or no drops at all on a VM that is still slow. Do all the steps, also when one of them finds a cause.
@@ -102,36 +105,7 @@ Do this phase only when Drops and throughput of each vNIC shows transmit drops, 
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- The three metrics together first: the direction of the drop picks the branch, because receive and transmit drops have different causes and owners.
-- The steps of one phase do not depend on each other. A person who does one step at a time follows the numbers.
-- Receive drops: the reason before any change, because only rxSummary tells a full ring from the other causes. Packet rate and CPU before ring size: a larger ring absorbs a burst; when the vCPU that drains it is starved, a larger ring only delays the drops (Broadcom KB 312565).
-- Transmit drops: the reason, the limits and the physical adapter, in the order the packet meets them.
-- Latency without drops follows a clean physical adapter, because it is what is left when no counter moves.
-
-## Interpretation
-- Drops = running out of buffers and ring full, while the vCPU that drains the ring is not starved: the receive ring is too small for the bursts. A ring of 2K instead of 512 is a field suggestion.
-- Network VMs (firewalls, routers) or VMs expecting high packet rates: check whether the VM requests NetQ RSS.
-- Drops while the vCPU that drains the ring is busy in the guest, or in Ready or Co-stop: a CPU problem, not a ring size problem (Broadcom KB 312565).
-- VMXNET3 can lose packets in very high bursts when buffers run out (Broadcom KB 324556, legacy 2039495).
-- Transmit drops with a firewall rule as the reason: the policy works. No network fault.
-- Throughput flat at a round number and an idle vmnic: shaping or a Network I/O Control limit.
-- No drops, retransmits in the guest: a physical switch.
-
-## Single receive queue
-- A VMXNET3 adapter with one receive queue has all its receive interrupts processed by one vCPU. That vCPU can saturate while the VM's other vCPUs idle, and the ring fills because it is not drained (Broadcom KB 440347).
-- Symptoms of a single receive queue: running out of buffers and # of times the 1st ring is full rise in rxSummary; moving the VM to another host does not help (Broadcom KB 440347).
-- Raising the VMXNET3 receive rings to their maximum does not stop drops caused by a single receive queue: a larger ring absorbs a burst, it does not drain faster (Broadcom KB 440347).
-- The fix is Receive Side Scaling (RSS) in the Guest OS, with several receive queues spread over the vCPUs. Windows: VMXNET3 adapter Properties, Advanced tab, Maximum Number of RSS queues. Linux: the vmxnet3 driver parameter `num_rqs` (Broadcom KB 440347).
-- The number of receive queues a VM can use is capped by its vCPU count: a 4-vCPU VM uses at most 4 (Broadcom KB 440347).
-- Check the active queues on the host: `vsish -e ls /net/portsets/<switch>/ports/<port>/vmxnet3/rxqueues/` lists one directory per queue (Broadcom KB 440347).
-- Guest RSS spreads receive work over vCPUs inside the VM. Host-side RSS on the physical NIC is a separate setting ([`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md)).
-
 ## Misconceptions
-- "vSphere shows the drop reason" → only vsish shows it.
-- "The largest receive ring fixes every receive drop" → with one receive queue, one vCPU drains the ring; turn on RSS in the guest instead.
-- "Configure more receive queues than vCPUs for headroom" → the queues a VM can use are capped by its vCPU count.
-- "Receive drops on the vNIC are the network team's problem" → a full VMXNET3 ring is caused and fixed in the Guest OS driver.
 - "A larger receive ring stops the drops of a VM with high CPU Ready" → the ring fills because the vCPU does not drain it; a larger ring only delays the drops. Check VM CPU Ready and Co-stop and the Guest OS CPU of the vCPU that handles receive.
 - "The VM drops packets, so the network is broken" → a firewall rule that rejects traffic counts as a drop.
 - "No drops, so the network is not the cause" → a bandwidth limit, or a loss inside a physical switch, leaves the drop counters at 0.
@@ -169,8 +143,8 @@ related:
 - vsphere/technology/network/metrics/host/packets-dropped
 - sp5-framework/performance/performance-management
 source:
-  document: Knowledge base; Broadcom KB 440347 (Mitigating VMXNET3 adapter packet drops due to single receive queue, all ESXi versions); Broadcom KB 312565 (dropped receive packets at the virtual switch port, all ESXi versions); Broadcom KB 324556 (legacy 2039495); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); Performance Best Practices for VMware vSphere 9.1 (revision 20260624); Broadcom KB 414976 (small packet drops reported incorrectly for a distributed switch port)
-  path: 'Network > ESXi > Contention Metrics > Dropped Packet > vsish; section Single receive queue from Broadcom KB 440347; vSphere 9.1 documentation, Network Adapter Basics, VMXNET 3 multiqueue (RSS in Windows) (p. 981); project/sources/technology-slow-flows.md > Network: causes at the VM; project/sources/technology-slow-flows.md > Known bug search terms'
+  document: Knowledge base; Broadcom KB 440347 (Mitigating VMXNET3 adapter packet drops due to single receive queue, all ESXi versions); Broadcom KB 312565 (dropped receive packets at the virtual switch port, all ESXi versions); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); Performance Best Practices for VMware vSphere 9.1 (revision 20260624); Broadcom KB 414976 (small packet drops reported incorrectly for a distributed switch port)
+  path: 'Network > ESXi > Contention Metrics > Dropped Packet > vsish; project/sources/technology-slow-flows.md > Network: causes at the VM; project/sources/technology-slow-flows.md > Known bug search terms'
 corrections: []
 review_notes:
 - 'To check: Section ''Checks'': the order of steps 1.1.1, 3.1, 3.2 and 3.2.1 is Claude''s judgment; no source gives an order.'

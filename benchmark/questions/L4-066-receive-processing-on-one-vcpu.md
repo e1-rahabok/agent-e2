@@ -36,9 +36,9 @@ A, D, E, F, H, J
 - E true: Ready near 0 rules out ESXi starving the vCPU; the bottleneck is the guest's spread of receive work.
 - F true: with no free descriptor in the ring, the hypervisor cannot copy the frame into guest memory and discards it (tail drop).
 - G false: a larger ring absorbs bursts; it cannot fix a vCPU that drains too slowly. KB 440347: raising the rings to their maximum did not stop the drops.
-- H true: RSS in the guest with several receive queues spreads receive processing over several vCPUs (vm-network-slow, section Single receive queue; KB 440347).
-- I false: the number of receive queues a VM can use is capped by its vCPU count (vm-network-slow; KB 440347).
-- J true: with a single receive queue the ring fills because one vCPU inside the guest drains it; another host changes nothing in the guest, so the drops stay (vm-network-slow, Single receive queue; KB 440347).
+- H true: RSS in the guest with several receive queues spreads receive processing over several vCPUs (packet-drop-accounting, section Single receive queue; KB 440347).
+- I false: the number of receive queues a VM can use is capped by its vCPU count (packet-drop-accounting; KB 440347).
+- J true: with a single receive queue the ring fills because one vCPU inside the guest drains it; another host changes nothing in the guest, so the drops stay (packet-drop-accounting, Single receive queue; KB 440347).
 - Misconception: B: "The VM is short of CPU: give it 8 more vCPUs." - C: "The physical network drops the packets: ask the network team."
 
 ## Notes

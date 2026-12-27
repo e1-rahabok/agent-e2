@@ -1101,3 +1101,116 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['driver|Guest OS|reclaim']
+  # --- The file-reading check of the network flows (R-E2-094): questions that need each flow file, then neighbours that must not change.
+  # vm-network-slow
+  - id: NET01
+    page: sg-api-1617 Performance
+    question: In general, a VM drops received packets. How do I find the cause? List what to check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 3, of: ['ring', 'buffer|rxSummary', 'vCPU|CPU', 'Ready|Co-stop', 'RSS|receive queue']}
+    reads: vsphere/technology/network/vm-network-slow
+  - id: NET02
+    page: sg-api-1617 Performance
+    question: In general, a VM drops received packets while its CPU Ready is high. Does a larger receive ring fix it?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['\bno\b|not|only delay|delays', 'vCPU|CPU']
+    reads: vsphere/technology/network/vm-network-slow
+  - id: NET03
+    page: sg-api-1617 Performance
+    question: In general, the network throughput of a VM stays flat at a round number and the physical adapter has room. What do I check?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit|shaping', 'Network I/O Control|NIOC|shaping']
+    reads: vsphere/technology/network/vm-network-slow
+  - id: NET04
+    page: sg-api-1617 Performance
+    question: In general, a VM is slow on the network but has no packet drops, and the vmnic is clean. What is left to check?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 2, of: ['VMXNET3|adapter type|virtual adapter', 'coalescing', 'Ready|Co-stop', 'MAC', 'retransmi|physical switch', 'limit|shaping']}
+    reads: vsphere/technology/network/vm-network-slow
+  # esxi-network-slow
+  - id: NET05
+    page: sg-esx-110 Performance
+    question: In general, how do I find the cause of network errors and drops on an ESXi host? List what to check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 4, of: ['CRC|cable|transceiver', 'ring|FIFO|missed', 'speed|duplex', 'team|uplink', 'CPU', 'driver|firmware', 'esxcli|pktcap']}
+    reads: vsphere/technology/network/esxi-network-slow
+  - id: NET06
+    page: sg-esx-110 Performance
+    question: In general, one uplink of an ESXi host is full while the other uplinks of the team are idle. What is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['teaming|policy', 'physical NIC load|load|IP hash']
+    reads: vsphere/technology/network/esxi-network-slow
+  - id: NET07
+    page: sg-esx-110 Performance
+    question: In general, the CRC errors of a vmnic increase. What is the cause, and who fixes it?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['cable|transceiver|port', 'team']
+    reads: vsphere/technology/network/esxi-network-slow
+  - id: NET08
+    page: sg-esx-110 Performance
+    question: In general, an ESXi host drops packets while its links have room and its CPU is busy. What is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['CPU']
+    reads: vsphere/technology/network/esxi-network-slow
+  # cluster-network-slow
+  - id: NET09
+    page: SG-S-01 Performance
+    question: Explain why small pings pass but vMotion or vSAN stalls between the hosts of any cluster, and how to test it.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['MTU', 'vmkping|ping|fragment']
+    reads: vsphere/technology/network/cluster-network-slow
+  - id: NET10
+    page: SG-S-01 Performance
+    question: Explain what it means when the hosts of one rack lose packets and the other hosts of the cluster do not.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['switch']
+    reads: vsphere/technology/network/cluster-network-slow
+  - id: NET11
+    page: SG-S-01 Performance
+    question: Explain what can make the network of any cluster slow for a few minutes and then well again.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['vMotion', 'backup|resync']
+    reads: vsphere/technology/network/cluster-network-slow
+  - id: NET12
+    page: SG-S-01 Performance
+    question: In general, no host of a cluster drops packets but the Guest OS shows TCP retransmits. Where are the packets lost?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['physical switch|top-of-rack|physical network']
+    reads: vsphere/technology/network/cluster-network-slow
+  # Neighbours that must not change
+  - id: NET13
+    page: sg-api-1617 Performance
+    question: What does VM Network Packets Dropped measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['drop']
+  - id: NET14
+    page: sg-esx-110 Performance
+    question: In general, what does Network I/O Control do with shares and limits?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['share', 'limit']
+  - id: NET15
+    page: sg-api-1617 Performance
+    question: What is the benefit and the cost of Receive Side Scaling?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['CPU']
+  - id: NET16
+    page: sg-api-1617 Performance
+    question: What does VM Disk IOPS measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['IO|request|command']

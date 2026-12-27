@@ -60,6 +60,7 @@ Do this phase only when What the affected hosts share shows no pattern. Do all t
 2.2 vMotion, vSAN and backup bursts (ClusterComputeResource).
    - Compare the start of the slow period with the migrations, the vSAN resync and the backup schedule.
    - Reason: vMotion tries to use all the bandwidth that it finds. A host that enters maintenance mode starts many vMotions at the same time.
+   - If the network is slow for minutes and then well again, suspect such a burst.
    - If the traffic types share adapters, read the Network I/O Control shares. The shares prevent one traffic type from starving the others. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
 
 2.3 MTU end to end (HostSystem).
@@ -80,30 +81,16 @@ Do this phase only when What the affected hosts share shows the hosts of one rac
 
 3.1 Physical switches (ClusterComputeResource).
    - Read the TCP retransmits of the hosts and of the Guest OS. Ask the network team for the discard counters of the switch.
+   - If the counters of the hosts are clean and there are TCP retransmits, a physical switch loses the packets.
    - Reason: no vSphere counter shows a congested top-of-rack switch. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
    - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
    - If the hosts of the cluster are in different racks, their traffic goes through more switches.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- The hosts' counters first, though a clean result does not end the flow: a physical switch hides its drops from vSphere.
-- What the affected hosts share decides the next phase: one host, one port group or one switch has a flow of its own.
-- The steps of phase 2 do not depend on each other. A person who does one step at a time reads the spread and the bursts of traffic before the settings: both can be read from the metrics already open.
-- MTU, then VLAN, then teaming: settings that must match end to end.
-- The physical switches have a phase of their own, because another team holds the evidence.
-
-## Interpretation
-- Drops on one host: that host. Drops on the hosts of one rack: the switch of that rack.
-- Clean counters everywhere and TCP retransmits: a physical switch.
-- Small pings pass and large transfers stall: MTU.
-- Random loss for some VMs only: VLAN or teaming on one uplink.
-- Slow for minutes, then well: a burst of vMotion, resync or backup.
-
 ## Misconceptions
 - "No host drops packets, so the network is clean" → a physical switch counts its own drops, and vSphere does not see them.
 - "Ping works, so the path is fine" → a ping is small. Test with a full-size packet that must not be fragmented.
-- "DRS looks at CPU and memory only" → it counts network bandwidth since vSphere 7.0.
 
 ## Metadata
 ```yaml

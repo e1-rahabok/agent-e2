@@ -40,20 +40,21 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - Read ESXi Network Throughput and Packets for each vmnic and each direction. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md). Reason: the total of the team hides one full adapter.
    - If there are errors or drops, → phase 2 and → phase 3.
    - If there are no errors or drops, and a vmnic is near its link speed, → phase 3.
-   - If there are no errors or drops, and no vmnic is near its link speed, stop: the host is not the cause.
+   - If there are no errors or drops, and no vmnic is near its link speed, stop: the host is not the cause. If the VMs still lose packets, the drop is in the port of the VM or in a physical switch.
 
 ### 2. Errors and drops
 Do this phase only when Drops, errors and throughput of each vmnic shows errors or drops. Do all the steps, also when one of them finds a cause.
 
 2.1 Which counter (HostSystem).
    - Run `esxcli network nic stats get -n <vmnic>` two times and compare the results. Reason: the counters add up since the last boot. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), section Detail with esxcli.
+   - Read the counter before you change anything. Reason: a cable, a ring and a driver need different fixes.
    - If the CRC errors increase, the cause is the cable, the transceiver or the port. Tell the hardware team or the network team.
    - If the missed, FIFO or over errors increase, the adapter cannot hand over the packets fast enough.
    - If there are drops and no errors, run `pktcap-uw --capture Drop`. It shows where in the host the packet was dropped and the reason. Examples: a firewall rule, a VLAN mismatch, a checksum fault.
 
 2.2 Link speed and duplex (HostSystem).
    - Run `esxcli network nic list`. It shows the speed that each link negotiated.
-   - If the speed of an adapter is below the speed of its port, this is a cause.
+   - If the speed of an adapter is below the speed of its port, this is a cause. Reason: at the wrong speed, normal traffic fills the link.
    - If the speed or the duplex of an adapter is different from its team or from the switch port, this is a cause.
 
 2.3 Receive ring and queues (HostSystem).
@@ -71,7 +72,7 @@ Do this phase only when Drops, errors and throughput of each vmnic shows errors,
 
 3.2 Balance of the team (HostSystem).
    - Read the load of each uplink and the teaming policy. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
-   - If one uplink is full and the others are idle, examine the teaming policy. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink.
+   - If one uplink is full and the others are idle, examine the teaming policy. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink. One large flow also fills one uplink.
    - If the policy is IP hash, make sure that the physical switch has a matching EtherChannel. Without it, packets are lost.
    - If all the uplinks are full, the host needs less traffic or more bandwidth.
    - If other hosts of the cluster have the same problem, open the flow → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
@@ -79,6 +80,7 @@ Do this phase only when Drops, errors and throughput of each vmnic shows errors,
 3.3 Host CPU for network work (HostSystem).
    - Read ESXi CPU Core Utilization. See [`vsphere/technology/cpu/metrics/host/core-utilization`](../cpu/metrics/host/core-utilization.md).
    - Reason: the host uses CPU to process packets. A host that is short of CPU drops or delays packets while the link has room.
+   - If there are drops, the link has room and the host CPU is busy, the host CPU is the cause.
    - If much broadcast or multicast traffic goes to several VMs, it adds to the CPU work. SplitRx mode spreads that work. See [`vsphere/technology/network/configuration/splitrx-mode`](configuration/splitrx-mode.md).
 
 3.4 Driver, firmware and slot (HostSystem).
@@ -87,24 +89,7 @@ Do this phase only when Drops, errors and throughput of each vmnic shows errors,
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- Drops, errors and throughput together first: they split a faulty link from a full one.
-- The steps of one phase do not depend on each other. A person who does one step at a time follows the numbers.
-- The counter before any change: a cable, a ring and a driver need different fixes.
-- The link and the ring before the traffic: a link at the wrong speed makes normal traffic look like too much.
-- Who fills the adapter, then how the team spreads it, then the CPU that moves it.
-- Driver, firmware and slot last among the causes, because they need maintenance.
-
-## Interpretation
-- CRC errors: the cable, the transceiver or the switch port.
-- Missed or FIFO errors at high packet rate: the ring or the receive queues.
-- Drops with room on the wire and a busy host CPU: the host CPU.
-- One full uplink beside idle ones: the teaming policy, or one large flow.
-- Everything clean and the VMs still lose packets: the drop is in the VM's port or in the physical switch.
-
 ## Misconceptions
-- "The team has room, so no uplink is full" → the average hides one full uplink. Read each vmnic.
-- "The counters show errors, so the problem is now" → they add up since the last boot. Read them twice.
 - "No drops on the host, so the network is clean" → a drop inside the physical switch is counted only there.
 - "A larger ring fixes every receive drop" → it absorbs a burst. It does not repair a cable or add CPU.
 
