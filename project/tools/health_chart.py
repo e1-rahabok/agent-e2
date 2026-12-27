@@ -52,3 +52,75 @@ def problems(chart):
         if not re.match(r'(Details|Next object): ', stadium[name]):
             out.append(f'the link box {name} does not start with "Details:" or "Next object:" (R-E2-100)')
     return out
+
+
+# R-E2-100, T-E2-100c: the same rules for the chart of every performance flow (the files `flow_files.py` lists).
+OPS = re.compile(r'\s*(-->|---|-\.->|==>|~~~)\s*(\|[^|]*\|)?\s*')
+TEXT_LABEL = re.compile(r'\s--\s+([^-<>|]+?)\s+-->\s')
+STEP_NUMBER = re.compile(r'^\d+(\.\d+)*\.?\s')
+PREFIX = re.compile(r'^(Details|Next object):\s*')
+
+
+def _plain(text):
+    return re.sub(r'\s+', ' ', text.strip().strip('"').strip()).lower()
+
+
+def _node_text(raw):
+    return re.sub(r'^[\[\(\{>"]+|[\]\)\}"]+$', '', raw).strip()
+
+
+def flow_problems(chart):
+    """The faults of the chart of a performance flow, as sentences (R-E2-100). The chart is the text of the Mermaid block."""
+    lines = chart.split('\n')
+    out = []
+    detail = {c for l in lines for m in [CLASS.match(l)] if m for c in m.group(1).split(',')}
+    links = {m.group(1) for l in lines for m in [CLICK.match(l)] if m}
+    texts = {}
+    edge_list = []
+    for line in lines:
+        if re.match(r'\s*(click|class|classDef|style|linkStyle|flowchart|graph|subgraph|end|direction)\b', line):
+            if line.strip().startswith('subgraph'):
+                pass
+            continue
+        for m in NODE.finditer(line):
+            texts.setdefault(m.group(1), _node_text(m.group(2)))
+        bare = NODE.sub(lambda m: m.group(1), line)
+        bare = TEXT_LABEL.sub(lambda m: f' --> |{m.group(1)}| ', bare)
+        parts = OPS.split(bare.strip())
+        # parts: id, op, label, id, op, label, id ...
+        ids = parts[0::3]
+        ops = parts[1::3]
+        labels = parts[2::3]
+        for i, op in enumerate(ops):
+            if op == '~~~' or i + 1 >= len(ids):
+                continue
+            label = (labels[i] or '').strip('|').strip()
+            edge_list.append((ids[i].strip(), ids[i + 1].strip(), label))
+    for name in sorted(links):
+        text = texts.get(name, '')
+        if name not in detail:
+            out.append(f'the link box {name} is not in class detail (R-E2-100)')
+        if not PREFIX.match(text):
+            out.append(f'the link box {name} ("{text}") does not start with "Details:" or "Next object:" (R-E2-100)')
+        if STEP_NUMBER.match(PREFIX.sub('', text)) or STEP_NUMBER.match(text):
+            out.append(f'the link box {name} ("{text}") carries a step number (R-E2-100)')
+    for src, dst, label in edge_list:
+        if src in links:
+            out.append(f'the link box {src} has an arrow out, to {dst}; a link box leads nowhere (R-E2-100)')
+    seen = {}
+    for src, dst, label in edge_list:
+        if not label:
+            continue
+        key = (src, _plain(label))
+        if key in seen and seen[key] != dst:
+            out.append(f'two arrows of {src} to {seen[key]} and {dst} both carry the label "{label}": each names its own outcome (R-E2-100)')
+        seen.setdefault(key, dst)
+    boxes = {}
+    for name, text in texts.items():
+        boxes.setdefault(_plain(text), name)
+        boxes.setdefault(_plain(PREFIX.sub('', text)), name)
+        boxes.setdefault(_plain(STEP_NUMBER.sub('', PREFIX.sub('', text))), name)
+    for src, dst, label in edge_list:
+        if label and _plain(label) in boxes:
+            out.append(f'the arrow from {src} to {dst} carries the label "{label}", which is the text of box {boxes[_plain(label)]} (R-E2-100)')
+    return out

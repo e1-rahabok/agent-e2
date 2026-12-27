@@ -55,5 +55,70 @@ class HealthChartTest(unittest.TestCase):
             self.assertEqual(health_chart.problems(chart), [], f)
 
 
+FLOW_GOOD = '''flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
+  S21["2.1 Host busy"] -->|busy| S211["2.1.1 Share"]
+  S21 -->|free| TP(["Details: Resource pool CPU slow"])
+  click TP "https://example.org" "x" _blank
+  class TP detail'''
+KB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ai-knowledge')
+
+
+class FlowChartTest(unittest.TestCase):
+    """T-E2-100c: the rules of R-E2-100 for the chart of every performance flow."""
+
+    def test_good_flow_chart(self):
+        self.assertEqual(health_chart.flow_problems(FLOW_GOOD), [])
+
+    def test_labels_are_allowed(self):
+        self.assertEqual(health_chart.flow_problems(FLOW_GOOD.replace('-->|free|', '-- free -->')), [])
+
+    def test_box_outside_the_class_fails(self):
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('class TP detail', '')))
+
+    def test_box_without_prefix_fails(self):
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('Details: ', '')))
+
+    def test_next_object_prefix_passes(self):
+        self.assertEqual(health_chart.flow_problems(FLOW_GOOD.replace('Details: ', 'Next object: ')), [])
+
+    def test_arrow_out_of_a_link_box_fails(self):
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD + '\n  TP --> S21'))
+
+    def test_step_number_in_a_link_box_fails(self):
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('Details: Resource', 'Details: 2.2 Resource')))
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('Details: Resource', '2.2 Resource')))
+
+    def test_two_arrows_of_one_step_with_one_label_fail(self):
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('-->|free|', '-->|busy|')))
+
+    def test_same_label_on_two_steps_passes(self):
+        self.assertEqual(health_chart.flow_problems(FLOW_GOOD + '\n  S211 -->|busy| TP'), [])
+
+    def test_label_equal_to_a_box_text_fails(self):
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('-->|free|', '-->|Resource pool CPU slow|')))
+        self.assertTrue(health_chart.flow_problems(FLOW_GOOD.replace('-->|free|', '-->|Share|')))
+
+    def test_vm_cpu_slow_fails_before_its_fix(self):
+        """The chart of VM CPU slow on main: two arrows of step 2.2 both say "busy"."""
+        chart = FLOW_GOOD.replace('S21 -->|free| TP', 'S21 -->|busy| TP')
+        self.assertTrue(any('busy' in m for m in health_chart.flow_problems(chart)))
+
+    def test_pending_list_matches_the_charts(self):
+        """A chart that breaks a rule is in chart_rules_pending, and a clean one is not (the rules check says the same)."""
+        import yaml
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'harness'))
+        import flow_files
+        import knowledge_loader
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules_check_values.yaml'), encoding='utf-8') as f:
+            pending = set(yaml.safe_load(f).get('chart_rules_pending') or [])
+        failing = set()
+        for d in flow_files.flows(knowledge_loader.load()[0]):
+            m = re.search(r'```mermaid\n(.*?)\n```', open(d.path, encoding='utf-8').read(), re.S)
+            if m and health_chart.flow_problems(m.group(1)):
+                failing.add(d.id)
+        self.assertEqual(failing, pending)
+
+
 if __name__ == '__main__':
     unittest.main()

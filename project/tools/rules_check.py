@@ -324,6 +324,17 @@ def main():
         if i.endswith('-health-check') and not i.endswith('-performance-health-check') and '1. Availability Check' in body:
             for msg in health_chart.problems(MERMAID_BLOCK.search(body).group(1)):
                 bad(f'{KB}/{i}.md', msg)
+    import flow_files
+    pending_charts = allowed.get('chart_rules_pending') or []
+    for d in pdocs.values():
+        if not flow_files.is_flow(d) or '```mermaid' not in d.body:
+            continue
+        found = health_chart.flow_problems(MERMAID_BLOCK.search(d.body).group(1))
+        if found and d.id not in pending_charts:
+            for msg in found:
+                bad(f'{KB}/{d.id}.md', msg)
+        elif not found and d.id in pending_charts:
+            bad(f'{KB}/{d.id}.md', 'listed in chart_rules_pending but its chart follows the rules: remove it from the list (R-E2-100)')
     for fm, body in docs.values():
         for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
