@@ -136,8 +136,8 @@ class ChecksStepsTest(unittest.TestCase):
 
     def test_a_reading_set_holds_the_steps_of_a_flow_that_is_not_the_main_one(self):
         ret, doc = planted(flow_text())
-        cfg = {'plan_section_tokens': 400, 'context_tokens': 30000, 'plan_named_whole': 0}
-        tiers = {'flow': [], 'named': [doc.id], 'search': [], 'mechanism': [], 'claims': [], 'search_rest': [], 'more': []}
+        cfg = {'plan_section_tokens': 400, 'context_tokens': 30000}
+        tiers = {'flow': [], 'named': [], 'search': [], 'mechanism': [doc.id], 'claims': [], 'search_rest': [], 'more': []}   # reached by a link
         real = reading_plan.plan
         reading_plan.plan = lambda *a, **k: (tiers, [], [])
         try:
@@ -149,7 +149,7 @@ class ChecksStepsTest(unittest.TestCase):
         self.assertNotIn('gizmo9', text)
 
     def test_esxi_memory_slow_checks_is_back_near_its_size_before_the_clean_up(self):
-        """T-E2-097c: Checks of ESXi Memory slow is 1,204 tokens whole, and at most 400 plus the heading lines as a non-main flow."""
+        """T-E2-097c: Checks of ESXi Memory slow is 1,283 tokens whole, and at most 400 plus the heading lines as a non-main flow."""
         i = 'vsphere/technology/memory/esxi-memory-slow'
         ret = Retriever(DOCS, CHUNKS)
         d = DOCS[i]
@@ -159,6 +159,33 @@ class ChecksStepsTest(unittest.TestCase):
         given = reading_plan._tok(out.split('## Checks', 1)[1])
         self.assertGreater(whole, 1000)
         self.assertLessEqual(given, 400 + 60)
+
+
+class PlanByWordsTest(unittest.TestCase):
+    """plan() records which files the question's own words found (R-E2-097): the claim searches and their second hits, and not a link."""
+    CFG = {'search_k': 6, 'plan_claims_max': 10, 'plan_derive_n': 3, 'plan_related_n': 2, 'term_map': True}
+
+    def test_second_hits_of_the_claim_searches_are_found_by_words_and_a_link_is_not(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'benchmark', 'runner'))
+        import question_files
+        ret = Retriever(DOCS, CHUNKS)
+        checked_second = checked_link = 0
+        for c in question_files.load('0443,0212,0350,0353'):
+            q = c.prompt if hasattr(c, 'prompt') else c.text
+            tiers, _, _ = reading_plan.plan(ret, q, self.CFG)
+            stem = reading_plan._stem(q)
+            for claim in reading_plan.claims(q)[:self.CFG['plan_claims_max']]:
+                query = claim if len(claim.split()) >= 8 or not stem else f'{stem} {claim}'
+                for h in reading_plan._search(ret, query, 2)[1:2]:
+                    self.assertIn(h['id'], tiers.by_words)
+                    checked_second += 1
+            words = set(tiers['flow'] + tiers['named'] + tiers['search'] + tiers['claims'] + tiers['search_rest'])
+            self.assertTrue(words <= tiers.by_words)
+            only_link = [i for i in tiers['mechanism'] + tiers['more'] if i not in tiers.by_words]
+            checked_link += len(only_link)
+            self.assertFalse(set(only_link) & words)
+        self.assertGreater(checked_second, 0)
+        self.assertGreater(checked_link, 0)
 
 
 if __name__ == '__main__':
