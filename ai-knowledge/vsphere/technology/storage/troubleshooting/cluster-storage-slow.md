@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Worst and 90th percentile VM disk latency"]
   end
@@ -21,11 +22,12 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|not green| S111["1.1.1 What the slow VMs share"]
-  S111 -->|one host| TE["ESXi Storage slow"]
+  S111 -->|one host| TE(["Next object: ESXi Storage slow"])
   S111 -->|several datastores and several hosts| Cause
-  S26 -->|errors, drops or an MTU mismatch| TN["Cluster Network slow"]
+  S26 -->|errors, drops or an MTU mismatch| TN(["Details: Cluster Network slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
+  class TE,TN detail
 ```
 
 ## Checks
