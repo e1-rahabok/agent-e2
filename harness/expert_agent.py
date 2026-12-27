@@ -18,12 +18,16 @@ pipeline_inputs.py. Inputs of `prepare`: client, model, question, images, config
 topic's earlier turns. Output: the prepared answer (case, files read, messages, format, shape). `write` takes it and returns
 the result and the files read.
 """
+import json
+
 import answer_followup
 import answer_progress
 import answer_writing
 import caller_facts
 import case_reading
+import catalog_database
 import computed_facts
+import flow_decisions
 import reading_plan
 import user_clarification
 
@@ -55,13 +59,25 @@ def prepare(client, model, question, images, cfg, trace, retriever, kind, prompt
         if not reasons:
             p = prompts['chat_final']
         answer_progress.step(trace, 'ask', '', ('allowed: ' + ', '.join(reasons)) if reasons else 'no: nothing missing, no premise')
+    flow = flow_decisions.flow_for(retriever.docs, tiers) if kind != 'choice' and cfg.get('flow_executor', False) else None
+    decided = ''
+    if flow:   # R-E2-096: the steps are decided phase by phase before the answer, once for all samples
+        shown = json.dumps({k: v for k, v in case.items() if v}, ensure_ascii=False)
+        rows, ask = flow_decisions.run(client, model, flow, read_as, case, shown, retriever, catalog_database.get(retriever.docs), trace, kw,
+                                       may_ask=kind == 'chat')
+        if ask:
+            return {'case': case, 'used': used, 'ask': ask, 'shape': None}
+        decided = flow_decisions.block(flow, rows)
     msgs, shape, fmt = answer_writing.prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, case, reading,
-                                                       computed, cover, history, shape, tiers)
+                                                       computed, cover, history, shape, tiers, decided)
     return {'case': case, 'used': used, 'seen': reading + '\n' + computed, 'format': fmt, 'shape': shape, 'msgs': msgs, 'kw': kw}
 
 
 def write(client, model, question, cfg, trace, retriever, kind, prep):
-    """Stages 5-6: the model answers from the prepared messages; code checks. Returns (result, ids read)."""
+    """Stages 5-6: the model answers from the prepared messages; code checks. Returns (result, ids read).
+    When the flow lacks a reading in a conversation, code has written the question to the user, and no model is called."""
+    if prep.get('ask'):
+        return {'content': prep['ask']}, list(prep['used'])
     kw, msgs, used, seen = prep['kw'], prep['msgs'], list(prep['used']), prep['seen']
     res = answer_writing.write_draft(client, model, msgs, cfg, trace, kw)                                # 5
     msgs, res, used, seen = answer_followup.follow_gap(client, model, question, cfg, trace, retriever, prep, msgs, res, used, seen)  # 6

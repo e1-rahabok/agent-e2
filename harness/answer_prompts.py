@@ -3,7 +3,7 @@
 Inputs: none (text only). Outputs: PROMPTS[kind] with `base` (the model alone, a benchmark reference), `kb` (the model with the
 knowledge base: the shipped system prompt) and `format` (the reply shape), for the kinds choice (letters, verified), open (free
 text), chat and chat_final (the conversation of the shipped assistant, user_clarification.py); ANSWER_RULES and OPEN_SHAPE
-(added to the system prompt of stage 5); FLOW_STEPS (in the system prompt and after the question, when a troubleshooting flow is read); GAP (the follow-up turn of stage 6); CONTINUES (the note on a question that continues
+(added to the system prompt of stage 5); FLOW_STEPS (in the system prompt and after the question, when a troubleshooting flow is read); FLOW_DECIDED (in the same places instead, when code ran the steps of the flow); GAP (the follow-up turn of stage 6); CONTINUES (the note on a question that continues
 a topic).
 """
 import answer_shape
@@ -70,6 +70,13 @@ FLOW_STEPS = (
     'whose condition needs a reading that the question does not give is open: the reader does it only when the condition holds. A step '
     'with no condition is done. If the question already gives the reading of a step, write "do, known". Then write </steps>, and after it '
     'the answer in the format you were given. The reader does not see the work: do not refer to it.')
+# R-E2-096: in place of FLOW_STEPS when code ran the steps (flow_decisions.py).
+FLOW_DECIDED = (
+    '\n\nThe steps of the troubleshooting flow that fits this question are already decided: see "Decided steps of the flow". Write the answer '
+    'from them and do not decide them again. "known": use its result. "to read": the question does not give this reading, so say what to '
+    'read and what each outcome means. "open": say which reading it depends on, and what to do for each outcome. "left out": do not tell '
+    'the reader to do it. Never state a reading that is not there. The reader does not see this list: do not refer to it, to the numbers '
+    'of the steps or to these four words. Write only the answer, in the format you were given.')
 GAP = ('Your draft relies on these metrics, and their files were not in what you read: {names}. '
        'Their text is below. Check your answer against it and answer again, in the same format.\n\n{text}\n\n')
 
