@@ -13,6 +13,7 @@
 - vCenter stores `clusterServices.failover` on the cluster (level 1, rollup latest). Its counter summary: vSphere HA number of failures that can be tolerated. Low priority.
 - HA sizes the failover reserve on the largest hosts: the slot policy assumes the largest host fails first, and the cluster resources percentage in auto mode with memory tiering reserves the DRAM of the n largest hosts, n being the failures to tolerate (vSphere 9.1 documentation, pp. 1970, 1972, 1978).
 - With DPM, capacity of hosts in standby counts as available; DRS recommends powering them on when a VM cannot be admitted without them.
+- Reserved memory is not available to other VMs. When the hosts are fully reserved, DRS has no host to move a VM to.
 
 ## HA performance degradation threshold
 - HA admission control checks reservations, so VMs without reservations can fill the cluster past what the hosts left after a failure can run. The VM resource reduction threshold (UI label: Performance degradation VMs tolerate) is the HA setting that compares usage with that capacity.

@@ -32,6 +32,7 @@
 - Regardless of storage type, swap files should not be placed on thin-provisioned storage. Reason: performance and the risk of running out of space.
 - Swap file location per VM: vSphere Client, right-click the VM, Edit Settings, VM Options tab, expand Advanced, select Swap file location.
 - Default location: the directory specified by `workingDir` in the VMX file, or the directory of the VMX file if `workingDir` is not set.
+- On a slow swap datastore, every swap-in is a long wait.
 
 ## Swap file location and vMotion
 - The swap file location is set per cluster: Virtual machine directory (the default) or Datastore specified by host. With the second, each host names its own swap datastore. A VM setting can override the cluster setting.
