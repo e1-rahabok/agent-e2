@@ -135,7 +135,7 @@ Boxes, nested as drawn:
   - n26 **exact calculators**: counter_calculator.py kpi_calculator.py band_calculator.py each importable alone
   - n27 **public_web_lookup.py**: URLs in the question: fetch current-fact words: vendor search system names dropped, private IPs refused, trim 2K
   - n28 **topic_decision.py**: continues the topic, or new: user choice, then code, then one model call continuing: earlier turns sent
-  - n29 **flow_executor.py**: with flow_decisions.py: a flow phase by phase, when asked
+  - n29 **flow_executor.py**: with flow_decisions.py: a flow phase by phase, when the caller asks
   - n30 **caller_facts.py**: the caller's readings, sent in the question as JSON; read by the calculators
   - n31 **capacity_calculator.py**: planning calculator
 - n32 **Agent**: via computed_facts.py | search, links | lookup | ask rule | up-front | issues, repair prompt | expert_agent.py (70 lines): | prepare, write only; | answer_modes.py; stage files | case_reading, reading_plan, | computed_facts, | answer_writing, answer_followup | prepare: stages 1-4; | write: stages 5-6 | 3 gap, once | 4 repair, once | Consensus, kind choice | answer_modes._consensus: n samples | on one reading set | next sample: | same letters? | stages 5-6 again | agreed, or n = 1 | disagree or Unsure | 2 the draft | case, reading set, computed facts into the prompt

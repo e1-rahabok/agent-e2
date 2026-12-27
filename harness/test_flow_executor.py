@@ -256,6 +256,22 @@ class FlowRunTest(unittest.TestCase):
         self.assertIn('decided: 0.2 ms: not above its limit', cli.sent[0])
         self.assertEqual(self.go(doc, {}, [metric('kernel latency', 3)])[0].asked, [['1.1.1', '1.2']])
 
+    def test_the_model_cannot_undo_a_condition_that_code_found_to_hold(self):
+        doc = made('### 1. Problem\n\n1.1 Kernel latency (KAVG) (HostSystem).\n   - Read it.\n\n1.1.1 Queue depth (HostSystem).\n'
+                   '   - Do this step only when Kernel latency is high.\n', [{'step': '1.1', 'kind': 'metric', 'test': KERNEL}])
+        for said in ('no', 'unknown'):
+            for reading, state in (('-', 'to read'), ('32', 'known')):
+                cli, rows, _, _ = self.go(doc, {'1.1.1': f'{said} | {reading} | -'}, [metric('KAVG', 3)])
+                self.assertEqual((cli.asked, rows['1.1.1']['state']), ([['1.1.1']], state), (said, reading))
+                self.assertIn('The condition of this step holds: do not judge it again.', cli.sent[0])
+
+    def test_two_values_of_unnamed_hosts_point_to_the_question(self):
+        doc = made('### 1. Problem\n\n1.1 Kernel latency (KAVG) (HostSystem).\n   - Read it.\n', [{'step': '1.1', 'kind': 'metric', 'test': KERNEL}])
+        _, rows, _, _ = self.go(doc, {}, [metric('KAVG', 3), metric('KAVG', 0.1)])
+        self.assertIn('the question says which value belongs to which object', rows['1.1']['result'])
+        _, rows, _, _ = self.go(doc, {}, [metric('KAVG', 3)])
+        self.assertNotIn('which object', rows['1.1']['result'])
+
     def test_a_code_step_under_a_model_step_keeps_its_condition(self):
         doc = made('### 1. Problem\n\n1.1 Load (HostSystem).\n   - Read it.\n\n1.1.1 Kernel latency (KAVG) (HostSystem).\n   - Do this step only when Load is high.\n',
                    [{'step': '1.1.1', 'kind': 'metric', 'test': KERNEL}])

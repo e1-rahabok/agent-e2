@@ -110,7 +110,8 @@ def decide_by_code(entry, title, case, cat):
         return {'state': TO_READ, 'by': 'code', 'value': None, 'result': NOT_GIVEN, 'row': entry['test'], 'holds': None}
     if len({f[3] for f in found}) > 1:   # two hosts: say which value belongs to which
         found = [(f'{f[0]} ({f[3]})' if f[3] else f[0], *f[1:]) for f in found]
-    return {'state': KNOWN, 'by': 'code', 'value': ', '.join(f[0] for f in found), 'result': '; '.join(f'{f[0]}: {f[2]}' for f in found) + f" ({row['limit']})",
+    whose = '; the question says which value belongs to which object' if len(found) > len({f[3] for f in found}) else ''
+    return {'state': KNOWN, 'by': 'code', 'value': ', '.join(f[0] for f in found), 'result': '; '.join(f'{f[0]}: {f[2]}' for f in found) + f" ({row['limit']}){whose}",
             'row': entry['test'], 'holds': any(f[1] for f in found)}
 
 
@@ -228,12 +229,12 @@ class _Run:
                 out.append(n)
         return out
 
-    def messages(self, phase, given, code, ask, judge, question, case_text, retriever):
+    def messages(self, phase, given, code, ask, judge, sure, question, case_text, retriever):
         """The one call of a phase: its text, its steps with the results of the code steps, and the metric files its steps name."""
         number, name, text = phase
         parts = [f'### {number}. {name}\n{text}'.strip() + ('\nThe condition of this phase holds: do not judge it again.' if self.conditions[number] else '')]
         parts += [f'{k} {self.titles[k]}\n' + (f'Do this step only when {condition_of(t)}.\n' if k in judge else '') + f'decided: {code[k]["result"]}'
-                  if k in code else f'{k} {t}' for k, t in given]
+                  if k in code else f'{k} {t}' + ('\nThe condition of this step holds: do not judge it again.' if k in sure else '') for k, t in given]
         for n in ask:
             later = [k for k in self.reads[n] if int(k.split('.')[0]) > int(number)]
             parts.append(f'Later: phase {n}. Its condition: {self.conditions[n]}.'
@@ -252,7 +253,7 @@ class _Run:
     def one_phase(self, phase, call):
         """The rows of a phase that runs. call(messages) -> the reply of the model."""
         steps = [(k, t) for k, t in self.steps if k.split('.')[0] == phase[0]]
-        code, given, judge = {}, [], []   # judge: the code steps whose own condition the model decides
+        code, given, judge, sure = {}, [], [], set()   # judge: the code steps whose own condition the model decides; sure: the steps whose condition code found to hold
         for k, t in steps:
             up = flow_executor.parent_of(k)
             if up in self.rows and self.rows[up]['step'] not in dict(given):   # the step above it is closed by code
@@ -265,6 +266,7 @@ class _Run:
                 if said != 'yes':
                     self.row(k, LEFT_OUT if said else OPEN, 'code', why='its condition does not hold' if said else 'its condition needs the step above it')
                     continue
+                sure.add(k)
             decided = decide_by_code(self.entries.get(k) or {}, self.titles[k], self.case, self.cat)
             if decided:
                 code[k] = decided
@@ -274,7 +276,7 @@ class _Run:
         said = {}
         if judge or any(k not in code for k, _ in given):
             ask = self.conditions_to_ask(phase[0], code)
-            said = parse(call(phase, given, code, ask, judge))
+            said = parse(call(phase, given, code, ask, judge, sure))
             self.judged.update({n: said.get(f'phase {n}', ('unknown',))[0] for n in ask})
         for k, t in given:
             up = self.rows.get(flow_executor.parent_of(k))
@@ -288,7 +290,9 @@ class _Run:
                     r['next_flow'] = r['can_open'][0]
                 continue
             line = said.get(k) or ('unknown', '', '')
-            if not condition_of(t) and (line[0] == 'unknown' or line[0] == 'no' and not LEAVES_OUT.search(phase[2])):
+            if k in sure:
+                line = ('yes', *line[1:])   # what code found stands, whatever the model says of the condition
+            elif not condition_of(t) and (line[0] == 'unknown' or line[0] == 'no' and not LEAVES_OUT.search(phase[2])):
                 line = ('yes', *line[1:])   # a step with no condition of its own is to do, unless the text of the phase leaves steps out
             state, reading = _state(line, above)
             if state == TO_READ and up and up['state'] == TO_READ and condition_of(t):
@@ -304,8 +308,8 @@ def run(client, model, doc, question, case, case_text, retriever, docs, cat, tra
     one lacks a reading, unless its condition needs that reading."""
     r, phases = _Run(doc, case, docs, cat), []
 
-    def call(phase, given, code, ask, judge):
-        res = client.chat(model, r.messages(phase, given, code, ask, judge, question, case_text, retriever), max_tokens=MAX_TOKENS, deterministic=True, **kw)
+    def call(phase, given, code, ask, judge, sure):
+        res = client.chat(model, r.messages(phase, given, code, ask, judge, sure, question, case_text, retriever), max_tokens=MAX_TOKENS, deterministic=True, **kw)
         answer_progress.step(trace, 'flow_phase', phase[0], (res.get('content') or '').strip().split('\n'), res)
         return res.get('content')
     for phase in r.phases:

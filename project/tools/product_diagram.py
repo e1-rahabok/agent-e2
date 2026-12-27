@@ -144,7 +144,7 @@ box(X3 - 43, yb2, W3 + 8, 'arithmetic_calculator.py', ['safe arithmetic (ast)', 
                                   'result names its source'], 'tool', mono_title=True)
 box(X4, yb2, W4 + 15, 'exact calculators', ['counter_calculator.py', 'kpi_calculator.py', 'band_calculator.py',
                                             'each importable alone'], 'tool')
-box(X7, yb2, 170, 'flow_executor.py', ['with flow_decisions.py: a flow', 'phase by phase, when asked'], 'tool', h=64, mono_title=True, title_size=12)
+box(X7, yb2, 170, 'flow_executor.py', ['with flow_decisions.py:', 'a flow phase by phase,', 'when the caller asks'], 'tool', h=64, mono_title=True, title_size=12)
 box(X7, yb2 + 70, 170, 'capacity_calculator.py', ['planning calculator'], 'notyet', h=48, mono_title=True, title_size=12)
 X8, W8 = 1945, 240
 box(X8, yb1, W8, 'pipeline_inputs.py', ['plug-in point of a copy: what the', 'program that runs the pipeline', 'supplies: model client (chat),', 'facts (caller_facts.py),', 'search (Retriever)'],
