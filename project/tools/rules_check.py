@@ -328,6 +328,11 @@ def main():
     for fm, body in docs.values():
         for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
+    for fm, body in docs.values():
+        for msg in reason_line_problems(fm.get('id'), fm, body, allowed.get('reason_lines_pending') or []):
+            bad(f'{KB}/{fm.get("id")}.md', msg)
+    for i in unmatched_pending(allowed.get('reason_lines_pending') or [], pdocs):
+        bad(f'{KB}/{i}.md', 'listed in reason_lines_pending but it is no performance flow file: remove it from the list (R-E2-101)')
     check_flow_map(bad, pdocs)
     check_pillar_maps({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_scope(pdocs, bad)
@@ -1189,6 +1194,49 @@ def flow_section_problems(doc_id, meta, body, pending=()):
     if 'Interpretation' in old:
         out.append('a flow file has no ## Interpretation: a decision tree has ## Verdicts, a comparison file is not a flow (R-E2-093)')
     return out
+
+
+# A theory line starts, after its list marker or heading mark, with one of these words (R-E2-101).
+THEORY_START = re.compile(r'^\s*(?:(?:#+|[-*+]|\d+(?:\.\d+)*\.?)\s+)?(?:Reasons?|Reason to|Examples?|For example|Why|Because)(?:[:\s]|$)', re.I | re.M)
+THEORY_INLINE = re.compile(r'\b(?:Reason|Example):')
+MERMAID_FENCE = re.compile(r'```mermaid.*?```', re.S)
+FLOW_STEP_HEADING = re.compile(r'^## (?:Checks\b|Step\b|Verdicts\b)', re.M)
+
+
+def theory_lines(body):
+    """The theory lines of a flow: every section but Misconceptions, Metadata and the chart is read."""
+    kept = []
+    for part in re.split(r'(?m)^(?=## )', MERMAID_FENCE.sub('', body)):
+        head = re.match(r'## (.+)', part)
+        if head and head.group(1).split(',')[0].strip() in ('Misconceptions', 'Metadata'):
+            continue
+        kept.append(part)
+    text = ''.join(kept)
+    starts = [m.group(0).strip() for m in THEORY_START.finditer(text)]
+    inline = [m.group(0) for m in THEORY_INLINE.finditer(text) if not any(m.group(0) in s for s in starts)]
+    return starts + inline
+
+
+def unmatched_pending(pending, pdocs):
+    """The ids of a pending list that match no performance flow file, so a typo is reported (R-E2-101)."""
+    import flow_files
+    return [i for i in pending if i not in pdocs or not flow_files.is_flow(pdocs[i])]
+
+
+def reason_line_problems(doc_id, meta, body, pending=()):
+    """R-E2-101: a performance flow says what to do. No section but Misconceptions holds a theory line; the theory is in the knowledge
+    file the step links. A flow with no `## Checks`, `## Step` or `## Verdicts` heading fails, so renaming Checks hides no flow. A file
+    listed in `pending` (rules_check_values.yaml) is still to be converted and passes; the list fails a file that is already converted."""
+    if meta.get('retriever_guide') not in FLOW_KINDS or 'performance' not in (meta.get('pillar') or []):
+        return []
+    found = theory_lines(body)
+    out = []
+    if not FLOW_STEP_HEADING.search(body):
+        out.append('a flow file has none of ## Checks, ## Step or ## Verdicts: the check cannot read its steps (R-E2-101)')
+    if doc_id in pending:
+        return out + ([] if found else ['listed in reason_lines_pending but it has no theory line: remove it from the list (R-E2-101)'])
+    return out + [f'a flow holds a theory line: {line[:60]!r}. A flow says what to do, and the theory is in the file the step links (R-E2-101)'
+                  for line in dict.fromkeys(found)]
 
 
 RETURN_LINE = re.compile(r'^Return to the parent flow: \[`([^`]+)`\]', re.M)

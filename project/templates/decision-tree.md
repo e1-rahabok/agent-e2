@@ -15,7 +15,7 @@ flowchart TD
 
 ## Checks, in order
 1. <Metric, KPI or model> (<object>). <Threshold, with source> → step 2. Otherwise → no: <reason>.
-   - Reason: <what this step rules out, and why it stands first>.
+   - See `<file that explains what this step rules out>`.
 2. <Next check> (<object>). <Band> → <answer>.
 
 ## Verdicts

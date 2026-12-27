@@ -1,6 +1,6 @@
 # <Symptom: what is down or slow, on which object>
 
-<!-- Sections: Symptom, Flow, Checks, Misconceptions, then Metadata (R-E2-093). The reason of a step is its `Reason:` line. No Order rationale and no Interpretation: the model reads the whole file, and a second statement of a step can go stale. -->
+<!-- Sections: Symptom, Flow, Checks, Misconceptions, then Metadata (R-E2-093). A step has no `Reason:` or `Example:` line; the theory is in the file it links (R-E2-101). No Order rationale and no Interpretation: the model reads the whole file, and a second statement of a step can go stale. -->
 
 <!-- A Level 2 flow of an object follows the standard of project/knowledge-rules/flow-standard.md, which owns the order of its steps. The same page states what an arrow and a step number mean, for Level 2 and Level 3. -->
 
@@ -30,7 +30,7 @@ Steps of one phase, such as 2.1 and 2.2, are independent: do them together. A lo
 
 1.1 <Metric> (<object>).
    - Read <metric> in the slow period. The limit is the row <row> of <catalog file>.
-   - Reason: <why this step finds the cause, and why it stands at this position>.
+   - See `<file that explains why this step finds the cause>`.
 
 1.2 <Metric> (<object>).
    - If <metric> is above the limit, → phase 2.

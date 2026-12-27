@@ -59,7 +59,7 @@ Do this phase in every case.
 
 3.1 <Setting> (<object>).
    - Read <setting>.
-   - If <condition>, it is a finding. Reason: <how it can cause slowness later>. See `<file that explains it>`.
+   - If <condition>, it is a finding. See `<file that explains it>`.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check, and the last month on a first check.

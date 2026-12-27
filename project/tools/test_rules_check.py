@@ -351,3 +351,62 @@ class FlowSectionTest(unittest.TestCase):  # T-E2-093b
     def test_a_pending_file_passes_until_it_is_converted(self):
         self.assertEqual(self.problems(self.META, self.CLEAN + '\n## Order rationale\n- z\n', ['x/y']), [])
         self.assertTrue(self.problems(self.META, self.CLEAN, ['x/y']))
+
+
+class ReasonLineTest(unittest.TestCase):  # T-E2-101a
+    META = {'retriever_guide': 'troubleshooting', 'pillar': ['performance']}
+    CLEAN = '# Flow\n\n## Checks\n\n1.1 Step.\n   - Read the metric. See [x](x.md).\n\n## Misconceptions\n- y\n'
+
+    def problems(self, body, pending=(), meta=None):
+        return rules_check.reason_line_problems('x/y', meta or self.META, body, pending)
+
+    def plant(self, line):
+        return self.CLEAN.replace('## Misc', line + '\n\n## Misc')
+
+    def test_a_flow_without_a_theory_line_passes(self):
+        self.assertEqual(self.problems(self.CLEAN), [])
+
+    def test_each_form_of_theory_line_fails(self):
+        for form in ('   - Reason: because.', '   - Reasons: a, b.', '   - Reason to start here: x.', '   - Example: 3 of 4.',
+                     '   - Examples: x.', '   - For example: x.', '   - why: x.', '   - Because the host waits.', '   - Why do we read it?',
+                     '   - REASON: x.', '1. Example: x.', 'Reason: x.'):
+            with self.subTest(form=form):
+                self.assertTrue(self.problems(self.plant(form)), form)
+
+    def test_an_inline_reason_fails(self):
+        self.assertTrue(self.problems(self.CLEAN.replace('the metric.', 'the metric. Reason: it hides the VM.')))
+
+    def test_an_example_heading_fails(self):
+        self.assertTrue(self.problems(self.CLEAN.replace('## Misc', '## Example: busy host\n- x\n\n## Misc')))
+
+    def test_a_line_in_a_step_section_fails(self):
+        body = '# F\n\n## Step a\n- Reason: x.\n\n## Misconceptions\n- y\n'
+        self.assertTrue(self.problems(body))
+
+    def test_a_clean_step_flow_passes(self):
+        self.assertEqual(self.problems('# F\n\n## Step a\n- Read x.\n\n## Misconceptions\n- y\n'), [])
+
+    def test_a_reason_in_misconceptions_passes(self):
+        self.assertEqual(self.problems(self.CLEAN.replace('- y', '- Reason: it is not a step here. The flow x checks it.')), [])
+
+    def test_a_flow_without_checks_step_or_verdicts_fails(self):
+        self.assertTrue(self.problems('# F\n\n## Procedure\n- Read x.\n\n## Misconceptions\n- y\n'))
+
+    def test_a_decision_tree_with_verdicts_passes(self):
+        tree = {'retriever_guide': 'decision-tree', 'pillar': ['performance']}
+        self.assertEqual(self.problems('# T\n\n## Verdicts\n- Stop -> add vCPUs.\n\n## Misconceptions\n- y\n', meta=tree), [])
+
+    def test_a_listed_flow_with_a_line_passes(self):
+        self.assertEqual(self.problems(self.plant('   - Reason: x.'), ['x/y']), [])
+
+    def test_a_listed_flow_without_a_line_fails(self):
+        self.assertTrue(self.problems(self.CLEAN, ['x/y']))
+
+    def test_a_file_that_is_no_performance_flow_passes(self):
+        self.assertEqual(self.problems('## Checks\n- Reason: x\n', meta={'retriever_guide': 'metric', 'pillar': ['performance']}), [])
+
+    def test_a_pending_id_that_matches_no_flow_fails(self):
+        import knowledge_loader
+        docs = knowledge_loader.load()[0]
+        real = next(i for i, d in docs.items() if 'performance' in d.tags('pillar') and 'troubleshooting' in d.tags('retriever_guide'))
+        self.assertEqual(rules_check.unmatched_pending([real, 'no/such-flow'], docs), ['no/such-flow'])
