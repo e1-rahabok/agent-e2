@@ -1214,3 +1214,227 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['IO|request|command']
+  # The nine object troubleshooting flows (R-E2-094): each question needs a line that the conversion moved into a step
+  # cluster-slow
+  - id: OBJ01
+    page: SG-S-01 Performance
+    question: Explain how the VMs of any cluster can be slow with no Ready and no Co-stop and a green score, when the hosts run far below their base frequency. What do I change?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['power policy|power management', 'Balanced|High Performance', 'BIOS']
+    reads: vsphere/object-types/cluster/cluster-slow
+  - id: OBJ02
+    page: SG-S-01 Performance
+    question: Explain why any cluster is slow when some of its hosts are highly utilized and the others are not, and what causes that imbalance.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['DRS', 'affinity|rule']
+    reads: vsphere/object-types/cluster/cluster-slow
+  - id: OBJ03
+    page: SG-S-01 Performance
+    question: In general, VMs sit beside a resource pool at the same level, and the VMs in the pool suffer. What do I fix?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['hierarchy|structure|sibling|same level|move', 'share']
+    reads: vsphere/object-types/cluster/cluster-slow
+  # esxi-slow
+  - id: OBJ04
+    page: sg-esx-110 Performance
+    question: Explain what to compare when one ESXi host is slower than its peers in any cluster, and how to correct the host.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['BIOS', 'firmware|driver', 'identical|same|match|align|consisten|standard']
+    reads: vsphere/object-types/esxi/esxi-slow
+  - id: OBJ05
+    page: sg-esx-110 Performance
+    question: In general, the VMs of a host are slow, the score of the host is green, and the CPU runs far below its base frequency. What do I change?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Balanced|High Performance', 'BIOS|OS controlled|OS Control']
+    reads: vsphere/object-types/esxi/esxi-slow
+  - id: OBJ06
+    page: sg-esx-110 Performance
+    question: In general, only the VMs of one datastore are slow, and they run on several hosts. Is the ESXi host the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['datastore']
+    reads: vsphere/object-types/esxi/esxi-slow
+  # datastore-slow
+  - id: OBJ07
+    page: sg-esx-110 Performance
+    question: In general, the device latency of a datastore is high on every host that mounts it. Where is the cause, and who do I ask?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['array|fabric', 'storage team|array owner|owner|storage admin|vendor|array team']
+    reads: vsphere/object-types/datastore/datastore-slow
+  - id: OBJ08
+    page: sg-esx-110 Performance
+    question: In general, the LUN IOPS is above the datastore IOPS. What does it mean, and what do I do?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['replication|snapshot|outside|other host', 'storage team|array']
+    reads: vsphere/object-types/datastore/datastore-slow
+  - id: OBJ09
+    page: sg-esx-110 Performance
+    question: In general, one VM of a datastore has high QAVG and normal DAVG while the array is idle. What is the cause and the fix?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['IOPS limit|limit', 'raise|increase|remove|move|higher']
+    reads: vsphere/object-types/datastore/datastore-slow
+  # port-group-slow
+  - id: OBJ10
+    page: sg-api-1617 Performance
+    question: In general, the throughput of a port group stays flat at a round number and the uplinks are idle. What is the cause and the fix?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['shaping|limit', 'raise|increase|remove|disable|higher|turn off']
+    reads: vsphere/object-types/distributed-port-group/port-group-slow
+  - id: OBJ11
+    page: sg-api-1617 Performance
+    question: In general, a vmnic has transmit drops and its throughput is near the link speed. What do I do for the port group?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['uplink|adapter|vmnic|NIC', 'add|move|teaming']
+    reads: vsphere/object-types/distributed-port-group/port-group-slow
+  - id: OBJ12
+    page: sg-api-1617 Performance
+    question: Explain where any port group loses packets when its VMs are slow and no vSphere counter shows a drop.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['physical switch|top-of-rack|physical network|MTU']
+    reads: vsphere/object-types/distributed-port-group/port-group-slow
+  # distributed-switch-slow
+  - id: OBJ13
+    page: sg-api-1617 Performance
+    question: In general, vMotion and storage traffic share the uplinks with the VMs, and Network I/O Control is off on the distributed switch. What do I do?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['version 3|NetIOC|Network I/O Control', 'share']
+    reads: vsphere/object-types/distributed-switch/distributed-switch-slow
+  - id: OBJ14
+    page: sg-api-1617 Performance
+    question: In general, a distributed switch has a high share of broadcast packets and many VMs have receive drops. What do I do?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['VLAN|broadcast domain', 'sender|source|network team|which VM|origin']
+    reads: vsphere/object-types/distributed-switch/distributed-switch-slow
+  - id: OBJ15
+    page: sg-api-1617 Performance
+    question: In general, the traffic of a distributed switch does not spread over the uplinks of a link aggregation group. What is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['hash|LACP']
+    reads: vsphere/object-types/distributed-switch/distributed-switch-slow
+  # resource-pool-slow
+  - id: OBJ16
+    page: sg-api-1617 Performance
+    question: In general, only the VMs of one resource pool have high Ready, the host has spare CPU and the CPU Usage of the pool is flat. What is the cause and the fix?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit', 'raise|remove|increase']
+    reads: vsphere/object-types/resource-pool/resource-pool-slow
+  - id: OBJ17
+    page: sg-api-1617 Performance
+    question: In general, a High resource pool with many VMs has high Ready on a busy host. What is the cause and the fix?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['share', 'Scalable|dilut']
+    reads: vsphere/object-types/resource-pool/resource-pool-slow
+  - id: OBJ18
+    page: sg-api-1617 Performance
+    question: In general, the hosts have large reservations and the shares of a resource pool divide little. What do I do?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['reservation', 'lower|reduce|add|capacity']
+    reads: vsphere/object-types/resource-pool/resource-pool-slow
+  # vm-folder-slow
+  - id: OBJ19
+    page: sg-api-1617 Performance
+    question: Explain what to do when all the VMs of any vSphere folder became slow after an agent update.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['roll back|rollback|revert|fix|uninstall|remove|undo', 'every VM|all VMs|all the VMs|all of the|each VM|folder']
+    reads: vsphere/object-types/vm-folder/vm-folder-slow
+  - id: OBJ20
+    page: sg-api-1617 Performance
+    question: Explain the cause and the fix when all the VMs of any vSphere folder are slow at the same hour every day.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['schedule|batch|backup|scan', 'move|resched|stagger|spread|size|shift|adjust|change']
+    reads: vsphere/object-types/vm-folder/vm-folder-slow
+  - id: OBJ21
+    page: sg-api-1617 Performance
+    question: Explain where the wait is when all the VMs of any vSphere folder have a green score and their users still call them slow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Guest OS|Windows|Linux', 'application']
+    reads: vsphere/object-types/vm-folder/vm-folder-slow
+  # vm-slow
+  - id: OBJ22
+    page: sg-api-1617 Performance
+    question: Explain what is short or what is the bottleneck when any VM has no contention but its Guest OS has a wait inside.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['application', 'vCPU|memory']
+    reads: vsphere/object-types/vm/troubleshooting/vm-slow
+  - id: OBJ23
+    page: sg-api-1617 Performance
+    question: In general, a slow VM shows contention and it also has a CPU limit and an old VMware Tools version. What do I fix first?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit', 'config|Tools|setting']
+    reads: vsphere/object-types/vm/troubleshooting/vm-slow
+  - id: OBJ24
+    page: sg-api-1617 Performance
+    question: Explain whether to turn VBS off when it runs in Windows, the VM setting is on and any Windows VM is slow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['test|prove|proof|measure|possible', 'security']
+    reads: vsphere/object-types/vm/troubleshooting/vm-slow
+  # vm-insufficient
+  - id: OBJ25
+    page: sg-api-1617 Performance
+    question: In general, a VM in a DRS cluster is starved while the cluster is idle, and it reaches its limit. Does a DRS move fix it?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit', 'raise|remove|increase|no\b|not']
+    reads: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+  - id: OBJ26
+    page: sg-api-1617 Performance
+    question: In general, contention exists on one host of a DRS cluster only, and the other hosts are idle. Why does DRS not move the VMs?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['rule|affinity', 'threshold|vMotion|automation|device']
+    reads: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+  - id: OBJ27
+    page: sg-api-1617 Performance
+    question: In general, a VM in a DRS cluster is starved and the demand of the whole cluster is above its capacity. Does balancing help, and what do I do?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['capacity|host', 'share|reservation|add']
+    reads: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+  # Neighbours that must not change
+  - id: OBJ28
+    page: sg-api-1617 Performance
+    question: What does VM CPU Usage measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Turbo|frequency|consum']
+  - id: OBJ29
+    page: SG-S-01 Performance
+    question: In general, what does the Cluster DRS Score measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['efficien|happi|execution']
+  - id: OBJ30
+    page: sg-esx-110 Performance
+    question: In general, what does kernel latency (KAVG) measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['kernel|VMkernel|queue']
+  - id: OBJ31
+    page: sg-api-1617 Performance
+    question: In general, what is a resource pool for?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['divide|share|partition|allocat']

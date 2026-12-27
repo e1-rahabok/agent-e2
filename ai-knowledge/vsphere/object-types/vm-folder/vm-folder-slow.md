@@ -2,7 +2,7 @@
 
 ## Symptom
 - The VMs of one vSphere VM folder are slow in the same window, and the application team names the folder: the web servers of one application, one tier, one department.
-- A folder is a group of VMs and nothing else. It has no resource control (no shares, reservation or limit), no counter and no performance score ([`sp5-framework/performance/performance-level-1`](../../../sp5-framework/performance/performance-level-1.md), section Boxes). It cannot slow a VM by itself.
+- A folder groups VMs and carries permissions, and nothing else. It has no resource control (no shares, reservation or limit), no counter and no performance score ([`sp5-framework/performance/performance-level-1`](../../../sp5-framework/performance/performance-level-1.md), section Boxes). It cannot slow a VM by itself.
 - A folder groups VMs by the way the organisation works: a business unit, a department, an application, a tier ([`vcf-operations/dashboards/business-applications`](../../../vcf-operations/dashboards/business-applications.md), section vSphere folder structure). So the VMs of one folder usually run the same application on the same Guest OS image. When all of them have a problem, the common factor is the application or the Guest OS before it is a vSphere object.
 - A folder spreads across hosts, clusters, datastores and port groups, so a shared host or datastore among its slow VMs is a second grouping that the folder does not explain.
 - One VM of the folder slow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
@@ -52,7 +52,7 @@ Do this phase in every case.
    - Count the VMs of the folder that are not green in the same period. This count is the breadth of the folder, because a folder has no score.
    - If only one VM is not green, the folder is not the cause. Open the flow of that VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
    - If several VMs are not green, → step 2.1.1.
-   - If every score is green and the users still have slow VMs, the wait is inside the Guest OS.
+   - If every score is green and the users still have slow VMs, the wait is inside the Guest OS. The probable cause is the application or the Guest OS that the VMs share. Ask the application team, and open the Guest OS flow of step 3.1.1.
 
 2.1.1 Sub-metric of each member that is not green (VirtualMachine).
    - Do this step only when VM Performance (%) of each member shows several VMs that are not green.
@@ -80,6 +80,9 @@ Do this phase in every case. Read the results of phase 2 first.
    - The folder is where you find the factor that the slow VMs share. Ask the application team what changed or had a peak in the slow period.
    - Open the Guest OS flow for one slow VM and use the slow period. For Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md). For Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md).
    - If that flow finds a fix, apply the fix to every VM of the folder.
+   - If the VMs became slow after a patch, a release or an agent change, roll the change back or fix it once. Then apply that to every VM of the folder.
+   - If the VMs are slow at the same hour every day, the probable cause is a shared schedule (batch, backup or scan) or a daily peak of users. Move the schedule, or size the group.
+   - If all the VMs are not green, with different sub-metrics and no shared object, suspect several causes at once, or a parent that step 3.1 does not list. Do the VM flow for each VM.
 
 3.2 Tasks and events of known impact (Folder, VirtualMachine).
    - Search the tasks of the folder. A task exists when a folder is created, renamed or deleted, and when something moves into or out of the folder. A folder has no event type of its own, because the event model has no folder field. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -104,28 +107,9 @@ Do this phase in every case.
    - A known bug rarely depends on a folder, so a result is not likely.
    - If no step found a cause, say that the cause is outside vSphere: the application or a dependency.
 
-## Order rationale
-- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
-- The folder has no counters, so the problem steps read each member: the score, then the sub-metric of each member that is not green. The member list is the symptom's input.
-- After the problem steps, what the slow VMs share below the Guest OS, then what they share inside it. The folder is where the shared factor is found.
-- Tasks come with the events, because a folder has tasks and no event type of its own.
-- Catch-all events, the log and the knowledge base come last, the same for every object. The knowledge base search is unlikely to hit for a folder, and the step says so.
-
-## Interpretation
-| Finding | Possible cause | Action |
-|---|---|---|
-| One VM not green, the others green | That VM | The VM flow. |
-| All slow VMs on one host or datastore, folder VMs elsewhere fine | The host or the datastore | The flow of that object. |
-| All VMs of the folder wait inside Windows or Linux, VM scores green | The application or the Guest OS they share | The Guest OS flow; the application team. |
-| All VMs slow after a patch, a release or an agent change | The change | Roll back or fix once, then apply to every VM of the folder. |
-| All VMs slow at the same hour every day | A shared schedule (batch, backup, scan) or a daily peak of users | Move the schedule or size the group. |
-| All VMs not green with different sub-metrics, no shared object | Several causes at once, or a parent not listed in step 3.1 | Read each VM in the VM flow. |
-
 ## Misconceptions
 - "The folder has no counter and no control, so there is nothing to troubleshoot" → the folder is a group: the counters of its VMs and what they share are the checks.
 - "The VMs of the folder are slow, so the folder is the cause" → a folder holds no setting that changes performance; what the VMs share is the cause.
-- "A folder works like a resource pool" → a resource pool divides CPU and memory; a folder only groups objects and carries permissions ([`vsphere/object-types/resource-pool/resource-pool-design`](../resource-pool/resource-pool-design.md)).
-- "VMs of one folder run on the same hosts" → a folder is a view of the inventory; its VMs can sit on any host, cluster or datastore.
 
 ## Metadata
 ```yaml

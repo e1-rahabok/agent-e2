@@ -69,6 +69,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.1 What the slow VMs share, and the neighbours (ResourcePool).
    - Before you open another flow, find what the slow VMs share.
    - If other pools on the same hosts also wait, the host is the cause. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
+   - If the VMs of the pool have high Ready and the hosts are busy with a high overcommit, the allocation of all the pools can exceed the capacity. Do the same host flow, then plan the capacity.
    - If every host of the cluster is slow, open the flow → [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md).
    - If only one VM of the pool is slow and its memory latency is high, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
    - If only one VM of the pool is slow and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
@@ -76,10 +77,13 @@ Do this phase in every case. Read the results of phase 2 first.
 3.2 CPU limit (ResourcePool).
    - Read the CPU Limit of the pool and of every parent pool up to the cluster. Reason: a VM that shows Unlimited can be under the limit of a parent pool.
    - If VM CPU Ready is high while the host has spare CPU, suspect a CPU limit.
+   - If VM CPU Ready is high in this pool only, the host has spare CPU, and the CPU Usage of the pool stays flat at a round number, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
+   - If a sibling pool waits and this pool does not, read the limit of the sibling pool. Reason: a limit caps only its own pool.
 
 3.3 Memory limit (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
    - Reason: ESXi enforces a memory limit at all times. The VMs balloon, compress and swap while the host has free memory.
+   - If the VMs of this pool only balloon, compress or swap, and the host has free memory, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
 
 3.4 Shares (ResourcePool).
    - Compare the shares of the pool with its sibling pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md). Example: a Gold pool that must get twice as much as a Silver pool needs twice the shares.
@@ -88,6 +92,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.5 Reservations (ResourcePool, HostSystem, ClusterComputeResource).
    - Read the reservations of the sibling pools and the parent pools. Reason: a large reservation on one of them leaves less for this pool.
    - Read the derived reservation of each host and of the cluster. It is the sum of the reservations of all the pools and VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
+   - If the derived reservation of the host is large and the shares divide little, the reservations of other pools and VMs leave little. Lower the reservations, or add capacity.
 
 3.6 Expandable reservation (ResourcePool).
    - Read the reservation type of the pool and of each parent pool, for CPU and for memory: Expandable or Fixed. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
@@ -100,7 +105,7 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.8 Scalable Shares (ResourcePool).
    - Read the Scalable Shares setting of the pool. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
-   - If Scalable Shares is off and the pool has many VMs, the shares of each VM are diluted.
+   - If Scalable Shares is off and the pool has many VMs, the shares of each VM are diluted. On a busy host, this explains high Ready in a High pool with many VMs. Turn Scalable Shares on, or give the pool shares that follow its VMs.
 
 3.9 Tasks and events of known impact (ResourcePool).
    - Search the tasks and events for a change of the limit, the shares or the reservation of the pool or a parent pool.
@@ -124,29 +129,8 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, resource pools and Scalable Shares. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the pool.
 
-## Order rationale
-- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
-- The problem steps are independent: one step for each technology that a pool divides, CPU and memory.
-- After the problem steps, what the slow VMs share and the neighbours come first, before the pool's own settings.
-- The settings of the pool and its parents follow, one for each: limits, shares, reservations, expandable reservation, structure and Scalable Shares.
-- Catch-all events, the log and the knowledge base come last, the same for every object.
-
-## Interpretation
-| Finding | Possible cause | Action |
-|---|---|---|
-| Ready in the pool only, host CPU spare, pool CPU Usage flat at a round number | CPU limit on the pool or a parent | Raise or remove the limit. |
-| Balloon, compression or swap in the pool only, host memory free | Memory limit on the pool or a parent | Raise or remove the limit. |
-| Ready in a busy host, a High pool with many VMs | Dilution of shares inside the pool | Turn Scalable Shares on, or give the pool shares that follow its VMs. |
-| Ready in many pools on the same hosts | The host is busy | The ESXi host flow. |
-| Ready in the pool, hosts busy, high overcommit of the hosts | The allocation of all pools exceeds the capacity | The ESXi host flow; then capacity. |
-| Shares divide little, large derived reservation on the host | Reservations of other pools and VMs leave little | Lower the reservations or add capacity. |
-| Sibling pool waits, this pool does not | Limit on the sibling pool itself | Read the sibling's limit. |
-
 ## Misconceptions
 - "The hosts have spare CPU and memory, so the resource pool is not slow" → a limit holds back the pool's VMs with spare host CPU and memory. The host KPI cannot show it.
-- "A limit on one pool starves its sibling pool" → a limit caps only its own pool and frees capacity for the others.
-- "A pool with High shares protects each of its VMs" → without Scalable Shares the pool's shares are divided among its VMs; a crowded High pool can give each VM less than a sibling VM.
-- "A pool with a reservation is overcommitted when its VMs are many" → a reservation is a guarantee and cannot be overcommitted; only the allocation of vCPU and memory is.
 - "Unlimited on the VM means no limit" → a parent pool can hold the limit.
 
 ## Metadata

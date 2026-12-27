@@ -2,6 +2,8 @@
 
 ## Symptom
 - Users or the application owner report that a VM (and its application) is slow. A complaint starts the reactive process: no health check first.
+- Ask the application team for the slow period before you read a vSphere counter.
+- Many VMs slow at once is a question for the flow of their host, cluster, resource pool, datastore or port group. This flow is for one VM.
 - No metric has been named yet, and users rarely tell the Guest OS from the VM. Establish the facts first, then explain them; do not jump to a cause.
 - Unreachable or failing is down: the availability process, not this flow.
 
@@ -61,14 +63,14 @@ Do this phase in every case.
    - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
    - This step leads to no check of the VM. Reason: the VM does not see the queues inside the Guest OS, and the Guest OS does not see the waits of the VM. A result in one realm does not replace a check in the other.
    - The flow of the Guest OS can end with the instruction to open the VM flow. This flow is that VM flow and already runs, so do not start it again.
-   - Keep the result of the Guest OS flow. Read it beside the results of the other steps when this flow ends, and report the two realms separately. See Interpretation.
+   - Keep the result of the Guest OS flow. Read it beside the results of the other steps when this flow ends, and report the two realms separately.
 
 2.2 VM Performance (%) (VirtualMachine).
    - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](../vm-performance.md). The band shows how bad the VM is.
    - This is the overall monitoring, so it does not end the flow. Find which of its counters makes the score low, and note them. Give the flow of that technology the most attention in steps 3.1 to 3.4.
 
 ### 3. Checks of the VM
-Do this phase in every case. Read all the results before phase 4.
+Do this phase in every case. Read all the results before phase 4. If there is contention and a configuration finding, such as a limit or an old version, fix the configuration first.
 
 3.1 CPU slow (VirtualMachine).
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads VM CPU Ready, Co-stop, Overlap, Other Wait, Run and Usage. It also checks the limits, the shares and the other CPU causes.
@@ -109,8 +111,8 @@ Do this phase in every case. Read all the results before phase 4.
    - If Windows shows Not enabled, VBS is not the cause.
    - If Windows shows Running or Enabled but not running, and the VM setting is off, the two sides differ. This difference is a possible cause. Reason: Broadcom states that the VBS options that stay in Windows can cause performance issues after VBS is turned off in vSphere. Turn VBS off in Windows too, or turn the VM setting on again.
    - If Windows shows Enabled but not running, and the VM setting is on, VBS does not run, so its cost is not the cause. Report the state to the Windows team. Reason: Windows does not have the protection that its policy asks for.
-   - If Windows shows Running, and the VM setting is on, VBS is a possible cause. It is not proof.
-   - If the host has memory tiering, read the VM's advanced setting `sched.mem.enableNestedTiering`. By default, memory tiering is off for a VM with nested virtualization, so a VBS VM keeps its memory in DRAM. The vSphere 9.1 documentation lets a VBS VM opt in with `sched.mem.enableNestedTiering = TRUE`, and says to test the workload first. Performance Best Practices for vSphere 9.1 states that vSphere 9.1 does not support VBS with memory tiering. Treat the opt-in as unsupported: do not recommend it, and report a VM that has it as a possible cause of the slowness, with the host's NVMe read bandwidth for that VM.
+   - If Windows shows Running, and the VM setting is on, VBS is a possible cause. It is not proof. Reason: this is a normal, supported security setup with a possible cost. Prove the cost before anyone gives up the protection.
+   - If the host has memory tiering, read the VM's advanced setting `sched.mem.enableNestedTiering`. By default, memory tiering is off for a VM with nested virtualization, so a VBS VM keeps its memory in DRAM. The vSphere 9.1 documentation lets a VBS VM opt in with `sched.mem.enableNestedTiering = TRUE`, and says to test the workload first. Performance Best Practices for vSphere 9.1 states that vSphere 9.1 does not support VBS with memory tiering. Treat the opt-in as unsupported: do not recommend it. Whatever the counters show, report a VM that has it as a possible cause of the slowness, with the host's NVMe read bandwidth for that VM.
    - For a possible cause, read the CPU model of the ESXi host that ran the VM in the slow period. On Intel, Broadcom recommends Skylake-EP or later for the best performance, and Sandy Bridge can be slow. On AMD, Broadcom asks for Zen 2 (Rome) or later, and an older CPU can be slow.
    - For a possible cause, read the date when VBS was turned on. If the application was already slow before that date, VBS does not explain the start of the slowness.
    - To prove the cause, measure the transaction that the users call slow on a test copy of the VM, with VBS on and then with VBS off. Broadcom gives no figure for the slowdown, so do not quote one.
@@ -151,34 +153,13 @@ Do this phase in every case.
    - Present what you found to the VMware admin, who interprets it. The Agent E2 has no remediation for it. The chance of a hit is low, because slowness rarely leaves an event or a log line.
    - If no step found a cause, say that the cause is outside the VM and its host: the application, a dependency, or the network beyond the host. vSphere has no counter for these.
 
-## Order rationale
-- The window and the Guest OS quantification are the symptom's input, not steps: no vSphere counter is read before the application team has named the window.
-- Alerts come first: they are event based and already analysed, so they are the cheapest way to see the past, and the platform has already reached a conclusion.
-- The Guest OS flows and VM Performance (%) are two independent checks. An AI runs the checks, so both run at the same time, and both results are needed. The Guest OS flows lead to no check of the VM, because the Guest OS is a separate realm ([`vsphere/architecture/vm-vs-guest-os`](../../../architecture/vm-vs-guest-os.md)). The two results meet at the end, in the answer.
-- VM Performance (%) is the overall monitoring: its low counters tell which technology flow to read most closely, and the flow still checks all of them.
-- The parallel checks are independent: one for each technology, and the others of the VM (Tools, virtual hardware version, Fault Tolerance, virtualization-based security). These others are settings that no counter of the VM names as the cause.
-- Known and unknown are split. A known bug, a known event or task and a known log entry have a documented remediation, so the flow can supply it. They come first, one step each. The known log entries follow the known bugs, because a known bug names the entry to search for. The unknown comes last, in one step: the flow presents the results to the VMware admin to interpret.
-- Many VMs slow at once is a question of the parent flow (host, cluster, pool, datastore, port group), because this flow is for one VM.
-
-## Interpretation
-- Contention on one resource → that resource's flow, then configuration, known bug and log for the cause.
-- No VM contention, and the Guest OS flow found a wait inside the Guest OS → the Guest OS is short of vCPU or memory, or the application is the bottleneck.
-- Contention and a configuration finding (a limit, an old version) → fix the configuration first.
-- VBS on in Windows and in vSphere → a normal, supported security setup with a possible cost. Prove the cost before anyone gives up the protection.
-- VBS on, and the VM opted in to memory tiering → Broadcom does not support the combination in vSphere 9.1. Report it, whatever the counters show.
-- No contention, queues normal, configuration clean, no known bug, nothing in the logs → not a vSphere cause.
-
 ## Misconceptions
 - "The host of the VM is idle, so no host slows this VM" → with Fault Tolerance, a busy host of the Secondary VM slows the Primary VM.
-- "Windows runs its own hypervisor for VBS, so ESXi is not the hypervisor any more" → ESXi still runs the VM. The Windows hypervisor runs inside the VM, as a second layer.
-- "Memory tiering works for a VBS VM, because the documentation has an opt-in" → the documentation names the setting, and Performance Best Practices for vSphere 9.1 states that VBS with memory tiering is not supported. Both hold: a setting exists, and support does not.
-- "Clear the VBS setting in vSphere to turn VBS off" → the Windows options stay on and can cause performance issues. Turn VBS off in Windows first.
-- "The VM's CPU Usage is 95%, so it is short of CPU" → Usage is consumption and includes Turbo; check Ready, Co-stop and Run first.
 - "The daily chart is flat, so nothing happened" → read the 20-second peak in the complaint window.
 - "The Guest OS run queue is high, so the host is overloaded" → the run queue is inside the Guest OS; check VM contention first.
 - "Our SLA is met, so the VM is not slow" → an SLA is a monthly contract number, often on the wrong object (the cluster, not the VM); troubleshoot with the KPI.
 - "Contention found, so the cause is the host" → a limit or an old version on the VM can cause it; check configuration and known bugs.
-- "No vSphere counter is high, so the users are wrong" → the cause can be outside the VM; say what was checked and what is not visible.
+- "No vSphere counter is high, so the users are wrong" → with no VM contention and a wait inside the Guest OS, the Guest OS is short of vCPU or memory, or the application is the bottleneck. The cause can also be outside the VM; say what was checked and what is not visible.
 
 ## Metadata
 ```yaml
