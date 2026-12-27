@@ -56,7 +56,8 @@ def problems(chart):
 
 # R-E2-100, T-E2-100c: the same rules for the chart of every performance flow (the files `flow_files.py` lists).
 OPS = re.compile(r'\s*(-->|---|-\.->|==>|~~~)\s*(\|[^|]*\|)?\s*')
-TEXT_LABEL = re.compile(r'\s--\s+([^-<>|]+?)\s+-->\s')
+ARROW_HEAD = re.escape('--' + '>')  # a Mermaid arrow, not an HTML comment end
+TEXT_LABEL = re.compile(r'\s--\s+([^-<>|]+?)\s+' + ARROW_HEAD + r'\s')
 STEP_NUMBER = re.compile(r'^\d+(\.\d+)*\.?\s')
 PREFIX = re.compile(r'^(Details|Next object):\s*')
 
