@@ -1074,7 +1074,7 @@ asks:
     question: In general, a cluster on vSAN is slow and its storage uplinks drop 1% of the packets. Does that small loss matter?
     page_values: false
     shape: [diagnose, advise, general, explain]
-    must: ['retransmi|again|wait|resen|recover|IOPS']
+    must: ['retransmi|again|wait|resen|recover']
     reads: vsphere/technology/storage/troubleshooting/cluster-storage-slow
   # Neighbours that must not change
   - id: STO13
