@@ -8,13 +8,15 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   S1[1. Paging with a high disk queue, or Linux memory pressure?]
   S1 -->|yes| S2[2. Commit, page file, available memory]
   S2 --> S3[3. Application: leak or reserved block]
   S3 --> S4[4. Is the VM taking memory from the guest?]
   S4 -->|no| E4[Cause inside the Guest OS or the application]
-  S4 -->|ballooned or host-swapped| D4[VM Memory slow]
+  S4 -->|ballooned or host-swapped| D4(["Next object: VM Memory slow"])
   click D4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
+  class D4 detail
 ```
 
 ## Checks, in order

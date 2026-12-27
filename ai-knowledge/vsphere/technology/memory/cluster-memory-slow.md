@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Worst and 90th percentile VM memory latency"]
   end
@@ -22,11 +23,12 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
   S11 -->|not green| S111["1.1.1 What the slow VMs share, and the worst host"]
-  S111 -->|one host| TE["ESXi Memory slow"]
-  S111 -->|one pool| TR["Resource pool Memory slow"]
+  S111 -->|one host| TE(["Next object: ESXi Memory slow"])
+  S111 -->|one pool| TR(["Next object: Resource pool Memory slow"])
   S111 -->|several hosts reclaim, or one host while others have free memory| Cause
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TR "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
+  class TE,TR detail
 ```
 
 ## Checks
