@@ -262,6 +262,12 @@ def _search(retriever, query, k):
     return [h for h in wide if not h['id'].endswith(PERFORMANCE_HEALTH)][:k]
 
 
+class Tiers(dict):
+    """The tiers of a plan. by_words: the files that a search of the question's own words found (flow, named, search, claims, search_rest
+    and the second hits of the claim searches). A file only reached through a link is not in it (R-E2-097)."""
+    by_words = frozenset()
+
+
 def plan(retriever, question, cfg, case=None):
     """Ordered tiers of file ids for one question. case: the model's reading (case_reading.py, stage 1) or None.
     Returns (tiers, matched term rows, search hits)."""
@@ -271,7 +277,7 @@ def plan(retriever, question, cfg, case=None):
         matched += user_terms.case_labels(case, matched)   # a product label the case read from a screenshot (Q-E2-208)
     hits = _search(retriever, user_terms.query(search_text(question), matched), cfg.get('search_k', 6))
     top = [h['id'] for h in hits]
-    tiers = {'flow': [], 'named': [], 'search': top[:3], 'mechanism': [], 'claims': [], 'search_rest': top[3:], 'more': []}
+    tiers = Tiers({'flow': [], 'named': [], 'search': top[:3], 'mechanism': [], 'claims': [], 'search_rest': top[3:], 'more': []})
     kind = (case or {}).get('kind')
     flow_kind = kind if kind in FLOW_KINDS else None
     if not flow_kind and kind in (None, ''):
@@ -305,6 +311,7 @@ def plan(retriever, question, cfg, case=None):
         if cfg.get('plan_related_back'):
             tiers['more'] += [x['id'] for x in retriever.backlinks(h, 'related')][:cfg.get('plan_related_back')]
     tiers['more'] = second + tiers['more']
+    tiers.by_words = frozenset(tiers['flow'] + tiers['named'] + tiers['search'] + tiers['claims'] + tiers['search_rest'] + second)
     return tiers, matched, hits
 
 
@@ -314,7 +321,7 @@ WHOLE = ('flow', 'named', 'search')  # read in full (named: the first plan_named
 
 def sections_of(retriever, doc_id, query, cap):
     """The best sections of one file for a query, within cap tokens (the gap follow-up of answer_followup.py, stage 6)."""
-    return _sections(retriever, doc_id, retriever.bm25.scores(query), cap, query)
+    return _sections(retriever, doc_id, retriever.bm25.scores(query), cap)
 
 
 def _checks_steps(retriever, doc, text, query, cap):
@@ -328,7 +335,7 @@ def _checks_steps(retriever, doc, text, query, cap):
     intro = next((l for l in lines[1:] if l.strip() and not l.startswith('#') and not flow_executor.DOTTED_LINE.match(l) and not flow_executor.STEP_LINE.match(l.strip())), '')
     if intro and text.index(intro) > min((text.find(f'\n{k}') for k, _ in steps if text.find(f'\n{k}') >= 0), default=len(text)):
         intro = ''   # a line after the first step belongs to that step
-    phase = {num: f'### {num}. {name}' for num, name, _ in flow_executor.phases_of(doc)}
+    phase = {num: f'### {num}. {name}' + (f'\n{rest}' if rest else '') for num, name, rest in flow_executor.phases_of(doc)}
     asked, idf = set(tokens(query)), retriever.bm25.idf
     own = {k: t for k, t in steps}
 
@@ -395,7 +402,9 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
     """The reading set: (text, ids used in order, search hits, tier of each id). first_file: a knowledge file the caller
     names (isvara.io's open article, R-E2-022); it is read whole and comes first."""
     tiers, matched, hits = plan(retriever, question, cfg, case)
+    by_words = set(getattr(tiers, 'by_words', ()))
     if first_file in retriever.docs:
+        by_words.add(first_file)
         tiers = {**tiers, 'flow': [first_file] + [i for i in tiers.get('flow', []) if i != first_file]}
         for t in ORDER[1:]:
             tiers[t] = [i for i in tiers.get(t, []) if i != first_file]
@@ -425,7 +434,8 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
         d = retriever.docs[i]
         block = f'### {d.title}\nid: {d.id} | status: {d.status}\n{d.body}'
         if cap and (i not in whole or _tok(block) > budget):
-            block = _sections(retriever, i, scores, min(cap, budget) if i not in whole else budget, question)
+            block = _sections(retriever, i, scores, min(cap, budget) if i not in whole else budget,
+                              question if i not in by_words else None)   # a file that only a link reached gives matching steps (R-E2-097)
         if _tok(block) > budget:
             block = block[:budget * 4]
         parts.append(block)

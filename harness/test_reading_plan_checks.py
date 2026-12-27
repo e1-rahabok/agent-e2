@@ -17,7 +17,7 @@ def flow_text(steps=20, per_phase=7):
     """A planted flow in the dotted form: phases of steps with distinct words, one follow-up (2.2.1) of step 2.2."""
     body = ['# Planted flow', '', '## Checks', 'Steps such as 2.1 and 2.2 are independent: do them together.']
     for p, name in enumerate(PHASES, 1):
-        body += ['', f'### {p}. {name}', '']
+        body += ['', f'### {p}. {name}', f'Do this phase only when phase {p} applies.', '']
         for s in range(1, per_phase + 1):
             n = (p - 1) * per_phase + s
             if n > steps:
@@ -75,6 +75,27 @@ class ChecksStepsTest(unittest.TestCase):
         finally:
             reading_plan.plan = real
         self.assertIn(doc.body, text)
+
+    def test_the_line_below_a_phase_heading_stays_with_its_phase(self):
+        out, _, _ = self.given(flow_text(), 'Does gizmo8 or widget15 explain it?', cap=150)
+        self.assertIn('### 2. Cause\nDo this phase only when phase 2 applies.', out)
+        self.assertNotIn('phase 1 applies', out)
+
+    def test_a_flow_found_by_the_questions_words_keeps_its_checks_whole(self):
+        ret, doc = planted(flow_text())
+        cfg = {'plan_section_tokens': 400, 'context_tokens': 30000}
+        for tier in ('claims', 'search_rest', 'second'):
+            tiers = reading_plan.Tiers({'flow': [], 'named': [], 'search': [], 'mechanism': [], 'claims': [], 'search_rest': [], 'more': []})
+            tiers['more' if tier == 'second' else tier] = [doc.id]
+            tiers.by_words = frozenset([doc.id])
+            real = reading_plan.plan
+            reading_plan.plan = lambda *a, tiers=tiers, **k: (tiers, [], [])
+            try:
+                text, _, _, _ = reading_plan.reading_set(ret, 'Does gizmo8 explain it?', cfg)
+            finally:
+                reading_plan.plan = real
+            self.assertIn('gizmo1 ', text, tier)
+            self.assertIn('gizmo20', text, tier)
 
     def test_at_least_one_step_and_the_first_line_of_checks(self):
         out, _, _ = self.given(flow_text(), 'gizmo5', cap=50)
