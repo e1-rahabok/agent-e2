@@ -2,6 +2,7 @@
 
 ## Symptom
 - VMs on several hosts of one cluster lose packets or get low throughput, traffic between hosts is slow, or the network row of Cluster Performance (%) is yellow or worse.
+- Small pings pass, and vMotion, vSAN or NFS stalls between the hosts.
 - Started from the Network slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 3.2 of [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md), or from step 2.6 of [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../storage/troubleshooting/cluster-storage-slow.md).
 - A cluster is a set of ESXi hosts and takes the host with the most bad packets as its network reading ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). The flow looks for what the hosts share: the way traffic is spread over them, the settings end to end, and the physical switches.
 
@@ -40,7 +41,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - Read the row `ClusterComputeResource/Highest ESXi Bad Network Packets`: the error packets and the dropped packets of the worst host. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md) and [`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md).
    - Read ESXi Network Throughput and Packets of each host. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md).
    - Read VM Network Packets Dropped for the transmit drops of the VMs (row `VirtualMachine/Network Dropped Tx`).
-   - Do What the affected hosts share even when all these metrics are clean. Reason: a physical switch can lose packets, and these metrics do not show it.
+   - Do What the affected hosts share even when all these metrics are clean.
 
 1.2 What the affected hosts share (ClusterComputeResource).
    - If only one VM is affected, open the flow [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md).
@@ -61,18 +62,16 @@ Do this phase only when What the affected hosts share shows no pattern. Do all t
 
 2.2 vMotion, vSAN and backup bursts (ClusterComputeResource).
    - Compare the start of the slow period with the migrations, the vSAN resync and the backup schedule.
-   - Reason: vMotion tries to use all the bandwidth that it finds. A host that enters maintenance mode starts many vMotions at the same time.
    - If the network is slow for minutes and then well again, suspect such a burst.
    - If the traffic types share adapters, read the Network I/O Control shares. The shares prevent one traffic type from starving the others. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
 
 2.3 MTU end to end (HostSystem).
    - Compare the MTU of the VMkernel port, the virtual switch and every physical switch port on the path. They must be the same.
    - Test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping.
-   - Reason: with an MTU mismatch, small packets pass and large packets are lost. A ping works, and vMotion, vSAN or NFS stalls.
 
 2.4 VLAN on every trunk port (VmwareDistributedVirtualSwitch).
    - Run the health check of the distributed switch. It finds VLAN, MTU and teaming mismatches on the access switch port. Turn the health check off after use.
-   - Reason: a VLAN that is missing on one trunk port stops only the traffic that uses that uplink, so the loss looks random.
+   - See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section Distributed switch and port groups.
 
 2.5 Teaming against the physical switch (VmwareDistributedVirtualSwitch).
    - Compare the teaming policy of the port groups with the port configuration of the physical switch, host by host. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
@@ -84,7 +83,7 @@ Do this phase only when What the affected hosts share shows the hosts of one rac
 3.1 Physical switches (ClusterComputeResource).
    - Read the TCP retransmits of the hosts and of the Guest OS. Ask the network team for the discard counters of the switch.
    - If the counters of the hosts are clean, the VMs have no transmit drops and no receive drops, and there are TCP retransmits, a physical switch loses the packets.
-   - Reason: no vSphere counter shows a congested top-of-rack switch. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
+   - See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
    - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
    - If the hosts of the cluster are in different racks, their traffic goes through more switches.
 

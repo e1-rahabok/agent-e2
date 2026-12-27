@@ -17,6 +17,7 @@
 - Linux: `ethtool -S <interface>` shows the ring-full count per receive queue as `pkts rx OOB` (device counter `pktsRxOutOfBuf`). `rx_dropped` (`ip -s link`) leaves it out: it counts only frames the driver itself dropped (receive errors, failed buffer allocation).
 - Windows: confirm the drop at the host (vsish `rxSummary`, running out of buffers). No Windows counter is confirmed to carry the ring-full count.
 - So the drop is visible to the hypervisor and to the guest. It is caused and fixed in the guest (larger ring, CPU), which is why the Guest OS owner fixes it.
+- The rxSummary of the VM (vsish) is the only reading that tells a full receive ring from the other reasons of a drop (fail to map, rx queue stopped, copy failures, large headers, MTU exceeded). Read it before any change, because a fix changes the counters.
 
 ## Single receive queue
 - A VMXNET3 adapter with one receive queue has all its receive interrupts processed by one vCPU. That vCPU can saturate while the VM's other vCPUs idle, and the ring fills because it is not drained (Broadcom KB 440347).

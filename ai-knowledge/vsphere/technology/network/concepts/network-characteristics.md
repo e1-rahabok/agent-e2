@@ -23,6 +23,7 @@
 - Duplex: full duplex is 100% in each direction. A 25 Gb port handles 25 Gb transmit + 25 Gb receive.
 - Blade and HCI form factors blur server and network.
 - Network devices (switches, wireless access points, SD-WAN edges) sit in many locations, even employee homes.
+- An adapter that runs below the speed of its port is a cause of slowness: at the wrong speed, normal traffic fills the link.
 
 ## No fixed upper limit
 - Physical capacity is shared, so each workload has a dynamic limit.
