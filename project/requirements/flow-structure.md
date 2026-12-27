@@ -1063,7 +1063,7 @@ Test scenarios:
 Spending: the two runs together stay below US$6, under the US$10 that needs the author's go.
 
 
-### R-E2-100 A health check chart names a thing once, and its link boxes are not steps
+### R-E2-100 A flow chart names a thing once, and its link boxes are not steps
 
 Milestone: M4.
 
@@ -1077,7 +1077,15 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - And a box that opens another flow is in the class `detail` (dashed border, grey fill), starts with "Details:" or, for a hand-over to another object, "Next object:", and has no arrow out
 - And the five steps are the only boxes in the sequence
 - And the performance health charts of the other seven objects keep the condition on the arrow that opens the slow flow: the label is a condition there, and the box has another name
+- And the same two rules hold for the chart of every flow file that [`project/tools/flow_files.py`](../tools/flow_files.py) lists (the performance flows: troubleshooting, health check and decision tree; 48 on 2026-12-27), as the author asked to review all other object types ("fix it. Also review all other object types") and QA found the pattern in VM CPU slow
+  - a box that opens another flow is in the class `detail`, starts with "Details:" or "Next object:", has no arrow out and carries no step number, so it never reads as a step of this flow
+  - two arrows that leave one step never carry the same label: each names its own outcome
+  - an arrow label never equals the text of a box of the same chart
+  - a hit the check cannot settle (a label that repeats on purpose) goes to the architect with the chart; the builder decides nothing
+- And the charts are fixed in the batches of R-E2-094 (CPU, memory, storage, network, objects), each with the retrieval check before and after on the same method, at least the numbers of the before run, and each changed chart rendered and read by QA (the box labels listed, as the QA rule for diagrams asks)
 
 Test scenarios:
 - T-E2-100a (anywhere, automated, written in project/tools/test_health_chart.py and run by the rules check): the check fails a label, a dotted arrow, an arrow out of a link box, a link box outside the class and one without the prefix.
 - T-E2-100b (anywhere, manual by QA): QA opens the three charts on GitHub and finds each link box apart from the steps.
+- T-E2-100c (anywhere, automated, in project/tools/test_health_chart.py and run by the rules check): over every flow file listed by `flow_files.py`, the check fails a link box outside the class `detail`, one without the prefix, one with an arrow out or a step number, two arrows of one step with the same label, and an arrow label equal to a box text. It fails on main for the VM CPU slow chart before the fix.
+- T-E2-100d (anywhere, manual by QA): for each batch, QA opens every changed chart rendered, lists its box labels and finds no repeated label and every link box apart from the steps.
