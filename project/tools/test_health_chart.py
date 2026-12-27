@@ -24,6 +24,16 @@ class HealthChartTest(unittest.TestCase):
     def test_label_fails(self):
         self.assertTrue(health_chart.problems(GOOD.replace('S2 --> P2', 'S2 -->|performance| P2')))
 
+    def test_other_label_forms_fail(self):
+        for bad in ('S2 -- performance --> P2', 'S2 ==> P2', 'S2 == performance ==> P2', 'S2 -. performance .-> P2', 'S2 --- P2'):
+            self.assertTrue(health_chart.problems(GOOD.replace('S2 --> P2', bad)), bad)
+
+    def test_rectangle_link_box_fails(self):
+        self.assertTrue(health_chart.problems(GOOD.replace('P2(["Details: VM performance health check"])', 'P2["Details: VM performance health check"]')))
+
+    def test_chain_and_plain_steps_pass(self):
+        self.assertEqual(health_chart.problems(GOOD + '\n  S3[3. x] --> S4[4. y] --> S5[5. z]'), [])
+
     def test_dotted_fails(self):
         self.assertTrue(health_chart.problems(GOOD.replace('S2 --> P2', 'S2 -.-> P2')))
 
