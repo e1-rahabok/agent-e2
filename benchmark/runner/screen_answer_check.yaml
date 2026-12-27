@@ -1599,7 +1599,7 @@ asks:
     question: Explain what to correct first when the performance health check of any VM finds an early sign and a setting on the same resource, such as rising CPU Ready and a CPU limit.
     page_values: false
     shape: [diagnose, advise, general, explain]
-    must: ['limit|setting', 'first|before']
+    must: ['correct(ed)? the (setting|CPU limit|limit)|the (setting|CPU limit|limit)( [(][^)]*[)])? (is|should be|must be) corrected']
     reads: vsphere/object-types/vm/vm-performance-health-check
   - id: CHK23
     page: sg-api-1617 Performance

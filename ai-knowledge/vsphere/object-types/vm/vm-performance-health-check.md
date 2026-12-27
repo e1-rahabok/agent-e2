@@ -114,12 +114,13 @@ Do this phase in every case. An early sign is a reading that is still good and m
    - If a snapshot is older than one day after its change request, it is a finding. Reason: a forgotten snapshot grows and slows the VM. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can make the VM slow when the load grows or the VM moves. The VM slow flow asks if the same setting explains the slowness. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause. If an early sign and a setting are on the same resource, such as rising CPU Ready and a CPU limit, correct this setting first.
+Do this phase in every case. Each step asks if the setting can make the VM slow when the load grows or the VM moves. The VM slow flow asks if the same setting explains the slowness. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
 
 3.1 Limits (VirtualMachine).
    - Read the CPU limit and the memory limit of the VM and of every resource pool above it, the IOPS limit of each virtual disk, and the bandwidth limit of each network adapter.
    - If the VM has a limit, it is a finding, also when it does not bind today. Reason: the Guest OS cannot see a limit, and the VM meets it when its load grows. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Limit.
    - If a resource pool above the VM has a limit, check that it is the size that the tenant bought. A limit with no such reason is a finding.
+   - If an early sign of phase 2 is on the same resource as a setting of this phase, such as rising CPU Ready and a CPU limit, correct the setting first.
 
 3.2 Shares (VirtualMachine).
    - Read the CPU shares for each vCPU and the memory shares for each GB. Compare them with the normal values or the values of the class of service.
