@@ -974,3 +974,26 @@ Test scenarios:
 - T-E2-094b (anywhere, automated by `retrieval_check.py`): the numbers above, before and after, per batch.
 - T-E2-094c (anywhere, manual by QA, real model): QA runs the file-reading check of one batch itself, before and after, and reads each answer that changed.
 - T-E2-094d (anywhere, manual by QA): QA samples three files of each batch against git history and finds each removed line accounted for.
+
+### R-E2-095 Benchmark question 0107 states its readings, and the add-vCPUs term map row reads the vCPU tree
+
+Milestone: M4.5.
+
+Why: the question gave Ready and Co-stop "per vCPU at the 20-second peak" over a week, and left open whether that is the highest 20-second reading or an average. It said the guest was busy "at the busiest times", with no number, and a guest console reads at a finer resolution than a chart. The reading plan also drops the third file of a term map row, and the row for adding vCPUs does not name the decision tree that answers it.
+
+Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-question-0107.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-question-0107.md).
+
+- Given the question [`L3-031-oversized-vm-ready-and-co-stop`](../../benchmark/questions/L3-031-oversized-vm-ready-and-co-stop.md) (id 0107), the row `add-vcpu` of [`user-terms.yaml`](../../ai-knowledge/catalog/user-terms.yaml) and the reading plan's setting `term_map_files: 2`
+- When the change is built
+- Then the question's prompt says, for each figure, what it is: Ready and Co-stop are the highest 20-second readings of the last week, Net Run is the average of the last week, and the guest line gives the number of busy CPUs in the busiest 20-second reading, read in the guest. The numbers stay, and the answer key stays A, D
+- And the explanation of option F, which compares Ready with Net Run, is reworded so that it compares a peak with an average honestly, or compares two figures of the same kind, and still reaches the same verdict
+- And the question names no Other Wait value, and its `knowledge` list names the files the answer needs: the vCPU decision tree, Co-stop and Ready, and VM CPU slow only if QA finds a claim of the answer that only it holds
+- And the row `add-vcpu` lists at most two files, because only two are read: the vCPU decision tree [`vm-needs-more-vcpus`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) first, then the file that the row's note most needs. `rules_check.py` fails a term map row with more files than `term_map_files`
+- And the retrieval check, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, reading set recall 96% and no question with its main file missing. The file list of 0107 and of L4-043 is read in both runs
+- And the Other Wait content reaches the reading set of 0107 only through the fold of R-E2-090, and the pull request says which file brought it before and after
+
+Test scenarios:
+- T-E2-095a (anywhere, automated by the rules check): a term map row with three files fails; the shipped rows pass.
+- T-E2-095b (anywhere, automated by `retrieval_check.py`): the numbers above, before and after.
+- T-E2-095c (anywhere, manual by QA): QA reads the prompt of 0107 and finds each figure named as a peak or an average, and the guest line as a number of CPUs in a 20-second reading.
+- T-E2-095d (anywhere, manual by QA, real model): QA runs question 0107 before and after through the answer runner on the same model and finds the same answer, A and D.
