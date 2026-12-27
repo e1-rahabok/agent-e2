@@ -892,11 +892,11 @@ Why: "someone asks whether the VM needs more vCPUs" is a capacity question. The 
 
 Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-cpu-flows-in-their-parents.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-cpu-flows-in-their-parents.md).
 
-- Given the flow [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md)
+- Given the flow `run-vs-used-gap`, in the folder `vsphere/technology/cpu/troubleshooting`
 - When the change is built
-- Then a decision tree `vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus` answers "should this VM get more vCPUs", next to [`oversized-vm-downsizing`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md): Run against Usage first, then contention, then the Guest OS run queue, ending in add or keep, with the reason
+- Then a decision tree [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) answers "should this VM get more vCPUs", next to [`oversized-vm-downsizing`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md): Run against Usage first, then contention, then the Guest OS run queue, ending in add or keep, with the reason
 - And [`vsphere/object-types/vm/vm-capacity`](../../ai-knowledge/vsphere/object-types/vm/vm-capacity.md), section Sizing, links the new tree, as it links the downsizing tree
-- And the interpretation table, the worked example and the misconceptions of the old flow become the file `vsphere/technology/cpu/metrics/comparisons/run-vs-used`, titled "VM CPU Run and Used differ", with no flow chart. The host steps are not copied: it links ESXi CPU slow, step 2 on the host speed
+- And the interpretation table, the worked example and the misconceptions of the old flow become the file [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../../ai-knowledge/vsphere/technology/cpu/metrics/comparisons/run-vs-used.md), titled "VM CPU Run and Used differ", with no flow chart. The host steps are not copied: it links ESXi CPU slow, step 2 on the host speed
 - And the file `run-vs-used-gap` is retired, with a line in moved_ids.yaml that sends its id to the comparison file
 - And VM CPU slow step 1.1, ESXi CPU slow, Cluster CPU slow, ESXi slow, Cluster slow, the glossary entry of VM CPU Used, the performance README row, the scope entry and the benchmark question L4-043 name the new files. The question's main file is the new tree, and the comparison file is a needed file
 - And R-E2-062's line that symptom sub-flows keep their names no longer names `run-vs-used-gap` or `vm-other-wait-high`

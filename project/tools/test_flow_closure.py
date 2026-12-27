@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import flow_closure  # noqa: E402
 import rules_check  # noqa: E402
 
-COMMIT = 'eb9296b'
+COMMIT = '46633bb'
 
 
 def has_commit(rev):
@@ -129,7 +129,9 @@ class ShippedSectionTest(unittest.TestCase):
         text = self.section()
         start = text.index('<!-- flow_closure:start -->')
         end = text.index('<!-- flow_closure:end -->')
-        changed = text[:start] + text[start:end].replace('| 201 |', '| 290 |', 1) + text[end:]
+        block = re.sub(r'(\| files in that block \| )\d+( \|)', r'\g<1>290\2', text[start:end], count=1)
+        self.assertNotEqual(block, text[start:end])
+        changed = text[:start] + block + text[end:]
         self.assertTrue(rules_check.embedding_problems(changed, flow_closure.run_tool(COMMIT)))
 
 

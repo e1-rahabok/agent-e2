@@ -21,6 +21,7 @@ flowchart TD
   end
   S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24
   S11 -->|Usage far below Run| TE[ESXi CPU slow]
+  S11 -->|asked for more vCPUs| TN[Does this VM need more vCPUs?]
   S12 -->|all green, Windows VM| TW[Windows is slow]
   S12 -->|all green, Linux VM| TL[Linux is slow]
   S12 -->|Other Wait above its limit| TO[VM CPU Other Wait is high]
@@ -31,6 +32,7 @@ flowchart TD
   S22 -->|free| TP
   S221 -->|VM in a pool| TP
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md" "Does this VM need more vCPUs?" _blank
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
   click TO "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
   click TW "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md" "Windows is slow" _blank
@@ -46,7 +48,7 @@ The two readings of the VM. Do both, also when one of them opens another flow.
 1.1 Consumption (VirtualMachine).
    - Read VM CPU Usage and VM CPU Run (the row `VirtualMachine/CPU Run`, VM CPU Net Run, 5-minute average) and compare them. See [`vsphere/technology/cpu/metrics/virtual-motherboard/net-run`](../metrics/virtual-motherboard/net-run.md) and [`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../metrics/comparisons/consumption-metrics.md).
    - Run and Net Run are fairly similar: vSphere names it Run, VCF Operations names it Net Run.
-   - If VM CPU Usage is far below VM CPU Run, the CPU clock speed is the issue: power saving and Hyper-Threading lower Usage. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). The example and the reading are in [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](run-vs-used-gap.md).
+   - If VM CPU Usage is far below VM CPU Run, the CPU clock speed is the issue: power saving and Hyper-Threading lower Usage. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). The example and the reading are in [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md). If the question is whether the VM needs more vCPUs, open the decision tree → [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../decision-tree/vm-needs-more-vcpus.md).
    - If VM CPU Run is above 95% (the row CPU Run of VM Performance (%)), the VM itself is too small.
 
 1.2 Contention (VirtualMachine).
@@ -170,6 +172,8 @@ internal_derive:
 - vsphere/tools/esxtop/memory
 - vsphere/technology/cpu/configuration/cpu-affinity
 - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+- vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
+- vsphere/technology/cpu/metrics/comparisons/run-vs-used
 - vsphere/object-types/vm/troubleshooting/vm-slow
 related:
 - sp5-framework/performance/performance-management

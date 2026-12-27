@@ -231,7 +231,7 @@ internal_derive:
 - vsphere/technology/memory/esxi-memory-slow
 - vsphere/technology/storage/troubleshooting/esxi-storage-slow
 - vsphere/tools/esxtop/cpu
-- vsphere/technology/cpu/troubleshooting/run-vs-used-gap
+- vsphere/technology/cpu/metrics/comparisons/run-vs-used
 - vsphere/technology/cpu/configuration/host-power-management
 - vsphere/object-types/esxi/configuration/bios-settings
 - vsphere/technology/cpu/concepts/power-states

@@ -66,7 +66,6 @@ Started by a known problem: a complaint, an alert, or a failed health check step
 | Cluster CPU slow | [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md) |
 | Guest OS CPU queue is high | [`guest-os/cpu/guest-os-cpu-queue-high`](ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) |
 | VM CPU Other Wait is high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
-| VM CPU Run and Used differ | [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md) |
 | VM Memory slow | [`vsphere/technology/memory/vm-memory-slow`](ai-knowledge/vsphere/technology/memory/vm-memory-slow.md) |
 | ESXi Memory slow | [`vsphere/technology/memory/esxi-memory-slow`](ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md) |
 | Resource pool Memory slow | [`vsphere/technology/memory/resource-pool-memory-slow`](ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md) |
@@ -94,6 +93,7 @@ Started by one operational question; ends in a choice to act, with its reason. N
 |---|---|
 | Can this cluster take more VMs? | [`vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms`](ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md) |
 | Does this ESXi host have CPU headroom? | [`vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom`](ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md) |
+| Does this VM need more vCPUs? | [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) |
 | Should this large, idle VM be downsized? | [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md) |
 | Is memory overcommit affecting this VM? | [`vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm`](ai-knowledge/vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md) |
 | Can this cluster take a host out? | [`vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out`](ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-a-host-out.md) |
@@ -134,10 +134,9 @@ flowchart LR
     F23["vm-folder-slow"]
     F24["vm-insufficient-resources-in-drs-cluster"]
     F25["vm-slow"]
-    F30["cluster-cpu-slow"]
-    F31["esxi-cpu-slow"]
-    F32["resource-pool-cpu-slow"]
-    F33["run-vs-used-gap"]
+    F31["cluster-cpu-slow"]
+    F32["esxi-cpu-slow"]
+    F33["resource-pool-cpu-slow"]
     F34["vm-cpu-slow"]
     F35["vm-other-wait-high"]
     F36["cluster-memory-slow"]
@@ -156,6 +155,7 @@ flowchart LR
     F10["can-cluster-take-more-vms"]
     F28["host-cpu-capacity-headroom"]
     F29["oversized-vm-downsizing"]
+    F30["vm-needs-more-vcpus"]
     F37["is-memory-tiering-slowing-host"]
     F38["is-overcommit-affecting-vm"]
     F45["datastore-space-headroom"]
@@ -177,7 +177,7 @@ flowchart LR
   F7 --> F8
   F8 --> F19
   F8 --> F21
-  F8 --> F30
+  F8 --> F31
   F8 --> F36
   F8 --> F42
   F8 --> F46
@@ -201,7 +201,7 @@ flowchart LR
   F19 --> F14
   F19 --> F21
   F19 --> F25
-  F19 --> F31
+  F19 --> F32
   F19 --> F39
   F19 --> F41
   F19 --> F43
@@ -210,7 +210,7 @@ flowchart LR
   F21 --> F8
   F21 --> F19
   F21 --> F25
-  F21 --> F32
+  F21 --> F33
   F21 --> F40
   F21 --> F41
   F22 --> F23
@@ -226,15 +226,16 @@ flowchart LR
   F25 --> F48
   F26 --> F27
   F27 --> F25
-  F31 --> F30
-  F31 --> F34
-  F32 --> F30
+  F30 --> F34
   F32 --> F31
-  F33 --> F34
+  F32 --> F34
+  F33 --> F31
+  F33 --> F32
   F34 --> F4
   F34 --> F5
-  F34 --> F31
+  F34 --> F30
   F34 --> F32
+  F34 --> F33
   F34 --> F35
   F35 --> F34
   F36 --> F39
@@ -286,10 +287,10 @@ flowchart LR
   click F27 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md" "VM: performance health check" _blank
   click F28 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom.md" "Does this ESXi host have CPU headroom?" _blank
   click F29 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
-  click F30 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
-  click F31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
-  click F32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
-  click F33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md" "VM CPU Run and Used differ" _blank
+  click F30 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md" "Does this VM need more vCPUs?" _blank
+  click F31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
+  click F32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click F33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
   click F34 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
   click F35 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md" "VM CPU Other Wait is high" _blank
   click F36 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank

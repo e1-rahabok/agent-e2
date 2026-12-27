@@ -36,7 +36,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - If a 90th percentile row is not green, many VMs wait. → phase 2.
 
 1.2 Host speed (HostSystem).
-   - Read the host speed of each host: its actual frequency in the slow period, against the base and the maximum frequency of its CPU. It shows as the gap between VM CPU Used and VM CPU Run, and as %A/MPERF of each physical CPU in esxtop. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md) and [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](run-vs-used-gap.md).
+   - Read the host speed of each host: its actual frequency in the slow period, against the base and the maximum frequency of its CPU. It shows as the gap between VM CPU Used and VM CPU Run, and as %A/MPERF of each physical CPU in esxtop. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md) and [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md).
    - If the host speed is far below the base frequency, every VM on that host runs slower with no contention, and the KPI of the cluster stays green.
 
 1.3 vSAN CPU Ready (HostSystem).

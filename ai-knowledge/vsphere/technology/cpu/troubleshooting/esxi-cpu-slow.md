@@ -56,7 +56,7 @@ If utilization is high, the cause is load: phase 2 and the flow of the cluster. 
    - If a 90th percentile row is not green, many VMs wait. → phase 2.
 
 1.2 Host speed (HostSystem).
-   - Read the host speed: the actual frequency of each physical CPU, against the base and the maximum frequency of the CPU. It shows as the gap between VM CPU Used and VM CPU Run, and as %A/MPERF in esxtop. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md) and [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](run-vs-used-gap.md).
+   - Read the host speed: the actual frequency of each physical CPU, against the base and the maximum frequency of the CPU. It shows as the gap between VM CPU Used and VM CPU Run, and as %A/MPERF in esxtop. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md) and [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md).
    - If the host speed is far below the base frequency, every VM on the host runs slower with no contention. The score of the host does not measure this. → phase 3.
 
 ### 2. Load

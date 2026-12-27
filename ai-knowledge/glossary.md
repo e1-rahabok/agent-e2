@@ -91,7 +91,7 @@ Agent E2's vocabulary: one entry per concept, with its other names, the term it 
 - **VM CPU Used**: Run minus Overlap, scaled by frequency and Hyper-Threading; at VM level plus System and the VMX, MKS and Helper worlds.
   - Also called: %USED (esxtop)
   - Not to confuse with VM CPU Run: VM CPU Run is time only; VM CPU Used moves with frequency, Hyper-Threading and System, so it can sit far above or below Run.
-  - File: [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md)
+  - File: [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](vsphere/technology/cpu/metrics/comparisons/run-vs-used.md)
 
 ### Memory
 

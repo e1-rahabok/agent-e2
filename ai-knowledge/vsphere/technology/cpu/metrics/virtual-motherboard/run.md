@@ -79,7 +79,7 @@ related:
 - vsphere/technology/cpu/concepts/cpu-frequency
 - vsphere/technology/cpu/metrics/virtual-motherboard/net-run
 - vsphere/technology/cpu/metrics/virtual-motherboard/overlap
-- vsphere/technology/cpu/troubleshooting/run-vs-used-gap
+- vsphere/technology/cpu/metrics/comparisons/run-vs-used
 source:
   document: Knowledge base; vSphere Web Services API 9.1 reference, CPU Counters
   path: The World of Metrics > Metrics Nuances > Complexity > Naming Complexity; CPU > Architecture > State of a VM vCPU; 2 Metrics Not 1; CPU Efficiency; CPU > VM > Consumption Metrics > Run | Net Run; https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/cpu_counters.html, run

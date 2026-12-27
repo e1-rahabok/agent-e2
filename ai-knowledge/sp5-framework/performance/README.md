@@ -55,7 +55,8 @@
 | A VM gets less than it demands in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
 | CPU Ready, Co-stop or Contention high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
 | CPU Other Wait high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](../../vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
-| CPU Run and Used differ | [`vsphere/technology/cpu/troubleshooting/run-vs-used-gap`](../../vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md) |
+| Does this VM need more vCPUs? | [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../../vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) |
+| CPU Run and Used differ | [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../../vsphere/technology/cpu/metrics/comparisons/run-vs-used.md) |
 | Memory latency high | [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md) |
 | Is memory tiering slowing this host? | [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](../../vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md) |
 | Is memory overcommit hurting this VM? | [`vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm`](../../vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm.md) |

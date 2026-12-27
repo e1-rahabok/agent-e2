@@ -2837,7 +2837,7 @@ On the file https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vspher
 
 ### Q-E2-006 · Chapter 2 CPU > VM · Used above Run
 
-- Files: [VM CPU Run and Used differ](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md)
+- Files: [VM CPU Run and Used differ](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/metrics/comparisons/run-vs-used.md)
 - Search: "Why is Used consistently 41% higher than Run?"
 - Question: how does Ready make Used higher than Run?
 - Written as now: the book's answer (Ready), without explanation.

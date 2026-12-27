@@ -235,17 +235,6 @@ answered_with_flow:
     examples:
       - Other Wait is high on this VM. What is it waiting for?
 
-  - id: vm-cpu-run-used-gap
-    question: VM CPU Run and Used differ widely, and someone asks whether the VM needs more vCPUs.
-    object: VirtualMachine
-    kind: troubleshooting
-    flow: vsphere/technology/cpu/troubleshooting/run-vs-used-gap
-    entered_from: []
-    hands_off_to: []
-    examples:
-      - Run is 90% but Used is 60%. Should I add vCPUs?
-      - Why is CPU Used higher than Run on this VM?
-
   - id: vm-memory-latency
     question: VM memory Latency (Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.
     object: VirtualMachine
@@ -552,6 +541,17 @@ answered_with_flow:
     hands_off_to: []
     examples:
       - Does esx05 have room for 16 more vCPUs?
+
+  - id: vm-needs-more-vcpus
+    question: Should this VM get more vCPUs, when its owner asks for them or Run and Used differ widely?
+    object: VirtualMachine
+    kind: decision-tree
+    flow: vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
+    entered_from: []
+    hands_off_to: [vm-cpu-contention]
+    examples:
+      - Run is 90% but Used is 60%. Should I add vCPUs?
+      - The application team asks for 4 more vCPUs on this VM. Do I add them?
 
   - id: vm-downsize
     question: Should this large, idle VM give back vCPUs, and what evidence convinces its owner?
