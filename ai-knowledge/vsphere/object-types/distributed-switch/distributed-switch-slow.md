@@ -101,12 +101,12 @@ Do this phase in every case. Read the results of phase 2 first.
    - If it is off or at an older version and other traffic uses the same uplinks as the VMs, mass vMotion or storage traffic can take the bandwidth. Turn on version 3, and set shares for each traffic type.
    - Read the shares, the reservation and the limit of each traffic type and each vNIC. Version 3 allocates the bandwidth for the whole switch and controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - The total of the reservations can be at most 75% of the capacity of the physical adapter.
-   - If the throughput stays flat at a limit and the uplinks have spare capacity, the limit is the probable cause. Raise it, or remove it. Reason: a limit applies even when the switch is not saturated.
+   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the limits. If a limit is equal to it, the limit is the probable cause. Raise it, or remove it. Reason: a limit applies even when the switch is not saturated.
    - If the shares of the other traffic types leave too little for the VM traffic, the shares are the probable cause.
 
 3.3 Traffic shaping (DistributedVirtualPortgroup).
    - Read the traffic shaping settings of the port groups. On a distributed switch, traffic shaping caps the bandwidth in both directions. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - If the throughput stays flat at the average bandwidth and the uplinks have spare capacity, raise the average, or remove the shaping.
+   - If the throughput stays flat at a round number, the uplinks have spare capacity and the average bandwidth is that number, raise the average, or remove the shaping.
 
 3.4 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).

@@ -135,7 +135,7 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.6 Snapshots (VirtualMachine).
    - Find the snapshots of the VMs on the datastore. The read IOPS of step 2.10 shows if there are snapshots. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
-   - If the VMs have snapshots, remove the snapshots.
+   - If the datastore read IOPS is above the virtual disk read IOPS in step 2.10, remove the snapshots of the VMs.
 
 3.7 Events and tasks of known impact (Datastore).
    - Search the events and tasks of the datastore for path changes, lost connectivity, snapshot tasks and replication tasks.

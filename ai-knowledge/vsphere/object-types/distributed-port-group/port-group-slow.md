@@ -103,12 +103,12 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.2 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group. A distributed switch has these settings for both directions.
-   - If the throughput stays flat at the average bandwidth and the uplinks have spare capacity, traffic shaping is the probable cause. Raise the value, or remove the shaping.
+   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the average bandwidth. If they are equal, traffic shaping is the probable cause. Raise the value, or remove the shaping.
 
 3.3 Network I/O Control version 3 (VirtualMachine).
    - Read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - Compare the limit of the vNIC with the average bandwidth of the traffic shaping. The lower one applies. Example: a 200 Mbps limit with a 100 Mbps average gives 100 Mbps.
-   - If the throughput stays flat at the limit of the vNIC and the uplinks are idle, raise the limit.
+   - If the throughput stays flat at a round number, the uplinks are idle and the limit of the vNIC is that number, raise the limit.
    - Read the Network Offloads compatibility setting. If it is on, Network I/O Control is off.
 
 3.4 Teaming policy (DistributedVirtualPortgroup).
@@ -305,6 +305,6 @@ corrections: []
 review_notes:
 - 'To check: steps 3.2 and 3.3 and the first misconception say that traffic shaping or a vNIC limit caps the bandwidth at any uplink load, and that throughput flat at a round number points to it. The cap and the lower value that wins are in resource-controls; the flat line is a reading with no vendor page. Traffic shaping (average, peak, burst, both directions, applied per port): vSphere 7.0 page https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.networking.doc/GUID-964F5A21-0B53-468A-8A05-B71AA91F8A31.html and the Broadcom API page https://developer.broadcom.com/xapis/vsan-management-api/latest/vim.dvs.DistributedVirtualPort.TrafficShapingPolicy.html. Internet only, to check against 9.1 (the shaping applies per port, not as a pool for the whole port group).'
 - 'To check: the reading of drops with low load as a second victim has no vendor page. The hand-off to the distributed switch flow uses the arrow from the port group to the switch.'
-- 'To check: the diagram of the author names Network I/O Control and ESXi Drivers and Firmware as loose boxes with no arrows. Steps 3.3 and 3.7 place them; no vendor page was used for where they sit in the order.'
+- 'To check: the diagram of the author names Network I/O Control and ESXi Drivers and Firmware as loose boxes with no arrows. Steps 3.3 and 3.6 place them; no vendor page was used for where they sit in the order.'
 status: draft
 ```
