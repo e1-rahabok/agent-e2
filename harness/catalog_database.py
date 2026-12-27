@@ -266,7 +266,7 @@ class Catalog:
 
     def step_test(self, test):
         """The catalog row that the `test` of a flow step names: the id of a flow row, or <object>/<key> of a KPI line. Returns
-        {'metric', 'key', 'object', 'unit', 'holds'}; holds(value) gives (True when the value is past the limit, the words for it).
+        {'metric', 'key', 'object', 'unit', 'limit' (its words), 'holds'}; holds(value) gives (True when the value is past the limit, the words for it).
         None when the step has no row, and for a row of another use: a score change compares a whole series, not one value."""
         if not isinstance(test, str):
             return None
@@ -275,7 +275,7 @@ class Catalog:
             if not passed or not r['unit']:
                 return None
             compare, word = passed
-            return {'metric': r['metric'], 'key': None, 'object': r['object'], 'unit': r['unit'],
+            return {'metric': r['metric'], 'key': None, 'object': r['object'], 'unit': r['unit'], 'limit': f"{r['operator']} {r['value']:g} {r['unit']}",
                     'holds': lambda v: (compare(v, r['value']), word if compare(v, r['value']) else f'not {word}')}
         obj, _, key = test.partition('/')
         for r in self._q("SELECT * FROM limits WHERE object = ? AND key = ? AND section != 'score'", (obj, key)):
@@ -288,7 +288,8 @@ class Catalog:
             def holds(v):
                 band = arithmetic_calculator.part_score(v, limits)[1]
                 return band != 'green', band
-            return {'metric': r['metric'], 'key': r['key'], 'object': r['object'], 'unit': unit.group(1), 'holds': holds}
+            return {'metric': r['metric'], 'key': r['key'], 'object': r['object'], 'unit': unit.group(1), 'holds': holds,
+                    'limit': f"green {'above' if r['direction'] == 'below' else 'below' if limits[1] else 'only at'} {limits[1]:g} {unit.group(1)}"}
         return None
 
     def score_line(self, name):

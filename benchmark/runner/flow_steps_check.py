@@ -124,7 +124,7 @@ class MadeUpCatalog:
     """The rows of the made-up steps: every one is busy above LIMIT percent."""
     @staticmethod
     def step_test(test):
-        return {'metric': test, 'key': None, 'object': 'HostSystem', 'unit': '%', 'holds': lambda v: (v > LIMIT, 'busy' if v > LIMIT else 'free')}
+        return {'metric': test, 'key': None, 'object': 'HostSystem', 'unit': '%', 'limit': f'> {LIMIT} %', 'holds': lambda v: (v > LIMIT, 'busy' if v > LIMIT else 'free')}
 
 
 def named_steps(reply, names):

@@ -73,10 +73,16 @@ FLOW_STEPS = (
 # R-E2-096: in place of FLOW_STEPS when code ran the steps (flow_decisions.py).
 FLOW_DECIDED = (
     '\n\nThe steps of the troubleshooting flow that fits this question are already decided: see "Decided steps of the flow". Write the answer '
-    'from them and do not decide them again. "known": use its result. "to read": the question does not give this reading, so say what to '
-    'read and what each outcome means. "open": say which reading it depends on, and what to do for each outcome. "left out": do not tell '
-    'the reader to do it. "next flow": name that flow as the next one to open. Never state a reading that is not there. The reader does not see this list: do not refer to it, to the numbers '
-    'of the steps or to these four words. Write only the answer, in the format you were given.')
+    'from them and do not decide them again. "known": the question gives this reading, so use its result. "to read": it does not, so the '
+    'reader still has to read it. "open": it depends on a reading that is not given. "left out": do not tell the reader to do it. "next '
+    'flow": name that flow as the next one to open, and what it checks.\n'
+    'When there are known results: begin with the cause or the place they point to, what they rule out, and the action that the flow gives '
+    'for this cause, with what the same step still asks to read. Then give the checks that these results lead to, the most telling first, by name and with the meaning of each outcome. '
+    'Put the other steps in one short last line.\n'
+    'When there is no known result: name no cause. Give the checks phase by phase, also the open ones, each with every outcome in the flow '
+    'and what to do for it.\n'
+    'Never state a reading that is not there. The reader does not see this list: do not refer to it, to the numbers of the steps or to '
+    'the words known, to read, open and left out. Write only the answer, in the format you were given.')
 GAP = ('Your draft relies on these metrics, and their files were not in what you read: {names}. '
        'Their text is below. Check your answer against it and answer again, in the same format.\n\n{text}\n\n')
 

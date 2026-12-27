@@ -41,6 +41,8 @@ DECIDE = (
     'Example:\n2.1 | yes | busy: 90%, the host is the cause | x/y-slow\n2.1.1 | no | - | -\nphase 3 | unknown | - | -')
 
 CONDITION = re.compile(r'\bDo this (?:phase|step) only (?:when|if)\s+(.+?)(?:\.(?=\s|$)|\n|$)', re.I)
+ROW = re.compile(r'\bflow-[a-z0-9]+(?:-[a-z0-9]+)+\b|(?<=`)[A-Z]\w*(?: OS)?/[^`/]+(?=`)')   # the catalog rows that a step names
+LEAVES_OUT = re.compile(r'\b(?:leave out|do only|do the steps? [A-Z0-9])')   # "If only NVMe wait opens this phase, leave out the shares."
 LINE = re.compile(r'^\W*((?:phase\s+)?\d+(?:\.\d+)*)\W*\|\s*\W*(yes|no|unknown)\b[^|]*(?:\|([^|]*))?(?:\|([^|]*))?\|?\s*$', re.I)
 NOTHING = re.compile(r'^\W*(?:none|not given|not shown|nothing|unknown|n/?a)?\W*$', re.I)
 OBJECT = re.compile(r'\s*\([A-Z][A-Za-z]*(?:, [A-Z][A-Za-z]*)*\)\s*$')   # "(HostSystem)" at the end of the first line of a step
@@ -229,7 +231,7 @@ class _Run:
     def messages(self, phase, given, code, ask, judge, question, case_text, retriever):
         """The one call of a phase: its text, its steps with the results of the code steps, and the metric files its steps name."""
         number, name, text = phase
-        parts = [f'### {number}. {name}\n{text}'.strip()]
+        parts = [f'### {number}. {name}\n{text}'.strip() + ('\nThe condition of this phase holds: do not judge it again.' if self.conditions[number] else '')]
         parts += [f'{k} {self.titles[k]}\n' + (f'Do this step only when {condition_of(t)}.\n' if k in judge else '') + f'decided: {code[k]["result"]}'
                   if k in code else f'{k} {t}' for k, t in given]
         for n in ask:
@@ -239,8 +241,10 @@ class _Run:
         ids = dict.fromkeys(i for k, t in given if k not in code for i in re.findall(r'`([^`\s]+)`', t)
                             if i in self.docs and self.docs[i].meta.get('retriever_guide') == 'metric-meaning')
         files = '\n\n'.join(reading_plan.sections_of(retriever, i, name, METRIC_TOKENS) for i in ids)
+        rows = {i: self.cat.step_test(i) for i in dict.fromkeys(i for k, t in given if k not in code for i in ROW.findall(t))}
+        limits = '\n'.join(f'{i}: {r["metric"]} {r["limit"]}' for i, r in rows.items() if r)
         wanted = [k for k, _ in given if k not in code or k in judge] + [f'phase {n}' for n in ask]
-        user = ((f'Metric files the steps name:\n{files}\n\n' if files else '') + f'Flow: {self.doc.title}\n\n' + '\n\n'.join(parts)
+        user = ((f'Metric files the steps name:\n{files}\n\n' if files else '') + (f'Limits the steps name:\n{limits}\n\n' if limits else '') + f'Flow: {self.doc.title}\n\n' + '\n\n'.join(parts)
                 + f'\n\nResults so far:\n{lines(self.rows.values()) or "none"}\n\nCase (how the question was read):\n{case_text}\n\n'
                 + f'Question:\n{question}\n\nWrite the lines of: {", ".join(wanted)}.')
         return [{'role': 'system', 'content': DECIDE}, {'role': 'user', 'content': user}]
@@ -284,8 +288,8 @@ class _Run:
                     r['next_flow'] = r['can_open'][0]
                 continue
             line = said.get(k) or ('unknown', '', '')
-            if line[0] == 'unknown' and not condition_of(t):
-                line = ('yes', *line[1:])   # a step with no condition of its own is to do, whatever is still to read
+            if not condition_of(t) and (line[0] == 'unknown' or line[0] == 'no' and not LEAVES_OUT.search(phase[2])):
+                line = ('yes', *line[1:])   # a step with no condition of its own is to do, unless the text of the phase leaves steps out
             state, reading = _state(line, above)
             if state == TO_READ and up and up['state'] == TO_READ and condition_of(t):
                 state = OPEN   # its condition reads the step above it, and that reading is not given

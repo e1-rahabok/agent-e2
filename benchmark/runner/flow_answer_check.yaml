@@ -168,3 +168,26 @@ questions:
   - The datastore and the array are not the cause.
   likely_wrong: Says that the datastore or the array is slow.
   knowledge: [vsphere/technology/storage/troubleshooting/vm-storage-slow]
+- id: net-01-crc
+  group: text
+  reads: vsphere/technology/network/esxi-network-slow
+  question: ESXi network slow on host esx-03. The CRC errors of vmnic2 keep increasing between two readings of esxcli network nic stats, and the other vmnics are clean. What is the cause?
+  key_points:
+  - Increasing CRC errors point to the cable, the transceiver or the port.
+  - Tell the hardware team or the network team.
+  - Only vmnic2 has errors, so the load and the VMs are not the cause.
+  - Check the link speed and the duplex, and the driver and firmware of the adapter.
+  likely_wrong: Says that the receive ring is too small, or that a VM causes it.
+  knowledge: [vsphere/technology/network/esxi-network-slow]
+- id: vds-01-limit
+  group: steps-data
+  code: true
+  reads: vsphere/object-types/distributed-switch/distributed-switch-slow
+  question: Our distributed switch is slow, for several port groups at the same time. The ESXi bad network packets are 0% on every host, and the VM traffic stays flat at 2 Gbps while the 25 Gbps uplinks are almost empty. What do I check?
+  key_points:
+  - Several port groups are slow together, so look at the switch and its uplinks, which they share.
+  - The physical adapters are clean, because bad packets are 0%.
+  - Throughput that stays flat at a value while the uplinks have room points to a limit. Check the limits of Network I/O Control.
+  - Check the traffic shaping of the port groups too.
+  likely_wrong: Says that the uplinks are full, or asks for more uplinks.
+  knowledge: [vsphere/object-types/distributed-switch/distributed-switch-slow]

@@ -208,6 +208,8 @@ class FlowRunTest(unittest.TestCase):
         cli, rows, phases, _ = self.go(DOCS[VM_CPU], {'1.2': 'yes | Other Wait 20% is above its row | -', 'phase 2': 'no | - | -', 'phase 3': 'yes | - | -'})
         self.assertEqual(cli.asked, [['1.1', '1.2', 'phase 2', 'phase 3'], ['3.1', '3.1.1', '3.2', '3.3']])
         self.assertEqual((phases['2'][0], phases['3'][0], rows['2.2.1']['state']), ('left out', 'runs', 'left out'))
+        self.assertIn('\nflow-vm-cpu-other-wait: Peak CPU Other Wait (%) > 1 %', cli.sent[0])   # the call holds the limits that its steps name
+        self.assertIn('VirtualMachine/Memory Wait: Peak memory wait (%) green below 0.5 %', self.go(DOCS['vsphere/technology/memory/vm-memory-slow'])[0].sent[0])
 
     def test_the_last_call_that_ran_decides_a_condition_that_reads_a_skipped_phase(self):
         flow = DOCS['vsphere/technology/cpu/troubleshooting/esxi-cpu-slow']   # phase 3 reads a step of phase 2, or Host speed of phase 1
@@ -292,6 +294,14 @@ class FlowReadingTest(unittest.TestCase):
         _, rows, _, _ = self.go(made('### 1. Problem\n\n1.1 Load.\n   - Read it.\n\n1.2 Tools.\n   - Do this step only when the Guest OS is Windows.\n'),
                                 {'1.1': 'unknown | - | -', '1.2': 'unknown | - | -'})
         self.assertEqual((rows['1.1']['state'], rows['1.2']['state']), ('to read', 'open'))
+
+    def test_only_the_text_of_the_phase_can_leave_out_a_step_with_no_condition(self):
+        said = {'1.1': 'yes | high | -', '1.2': 'yes | low | -', 'phase 2': 'yes | - | -', 'phase 3': 'no | - | -', '2.2': 'no | - | -'}
+        cli, rows, _, _ = self.go(made(self.THREE), said)
+        self.assertEqual(rows['2.2']['state'], 'to read')
+        self.assertIn('The condition of this phase holds', cli.sent[1])
+        _, rows, _, _ = self.go(made(self.THREE.replace('Do all the steps.', 'If only Load opens this phase, leave out the size.')), said)
+        self.assertEqual(rows['2.2']['state'], 'left out')
 
     def test_a_value_that_code_cannot_compare_goes_to_the_model(self):
         for unit in ('', None, 'IOPS'):
