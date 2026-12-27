@@ -49,12 +49,14 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - If the slow VMs are in one resource pool, on several hosts that have free memory, open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
    - If only one VM is slow, open the flow [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
    - If several hosts reclaim memory, or one host reclaims memory while other hosts have free memory, → phase 2.
+   - If VMs wait and no host reclaims memory, the cause is a limit on the VMs or on their pool. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
 
 ### 2. Cause
 Do this phase only when What the slow VMs share, and the worst host shows that several hosts reclaim memory, or that one host does while other hosts have free memory. Do all the steps, also when one of them finds a cause.
 
 2.1 Cluster-wide memory against usable capacity (ClusterComputeResource).
    - Read the rows `ClusterComputeResource/Cluster-wide ESXi Memory Consumed`, `ClusterComputeResource/Cluster-wide ESXi Memory Ballooned` and `ClusterComputeResource/Cluster-wide ESXi Memory Zip Swap` of `catalog/thresholds-capacity`. See [`vsphere/object-types/cluster/models/cluster-consumption`](../../object-types/cluster/models/cluster-consumption.md).
+   - Reason: DRS cannot balance memory that the cluster does not have.
    - The usable capacity is the total capacity minus the capacity that HA and the buffer keep for a host failure.
    - If the cluster has no room, it needs more memory or fewer VMs. A host that failed also takes its memory away.
    - If the cluster has room and VMs wait, the cause is a hot host that DRS leaves hot.
@@ -88,19 +90,6 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- The VMs' wait first, because it scores the cluster.
-- What the slow VMs share next: one pool or one VM ends this flow early, and one host opens its own flow.
-- The steps of phase 2 do not depend on each other. A person who does one step at a time reads capacity before DRS: DRS cannot balance memory that the cluster does not have.
-- The settings of DRS, then the VMs it cannot move, then the reservations that leave it no room.
-- That person reads the host differences last, because they are the slowest to change.
-
-## Interpretation
-- One host reclaims, the others are in the High State: a hot host that DRS leaves hot.
-- Several hosts reclaim and the cluster is out of usable memory: capacity.
-- VMs wait and no host reclaims: a limit on the VM or on its pool.
-- Hosts differ in Consumed and no VM waits: no problem to fix.
-
 ## Misconceptions
 - "Memory is uneven across hosts, so DRS is broken" → DRS works for the VMs' efficiency. Uneven memory with no wait is normal.
 - "The cluster has free memory, so no VM waits" → one hot host, or a limit, hides in the cluster total.
@@ -132,6 +121,7 @@ internal_derive:
 - vsphere/object-types/cluster/models/cluster-risk
 - vsphere/object-types/cluster/concepts/admission-control-and-cluster-state
 - vsphere/technology/memory/concepts/memory-tiering
+- vsphere/technology/memory/concepts/memory-limit
 - vsphere/technology/memory/configuration/host-level-swapping
 - vsphere/architecture/log-files
 related:

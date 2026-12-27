@@ -959,9 +959,9 @@ Why: removing text changes what the model reads, so each batch is measured on th
 
 Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flow-sections.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flow-sections.md).
 
-- Given R-E2-092 and R-E2-093 merged, and the reading plan requirement R-E2-097 built and merged before batch 1: batch 1 then shows at least the 1,000 of 1,044 needed files of the before run
+- Given R-E2-092 and R-E2-093 merged, and the reading plan requirement R-E2-097 built and merged before batch 2. Batch 1 took the count of needed files found from 1,000 to 999 of 1,044. From the fix on, every batch shows at least 1,000
 - When the performance flow files are converted, in batches: CPU, memory, storage, network, objects
-- Then the files are those of `ai-knowledge/` with `retriever_guide` troubleshooting, health-check or decision-tree and `pillar` performance, listed by `project/tools/flow_files.py` from the metadata (48 on 2026-12-27, before R-E2-090 and R-E2-091 change the count). Each batch is a named subset of that list, and the last batch leaves no file out
+- Then the files are those of `ai-knowledge/` with `retriever_guide` troubleshooting, health-check or decision-tree and `pillar` performance, listed by [`project/tools/flow_files.py`](../tools/flow_files.py) from the metadata (48 on 2026-12-27, before R-E2-090 and R-E2-091 change the count). Each batch is a named subset of that list, and the last batch leaves no file out
 - And each batch has its own pull request, and the pull request lists, per file, each removed line as kept in Checks, moved with a link, or dropped with its reason
 - And a file-reading check runs before and after each batch on the same set: for every file of the batch, at least 3 questions that need that file (the answer-set questions that name it, then new ones in [`screen_answer_check.yaml`](../../benchmark/runner/screen_answer_check.yaml) for the rest, with neighbours that must not change), answered by the real model through `screen_answer_check.py`. A question that was right before and wrong after stops the batch, and the answers are read and quoted in the pull request
 - And `retrieval_check.py`, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, and no question with its main file missing. The count of needed files found, not its rounded percentage, is the figure: it is not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%)
@@ -1018,7 +1018,7 @@ Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pul
 
 Test scenarios:
 - T-E2-097a (anywhere, automated by [test_harness.py](../../harness/test_harness.py) or a new test file): a planted flow with 20 steps and a question that matches two of them gives those two with their phase headings, within the cap; a short Checks section is unchanged; a flow read whole is unchanged.
-- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. After: at least 1,000 of 1,044 needed files, which is the count on main before batch 1 (999 with batch 1, so the floor does not accept that loss), at least 255 of 291 questions complete, and no main file missing. The batch-1 branch run against the fixed plan gives the same or better.
+- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. Before: main, with batch 1, gives 999 of 1,044 needed files. After: at least 1,000, which is the count before batch 1, so the floor does not accept that loss, at least 255 of 291 questions complete, and no main file missing.
 - T-E2-097c (anywhere, automated): the tokens of Checks given for ESXi Memory slow as a non-main flow, before and after.
 - T-E2-097d (anywhere, manual by QA): QA reads the output for three questions and finds the right steps with their phase headings.
 

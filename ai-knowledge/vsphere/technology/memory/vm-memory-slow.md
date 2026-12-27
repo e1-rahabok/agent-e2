@@ -57,24 +57,26 @@ Do this phase only when Latency is high, when Balloon shows a ballooned VM whose
 
 2.1 Swap-in rate and decompression rate (VirtualMachine).
    - Read the swap-in rate and the decompression rate of the VM. They show the source of the wait. If there is swap-in, → step 2.1.1. See [`vsphere/technology/memory/metrics/virtual-motherboard/swap-in-rate`](metrics/virtual-motherboard/swap-in-rate.md).
+   - Action: power off the VM and power it on in regular maintenance. Power-off deletes the swap file, and the future swap-in waits on those pages (vSphere 9.1 documentation, Delete Swap Files, p. 1876). A restart of the Guest OS keeps the VM running, and keeps its swap file. A page can be swapped out again later.
+   - Unswapping the pages of a running VM is not possible through the API. A manual command on the host can do it, described in a third-party article, not in a vendor document.
 
 2.1.1 Storage of the swap file (Datastore).
    - Do this step only when Swap-in rate and decompression rate shows swap-in. Without swap-in, the swap file is not the cause.
    - Each swap-in was a read from the swap file. A slow datastore makes that wait long.
-   - The order of preference is: local SSD, then remote SSD, then the fastest storage that is left. Do not use a thin-provisioned LUN. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
+   - Action: put the swap file (vswp) on faster storage with a lower latency, such as the host swap cache. The order of preference is: local SSD, then remote SSD, then the fastest storage that is left. Do not use a thin-provisioned LUN. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
 
 2.2 Memory limit (VirtualMachine).
    - Read the memory Limit of the VM.
    - Read VM Memory Consumed, the memory that the VM holds on the host. Very high consumption can cause VM Memory Latency.
    - If VM Memory Consumed stays flat near the limit, the limit is the cause, even when the host has free memory. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md) and [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - After someone raises the limit, the wait ends slowly. Reason: a swapped page comes back only when the guest touches it.
+   - Action: remove the limit of the VM. After someone removes or raises the limit, the wait ends slowly. Reason: a swapped page comes back only when the guest touches it.
    - If the VM has no limit and VM Memory Consumed is still flat, or if other VMs of the pool also wait, the cause is the limit of the pool or of a parent pool. Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
 
 2.3 Shares and reservation (VirtualMachine).
    - Compare the memory shares and the reservation of the VM with the other VMs of the host.
-   - If the VM is in a resource pool, find out if the pool has enough for all its VMs.
+   - Action: raise the memory shares or the reservation of the VM to reduce swapping. If the VM is in a resource pool, make sure that the pool has enough for all its VMs.
    - Shares act only when the host is short of memory.
-   - ESXi takes more memory from a VM that holds much idle memory, so a VM with low active memory loses its pages first.
+   - ESXi takes more memory from a VM that holds much idle memory, so a VM with low active memory loses its pages first. Action: reduce the assigned memory of such a VM (right-size). ESXi then has less to reclaim.
 
 2.4 Host memory pressure (HostSystem).
    - Read the swap out, the compressed memory and the ballooned memory of the other VMs on the host. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
@@ -94,29 +96,7 @@ Do this phase only when Latency is high, when Balloon shows a ballooned VM whose
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- Latency, balloon and NVMe wait are the problem. Latency is the memory wait from reclamation; ballooned, swapped and compressed memory are past reclamation, not a wait. On a tiered host, NVMe wait is the other memory wait, and Latency does not see it.
-- The steps of phase 2 are independent, except the storage of the swap file: it matters only when the VM swaps in.
-- The source of the wait: swap-in and decompression say which reclamation the VM now pays for.
-- A limit is read before the shares: a limit causes the wait on a host with free memory.
-- Host pressure explains why ESXi reclaimed from this VM.
-- The balloon driver and the swap file decide how much the reclamation hurts.
-- NUMA slows memory with no reclamation at all, and Latency does not show it.
-
-## Interpretation
-- Swap out without swap in: past pressure, no wait yet.
-- Latency with a flat Consumed near the limit: the limit is the cause.
-- Swap without balloon, while other VMs balloon: the balloon driver does not run.
-- Actions:
-  - Put the VM swap file (vswp) on faster, lower-latency storage, such as host swap cache.
-  - Raise memory shares or reservation to reduce swapping. In a resource pool, make sure the pool has enough for all its VMs.
-  - Reduce assigned memory (right-size). Less to reclaim, lower risk.
-  - Remove the VM limit.
-  - Unswap the swapped pages. Not possible via API; possible with a manual command on the host, described in a third-party article, not in a vendor document.
-  - Power-cycle the VM (power off, then on) in regular maintenance: power-off deletes the swap file and the future swap-in waits on those pages (vSphere 9.1 documentation, Delete Swap Files, p. 1876). A restart of the Guest OS keeps the VM running and its swap file. A page can be swapped out again later.
-
 ## Misconceptions
-- "Balloon is in Latency" → Latency excludes balloon.
 - "Latency is low, so memory is not the cause" → on a tiered host Latency does not count NVMe fetches; read NVMe wait first.
 - "The host has free memory, so the VM cannot wait for memory" → a limit, or pages swapped or compressed in the past, cause a wait on a host with free memory ([`vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention`](../../object-types/cluster/concepts/cluster-utilization-vs-contention.md)).
 - "The VM shows no ballooning, so the host did not reclaim from it" → without the balloon driver ESXi compresses and swaps instead.
@@ -162,7 +142,7 @@ source:
   path: 'Memory > VM > Contention Metrics > Latency; Resource Management, Delete Swap Files (p. 1876); project/sources/technology-slow-flows.md > Memory: causes at the VM; project/sources/technology-slow-flows.md > Log lines; project/sources/technology-slow-flows.md > Known bug search terms'
 corrections: []
 review_notes:
-- 'To check: Section ''Interpretation'': the unswap command, from a third-party article not read (https://www.yellow-bricks.com/2016/06/02/memory-pages-swapped-can-unswap/); no vendor document found.'
+- 'To check: Section ''Checks'', step 2.1: the unswap command, from a third-party article not read (https://www.yellow-bricks.com/2016/06/02/memory-pages-swapped-can-unswap/); no vendor document found.'
 - 'To check: Section ''Checks'': the order of steps 2.5, 2.1.1 and 2.6 is Claude''s judgment; no source gives an order.'
 - 'To check: Section ''Checks'', step 2.6 (CPU Hot Add on virtual hardware 19 and older) comes from a search summary of Broadcom KB 321931, not read in full (https://knowledge.broadcom.com/external/article/321931).'
 status: draft

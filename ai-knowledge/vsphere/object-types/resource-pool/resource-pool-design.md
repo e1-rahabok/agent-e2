@@ -42,6 +42,7 @@
 - "A resource pool is a folder for VMs" → it divides resources; a single or nested pool adds complexity without purpose.
 - "Resource pools and VMs can be siblings once Scalable Shares is on" → dilution is gone, but the pool's VMs then weigh 2x a sibling VM at Normal and the weight changes as VMs are added. Keep each level pools only or VMs only.
 - "A pool with High shares protects each of its VMs" → without Scalable Shares the pool's shares are divided among its VMs; a crowded High pool can give each VM less than a sibling VM.
+- "A pool reservation is split equally among its VMs" → it goes to the VMs that use their memory.
 - "A pool limit is felt the same on every host" → the limit is cluster-wide; a VM on one host can be capped by load elsewhere in the pool.
 - "A CPU limit on one pool starves the VMs of its sibling pool" → a limit caps only its own pool and frees CPU for the others. Ready in the sibling pool with spare host CPU points to a limit on that pool itself.
 - "Many VMs show high Ready, so the cluster needs more hosts" → check pool and VM limits first: Ready with spare host CPU, confined to one pool, is a limit.
