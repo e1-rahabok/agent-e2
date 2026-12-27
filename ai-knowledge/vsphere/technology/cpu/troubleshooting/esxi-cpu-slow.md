@@ -52,7 +52,7 @@ If utilization is high, the cause is load: phase 2 and the flow of the cluster. 
    - Read the worst VM and the 90th percentile: the rows Worst VM CPU Ready, Worst VM CPU Co-Stop, 90th Percentile VM CPU Ready and 90th Percentile VM CPU Co-Stop of HostSystem in `catalog/thresholds-performance` (kb [`vsphere/object-types/esxi/esxi-performance`](../../../object-types/esxi/esxi-performance.md)). The adapter publishes them as `vCommunity|ESXi Performance|<name>`.
    - Reason: the contention counters of the host are an average of its VMs, and they hide the VM that waits. See [`vsphere/technology/cpu/metrics/comparisons/host-contention-metrics`](../metrics/comparisons/host-contention-metrics.md).
    - If all four rows are green and Host speed is not far below the base frequency, the host is not the cause. Return to the parent flow, as the last line of this flow says.
-   - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The host is not performing, and the cause is that VM or those VMs, not the host. A low Host speed still counts. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
+   - If a worst VM row is not green and the 90th percentile rows are green, one VM or a few VMs wait. The host is not performing. The cause is that VM or those VMs. A low Host speed still counts. Open the flow of that VM: → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
    - If a 90th percentile row is not green, many VMs wait. → phase 2.
 
 1.2 Host speed (HostSystem).
