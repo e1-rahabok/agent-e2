@@ -3,6 +3,7 @@
 ## Definition
 - One score per vSphere cluster, 0-100%. 100 is perfect.
 - It measures actual contention, not potential. It quantifies the problem; it does not explain the root cause.
+- A cluster is a set of ESXi hosts and performs by the definition of a host: none of its powered-on VMs faces contention ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). The score says what, and does not say why.
 - Not a built-in VCF Operations metric. 9 sub-metrics.
 - Use: watch many clusters at once; when the score drops, open the 9 sub-metrics of that cluster.
 - Leading indicator of how close the cluster is to contention: [`vsphere/object-types/cluster/models/cluster-risk`](models/cluster-risk.md). Ballooning and swapping are scored there, not here.

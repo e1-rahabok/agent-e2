@@ -3,7 +3,7 @@
 ## Symptom
 - Many VMs of one cluster show high disk latency, or the disk rows of Cluster Performance (%) are yellow or worse.
 - Started from the Storage slow step of [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), or from step 1.1.2 of [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md) when several hosts show the same device latency.
-- A cluster has no disk latency of its own: it is the latency of its VMs. The cause is something the hosts share: the datastore, the array, the fabric, or a setting that differs between hosts.
+- A cluster is a set of ESXi hosts and is not performing when its VMs face disk latency, the same definition as a host ([`vsphere/architecture/provider-consumer`](../../../architecture/provider-consumer.md), section ESXi and cluster performing). It has no disk latency of its own: it is the latency of its VMs. The cause is something the hosts share: the datastore, the array, the fabric, or a setting that differs between hosts.
 
 ## Flow
 ```mermaid

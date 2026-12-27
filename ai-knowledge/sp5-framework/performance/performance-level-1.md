@@ -4,6 +4,7 @@
 - Level 1 of the performance pillar is a relationship diagram, not a flow. It is the map of the end to end performance troubleshooting: which object you look at, and which object you look at next.
 - Arrow: from the object you look at to the object you look at next. The label says what you look for there.
 - Cluster Performance (%), ESXi Performance (%) and Resource Pool Performance (%) are scored from the contention of their VMs. That is how they are read, not how they impact. Resource Pool Performance (%) is the average of the VM Performance (%) of the VMs in the pool and in its child pools.
+- An ESXi host and a cluster perform when none of their VMs faces contention ([`vsphere/architecture/provider-consumer`](../../vsphere/architecture/provider-consumer.md), section ESXi and cluster performing). The box says what; the arrow to the next object looks for why.
 - Performance is contention: a consumer waiting for a resource. A pair has two arrows when each way asks a different question. Example: ESXi slow drills down to its VMs to find the villain VM; a slow VM drills up to its host to look for saturation.
 - Drill down runs from the top of the stack to the bottom: Business Application, then Guest OS, then VM.
 - Green boxes have a performance score. Grey dashed boxes are in the model and have no score yet. Red arrows are relationships the host knows and VCF Operations does not expose.

@@ -834,3 +834,25 @@ Test scenarios:
 - T-E2-088a (anywhere, automated by the rules check): each of the ten objects has both flows.
 - T-E2-088c (anywhere, automated, written in harness/test_expert_agent.py): a question about the health of each of the nine objects opens its performance health check, or its health check with five checks where it has one, and a question about its slowness does not.
 - T-E2-088b (anywhere, manual by QA): QA reads each step of the slow flows with the question above, and finds none that explains no slowness.
+
+
+### R-E2-089 An ESXi host and a cluster perform when none of their VMs faces contention
+
+Milestone: M4.
+
+Why: the flows gave the host, the cluster and each technology a wording of their own. A host serves its VMs and a cluster is a set of hosts, so one definition serves both, and the score (the what) stays apart from the cause (the why), which may lie outside the host.
+
+Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-27-esxi-and-cluster-performing.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-esxi-and-cluster-performing.md).
+
+- Given the knowledge file [`vsphere/architecture/provider-consumer`](../../ai-knowledge/vsphere/architecture/provider-consumer.md)
+- When a model or a person asks if an ESXi host or a cluster is performing
+- Then the file's section ESXi and cluster performing states the definition once: the object performs when none of its powered-on VMs faces contention (CPU Ready and Co-stop, Memory Wait, disk latency), and the host's own bad network packets are the one provider reading
+- And a cluster has the same definition over the VMs of all its hosts, with the same sub-metrics and limits as an ESXi host. Cluster Performance (%) differs in the span of the VMs and in taking the host with the most bad packets
+- And a score that is not green says what: VMs face contention. The cause can be a VM, a resource pool, a datastore, a port group, a setting, another host or the host itself, and the flow looks for it after the score
+- And a host or cluster held at a low frequency runs its VMs slower with no contention. The score does not show it, so the CPU flows keep it as a cause of its own
+- And the ESXi and cluster pages of Levels 1 to 3 link the section instead of stating a second wording: the Level 1 file, the slow flow and the performance health check of each object, the two score files, and the CPU, memory, storage and network flows of each.
+
+Test scenarios:
+- T-E2-089a (anywhere, automated by the rules check): the knowledge files pass the rules check after the change.
+- T-E2-089b (anywhere, manual by QA): QA opens each file named above and finds the link to the section, and no second definition.
+- T-E2-089c (anywhere, manual by QA): QA reads each term of the section against the sub-metric rows of ESXi Performance (%) and Cluster Performance (%) and the packets row, and finds no row the definition omits.

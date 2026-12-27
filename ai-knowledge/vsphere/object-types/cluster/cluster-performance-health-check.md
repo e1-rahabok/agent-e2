@@ -2,6 +2,7 @@
 
 ## Purpose
 - Prevents slowness of one cluster. No user complains and no problem is known. The check looks for what can make it slow later.
+- A cluster is a set of ESXi hosts and performs by the same definition: none of its VMs faces contention ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). Phase 1 reads that, and the other phases look for what can break it.
 - It is the performance check of [`vsphere/object-types/cluster/cluster-health-check`](cluster-health-check.md), which covers the other pillars. It also runs on its own.
 - If users report slowness, do not start here. Open [`vsphere/object-types/cluster/cluster-slow`](cluster-slow.md), which looks for the cause of a problem that exists.
 
