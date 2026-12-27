@@ -18,6 +18,8 @@ GAVG = KAVG + DAVG
 - QAVG can exceed KAVG: QAVG covers VM IO and kernel IO; KAVG covers VM IO only.
 - High QAVG: check queue depths at each level of the stack.
 - High DAVG: the fabric or the array (front-end ports, CPU, cache, back-end ports, spindles). Array reports low latency: the fabric or HBA configuration.
+- The ESXi host owns KAVG; the array and the fabric own DAVG.
+- Many hosts and LUNs together can fill the queue of the array while no single host looks busy. The array then answers "busy" or "queue full", and ESXi must send the IO again.
 - The bulk of latency should come from the device.
 - The KAVG and DAVG levels that decide the next step are catalog rows of the flow [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../troubleshooting/esxi-storage-slow.md), step 1.1.
 

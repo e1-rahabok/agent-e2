@@ -89,9 +89,6 @@ reason_lines_pending:
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
   - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - guest-os/memory/guest-os-memory-pressure
-  - vsphere/technology/storage/troubleshooting/cluster-storage-slow
-  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
-  - vsphere/technology/storage/troubleshooting/vm-storage-slow
   - vsphere/technology/network/cluster-network-slow
   - vsphere/technology/network/esxi-network-slow
   - vsphere/technology/network/vm-network-slow

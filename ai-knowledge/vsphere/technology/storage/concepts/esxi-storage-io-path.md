@@ -28,6 +28,7 @@
 | Device and array | Set by the hardware | DAVG in esxtop. |
 
 - Each limit holds the requests above it. Raising a limit above a smaller limit below it moves the wait down the path. It does not shorten the total time.
+- A legacy virtual SCSI adapter has a smaller queue than Paravirtual SCSI, and all the disks behind one adapter share its queue. The IO then waits in the Guest OS, and the ESXi latency does not include this wait.
 - A request above the Paravirtual SCSI device queue depth stays in the Guest OS storage stack: the guest driver does not write it into the ring, so the VMM sees no command. Its wait adds to the Guest OS latency and queue length, not to GAVG, KAVG or QAVG.
 - Performance Best Practices for vSphere 9.1 places that wait in the guest: the queue depth of the guest SCSI driver limits the bandwidth a VM can push (p. 60), and guest operating systems queue by disk controller (p. 87).
 - A request above the device queue depth (DQLEN), or above DSNRO on a device that several virtual disks share, waits in the VMkernel: esxtop counts it in QUED and its wait in QAVG, inside KAVG and GAVG.
