@@ -53,8 +53,7 @@
 | ESXi Performance (%) yellow or worse | [`vsphere/object-types/esxi/esxi-health-check`](../../vsphere/object-types/esxi/esxi-health-check.md), step 2 |
 | Cluster Performance (%) yellow or worse | [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md) |
 | A VM gets less than it demands in a DRS cluster | [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) |
-| CPU Ready, Co-stop or Contention high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
-| CPU Other Wait high | [`vsphere/technology/cpu/troubleshooting/vm-other-wait-high`](../../vsphere/technology/cpu/troubleshooting/vm-other-wait-high.md) |
+| CPU Ready, Co-stop, Contention or Other Wait high | [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) |
 | Does this VM need more vCPUs? | [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../../vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) |
 | CPU Run and Used differ | [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../../vsphere/technology/cpu/metrics/comparisons/run-vs-used.md) |
 | Memory latency high | [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md) |

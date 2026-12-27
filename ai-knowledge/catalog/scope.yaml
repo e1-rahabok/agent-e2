@@ -169,17 +169,18 @@ answered_with_flow:
       - Is my resource pool starving this VM?
 
   - id: vm-cpu-contention
-    question: VM CPU Contention or CPU Latency is high, or the CPU rows of VM Performance (%) are yellow or worse.
+    question: VM CPU Contention or CPU Latency is high, the CPU rows of VM Performance (%) are yellow or worse, or VM CPU Other Wait is high.
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
     entered_from: [vm-slow, vm-health-check, vm-starved-in-drs-cluster, guest-os-cpu-queue-high, esxi-cpu-contention, resource-pool-cpu-contention]
-    hands_off_to: [esxi-cpu-contention, resource-pool-cpu-contention, vm-cpu-other-wait]
+    hands_off_to: [esxi-cpu-contention, resource-pool-cpu-contention]
     examples:
       - VM ACB001 has 12% CPU Ready. Why?
       - CPU Latency is high but Ready is low on this VM. What causes it?
       - Co-stop is red on our 24-vCPU VM.
       - The VM CPU contention alert fired on web03.
+      - Other Wait is high on this VM. What is it waiting for?
 
   - id: guest-os-cpu-queue-high
     question: The Guest OS run queue per vCPU is high, or the Guest OS CPU queue alert fired.
@@ -224,16 +225,6 @@ answered_with_flow:
     examples:
       - One host in PROD-CL02 is hot and the others idle. Why does DRS not move VMs?
       - Cluster CPU is low, but VMs wait. What next?
-
-  - id: vm-cpu-other-wait
-    question: VM CPU Other Wait is high. Is the VM blocked or idle, and what blocks it?
-    object: VirtualMachine
-    kind: troubleshooting
-    flow: vsphere/technology/cpu/troubleshooting/vm-other-wait-high
-    entered_from: [vm-cpu-contention]
-    hands_off_to: [vm-cpu-contention]
-    examples:
-      - Other Wait is high on this VM. What is it waiting for?
 
   - id: vm-memory-latency
     question: VM memory Latency (Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.

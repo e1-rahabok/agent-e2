@@ -997,3 +997,27 @@ Test scenarios:
 - T-E2-095b (anywhere, automated by `retrieval_check.py`): the numbers above, before and after.
 - T-E2-095c (anywhere, manual by QA): QA reads the prompt of 0107 and finds each figure named as a peak or an average, and the guest line as a number of CPUs in a 20-second reading.
 - T-E2-095d (anywhere, manual by QA, real model): QA runs question 0107 before and after through the answer runner on the same model and finds the same answer, A and D.
+
+### R-E2-097 A flow that is not read whole gives its matching steps, not all of Checks
+
+Milestone: M4.
+
+Why: the reading plan reads the main flow whole. For any other flow it gives the best sections within 400 tokens (`plan_section_tokens`), and always at least one whole section. R-E2-093 removed Order rationale and Interpretation, so the best section is often all of Checks. On the first batch of R-E2-094, ESXi Memory slow went from 259 to 1,307 tokens in a reading set, and one needed file fell out of the 32,000-token budget: 998 of 1,044 needed files found, against 999 before. Checks holds many steps, and a question matches only some of them.
+
+Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pull request 733).
+
+- Given a flow file that the reading plan gives by sections (a flow of any tier but `flow`, or any flow when the budget cannot hold it whole)
+- When the best section is Checks and it is longer than `plan_section_tokens`
+- Then the reading plan gives the first line of Checks, and the steps of Checks that match the question best, in file order, within `plan_section_tokens`
+- And a kept step keeps its phase heading and its whole text, with the number of its parent step when it is a follow-up (2.2.1 keeps the line of 2.2)
+- And the steps are read by [flow_executor.py](../../harness/flow_executor.py) (`steps_of`, `phases_of`), so the dotted form and the numbered form both work; a flow it cannot split is given as before
+- And at least one step is always kept, as at least one section is today
+- And a section other than Checks, a flow read whole, and a Checks section within the cap are unchanged
+- And the same question gives the same steps every time
+- And the count of tokens of a reading set that holds ESXi Memory slow as a non-main flow is back near its size before R-E2-093: at most 400 tokens for Checks, plus the heading lines
+
+Test scenarios:
+- T-E2-097a (anywhere, automated by [test_harness.py](../../harness/test_harness.py) or a new test file): a planted flow with 20 steps and a question that matches two of them gives those two with their phase headings, within the cap; a short Checks section is unchanged; a flow read whole is unchanged.
+- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. After: at least 999 of 1,044 needed files, at least 255 of 291 questions complete, reading set recall at least 96%, and no main file missing. The batch-1 branch run against the fixed plan gives the same or better.
+- T-E2-097c (anywhere, automated): the tokens of Checks given for ESXi Memory slow as a non-main flow, before and after.
+- T-E2-097d (anywhere, manual by QA): QA reads the output for three questions and finds the right steps with their phase headings.

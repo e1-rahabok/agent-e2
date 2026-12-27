@@ -14,14 +14,16 @@ class FlowTest(unittest.TestCase):
         self.assertGreaterEqual(len(flow_executor.flow_ids(DOCS)), 12)
 
     def test_step_and_reference(self):
-        out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-other-wait-high', '1')
-        self.assertEqual((out['of'], out['next'], out['refers_to']), (4, '2', ['2', '3']))
-        back = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-other-wait-high', '2')
-        self.assertEqual(back['refers_to'], ['3'])  # step 1.2 of VM CPU slow is not a step of this flow
+        out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '3.1')
+        self.assertEqual((out['of'], out['follow_ups'], out['refers_to']), (11, ['3.1.1'], ['3.1.1', '3.2', '3.3']))
+        back = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '3.1.1')
+        self.assertEqual(back['refers_to'], ['3.1', '1.2'])  # step 1.2 is a step of this flow now
+        snap = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '3.3')
+        self.assertEqual(snap['refers_to'], [])  # step 2.4 is a step of VM Storage slow, not of this flow
 
     def test_dotted_step_and_reference(self):
         out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '2.2')
-        self.assertEqual((out['of'], out['runs_beside'], out['follow_ups'], out['refers_to']), (7, ['2.1', '2.3', '2.4'], ['2.2.1'], ['2.2.1']))
+        self.assertEqual((out['of'], out['runs_beside'], out['follow_ups'], out['refers_to']), (11, ['2.1', '2.3', '2.4'], ['2.2.1'], ['2.2.1']))
         first = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '1.1')
         self.assertEqual(first['runs_beside'], ['1.2'])  # Consumption opens the ESXi flow, and Contention is read in every case (author, 2026-12-23)
 
