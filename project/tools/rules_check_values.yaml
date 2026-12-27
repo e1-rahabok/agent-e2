@@ -90,10 +90,6 @@ reason_lines_pending:
   - vsphere/technology/network/cluster-network-slow
   - vsphere/technology/network/esxi-network-slow
   - vsphere/technology/network/vm-network-slow
-  - guest-os/system/linux-os-performance-health-check
-  - guest-os/system/ms-windows-performance-health-check
-  - guest-os/system/troubleshooting/linux-os-slow
-  - guest-os/system/troubleshooting/ms-windows-slow
   - vsphere/object-types/cluster/cluster-health-check
   - vsphere/object-types/cluster/cluster-performance-health-check
   - vsphere/object-types/cluster/cluster-slow
@@ -118,16 +114,8 @@ reason_lines_pending:
 
 # Performance flow files that still have ## Order rationale or ## Interpretation (R-E2-093). R-E2-094 converts them in batches and removes each id here.
 # The rules check fails a listed file that no longer has either section, and an unlisted file that has one.
-flow_sections_pending:
-  - guest-os/system/linux-os-performance-health-check
-  - guest-os/system/ms-windows-performance-health-check
-  - guest-os/system/troubleshooting/linux-os-slow
-  - guest-os/system/troubleshooting/ms-windows-slow
+flow_sections_pending: []
 
 # Performance flow files whose chart still breaks the rules of R-E2-100 (T-E2-100c). The batches of R-E2-094 fix them and remove each id here.
 # The rules check fails a listed file whose chart is clean, and an unlisted file whose chart breaks a rule.
-chart_rules_pending:
-  - guest-os/system/linux-os-performance-health-check
-  - guest-os/system/ms-windows-performance-health-check
-  - guest-os/system/troubleshooting/linux-os-slow
-  - guest-os/system/troubleshooting/ms-windows-slow
+chart_rules_pending: []
