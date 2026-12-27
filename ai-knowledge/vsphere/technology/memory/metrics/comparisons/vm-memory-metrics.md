@@ -65,6 +65,7 @@
 - Broad view: VM-level unmet demand = Ballooned + Swapped + Compressed.
 - Strict view: only contention is unmet demand. Ballooned, swapped and compressed memory is not; swap-in and decompression are.
 - Problem with the strict view: host metrics cannot separate contention caused by limits. VM-level metrics must exclude it.
+- A rising value of VM Memory Ballooned means that the host takes memory from the VM. Compressed and swapped memory makes the VM wait when it touches those pages again.
 
 ## Misconceptions
 - "Use VM metrics to size the Guest OS" → use Guest OS metrics.

@@ -51,10 +51,10 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
 
 ### 1. Rule out a problem
-Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. Reason: the slow flow finds where the cause is. If a step finds a problem, open the host slow flow once. Then do phases 2 to 4 of this flow.
+Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. If a step finds a problem, open the host slow flow once. Then do phases 2 to 4 of this flow.
 
 1.1 Active alerts (HostSystem).
    - Read the vCenter alarms and the VCF Operations alerts that are active on the host, its datastores and its network. Include the hardware alarms.
@@ -87,7 +87,7 @@ Read only the first phase of each technology flow, and do not open the flows tha
    - If a reading leads to the next phase of that flow, there is a problem. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](esxi-slow.md).
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings.
 
 2.1 Trend of the score (HostSystem).
    - Compare the present ESXi Performance (%) with its median over a longer period, such as the last month. On the first check, or when the date of the last check is not known, read the last month. The limit is the row `change-esxi-performance`. See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md).
@@ -95,30 +95,30 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
 
 2.2 Trend of the CPU load (HostSystem).
    - Read the thread utilization in ESXi CPU Utilization, now and over a longer period. See [`vsphere/technology/cpu/metrics/host/utilization`](../../technology/cpu/metrics/host/utilization.md). The limit is the row `flow-host-cpu-busy`.
-   - If it rises toward the row while no VM waits, it is an early sign. Reason: a busy host has no room for the next peak of its VMs.
+   - If it rises toward the row while no VM waits, it is an early sign.
 
 2.3 Link speed of each vmnic (HostSystem).
    - Compare the negotiated speed of each physical adapter with its configured speed.
-   - If the actual speed is lower, it is an early sign. Reason: auto-negotiation lowers the speed to keep the link, often after many dropped packets. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md), section Network connectivity.
+   - If the actual speed is lower, it is an early sign. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md), section Network connectivity.
 
 ### 3. Settings
 Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause. If two findings are on the same resource, such as a rising CPU load and Hyper-Threading turned off, correct the setting first.
 
 3.1 ESXi power policy (HostSystem).
    - Read the power policy of the host.
-   - If it is Low Power, or a Custom policy that lowers the frequency, it is a finding. Reason: the VMs run slower with no Ready and no Co-stop, so the score stays green. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
+   - If it is Low Power, or a Custom policy that lowers the frequency, it is a finding. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
 
 3.2 BIOS power profile and C-states (HostSystem).
    - Read the power profile and the C-state settings in the BIOS.
-   - If the profile is not OS controlled, it is a finding. Reason: ESXi cannot manage the power, and the profile can hold the CPU at a low frequency. See [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md).
+   - If the profile is not OS controlled, it is a finding. See [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md).
 
 3.3 Hyper-Threading (HostSystem).
    - Read if Hyper-Threading is present and turned off.
-   - If it is off, it is a finding. Reason: the host loses a large share of its capacity, and its VMs meet contention earlier. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md), section CPU.
+   - If it is off, it is a finding. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md), section CPU.
 
 3.4 Host against its peers (HostSystem).
    - Compare the BIOS version, the drivers and the firmware with the other hosts of the cluster and with the compatibility guide.
-   - If the host differs, it is a finding. Reason: the same VM performs differently after a move to this host. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md), section Consistency within a cluster.
+   - If the host differs, it is a finding. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md), section Consistency within a cluster.
 
 3.5 Storage paths (HostSystem).
    - Read the multipathing policy and the count of the paths of each storage device.
@@ -138,11 +138,11 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.2 vCenter events (HostSystem).
    - Search the vCenter events of the host for a lost path, a lost datastore connection, a hardware sensor event and a disconnect from vCenter.
-   - If one of them happened, it is a finding, also when the host recovered. If it repeats, report how often. Reason: what failed once can fail again under load.
+   - If one of them happened, it is a finding, also when the host recovered. If it repeats, report how often.
 
 4.3 Logs (HostSystem).
    - Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. Reason: almost all log lines are not useful.
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
    - Search the vmkernel log for "TSC disabled as reference timer", from the last start of the host. The TSC is the time stamp counter of the CPU. If the line is there, it is a finding: an application that reads the time very often can become slow on this host. The log step of the host slow flow says how to check it.
    - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.

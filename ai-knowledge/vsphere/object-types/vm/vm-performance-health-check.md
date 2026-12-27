@@ -57,10 +57,10 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the VM is healthy for performance, and that the other pillars were not checked. This flow has no Guest OS step. Reason: the Guest OS is a separate realm with a check of its own ([`vsphere/architecture/vm-vs-guest-os`](../../architecture/vm-vs-guest-os.md)).
+Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the VM is healthy for performance, and that the other pillars were not checked. This flow has no Guest OS step.
 
 ### 1. Rule out a problem
-Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its readings. Do not open the flows that it names, and do not go to its next phase. Reason: those look for a cause, and a VM with no problem has no cause to find. If a step finds a problem, open the VM slow flow once, whatever the number of steps that find one. Then do phases 2 to 4 of this flow.
+Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its readings. Do not open the flows that it names, and do not go to its next phase. If a step finds a problem, open the VM slow flow once, whatever the number of steps that find one. Then do phases 2 to 4 of this flow.
 
 1.1 Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts that are active on the VM, its host and its datastores.
@@ -70,7 +70,7 @@ Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its re
 1.2 VM Performance (%) (VirtualMachine).
    - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](vm-performance.md).
    - If it is not green, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
-   - If it is green, still do steps 1.3 to 1.6. Reason: the score leaves out CPU Other Wait and the receive drops, and one bad counter can hide in a green score.
+   - If it is green, still do steps 1.3 to 1.6.
 
 1.3 CPU problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md), the phase Problem. It names the readings and their limits.
@@ -92,7 +92,7 @@ Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its re
    - If there are no drops, there is no problem. The throughput alone is not one.
 
 ### 2. Early signs
-Do this phase in every case. An early sign is a reading that is still good and moves the wrong way. Compare the time since the last check with a longer period of the same VM, such as the last month. On the first check of a VM, or when the date of the last check is not known, read the last month. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
+Do this phase in every case. An early sign is a reading that is still good and moves the wrong way. Compare the time since the last check with a longer period of the same VM, such as the last month. On the first check of a VM, or when the date of the last check is not known, read the last month. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings.
 
 2.1 Trend of the score (VirtualMachine).
    - Read VM Performance (%) over the longer period. Compare the present value with the median of the period, by the row change-vm-performance.
@@ -105,54 +105,54 @@ Do this phase in every case. An early sign is a reading that is still good and m
 
 2.3 Ballooned memory (VirtualMachine).
    - Read VM Memory Ballooned. The limit is the row `VirtualMachine/Memory Ballooned`.
-   - If it is above the first level of its row or keeps rising, it is an early sign, also when the score is green. Reason: the host takes memory from the VM. See [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
+   - If it is above the first level of its row or keeps rising, it is an early sign, also when the score is green. See [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
 
 2.4 Compressed and swapped memory (VirtualMachine).
    - Read VM Memory Compressed and VM Memory Swapped, and add them. The limit is the row `VirtualMachine/Memory Zip Swap`, a percentage of the memory that the Guest OS uses. See [`vsphere/object-types/vm/vm-performance`](vm-performance.md), section Reasons.
-   - If the sum is above the first level of its row or keeps rising, it is an early sign, also when the score is green. Reason: the VM waits when it touches these pages again. See [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
+   - If the sum is above the first level of its row or keeps rising, it is an early sign, also when the score is green. See [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
 
 2.5 Snapshots (VirtualMachine).
    - Read the age and the size of each snapshot of the VM.
-   - If a snapshot is older than one day after its change request, it is a finding. Reason: a forgotten snapshot grows and slows the VM. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
+   - If a snapshot is older than one day after its change request, it is a finding. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
 
 ### 3. Settings
 Do this phase in every case. Each step asks if the setting can make the VM slow when the load grows or the VM moves. The VM slow flow asks if the same setting explains the slowness. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
 
 3.1 Limits (VirtualMachine).
    - Read the CPU limit and the memory limit of the VM and of every resource pool above it, the IOPS limit of each virtual disk, and the bandwidth limit of each network adapter.
-   - If the VM has a limit, it is a finding, also when it does not bind today. Reason: the Guest OS cannot see a limit, and the VM meets it when its load grows. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Limit.
+   - If the VM has a limit, it is a finding, also when it does not bind today. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Limit.
    - If a resource pool above the VM has a limit, check that it is the size that the tenant bought. A limit with no such reason is a finding.
    - If an early sign of phase 2 is on the same resource as a setting of this phase, such as rising CPU Ready and a CPU limit, correct the setting first.
 
 3.2 Shares (VirtualMachine).
    - Read the CPU shares for each vCPU and the memory shares for each GB. Compare them with the normal values or the values of the class of service.
-   - If they differ, it is a finding. Reason: shares do nothing until the host is short of capacity, and then the VM gets less than its class, or takes it from others. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Share audit.
+   - If they differ, it is a finding. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Share audit.
 
 3.3 Reservations (VirtualMachine).
    - Read the CPU reservation and the memory reservation of the VM.
-   - If the VM has a reservation and is not an important VM, it is a finding. Reason: a reservation narrows the hosts that DRS can choose. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Reservation.
+   - If the VM has a reservation and is not an important VM, it is a finding. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Reservation.
 
 3.4 VM size (VirtualMachine).
    - Read the number of vCPUs and the memory of the VM. Compare them with the ESXi hosts of the cluster, their NUMA node and their L3 domain.
    - If the VM is larger than its host, its NUMA node or its L3 domain, it is a finding. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Compute, and [`sp5-framework/capacity/vm-size`](../../../sp5-framework/capacity/vm-size.md).
-   - Compare with the smallest host of the cluster. Reason: the VM can move there.
+   - Compare with the smallest host of the cluster.
 
 3.5 CPU Hot Add (VirtualMachine).
    - Read the setting CPU Hot Add.
-   - If it is on and nobody plans to add a vCPU to the running VM, it is a finding. Reason: it turns off the virtual NUMA layout, so a large VM loses memory locality. Virtual hardware version 20 and later can keep the layout with an advanced setting. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section CPU Hot Add.
+   - If it is on and nobody plans to add a vCPU to the running VM, it is a finding. Virtual hardware version 20 and later can keep the layout with an advanced setting. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section CPU Hot Add.
 
 3.6 CPU affinity (VirtualMachine).
    - Read Scheduling Affinity in the CPU settings of the VM.
-   - If it is set, it is a finding. Reason: the VM waits for the listed processors while others are free. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
+   - If it is set, it is a finding. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
 
 3.7 Latency Sensitivity (VirtualMachine).
    - Read the setting Latency Sensitivity.
-   - If it is not Normal and the workload does not need it, it is a finding. Reason: the VM keeps physical cores for itself, and the other VMs of the host lose them.
+   - If it is not Normal and the workload does not need it, it is a finding.
    - If it is not Normal, check that the VM meets the requirements of the setting. See [`vsphere/technology/cpu/configuration/latency-sensitivity`](../../technology/cpu/configuration/latency-sensitivity.md).
 
 3.8 Virtual adapters (VirtualMachine).
    - Read the type of each network adapter and of each storage controller.
-   - If an adapter is an emulated one and the Guest OS supports the paravirtual one, it is a finding. Reason: an emulated adapter costs more CPU for each request, and the cost shows when the load is high. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](configuration/vmware-tools-and-paravirtual-devices.md).
+   - If an adapter is an emulated one and the Guest OS supports the paravirtual one, it is a finding. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](configuration/vmware-tools-and-paravirtual-devices.md).
 
 3.9 VMware Tools (VirtualMachine).
    - Read the version and the running status of VMware Tools.
@@ -189,12 +189,12 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.2 vCenter events (VirtualMachine).
    - Search the vCenter events of the VM for what happened to it: an HA restart, a vMotion, a power operation that nobody asked for.
    - Leave out the harmless events: a planned vMotion, a planned snapshot, a planned power on. See [`sp5-framework/outputs/daily-health-check-dashboards`](../../../sp5-framework/outputs/daily-health-check-dashboards.md).
-   - If the VM was restarted by HA, it is a finding. Reason: something failed, and it can fail again.
-   - If the VM moves by vMotion much more often than before, or its downtime in a vMotion grows, it is an early sign. Reason: vMotion is a leading indicator of a larger performance problem. The downtime is a metric of VCF Operations Log Management, see [`vsphere/object-types/vm/vmotion`](vmotion.md).
+   - If the VM was restarted by HA, it is a finding.
+   - If the VM moves by vMotion much more often than before, or its downtime in a vMotion grows, it is an early sign. The downtime is a metric of VCF Operations Log Management, see [`vsphere/object-types/vm/vmotion`](vmotion.md).
 
 4.3 Logs (VirtualMachine).
    - Search vmware.log of the VM, in its folder on the datastore, and the vmkernel log of its host, for errors and warnings that contain the name of the VM. If the VM moved, search the vmkernel log of each host that ran it. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. A line that was always there is not. Reason: almost all log lines are not useful.
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. A line that was always there is not.
    - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - Do not read the log of the Guest OS here. The Guest OS has a check of its own.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof that the VM is healthy.

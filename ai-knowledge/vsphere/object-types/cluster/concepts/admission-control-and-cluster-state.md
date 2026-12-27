@@ -59,6 +59,7 @@
 - Near 100% reserved, reservation changes and resource pool edits fail admission control.
 - Reservations that fully commit a host or the cluster stop DRS from migrating VMs: no destination can admit them.
 - Leave headroom for per-VM memory virtualization overhead and for migration overhead, both reserved on top of the VMs' reservations.
+- A cluster in red state has broken reservations, so every later capacity number stands on a broken base.
 
 ## Misconceptions
 - "With one host failure to tolerate, HA reserves 1/N of the cluster" → with hosts of different sizes, the slot policy and the tier-aware percentage policy reserve for the loss of the largest hosts, so the reserve is more than 1/N of the capacity. Size the reserve from the largest hosts.

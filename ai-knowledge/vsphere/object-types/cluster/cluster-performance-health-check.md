@@ -48,10 +48,10 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
 
 ### 1. Rule out a problem
-Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. Reason: the slow flow finds where the cause is. If a step finds a problem, open the cluster slow flow once. Then do phases 2 to 4 of this flow.
+Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. If a step finds a problem, open the cluster slow flow once. Then do phases 2 to 4 of this flow.
 
 1.1 Active alerts (ClusterComputeResource).
    - Read the vCenter alarms and the VCF Operations alerts that are active on the cluster, its hosts and its datastores.
@@ -80,7 +80,7 @@ Read only the first phase of each technology flow, and do not open the flows tha
    - If a reading is above its row, or a vmnic is near its link speed, there is a problem. Open the flow → [`vsphere/object-types/cluster/cluster-slow`](cluster-slow.md).
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings.
 
 2.1 Trend of the score (ClusterComputeResource).
    - Compare the present Cluster Performance (%) with its median over a longer period, such as the last month. On the first check, or when the date of the last check is not known, read the last month. The limit is the row `change-cluster-performance`. See [`vsphere/object-types/cluster/cluster-performance`](cluster-performance.md).
@@ -88,14 +88,14 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
 
 2.2 Trend of Cluster Risk (ClusterComputeResource).
    - Compare the present Cluster Risk (%) with its median over a longer period. The limit is the row `change-cluster-risk`. See [`vsphere/object-types/cluster/models/cluster-risk`](models/cluster-risk.md).
-   - If it moved to a worse value by the row or more, it is an early sign, also when Cluster Performance (%) is green. Reason: it is a leading indicator. No VM waits today, and the next peak can change that. Read the settings and the load before VMs are added.
+   - If it moved to a worse value by the row or more, it is an early sign, also when Cluster Performance (%) is green. No VM waits today, and the next peak can change that. Read the settings and the load before VMs are added.
 
 ### 3. Settings
 Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
 
 3.1 ESXi power policy of the hosts (HostSystem).
    - Read the power policy of each host.
-   - If a host has Low Power, or a policy that its peers do not have, it is a finding. Reason: the VMs run slower on that host with no Ready and no Co-stop. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
+   - If a host has Low Power, or a policy that its peers do not have, it is a finding. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
 
 3.2 BIOS power profile and C-states (HostSystem).
    - Read the power profile and the C-state settings in the BIOS of each host.
@@ -103,20 +103,20 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.3 DRS settings and rules (ClusterComputeResource).
    - Read the automation level of DRS, the VMs with an override, and the VM-host and VM-VM rules.
-   - If DRS is off or in manual mode, it is a finding. Reason: every host must then keep its own room for a peak, and a late approval acts on a condition that has changed.
-   - If a rule ties many VMs to few hosts, it is a finding. Reason: the rule makes a sub-cluster that can starve its VMs while the cluster has capacity. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), sections DRS and Cluster variants.
+   - If DRS is off or in manual mode, it is a finding.
+   - If a rule ties many VMs to few hosts, it is a finding. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), sections DRS and Cluster variants.
 
 3.4 Resource pools (ResourcePool).
    - Read the pools of the cluster. Look for a pool with a limit, and for VMs at the same level as a pool.
-   - If there is one, it is a finding. Reason: both can make VMs wait while the hosts have spare capacity. See [`vsphere/object-types/resource-pool/resource-pool-design`](../resource-pool/resource-pool-design.md). The full check of a pool is its own performance health check.
+   - If there is one, it is a finding. See [`vsphere/object-types/resource-pool/resource-pool-design`](../resource-pool/resource-pool-design.md). The full check of a pool is its own performance health check.
 
 3.5 EVC mode (ClusterComputeResource).
    - Compare the EVC mode (Enhanced vMotion Compatibility) of the cluster with the newest mode that all its hosts support.
-   - If the mode is behind, it is a finding. Reason: the VMs do not see the newer CPU features, and software that uses such a feature, for example encryption, is slower. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), section EVC mode.
+   - If the mode is behind, it is a finding. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), section EVC mode.
 
 3.6 Host differences (HostSystem).
    - Compare the CPU model, the BIOS, the drivers, the firmware, the storage and the networks of the hosts.
-   - If a host differs, it is a finding. Reason: a VM performs differently after a move to it. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md), section Consistency within a cluster.
+   - If a host differs, it is a finding. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md), section Consistency within a cluster.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. A cluster has no log of its own. The components that act for it have one. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -128,11 +128,11 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.2 vCenter events (ClusterComputeResource).
    - Search the vCenter events of the cluster and its hosts for an HA failover or restart, and for a host that disconnected or lost a path. If one happened, it is a finding, also when the cluster recovered.
-   - Count the vMotions. If there are many more than before, it is an early sign. Reason: vMotion is a leading indicator of a larger performance problem. See [`vsphere/object-types/cluster/metrics/vm-operations`](metrics/vm-operations.md) and [`sp5-framework/outputs/daily-health-check-dashboards`](../../../sp5-framework/outputs/daily-health-check-dashboards.md).
+   - Count the vMotions. If there are many more than before, it is an early sign. See [`vsphere/object-types/cluster/metrics/vm-operations`](metrics/vm-operations.md) and [`sp5-framework/outputs/daily-health-check-dashboards`](../../../sp5-framework/outputs/daily-health-check-dashboards.md).
 
 4.3 Logs (ClusterComputeResource).
    - Search the vCenter Server log for the DRS and HA entries of the cluster, and the HA agent log of its hosts, the master host first. Read the errors and warnings. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
-   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. Reason: almost all log lines are not useful.
+   - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
    - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 

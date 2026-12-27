@@ -54,6 +54,8 @@
 
 - Intel Granite Rapids C-state recommendations by workload: see [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md).
 - A profile that lowers the frequency or puts cores to sleep adds latency.
+- A host with Low Power, or a policy that its peers do not have, runs its VMs slower with no Ready and no Co-stop, so the score stays green.
+- A BIOS power profile that is not OS controlled means ESXi cannot manage the power, and the profile can hold the CPU at a low frequency.
 
 ## Misconceptions
 - "Deactivate C-states for better performance everywhere" → Performance Best Practices for vSphere 9.1 names only a few latency-sensitive multithreaded workloads that gain from it. Activating all C-states gives the best performance per watt.

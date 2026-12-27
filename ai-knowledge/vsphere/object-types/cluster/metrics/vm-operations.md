@@ -32,6 +32,7 @@
 ## Use
 - Compare dynamics with expectations. In production these numbers should be low.
 - Shutdowns should match change requests and happen in the maintenance window. Exceptions: for example, scheduled VDI reboots.
+- vMotion is a leading indicator of a larger performance problem: many more moves than before is an early sign.
 
 ## Misconceptions
 - "Counts are per interval" → the vCenter counters are cumulative totals; subtract two samples for the operations in between. VCF Operations shows them as rates.

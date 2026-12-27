@@ -119,6 +119,19 @@ flowchart TD
 ## Inventory over time
 - Not part of health, but read next to it. Watch how the counts change over time and whether that matches the plan.
 
+## Order and content of the performance health check
+- The phases run whatever phase 1 finds, because the next problem does not wait for this one.
+- A list of settings first would delay the cause of an object that is slow now, so the problem comes first.
+- The first phase of a technology flow reads only the readings that say if something is slow now. The slow flow finds where the cause is, so it opens also when the technology flow says that this object is not the cause.
+- A sign shows movement on this object, and a setting shows only what is possible, so the signs come before the settings.
+- A leading indicator is a reading that moves before anyone waits: no VM waits today, and the next peak can change that. vMotion counts, restarts by HA and a rising reading below its limit are such indicators.
+- Almost all log lines are not useful. A line that is new, or that comes more often than before, is the report.
+- What failed once can fail again under load, so a failure that is over is still a finding.
+- The health check of a VM has no Guest OS step: the Guest OS is a separate realm with a check of its own.
+- A green VM score leaves out CPU Other Wait and the receive drops, and one bad counter can hide in a green score.
+- A VM or a host that is down has no performance problem, so availability comes first. A VM is sized when there is no problem, and consumption sizes the VM but does not show whether it suffers.
+- Contention overrides utilization: a cluster that cannot serve its VMs has no capacity left, so capacity comes after performance.
+- A folder health check reads what its VMs share. When a shared object gets slow, all those VMs get slow together, so the performance health check of that object comes first. A backup, a scan or a batch that starts on all VMs at once loads the shared objects together.
 ## Misconceptions
 - "Run a capacity health check on this cluster" → there is no capacity health check. Name the operational question (can it take more VMs, how long until full) and answer it with its decision tree; say the other pillars were not checked.
 - "A VM with a CPU limit is a slow VM" → a limit that the load does not reach slows nothing. The health check reports it as a risk; troubleshooting names it only when it explains the slowness.
