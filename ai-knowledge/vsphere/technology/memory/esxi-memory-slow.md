@@ -39,7 +39,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
 ### 1. Problem
 
 1.1 Worst VM Memory Latency (HostSystem, VirtualMachine).
-   - Read VM Memory Latency of the worst VM on the host. Reason: ESXi Memory Latency is an average of the VMs, and it hides the VM that waits. See [`vsphere/technology/memory/metrics/host/latency`](metrics/host/latency.md).
+   - Read VM Memory Latency of the worst VM on the host. See [`vsphere/technology/memory/metrics/host/latency`](metrics/host/latency.md).
    - Compare it with the row Worst VM Memory Latency of HostSystem in `catalog/thresholds-performance`. This row is the depth limit.
    - Compare the 90th percentile with the row 90th Percentile VM Memory Latency. This row is the breadth limit, and it is lower than the depth limit.
    - If a value is above its limit, → step 1.1.1.
@@ -61,19 +61,19 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
    - Read the totals of the host. Then find the VMs that hold this memory. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
    - If there is swap out and no swap in, the pressure is in the past, and no VM waits yet.
    - If the state is Soft and there is no swap in, the pressure is now, but no VM waits yet.
-   - If there is swap in, the wait is real. Reason: the guest asks for its pages back.
+   - If there is swap in, the wait is real.
    - If only one VM swaps in, its pages are cold or it has a limit. Read the limit and the shares of that VM.
 
 2.2 ESXi Memory Consumed (HostSystem).
    - Read ESXi Memory Consumed. See [`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md). It contains the pages of the VMs, the kernel, vSAN, NSX and the VM overhead, so it is above the sum of the VMs. See [`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md).
-   - If only ESXi Memory Consumed is high, there is no problem. Reason: it also contains the cache of the guests.
-   - Read the reservation that is still available. Reason: a host cannot overcommit reservations. See [`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md).
+   - If only ESXi Memory Consumed is high, there is no problem.
+   - Read the reservation that is still available. See [`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md).
 
 2.3 Memory tiering (HostSystem).
-   - If the host has memory tiering, open the flow → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md). Reason: a fetch from NVMe is a wait that VM Memory Latency does not count.
+   - If the host has memory tiering, open the flow → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
 
 2.4 Swap file placement and host cache (HostSystem, Datastore).
-   - Find the datastore of the swap files. Reason: on a slow datastore, every swap-in is a long wait.
+   - Find the datastore of the swap files.
    - The order of preference is: local SSD, then remote SSD, then the fastest storage. Swap to host cache on SSD helps. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
    - If the datastore of the swap files is slow, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../storage/troubleshooting/esxi-storage-slow.md).
 
@@ -82,9 +82,8 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
    - Read the memory settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../object-types/esxi/configuration/bios-settings.md).
 
 2.6 Failing DIMM (HostSystem).
-   - Read the hardware health of the host, and the memory error lines in vmkernel.log.
+   - Read the hardware health of the host, and the memory error lines in vmkernel.log. See [`vsphere/technology/memory/configuration/memory-hardware`](configuration/memory-hardware.md).
    - If there is a storm of corrected errors in the slow period, a DIMM is the cause. Replace the DIMM.
-   - Reason: a DIMM that continues to correct errors, or whose pages ESXi retires, can slow a host long before it fails.
 
 2.7 Cluster headroom and balance (ClusterComputeResource).
    - Compare the memory use of the host with its peers. A host that is sized for HA stays below the ballooning point in normal operation. See [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom.

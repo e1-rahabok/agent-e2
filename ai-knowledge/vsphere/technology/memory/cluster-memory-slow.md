@@ -58,7 +58,6 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
 
 2.1 Cluster-wide memory against usable capacity (ClusterComputeResource).
    - Read the rows `ClusterComputeResource/Cluster-wide ESXi Memory Consumed`, `ClusterComputeResource/Cluster-wide ESXi Memory Ballooned` and `ClusterComputeResource/Cluster-wide ESXi Memory Zip Swap` of `catalog/thresholds-capacity`. See [`vsphere/object-types/cluster/models/cluster-consumption`](../../object-types/cluster/models/cluster-consumption.md).
-   - Reason: DRS cannot balance memory that the cluster does not have.
    - The usable capacity is the total capacity minus the capacity that HA and the buffer keep for a host failure.
    - If the cluster has no room, it needs more memory or fewer VMs. A host that failed also takes its memory away.
    - If the cluster has room and VMs wait, the cause is a hot host that DRS leaves hot.
@@ -67,7 +66,7 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
    - Read the automation level and the migration threshold. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md).
    - Read the VM and host rules that hold VMs in place.
    - If one host reclaims memory, other hosts have free memory, and DRS does not move VMs, the cause is in this step or in the step VMs that DRS cannot move.
-   - If the cluster is uneven and no VM waits, no action is necessary. Reason: DRS works for the DRS Score of the VMs, and an even spread of memory is not its goal. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md).
+   - If the cluster is uneven and no VM waits, no action is necessary. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md).
 
 2.3 VMs that DRS cannot move (VirtualMachine).
    - Find the VMs that have one of these: an override set to Manual or Disabled, a passthrough device, a reservation too large for any other host, or a size that fits on no other host.
@@ -75,16 +74,15 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
 
 2.4 Reservations across the cluster (ClusterComputeResource).
    - Read the row `ClusterComputeResource/Highest ESXi Memory Reservation` of `catalog/thresholds-risk`.
-   - Reason: no other VM can use reserved memory. When hosts are fully reserved, DRS has no place to move a VM to. See [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../object-types/cluster/concepts/admission-control-and-cluster-state.md).
+   - See [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../object-types/cluster/concepts/admission-control-and-cluster-state.md).
 
 2.5 Memory size of the hosts (HostSystem).
-   - Compare the memory size of each host with its peers.
-   - Reason: the same VMs take a larger part of a smaller host, so the smaller host reclaims memory first. A large VM also fits on fewer hosts.
+   - Compare the memory size of each host with its peers. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md), section Host homogeneity.
 
 2.6 Memory tiering on some hosts only (HostSystem).
    - Find out which hosts have memory tiering. See [`vsphere/technology/memory/concepts/memory-tiering`](concepts/memory-tiering.md).
    - If only some hosts have it, the same VM waits on one host and runs well on another.
-   - A host with memory tiering can look better than it is. Reason: VM Memory Latency does not count the fetch from NVMe.
+   - A host with memory tiering can look better than it is.
 
 2.7 Swap file location of the hosts (HostSystem, Datastore).
    - Compare the datastore where each host keeps the swap files of its VMs. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).

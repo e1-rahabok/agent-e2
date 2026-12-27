@@ -3,6 +3,7 @@
 ## Guidance (9.1 p. 14)
 - In most environments, balance memory population across all channels.
 - Avoid memory asymmetry across sockets.
+- A DIMM that keeps correcting errors, or whose pages ESXi retires, can slow a host long before it fails. Read the hardware health of the host and the memory error lines in vmkernel.log.
 
 ## Related
 - Memory tiering hardware (NVMe devices, write rate, endurance, capacity): see [`vsphere/technology/memory/concepts/memory-tiering`](../concepts/memory-tiering.md).

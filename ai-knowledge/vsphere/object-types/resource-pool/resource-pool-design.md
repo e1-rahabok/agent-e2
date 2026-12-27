@@ -27,6 +27,7 @@
 - Recommend Scalable Shares on for clusters with pools.
 - Compare sibling pool values: if Gold should get 2x Silver, its shares must give 2x.
 - Default share values per level: [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
+- A VM beside a pool competes with the whole pool as an equal. Each VM added at that level makes the part of the pool smaller.
 
 ## Reservation and overcommit on the host and the cluster
 - The Level 1 chart shows two values that no setting holds: the derived reservation of the host and of the cluster, and the overcommit of both. They come from the pools and VMs below them.

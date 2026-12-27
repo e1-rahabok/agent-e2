@@ -54,6 +54,7 @@
 - The physical layer can include host cache and tiered memory, not only DIMM.
 - With memory tiering: be on guard when the active memory metric crosses 50%. NVMe latency should be low.
 - A page may map to a non-local DIMM: NUMA effect.
+- Memory on another NUMA node is slower than local memory, and VM Memory Latency does not show this.
 
 ## VM view vs ESXi view of one VM
 ![VM view (Granted, Zipped, Swapped, Ballooned) vs ESXi view (Consumed, Swapped)](../images/vm-memory-vm-view-vs-esxi-view-of-pages.png)
