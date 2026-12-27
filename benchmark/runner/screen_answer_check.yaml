@@ -1728,3 +1728,66 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['reserv']
+  # vm-cpu-slow (R-E2-094, CPU batch, first pull request)
+  - id: CPU01
+    page: sg-api-1617 Performance
+    question: Explain what to do when Other Wait of any VM is a real wait and the VM has no snapshot.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['vMotion', 'update|latest|driver', 'support']
+    reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - id: CPU02
+    page: sg-api-1617 Performance
+    question: Explain what to do when VM CPU Ready of any VM is high and its Usage stays flat at the CPU limit.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['(raise|remove|increase|lift)[^.]{0,40}limit|limit[^.]{0,40}(raise|remove|increase|lift)']
+    reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - id: CPU03
+    page: sg-api-1617 Performance
+    question: Explain whether the VM size and NUMA are checked when the host of any slow VM is free, and why.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['sibling|co-stop', 'yes|also|even|regardless|still|do not depend|independent']
+    reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - id: CPU04
+    page: sg-api-1617 Performance
+    question: Explain why the snapshots are checked before the other actions when Other Wait of any VM is high.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['common|likely|frequent', 'remove']
+    reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - id: CPU05
+    page: sg-api-1617 Performance
+    question: Explain whether Latency Sensitivity is checked in the CPU slow flow of any VM, and why.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['host|ESXi', 'not (checked|part|included|read|a check|directly)|\bno\b|does not|is not']
+    reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - id: CPU06
+    page: sg-api-1617 Performance
+    question: Explain why VM CPU Other Wait of any VM is read together with Ready, Co-stop and Overlap.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['blocked', 'no correlation|not correlate|green|different cause|does not']
+    reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - id: CPU07
+    page: sg-api-1617 Performance
+    question: Explain why the shares of any VM are read only when its host is busy.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['contention|busy|compet']
+    reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  # Neighbours that must not change
+  - id: CPU08
+    page: sg-api-1617 Performance
+    question: In general, what is VM CPU Run?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['time']
+  - id: CPU09
+    page: sg-api-1617 Performance
+    question: In general, what is the difference between VM CPU Contention and VM CPU Latency?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['frequency|Hyper-Threading', 'limit']

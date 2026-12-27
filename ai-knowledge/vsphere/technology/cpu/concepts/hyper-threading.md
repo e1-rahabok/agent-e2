@@ -24,6 +24,7 @@
 - The scheduler places a VM's vCPUs on two different cores before using both logical processors of one core.
 - A vCPU running on one logical processor of a busy core gets slightly more than half the throughput it gets alone on the core.
 - The scheduler accounts for this: a VM running with a whole core (sibling halted) is charged more than a VM running on half a core.
+- Applications rarely notice Hyper-Threading.
 - The gain is application dependent. Some applications slow down, because the two logical processors share caches and execution units.
 
 ## Affinity caution
