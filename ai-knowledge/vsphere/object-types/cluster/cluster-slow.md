@@ -277,7 +277,7 @@ steps:
   source: Broadcom knowledge base articles (knowledge.broadcom.com)
   then: {nothing found: end}
 internal_derive:
-- vsphere/technology/cpu/troubleshooting/run-vs-used-gap
+- vsphere/technology/cpu/metrics/comparisons/run-vs-used
 - vsphere/technology/cpu/configuration/host-power-management
 - vsphere/object-types/esxi/configuration/bios-settings
 - vsphere/technology/cpu/concepts/power-states

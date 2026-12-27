@@ -31,7 +31,7 @@ A, E
 - Misconception: B: equal Demand and Usage read as a VM that gets all it asks for. Or D: Run at 36% read as spare CPU.
 
 ## Notes
-- From the author's samples: a single-vCPU VM under a CPU limit whose Demand equals Usage. Export regenerated 2026-11-14 with new numbers and a new VM (seeded script; project/question-pairing-2026-11-14.md, decision 3): the old export reproduced the example of run-vs-used-gap. Option A states the reading only (its old clause negated B); F (the wrong action) added; on review 2026-11-15 the stem gained the developers' complaint and G (the Used gap read as CPU beyond the limit) was added. Key unchanged (author approved, 2026-11-14).
+- From the author's samples: a single-vCPU VM under a CPU limit whose Demand equals Usage. Export regenerated 2026-11-14 with new numbers and a new VM (seeded script; project/question-pairing-2026-11-14.md, decision 3): the old export reproduced the example of the Run and Used comparison file (run-vs-used, then a flow). Option A states the reading only (its old clause negated B); F (the wrong action) added; on review 2026-11-15 the stem gained the developers' complaint and G (the Used gap read as CPU beyond the limit) was added. Key unchanged (author approved, 2026-11-14).
 - Paired with 0066 (theory and practical, design.md 3.9).
 - Revised 2026-11-12 after review: the earlier option on why Demand equals Usage under a limit was dropped. The vSphere API defines cpu.demand as what the VM would use with no contention or limit, while the knowledge base says a limit leaves Demand equal to Usage; the conflict goes to the author. The question keeps only the observation. The Used vs Run (Turbo) option was dropped: 0100 tests it.
 

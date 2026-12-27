@@ -91,7 +91,7 @@ related:
 - vsphere/technology/cpu/metrics/virtual-motherboard/run
 - vsphere/technology/cpu/metrics/virtual-motherboard/system
 - vsphere/technology/cpu/metrics/virtual-motherboard/overlap
-- vsphere/technology/cpu/troubleshooting/run-vs-used-gap
+- vsphere/technology/cpu/metrics/comparisons/run-vs-used
 - vsphere/tools/esxtop/cpu
 images:
   - path: ../../images/vm-cpu-used-vs-run-overlap-and-system.png

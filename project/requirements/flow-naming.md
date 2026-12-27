@@ -6,7 +6,7 @@ Specification only. Nothing is renamed or built until the author approves this p
 
 Agree. Reasons:
 - A user reports a symptom: "the cluster is slow". Contention is one cause among several, and the file name `cluster-vm-contention` states a cause before the check has found it. Flows start from the symptom ([project/knowledge-rules/flows.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/knowledge-rules/flows.md)).
-- The author's case is right and the current file cannot show it. A host that power management holds at a low frequency keeps its VMs running, with no Ready or Co-stop, at a lower speed. Cluster Performance (%) is built from contention, so it stays green. The VM flow already knows this pattern ([run-vs-used-gap](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md)); the cluster flow has no step for it.
+- The author's case is right and the current file cannot show it. A host that power management holds at a low frequency keeps its VMs running, with no Ready or Co-stop, at a lower speed. Cluster Performance (%) is built from contention, so it stays green. The VM CPU knowledge already holds this pattern ([run-vs-used](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/metrics/comparisons/run-vs-used.md)); the cluster flow has no step for it.
 - One word, "slow", makes the names predictable for the reader, for the retriever and for the Level 1 drawing.
 - Not every object has a "slow" flow today, and some named flows are not entry flows. The technology flows were first kept under their cause names. The author's ruling of 2026-12-22 renames them: see R-E2-062 in [flow-structure.md](flow-structure.md).
 
@@ -54,7 +54,7 @@ Source: DESIGN-2; the author, 2026-12-21, as in the record.
 
 - Given a cluster whose VMs are slow in a window and whose contention rows (depth and breadth) are green
 - When the `cluster-slow` flow runs
-- Then a step after breadth reads the speed of each host in the window: the actual frequency against the base and the maximum frequency of that CPU (esxtop `%A/MPERF`; VM Run against Used, [run-vs-used-gap](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/run-vs-used-gap.md))
+- Then a step after breadth reads the speed of each host in the window: the actual frequency against the base and the maximum frequency of that CPU (esxtop `%A/MPERF`; VM Run against Used, [run-vs-used](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/metrics/comparisons/run-vs-used.md))
 - And the causes are checked in this order: the ESXi host power policy, the BIOS power profile and C-state settings, then a power or thermal cap in the host's hardware log (links: [host-power-management](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/configuration/host-power-management.md), [bios-settings](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/configuration/bios-settings.md), [power-states](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/concepts/power-states.md))
 - And the configuration step names the host consistency check of R-E2-047 to R-E2-050, so a host whose power policy or BIOS differs from its peers shows as the group of one
 - And the flow's chart, steps and `internal_derive` list agree, with the Mermaid boxes linking the new files
