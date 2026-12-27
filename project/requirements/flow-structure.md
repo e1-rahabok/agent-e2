@@ -1002,7 +1002,7 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the reading plan reads the main flow whole. For any other flow it gives the best sections within 400 tokens (`plan_section_tokens`), and always at least one whole section. R-E2-093 removed Order rationale and Interpretation, so the best section is often all of Checks. On the first batch of R-E2-094, ESXi Memory slow went from 259 to 1,307 tokens in a reading set, and one needed file fell out of the 32,000-token budget: 998 of 1,044 needed files found, against 999 before. Checks holds many steps, and a question matches only some of them.
+Why: the reading plan reads the main flow whole. For any other flow it gives the best sections within 400 tokens (`plan_section_tokens`), and always at least one whole section. The clean-up of the flow sections removed Order rationale and Interpretation, so the best section is often all of Checks. On the first batch of that clean-up, ESXi Memory slow went from 259 to 1,307 tokens in a reading set, and one needed file fell out of the 32,000-token budget: 998 of 1,044 needed files found, against 999 before. Checks holds many steps, and a question matches only some of them.
 
 Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pull request 733).
 
@@ -1026,7 +1026,7 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: R-E2-085 asks the model to go through the steps and checks its work. It becomes certain only when code runs them (Q-E2-166). A model that reads a long flow whole can skip a step, and a small local model more often. The author asked for it on 2026-12-27. It is generic code: it reads any flow in the dotted form, so it waits for no flow clean-up. A back and forth costs a model call each time, so the design keeps the calls few and the requirement measures the time.
+Why: the instruction to go through the steps asks the model to do it and checks its work. It becomes certain only when code runs them (Q-E2-166). A model that reads a long flow whole can skip a step, and a small local model more often. The author asked for it on 2026-12-27. It is generic code: it reads any flow in the dotted form, so it waits for no flow clean-up. A back and forth costs a model call each time, so the design keeps the calls few and the requirement measures the time.
 
 Source: DESIGN-2; Q-E2-166; the author, 2026-12-27, recorded in the workspace's [2026-12-27-flow-executor.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-27-flow-executor.md): "build it. It's a generic code that does not need to wait until every flow is defined right?"
 
