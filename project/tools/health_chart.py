@@ -56,10 +56,18 @@ def problems(chart):
 
 # R-E2-100, T-E2-100c: the same rules for the chart of every performance flow (the files `flow_files.py` lists).
 OPS = re.compile(r'\s*(-->|---|-\.->|==>|~~~)\s*(\|[^|]*\|)?\s*')
-ARROW_HEAD = re.escape('--' + '>')  # a Mermaid arrow, not an HTML comment end
-TEXT_LABEL = re.compile(r'\s--\s+([^-<>|]+?)\s+' + ARROW_HEAD + r'\s')
 STEP_NUMBER = re.compile(r'^\d+(\.\d+)*\.?\s')
 PREFIX = re.compile(r'^(Details|Next object):\s*')
+
+
+def _pipe_text_label(line):
+    """Write the label of `A -- text --> B` as `A -->|text| B`, with string search only."""
+    arrow = '--' + '>'
+    start = line.find(' -- ')
+    end = line.find(' ' + arrow + ' ', start + 4) if start >= 0 else -1
+    if start < 0 or end < 0:
+        return line
+    return line[:start] + ' ' + arrow + '|' + line[start + 4:end].strip() + '| ' + line[end + len(arrow) + 2:]
 
 
 def _plain(text):
@@ -86,7 +94,7 @@ def flow_problems(chart):
         for m in NODE.finditer(line):
             texts.setdefault(m.group(1), _node_text(m.group(2)))
         bare = NODE.sub(lambda m: m.group(1), line)
-        bare = TEXT_LABEL.sub(lambda m: f' --> |{m.group(1)}| ', bare)
+        bare = _pipe_text_label(bare)
         parts = OPS.split(bare.strip())
         # parts: id, op, label, id, op, label, id ...
         ids = parts[0::3]
