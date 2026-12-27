@@ -51,37 +51,40 @@ def contention_problems(text, rows):
     causes = [b for b in bullets(two) if '→ phase 2' in b]
     if not causes or any('Other Wait' in b for b in causes) or [t for l, t in arrows(text, 'S12') if 'Ready' in l] != ['Cause']:
         out.append('Other Wait leads to phase 2, or nothing does')
-    if not any('Other Wait' in label and target == 'TO' for label, target in arrows(text, 'S12')):
-        out.append('the chart has no arrow from step 1.2 to the Other Wait flow')
-    if not re.search(r'click TO "[^"]*/vm-other-wait-high\.md"', text):
-        out.append('the Other Wait box does not open its flow')
+    if not any('Other Wait' in label and target == 'Wait' for label, target in arrows(text, 'S12')):
+        out.append('the chart has no arrow from step 1.2 to phase 3, Other Wait')
+    if '### 3. Other Wait' not in text:
+        out.append('VM CPU slow has no phase 3, Other Wait')
     return out
 
 
 def other_wait_problems(text):
-    """R-E2-080: what is wrong with the Other Wait flow."""
-    out, one, two = [], step(text, 1), step(text, 2)
+    """R-E2-080 in its place since R-E2-090: what is wrong with phase 3 of VM CPU slow."""
+    out = []
+    if '### 3. Other Wait' not in text:
+        return ['VM CPU slow has no phase 3, Other Wait']
+    one, two, snap = step(text, '3.1'), step(text, '3.1.1'), step(text, '3.3')
     if '5-minute averages' not in one:
-        out.append('step 1 does not read 5-minute averages')
-    if {t for _, t in arrows(text, 'S1')} != {'S2', 'S3'} or not any('Run is low' in b and '→ step 2' in b for b in bullets(one)):
-        out.append('step 1 can end the flow, or a low Run skips the build check')
-    if 'ESXi build' not in two or '338438' not in two:
-        out.append('step 2 does not check the ESXi build')
-    if 'vm-cpu-slow' not in two or {t for _, t in arrows(text, 'S2')} != {'TV', 'S3'}:
-        out.append('step 2 does not return to VM CPU slow')
-    if not re.search(r'^When this flow ends, return to .*vm-cpu-slow', text, re.M):
-        out.append('no return line to VM CPU slow')
-    if not any('affected build' in b and 'Guest OS flow' in b for b in bullets(text.split('When this flow ends', 1)[-1].split('\n## ', 1)[0])):
-        out.append('an idle VM does not continue with the Guest OS flow, as step 1.2 of VM CPU slow says')
-    if ('', 'TV') not in arrows(text, 'E4'):
-        out.append('the chart has no arrow back to VM CPU slow after the actions')
+        out.append('step 3.1 does not read 5-minute averages')
+    if {t for _, t in arrows(text, 'S31')} != {'S311'} or not any('Run is low' in b and '→ step 3.1.1' in b for b in bullets(one)):
+        out.append('step 3.1 can end the flow, or a low Run skips the build check')
+    if 'ESXi build' not in two or '338438' not in two or 'step 3.1' not in two:
+        out.append('step 3.1.1 does not check the ESXi build of a low Run')
+    if 'step 1.2' not in two or not any('affected' in b and 'Guest OS flow' in b for b in bullets(two)):
+        out.append('an idle VM does not read Other Wait as clear in step 1.2 and continue with the Guest OS flow')
+    if not re.search(r'^Return to the parent flow: .*vm-slow', text, re.M):
+        out.append('no return line to VM slow')
+    if 'vm-storage-slow' not in snap or 'step 2.4 of the flow' not in snap or ('S33', 'TS') not in {(a, b) for a, b in re.findall(r'(\w+) -->(?:\|[^|]*\|)? (\w+)', text.split('```mermaid', 1)[1].split('```', 1)[0])}:
+        out.append('the snapshot step does not hand off to step 2.4 of VM Storage slow')
+    if 'vm-other-wait-high' in text:
+        out.append('the retired Other Wait flow is still named')
     return out
 
 
 class OtherWaitTest(unittest.TestCase):
     def setUp(self):
         self.cpu = read(CPU + 'vm-cpu-slow.md')
-        self.wait = read(CPU + 'vm-other-wait-high.md')
+        self.wait = self.cpu
         self.rows = {r['id']: r for r in yaml.safe_load(read('catalog/thresholds-performance.yaml'))['flow']}
 
     def breaks(self, check, text, old, new, *args):
@@ -98,7 +101,7 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.cpu, 'Read the 20-second peak of VM CPU Other Wait', 'Read the 20-second peak of VM CPU Wait', self.rows)
         self.breaks(c, self.cpu, ROW, 'another-row', self.rows)
         self.breaks(c, self.cpu, ' and Other Wait is not above its row, there', ', there', self.rows)
-        self.breaks(c, self.cpu, '  S12 -->|Other Wait above its limit| TO[VM CPU Other Wait is high]\n', '', self.rows)
+        self.breaks(c, self.cpu, '  S12 -->|Other Wait above its limit| Wait\n', '', self.rows)
         self.breaks(c, self.cpu, 'If Ready, Co-stop or Overlap is not green, it', 'If Ready, Co-stop, Overlap or Other Wait is not green, it', self.rows)
         self.assertNotEqual(c(self.cpu, {}), [])
 
@@ -107,13 +110,15 @@ class OtherWaitTest(unittest.TestCase):
 
     def test_other_wait_flow_broken(self):
         c = other_wait_problems
-        self.breaks(c, self.wait, 'S1[1. Run, Idle and Other Wait] -->|Run low| S2', 'S1[1. Run, Idle and Other Wait] -->|Run low| E1')
-        self.breaks(c, self.wait, 'can be idle or blocked. → step 2.', 'is idle. Stop.')
-        self.breaks(c, self.wait, '338438', '000000')
-        self.breaks(c, self.wait, 'When this flow ends, return to', 'See')
+        self.breaks(c, self.wait, '  S31 -->|Run low| S311["3.1.1 ESXi build"]\n', '')
+        self.breaks(c, self.wait, 'can be idle or blocked. → step 3.1.1.', 'is idle. Stop.')
+        self.breaks(c, self.wait, '338438, legacy', '000000, legacy')
+        self.breaks(c, self.wait, 'Return to the parent flow:', 'See')
         self.breaks(c, self.wait, '5-minute averages', 'peaks')
-        self.breaks(c, self.wait, 'so continue with the Guest OS flow', 'so continue with VM slow')
-        self.breaks(c, self.wait, '  E4 --> TV\n', '')
+        self.breaks(c, self.wait, 'continue with the Guest OS flow that step 1.2 names', 'continue with VM slow')
+        self.breaks(c, self.wait, 'Do step 2.4 of the flow', 'Do step 1 of the flow')
+        self.breaks(c, self.wait, '  S33 -->|snapshot| TS[VM Storage slow]\n', '')
+        self.breaks(c, self.wait, '### 3. Other Wait', '### 3. Waiting')
 
     def test_score_leaves_other_wait_out(self):
         kpi = yaml.safe_load(read('catalog/thresholds-performance.yaml'))['kpi']

@@ -43,7 +43,7 @@ vsphere/cpu/diagnosis/host-cpu-capacity-headroom: vsphere/technology/cpu/decisio
 vsphere/cpu/diagnosis/oversized-vm-downsizing: vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
 vsphere/cpu/diagnosis/run-vs-used-gap: vsphere/technology/cpu/metrics/comparisons/run-vs-used
 vsphere/cpu/diagnosis/vm-cpu-contention-high: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
-vsphere/cpu/diagnosis/vm-other-wait-high: vsphere/technology/cpu/troubleshooting/vm-other-wait-high
+vsphere/cpu/diagnosis/vm-other-wait-high: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 vsphere/cpu/metrics/cluster/inter-host-imbalance: vsphere/technology/cpu/metrics/cluster/inter-host-imbalance
 vsphere/cpu/metrics/comparisons/consumption-metrics: vsphere/technology/cpu/metrics/comparisons/consumption-metrics
 vsphere/cpu/metrics/comparisons/esxtop-cpu: vsphere/tools/esxtop/cpu
@@ -297,7 +297,7 @@ operations-management/performance/diagnosis/vm-slow-triage: vsphere/object-types
 vsphere/object-types/cluster/diagnosis/cluster-vm-contention: vsphere/object-types/cluster/cluster-slow
 vsphere/object-types/cluster/diagnosis/vm-insufficient-resources-in-drs-cluster: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
 vsphere/technology/cpu/diagnosis/vm-cpu-contention-high: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
-vsphere/technology/cpu/diagnosis/vm-other-wait-high: vsphere/technology/cpu/troubleshooting/vm-other-wait-high
+vsphere/technology/cpu/diagnosis/vm-other-wait-high: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 vsphere/technology/cpu/diagnosis/run-vs-used-gap: vsphere/technology/cpu/metrics/comparisons/run-vs-used
 vsphere/technology/memory/diagnosis/overcommit-indicators: vsphere/technology/memory/decision-tree/is-overcommit-affecting-vm
 vsphere/technology/memory/diagnosis/vm-memory-latency-high: vsphere/technology/memory/vm-memory-slow
@@ -527,3 +527,4 @@ vsphere/technology/storage/troubleshooting/host-storage-latency: vsphere/technol
 vsphere/technology/network/vnic-rx-drops: vsphere/technology/network/vm-network-slow
 sp5-framework/concepts/health-risk-efficiency: sp5-framework/concepts/health-check
 vsphere/technology/cpu/troubleshooting/run-vs-used-gap: vsphere/technology/cpu/metrics/comparisons/run-vs-used
+vsphere/technology/cpu/troubleshooting/vm-other-wait-high: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
