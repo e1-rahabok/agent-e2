@@ -248,6 +248,13 @@ class FlowRunTest(unittest.TestCase):
         self.assertIn('decided: 0.2 ms: not above its limit', cli.sent[0])
         self.assertEqual(self.go(doc, {}, [metric('kernel latency', 3)])[0].asked, [['1.1.1', '1.2']])
 
+    def test_a_code_step_under_a_model_step_keeps_its_condition(self):
+        doc = made('### 1. Problem\n\n1.1 Load (HostSystem).\n   - Read it.\n\n1.1.1 Kernel latency (KAVG) (HostSystem).\n   - Do this step only when Load is high.\n',
+                   [{'step': '1.1.1', 'kind': 'metric', 'test': KERNEL}])
+        for said, state in (('yes', 'known'), ('no', 'left out'), ('unknown', 'open')):
+            cli, rows, _, _ = self.go(doc, {'1.1': 'yes | read | -', '1.1.1': f'{said} | - | -'}, [metric('KAVG', 3)])
+            self.assertEqual((cli.asked, rows['1.1.1']['state'], rows['1.1.1']['value']), ([['1.1', '1.1.1']], state, '3 ms'))
+
     def test_a_step_under_a_left_out_step_is_left_out(self):
         _, rows, _, _ = self.go(made('### 1. Problem\n\n1.1 Load.\n   - Read.\n\n1.1.1 Share.\n   - Do this step only when Load is high.\n\n'
                                      '1.1.1.1 Pool.\n   - Do this step only when Share is low.\n'), {'1.1': 'yes | low | -', '1.1.1': 'no | - | -', '1.1.1.1': 'yes | low | -'})

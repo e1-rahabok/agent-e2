@@ -28,7 +28,7 @@ NOT_GIVEN = 'the question does not give this reading'
 
 DECIDE = (
     'You decide the steps of one phase of a troubleshooting flow, for the question of a VMware administrator. Use only what the question, '
-    'the case and the results so far show. Never guess a reading. The steps marked "decided" are exact: do not decide them again.\n'
+    'the case and the results so far show. Never guess a reading. The reading of a step marked "decided" is exact: judge only its condition, and only when you are asked for its number.\n'
     'Reply with one line for each number you are asked for, in this form, and nothing else:\n'
     '<number> | <condition> | <reading> | <flow>\n'
     '- condition: "yes" when the condition of the step ("only when") holds, or when it has none; "no" when it does not hold, or when the '
@@ -224,11 +224,12 @@ class _Run:
                 out.append(n)
         return out
 
-    def messages(self, phase, given, code, ask, question, case_text, retriever):
+    def messages(self, phase, given, code, ask, judge, question, case_text, retriever):
         """The one call of a phase: its text, its steps with the results of the code steps, and the metric files its steps name."""
         number, name, text = phase
         parts = [f'### {number}. {name}\n{text}'.strip()]
-        parts += [f'{k} {self.titles[k]}\ndecided: {code[k]["result"]}' if k in code else f'{k} {t}' for k, t in given]
+        parts += [f'{k} {self.titles[k]}\n' + (f'Do this step only when {condition_of(t)}.\n' if k in judge else '') + f'decided: {code[k]["result"]}'
+                  if k in code else f'{k} {t}' for k, t in given]
         for n in ask:
             later = [k for k in self.reads[n] if int(k.split('.')[0]) > int(number)]
             parts.append(f'Later: phase {n}. Its condition: {self.conditions[n]}.'
@@ -236,7 +237,7 @@ class _Run:
         ids = dict.fromkeys(i for k, t in given if k not in code for i in re.findall(r'`([^`\s]+)`', t)
                             if i in self.docs and self.docs[i].meta.get('retriever_guide') == 'metric-meaning')
         files = '\n\n'.join(reading_plan.sections_of(retriever, i, name, METRIC_TOKENS) for i in ids)
-        wanted = [k for k, _ in given if k not in code] + [f'phase {n}' for n in ask]
+        wanted = [k for k, _ in given if k not in code or k in judge] + [f'phase {n}' for n in ask]
         user = ((f'Metric files the steps name:\n{files}\n\n' if files else '') + f'Flow: {self.doc.title}\n\n' + '\n\n'.join(parts)
                 + f'\n\nResults so far:\n{lines(self.rows.values()) or "none"}\n\nCase (how the question was read):\n{case_text}\n\n'
                 + f'Question:\n{question}\n\nWrite the lines of: {", ".join(wanted)}.')
@@ -245,7 +246,7 @@ class _Run:
     def one_phase(self, phase, call):
         """The rows of a phase that runs. call(messages) -> the reply of the model."""
         steps = [(k, t) for k, t in self.steps if k.split('.')[0] == phase[0]]
-        code, given = {}, []
+        code, given, judge = {}, [], []   # judge: the code steps whose own condition the model decides
         for k, t in steps:
             up = flow_executor.parent_of(k)
             if up in self.rows and self.rows[up]['step'] not in dict(given):   # the step above it is closed by code
@@ -261,22 +262,25 @@ class _Run:
             decided = decide_by_code(self.entries.get(k) or {}, self.titles[k], self.case, self.cat)
             if decided:
                 code[k] = decided
+                if condition_of(t) and up not in code:
+                    judge.append(k)
             given.append((k, t))
         said = {}
-        if any(k not in code for k, _ in given):
+        if judge or any(k not in code for k, _ in given):
             ask = self.conditions_to_ask(phase[0], code)
-            said = parse(call(phase, given, code, ask))
+            said = parse(call(phase, given, code, ask, judge))
             self.judged.update({n: said.get(f'phase {n}', ('unknown',))[0] for n in ask})
         for k, t in given:
-            if k in code:
-                d = code[k]
-                r = self.row(k, d['state'], 'code', row=d['row'], holds=d['holds'])
-                r.update(value=d['value'], result=d['result'])
-                if d['holds'] and len(r['can_open']) == 1:
-                    r['next_flow'] = r['can_open'][0]
-                continue
             up = self.rows.get(flow_executor.parent_of(k))
             above = up['state'] if up and up['state'] in (LEFT_OUT, OPEN) else KNOWN
+            if k in code:
+                d = code[k]
+                state = _state((*said.get(k, ('unknown',))[:1], 'x', ''), above)[0] if k in judge else above
+                r = self.row(k, d['state'] if state == KNOWN else state, 'code', row=d['row'], holds=d['holds'] if state == KNOWN else None)
+                r.update(value=d['value'], result=d['result'])
+                if r['holds'] and len(r['can_open']) == 1:
+                    r['next_flow'] = r['can_open'][0]
+                continue
             state, reading = _state(said.get(k), above)
             if state == TO_READ and up and up['state'] == TO_READ and condition_of(t):
                 state = OPEN   # its condition reads the step above it, and that reading is not given
@@ -291,8 +295,8 @@ def run(client, model, doc, question, case, case_text, retriever, docs, cat, tra
     one lacks a reading, unless its condition needs that reading."""
     r, phases = _Run(doc, case, docs, cat), []
 
-    def call(phase, given, code, ask):
-        res = client.chat(model, r.messages(phase, given, code, ask, question, case_text, retriever), max_tokens=MAX_TOKENS, deterministic=True, **kw)
+    def call(phase, given, code, ask, judge):
+        res = client.chat(model, r.messages(phase, given, code, ask, judge, question, case_text, retriever), max_tokens=MAX_TOKENS, deterministic=True, **kw)
         answer_progress.step(trace, 'flow_phase', phase[0], (res.get('content') or '').strip().split('\n'), res)
         return res.get('content')
     for place, phase in enumerate(r.phases, 1):
