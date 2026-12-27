@@ -39,19 +39,20 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - For the depth, use the worst peak among the VMs. Never use the average of the host, because it hides the VM that is slow.
    - For the breadth, use the 90th percentile of the peaks. This limit is lower than the depth limit.
    - Read the throughput of each datastore and each path of the host. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
-   - Split the total latency (GAVG) into the kernel latency (KAVG) and the device latency (DAVG). See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
+   - Split the total latency (GAVG) into the kernel latency (KAVG) and the device latency (DAVG). Reason: the ESXi host owns the first, the array and the fabric own the second. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
    - If KAVG is above the catalog row flow-esxi-disk-kernel-latency, → step 1.1.1 and → phase 2.
    - If DAVG is above the catalog row flow-esxi-disk-device-latency, → step 1.1.2 and → phase 2.
 
 1.1.1 Kernel queue (HostSystem).
    - Do this step only when Worst VM disk latency shows a high KAVG.
    - Read the queue latency (QAVG) and the queue depth at each level of the stack. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
+   - If KAVG is high and DAVG is low, the IO queues inside ESXi: suspect a queue depth or a saturated adapter.
    - If QAVG is high and DAVG is normal on the disks of one VM, an IOPS limit on its virtual disks is a possible cause. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
 
 1.1.2 Device (HostSystem).
    - Do this step only when Worst VM disk latency shows a high DAVG.
    - Read the latency on the array.
-   - If the latency on the array is low, the cause is the fabric or the HBA configuration.
+   - If the latency on the array is low, the cause is the fabric or the HBA configuration. If it is high, the cause is the array.
    - If several hosts have the same high device latency at the same time, the cause is the array or the fabric that they share. Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](cluster-storage-slow.md).
 
 ### 2. Cause
@@ -59,7 +60,7 @@ Do this phase only when Worst VM disk latency shows a high KAVG or a high DAVG. 
 
 2.1 Per adapter and path (HostSystem).
    - Read the latency of each adapter and each path. Read the read latency and the write latency separately. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
-   - Use the 95th or 99th percentile. Do not use the maximum.
+   - Use the 95th or 99th percentile. Do not use the maximum. Reason: one bad path hides in the host total, and one outlier sample is not a host problem.
 
 2.2 Read vs write (HostSystem).
    - If only the write latency is high, this is as expected when the reads hit the cache.
@@ -87,24 +88,7 @@ Do this phase only when Worst VM disk latency shows a high KAVG or a high DAVG. 
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- The split first: kernel and device latency have different owners, the ESXi host and the array.
-- The steps of phase 2 do not depend on each other. A person who does one step at a time follows the numbers.
-- Per adapter and path: one bad path hides in the host total.
-- Percentiles, not the maximum: one outlier sample is not a host problem.
-- Memory-tier devices have a step of their own: their latency pattern looks like a fault and is not.
-- Paths, then errors on the wire, then driver and firmware: from the setting that is quickest to read to the change that needs maintenance.
-
-## Interpretation
-- KAVG high, DAVG low: queuing inside ESXi; queue depths or a saturated adapter.
-- DAVG high, array latency low: the fabric or the HBA configuration.
-- DAVG high, array latency high: the array.
-- DAVG high on several hosts at once: the array or the fabric, a cluster question.
-- Thresholds of the vSphere documentation differ: [`vsphere/tools/vsphere-client/performance-guidance`](../../../tools/vsphere-client/performance-guidance.md).
-
 ## Misconceptions
-- "Kernel latency should correlate with device latency" → when both are healthy they need not.
-- "The maximum latency of the hour shows the problem" → use the 95th or 99th percentile per adapter and path.
 - "The log says the device performance has deteriorated, so ESXi has a fault" → ESXi only reports what the device did.
 
 ## Metadata

@@ -118,6 +118,3 @@ flow_sections_pending:
   - vsphere/technology/network/cluster-network-slow
   - vsphere/technology/network/esxi-network-slow
   - vsphere/technology/network/vm-network-slow
-  - vsphere/technology/storage/troubleshooting/cluster-storage-slow
-  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
-  - vsphere/technology/storage/troubleshooting/vm-storage-slow

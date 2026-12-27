@@ -51,7 +51,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
 Do this phase only when What the slow VMs share shows several datastores and several hosts. Do all the steps, also when one of them finds a cause.
 
 2.1 Load of all hosts on the array (HostSystem, Datastore).
-   - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, suspect the array. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
+   - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, suspect the array or the fabric. If it is high on one host only, suspect that host, its adapter or its path. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
    - Add the IOPS and the throughput of all the hosts and datastores on that array. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
    - Reason: many hosts and LUNs together can fill the queue of the array while no single host looks busy. The array then answers "busy" or "queue full", and ESXi must send the IO again.
    - Ask the storage team to confirm this with the counters of the array.
@@ -60,6 +60,7 @@ Do this phase only when What the slow VMs share shows several datastores and sev
    - Compare these settings on all the hosts: the queue depth of the adapter, the queue depth of the device, and the throttling that cuts the queue when the array is full. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
    - If one host has no throttling, it takes the array slots that the other hosts give up.
    - Make sure that DSNRO has the same value on every host.
+   - If a VM is slow on one host and well on another, suspect a difference in these settings or in the paths of step 2.3.
 
 2.3 Paths and zoning equal on every host (HostSystem).
    - Make sure that every host reaches every LUN through the same number of paths. With an active-passive array, make sure that every host reaches every LUN through every storage processor. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
@@ -83,20 +84,6 @@ Do this phase only when What the slow VMs share shows several datastores and sev
    - If the storage is Fibre Channel, or if there are no errors, no drops and no MTU mismatch, the storage network is not the cause.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
-
-## Order rationale
-- The VMs' latency first, because it scores the cluster.
-- What the slow VMs share next: one host or one datastore ends this flow early.
-- The steps of phase 2 do not depend on each other. A person who does one step at a time reads the array before the settings: it is the one thing that all hosts and datastores share.
-- Settings that must be equal on every host, one for each step: queues, paths, locking.
-- Work at fixed hours and the storage network after them: both need a longer window or another team.
-
-## Interpretation
-- DAVG high on all hosts at the same minute: the array or the fabric.
-- DAVG high on one host only: that host, its adapter or its path.
-- Latency at the same hour each day: scheduled work.
-- A VM slow on one host and well on another: paths or queue settings that differ.
-- Latency on vSAN with dropped packets: the network first.
 
 ## Misconceptions
 - "No host is busy, so the array is not busy" → the array sees the sum of all hosts.
