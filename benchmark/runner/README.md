@@ -65,7 +65,13 @@ python3 benchmark/runner/topic_check.py
 ```bash
 python3 benchmark/runner/flow_steps_check.py
 ```
-- Does Agent E2 find which steps of a troubleshooting flow to do (R-E2-085 in [flow-structure.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/flow-structure.md))? Asks the real model about 240 made-up flows of 16 steps, whose longest number has three, five or seven parts, with the order to go step by step off and on. Code works out the right steps, and a reply counts only when it names exactly these. Exit code 1 when the order gives fewer right answers. Needs `AI_GATEWAY_API_KEY`; about US$0.20. `--offline` prints one made-up flow and calls no model.
+- Does Agent E2 find which steps of a troubleshooting flow to do (R-E2-085 and R-E2-096 in [flow-structure.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/flow-structure.md))? Asks the real model about 240 made-up flows of 20 steps in three phases, whose longest number has three, five or seven parts, with the order to go step by step and with the flow executor. Code works out the right steps, and a reply counts only when it names exactly these. Exit code 1 when the executor gives fewer right answers. Needs `AI_GATEWAY_API_KEY`; about US$0.40, and `--max-cost-usd` stops it. `--offline` prints one made-up flow and calls no model.
+
+## Flow answer check
+```bash
+python3 benchmark/runner/flow_answer_check.py
+```
+- Are the answers with the flow executor as correct as without it, and fast enough (R-E2-096)? Asks the service the 16 questions of [flow_answer_check.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/flow_answer_check.yaml), executor on and off, three times each; a question that scores lower with the executor is asked ten times each way. The grader of the answer set scores each answer. Exit code 1 when the credit is lower, when fewer than 9 of 10 answers take at most 300 seconds, or when one takes more than 600. Exit code 9 at the spending limit (`--max-cost-usd`, US$5). Needs `AI_GATEWAY_API_KEY`; about US$1 to 2. `--check` reads the questions and calls no model.
 
 ## Screen answer check
 ```bash
