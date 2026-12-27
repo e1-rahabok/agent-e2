@@ -1065,7 +1065,7 @@ Spending: the two runs together stay below US$6, under the US$10 that needs the 
 
 ### R-E2-100 A health check chart names a thing once, and its link boxes are not steps
 
-Milestone: M4.5.
+Milestone: M4.
 
 Why: the VM health check drew an arrow labelled "performance" from step 2 to a box "VM: performance health check", so the word stood twice. The box sat beside steps 3 to 5 and read as a sixth step.
 
