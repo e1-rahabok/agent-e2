@@ -53,7 +53,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. The limits of the m
 
 1.1 Active alerts (VmwareDistributedVirtualSwitch).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the switch, its port groups and its hosts.
-   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Problem
 Do this phase in every case.
@@ -96,14 +96,14 @@ Do this phase in every case. Read the results of phase 2 first.
    - If one port group carries most of the throughput and the others drop packets, open the same flow for it, and set shares or a limit for it by policy.
    - If only the VMs of one host are slow, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - If the vmnic of one host drops packets or is full and the vmnics of the other hosts are not, open the same ESXi flow.
-   - If several port groups or all port groups are slow, look for the cause in the switch and its uplinks. Reason: these port groups share the uplinks.
+   - If several port groups or all port groups are slow, look for the cause in the switch and its uplinks.
 
 3.2 Network I/O Control (VmwareDistributedVirtualSwitch).
-   - Make sure that Network I/O Control is on and at version 3. Reason: a switch that was upgraded from an older version can still be below version 3.
+   - Make sure that Network I/O Control is on and at version 3.
    - If it is off or at an older version and other traffic uses the same uplinks as the VMs, mass vMotion or storage traffic can take the bandwidth. Turn on version 3, and set shares for each traffic type.
    - Read the shares, the reservation and the limit of each traffic type and each vNIC. Version 3 allocates the bandwidth for the whole switch and controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - The total of the reservations can be at most 75% of the capacity of the physical adapter.
-   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the limits. If a limit is equal to it, the limit is the probable cause. Raise it, or remove it. Reason: a limit applies even when the switch is not saturated.
+   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the limits. If a limit is equal to it, the limit is the probable cause. Raise it, or remove it.
    - If the shares of the other traffic types leave too little for the VM traffic, the shares are the probable cause.
 
 3.3 Traffic shaping (DistributedVirtualPortgroup).
@@ -119,13 +119,13 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.6 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
    - Search the events and tasks of the switch for a configuration push, a LACP flap and the loss of an uplink.
-   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
+   - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 4. Closing
 Do this phase in every case.
 
 4.1 Catch-all events and tasks (VmwareDistributedVirtualSwitch).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a switch upgrade, a distributed port group that was created or removed.
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a switch upgrade, a distributed port group that was created or removed.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 

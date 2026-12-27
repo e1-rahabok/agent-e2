@@ -26,6 +26,7 @@
 - mClock, the ESXi IO scheduler, counts an IO above 32 KB as several: a 100 IOPS limit with 320 KB IOs caps at about 10 IOs per second.
 - VCF Operations per virtual disk: IOPS Limit property, IOPS per GB metric.
 - A limit holds the IO back while the storage is idle: IOPS that stays flat at a round number points at a limit.
+- A villain VM explains latency on every host at once; an IOPS limit explains one VM or one disk with an idle array.
 
 ## Misconceptions
 - "Latency is high, so the array is slow" → an IOPS limit shows as high QAVG and KAVG with normal DAVG; check the disk's limit.

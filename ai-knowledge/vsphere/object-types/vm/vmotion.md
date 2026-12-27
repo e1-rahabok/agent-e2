@@ -21,6 +21,7 @@
 - Caused by device reset, disk branching, disk promotion, snapshot take and snapshot consolidate.
 - Extending a virtual disk also stuns the VM, and for longer when the disk is eager zeroed thick (vSphere 9.1 documentation, pp. 969 and 1530). The documentation gives no duration. The metric vmw_esxi_vmprecopystuntime is about vMotion and does not hold this stun.
 - A compute vMotion copies the VM's state (memory, registers, network connections) to the target host; it creates no delta disk. Stun time is the switch-over: the VM is paused while its last memory pages and device state are copied, then resumes on the target (vSphere 9.1 documentation, Stages in vSphere vMotion).
+- A stun is a short pause, and a short pause can be the complaint. Slowness from stuns comes in short bursts at random times, and a 1-minute average hides them.
 
 ## Misconceptions
 - "Downtime value 150,000 is 150 seconds" → the unit is microseconds: 150 ms.

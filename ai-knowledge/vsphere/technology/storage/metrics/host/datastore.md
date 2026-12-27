@@ -28,6 +28,7 @@
 - VMFS frees the space at once; the array frees its blocks only as the throttled unmap reaches it, so array free space lags (Broadcom KB 452963). To catch up at once: `esxcli storage vmfs unmap --volume-label=<datastore>`.
 - A host sending unmap regularly is normal on thin-provisioned arrays. Unmap Size near 0 for weeks on a thin datastore with deletions: check that space reclamation is on, and that a file on the datastore is open. A VMFS6 datastore releases blocks only while at least one of its files is open, for example the files of a powered-on VM (vSphere 9.1 documentation, p. 1535).
 - Space left to reclaim in a VM: compare Guest OS used space with virtual disk used space ([`sp5-framework/capacity/reclamation`](../../../../../sp5-framework/capacity/reclamation.md), section TRIM and unmap).
+- The counters of one host show only the view of that host.
 
 ## Misconceptions
 - "Host datastore IOPS = datastore total" → one host's share only.

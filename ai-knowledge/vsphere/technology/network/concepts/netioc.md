@@ -55,6 +55,8 @@
 - With value 1, the maximum number of hardware transmit queues is set by `/Net/NetSchedHClkMaxHwQueue` (default 2).
 - After a change, take each physical NIC down and up again: `esxcli network nic down -n vmnicX`, then `esxcli network nic up -n vmnicX`.
 - Once activated, `NetSchedHClkMaxHwQueue` determines how many hardware transmit queues can be used.
+- A switch that was upgraded from an older version can still be below NetIOC version 3.
+- A limit applies even when the switch is not saturated.
 
 ## Misconceptions
 - "NetIOC limits receive traffic" → NetIOC controls transmit only.

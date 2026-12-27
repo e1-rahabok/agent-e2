@@ -50,6 +50,7 @@
 - **Guest partition to virtual disk**: 1:1 is simplest. Logical volumes across disks in Windows or Linux add complexity.
 - **VM to datastore**: avoid VMs spanning datastores. M:N mapping complicates troubleshooting and capacity planning.
 - **RDM**: keep few. RDMs cause LUN sprawl and leave unused RDM objects on the array. Look for RDMs used where a VMDK would do, unused or hardly used, and oversized.
+- A VM on an old virtual hardware version lacks the newer virtual devices. A VM with a version above the version of the host cannot move to that host.
 
 ## Misconceptions
 - "The VM has 48 vCPUs and the host has 48 logical processors, so it fits" → divide the threads by 2 with Hyper-Threading: the limit is 24 vCPUs. 48 vCPUs on 24 cores competes for cores.

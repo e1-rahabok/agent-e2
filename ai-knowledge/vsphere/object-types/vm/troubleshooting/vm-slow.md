@@ -57,7 +57,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1 opens the 
 
 1.1 Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VM, its host and its datastores.
-   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
    - An alert on the VM is a symptom. Its text can name the cause.
 
 ### 2. Guest OS and score
@@ -67,7 +67,7 @@ Do this phase in every case.
    - The Guest OS is a separate realm from the VM. This flow holds the step only because one VM runs one Guest OS, and the user does not tell the two apart. Each Guest OS has a flow of its own.
    - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
    - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
-   - This step leads to no check of the VM. Reason: the VM does not see the queues inside the Guest OS, and the Guest OS does not see the waits of the VM. A result in one realm does not replace a check in the other.
+   - This step leads to no check of the VM. A result in one realm does not replace a check in the other.
    - The flow of the Guest OS can end with the instruction to open the VM flow. This flow is that VM flow and already runs, so do not start it again.
    - Keep the result of the Guest OS flow. Read it beside the results of the other steps when this flow ends, and report the two realms separately.
 
@@ -93,36 +93,34 @@ Do this phase in every case. Read all the results before phase 4. If there is co
 3.5 VMware Tools (VirtualMachine).
    - Read the version and the running status of VMware Tools.
    - Compare the version with the version that the ESXi build supports. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md).
-   - Reason: an old or stopped VMware Tools slows the virtual devices and the memory reclaim.
 
 3.6 Virtual hardware version (VirtualMachine).
    - Read the virtual hardware version of the VM. Compare it with the ESXi version and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md).
-   - Reason: a VM on an old version does not have the newer virtual devices. A VM with a version above the version of the host cannot move to that host.
 
 3.7 Fault Tolerance (VirtualMachine).
    - Read the Fault Tolerance state of the VM. If Fault Tolerance is off, it is not the cause.
    - If Fault Tolerance is on, find the host and the datastore of the Secondary VM. Read them for the slow period: the CPU of the host, the Fault Tolerance logging network, and the latency of the datastore. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md), section Fault Tolerance.
-   - If the host, the logging network or the datastore of the Secondary VM is short of capacity, that shortage slows the Primary VM. Reason: ESXi slows the Primary VM so that the Secondary VM can keep up.
+   - If the host, the logging network or the datastore of the Secondary VM is short of capacity, that shortage slows the Primary VM.
    - The sign of this cause is a slow Primary VM on a host with idle CPU time.
    - If the host, the logging network and the datastore of the Secondary VM all have spare capacity, the Secondary VM does not slow the Primary VM.
-   - If the users complain about network response, compare the packet latency with the time before Fault Tolerance was on. Reason: Fault Tolerance adds packet latency, in the order of milliseconds.
-   - Search the slow period for a start of Fault Tolerance, a power-on or a failover of the VM. Reason: each of these starts a full synchronization, which loads the vMotion network and the CPU for a time.
+   - If the users complain about network response, compare the packet latency with the time before Fault Tolerance was on.
+   - Search the slow period for a start of Fault Tolerance, a power-on or a failover of the VM.
    - If the Secondary VM is the cause, remove the shortage. For the CPU or the logging network, move the Secondary VM to a host with less load. For the CPU, a CPU reservation on the Primary VM also helps, because it applies to both VMs. For the datastore, turn Fault Tolerance off and on, and place the Secondary VM on another datastore.
 
 3.8 Virtualization-based security (VirtualMachine).
-   - Do this step only when the Guest OS is Windows. Do it also when the other steps found a cause. Reason: virtualization-based security (VBS) is a setting, and no counter of the VM or of Windows names VBS as the cause.
+   - Do this step only when the Guest OS is Windows. Do it also when the other steps found a cause.
    - VBS is a security feature of Windows. Windows runs a small hypervisor inside the VM and isolates a part of the memory. ESXi stays the hypervisor of the VM. Broadcom calls this nested virtualization and states that it can impact performance.
    - In Windows, open System Information (`msinfo32.exe`). Read `Virtualization-based security` in the System Summary. The value is Running, Enabled but not running, or Not enabled.
    - In the vSphere Client, read the VM setting Edit Settings > VM Options > Virtualization Based Security. To read the setting for many VMs, show the VBS column in the list of virtual machines.
    - If Windows shows Not enabled, VBS is not the cause.
-   - If Windows shows Running or Enabled but not running, and the VM setting is off, the two sides differ. This difference is a possible cause. Reason: Broadcom states that the VBS options that stay in Windows can cause performance issues after VBS is turned off in vSphere. Turn VBS off in Windows too, or turn the VM setting on again.
-   - If Windows shows Enabled but not running, and the VM setting is on, VBS does not run, so its cost is not the cause. Report the state to the Windows team. Reason: Windows does not have the protection that its policy asks for.
-   - If Windows shows Running, and the VM setting is on, VBS is a possible cause. It is not proof. Reason: this is a normal, supported security setup with a possible cost. Prove the cost before anyone gives up the protection.
+   - If Windows shows Running or Enabled but not running, and the VM setting is off, the two sides differ. This difference is a possible cause. Turn VBS off in Windows too, or turn the VM setting on again.
+   - If Windows shows Enabled but not running, and the VM setting is on, VBS does not run, so its cost is not the cause. Report the state to the Windows team.
+   - If Windows shows Running, and the VM setting is on, VBS is a possible cause. It is not proof. Prove the cost before anyone gives up the protection.
    - If the host has memory tiering, read the VM's advanced setting `sched.mem.enableNestedTiering`. By default, memory tiering is off for a VM with nested virtualization, so a VBS VM keeps its memory in DRAM. The vSphere 9.1 documentation lets a VBS VM opt in with `sched.mem.enableNestedTiering = TRUE`, and says to test the workload first. Performance Best Practices for vSphere 9.1 states that vSphere 9.1 does not support VBS with memory tiering. Treat the opt-in as unsupported: do not recommend it. Whatever the counters show, report a VM that has it as a possible cause of the slowness, with the host's NVMe read bandwidth for that VM.
    - For a possible cause, read the CPU model of the ESXi host that ran the VM in the slow period. On Intel, Broadcom recommends Skylake-EP or later for the best performance, and Sandy Bridge can be slow. On AMD, Broadcom asks for Zen 2 (Rome) or later, and an older CPU can be slow.
    - For a possible cause, read the date when VBS was turned on. If the application was already slow before that date, VBS does not explain the start of the slowness.
    - To prove the cause, measure the transaction that the users call slow on a test copy of the VM, with VBS on and then with VBS off. Broadcom gives no figure for the slowdown, so do not quote one.
-   - Ask the security team before VBS is turned off. Reason: Credential Guard and memory integrity need VBS.
+   - Ask the security team before VBS is turned off.
    - To turn VBS off, do the Windows side first: turn off the VBS options in Windows, and restart Windows. Then power off the VM, and clear the Virtualization Based Security setting in vSphere.
 
 ### 4. Closing
@@ -137,7 +135,7 @@ Do this phase in every case.
 4.1.1 Known logs (VirtualMachine).
    - Do this step only when Known bugs names a log entry.
    - Search vmware.log of the VM, in its folder on the datastore, and the vmkernel log of its host, for the log entries that the known bugs name, in the slow period.
-   - Do not read the vCenter Server log. Reason: vCenter runs no VM.
+   - Do not read the vCenter Server log.
    - Do not read the log of the Guest OS here. The Guest OS flows read it.
    - A known log entry has a documented remediation. Give it with the finding.
    - The chance of a hit is low, because slowness rarely leaves a log line.
@@ -149,11 +147,10 @@ Do this phase in every case.
    - If a disk extension ran in the slow period, search vmware.log of the VM at the time of the task for `Checkpoint_Unstun: vm stopped for`. The number is the stun time in microseconds.
    - Compare the stun time with the row flow-vm-disk-extension-stun-time. If the stun time is above the row, the disk extension explains a freeze at that time. If the stun time is below the row, the disk extension is not the cause.
    - If vmware.log has no such line, read the duration of the task. The stun time is not longer than the task. If the duration is below the row, the disk extension is not the cause. If the duration is above the row, report the disk extension as a possible cause, because the stun time is unknown.
-   - Reason: ESXi stuns the VM while it extends a disk, and for longer when the disk is eager zeroed thick. A stun is a short pause, and a short pause can be the complaint. Slowness normally comes in short bursts at random times, and a 1-minute average hides them.
-   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance, and so a documented remediation.
+   - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 4.3 Unknown: bugs, events, tasks, logs (VirtualMachine).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a reconfiguration, a power operation.
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a reconfiguration, a power operation.
    - Search vmware.log of the VM and the vmkernel log of its host for errors and warnings in the slow period that contain the name of the VM.
    - Search for bugs that no known-bug article names.
    - Present what you found to the VMware admin, who interprets it. The Agent E2 has no remediation for it. The chance of a hit is low, because slowness rarely leaves an event or a log line.

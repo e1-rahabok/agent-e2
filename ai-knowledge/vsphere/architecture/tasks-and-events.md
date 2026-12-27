@@ -11,6 +11,11 @@
 - A folder is a managed entity, so a task can name it as its entity. The VMs inside it keep their own events.
 - Reading a folder: search the tasks for the folder as the entity (create, rename, move into or out of, delete), the `TaskEvent` entries of the datacenter, and the events of its member VMs and hosts.
 
+## Reading them in a troubleshooting flow
+- An alert is event based and the platform has already analyzed it, so the alerts of the slow period are an easy way to check the past.
+- Each task or event has a documented impact on performance, and so a documented remediation.
+- Slowness rarely leaves an event. A search of the slow period for a change that no other step covers finds a change after a vCenter or ESXi update, a reconfiguration, a power operation, or an object that was added, removed or reorganized.
+
 ## Misconceptions
 - "A folder has events like a host or a VM" → the event model has no folder object field and no folder event type; the folder shows up in tasks, which can surface as `TaskEvent` entries, and the other events are those of the VMs inside it.
 - "No event of the folder means no change" → the change can be in a task, or in a `TaskEvent` that names the task and not the folder.

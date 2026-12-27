@@ -59,7 +59,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1 reads a me
 
 1.1 Active alerts (HostSystem).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the host, its datastores and its network. Include the hardware alarms.
-   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Problem
 Do this phase in every case.
@@ -94,19 +94,18 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.2 The host against its peers in the cluster (HostSystem).
    - Compare the BIOS version, the drivers and the firmware of the host with the other hosts of the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
-   - Reason: on a host that differs from its peers, the same VM performs differently after a move.
    - If the host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, make the host identical to its peers.
 
 3.3 Events and tasks of known impact (HostSystem).
    - Search the events and tasks of the host for a change into or out of maintenance mode, and for a lost path or a lost datastore connection.
    - Search for a hardware sensor event, and for a change of a driver or the firmware.
-   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
+   - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 4. Closing
 Do this phase in every case.
 
 4.1 Catch-all events and tasks (HostSystem).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after an ESXi update, a host reconfiguration, a hardware replacement.
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after an ESXi update, a host reconfiguration, a hardware replacement.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 

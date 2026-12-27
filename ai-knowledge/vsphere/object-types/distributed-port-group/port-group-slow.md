@@ -57,7 +57,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. The limits of the m
 
 1.1 Active alerts (DistributedVirtualPortgroup).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the port group, its switch, its hosts and its VMs.
-   - Read the alerts first. Reason: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Problem
 Do this phase in every case.
@@ -65,7 +65,7 @@ Do this phase in every case.
 2.1 Transmit drops per port (DistributedVirtualPortgroup).
    - Read the transmit drops of each distributed port in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope. See [`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md).
    - These counters are at statistics level 3 and are read through the API. At the default level there is no history.
-   - Read the drops for each port and for each vNIC. Reason: the total of the switch hides one port.
+   - Read the drops for each port and for each vNIC.
    - Each component counts its own drops. See [`vsphere/technology/network/concepts/packet-drop-accounting`](../../technology/network/concepts/packet-drop-accounting.md).
 
 2.2 Receive drops per port (DistributedVirtualPortgroup).
@@ -81,7 +81,7 @@ Do this phase in every case.
 
 2.5 Throughput of the top VMs (VirtualMachine).
    - Read VM Network Throughput. Find the VMs with the highest throughput on the port group in the slow period. See [`vsphere/technology/network/metrics/virtual-motherboard/throughput`](../../technology/network/metrics/virtual-motherboard/throughput.md).
-   - Reason: one VM with very high traffic (a villain VM) can leave the other VMs a fraction of the link. See [`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network.
+   - See [`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network.
    - The network has no fixed upper limit for each workload. See [`vsphere/technology/network/concepts/network-characteristics`](../../technology/network/concepts/network-characteristics.md), section No fixed upper limit.
 
 2.6 vmnic dropped packets (HostSystem).
@@ -109,7 +109,7 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.3 Network I/O Control version 3 (VirtualMachine).
    - Read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
-   - Compare the limit of the vNIC with the average bandwidth of the traffic shaping. The lower one applies. Example: a 200 Mbps limit with a 100 Mbps average gives 100 Mbps.
+   - Compare the limit of the vNIC with the average bandwidth of the traffic shaping. The lower one applies.
    - If the throughput stays flat at a round number, the uplinks are idle and the limit of the vNIC is that number, raise the limit.
    - Read the Network Offloads compatibility setting. If it is on, Network I/O Control is off.
 
@@ -121,18 +121,18 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.6 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and firmware of the vmnics on the hosts. Compare them with the compatibility guide.
-   - Ask the network team for the drop counters of the top-of-rack switch. Reason: when that switch is congested and drops a frame, only that switch counts the drop.
+   - Ask the network team for the drop counters of the top-of-rack switch.
    - If no vSphere counter shows drops and the VMs are still slow, suspect a drop in the physical switch, or a path with a smaller MTU. Ask the network team.
 
 3.7 Events and tasks of known impact (DistributedVirtualPortgroup).
    - Search the events and tasks for a link that went down, an uplink failover, and a change of the port group or its policies.
-   - Compare the time of each event or task with the slow period. Reason: each of these has a documented impact on performance.
+   - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 4. Closing
 Do this phase in every case.
 
 4.1 Catch-all events and tasks (DistributedVirtualPortgroup).
-   - Search the vCenter events and tasks of the slow period for a change that no other step covers. Examples: a change after a vCenter or ESXi update, a switch upgrade, a reconfiguration of the port group.
+   - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a switch upgrade, a reconfiguration of the port group.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 

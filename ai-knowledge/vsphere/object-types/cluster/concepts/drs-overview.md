@@ -61,6 +61,9 @@
 - Do not connect VMs to host devices that prevent them from moving off the host.
 - DRS includes NetIOC bandwidth reservations in its calculations.
 - Leave unused and unreserved CPU capacity in the cluster for vMotion. ESX reserves some CPU resources for each vMotion operation.
+- A VM-host or VM-VM affinity rule can hold VMs together or apart.
+- When the hosts of a cluster differ, a VM performs differently after a move to another host.
+- EVC hides CPU features and does not lower the CPU frequency, so software that needs the hidden features can be slow with no Ready or Co-stop.
 
 ## Metadata
 ```yaml
