@@ -328,6 +328,9 @@ def main():
     for fm, body in docs.values():
         for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
+    for fm, body in docs.values():
+        for msg in reason_line_problems(fm.get('id'), fm, body, allowed.get('reason_lines_pending') or []):
+            bad(f'{KB}/{fm.get("id")}.md', msg)
     check_flow_map(bad, pdocs)
     check_pillar_maps({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad)
     check_scope(pdocs, bad)
@@ -1189,6 +1192,23 @@ def flow_section_problems(doc_id, meta, body, pending=()):
     if 'Interpretation' in old:
         out.append('a flow file has no ## Interpretation: a decision tree has ## Verdicts, a comparison file is not a flow (R-E2-093)')
     return out
+
+
+REASON_LINE = re.compile(r'\b(?:Reason|Example):')
+
+
+def reason_line_problems(doc_id, meta, body, pending=()):
+    """R-E2-101: a performance flow says what to do. A step of Checks holds no `Reason:` and no `Example:`; the theory is in the knowledge
+    file the step links. A file listed in `pending` (rules_check_values.yaml) is still to be converted and passes; the list fails a file
+    that is already converted."""
+    if meta.get('retriever_guide') not in FLOW_KINDS or 'performance' not in (meta.get('pillar') or []):
+        return []
+    section = re.search(r'^## Checks[^\n]*\n(.*?)(?=^## |\Z)', body, re.M | re.S)
+    found = REASON_LINE.findall(section.group(1)) if section else []
+    if doc_id in pending:
+        return [] if found else ['listed in reason_lines_pending but its Checks has no Reason: or Example: line: remove it from the list (R-E2-101)']
+    return [f'a step of Checks has a {w} line: a flow says what to do, and the theory is in the file the step links (R-E2-101)'
+            for w in sorted(set(REASON_LINE.findall(section.group(1))))] if found else []
 
 
 RETURN_LINE = re.compile(r'^Return to the parent flow: \[`([^`]+)`\]', re.M)

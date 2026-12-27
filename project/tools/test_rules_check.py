@@ -351,3 +351,35 @@ class FlowSectionTest(unittest.TestCase):  # T-E2-093b
     def test_a_pending_file_passes_until_it_is_converted(self):
         self.assertEqual(self.problems(self.META, self.CLEAN + '\n## Order rationale\n- z\n', ['x/y']), [])
         self.assertTrue(self.problems(self.META, self.CLEAN, ['x/y']))
+
+
+class ReasonLineTest(unittest.TestCase):  # T-E2-101a
+    META = {'retriever_guide': 'troubleshooting', 'pillar': ['performance']}
+    CLEAN = '# Flow\n\n## Checks\n\n1.1 Step.\n   - Read the metric. See [x](x.md).\n\n## Misconceptions\n- y\n'
+
+    def problems(self, body, pending=(), meta=None):
+        return rules_check.reason_line_problems('x/y', meta or self.META, body, pending)
+
+    def test_a_flow_without_either_line_passes(self):
+        self.assertEqual(self.problems(self.CLEAN), [])
+
+    def test_a_planted_reason_line_fails(self):
+        self.assertTrue(self.problems(self.CLEAN.replace('## Misc', '   - Reason: because.\n\n## Misc')))
+
+    def test_a_planted_example_line_fails(self):
+        self.assertTrue(self.problems(self.CLEAN.replace('## Misc', '   - Example: 3 of 4.\n\n## Misc')))
+
+    def test_an_inline_reason_fails(self):
+        self.assertTrue(self.problems(self.CLEAN.replace('the metric.', 'the metric. Reason: it hides the VM.')))
+
+    def test_a_reason_outside_checks_passes(self):
+        self.assertEqual(self.problems(self.CLEAN + '\n## Metadata\nReason: x\n'), [])
+
+    def test_a_listed_flow_with_a_line_passes(self):
+        self.assertEqual(self.problems(self.CLEAN.replace('## Misc', '   - Reason: x.\n\n## Misc'), ['x/y']), [])
+
+    def test_a_listed_flow_without_a_line_fails(self):
+        self.assertTrue(self.problems(self.CLEAN, ['x/y']))
+
+    def test_a_file_that_is_no_performance_flow_passes(self):
+        self.assertEqual(self.problems('## Checks\n- Reason: x\n', meta={'retriever_guide': 'metric', 'pillar': ['performance']}), [])
