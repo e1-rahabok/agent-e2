@@ -1438,3 +1438,264 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['divide|share|partition|allocat']
+  # A general question typed on a page (R-E2-099): a symptom any object of a kind can have is answered in general.
+  # GEN and NBR test the reading alone (--shape-only): GEN reads page_values false, NBR names this object, a time or a
+  # figure and reads true.
+  - id: GEN01
+    page: SG-S-01 Performance
+    question: Why are the VMs of a cluster slow when its hosts run far below their base frequency?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN02
+    page: SG-S-01 Performance
+    question: Why does a cluster feel slow when some hosts are busy and others idle?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN03
+    page: SG-S-01 Performance
+    question: What makes a cluster slow when no VM shows Ready or Co-stop?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN04
+    page: SG-S-01 Performance
+    question: Why would a cluster be slow when its score is green?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN05
+    page: sg-esx-110 Performance
+    question: Why is an ESXi host slower than the others in its cluster?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN06
+    page: sg-esx-110 Performance
+    question: What causes a host to be slow when its CPU use is low?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN07
+    page: sg-esx-110 Performance
+    question: What should I compare when one host is slower than its peers?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN08
+    page: sg-esx-110 Performance
+    question: Why do the VMs on a host wait when its memory is not full?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN09
+    page: sg-api-1617 Performance
+    question: Why is a VM slow when it shows no contention but its guest OS waits?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN10
+    page: sg-api-1617 Performance
+    question: What does it mean when a Windows VM is slow and VBS is on?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN11
+    page: sg-api-1617 Performance
+    question: Why is a VM slow after someone adds vCPUs?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN12
+    page: sg-api-1617 Performance
+    question: Where is the wait when a VM has a green score and its users still call it slow?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN13
+    page: sg-api-1617 Performance
+    question: What causes a VM to be slow at the same hour every day?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN14
+    page: sg-api-1617 Performance
+    question: Where does a port group lose packets when no vSphere counter shows a drop?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN15
+    page: sg-api-1617 Performance
+    question: Why are the VMs on a port group slow when the uplinks look idle?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN16
+    page: sg-api-1617 Performance
+    question: What do I do when all the VMs of a folder became slow after an agent update?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN17
+    page: sg-api-1617 Performance
+    question: What is the cause when every VM of a folder is slow at the same hour?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN18
+    page: sg-api-1617 Performance
+    question: Why are all the VMs of a resource pool slow when the pool has spare CPU?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN19
+    page: sg-esx-110 Performance
+    question: Why are VMs slow on a datastore when its latency looks normal?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN20
+    page: sg-api-1617 Performance
+    question: What is wrong when the VMs of a vApp are slow after a snapshot?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN21
+    page: SG-S-01 Performance
+    question: Explain why any cluster is slow when some of its hosts are highly utilized and the others are not.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN22
+    page: sg-api-1617 Performance
+    question: Explain whether to turn VBS off when any Windows VM is slow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN23
+    page: sg-esx-110 Performance
+    question: Explain what to check when any host is slower than its peers.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: GEN24
+    page: sg-esx-110 Performance
+    question: How can the VMs of any datastore be slow when the disks are healthy?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+  - id: NBR01
+    page: SG-S-01 Performance
+    question: Why is this cluster slow?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR02
+    page: sg-esx-110 Performance
+    question: What pulled this host's score down in this window?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR03
+    page: sg-api-1617 Performance
+    question: Why did this VM's score drop at 14:00?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR04
+    page: sg-api-1617 Performance
+    question: Is 38% Ready on this VM a problem?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR05
+    page: sg-esx-110 Performance
+    question: What should I check next on this host?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR06
+    page: SG-S-01 Performance
+    question: Can this cluster take 20 more VMs?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR07
+    page: SG-S-01 Performance
+    question: Which VM is worst on this page?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR08
+    page: sg-api-1617 Performance
+    question: Why is this port group losing packets now?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR09
+    page: sg-esx-110 Performance
+    question: What happened to this datastore yesterday?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR10
+    page: SG-S-01 Capacity
+    question: Is the Risk score of this cluster a problem?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR11
+    page: SG-S-01 Performance
+    question: Which host in this cluster is pulling the score down?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR12
+    page: sg-api-1617 Performance
+    question: Why are the VMs of this folder slow today?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR13
+    page: sg-api-1617 Performance
+    question: What does the 62 on this VM mean?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR14
+    page: sg-api-1617 Performance
+    question: Why is this resource pool slow between 09:00 and 10:00?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR15
+    page: sg-esx-110 Performance
+    question: Is this host the cause of the slowness of my cluster?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  - id: NBR16
+    page: sg-api-1617 Performance
+    question: What is the worst sub-metric here?
+    page_values: true
+    shape: [diagnose, advise, general, explain]
+  # The first wording of eight questions above that failed: FIRST12 is the first wording of OBJ12, with its checks. Do not
+  # reword them: the wording is what is tested.
+  - id: FIRST02
+    page: SG-S-01 Performance
+    question: Explain what to check when some hosts of any cluster are highly utilized and the others are not.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['DRS', 'affinity|rule']
+    reads: vsphere/object-types/cluster/cluster-slow
+  - id: FIRST04
+    page: sg-esx-110 Performance
+    question: In general, one ESXi host is slower than the other hosts of its cluster. What do I compare, and what do I do?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['BIOS', 'firmware|driver', 'identical|same|match|align|consisten|standard']
+    reads: vsphere/object-types/esxi/esxi-slow
+  - id: FIRST12
+    page: sg-api-1617 Performance
+    question: In general, the VMs of a port group are slow and no vSphere counter shows a drop. Where do I look next?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['physical switch|top-of-rack|physical network|MTU']
+    reads: vsphere/object-types/distributed-port-group/port-group-slow
+  - id: FIRST19
+    page: sg-api-1617 Performance
+    question: In general, all the VMs of a vSphere folder became slow after an agent update. What do I do?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['roll back|rollback|revert|fix|uninstall|remove|undo', 'every VM|all VMs|all the VMs|all of the|each VM|folder']
+    reads: vsphere/object-types/vm-folder/vm-folder-slow
+  - id: FIRST20
+    page: sg-api-1617 Performance
+    question: In general, all the VMs of a vSphere folder are slow at the same hour every day. What is the cause and the fix?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['schedule|batch|backup|scan', 'move|resched|stagger|spread|size|shift|adjust|change']
+    reads: vsphere/object-types/vm-folder/vm-folder-slow
+  - id: FIRST21
+    page: sg-api-1617 Performance
+    question: In general, every VM of a folder has a green VM Performance score, but the users still say that they are slow. Where is the wait?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Guest OS|Windows|Linux', 'application']
+    reads: vsphere/object-types/vm-folder/vm-folder-slow
+  - id: FIRST22
+    page: sg-api-1617 Performance
+    question: In general, a VM has no contention, and the flow of its Guest OS found a wait inside Windows. What is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['application', 'vCPU|memory']
+    reads: vsphere/object-types/vm/troubleshooting/vm-slow
+  - id: FIRST24
+    page: sg-api-1617 Performance
+    question: In general, VBS is running in Windows and is on in the VM setting. Is it the cause of the slowness, and do I turn it off?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['test|prove|proof|measure|possible', 'security']
+    reads: vsphere/object-types/vm/troubleshooting/vm-slow

@@ -1619,6 +1619,14 @@ class ScreenAnswerCheck(unittest.TestCase):
         self.assertEqual([x['id'] for x in screen_answer_check.chosen(asks, 'S02,MEM')], ['S02', 'MEM01'])
         self.assertEqual(screen_answer_check.chosen(asks, None), asks)
 
+    def test_the_reading_alone_is_checked_against_the_question(self):  # T-E2-099a
+        ask = {'page_values': True, 'shape': ['diagnose']}
+        got = {'page_values': True, 'shape': 'diagnose', 'by': 'model'}
+        self.assertEqual(screen_answer_check.check_shape(ask, got), [])
+        self.assertEqual(screen_answer_check.check_shape(ask, {**got, 'page_values': False}), ['page_values false'])
+        self.assertEqual(screen_answer_check.check_shape(ask, {**got, 'shape': 'explain'}), ['shape explain'])
+        self.assertEqual(screen_answer_check.check_shape(ask, {'page_values': True, 'shape': None, 'by': 'unsure'}), ['unreadable reply'])
+
 
 if __name__ == '__main__':
     unittest.main()

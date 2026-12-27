@@ -7,7 +7,8 @@ got the page's figures and a drill-down it did not ask for. The shape now follow
   - diagnose: a verdict, a cause or a next step was asked: conclusion, evidence and mechanism, then what to check next.
   - general: none of the above is clear: only what is asked; next steps only when a verdict, cause or next step is asked.
 And a question asked on a PCM page either needs the page's values (what happened to this object, why its score moved) or
-is about how a score works in general, the same answer on any object (page_values false: no opening, no figures).
+is about how a score works in general, or a symptom any object of a kind can have (R-E2-099): the same answer on any
+object (page_values false: no opening, no figures).
 
 The model decides both, in one call at temperature 0 on the user's bare question (never the facts and rules added to it).
 Code used to decide with keyword patterns; each new wording needed a new pattern ("What metrics are omitted from Cluster
@@ -56,7 +57,14 @@ RULE = (
     'or wrong, whether a value is a problem, what to check next, whether the object can take more VMs; or it names a time, '
     'a figure, "now", or this cluster, host or VM.\n'
     '- false: it asks how a score or metric works in general: what it measures, its formula, what it includes or leaves '
-    'out and why, its limits or thresholds, why it is designed so. The same answer would be right on any object.\n'
+    'out and why, its limits or thresholds, why it is designed so. The same answer would be right on any object. '
+    'A symptom put as a case that any object of a kind can have is also false, its cause, fix or check included: a why, '
+    'what or how question on "a VM", "one switch" or "the VMs of a cluster" ("Why is a VM losing its network when the '
+    'switch looks healthy?", "What do I do when all the hosts of a cluster swap after a patch?", "Why is one switch busier '
+    'than the others in its rack?"), or one that starts with "In general" or "Explain"; asked only why or what makes it '
+    'so, its shape is "explain". A symptom stated as a fact and then asked about, or one of "my", "our" or "the" object, '
+    'is true: "The VMs on one switch are slow and the links are idle. What is it?", "One switch drops packets. Where do I '
+    'start?", "Is the switch the cause?".\n'
     '2. "shape":\n'
     '- "explain": what something is, measures or includes, what it leaves out, how it works, or why it is designed so.\n'
     '- "advise": which value, setting or size to use.\n'
