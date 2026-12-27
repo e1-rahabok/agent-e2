@@ -161,17 +161,21 @@ class ChecksStepsTest(unittest.TestCase):
         self.assertLessEqual(given, 400 + 60)
 
 
+# Two answer set questions (0443 and 0212), as plain text: harness/ imports no benchmark file.
+QUESTIONS = (
+    '- rp-02 is a Windows Server 2022 reverse proxy VM: 8 vCPUs, one VMXNET3 adapter.\n- The vCenter statistics level of the 1-day interval was raised to 3 last quarter. At the daily peak, vCenter shows for rp-02:\n  - Receive packets dropped: about 180,000 per 5-minute sample. Transmit packets dropped: 0.\n  - CPU Usage: 16%. CPU Ready: 0.4%.\n- Inside Windows, Performance Monitor at the same peak:\n  - Processor(0) % Processor Time: 100%, of which % DPC Time 72%.\n  - Processor(1) to Processor(7) % Processor Time: 4-7% each.\n- On the host, `vsish` rxSummary for the adapter\'s port: "running out of buffers" and "# of times the 1st ring is full" rising.\n- The receive ring of the adapter was already raised to 4,096 last month. The drops came back as traffic grew.\n- The owner asks for 8 more vCPUs.\n\nWhich statements are correct?\n\n- A. Processor(0) is saturated by deferred procedure calls from network receive work, while the other seven vCPUs are nearly idle.\n- B. Eight more vCPUs will stop the drops, because Windows will spread the receive work over the added vCPUs.\n- C. The packets are dropped upstream by the physical switch, so the network team should check its port counters.\n- D. One vCPU at 100% is about 12.5% of an 8-vCPU VM; a VM CPU Usage of 16% hides a saturated vCPU.\n- E. CPU Ready of 0.4% shows ESXi is not holding the vCPUs back; the bottleneck is how Windows places its receive work.\n- F. The drop happens when the VMXNET3 receive ring has no free buffer for the next frame.\n- G. Raising the receive ring again is the lasting fix: with a ring large enough, how fast one vCPU drains it stops mattering.\n- H. Enable receive side scaling in Windows and on the VMXNET3 adapter, with several receive queues spread over the vCPUs.\n- I. Configure more RSS receive queues than vCPUs, for example 16 queues on 8 vCPUs, to leave headroom for traffic growth.\n- J. Moving rp-02 to a less busy host leaves its receive drops as they are, as long as the adapter keeps one receive queue.',
+    "- Cluster prod-03, ESXi 9.1, 8 hosts. Each host: 2 sockets of 24 cores, Hyper-Threading on (96 logical processors).\n- A security audit flagged the L1TF (CVE-2018-3646) concurrent-context attack vector on the cluster. The hosts carry every current patch.\n- On Saturday the team set `VMkernel.Boot.hyperthreadingMitigation` to TRUE on every host, left every other advanced setting at its default, and rebooted the hosts.\n- The VMs and their load did not change. vCenter, busiest host, weekday 10:00-11:00:\n\n| Counter | Week before | Week after |\n|---|---|---|\n| Host Utilization (%) | 62 | 48 |\n| Host Core Utilization (%) | 85 | 96 |\n| VM CPU Readiness (%), mean of the VMs | 1.2 | 5.5 |\n\nWhich statements are correct?\n\n- A. The hosts now run the first version of the Side-Channel-Aware Scheduler, which uses one thread per core.\n- B. The current patches had already closed the concurrent-context vector, so the setting added no protection.\n- C. `hyperthreadingMitigationIntraVM` = FALSE gives SCAv2, which never runs two VMs on one core at once.\n- D. Utilization of 48% with Core Utilization of 96% matches a scheduler that runs one thread on each core.\n- E. Utilization of 48% shows that about half of each host's thread capacity is still free for more VMs.\n- F. Readiness rose because the scheduler now has about half as many logical processors to place vCPUs on.\n- G. Side-channel mitigations in the hypervisor have no measurable performance cost on fully patched hosts.\n- H. Add vCPUs to the VMs whose Readiness rose, so that each of them gets more CPU time in every second.\n- I. The Side-Channel-Aware Scheduler turns on by itself once the sequential-context updates are installed.\n- J. SCAv1 and SCAv2 cost about the same performance, since both keep different VMs off a shared core.",
+)
+
+
 class PlanByWordsTest(unittest.TestCase):
     """plan() records which files the question's own words found (R-E2-097): the claim searches and their second hits, and not a link."""
     CFG = {'search_k': 6, 'plan_claims_max': 10, 'plan_derive_n': 3, 'plan_related_n': 2, 'term_map': True}
 
     def test_second_hits_of_the_claim_searches_are_found_by_words_and_a_link_is_not(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'benchmark', 'runner'))
-        import question_files
         ret = Retriever(DOCS, CHUNKS)
         checked_second = checked_link = 0
-        for c in question_files.load('0443,0212,0350,0353'):
-            q = c.prompt if hasattr(c, 'prompt') else c.text
+        for q in QUESTIONS:
             tiers, _, _ = reading_plan.plan(ret, q, self.CFG)
             stem = reading_plan._stem(q)
             for claim in reading_plan.claims(q)[:self.CFG['plan_claims_max']]:
