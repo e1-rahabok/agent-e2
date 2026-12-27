@@ -141,6 +141,7 @@ memstats -r vmtier-stats -u mb -s name:memSize:active:tier1Target:tier1Consumed
 - Track the read latency of the tier device.
 - SSD pages (4-16 KB) are the read/write unit; blocks (4-32 MB) are the erase unit. This asymmetry makes NAND fragmentation the main NVMe performance risk.
 - An idle tier device shows latency spikes on sporadic reads: power-state wake-up. See [`vsphere/technology/storage/metrics/host/disk`](../../storage/metrics/host/disk.md).
+- The VMs that read from the device at the time of a spike did wait: their NVMe wait shows how much (Memory Wait = Memory Contention + NVMe wait).
 
 ## Misconceptions
 - "Tiered memory performs like DRAM" → infrequently accessed data sits on the NVMe tier.

@@ -59,17 +59,16 @@ Do this phase only when Latency is high on a virtual disk, or high in the Guest 
 2.3 IOPS limit (VirtualMachine).
    - Read the IOPS limit of each virtual disk. A person or a storage policy can set this limit. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
    - If there is a limit and the IOPS stays flat at the limit, the limit is the cause.
-   - If the IOPS stays flat at a round number, look for a limit. Reason: a limit holds the IO back while the storage is idle.
+   - If the IOPS stays flat at a round number, look for a limit.
 
 2.4 Snapshots (VirtualMachine).
    - Find out if the VM has a snapshot. See [`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md).
    - If only this VM has high latency and it has a snapshot, suspect the snapshot first.
-   - Reason: a snapshot adds IO and latency. When it is removed, the VM pauses for short periods. Heavy IO or slow storage makes the pauses longer.
 
 2.5 Virtual adapter and its queue (VirtualMachine).
    - Read the type of the virtual SCSI adapter, and count the busy disks behind each adapter.
    - If the disk latency in the Guest OS is high and the latency of the virtual disk is low, the queue of the adapter is the cause. Use Paravirtual SCSI, and spread the busy disks over several adapters. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
-   - Reason: a legacy virtual SCSI adapter has a smaller queue than Paravirtual SCSI, and all the disks behind one adapter share its queue. The IO then waits in the Guest OS, and the ESXi latency does not include this wait. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
+   - See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
 
 2.6 Backing device ratio (Datastore).
    - Divide the LUN IOPS by the datastore IOPS.
