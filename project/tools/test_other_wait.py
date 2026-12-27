@@ -19,7 +19,7 @@ def step(text, n):
     """The text of step n: a dotted number ('1.2') in '## Checks', a whole one in '## Checks, in order'."""
     if '.' in str(n):
         checks = text.split('\n## Checks\n', 1)[1].split('\n## ', 1)[0]
-        found = re.search(rf'^{re.escape(n)} .*?(?=^\S|\Z)', checks, re.M | re.S)
+        found = re.search(rf'^{re.escape(n)} .*?(?=^\d+(?:\.\d+)+ |^#|\Z)', checks, re.M | re.S)
     else:
         checks = text.split('## Checks, in order', 1)[1].split('\n## ', 1)[0]
         found = re.search(rf'^{n}\. .*?(?=^\d+\. |^\S(?!\. )[^\n]*flow|\Z)', checks, re.M | re.S)
