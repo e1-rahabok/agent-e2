@@ -63,6 +63,7 @@ Do this phase in every case.
 2.1 Kernel latency (KAVG) (HostSystem).
    - Read the kernel latency in ESXi Disk (device) metrics, for each host that mounts the datastore. Reason: the counters of a host show only the view of that host. See [`vsphere/technology/storage/metrics/host/datastore`](../../technology/storage/metrics/host/datastore.md).
    - If the kernel latency is high, the IO queues inside ESXi.
+   - If the kernel latency is high and the device latency is low on many disks, the queue depth or a saturated adapter is the probable cause.
 
 2.2 Queue latency (QAVG) (HostSystem).
    - Read the queue latency in ESXi Datastore metrics (host view), for each host. The queue latency is part of the kernel latency and of the total latency.
@@ -71,6 +72,7 @@ Do this phase in every case.
 2.3 Device latency (DAVG) (HostSystem).
    - Read the device latency in ESXi Disk (device) metrics, for each host.
    - If the device latency is high, the cause is the array or the fabric.
+   - If the device latency is high on every host, ask the array owner, and do the ESXi storage flow of step 3.1.
 
 2.4 Total latency (GAVG) (HostSystem).
    - Read the total latency in ESXi Datastore metrics (host view), for each host. The total latency is the latency that a guest sees: the kernel latency plus the device latency.
@@ -92,7 +94,7 @@ Do this phase in every case.
 
 2.9 LUN IOPS against datastore IOPS (Datastore).
    - Read the LUN IOPS and the datastore IOPS in ESXi Datastore metrics (host view). Divide the LUN IOPS by the datastore IOPS.
-   - If the result is above 1, the LUN gets IO from outside the datastore. Examples: replication, array snapshots, other consumers.
+   - If the result is above 1, the LUN gets IO from outside the datastore. Examples: replication, array snapshots, other hosts. Ask the storage team.
 
 2.10 Snapshot read IOPS (Datastore).
    - Read the datastore read IOPS and the virtual disk read IOPS in Datastore Virtual Disk. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
@@ -109,11 +111,13 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the kernel latency is high, or both the kernel latency and the device latency are high, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md).
    - If only one host is slow, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md). Reason: the host, its adapter or its path is the cause.
    - Before you open the flow of one VM, find what the slow VMs share.
-   - If one VM is much higher than the others in steps 2.6 to 2.8, open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md).
+   - If one VM is much higher than the others in steps 2.6 to 2.8, open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md). If its IOPS is far above the others, set an IOPS limit on it by policy.
 
 3.2 IOPS limit (VirtualMachine, Datastore).
    - Read the IOPS limit of each virtual disk of the slow VMs. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../../technology/storage/metrics/virtual-motherboard/iops.md), section IOPS limit. The limit is a setting of the virtual disk. A VM has no such setting, and snapshots and swap files cannot have a limit.
    - If the limit is too low, it raises the VM latency. Reason: the IO above the limit waits in the ESXi kernel queue.
+   - If the limit is the cause, raise it, or move the VM to a class that carries more IOPS.
+   - Read the limit before the other settings. Reason: a villain VM explains latency on every host at once, and a limit explains one VM or one disk with an idle array.
    - In esxtop, this wait shows as high QAVG, inside KAVG and GAVG, with normal DAVG (Broadcom KB 426790).
    - mClock, the IO scheduler of ESXi, counts an IO above 32 KB as several IOs. Example: a 100 IOPS limit with 320 KB IOs permits about 10 IOs per second.
 
@@ -131,6 +135,7 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.6 Snapshots (VirtualMachine).
    - Find the snapshots of the VMs on the datastore. The read IOPS of step 2.10 shows if there are snapshots. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
+   - If the datastore read IOPS is above the virtual disk read IOPS in step 2.10, remove the snapshots of the VMs.
 
 3.7 Events and tasks of known impact (Datastore).
    - Search the events and tasks of the datastore for path changes, lost connectivity, snapshot tasks and replication tasks.
@@ -152,28 +157,8 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the storage driver, the firmware and the ESXi build. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the datastore: the array or the fabric.
 
-## Order rationale
-- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
-- The latency layers, the load and the free space are the problem steps: kernel, queue, device and total latency say where the wait is; the load says who drives it. Each reads one metric and the steps are independent.
-- After the problem steps, the technology flows and the look for what the slow VMs share, before the hand-off to a child.
-- Throttles come first among the settings: a villain VM explains latency on every host at once; a throttle explains one VM or one disk with an idle array. Queue depth, Storage I/O Control, drivers and snapshots follow.
-- Catch-all events, the log and the knowledge base come last, the same for every object.
-
-## Interpretation
-| Finding | Possible cause | Action |
-|---|---|---|
-| One host slow, others fine | The host, its adapter or path | The ESXi host flow. |
-| Kernel latency high, device latency low, on many disks | Queuing inside ESXi: queue depth or a saturated adapter | The ESXi storage latency flow. |
-| Device latency high on every host | The array or the fabric | The array owner; the ESXi storage latency flow. |
-| One VM with IOPS far above the others | A villain VM | The VM disk latency flow; set an IOPS limit by policy. |
-| High QAVG inside KAVG and GAVG, normal DAVG, on the disks of one VM | IOPS limit on those virtual disks | Raise the limit or move the VM to a class that carries more IOPS. |
-| LUN IOPS above datastore IOPS | IO on the LUN from outside the datastore | The storage team: replication, array snapshots, other hosts. |
-| Datastore read IOPS above virtual disk read IOPS | Snapshots on the VMs | Remove the snapshots. |
-
 ## Misconceptions
 - "Datastore latency is low on my host, so the datastore is not slow" → the host counters show this host's view only; read each host that mounts the datastore.
-- "A datastore latency alert is easy to build from the latency of its VMs" → VMs and datastores are many to many; a VM condition cannot stand for a datastore.
-- "A full datastore is slow" → a full datastore stops its VMs; slow is another problem.
 - "The array is idle, so the VM is not throttled" → an IOPS limit on a virtual disk throttles the VM at any array load.
 
 ## Metadata

@@ -23,11 +23,11 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Cluster state (ClusterComputeResource). Yellow or red: capacity no longer covers all configured reservations; this VM may be one not getting its reservation → fix the cluster state first. See [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../cluster/concepts/admission-control-and-cluster-state.md). Green → step 2.
-2. Limits (VirtualMachine, then every parent ResourcePool up to the cluster). VM demand equal to or above a configured limit → the limit causes the contention; esxtop %MLMTD confirms a CPU limit. Raise or remove the limit. No limit reached → step 3.
-3. Cluster demand vs capacity (ClusterComputeResource). Compare two readings of the cluster statistics, CPU and memory demand against capacity; no threshold applies. Demand above capacity → the cluster is overloaded; shares decide who gets what, and this VM's shares give others more. Add capacity, or raise this VM's shares or reservation. Capacity sufficient → step 4.
+1. Cluster state (ClusterComputeResource). Yellow or red: capacity no longer covers all configured reservations; this VM may be one not getting its reservation → fix the cluster state first. Reason: the next steps assume that the reservations are met. See [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../cluster/concepts/admission-control-and-cluster-state.md). Green → step 2.
+2. Limits (VirtualMachine, then every parent ResourcePool up to the cluster). VM demand equal to or above a configured limit → the limit causes the contention; esxtop %MLMTD confirms a CPU limit. Raise or remove the limit. Reason: a limit throttles the VM even on an idle cluster, and no DRS move fixes it. Contention on this VM only, on a host that is not busy, points here or to step 6. No limit reached → step 3.
+3. Cluster demand vs capacity (ClusterComputeResource). Compare two readings of the cluster statistics, CPU and memory demand against capacity; no threshold applies. Demand above capacity → the cluster is overloaded; shares decide who gets what, and this VM's shares give others more. Add capacity, or raise this VM's shares or reservation. Reason: balancing cannot help a cluster that is short as a whole. Contention on all the hosts points here. Capacity sufficient → step 4.
 4. Host statistics (HostSystem where the VM runs). Compare the host's demand with its capacity, as in step 3. Host oversubscribed while the cluster has room → step 5. Host not oversubscribed → step 6.
-5. DRS blockers. DRS does not move this VM, or enough other VMs, when:
+5. DRS blockers. Contention on one host only, with idle hosts beside it, points here. DRS does not move this VM, or enough other VMs, when:
    - a VM/VM or VM/Host rule requires the current placement;
    - DRS is deactivated (automation overridden) for the VM;
    - a host device (for example, a CD-ROM or USB device) is mounted to the VM;
@@ -39,21 +39,9 @@ flowchart TD
    Remove the blocker, or move the migration threshold toward Aggressive and check again. If no blocker exists for this VM, look for the same blockers on the other VMs of the host.
 6. No cluster-level cause. Check the VM itself: vCPU or memory size, NUMA placement, in-guest load. CPU → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md); memory → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md).
 
-## Order rationale
-- Cluster state first: in yellow or red, reservations themselves are not met, so the rest of the analysis is built on wrong assumptions.
-- Limits second: a limit throttles the VM even on an idle cluster, and no DRS move fixes it.
-- Cluster capacity before host: if the cluster as a whole is short, balancing cannot help.
-- DRS blockers last: they explain why an imbalance persists when capacity exists elsewhere.
-
-## Interpretation
-- Contention on one host only, other hosts idle → DRS blocker (step 5).
-- Contention on all hosts → cluster capacity or shares (step 3).
-- Contention on one VM only, host not busy → limit (step 2) or the VM itself (step 6).
-
 ## Misconceptions
 - "DRS is enabled, so it balances" → rules, mounted devices, overrides, incompatibility and the threshold can all stop it.
 - "The cluster DRS Score is fine, so this VM is fine" → the cluster score is a weighted average of VM scores; check the VM's own DRS score.
-- "A limit only matters when the host is busy" → a limit caps the VM even when resources are idle.
 - "Increase the VM's reservation to fix contention" → only effective when the cluster has unreserved capacity; it can also block DRS moves.
 
 ## Metadata

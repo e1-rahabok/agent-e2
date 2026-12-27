@@ -61,6 +61,7 @@ Do this phase in every case.
 
 2.2 CPU slow (ClusterComputeResource).
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](../../technology/cpu/troubleshooting/cluster-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed, the inter-host imbalance and the vSAN CPU Ready. It also checks the other CPU causes.
+   - vSAN CPU Ready comes from kernel scheduling. Only the ESXi advanced settings can change it.
 
 2.3 Memory slow (ClusterComputeResource).
    - Open the flow → [`vsphere/technology/memory/cluster-memory-slow`](../../technology/memory/cluster-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, and the memory that the hosts reclaimed. It also checks the memory causes.
@@ -70,6 +71,7 @@ Do this phase in every case.
 
 2.5 Network slow (ClusterComputeResource).
    - Open the flow → [`vsphere/technology/network/cluster-network-slow`](../../technology/network/cluster-network-slow.md). It reads the error packets, the dropped packets and the throughput of the hosts. It also checks the network causes.
+   - If the hosts have error packets, check the driver and the firmware of the vmnic.
 
 ### 3. Cause
 Do this phase in every case. Read the results of phase 2 first.
@@ -87,6 +89,7 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed in the Cluster CPU slow flow. A host speed below the base frequency shows that the policy held the host back.
    - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance. Reason: Balanced is the default, and it usually costs little or no performance.
    - Compare the policies of the hosts in the cluster. Hosts with different policies show as one host that is slower than its peers.
+   - If the VMs are slow with no Ready or Co-stop and the host frequency is far below the base, set the policy back to Balanced, the default, and the BIOS to OS controlled. Use High Performance only for a workload that needs it. Then read %A/MPERF again.
 
 3.3 BIOS power profile and C-state settings (HostSystem).
    - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).
@@ -97,6 +100,9 @@ Do this phase in every case. Read the results of phase 2 first.
    - Read the automation level and the migration threshold of DRS. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md).
    - Read the VM-host and VM-VM affinity rules. Reason: a rule can hold VMs together or apart.
    - Read the shares of the VMs that are siblings of a resource pool, and find out if the shares are unbalanced.
+   - If many VMs are slow because VMs that are siblings of a resource pool make the VMs of the pool suffer, fix the hierarchy of the resource pools.
+   - If many VMs are slow because some VMs have large shares, review the shares.
+   - If the utilization of some hosts is high and many VMs are slow, find the cause of the imbalance: the DRS settings, an affinity rule, a resource pool, or storage or a network that is not on all the hosts (step 3.6).
 
 3.5 EVC mode (ClusterComputeResource).
    - Read the EVC mode of the cluster (Enhanced vMotion Compatibility): Configure, VMware EVC. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), section EVC mode.
@@ -118,6 +124,7 @@ Do this phase in every case. Read the results of phase 2 first.
    - Find storage or networks that are not present on all the hosts. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md).
    - Compare the BIOS, the power policy, the drivers and the firmware of the hosts.
    - Reason: when the hosts differ, a VM performs differently after a move to another host.
+   - If one host is slower than its peers and its power policy, BIOS profile or firmware is different, make the host identical to its peers.
 
 3.7 Events and tasks of known impact (ClusterComputeResource).
    - Search the events and tasks of the cluster for an HA failover or restart, and for a burst of DRS migrations.
@@ -141,28 +148,7 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, DRS and HA, and of the driver and firmware versions of the hosts. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the cluster.
 
-## Order rationale
-- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
-- The problem steps are independent: the cluster score, and one step for each technology. The flow of a technology reads its depth and breadth rows.
-- Depth and breadth are the two ends of one spectrum, so they are read together with no order between them.
-- After the problem steps, the look for what the affected VMs share, before the hand-off to a child flow.
-- The settings come next, one for each: the power policy, the BIOS profile, DRS, the EVC mode and the host differences.
-- Catch-all events, the log and the knowledge base come last, the same for every object.
-
-## Interpretation
-| Finding | Possible cause | Action |
-|---|---|---|
-| Many VMs affected | VMs that are siblings of a resource pool make pool VMs suffer | Fix the resource pool hierarchy. |
-| Many VMs affected | Unbalanced shares: some VMs with large shares | Review shares. |
-| Many VMs affected | High ESXi utilization on some hosts | Check imbalance causes: DRS settings, VM-host or VM-VM affinity, resource pools, inconsistent configuration (storage or network not on all hosts). |
-| VMs slow, KPI green, no Ready or Co-stop; host frequency far below base | ESXi power policy Low Power or Custom, or a BIOS power profile that holds the CPU at a low frequency | Move the policy back to Balanced, the default, and the BIOS to OS controlled; High Performance only for a workload that needs it; re-read %A/MPERF. |
-| One host slower than its peers in the cluster | That host differs in power policy, BIOS profile or firmware | Make the host identical to its peers. |
-| VMs with the same software slow, KPI green, frequency normal | EVC mode of the cluster behind the CPU of its hosts | Raise the EVC mode, then power each VM off and on. |
-| vSAN CPU Ready | Kernel scheduling | Only changeable through ESXi advanced settings. |
-| ESXi error packets | NIC | Check vmnic driver and firmware. |
-
 ## Misconceptions
-- "The VM runs on a new CPU, so it uses all the features of that CPU" → an old EVC mode hides the newer features until the mode is raised and the VM is powered off and on.
 - "Few VMs affected means the cluster is fine" → depth matters: one VM can be badly hit.
 - "Cluster Performance (%) is green, so the cluster is not slow" → the KPI measures contention only. A host held at a low frequency runs its VMs slower with no Ready or Co-stop.
 - "Cluster utilization is low, so contention cannot come from load" → one hot host is full while the cluster total is low.

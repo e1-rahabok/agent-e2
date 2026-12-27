@@ -43,6 +43,7 @@ Usage (%) = (sum of Usage (MHz) of each vCPU + VM-level load) / VM static CPU sp
 ## Misconceptions
 - "Each VM gets only 62.5% of what it demands" → the 62.5% is an accounting charge for sharing a CPU core.
 - "Use Usage for capacity" → it includes frequency. Use Run for capacity.
+- "VM CPU Usage is 95%, so the VM is short of CPU" → Usage is consumption and includes Turbo. Check Ready, Co-stop and Run first.
 - "Usage (%) above 90%, so add vCPUs" → check Run. Turbo inflates Usage.
 - "Usage (MHz) cannot exceed the VM capacity" → Turbo pushes it above.
 - "Linux, VM and ESXi CPU Usage share a name, so they mean the same" → no. VM CPU Usage is per VM and carries the Hyper-Threading charge (62.5% per vCPU on a busy core); ESXi CPU Usage is per core against the base clock, one or two busy threads counting once; Linux CPU usage is busy time seen by the guest kernel, which does not see Hyper-Threading or frequency.

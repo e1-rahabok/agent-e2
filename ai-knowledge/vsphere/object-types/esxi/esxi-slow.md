@@ -60,9 +60,11 @@ Do this phase in every case.
 
 2.1 ESXi Performance (%) (HostSystem).
    - Read ESXi Performance (%), the score of the host, and its colour band. See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md).
+   - If many VMs wait and only one sub-metric is red, contention of that resource is the probable cause. Give the flow of that technology the most attention.
 
 2.2 CPU slow (HostSystem).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed and the ESXi CPU Core Utilization. It also checks the other CPU causes.
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed and the ESXi CPU Core Utilization. It also checks the other CPU causes: the power policy, the BIOS power profile and Hyper-Threading.
+   - If the VMs are slow, the score is green and the host frequency is far below the base, a Low Power or Custom policy or a BIOS profile is the probable cause. Set the policy back to Balanced and the BIOS to OS controlled. Then read %A/MPERF again.
 
 2.3 Memory slow (HostSystem).
    - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
@@ -87,6 +89,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.2 The host against its peers in the cluster (HostSystem).
    - Compare the BIOS version, the drivers and the firmware of the host with the other hosts of the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
    - Reason: on a host that differs from its peers, the same VM performs differently after a move.
+   - If the host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, make the host identical to its peers.
 
 3.3 Events and tasks of known impact (HostSystem).
    - Search the events and tasks of the host for a change into or out of maintenance mode, and for a lost path or a lost datastore connection.
@@ -110,20 +113,6 @@ Do this phase in every case.
 4.3 Known bug (HostSystem).
    - Search the Broadcom knowledge base for known bugs of the ESXi build, the drivers and the firmware. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the host.
-
-## Order rationale
-- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
-- The problem steps are independent: the host score, and one step for each technology. The flow of a technology reads the depth rows (the worst VM) and the breadth rows (the 90th percentile of the VMs) together, with the host speed, utilization, memory state, device latency and adapter errors of that technology.
-- After the problem steps, the look for what the affected VMs share, before the hand-off to a child flow.
-- The setting of this host comes next: the host against its peers. The power policy, the BIOS power profile and Hyper-Threading are read in ESXi CPU slow, because they are CPU settings.
-- Catch-all events, the log and the knowledge base come last, the same for every object.
-
-## Interpretation
-| Finding | Possible cause | Action |
-|---|---|---|
-| Many VMs wait, and only one sub-metric is red | Contention of that resource | The detail flow of that sub-metric. |
-| VMs slow, KPI green, host frequency far below base | ESXi power policy Low Power or Custom, or a BIOS profile that holds the CPU at a low frequency | Move the policy back to Balanced and the BIOS to OS controlled; re-read %A/MPERF. |
-| One host slower than its peers | The host differs in power policy, BIOS profile, drivers or firmware | Make the host identical to its peers. |
 
 ## Misconceptions
 - "ESXi Performance (%) is green, so the host is not slow" → the KPI measures contention only. A host held at a low frequency runs its VMs slower with no Ready or Co-stop.

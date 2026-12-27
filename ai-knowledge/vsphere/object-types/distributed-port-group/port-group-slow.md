@@ -88,6 +88,7 @@ Do this phase in every case.
 2.7 vmnic throughput (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link.
+   - If a vmnic has transmit drops and its throughput is near the link speed, the uplink is full. Add uplinks or move traffic, and check the teaming policy (step 3.4).
    - With every teaming algorithm except IP hash, a vNIC never gets more than the speed of one uplink. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
 
 ### 3. Cause
@@ -98,15 +99,16 @@ Do this phase in every case. Read the results of phase 2 first.
    - If only one host is slow, the host or its uplinks are the cause. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - If several port groups of the switch are slow in the same period, open the flow → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md).
    - Before you open the flow of one VM, find what the slow VMs share.
-   - If one VM is much higher than the others in step 2.5, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
+   - If one VM is much higher than the others in step 2.5, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). Set shares or a limit for it by policy.
 
 3.2 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group. A distributed switch has these settings for both directions.
-   - If the throughput stays flat at the average bandwidth and the uplinks have spare capacity, traffic shaping is the probable cause.
+   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the average bandwidth. If they are equal, traffic shaping is the probable cause. Raise the value, or remove the shaping.
 
 3.3 Network I/O Control version 3 (VirtualMachine).
    - Read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - Compare the limit of the vNIC with the average bandwidth of the traffic shaping. The lower one applies. Example: a 200 Mbps limit with a 100 Mbps average gives 100 Mbps.
+   - If the throughput stays flat at a round number, the uplinks are idle and the limit of the vNIC is that number, raise the limit.
    - Read the Network Offloads compatibility setting. If it is on, Network I/O Control is off.
 
 3.4 Teaming policy (DistributedVirtualPortgroup).
@@ -118,6 +120,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.6 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and firmware of the vmnics on the hosts. Compare them with the compatibility guide.
    - Ask the network team for the drop counters of the top-of-rack switch. Reason: when that switch is congested and drops a frame, only that switch counts the drop.
+   - If no vSphere counter shows drops and the VMs are still slow, suspect a drop in the physical switch, or a path with a smaller MTU. Ask the network team.
 
 3.7 Events and tasks of known impact (DistributedVirtualPortgroup).
    - Search the events and tasks for a link that went down, an uplink failover, and a change of the port group or its policies.
@@ -139,28 +142,10 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the port group: the physical network.
 
-## Order rationale
-- The active alerts come first: an alert is event based and the platform has already analyzed it, so it is an easy way to check the past.
-- The drops, the packet rate, the load of the VMs and the uplinks are the problem steps. Each reads one metric and the steps are independent.
-- After the problem steps, the technology flows and the look for what the slow VMs share, before the hand-off to a child.
-- Throttles come first among the settings: a limit explains throughput flat at a round number with spare uplinks. Teaming, MTU and the vmnic drivers follow.
-- Catch-all events, the log and the knowledge base come last, the same for every object.
-
-## Interpretation
-| Finding | Possible cause | Action |
-|---|---|---|
-| Drops at one vNIC, receive ring full | The Guest OS does not drain the ring | The vNIC receive drops flow. |
-| Drops on the VMs of one host only | The host, its vmnic or its driver | The ESXi host flow. |
-| One VM with throughput far above the others | A villain VM | The VM flow; set shares or a limit by policy. |
-| Throughput flat at a round number, uplinks idle | Traffic shaping average or a vNIC limit | Raise the value, or remove the shaping. |
-| vmnic transmit drops, throughput near the link speed | The uplink is full | Add uplinks or move traffic; check the teaming policy. |
-| No vSphere counter drops, VMs still slow | A drop in the physical switch, or a path with a smaller MTU | The network team. |
-
 ## Misconceptions
 - "The uplinks are idle, so the port group is not slow" → a traffic shaping average or a vNIC limit caps the bandwidth at any uplink load.
 - "No dropped packets at the switch, so no VM drops packets" → the switch total hides one port; read per port and per vNIC.
 - "Every received drop on a port group is a network fault" → a full receive ring in the VM is a Guest OS problem.
-- "A team of four uplinks is one fast pipe" → except with IP hash, one vNIC uses one uplink at a time.
 
 ## Metadata
 ```yaml
@@ -320,6 +305,6 @@ corrections: []
 review_notes:
 - 'To check: steps 3.2 and 3.3 and the first misconception say that traffic shaping or a vNIC limit caps the bandwidth at any uplink load, and that throughput flat at a round number points to it. The cap and the lower value that wins are in resource-controls; the flat line is a reading with no vendor page. Traffic shaping (average, peak, burst, both directions, applied per port): vSphere 7.0 page https://docs.vmware.com/en/VMware-vSphere/7.0/com.vmware.vsphere.networking.doc/GUID-964F5A21-0B53-468A-8A05-B71AA91F8A31.html and the Broadcom API page https://developer.broadcom.com/xapis/vsan-management-api/latest/vim.dvs.DistributedVirtualPort.TrafficShapingPolicy.html. Internet only, to check against 9.1 (the shaping applies per port, not as a pool for the whole port group).'
 - 'To check: the reading of drops with low load as a second victim has no vendor page. The hand-off to the distributed switch flow uses the arrow from the port group to the switch.'
-- 'To check: the diagram of the author names Network I/O Control and ESXi Drivers and Firmware as loose boxes with no arrows. Steps 3.3 and 3.7 place them; no vendor page was used for where they sit in the order.'
+- 'To check: the diagram of the author names Network I/O Control and ESXi Drivers and Firmware as loose boxes with no arrows. Steps 3.3 and 3.6 place them; no vendor page was used for where they sit in the order.'
 status: draft
 ```
