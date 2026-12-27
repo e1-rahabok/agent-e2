@@ -43,7 +43,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked. If the findings are all on one port group, do the performance health check of that port group. If they are all on one host, do the one of that host.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the distributed switch slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -68,7 +68,7 @@ If a step finds a problem, open the distributed switch slow flow once. Then do p
    - If it is above the first level of its row, open the flow → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](distributed-switch-slow.md).
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
 
 2.1 Trend of multicast and broadcast (VmwareDistributedVirtualSwitch).
    - Read the packets in Distributed Switch Packets (switch, port and LAG). Calculate the share of the multicast and broadcast packets, now and over a longer period. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
@@ -84,7 +84,7 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link. Compare each direction.
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
 
 3.1 Network I/O Control (VmwareDistributedVirtualSwitch).
    - Read the state and the version of Network I/O Control, and the shares, the reservation and the limit of each traffic type. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
@@ -136,17 +136,6 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.4 Known bugs (VmwareDistributedVirtualSwitch).
    - Search the Broadcom knowledge base for performance bugs of the switch version, the vmnic driver, the firmware and the ESXi build.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
-
-## Order rationale
-- The problem comes first. An object that is slow now needs its cause, and a list of settings delays it.
-- The early signs come before the settings, because they show movement on this object. A setting shows only what is possible.
-- The phases after the first run also when there is a problem. The next problem does not wait for this one.
-
-## Interpretation
-- Report in this order: the problem and what the slow flow found, then the early signs, then the settings, then the tasks, events, logs and known bugs.
-- No problem and no finding → the object is healthy for performance. Say that the other pillars were not checked.
-- No problem and a setting to correct → plan the correction as a normal change, and do not call the setting a cause.
-- The findings are all on one port group → do the performance health check of that port group. They are all on one host → do the one of that host.
 
 ## Misconceptions
 - "The switch total is clean, so every port is" → the total can hide one port that drops many packets.

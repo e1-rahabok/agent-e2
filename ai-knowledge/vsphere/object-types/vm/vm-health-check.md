@@ -26,28 +26,14 @@ flowchart TD
 - The VM is the virtual motherboard. Run queue, page-outs and disk queue inside the guest belong to the Guest OS layer. See [`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md).
 
 ## Checks, in order
-Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
-1. Availability (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-availability`](vm-availability.md). → step 2.
-2. Performance (VirtualMachine). Run the performance health check → [`vsphere/object-types/vm/vm-performance-health-check`](vm-performance-health-check.md). It first rules out a problem with VM Performance (%), the contention of each technology and the alerts, and opens the VM slow flow when one is not green. Then it reads the early signs, the settings, the vCenter tasks and events, the logs and the known bugs. At scale, read VM Performance (%) of every VM first and start with the worst ([`vsphere/object-types/vm/vm-performance`](vm-performance.md)). → step 3.
+Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why. Read the present health and the future health separately, never as one score ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
+1. Availability (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-availability`](vm-availability.md). Reason to start here: a VM that is down has no performance problem. → step 2.
+2. Performance (VirtualMachine). Run the performance health check → [`vsphere/object-types/vm/vm-performance-health-check`](vm-performance-health-check.md). It first rules out a problem with VM Performance (%), the contention of each technology and the alerts, and opens the VM slow flow when one is not green. Then it reads the early signs, the settings, the vCenter tasks and events, the logs and the known bugs. Read the contention before the consumption. Reason: consumption sizes the VM and does not show whether it suffers. VM Performance green and the application slow: the VM gets what it demands, and the wait is inside the Guest OS. It is checked as its own object, because the hypervisor neither sees nor controls it. At scale, read VM Performance (%) of every VM first and start with the worst ([`vsphere/object-types/vm/vm-performance`](vm-performance.md)). → step 3.
 3. Security and compliance (VirtualMachine). Future, after 1.0. State what was not checked. → step 4.
-4. Capacity: sizing (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-capacity`](vm-capacity.md): consumption sizes the VM, and waste is read there. → step 5.
+4. Capacity: sizing (VirtualMachine). Read it in [`vsphere/object-types/vm/vm-capacity`](vm-capacity.md): consumption sizes the VM, and waste is read there. Reason to come after the first three checks: a VM is sized when there is no problem. → step 5.
 5. Configuration (VirtualMachine). [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md). The items that the first four checks do not cover, for example a configured guest operating system that does not match the one installed. The settings that affect performance, such as limits and VMware Tools, are read in step 2. Also read this file when an earlier step failed: a configuration issue can cause an availability or security problem, and known bugs are mostly configuration (older version, incompatible settings).
 
-## Order rationale
-- Availability first: a VM that is down has no performance problem.
-- Performance has a flow of its own, because it holds many checks: the problem first, then what can become one.
-- Contention before consumption (read in the VM Performance file): consumption sizes the VM; it does not show whether the VM suffers.
-- No Guest OS step: the Guest OS is a separate realm. The hypervisor neither sees nor controls its run queue, disk queue or page-outs, so they do not decide the health of the VM. The Guest OS is checked as its own object.
-- Capacity after availability, performance and security: sizing the VM is done when there is no problem. Configuration last: the first four checks cover most of it.
-
-## Interpretation
-- Present health and future health are read separately, never as one score.
-- VM Performance green and the application slow → the VM gets what it demands; the wait is inside the Guest OS ([`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md)).
-
 ## Misconceptions
-- "VM CPU Usage is 95%, so the VM is short of CPU" → Usage includes Turbo and is consumption. Check Ready, Co-stop and Run.
-- "Ballooned memory above 0, so the VM is slow" → balloon is reclamation. Check memory Latency.
-- "The 5-minute average is low, so the VM did not wait" → check the 20-second peak.
 - "Guest OS run queue is a VM metric" → it is the Guest OS layer.
 
 ## Metadata

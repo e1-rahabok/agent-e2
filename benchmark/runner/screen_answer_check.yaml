@@ -1438,3 +1438,293 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['divide|share|partition|allocat']
+  # The object health checks and the tree on more VMs in a cluster (R-E2-094): each question needs a line that the conversion moved into a step
+  # cluster-performance-health-check
+  - id: CHK01
+    page: sg-api-1617 Performance
+    question: Explain what the performance health check of any cluster says to do before VMs are added, when Cluster Risk moved to a worse value and Cluster Performance is green.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['peak|later|future|leading', 'setting']
+    reads: vsphere/object-types/cluster/cluster-performance-health-check
+  - id: CHK02
+    page: sg-api-1617 Performance
+    question: Explain how the performance health check of any cluster handles DRS in manual mode when nothing is slow. Is it a cause, and when is it corrected?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['finding|risk', 'not .*cause|normal change|plan']
+    reads: vsphere/object-types/cluster/cluster-performance-health-check
+  - id: CHK03
+    page: sg-api-1617 Performance
+    question: Explain in what order to report the results of the performance health check of any cluster.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['problem', 'early sign', 'setting']
+    reads: vsphere/object-types/cluster/cluster-performance-health-check
+  # esxi-performance-health-check
+  - id: CHK04
+    page: sg-api-1617 Performance
+    question: Explain what the performance health check of any ESXi host does when Hyper-Threading is off and the CPU load rises. Which one is corrected first?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Hyper-Threading', 'first|before']
+    reads: vsphere/object-types/esxi/esxi-performance-health-check
+  - id: CHK05
+    page: sg-api-1617 Performance
+    question: Explain what to report when the performance health check of any ESXi host finds no problem and no finding.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['healthy', 'pillar|availability|capacity|security']
+    reads: vsphere/object-types/esxi/esxi-performance-health-check
+  - id: CHK06
+    page: sg-api-1617 Performance
+    question: Explain what the performance health check of any ESXi host still reads when ESXi Performance is green.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['setting|power policy', 'sign|trend']
+    reads: vsphere/object-types/esxi/esxi-performance-health-check
+  # datastore-performance-health-check
+  - id: CHK07
+    page: sg-api-1617 Performance
+    question: Explain what it means in the performance health check of any datastore when the device latency rises on every host, and when it rises on one host only.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['array|fabric', 'adapter|path']
+    reads: vsphere/object-types/datastore/datastore-performance-health-check
+  - id: CHK08
+    page: sg-api-1617 Performance
+    question: Explain whether an IOPS limit that is never reached is a finding in the performance health check of any datastore.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['finding|risk|not harmless', 'grow|increase|later']
+    reads: vsphere/object-types/datastore/datastore-performance-health-check
+  - id: CHK09
+    page: sg-api-1617 Performance
+    question: Explain whether any datastore that is 60% used is safe in its performance health check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['thin', 'free space|unwritten|space']
+    reads: vsphere/object-types/datastore/datastore-performance-health-check
+  # port-group-performance-health-check
+  - id: CHK10
+    page: sg-api-1617 Performance
+    question: Explain what it means in the performance health check of any port group when the uplinks get busier and the port group does not.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['another port group|other port group|different port group', 'switch']
+    reads: vsphere/object-types/distributed-port-group/port-group-performance-health-check
+  - id: CHK11
+    page: sg-api-1617 Performance
+    question: Explain whether traffic shaping far above the present traffic is a finding in the performance health check of any port group.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['shaping', 'grow|cap|later|increase']
+    reads: vsphere/object-types/distributed-port-group/port-group-performance-health-check
+  - id: CHK12
+    page: sg-api-1617 Performance
+    question: Explain whether any port group is free of drops when its performance health check shows no drop counters.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['statistics level|level 3|collected|not known']
+    reads: vsphere/object-types/distributed-port-group/port-group-performance-health-check
+  # distributed-switch-performance-health-check
+  - id: CHK13
+    page: sg-api-1617 Performance
+    question: Explain what to do next when all the findings of the performance health check of any distributed switch are on one port group.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['performance health check|health check', 'port group']
+    reads: vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
+  - id: CHK14
+    page: sg-api-1617 Performance
+    question: Explain whether an unused port group is a finding in the performance health check of any distributed switch.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['security|path|monitor']
+    reads: vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
+  - id: CHK15
+    page: sg-api-1617 Performance
+    question: Explain whether Network I/O Control below version 3 is a finding in the performance health check of any distributed switch.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['finding|version 3', 'divide|traffic type|share']
+    reads: vsphere/object-types/distributed-switch/distributed-switch-performance-health-check
+  # resource-pool-performance-health-check
+  - id: CHK16
+    page: sg-api-1617 Performance
+    question: Explain whether a limit that still has room is a finding in the performance health check of any resource pool.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['finding', 'grow|at all times|any load']
+    reads: vsphere/object-types/resource-pool/resource-pool-performance-health-check
+  - id: CHK17
+    page: sg-api-1617 Performance
+    question: Explain what to ask when the performance health check of any resource pool has many findings, with no contract and no class of service behind the pool.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['need|necessary|purpose|required']
+    reads: vsphere/object-types/resource-pool/resource-pool-performance-health-check
+  - id: CHK18
+    page: sg-api-1617 Performance
+    question: Explain whether any resource pool is set up well when none of its VMs waits.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['share|limit', 'contention|busy|grow']
+    reads: vsphere/object-types/resource-pool/resource-pool-performance-health-check
+  # vm-folder-performance-health-check
+  - id: CHK19
+    page: sg-api-1617 Performance
+    question: Explain what to do in the performance health check of any VM folder when the finding is on one VM only.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['performance health check|health check', 'that VM|the VM|specific VM|individual VM|one VM|single VM']
+    reads: vsphere/object-types/vm-folder/vm-folder-performance-health-check
+  - id: CHK20
+    page: sg-api-1617 Performance
+    question: Explain in what order to report the performance health check of any VM folder.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['problem', 'share', 'differ|peer']
+    reads: vsphere/object-types/vm-folder/vm-folder-performance-health-check
+  - id: CHK21
+    page: sg-api-1617 Performance
+    question: Explain whether all the VMs of any folder can start their backup at the same time, by its performance health check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['finding|together|same time|share']
+    reads: vsphere/object-types/vm-folder/vm-folder-performance-health-check
+  # vm-performance-health-check
+  - id: CHK22
+    page: sg-api-1617 Performance
+    question: Explain what to correct first when the performance health check of any VM finds an early sign and a setting on the same resource, such as rising CPU Ready and a CPU limit.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit|setting', 'first|before']
+    reads: vsphere/object-types/vm/vm-performance-health-check
+  - id: CHK23
+    page: sg-api-1617 Performance
+    question: Explain why the performance health check of any VM has no step for the Guest OS.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['realm|separate|own check|layer']
+    reads: vsphere/object-types/vm/vm-performance-health-check
+  - id: CHK24
+    page: sg-api-1617 Performance
+    question: Explain the difference between how the VM slow flow and the performance health check of any VM read the same setting.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['later|future|can cause|could|grow|potential', 'explain|cause']
+    reads: vsphere/object-types/vm/vm-performance-health-check
+  # cluster-health-check
+  - id: CHK25
+    page: sg-api-1617 Performance
+    question: Explain what it means in the health check of any cluster when Cluster Performance is red and Cluster Consumption is low.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit|resource pool|imbalance', 'not .*load|load']
+    reads: vsphere/object-types/cluster/cluster-health-check
+  - id: CHK26
+    page: sg-api-1617 Performance
+    question: Explain whether a red Cluster Risk alone closes any cluster in its health check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['leading|not|does not|no\b']
+    reads: vsphere/object-types/cluster/cluster-health-check
+  - id: CHK27
+    page: sg-api-1617 Performance
+    question: Explain why the health check of any cluster reads availability first and performance before capacity.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['red|reservation|broken|down', 'contention']
+    reads: vsphere/object-types/cluster/cluster-health-check
+  # esxi-health-check
+  - id: CHK28
+    page: sg-api-1617 Performance
+    question: Explain what it means in the health check of any ESXi host when ESXi Performance is red and the utilization is low.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit|NUMA|noisy|storage']
+    reads: vsphere/object-types/esxi/esxi-health-check
+  - id: CHK29
+    page: sg-api-1617 Performance
+    question: Explain what it means in the health check of any ESXi host when ESXi Performance is green and the utilization is high.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['capacity', 'serv|no VM|not .*wait|no contention']
+    reads: vsphere/object-types/esxi/esxi-health-check
+  - id: CHK30
+    page: sg-api-1617 Performance
+    question: Explain why the health check of any ESXi host does not read waste.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['cluster', 'move|DRS|vMotion']
+    reads: vsphere/object-types/esxi/esxi-health-check
+  # vm-health-check
+  - id: CHK31
+    page: sg-api-1617 Performance
+    question: Explain what it means in the health check of any VM when VM Performance is green and the application is slow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Guest OS']
+    reads: vsphere/object-types/vm/vm-health-check
+  - id: CHK32
+    page: sg-api-1617 Performance
+    question: Explain why the health check of any VM reads contention before consumption.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['suffer|wait|not .*show', 'size|sizing']
+    reads: vsphere/object-types/vm/vm-health-check
+  - id: CHK33
+    page: sg-api-1617 Performance
+    question: Explain why the health check of any VM reads availability first, and capacity (sizing) only after availability, performance and security.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['siz|capacity', 'problem|contention|down']
+    reads: vsphere/object-types/vm/vm-health-check
+  # can-cluster-take-more-vms
+  - id: CHK34
+    page: sg-api-1617 Performance
+    question: Explain what decides if any cluster without overcommit can take more VMs.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['allocation', 'usable capacity']
+    reads: vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+  - id: CHK35
+    page: sg-api-1617 Performance
+    question: Explain what to say when the answer is that any cluster is closed for more VMs.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['consumption|allocation', 'CPU|memory|resource']
+    reads: vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+  - id: CHK36
+    page: sg-api-1617 Performance
+    question: Explain why any cluster in red state cannot take more VMs before its state is fixed.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['reservation']
+    reads: vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
+  # Neighbours that must not change
+  - id: CHK37
+    page: sg-api-1617 Performance
+    question: What does VM Memory Ballooned measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['balloon', 'reclaim|driver|host']
+  - id: CHK38
+    page: SG-S-01 Performance
+    question: In general, what is Cluster Risk?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['leading|risk model|future|model']
+  - id: CHK39
+    page: sg-esx-110 Performance
+    question: In general, what is the difference between a health check and troubleshooting?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['proactive|scheduled|what|before', 'why|cause']
+  - id: CHK40
+    page: sg-api-1617 Performance
+    question: In general, what does HA admission control count?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['reserv']

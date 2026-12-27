@@ -34,7 +34,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Reason: the next problem does not wait for this one. Report in this order: the problem and what the slow flow found, what the VMs share, the VMs that differ from their peers, then the tasks, events, logs and known bugs. Reason: a list of settings first would delay the cause of an object that is slow now. If there is no problem and no finding, say that the VMs of the folder are healthy for performance, as far as their scores show, and that the other pillars were not checked. If a finding is on one VM, do the performance health check of that VM.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the folder slow flow once. Then do phases 2 to 4 of this flow.
@@ -51,7 +51,7 @@ If a step finds a problem, open the folder slow flow once. Then do phases 2 to 4
    - If all are green, no VM of the folder is known to be slow. A score leaves out some readings, so the check of an important VM is its own performance health check.
 
 ### 2. Early signs
-Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit.
+Do this phase in every case. A reading here is still good and moves the wrong way. Compare it with a longer period of the same object. Where no limit is named, report the trend and give no number as a limit. Read the signs before the settings. Reason: a sign shows movement on this object, and a setting shows only what is possible.
 
 2.1 Trend of the scores (VirtualMachine).
    - Compare the present VM Performance (%) of each VM with its median over a longer period. The limit is the row `change-vm-performance`.
@@ -94,16 +94,6 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.4 Known bugs (VirtualMachine).
    - Search the Broadcom knowledge base for performance bugs of the VMware Tools versions, the virtual hardware versions and the builds that the VMs of the folder use.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
-
-## Order rationale
-- The problem comes first. An object that is slow now needs its cause, and a list of settings delays it.
-- The early signs come before the settings, because they show movement on this object. A setting shows only what is possible.
-- The phases after the first run also when there is a problem. The next problem does not wait for this one.
-
-## Interpretation
-- Report in this order: the problem and what the slow flow found, then what the VMs share, then the VMs that differ from their peers, then the tasks, events, logs and known bugs.
-- No problem and no finding → the VMs of the folder are healthy for performance, as far as their scores show. Say that the other pillars were not checked.
-- A finding on one VM → do the performance health check of that VM.
 
 ## Misconceptions
 - "A folder sets the performance of its VMs" → a folder groups VMs. A resource pool gives them CPU and memory.
