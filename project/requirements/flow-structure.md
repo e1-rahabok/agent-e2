@@ -874,7 +874,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - And the file `vm-other-wait-high` is retired, with a line in [moved_ids.yaml](../tools/moved_ids.yaml) that sends its id to `vm-cpu-slow`. Every link, chart box, click line, `internal_derive` entry, scope entry (`catalog/scope.yaml`), benchmark `knowledge` and `knowledge_main` line, test and the REPOSITORY-MAP use the new place
 - And the chart of VM CPU slow gains at most four boxes and is shown to the author as a picture in the pull request
 - And the tests of the old flow ([test_other_wait.py](../tools/test_other_wait.py), [test_flow_executor.py](../../harness/test_flow_executor.py)) test the same behaviours in the new place, with no check weaker
-- And the merge is kept only when the retrieval check, run before and after on the same method (BM25 only), shows 255 of 291 questions complete or more, reading set recall of 96% or more, and no question with its main file missing. Questions whose needed files name the old id are changed to the new id before the second run, and both numbers are reported
+- And the merge is kept only when the retrieval check, run before and after on the same method (BM25 only), shows 255 of 291 questions complete or more, a count of needed files found not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%; the count is the figure, not the rounded percentage), and no question with its main file missing. Questions whose needed files name the old id are changed to the new id before the second run, and both numbers are reported
 - And when the picture is not readable or a number falls, the builder stops, keeps both files and reports to the architect; the author decides
 
 Test scenarios:
@@ -964,7 +964,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - Then the files are those of `ai-knowledge/` with `retriever_guide` troubleshooting, health-check or decision-tree and `pillar` performance, listed by `project/tools/flow_files.py` from the metadata (48 on 2026-12-27, before R-E2-090 and R-E2-091 change the count). Each batch is a named subset of that list, and the last batch leaves no file out
 - And each batch has its own pull request, and the pull request lists, per file, each removed line as kept in Checks, moved with a link, or dropped with its reason
 - And a file-reading check runs before and after each batch on the same set: for every file of the batch, at least 3 questions that need that file (the answer-set questions that name it, then new ones in [`screen_answer_check.yaml`](../../benchmark/runner/screen_answer_check.yaml) for the rest, with neighbours that must not change), answered by the real model through `screen_answer_check.py`. A question that was right before and wrong after stops the batch, and the answers are read and quoted in the pull request
-- And `retrieval_check.py`, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, reading set recall 96% and no question with its main file missing
+- And `retrieval_check.py`, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, and no question with its main file missing. The count of needed files found, not its rounded percentage, is the figure: it is not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%)
 - And the size of each converted file in tokens is not higher after than before
 - And before the first batch, the isvara export is read for any use of Interpretation, Order rationale or Misconceptions of a flow, and the result stands in the pull request
 - And the Misconceptions lines of the files with `up_front` follow R-E2-093
@@ -989,7 +989,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 - And the explanation of option F, which compares Ready with Net Run, is reworded so that it compares a peak with an average honestly, or compares two figures of the same kind, and still reaches the same verdict
 - And the question names no Other Wait value, and its `knowledge` list names the files the answer needs: the vCPU decision tree, Co-stop and Ready, and VM CPU slow only if QA finds a claim of the answer that only it holds
 - And the row `add-vcpu` lists at most two files, because only two are read: the vCPU decision tree [`vm-needs-more-vcpus`](../../ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md) first, then the file that the row's note most needs. `rules_check.py` fails a term map row with more files than `term_map_files`
-- And the retrieval check, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, reading set recall 96% and no question with its main file missing. The file list of 0107 and of L4-043 is read in both runs
+- And the retrieval check, BM25 only, run before and after on the same method, shows at least the numbers of the before run, and not below 255 of 291 questions complete, and no question with its main file missing. The count of needed files found, not its rounded percentage, is the figure: it is not lower than the before run's (1,000 of 1,044 on 2026-12-27, which prints as 96%). The file list of 0107 and of L4-043 is read in both runs
 - And the Other Wait content reaches the reading set of 0107 only through the fold of R-E2-090, and the pull request says which file brought it before and after
 
 Test scenarios:
@@ -1018,7 +1018,7 @@ Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pul
 
 Test scenarios:
 - T-E2-097a (anywhere, automated by [test_harness.py](../../harness/test_harness.py) or a new test file): a planted flow with 20 steps and a question that matches two of them gives those two with their phase headings, within the cap; a short Checks section is unchanged; a flow read whole is unchanged.
-- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. After: at least 999 of 1,044 needed files, at least 255 of 291 questions complete, reading set recall at least 96%, and no main file missing. The batch-1 branch run against the fixed plan gives the same or better.
+- T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. After: at least 1,000 of 1,044 needed files, which is the count on main before batch 1 (999 with batch 1, so the floor does not accept that loss), at least 255 of 291 questions complete, and no main file missing. The batch-1 branch run against the fixed plan gives the same or better.
 - T-E2-097c (anywhere, automated): the tokens of Checks given for ESXi Memory slow as a non-main flow, before and after.
 - T-E2-097d (anywhere, manual by QA): QA reads the output for three questions and finds the right steps with their phase headings.
 
