@@ -13,7 +13,7 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | Gets a unit, rollup, statistics level or threshold wrong | Catalog (`catalog_database.py`) | Returns the exact value from the vSphere 9.1 tables, with its source |
 | Slips on arithmetic | Calculator (`arithmetic_calculator.py`) | Computes the conversion and names the rule's source file |
 | Slips on a multi-step capacity plan | Planning calculator (`capacity_calculator.py`) | Six numbers per host (3 models × CPU and memory), the binding one, HA hosts on top; class defaults from the catalog |
-| Skips troubleshooting steps | Flow file read whole (tier 1 of the plan); flow executor (`flow_executor.py`) | Serves the steps in order; executable steps (Q-E2-166) to build |
+| Skips troubleshooting steps | Flow file read whole (tier 1); flow executor (`flow_decisions.py`) | On request, code runs the phases; else the model follows the step order |
 | Answers in a broken format or guesses | Verifier (`answer_check.py`) | Rejects letters that are not options, Unsure mixed with others; one repair turn |
 | Answers from memory | The agent (`expert_agent.py`, `AGENT.md`) | The model answers only with the reading set and the computed facts in front of it; the knowledge base wins |
 
@@ -40,7 +40,8 @@ A small model alone fails at Level 400 in predictable ways. Each part of the har
 | `arithmetic_calculator.py` | Safe arithmetic plus domain functions (summation ms ↔ %, units with vCenter KB/kb rules, CPU capacity, esxtop state sums). Each result names its source. |
 | `capacity_calculator.py` | Planning calculator (`capacity_calculator.plan`; not yet wired into the agent, `AGENT.md` section 7): how many VMs of a class fit per host, or how full a host or cluster is for a VM mix. Allocation, reservation and utilization × CPU and memory; defaults are catalog rows `planning-*`. Method: [`sp5-framework/capacity/class-of-service-planning`](../ai-knowledge/sp5-framework/capacity/class-of-service-planning.md), section Planning calculator. |
 | `public_web_lookup.py` | Public web knowledge: URLs in the question read before the model starts; search only for current facts (a pattern list); system names dropped from queries; private addresses refused; pages trimmed and labelled untrusted. Config key `web`. |
-| `flow_executor.py` | Flow executor: a health check, troubleshooting or decision-tree file as ordered steps, one at a time, with the next step and the steps it refers to. Today read by lint (every flow parses) and the unit tests; not called by the agent until executable steps (Q-E2-166). |
+| `flow_executor.py` | Flow executor: a health check, troubleshooting or decision-tree file as ordered steps, one at a time, with the next step and the steps it refers to. Read by lint (every flow parses) and by `flow_decisions.py`. |
+| `flow_decisions.py` | Runs a troubleshooting flow phase by phase (AGENT.md, section 4.3) |
 | `answer_check.py` | Hard issues (no ANSWER line, letters that are not options, Unsure mixed with others) get one repair turn. Soft issues (no REASON, unknown file id, an ungrounded number) are recorded only. |
 | `reading_plan.py` | Stage 2, the reading plan (`AGENT.md`, section 4.2): named files, search, mechanism links, one search per claim, packed by tier with best sections. Also read by the retrieval check. |
 | `pipeline_inputs.py` | What the program supplies: model client, facts heading, retriever. Imports no other harness file. |
@@ -86,7 +87,8 @@ The agent's code calls them; the model calls none (`AGENT.md`, section 1).
 | `arithmetic_calculator.trend`, `arithmetic_calculator.kpi_parts` (with `catalog_database.kpi_limits`) | A KPI series against its change level; a KPI's parts at one point scored with their catalog limits, the KPI rebuilt and the points it lost split among the parts | Stage 3, from a caller's facts (`kpi_calculator.kpi_trends`, `kpi_calculator.kpi_part_lines`) |
 | `arithmetic_calculator.score_time`, `arithmetic_calculator.part_score` | How long a score spent past each band limit and its longest stretch; each depth row (worst VM) against its breadth row (90th percentile): the worst VMs only, or broad | Stage 3, from a caller's facts (`kpi_calculator.kpi_time_lines`, `kpi_calculator.depth_breadth_lines`): how long and how broad, the reason a value is a problem, not its colour |
 | `capacity_calculator.plan` | VMs per host, or how full a host or cluster is for a planned VM mix | To wire into stage 3 |
-| `flow_executor.run` | Steps of a flow file, or one step with next and references | To wire into stage 3 with executable steps (Q-E2-166) |
+| `flow_executor.run` | Steps of a flow file, or one step with next and references | Lint and unit tests |
+| `flow_decisions.run` | The state and the reading of each step of a flow | Between stages 4 and 5, on request |
 | `public_web_lookup.gather`, `public_web_lookup.block` | Pages the question links, and vendor search results for current facts, trimmed and labelled untrusted | Stage 5, after the knowledge base text |
 
 ## 6. Settings and checks

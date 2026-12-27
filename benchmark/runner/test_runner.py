@@ -25,6 +25,7 @@ from model_client import MockClient, ParamClient  # noqa: E402
 from knowledge_search import Retriever  # noqa: E402
 import answer_prompts  # noqa: E402
 import public_web_lookup  # noqa: E402
+import flow_answer_check  # noqa: E402
 import flow_steps_check  # noqa: E402
 import screen_answer_check  # noqa: E402
 import reference_modes  # noqa: E402
@@ -1577,32 +1578,113 @@ class WebOnlyModeTest(unittest.TestCase):
 
 
 class FlowStepsCheckTest(unittest.TestCase):
-    """The made-up flows of T-E2-085b, offline."""
+    """The made-up flows of T-E2-085b and T-E2-096d, offline."""
     def test_a_flow_has_the_steps_and_the_depth(self):
         for depth in flow_steps_check.DEPTHS:
             for seed in range(20):
                 text, question, todo, names = flow_steps_check.made_up_flow(depth, seed)
                 keys = [line.split(' ')[0] for line in text.split('\n') if line[:2] == '2.']
                 self.assertEqual((len(keys), max(k.count('.') + 1 for k in keys)), (flow_steps_check.STEPS, depth))
-                self.assertEqual(len(names), flow_steps_check.STEPS)
+                self.assertEqual(len(names), flow_steps_check.STEPS + len(flow_steps_check.OTHER))
                 self.assertTrue(todo < names or todo == names)
                 self.assertTrue(all(n in question for n in names))
 
-    def test_the_steps_to_do_follow_the_conditions(self):
-        text, question, todo, names = flow_steps_check.made_up_flow(5, 0)
-        reading = {n: re.search(f'{n} (busy|free)', question).group(1) for n in names}
-        name = dict(re.findall(r'^(2[\d.]*) (\w+ \w+) \(', text, re.M))
-        block = {k: text.split(f'\n{k} {n} ')[1].split('\n\n')[0] for k, n in name.items()}
+    def test_a_flow_has_phases_conditions_a_hand_off_and_some_steps_data(self):
+        reached = set()
+        for seed in range(200):
+            flow = flow_steps_check.made_up(5, seed)
+            self.assertEqual(re.findall(r'^### (\d)\.', flow['text'], re.M), ['1', '2', '3'])
+            self.assertEqual(len(re.findall(r'^Do this phase only when', flow['text'], re.M)), 2)
+            self.assertEqual(flow['text'].count(f'open the flow → `{flow_steps_check.NEXT}`'), 1)
+            self.assertTrue(0 < len(flow['steps']) < len(flow['names']))
+            self.assertEqual(len(flow['steps']), len(flow['metrics']))
+            name = dict(re.findall(r'^([\d.]+) (\w+ \w+) \(', flow['text'], re.M))
+            reached.add(tuple(any(name[k] in flow['todo'] for k in name if k[0] == p) for p in '123'))
+        self.assertEqual(reached, {(True, a, b) for a in (True, False) for b in (True, False)})
 
-        def do(key):
-            needs = re.search(r'only when (\w+ \w+) is (busy|free)', block[key])
-            return not needs or (do(key.rpartition('.')[0]) and reading[needs.group(1)] == needs.group(2))
-        self.assertEqual(todo, {name[k] for k in name if do(k)})
+    def test_the_steps_to_do_follow_the_conditions(self):
+        for seed in range(20):
+            text, question, todo, names = flow_steps_check.made_up_flow(5, seed)
+            shown = {n: re.search(rf'{n} (busy|free|\d+%)', question).group(1) for n in names}
+            reading = {n: v if v in ('busy', 'free') else 'busy' if int(v[:-1]) > flow_steps_check.LIMIT else 'free' for n, v in shown.items()}
+            name = dict(re.findall(r'^([\d.]+) (\w+ \w+) \(', text, re.M))
+            block = {k: text.split(f'\n{k} {n} ')[1].split('\n\n')[0] for k, n in name.items()}
+            phase = {p: re.search(r'only when (\w+ \w+) is (busy|free)', t.split('\n')[1]) for p, t in ((t[0], t) for t in text.split('### ')[1:])}
+
+            def do(key):
+                opens, needs = phase[key[0]], re.search(r'only when (\w+ \w+) is (busy|free)', block[key])
+                if opens and reading[opens.group(1)] != opens.group(2):
+                    return False
+                return not needs or (do(key.rpartition('.')[0]) and reading[needs.group(1)] == needs.group(2))
+            self.assertEqual(todo, {name[k] for k in name if do(k)})
+
+    def test_the_executor_finds_the_steps_when_the_model_reads_right(self):
+        class Reads:
+            """A model that reads each condition from the words of the call and the readings of the question."""
+            def chat(self, model, messages, **kw):
+                text = messages[1]['content']
+                reading = {n: v if v in ('busy', 'free') else 'busy' if int(v[:-1]) > flow_steps_check.LIMIT else 'free'
+                           for n, v in re.findall(r'(\w+ \w+) (busy|free|\d+%)(?=[;.])', text.split('slow period: ')[-1])}
+                out = []
+                for key in text.rsplit('Write the lines of: ', 1)[1].rstrip('.').split(', '):
+                    own = re.search(rf'^Later: {key}\. Its condition: (.*)$' if key.startswith('phase') else rf'^{re.escape(key)} (\w+ \w+)(?:.|\n(?!\n))*', text, re.M).group(0)
+                    m = re.search(r'(?:only when|condition:) (\w+ \w+) is (busy|free)', own)
+                    name = ' '.join(own.split()[1:3])
+                    out.append(f'{key} | {"yes" if not m or reading[m.group(1)] == m.group(2) else "no"} | {reading.get(name, "-")} | -')
+                return {'content': '\n'.join(out)}
+        for depth in flow_steps_check.DEPTHS:
+            for seed in range(10):
+                flow = flow_steps_check.made_up(depth, seed)
+                text, steps = flow_steps_check.executor_block(Reads(), {'model': 'm'}, flow)
+                self.assertEqual(steps, flow['todo'], (depth, seed, text, flow['text']))
+                self.assertIn('Decided steps of the flow', text)
+
+    def test_the_cost_is_the_list_price_of_the_tokens(self):
+        class Inner:
+            def chat(self, model, *a, **kw):
+                return {'prompt_tokens': 1000, 'completion_tokens': 100}
+        client = flow_steps_check.Priced(Inner(), {'m': {'input': '0.000001', 'output': '0.00001'}})
+        client.chat('m', [])
+        client.chat('other', [])
+        self.assertAlmostEqual(client.cost, 0.002)
 
     def test_only_the_last_line_counts(self):
         names = {'Amber Load', 'Basil Wait'}
         self.assertEqual(flow_steps_check.named_steps('Amber Load is busy.\n**STEPS:** Basil Wait', names), {'Basil Wait'})
         self.assertEqual(flow_steps_check.named_steps('Amber Load', names), set())
+
+
+class FlowAnswerCheckTest(unittest.TestCase):
+    """The question set and the limits of T-E2-096e, offline."""
+    @staticmethod
+    def rows(credit, seconds, i='a'):
+        return [{'id': i, 'credit': c, 'seconds': s, 'calls': 3} for c, s in zip(credit, seconds)]
+
+    def test_the_set_is_complete_and_a_gap_is_found(self):
+        docs = flow_answer_check_docs()
+        questions = flow_answer_check.load()
+        self.assertEqual(flow_answer_check.problems(questions, docs), [])
+        self.assertTrue(flow_answer_check.problems([q for q in questions if q['group'] != 'vm-cpu-slow'], docs))
+        self.assertTrue(flow_answer_check.problems([{**questions[0], 'reads': 'no/such-flow'}, *questions[1:]], docs))
+        self.assertTrue(flow_answer_check.problems([{**q, 'code': False} for q in questions], docs))
+
+    def test_the_limits(self):
+        check = flow_answer_check
+        off = check.figures(self.rows([1] * 10, [10] * 10))
+        self.assertEqual(check.verdict(check.figures(self.rows([1] * 10, [290] * 9 + [590])), off), [])
+        self.assertTrue(check.verdict(check.figures(self.rows([1] * 10, [290] * 8 + [310] * 2)), off))
+        self.assertTrue(check.verdict(check.figures(self.rows([1] * 10, [10] * 9 + [601])), off))
+        self.assertTrue(check.verdict(check.figures(self.rows([1] * 9 + [0], [10] * 10)), off))
+
+    def test_a_question_that_was_answered_more_often_weighs_the_same(self):
+        rows = self.rows([0] * 10, [1] * 10) + self.rows([1] * 3, [1] * 3, 'b')
+        self.assertEqual(flow_answer_check.figures(rows)['credit'], 0.5)
+        self.assertEqual(flow_answer_check.lower({True: rows, False: self.rows([1], [1]) + self.rows([1], [1], 'b')}), ['a'])
+
+
+def flow_answer_check_docs():
+    import knowledge_loader
+    return knowledge_loader.load()[0]
 
 
 class ScreenAnswerCheck(unittest.TestCase):

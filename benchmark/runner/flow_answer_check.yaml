@@ -1,0 +1,193 @@
+# Questions that a troubleshooting flow answers, for benchmark/runner/flow_answer_check.py (T-E2-096e in
+# project/requirements/flow-structure.md). A development check of the service, not the benchmark.
+#
+# Fields:
+#   id, question: as a person types it.
+#   group: vm-cpu-slow (VM CPU slow), steps-data (a flow with `steps` data) or text (another flow, decided from its text).
+#   reads: the flow the question needs. The check reports a question whose plan chose another flow.
+#   code: true when the question gives a value that code compares with a catalog row of the flow.
+#   key_points, likely_wrong, knowledge: the answer key of the grader (free-text-rubric.md), taken from the flow in `reads`.
+#   clarify_reply: what the person replies when Agent E2 asks for a reading.
+questions:
+- id: cpu-01-busy-host
+  group: vm-cpu-slow
+  reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  question: VM sap-app-07 is slow since this morning. CPU Ready peaks at 14%, Co-stop is 0.3%, and the CPU Thread Utilization of its host is 96%. What is the cause, and what do I check next?
+  key_points:
+  - CPU Ready of 14% is far above its limit, so the VM waits for CPU.
+  - The host is busy, so the host is the root cause; other VMs compete for the CPU.
+  - Compare the CPU shares of this VM with the other VMs of the host, because shares act on a busy host.
+  - Find out why the host is busy with the ESXi CPU slow flow.
+  likely_wrong: Adds vCPUs to the VM.
+  knowledge: [vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
+- id: cpu-02-free-host
+  group: vm-cpu-slow
+  reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  question: A 24-vCPU VM has CPU Ready peaks of 11% but its host runs at only 18% CPU Thread Utilization. The VM has no CPU limit. Where do I look?
+  key_points:
+  - CPU Ready of 11% is above its limit, so the VM waits for CPU.
+  - The host is free, so the host is not the cause.
+  - Look at the resource pool of the VM, including the limits of the parent pools.
+  - Look at the size of the VM against one L3 domain and one NUMA node; 24 vCPUs can be wider than a domain.
+  likely_wrong: Says that the host is overcommitted, or that the shares of the VM are the cause.
+  knowledge: [vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
+- id: cpu-03-other-wait
+  group: vm-cpu-slow
+  reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  question: Users say VM crm-db-02 is slow. CPU Ready is 0.4%, Co-stop is 0%, Overlap is 0.1%, but Other Wait is 22%. Why is the VM slow?
+  key_points:
+  - Ready, Co-stop and Overlap are green, so the VM does not compete for CPU with other VMs.
+  - Other Wait of 22% is above its limit. The vCPU is blocked by something other than memory, or the VM is idle and ESXi counts the idle time wrongly.
+  - Read Run and Idle first, to tell a blocked VM from an idle VM. With a low Run, compare the ESXi build with the known issue.
+  - Look at what the affected VMs share, and look for snapshots.
+  likely_wrong: Says that the host is short of CPU, or that Other Wait proves storage latency.
+  knowledge: [vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
+- id: cpu-04-limit
+  group: vm-cpu-slow
+  reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  question: VM web-11 has CPU Ready of 9%. Its CPU Usage stays flat at 2,000 MHz, and I see a CPU Limit of 2,000 MHz in its settings. The host is at 40% Thread Utilization. Why is Ready high?
+  key_points:
+  - The CPU Limit causes the Ready, because Usage stays flat at the limit.
+  - CPU Ready includes the time that a limit holds the VM back (Max Limited, %MLMTD in esxtop).
+  - The host at 40% is not busy, so it is not the root cause.
+  - Remove or raise the limit, or accept it, and read the limits of the parent resource pools too.
+  likely_wrong: Says that the host is out of CPU.
+  knowledge: [vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
+- id: cpu-05-no-reading
+  group: vm-cpu-slow
+  reads: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  question: My VM has high CPU contention. What do I check?
+  key_points:
+  - Read the peaks of CPU Ready, Co-stop, Overlap and Other Wait, because they name different waits.
+  - When Ready, Co-stop or Overlap is high, check the CPU limit, the Thread Utilization of the host, the VM size against NUMA, and CPU affinity.
+  - A busy host is the root cause; on a free host look at the resource pool and at the VM itself.
+  - When Other Wait is high, check Run and Idle, what the slow VMs share, and snapshots.
+  likely_wrong: Tells the reader to add vCPUs, or names one cause as fact.
+  knowledge: [vsphere/technology/cpu/troubleshooting/vm-cpu-slow]
+- id: ds-01-kernel
+  group: steps-data
+  code: true
+  reads: vsphere/object-types/datastore/datastore-slow
+  question: Our datastore is slow since 09:00. On host esx-01 the kernel latency (KAVG) is 3 ms and the device latency (DAVG) is 2 ms. Where is the wait, and what do I check next?
+  key_points:
+  - The kernel latency of 3 ms is above its limit of 0.5 ms, so the IO queues inside ESXi.
+  - The device latency of 2 ms is within its limit of 5 ms, so the array and the fabric are not the cause.
+  - Check the queue depth and an IOPS limit on the virtual disks.
+  - Continue with the ESXi storage slow flow.
+  likely_wrong: Says that the array is the cause.
+  knowledge: [vsphere/object-types/datastore/datastore-slow, vsphere/technology/storage/troubleshooting/esxi-storage-slow]
+- id: ds-02-device
+  group: steps-data
+  code: true
+  reads: vsphere/object-types/datastore/datastore-slow
+  question: Datastore DS-PROD-04 is slow for all its VMs. In esxtop DAVG is 28 ms and KAVG is 0.1 ms, the same on every host. What is the cause?
+  key_points:
+  - The device latency of 28 ms is far above its limit of 5 ms.
+  - The kernel latency of 0.1 ms is within its limit, so the IO does not queue in ESXi.
+  - The time is spent below ESXi, in the array or the fabric, and every host sees it.
+  - Take it to the owner of the array or the fabric, and check for load from outside the datastore or a few VMs with very high IOPS.
+  likely_wrong: Says that the queue depth or an IOPS limit in ESXi is the cause.
+  knowledge: [vsphere/object-types/datastore/datastore-slow]
+- id: ds-03-iops-limit
+  group: steps-data
+  code: true
+  reads: vsphere/object-types/datastore/datastore-slow
+  question: One VM on our datastore is slow, and the other VMs on the datastore are fine. On its disks KAVG is 15 ms, QAVG is 15 ms and DAVG is 1 ms. What do I suspect?
+  key_points:
+  - The wait is in the queue of the ESXi kernel, because KAVG and QAVG are high.
+  - DAVG of 1 ms is normal, so the array is not the cause.
+  - Suspect an IOPS limit on the virtual disks of this VM.
+  - Raise the limit, or check if the storage policy sets it.
+  likely_wrong: Says that the array or the datastore is overloaded.
+  knowledge: [vsphere/object-types/datastore/datastore-slow]
+- id: ds-04-both
+  group: steps-data
+  code: true
+  reads: vsphere/object-types/datastore/datastore-slow
+  question: Datastore slow. Host esx-07 shows a kernel latency of 6 ms and a device latency of 35 ms. The other hosts show 0.1 ms and 1 ms on the same datastore. What next?
+  key_points:
+  - Both the kernel latency and the device latency of esx-07 are above their limits.
+  - Only one host is slow, and the other hosts read the same datastore with normal latency, so the host, its adapter or its path is the cause.
+  - The array itself is not the likely cause.
+  - Continue with the flow of the ESXi host, and check its adapter, paths, driver and firmware.
+  likely_wrong: Says that the array is overloaded.
+  knowledge: [vsphere/object-types/datastore/datastore-slow]
+- id: ds-05-no-reading
+  group: steps-data
+  reads: vsphere/object-types/datastore/datastore-slow
+  question: My datastore is slow. What do I check?
+  key_points:
+  - Read the kernel latency and the device latency on each host that mounts the datastore, because they show where the wait is.
+  - A high kernel latency means that the IO queues in ESXi; a high device latency points to the array or the fabric.
+  - Look for the VMs with the highest IOPS and throughput.
+  - Check the free space, the IOPS limits, the queue depth and the snapshots.
+  likely_wrong: Names one cause as fact, or looks at one host only.
+  knowledge: [vsphere/object-types/datastore/datastore-slow]
+- id: pg-01-drops-one-host
+  group: steps-data
+  code: true
+  reads: vsphere/object-types/distributed-port-group/port-group-slow
+  question: The port group PG-APP-20 is slow. The ESXi bad network packets of host esx-12 are 1.5%, and the other hosts show 0%. Only the VMs on esx-12 are affected. What do I do next?
+  key_points:
+  - Bad packets of 1.5% are far above the limit, because a healthy host shows about 0%.
+  - Only one host is affected, so the host, its uplinks or its driver is the cause, not the port group.
+  - Continue with the flow of the ESXi host.
+  - Check the vmnic, its link, its driver and its firmware.
+  likely_wrong: Changes the settings of the port group or of the VMs.
+  knowledge: [vsphere/object-types/distributed-port-group/port-group-slow]
+- id: esx-cpu-01-power
+  group: text
+  reads: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+  question: ESXi host esx-15 has slow CPU. Its VMs show CPU Ready near 0, but the actual frequency is 1.2 GHz and the base frequency is 2.8 GHz. What do I check?
+  key_points:
+  - The host speed is far below the base frequency, so every VM on the host runs slower without contention.
+  - Low Ready does not clear the host, because the speed is not in the contention metrics.
+  - Check the ESXi power policy.
+  - Check the BIOS power profile and the C-state settings.
+  likely_wrong: Says that the host is fine because Ready is low, or that the host needs more CPU capacity.
+  knowledge: [vsphere/technology/cpu/troubleshooting/esxi-cpu-slow]
+- id: mem-01-balloon
+  group: text
+  reads: vsphere/technology/memory/vm-memory-slow
+  question: VM hr-db-01 is slow. Its VM Memory Latency is only 0.1%, but VM Memory Ballooned is 12% and the Guest OS is paging. Is VM memory slow, and what do I check next?
+  key_points:
+  - Yes. The balloon can slow the guest, and Memory Latency does not show it.
+  - The Guest OS pages because the balloon took its memory.
+  - Check the memory limit of the VM and of its resource pools, the shares and the reservation.
+  - Check if the host is short of memory, by the swapped, compressed and ballooned memory of its other VMs.
+  likely_wrong: Rules memory out because Memory Latency is low.
+  knowledge: [vsphere/technology/memory/vm-memory-slow]
+- id: sto-01-guest-only
+  group: text
+  reads: vsphere/technology/storage/troubleshooting/vm-storage-slow
+  question: VM storage is slow inside the guest only. Windows shows 60 ms disk latency on file-srv-03, but the VM Disk Latency of every virtual disk is below 2 ms. What is the cause?
+  key_points:
+  - The IO waits in the Guest OS, before it reaches the virtual disk, so the ESXi latency does not include the wait.
+  - The queue of the virtual adapter is the cause.
+  - Use Paravirtual SCSI, and spread the busy disks over several adapters.
+  - The datastore and the array are not the cause.
+  likely_wrong: Says that the datastore or the array is slow.
+  knowledge: [vsphere/technology/storage/troubleshooting/vm-storage-slow]
+- id: net-01-crc
+  group: text
+  reads: vsphere/technology/network/esxi-network-slow
+  question: ESXi network slow on host esx-03. The CRC errors of vmnic2 keep increasing between two readings of esxcli network nic stats, and the other vmnics are clean. What is the cause?
+  key_points:
+  - Increasing CRC errors point to the cable, the transceiver or the port.
+  - Tell the hardware team or the network team.
+  - Only vmnic2 has errors, so the load and the VMs are not the cause.
+  - Check the link speed and the duplex, and the driver and firmware of the adapter.
+  likely_wrong: Says that the receive ring is too small, or that a VM causes it.
+  knowledge: [vsphere/technology/network/esxi-network-slow]
+- id: vds-01-limit
+  group: steps-data
+  code: true
+  reads: vsphere/object-types/distributed-switch/distributed-switch-slow
+  question: Our distributed switch is slow, for several port groups at the same time. The ESXi bad network packets are 0% on every host, and the VM traffic stays flat at 2 Gbps while the 25 Gbps uplinks are almost empty. What do I check?
+  key_points:
+  - Several port groups are slow together, so look at the switch and its uplinks, which they share.
+  - The physical adapters are clean, because bad packets are 0%.
+  - Throughput that stays flat at a value while the uplinks have room points to a limit. Check the limits of Network I/O Control.
+  - Check the traffic shaping of the port groups too.
+  likely_wrong: Says that the uplinks are full, or asks for more uplinks.
+  knowledge: [vsphere/object-types/distributed-switch/distributed-switch-slow]

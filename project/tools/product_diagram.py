@@ -144,7 +144,7 @@ box(X3 - 43, yb2, W3 + 8, 'arithmetic_calculator.py', ['safe arithmetic (ast)', 
                                   'result names its source'], 'tool', mono_title=True)
 box(X4, yb2, W4 + 15, 'exact calculators', ['counter_calculator.py', 'kpi_calculator.py', 'band_calculator.py',
                                             'each importable alone'], 'tool')
-box(X7, yb2, 170, 'flow_executor.py', ['steps of a flow file', 'run the steps in code'], 'notyet', h=64, mono_title=True, title_size=12)
+box(X7, yb2, 170, 'flow_executor.py', ['with flow_decisions.py: a flow', 'phase by phase, when asked'], 'tool', h=64, mono_title=True, title_size=12)
 box(X7, yb2 + 70, 170, 'capacity_calculator.py', ['planning calculator'], 'notyet', h=48, mono_title=True, title_size=12)
 X8, W8 = 1945, 240
 box(X8, yb1, W8, 'pipeline_inputs.py', ['plug-in point of a copy: what the', 'program that runs the pipeline', 'supplies: model client (chat),', 'facts (caller_facts.py),', 'search (Retriever)'],
@@ -182,7 +182,7 @@ s3 = box(X3, ys, W3, '3 Compute (exact)', ['computed_facts.compute, before', 'th
                                            '+ chart interval (20 s, 300 s,', '1,800 s, 7,200 s, 1 day)',
                                            '+ vCPUs: % of one vCPU and', '% per vCPU, with source',
                                            'reading_plan.coverage: weak', 'when no flow and no named file',
-                                           'to build: flow path, band', 'verdict, capacity plan'], 'stage')
+                                           'to build: band verdict,', 'capacity plan'], 'stage')
 s4 = box(X4, ys, W4, '4 Ask? (kind chat)', ['allowed when the case has', 'a missing fact or a premise,',
                                             'or a premise term row hits', 'yes: prompt chat, model', 'may reply CLARIFY:',
                                             'no: prompt chat_final', 'choice, open: never ask'], 'stage')
@@ -302,7 +302,7 @@ notes = [
     'Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement between samples comes from the reasoning, because every sample used the same search.',
     'The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.',
     'Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.',
-    'Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring them into the answer is still open work.',
+    'Dashed grey: capacity_calculator.py (planning calculator) is built and unit-tested; wiring it into the answer is still open work.',
     'Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.',
 ]
 for n, s in enumerate(notes):

@@ -19,6 +19,7 @@ Tables:
   objects, relations   object model (ai-knowledge/catalog/objects.yaml)
 """
 import json
+import operator
 import os
 import re
 import sqlite3
@@ -27,6 +28,7 @@ from collections import deque
 
 import yaml
 
+import arithmetic_calculator
 from knowledge_loader import ROOT, KNOWLEDGE_DIR
 
 CATALOG_DIR = os.path.join(ROOT, KNOWLEDGE_DIR, 'catalog')
@@ -99,7 +101,7 @@ class Catalog:
                                 same_name TEXT, same_meaning TEXT, status TEXT);
           CREATE TABLE objects (type TEXT, role TEXT, layer TEXT, supplies TEXT, charts INT, note TEXT, kb TEXT);
           CREATE TABLE relations (src TEXT, dst TEXT, kind TEXT, cardinality TEXT);
-          CREATE TABLE limits (object TEXT, metric TEXT, grp TEXT, direction TEXT, m5 TEXT, s20 TEXT, s2 TEXT, excluded INT, src TEXT, section TEXT);
+          CREATE TABLE limits (object TEXT, metric TEXT, grp TEXT, direction TEXT, m5 TEXT, s20 TEXT, s2 TEXT, excluded INT, src TEXT, section TEXT, key TEXT);
           CREATE TABLE formulas (formula TEXT, source TEXT);
           CREATE TABLE symptoms (id TEXT, object TEXT, layer TEXT, metric TEXT, interval TEXT, operator TEXT, value REAL, unit TEXT,
                                  role TEXT, source TEXT, kb TEXT, test TEXT);
@@ -161,9 +163,9 @@ class Catalog:
         # Five limits per scored line, the one place: no knowledge file repeats them. One format in three files.
         for data, section in ((perf, 'kpi'), (cap, 'model'), (cap, 'score'), (risk, 'model'), (risk, 'score')):
             for lv in data.get(section) or []:
-                c.execute('INSERT INTO limits VALUES (?,?,?,?,?,?,?,?,?,?)', (lv['object'], lv['metric'], lv.get('group'), lv['direction'],
+                c.execute('INSERT INTO limits VALUES (?,?,?,?,?,?,?,?,?,?,?)', (lv['object'], lv['metric'], lv.get('group'), lv['direction'],
                           *(None if lv.get(k) is None else '/'.join(str(x) for x in lv[k]) for k in ('5m', '20s', '2s')),
-                          int(bool(lv.get('excluded_when_green'))), lv['kb'], section))
+                          int(bool(lv.get('excluded_when_green'))), lv['kb'], section, lv.get('key')))
         for d in self.docs.values():
             if d.meta.get('retriever_guide') != 'metric-meaning' or '/tools/' in d.id:  # metric files, KPIs and models
                 continue
@@ -260,6 +262,34 @@ class Catalog:
                 if r[col]:
                     return {'metric': r['metric'], 'object': r['object'], 'limits': [float(x) for x in r[col].split('/')],
                             'interval': iv, 'excluded_when_green': bool(r['excluded']), 'kb': r['src']}
+        return None
+
+    def step_test(self, test):
+        """The catalog row that the `test` of a flow step names: the id of a flow row, or <object>/<key> of a KPI line. Returns
+        {'metric', 'key', 'object', 'unit', 'limit' (its words), 'holds'}; holds(value) gives (True when the value is past the limit, the words for it).
+        None when the step has no row, and for a row of another use: a score change compares a whole series, not one value."""
+        if not isinstance(test, str):
+            return None
+        for r in self._q("SELECT * FROM thresholds WHERE use = 'flow' AND id = ?", (test,)):
+            passed = OPERATORS.get(r['operator'])
+            if not passed or not r['unit']:
+                return None
+            compare, word = passed
+            return {'metric': r['metric'], 'key': None, 'object': r['object'], 'unit': r['unit'], 'limit': f"{r['operator']} {r['value']:g} {r['unit']}",
+                    'holds': lambda v: (compare(v, r['value']), word if compare(v, r['value']) else f'not {word}')}
+        obj, _, key = test.partition('/')
+        for r in self._q("SELECT * FROM limits WHERE object = ? AND key = ? AND section != 'score'", (obj, key)):
+            unit = re.search(r'\(([^()]*)\)\s*$', r['metric'])
+            cells = r['s20'] or r['m5'] or r['s2']   # the same order as kpi_limits
+            if not unit or not cells:
+                return None
+            limits = [float(x) for x in cells.split('/')]
+
+            def holds(v):
+                band = arithmetic_calculator.part_score(v, limits)[1]
+                return band != 'green', band
+            return {'metric': r['metric'], 'key': r['key'], 'object': r['object'], 'unit': unit.group(1), 'holds': holds,
+                    'limit': f"green {'above' if r['direction'] == 'below' else 'below' if limits[1] else 'only at'} {limits[1]:g} {unit.group(1)}"}
         return None
 
     def score_line(self, name):
@@ -447,6 +477,11 @@ def _use_label(r):
     """What the number is for, first in every line: a KPI level, an alert and a capacity rule for one metric differ."""
     extra = r['class'] or r['criticality'] or (f"step {r['step']}" if r.get('step') else None)
     return USE_LABELS.get(r['use'], r['use']) + (f', {extra}' if extra else '')
+
+
+# The test of a flow row: the comparison, and the words for a value that passes it.
+OPERATORS = {'>': (operator.gt, 'above its limit'), '>=': (operator.ge, 'at or above its limit'),
+             '<': (operator.lt, 'below its limit'), '<=': (operator.le, 'at or below its limit')}
 
 
 def _bare(name):

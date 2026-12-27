@@ -7,10 +7,10 @@ limit is abandoned: its next stage raises Abandoned, so the thread ends without 
 import threading
 import time
 
-STAGES = ('topic', 'shape', 'understand', 'plan', 'compute', 'write', 'check', 'rewrite')
+STAGES = ('topic', 'shape', 'understand', 'plan', 'compute', 'steps', 'write', 'check', 'rewrite')
 # The stage that runs after a pipeline step finished (step() below names the step).
 AFTER = {'understand': 'plan', 'plan': 'compute', 'compute': 'write', 'coverage': 'write', 'ask': 'write', 'shape': 'write',
-         'answer': 'check'}
+         'flow_executor': 'write', 'answer': 'check'}
 _local = threading.local()
 
 
@@ -24,18 +24,24 @@ class Progress:
         self.lock = threading.Lock()
         self.started = self.updated = self._since = clock()
         self.stage = None
+        self.phase = None   # while the steps of a flow are decided: {'number', 'of', 'name'} of the phase that runs (R-E2-096)
         self.seconds = {}
         self.calls = self.prompt_tokens = self.completion_tokens = 0
         self.abandoned = False
 
-    def enter(self, stage):
+    def enter(self, stage, phase=None):
         if self.abandoned:
             raise Abandoned()
         with self.lock:
             now = self.clock()
             if self.stage:
                 self.seconds[self.stage] = self.seconds.get(self.stage, 0) + now - self._since
-            self.stage, self._since, self.updated = stage, now, now
+            self.stage, self.phase, self._since, self.updated = stage, phase, now, now
+
+    def now(self):
+        """(stage, phase) of one moment: the phase always belongs to the stage beside it."""
+        with self.lock:
+            return self.stage, self.phase
 
     def touch(self):
         self.updated = self.clock()
@@ -86,6 +92,13 @@ def note(step):
     p = current()
     if p is not None and step in AFTER:
         p.enter(AFTER[step])
+
+
+def flow_phase(number, of, name):
+    """Called before each phase of a flow (flow_decisions.run), so the user reads which one runs."""
+    p = current()
+    if p is not None:
+        p.enter('steps', {'number': number, 'of': of, 'name': name})
 
 
 class use:

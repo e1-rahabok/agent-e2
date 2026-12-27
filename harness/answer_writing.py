@@ -29,10 +29,10 @@ def reads_flow(docs, tiers):
     return any(t == 'flow' and i in docs and docs[i].meta.get('retriever_guide') == 'troubleshooting' for i, t in tiers.items())
 
 
-def _told(msgs):
-    """True when the messages hold the order to write the steps."""
+def _told(msgs, order=answer_prompts.FLOW_STEPS):
+    """True when the messages hold the order to write the steps, or another order."""
     parts = [p.get('text', '') for m in msgs for p in ([{'text': m['content']}] if isinstance(m['content'], str) else m['content'])]
-    return any(answer_prompts.FLOW_STEPS in p for p in parts)
+    return any(order in p for p in parts)
 
 
 def _without_order(msgs):
@@ -48,6 +48,14 @@ def _holds_work(text):
                 or len(re.findall('</steps>', text, re.I)) > len(re.findall('<steps>', text, re.I)))
 
 
+DECIDED_LINE = re.compile(r'^[^\S\n]*(?:[-*]\s*)?\[(?:phase \d+|\d+(?:\.\d+)+)\][^\n]*(?:\n|$)|^[^\n]*Decided steps of the flow[^\n]*(?:\n|$)', re.M)   # "[2.1] Load: known; 3 ms"
+
+
+def without_decisions(text):
+    """The reply without lines copied from the list of decided steps (flow_decisions.lines): the reader sees no step work (R-E2-096)."""
+    return DECIDED_LINE.sub('', text).strip()
+
+
 def without_steps(res, trace, msgs, first=True):
     """The reply without the model's work on the steps of a flow (R-E2-085); the trace keeps the work. msgs: the messages of the
     call. Without the order in them the reply stays as it is, so a <steps> of the user's own text stays too. Only a well-formed
@@ -55,6 +63,8 @@ def without_steps(res, trace, msgs, first=True):
     holds for a first reply with no block, except a clarifying question to the user. In the follow-up turn (first=False) many
     good answers have no block, so they stay."""
     text = res.get('content') or ''
+    if _told(msgs, answer_prompts.FLOW_DECIDED) and DECIDED_LINE.search(text):
+        return {**res, 'content': without_decisions(text)}
     if not text.strip() or not _told(msgs):
         return res
     block = STEPS_BLOCK.match(text)
@@ -79,8 +89,9 @@ def history_msgs(history):
     return out
 
 
-def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, case, reading, computed, cover, history, shape, tiers=None):
+def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, case, reading, computed, cover, history, shape, tiers=None, decided=''):
     """The messages of the answer, from what stages 1 to 4 made. p: the prompts of the answer kind (answer_prompts.PROMPTS[kind]).
+    decided: the decided steps of the flow, when code ran them (flow_decisions.block); the order to write the steps then stays out.
     Returns (messages, the shape of an open answer or None, the answer format line)."""
     shape = shape() if callable(shape) else shape   # the service reads the shape beside stage 1 and hands over what it will have by now
     system, fmt = p['kb'], p['format']
@@ -90,8 +101,8 @@ def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, ca
         system = system.replace(answer_shape.OPEN_FORMAT, answer_shape.FORMATS[shape])
         answer_progress.step(trace, 'shape', '', shape)
     system += answer_prompts.ANSWER_RULES + (answer_prompts.OPEN_SHAPE if kind != 'choice' else '')
-    by_step = kind != 'choice' and cfg.get('flow_steps', True) and reads_flow(retriever.docs, tiers or {})
-    steps = answer_prompts.FLOW_STEPS if by_step else ''
+    by_step = kind != 'choice' and not decided and cfg.get('flow_steps', True) and reads_flow(retriever.docs, tiers or {})
+    steps = answer_prompts.FLOW_DECIDED if decided else answer_prompts.FLOW_STEPS if by_step else ''
     system += steps
     if kind != 'choice' and cfg.get('term_map', True) and user_terms.label_hits(asked, case):
         system += user_terms.LABEL_ORDER   # the teaching order of a product label, inside the answer shape (Q-E2-208)
@@ -105,6 +116,7 @@ def prepare_messages(question, asked, images, cfg, trace, retriever, kind, p, ca
     shown = {k: v for k, v in case.items() if v}
     text = (f'Case (how the question was read):\n{json.dumps(shown, ensure_ascii=False)}\n\n'
             + (f'{computed}\n\n' if computed else '')
+            + (f'{decided}\n\n' if decided else '')
             + ('Coverage: the question names nothing the knowledge base holds; if the text below does not settle it, '
                'say the question is outside the knowledge base.\n\n' if cover == 'weak' else '')
             + f'Knowledge base:\n{reading}'

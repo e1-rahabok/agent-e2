@@ -7,8 +7,7 @@ The markdown file is the single source. Three step formats are read:
   - a '## Checks, in order' section with numbered lines (1. 2. 3. ...), continuation lines kept with their step;
   - '## Step a: <title>' sections (one step per section).
 A step that names another step ('step 4', '→ step 2.2.1') gets that step number in 'refers_to'. A number has any length (R-E2-083).
-Today read by lint (every flow parses) and the unit tests; the agent reads flow files whole (tier 1 of reading_plan.py) and
-will call this module when flow steps become executable (Q-E2-166, harness/AGENT.md, section 4.3).
+Read by lint (every flow parses) and by flow_decisions.py, which runs a flow phase by phase for a request that asks for it (R-E2-096).
 """
 import functools
 import re

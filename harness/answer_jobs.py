@@ -123,9 +123,11 @@ class JobStore:
             out = {'job': job.id, 'state': job.state, 'stage': None, 'updated_at': iso(job.updated),
                    'elapsed_s': round((job.finished or now) - job.created, 1)}
             if job.progress is not None:
-                out['stage'] = job.progress.stage
+                out['stage'], phase = job.progress.now()
                 if job.state == 'running':
                     out['updated_at'] = iso(max(job.updated, job.progress.updated))
+                    if phase:
+                        out['phase'] = phase
             if job.state == 'done':
                 out['result'] = job.result
             if job.state == 'failed':
