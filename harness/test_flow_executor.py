@@ -1,11 +1,20 @@
 """Tests of the flow executor (flow_executor.py). Run: python3 -m unittest harness/test_flow_executor.py (from the repository root)."""
+import json
 import os
+import re
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
+import answer_modes  # noqa: E402
+import answer_progress  # noqa: E402
+import answer_prompts  # noqa: E402
+import flow_decisions  # noqa: E402
 import flow_executor  # noqa: E402
-from test_support import DOCS  # noqa: E402
+import knowledge_loader  # noqa: E402
+from knowledge_search import Retriever  # noqa: E402
+from model_client import MockClient  # noqa: E402
+from test_support import CAT, CHUNKS, DOCS  # noqa: E402
 
 
 class FlowTest(unittest.TestCase):
@@ -115,3 +124,266 @@ class FlowTest(unittest.TestCase):
 
     def test_unknown(self):
         self.assertIn('flows', flow_executor.run(DOCS, 'vsphere/technology/cpu/metrics/virtual-motherboard/ready'))
+
+
+VM_CPU = 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow'
+DATASTORE = next(i for i in DOCS if i.endswith('/datastore-slow'))
+KERNEL, DEVICE = 'flow-esxi-disk-kernel-latency', 'flow-esxi-disk-device-latency'   # above 0.5 ms, above 5 ms
+
+
+class ByStep(MockClient):
+    """A model that gives the line of each number it is asked for (phase lines too), and `answer` to every other request. `lines`:
+    {number: 'yes | reading | flow'}. asked: the numbers of each phase call. sent: its text. written: the messages of the answers."""
+
+    def __init__(self, lines, case=None, answer='Check the queue.'):
+        super().__init__()
+        self.lines, self.case, self.answer, self.asked, self.sent, self.written = lines, case, answer, [], [], []
+
+    def chat(self, model, messages, **kw):
+        reply = {'tool_calls': [], 'finish_reason': 'stop', 'prompt_tokens': 1, 'completion_tokens': 1, 'latency': 0}
+        if messages[0]['content'] == flow_decisions.DECIDE:
+            text = messages[1]['content']
+            numbers = text.rsplit('Write the lines of: ', 1)[1].rstrip('.').split(', ')
+            self.asked.append(numbers)
+            self.sent.append(text)
+            return {**reply, 'content': '\n'.join(f'{n} | {self.lines.get(n, "yes | - | -")}' for n in numbers)}
+        if kw.get('deterministic'):
+            return {**reply, 'content': json.dumps(self.case or {})}
+        self.written.append(messages)
+        return {**reply, 'content': self.answer}
+
+
+def made(text, steps=None):
+    return knowledge_loader.Doc('x.md', {'id': 'x/made-up-slow', 'retriever_guide': 'troubleshooting', **({'steps': steps} if steps else {})},
+                                f'# Made up slow\n\n## Checks\n{text}')
+
+
+def metric(name, value, unit='ms', object=None):
+    return {'name': name, 'value': value, 'unit': unit, 'object': object}
+
+
+class FlowRunTest(unittest.TestCase):
+    """R-E2-096: code goes through the phases, with a fake model (T-E2-096a)."""
+    THREE = ('### 1. Problem\n\n1.1 Load (HostSystem).\n   - Read the load.\n\n1.2 Queue (HostSystem).\n   - Read the queue.\n\n'
+             '### 2. Cause\nDo this phase only when Load is high. Do all the steps.\n\n2.1 Limit (HostSystem).\n   - Read the limit.\n\n'
+             '2.1.1 Share (HostSystem).\n   - Do this step only when Limit is not high.\n\n2.2 Size (HostSystem).\n   - Read the size.\n\n'
+             '### 3. Rest\nDo this phase only when Queue is high.\n\n3.1 Log (HostSystem).\n   - Read the log.\n')
+
+    def go(self, doc, lines=None, metrics=(), docs=None):
+        """(the client, {step: its row}, {phase: its state}, the whole output)."""
+        cli, trace = ByStep(lines or {}), []
+        case = {'metrics': list(metrics)}
+        out = flow_decisions.run(cli, 'mock', doc, 'Why is it slow?', case, json.dumps(case), Retriever(DOCS, CHUNKS), docs or DOCS, CAT, trace, {})
+        self.assertEqual([s['action'] for s in trace], ['flow_phase'] * len(cli.asked) + ['flow_executor'])
+        self.assertEqual(trace[-1]['output'], out)
+        return cli, {r['step']: r for r in out['steps']}, {p['phase']: (p['state'], p['by']) for p in out['phases']}, out
+
+    def test_every_dotted_flow_can_run(self):
+        flows = [d for i, d in DOCS.items() if flow_decisions.flow_for(DOCS, {i: 'flow'})]
+        self.assertGreaterEqual(len(flows), 24)
+        self.assertGreater(sum(not d.meta.get('steps') for d in flows), 0)
+        for d in flows:
+            titles = {k: flow_decisions.title_of(t) for k, t in flow_executor.steps_of(d)}
+            self.assertEqual(len(set(titles.values())), len(titles), d.id)
+            for number, _, text in flow_executor.phases_of(d):   # each condition names the step that it reads
+                condition = flow_decisions.condition_of(text)
+                self.assertEqual(bool(condition), 'Do this phase only' in text, d.id)
+                self.assertTrue(not condition or flow_decisions.steps_read(condition, titles), (d.id, number))
+
+    def test_the_phases_run_in_order_in_one_call_each(self):
+        cli, rows, phases, _ = self.go(made(self.THREE), {'1.1': 'yes | high: 90% | -', '1.2': 'yes | high | -', 'phase 2': 'yes | - | -', 'phase 3': 'yes | - | -', '2.1': 'yes | low | -'})
+        self.assertEqual(cli.asked, [['1.1', '1.2', 'phase 2', 'phase 3'], ['2.1', '2.1.1', '2.2'], ['3.1']])
+        self.assertEqual({p: s for p, (s, _) in phases.items()}, {'1': 'runs', '2': 'runs', '3': 'runs'})
+        self.assertIn('Do this phase only when Load is high.', cli.sent[1])   # each call carries the condition of its own phase
+        self.assertIn('[1.1] Load: known; high: 90%', cli.sent[1])
+        self.assertEqual({r['by'] for r in rows.values()}, {'model'})
+
+    def test_a_skipped_phase_leaves_out_its_steps(self):
+        cli, rows, phases, _ = self.go(made(self.THREE), {'1.1': 'yes | low | -', '1.2': 'yes | high | -', 'phase 2': 'no | - | -', 'phase 3': 'yes | - | -'})
+        self.assertEqual(cli.asked, [['1.1', '1.2', 'phase 2', 'phase 3'], ['3.1']])
+        self.assertEqual([rows[k]['state'] for k in ('2.1', '2.1.1', '2.2', '3.1')], ['left out'] * 3 + ['to read'])
+        self.assertEqual(phases['2'], ('left out', 'model'))
+
+    def test_vm_cpu_slow_decides_phase_3_in_the_call_of_phase_1(self):
+        cli, rows, phases, _ = self.go(DOCS[VM_CPU], {'1.2': 'yes | Other Wait 20% is above its row | -', 'phase 2': 'no | - | -', 'phase 3': 'yes | - | -'})
+        self.assertEqual(cli.asked, [['1.1', '1.2', 'phase 2', 'phase 3'], ['3.1', '3.1.1', '3.2', '3.3']])
+        self.assertEqual((phases['2'][0], phases['3'][0], rows['2.2.1']['state']), ('left out', 'runs', 'left out'))
+
+    def test_the_last_call_that_ran_decides_a_condition_that_reads_a_skipped_phase(self):
+        flow = DOCS['vsphere/technology/cpu/troubleshooting/esxi-cpu-slow']   # phase 3 reads a step of phase 2, or Host speed of phase 1
+        said = {'1.1': 'yes | none waits | -', '1.2': 'yes | far below the base frequency | -', 'phase 2': 'no | - | -', 'phase 3': 'yes | - | -'}
+        cli, _, phases, _ = self.go(flow, said)
+        self.assertIn('phase 3', cli.asked[0])
+        self.assertEqual([phases[p][0] for p in '1234'], ['runs', 'left out', 'runs', 'left out'])
+        cli, _, phases, _ = self.go(flow, {**said, 'phase 2': 'yes | - | -', '2.1': 'yes | high | -'})
+        self.assertIn('phase 3', cli.asked[1])   # the phase ran, so its call asks again
+
+    def test_code_decides_a_step_and_the_conditions_that_read_it(self):
+        text = self.THREE.replace('Load', 'Kernel latency (KAVG)').replace('Queue', 'Device latency (DAVG)').replace('1.1 K', '1.1 K')
+        text = text.replace('when Kernel latency (KAVG) is high', 'when Kernel latency is high').replace('when Device latency (DAVG) is', 'when Device latency is')
+        doc = made(text, [{'step': '1.1', 'kind': 'metric', 'test': KERNEL}, {'step': '1.2', 'kind': 'metric', 'test': DEVICE}])
+        cli, rows, phases, _ = self.go(doc, {}, [metric('KAVG', 3), metric('DAVG', 2)])
+        self.assertEqual(cli.asked, [['2.1', '2.1.1', '2.2']])   # no call for phase 1, none for a condition, none for phase 3
+        self.assertEqual((phases['2'], phases['3']), (('runs', 'code'), ('left out', 'code')))
+        self.assertEqual((rows['1.1']['by'], rows['1.1']['value'], rows['1.1']['result']), ('code', '3 ms', '3 ms: above its limit'))
+        self.assertEqual(rows['1.2']['result'], '2 ms: not above its limit')
+
+    def test_words_of_a_condition_that_code_reads(self):
+        titles = {'1.1': 'Kernel latency (KAVG)', '1.2': 'Load and queue'}
+        for words, past, within in (('Kernel latency is high', 'yes', 'no'), ('Kernel latency (step 1.1) is not green', 'yes', 'no'),
+                                    ('Kernel latency is not above its row', 'no', 'yes'), ('Kernel latency is green', 'no', 'yes'),
+                                    ('Kernel latency shows errors or drops', 'yes', 'no'), ('step 1.1 shows no wait', 'no', 'yes')):
+            self.assertEqual([flow_decisions.by_results(words, ['1.1'], titles, {'1.1': h}) for h in (True, False)], [past, within], words)
+        for words, want in (('Kernel latency is high, or when Load and queue is high', 'yes'), ('Kernel latency is high and Load and queue is high', 'no')):
+            self.assertEqual(flow_decisions.by_results(words, ['1.1', '1.2'], titles, {'1.1': True, '1.2': False}), want, words)
+
+    def test_a_follow_up_goes_with_its_parent(self):
+        flow = ('### 1. Problem\n\n1.1 Kernel latency (KAVG) (HostSystem).\n   - Read it.\n\n1.1.1 Queue depth (HostSystem).\n'
+                '   - Do this step only when Kernel latency is high.\n\n1.2 Paths (HostSystem).\n   - Read them.\n')
+        cli, rows, _, _ = self.go(made(flow), {'1.1': 'yes | low | -', '1.1.1': 'no | - | -'})   # the model decides the parent
+        self.assertEqual((cli.asked, rows['1.1.1']['state']), ([['1.1', '1.1.1', '1.2']], 'left out'))
+        doc = made(flow, [{'step': '1.1', 'kind': 'metric', 'test': KERNEL}])   # code decides the parent
+        cli, rows, _, _ = self.go(doc, {}, [metric('kernel latency', 0.2)])
+        self.assertEqual((cli.asked, rows['1.1.1']['state'], rows['1.1.1']['by']), ([['1.2']], 'left out', 'code'))
+        self.assertIn('decided: 0.2 ms: not above its limit', cli.sent[0])
+        self.assertEqual(self.go(doc, {}, [metric('kernel latency', 3)])[0].asked, [['1.1.1', '1.2']])
+
+    def test_a_step_under_a_left_out_step_is_left_out(self):
+        _, rows, _, _ = self.go(made('### 1. Problem\n\n1.1 Load.\n   - Read.\n\n1.1.1 Share.\n   - Do this step only when Load is high.\n\n'
+                                     '1.1.1.1 Pool.\n   - Do this step only when Share is low.\n'), {'1.1': 'yes | low | -', '1.1.1': 'no | - | -', '1.1.1.1': 'yes | low | -'})
+        self.assertEqual((rows['1.1.1.1']['state'], rows['1.1.1.1']['by']), ('left out', 'code'))
+
+    def test_a_reply_without_a_line_leaves_the_step_open(self):
+        self.assertEqual(flow_decisions.parse('**2.1** | yes | busy | -\nI think 2.2 is fine\n- 2.3 | no | - | -\nPhase 3 | unknown'),
+                         {'2.1': ('yes', 'busy', ''), '2.3': ('no', '', ''), 'phase 3': ('unknown', '', '')})
+        self.assertEqual(flow_decisions._state(None, flow_decisions.KNOWN)[0], 'open')
+
+
+class FlowReadingTest(unittest.TestCase):
+    """The readings that the user gave, those that are missing, and the hand-offs (T-E2-096b)."""
+    go = FlowRunTest.go
+    THREE = FlowRunTest.THREE
+
+    def asked(self, doc, out):
+        return flow_decisions.question_for(doc, out, DOCS)
+
+    def test_a_given_reading_is_not_asked_for_again(self):
+        flow = DOCS[DATASTORE]
+        for k, d in (('KAVG', 'DAVG'), ('kernel latency KAVG', 'DAVG'), ('Kernel latency', 'Device latency'), ('esxtop KAVG', 'host device latency')):
+            cli, rows, _, out = self.go(flow, {}, [metric(k, 3), metric(d, 2)])
+            self.assertEqual((rows['2.1']['value'], rows['2.3']['value']), ('3 ms', '2 ms'), k)
+            self.assertIsNone(self.asked(flow, out))
+            self.assertFalse({'2.1', '2.3'} & {n for call in cli.asked for n in call})
+        _, rows, _, _ = self.go(flow, {}, [metric('KAVG', 3000, 'us')])   # the words of the user stay, the comparison converts
+        self.assertEqual(rows['2.1']['result'], '3000 us: above its limit')
+
+    def test_a_value_that_code_cannot_compare_goes_to_the_model(self):
+        for unit in ('', None, 'IOPS'):
+            cli, rows, _, _ = self.go(DOCS[DATASTORE], {'2.1': 'yes | KAVG 3 is high | -'}, [metric('KAVG', 3, unit)])
+            self.assertTrue(any('2.1' in call for call in cli.asked), unit)
+            self.assertEqual((rows['2.1']['by'], rows['2.1']['value']), ('model', 'KAVG 3 is high'))
+
+    def test_the_latency_of_another_object_is_not_taken(self):
+        _, rows, _, _ = self.go(DOCS[DATASTORE], {}, [metric('Guest OS disk latency', 40, object='Guest OS')])
+        self.assertEqual(rows['2.8']['state'], 'to read')
+
+    def test_one_missing_reading_that_decides_a_branch_is_asked_once(self):
+        flow = DOCS[DATASTORE]
+        ask = self.asked(flow, self.go(flow, {}, [metric('KAVG', 3)])[3])
+        self.assertTrue(ask.startswith('CLARIFY:\n1. What does Device latency (DAVG) show'), ask)
+        self.assertNotIn('KAVG', ask)
+
+    def test_a_question_with_no_reading_gets_both_branches(self):
+        flow = DOCS[DATASTORE]
+        _, rows, _, out = self.go(flow)
+        self.assertIsNone(self.asked(flow, out))
+        self.assertEqual(rows['2.1']['state'], 'to read')
+        self.assertIn('[2.1] Kernel latency (KAVG): to read; the question does not give this reading', flow_decisions.block(flow, out))
+
+    def test_a_later_phase_runs_and_a_condition_on_the_missing_step_is_unknown(self):
+        cli, rows, phases, out = self.go(made(self.THREE), {'1.2': 'yes | high | -', 'phase 2': 'unknown | - | -', 'phase 3': 'yes | - | -'})
+        self.assertEqual((phases['2'][0], phases['3'][0], rows['2.1']['state'], rows['3.1']['state']), ('open', 'runs', 'open', 'to read'))
+        self.assertEqual(len(cli.asked), 2)
+        self.assertIn('[phase 2] Cause: open; its condition: Load is high', flow_decisions.block(made(self.THREE), out))
+
+    def test_a_guess_on_a_missing_reading_does_not_open_a_phase(self):
+        _, _, phases, _ = self.go(made(self.THREE), {'phase 2': 'yes | - | -', 'phase 3': 'no | - | -'})
+        self.assertEqual((phases['2'][0], phases['3'][0]), ('open', 'open'))
+
+    def test_a_hand_off_is_named_and_not_opened(self):
+        cli, rows, _, out = self.go(DOCS[VM_CPU], {'1.1': 'yes | Usage far below Run | esxi-cpu-slow', '1.2': 'yes | green | x/not-a-flow', 'phase 2': 'no | - | -', 'phase 3': 'no | - | -'})
+        self.assertEqual(rows['1.1']['next_flow'], 'vsphere/technology/cpu/troubleshooting/esxi-cpu-slow')
+        self.assertIsNone(rows['1.2']['next_flow'])   # only a flow that the step names
+        self.assertEqual(len(cli.asked), 1)
+        self.assertIn('next flow: `vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`', flow_decisions.block(DOCS[VM_CPU], out))
+
+    def test_a_series_row_is_left_to_the_model(self):
+        self.assertIsNone(CAT.step_test('change-vm-performance'))
+        self.assertIsNone(CAT.step_test({'compare': 'the other hosts'}))
+        doc = made('### 1. Problem\n\n1.1 VM Performance (%) (VirtualMachine).\n   - Read the change.\n', [{'step': '1.1', 'kind': 'metric', 'test': 'change-vm-performance'}])
+        cli, rows, _, _ = self.go(doc, {'1.1': 'yes | 60% | -'}, [metric('VM Performance', 60, '%')])
+        self.assertEqual((cli.asked, rows['1.1']['by']), ([['1.1']], 'model'))
+
+
+class FlowAnswerTest(unittest.TestCase):
+    """The executor in the pipeline, and its switch (T-E2-096b, T-E2-096c)."""
+    CFG = {'temperature': 0.2, 'max_tokens': 100, 'search_k': 4, 'context_tokens': 6000, 'plan_section_tokens': 400, 'plan_derive_n': 8,
+           'gap_followup': False, 'flow_steps': True, 'flow_executor': True}
+    SLOW = 'My datastore is slow. KAVG is 3 ms. What do I check next?'
+
+    def answer(self, metrics=(('KAVG', 3),), kind='open', question=SLOW, answer='Check the queue.', **cfg):
+        case = {'kind': 'troubleshooting', 'objects': ['datastore'], 'metrics': [metric(n, v) for n, v in metrics]}
+        cli = ByStep({}, case, answer)
+        res, _, trace = answer_modes.answer('agent-e2', cli, 'mock', question, [], dict(self.CFG, **cfg), Retriever(DOCS, CHUNKS), kind=kind)
+        return res['content'], cli, trace
+
+    @staticmethod
+    def orders(cli):
+        text = json.dumps(cli.written)
+        return [json.dumps(o)[1:-1] in text for o in (answer_prompts.FLOW_STEPS, answer_prompts.FLOW_DECIDED)] + ['Decided steps of the flow' in text]
+
+    def test_one_question_in_a_conversation_and_both_branches_in_a_single_answer(self):
+        text, cli, _ = self.answer(kind='chat')
+        self.assertTrue(text.startswith('CLARIFY:\n1. What does Device latency (DAVG) show'), text)
+        self.assertEqual(cli.written, [])
+        for kind in ('open', 'chat_final'):   # after the reply of the user it never asks again
+            text, cli, _ = self.answer(kind=kind)
+            self.assertEqual((text, self.orders(cli)), ('Check the queue.', [False, True, True]))
+            self.assertIn('[2.3] Device latency (DAVG): to read', cli.written[0][-1]['content'])
+
+    def test_the_calls_are_the_phases_with_a_model_step_and_the_answer(self):
+        _, cli, trace = self.answer()
+        self.assertEqual((len(cli.asked), len(cli.written)), (4, 1))
+        steps = next(s for s in trace if s['action'] == 'flow_executor')['output']['steps']
+        self.assertEqual({s['by'] for s in steps}, {'code', 'model'})
+        self.assertTrue(all({'step', 'by', 'value', 'result'} <= set(s) for s in steps))
+
+    def test_the_user_reads_which_phase_runs(self):
+        seen, chat, progress = [], ByStep.chat, answer_progress.Progress()
+
+        def record(cli, model, messages, **kw):
+            seen.append((progress.stage, progress.phase))
+            return chat(cli, model, messages, **kw)
+        ByStep.chat = record
+        self.addCleanup(setattr, ByStep, 'chat', chat)
+        with answer_progress.use(progress):
+            self.answer()
+        self.assertIn(('steps', {'number': 2, 'of': 4, 'name': 'Problem'}), seen)
+        self.assertEqual([p['number'] for s, p in seen if s == 'steps'], [1, 2, 3, 4])
+        self.assertEqual(seen[-1], ('write', None))
+
+    def test_the_reader_sees_no_step_work(self):
+        text, _, _ = self.answer(answer='Decided steps of the flow Datastore slow:\n[2.1] Kernel latency (KAVG): known; 3 ms\nCheck the queue.')
+        self.assertEqual(text, 'Check the queue.')
+
+    def test_switched_off_leaves_the_instruction_in_force(self):
+        _, cli, trace = self.answer(flow_executor=False, answer='<steps>\n1.1; do\n</steps>\nCheck the queue.')
+        self.assertEqual((cli.asked, self.orders(cli)), ([], [True, False, False]))
+        self.assertFalse([s for s in trace if s['action'] in ('flow_phase', 'flow_executor')])
+        _, without, _ = self.answer(answer='<steps>\n1.1; do\n</steps>\nCheck the queue.', flow_executor=None)
+        self.assertEqual(cli.written, without.written)
+
+    def test_letters_do_not_change(self):
+        q = self.SLOW + '\n\nA. The queue.\nB. Nothing.'
+        on, off = (self.answer(kind='choice', question=q, answer='ANSWER: A\nREASON: x', flow_executor=f)[1] for f in (True, False))
+        self.assertEqual((on.asked, on.written), ([], off.written))

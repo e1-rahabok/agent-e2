@@ -29,9 +29,10 @@ section The service). The answer is the shipped pipeline, `answer_modes.converse
     type and size only). elapsed_s, stage_seconds and usage: the time and the model use of this answer.
     With "async": true the call answers HTTP 202 {"job": "<id>", "state": "queued"} at once, and the answer is a job:
     GET /v1/jobs/<id> -> 200 {"job", "state": "queued" | "running" | "done" | "failed", "stage": null | "topic" | "shape" |
-            "understand" | "plan" | "compute" | "write" | "check" | "rewrite", "elapsed_s": n, "updated_at": "<ISO time>",
+            "understand" | "plan" | "compute" | "steps" | "write" | "check" | "rewrite", "elapsed_s": n, "updated_at": "<ISO time>",
             "result": {the /v1/answer reply} (when done), "error": {"reason": "model_error" | "time_limit" | "internal_error",
             "message": "..."} (when failed)}
+    phase: only in the stage "steps", the phase of the troubleshooting flow that runs: {"number": 2, "of": 4, "name": "Cause"}.
     updated_at moves at least every 10 seconds while the job is queued or running. A job ends after 10 minutes with time_limit.
     A finished or failed job can be read for 15 minutes, then 404; a restart of the service loses its jobs. At most 4 jobs run
     at once and 20 wait; one more is refused with 429 and Retry-After. A call without "async" returns the answer in one reply.

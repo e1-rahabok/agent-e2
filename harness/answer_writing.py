@@ -48,7 +48,7 @@ def _holds_work(text):
                 or len(re.findall('</steps>', text, re.I)) > len(re.findall('<steps>', text, re.I)))
 
 
-DECIDED_LINE = re.compile(r'^[^\S\n]*(?:[-*]\s*)?\[\d+(?:\.\d+)+\][^\n]*(?:\n|$)|^[^\n]*Decided steps of the flow[^\n]*(?:\n|$)', re.M)   # "[2.1] Load: known; 3 ms"
+DECIDED_LINE = re.compile(r'^[^\S\n]*(?:[-*]\s*)?\[(?:phase \d+|\d+(?:\.\d+)+)\][^\n]*(?:\n|$)|^[^\n]*Decided steps of the flow[^\n]*(?:\n|$)', re.M)   # "[2.1] Load: known; 3 ms"
 
 
 def without_decisions(text):

@@ -126,6 +126,8 @@ class JobStore:
                 out['stage'] = job.progress.stage
                 if job.state == 'running':
                     out['updated_at'] = iso(max(job.updated, job.progress.updated))
+                    if job.progress.phase:
+                        out['phase'] = job.progress.phase
             if job.state == 'done':
                 out['result'] = job.result
             if job.state == 'failed':

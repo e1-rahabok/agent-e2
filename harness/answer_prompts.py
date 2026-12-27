@@ -75,7 +75,7 @@ FLOW_DECIDED = (
     '\n\nThe steps of the troubleshooting flow that fits this question are already decided: see "Decided steps of the flow". Write the answer '
     'from them and do not decide them again. "known": use its result. "to read": the question does not give this reading, so say what to '
     'read and what each outcome means. "open": say which reading it depends on, and what to do for each outcome. "left out": do not tell '
-    'the reader to do it. Never state a reading that is not there. The reader does not see this list: do not refer to it, to the numbers '
+    'the reader to do it. "next flow": name that flow as the next one to open. Never state a reading that is not there. The reader does not see this list: do not refer to it, to the numbers '
     'of the steps or to these four words. Write only the answer, in the format you were given.')
 GAP = ('Your draft relies on these metrics, and their files were not in what you read: {names}. '
        'Their text is below. Check your answer against it and answer again, in the same format.\n\n{text}\n\n')
