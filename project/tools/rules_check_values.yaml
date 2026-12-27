@@ -82,6 +82,8 @@ metric_comma_pending:
 # Performance flow files that still have a Reason: or Example: line in Checks (R-E2-101). R-E2-094 converts them in batches and removes each id here.
 # The rules check fails a listed file that has none, and an unlisted file that has one.
 reason_lines_pending:
+  - vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
+  - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
   - vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
   - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
@@ -168,6 +170,3 @@ chart_rules_pending:
   - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
   - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
-  - vsphere/technology/network/cluster-network-slow
-  - vsphere/technology/network/esxi-network-slow
-  - vsphere/technology/network/vm-network-slow
