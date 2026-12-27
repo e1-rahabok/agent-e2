@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Worst VM disk latency, split GAVG into KAVG and DAVG"]
   end
@@ -23,10 +24,11 @@ flowchart TD
   S11 -->|KAVG high| S111["1.1.1 Kernel queue: QAVG and queue depths"]
   S11 -->|DAVG high| S112["1.1.2 Device: array, fabric, HBA"]
   S11 -->|KAVG or DAVG high| Cause
-  S112 -->|several hosts| TC["Cluster Storage slow"]
-  S25 -->|IP storage with drops or errors| TN["ESXi Network slow"]
+  S112 -->|several hosts| TC(["Next object: Cluster Storage slow"])
+  S25 -->|IP storage with drops or errors| TN(["Details: ESXi Network slow"])
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/cluster-storage-slow.md" "Cluster Storage slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
+  class TC,TN detail
 ```
 
 ## Checks
