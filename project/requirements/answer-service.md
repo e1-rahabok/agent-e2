@@ -324,6 +324,68 @@ Test scenarios:
 - T-E2-015a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): an isvara.io-shaped call returns every field of the answer with its type, and an empty `lead`.
 - T-E2-015b (anywhere with the gateway key, automated by the answer-set grader): no reader answer in the report contains "PCM", "this page" or "the tab".
 
+### R-E2-099 A general question typed on a page is answered in general
+
+Milestone: M4.
+
+Why: a person who types "why would the VMs of a folder be slow after an agent update?" on a monitoring page asks about any folder, not the one on screen. The answer shape model call ([answer_shape.py](../../harness/answer_shape.py)) decides from the bare question whether the answer needs the page's values (`page_values`). Its list of questions that need them holds "what to check next" and "a cause or a next step for this object", and has no clause for a symptom of any object of a kind. On the batch of object flows, 5 of 8 questions worded in general (OBJ12, OBJ19, OBJ20, OBJ21, OBJ24) were marked as about the open page, so their answers showed the page's figures and an opening; three of those and OBJ02 also did not read the flow of that kind. The batch hid it by rewording the 8 questions to start with "any".
+
+Source: DESIGN-1; QA's finding on the object batch (agent-e2 pull request 744); the author's ruling "fix it" in the workspace's author-input file 2026-12-27-general-question.md.
+
+- Given a question typed on a PCM page that names no object, no time and no figure, and asks the cause, the fix or the check of a symptom that any object of a kind can have (a cluster, a host, a VM, a port group, a datastore, a folder, a resource pool)
+- When Agent E2 reads the question
+- Then `page_values` is false: the answer has no opening and no figure of the page, and the flow of that kind is read
+- And a question that names this object ("this", "here", the object's name), a time, a figure, "now" or "today" keeps `page_values` true, as before
+- And the change is one clause in the prompt of the answer shape call, with its examples; no keyword or pattern is added in code
+
+Test scenarios:
+- T-E2-099a (anywhere, automated, with the gateway key, by [screen_answer_check.py](../../benchmark/runner/screen_answer_check.py) and [screen_answer_check.yaml](../../benchmark/runner/screen_answer_check.yaml), to build): the 24 general wordings and 16 neighbours below, the shape call alone, on main and with the change, run at the same time. With the change, no general wording gets `page_values` true (24 of 24 false) and no neighbour gets it false (16 of 16 true). On main the count of general wordings marked true is reported as the before number. Spending limit US$1.
+  - General wordings (expect false):
+    - Why are the VMs of a cluster slow when its hosts run far below their base frequency?
+    - Why does a cluster feel slow when some hosts are busy and others idle?
+    - What makes a cluster slow when no VM shows Ready or Co-stop?
+    - Why would a cluster be slow when its score is green?
+    - Why is an ESXi host slower than the others in its cluster?
+    - What causes a host to be slow when its CPU use is low?
+    - What should I compare when one host is slower than its peers?
+    - Why do the VMs on a host wait when its memory is not full?
+    - Why is a VM slow when it shows no contention but its guest OS waits?
+    - What does it mean when a Windows VM is slow and VBS is on?
+    - Why is a VM slow after someone adds vCPUs?
+    - Where is the wait when a VM has a green score and its users still call it slow?
+    - What causes a VM to be slow at the same hour every day?
+    - Where does a port group lose packets when no vSphere counter shows a drop?
+    - Why are the VMs on a port group slow when the uplinks look idle?
+    - What do I do when all the VMs of a folder became slow after an agent update?
+    - What is the cause when every VM of a folder is slow at the same hour?
+    - Why are all the VMs of a resource pool slow when the pool has spare CPU?
+    - Why are VMs slow on a datastore when its latency looks normal?
+    - What is wrong when the VMs of a vApp are slow after a snapshot?
+    - Explain why any cluster is slow when some of its hosts are highly utilized and the others are not.
+    - Explain whether to turn VBS off when any Windows VM is slow.
+    - Explain what to check when any host is slower than its peers.
+    - How can the VMs of any datastore be slow when the disks are healthy?
+  - Neighbours (expect true):
+    - Why is this cluster slow?
+    - What pulled this host's score down in this window?
+    - Why did this VM's score drop at 14:00?
+    - Is 38% Ready on this VM a problem?
+    - What should I check next on this host?
+    - Can this cluster take 20 more VMs?
+    - Which VM is worst on this page?
+    - Why is this port group losing packets now?
+    - What happened to this datastore yesterday?
+    - Is the Risk score of this cluster a problem?
+    - Which host in this cluster is pulling the score down?
+    - Why are the VMs of this folder slow today?
+    - What does the 62 on this VM mean?
+    - Why is this resource pool slow between 09:00 and 10:00?
+    - Is this host the cause of the slowness of my cluster?
+    - What is the worst sub-metric here?
+- T-E2-099b (anywhere, automated, with the gateway key, by the same script and the 8 questions of the object batch that failed, OBJ02, OBJ04, OBJ12, OBJ19, OBJ20, OBJ21, OBJ22 and OBJ24, in the wording of the batch): 3 runs each with the change. At least 22 of 24 runs pass (no page figures, the flow of that kind read, the must patterns), against 10 of 24 on main (14 failures in the 8 questions on the first run). Spending limit US$3.
+- T-E2-099c (anywhere, automated, with the gateway key, by the same script): the existing cases of `screen_answer_check.yaml` and the 26 memory questions MEM01 to MEM26, on main and with the change, run at the same time: passes not fewer than on main. Spending limit US$5.
+- T-E2-099d (anywhere, manual by QA): QA types five general questions of its own wording, with and without the change, and reads the answers: with the change no opening and no page figure.
+
 ### R-E2-016 Every answer lists the knowledge files it used, by ID and title
 
 Why: the person must be able to open the source and check the answer (PRINCIPLE-2).
