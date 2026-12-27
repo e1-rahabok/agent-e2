@@ -7,6 +7,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Latency"]
     S12["1.2 Balloon"]
@@ -25,12 +26,13 @@ flowchart TD
   S12 -->|ballooned, and the Guest OS is paging| Cause
   S13 -->|above 0| Cause
   S21 -->|swap-in| S211["2.1.1 Storage of the swap file"]
-  S22 -->|limit on the pool| TP["Resource pool Memory slow"]
-  S24 -->|other VMs reclaimed too| TE["ESXi Memory slow"]
-  S24 -->|tiered host| TT["Is memory tiering slowing this host?"]
+  S22 -->|limit on the pool| TP(["Next object: Resource pool Memory slow"])
+  S24 -->|other VMs reclaimed too| TE(["Next object: ESXi Memory slow"])
+  S24 -->|tiered host| TT(["Details: Is memory tiering slowing this host?"])
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TT "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
+  class TP,TE,TT detail
 ```
 
 ## Checks

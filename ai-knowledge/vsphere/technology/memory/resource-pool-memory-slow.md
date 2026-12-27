@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Where the wait sits: wait and reclaimed memory of the pool's VMs, State of their hosts"]
   end
@@ -21,10 +22,11 @@ flowchart TD
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|the wait follows the pool| Cause
-  S11 -->|other pools wait too| TE["ESXi Memory slow"]
-  S25 -->|hosts short of memory| TC["Cluster Memory slow"]
+  S11 -->|other pools wait too| TE(["Next object: ESXi Memory slow"])
+  S25 -->|hosts short of memory| TC(["Next object: Cluster Memory slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
+  class TE,TC detail
 ```
 
 ## Checks

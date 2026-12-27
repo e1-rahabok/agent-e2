@@ -8,6 +8,7 @@
 ## Flow
 ```mermaid
 flowchart TD
+  classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Worst VM Memory Latency of the host"]
   end
@@ -23,12 +24,13 @@ flowchart TD
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
   S11 -->|above its limit| S111["1.1.1 ESXi Memory State and memory reclaimed"]
   S111 -->|Soft or worse| Cause
-  S23 -->|tiered host| TT["Is memory tiering slowing this host?"]
-  S24 -->|slow datastore| TS["ESXi Storage slow"]
-  S27 -->|hotter than its peers, or several hosts short| TC["Cluster Memory slow"]
+  S23 -->|tiered host| TT(["Details: Is memory tiering slowing this host?"])
+  S24 -->|slow datastore| TS(["Details: ESXi Storage slow"])
+  S27 -->|hotter than its peers, or several hosts short| TC(["Next object: Cluster Memory slow"])
   click TT "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
   click TS "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
+  class TT,TS,TC detail
 ```
 
 ## Checks
