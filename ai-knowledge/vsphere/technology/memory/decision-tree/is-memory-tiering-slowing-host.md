@@ -21,9 +21,12 @@ flowchart TD
 
 ## Checks, in order
 1. NVMe consumed (HostSystem): `tier.consumed` per tier, or `memstats -r vmtier-stats` per VM. 0 → no: tiering starts only when DRAM consumption passes about 80%, or the VMs are excluded from tiering. Above 0 → step 2.
+   - Reason: with nothing on NVMe, nothing can wait on NVMe.
 2. Active memory as % of host DRAM (HostSystem): vCenter Active, or esxtop TCHD summed over the VMs. 50% or lower: green. 50-75%: at risk; test the workloads. Above 75%: significant loss expected. → step 3.
+   - Reason: active memory is the leading signal. When the working set outgrows DRAM, NVMe reads rise.
 3. NVMe read bandwidth (HostSystem): tier in rate, pages fetched back from NVMe when they become active. Near 0 → no: the pages on NVMe stay cold. Above 200 MB/s → watch the latency. → step 4.
 4. NVMe read latency (HostSystem): `latency.read` of the NVMe tier, in ns, statistics level 3. Below 200 µs: good. 200-400 µs: potential issues. Above 400 µs: impact expected. High latency at almost no reads is a device waking from a power-saving state: the cause, not a reason to discard it. The VMs that read then waited. → step 5.
+   - Reason: what the VMs lose is reads × latency. Few reads at a high latency, or many reads at a good latency, both cost wait time.
 5. Per-VM NVMe read bandwidth (VirtualMachine): which VMs fetch from NVMe. A VM with high read bandwidth waits on NVMe whatever the host average says. → step 6.
 6. Reclamation (HostSystem, VirtualMachine): ballooned, compressed, swapped. On a tiered host, reclamation means one of: a VM excluded from tiering without a full memory reservation, a memory limit, or demand beyond DRAM + NVMe. Allocation must stay within DRAM + NVMe; an overcommit ratio above 1:1 against DRAM is what tiering is for. → step 7.
 7. Configuration (VirtualMachine, HostSystem, ClusterComputeResource):
@@ -33,25 +36,16 @@ flowchart TD
    - NVMe device health and wear (`esxcli nvme device log smart get`), mixed-use class with at least 3 DWPD.
    - HA: before vSphere 9.1.1, admission control does not reserve DRAM separately; restarts need DRAM ([`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../../object-types/cluster/concepts/admission-control-and-cluster-state.md)).
 
-## Order rationale
-- Tiering active first: with nothing on NVMe, nothing can wait on NVMe.
-- Active memory before the device: it is the leading signal. When the working set outgrows DRAM, NVMe reads rise.
-- Reads before latency: what the VMs lose is reads × latency. Few reads at a high latency, or many reads at a good latency, both cost wait time.
-- Host before VM: the host signals say whether to look; the per-VM reads say who pays.
-- Reclamation after tiering: on a tiered host it points to a configuration mistake, not to tiering.
-
-## Interpretation
-- No at step 1 or 3: tiering is not slowing the host.
-- Active memory above 50% with rising NVMe reads: at risk now; move VMs to hosts with more DRAM, or lower the DRAM:NVMe ratio.
-- NVMe reads with latency above 400 µs: yes; check the device class, wear and write load (garbage collection).
-- One VM with high NVMe reads: yes for that VM; disable tiering for it with a full reservation, or give it a host with spare DRAM.
-- Balloon, compression or swap on a tiered host: a configuration problem first (non-tiered VM without reservation, limit, allocation beyond DRAM + NVMe).
+## Verdicts
+- Stopped at step 1 or 3 → no: tiering is not slowing the host.
+- Active memory above 50% with rising NVMe reads → at risk now: move VMs to hosts with more DRAM, or lower the DRAM:NVMe ratio.
+- NVMe reads with latency above 400 µs → yes: check the device class, wear and write load (garbage collection).
+- One VM with high NVMe reads → yes for that VM: disable tiering for it with a full reservation, or give it a host with spare DRAM.
+- Balloon, compression or swap on a tiered host → correct the configuration first, not the tiering: the reservation, the limit or the allocation that step 6 found.
 
 ## Misconceptions
 - "NVMe consumed is high, so the VMs are slow" → NVMe holds cold pages: saturation, not contention. Read active memory and NVMe reads.
-- "NVMe latency is 900 µs on an idle device, so ignore it" → the VMs that read then waited 900 µs each. Measure the total (reads × latency); the wake-up explains it, it does not erase it.
 - "Latency is below 200 µs, so tiering costs nothing" → each fetch still costs about 1,000x a DRAM access; many fetches slow the VM.
-- "Only reads come from NVMe, so write-heavy VMs are safe" → a write to a cold page waits for the page to come back first.
 
 ## Metadata
 ```yaml

@@ -12,6 +12,7 @@
 #   must: patterns that must all be in the answer (case-insensitive regex).
 #   must_some: {n, of}: at least n of the patterns.
 #   must_not: patterns that must not be in the answer.
+#   reads: the knowledge file the question needs; it must be among the files read (R-E2-094).
 # Add the wordings of every wrong answer seen in the live test, as several wordings of its kind, not one.
 asks:
   # --- What a score includes or leaves out (author's screenshot, 2026-11-24: "What metrics are omitted from cluster
@@ -801,3 +802,189 @@ asks:
     page_values: true
     shape: [diagnose, general]
     must_some: {n: 1, of: ['Ready', 'Co-stop', 'contention']}
+  # --- The file-reading check of the memory flows (R-E2-094): questions that need each flow file, then neighbours that must not change.
+  # vm-memory-slow
+  - id: MEM01
+    page: sg-api-1617 Performance
+    question: In general, how do I find the cause of a high VM Memory Latency? List the causes to check.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 4, of: ['limit', 'shares', 'swap file|datastore', 'balloon driver|VMware Tools', 'NUMA', 'host']}
+    reads: vsphere/technology/memory/vm-memory-slow
+  - id: MEM02
+    page: sg-api-1617 Performance
+    question: In general, what does it mean when a VM has swapped memory but no balloon, while the VMs beside it balloon?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['balloon driver|VMware Tools']
+    reads: vsphere/technology/memory/vm-memory-slow
+  - id: MEM03
+    page: sg-api-1617 Performance
+    question: In general, what actions end the memory wait of a VM that swaps in?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 3, of: ['limit', 'power[- ]?cycl|power(ed)?[- ]off|power it off', 'right-?siz|(reduce|lower|less|smaller).{0,30}memory', 'shares|reservation', 'SSD|faster|host cache']}
+    reads: vsphere/technology/memory/vm-memory-slow
+  - id: MEM04
+    page: sg-api-1617 Performance
+    question: In general, does a restart of the Guest OS clear the swapped pages of a slow VM, or is a power cycle needed?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['power']
+    reads: vsphere/technology/memory/vm-memory-slow
+  # esxi-memory-slow
+  - id: MEM05
+    page: sg-esx-110 Performance
+    question: In general, an ESXi host is in the High memory state but some of its VMs are ballooned. Is the host the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit']
+    reads: vsphere/technology/memory/esxi-memory-slow
+  - id: MEM06
+    page: sg-esx-110 Performance
+    question: In general, an ESXi host is slow on memory and its state is Soft. Which causes do I check on the host?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 3, of: ['tiering|NVMe', 'DIMM', 'swap file|host cache', 'Consumed|kernel|vSAN', 'cluster|peers|other hosts', 'BIOS']}
+    reads: vsphere/technology/memory/esxi-memory-slow
+  - id: MEM07
+    page: sg-esx-110 Performance
+    question: In general, can a DIMM that corrects its memory errors make an ESXi host slow?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['storm|corrected|retire']
+    reads: vsphere/technology/memory/esxi-memory-slow
+  - id: MEM08
+    page: sg-esx-110 Performance
+    question: What does swap out without swap in mean on an ESXi host? Explain whether a VM waits for memory in that state.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['past|earlier|not (currently )?wait|no VM waits|\bno\b']
+    reads: vsphere/technology/memory/esxi-memory-slow
+  # cluster-memory-slow
+  - id: MEM09
+    page: SG-S-01 Performance
+    question: In general, one host of a cluster reclaims memory while the other hosts have free memory, and DRS does not move VMs. What do I check?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 2, of: ['automation|migration threshold', 'rule|affinity', 'passthrough|override|Manual', 'reservation']}
+    reads: vsphere/technology/memory/cluster-memory-slow
+  - id: MEM10
+    page: SG-S-01 Performance
+    question: In general, memory is uneven across the hosts of a cluster and no VM waits. Is DRS broken?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['DRS Score|efficien|normal|not (its|the|a) goal|no action|not broken']
+    reads: vsphere/technology/memory/cluster-memory-slow
+  - id: MEM11
+    page: SG-S-01 Performance
+    question: In general, several hosts of one cluster balloon at the same time and the cluster is slow on memory. What is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['capacity|more memory|fewer VMs|out of|no room|usable']
+    reads: vsphere/technology/memory/cluster-memory-slow
+  - id: MEM12
+    page: SG-S-01 Performance
+    question: In general, VMs of a cluster wait for memory but no host reclaims memory. Where is the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit']
+    reads: vsphere/technology/memory/cluster-memory-slow
+  # resource-pool-memory-slow
+  - id: MEM13
+    page: sg-esx-110 Performance
+    question: Explain why the VMs of one resource pool can be swapped while their hosts are in the High memory state.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['limit']
+    reads: vsphere/technology/memory/resource-pool-memory-slow
+  - id: MEM14
+    page: sg-esx-110 Performance
+    question: In general, a resource pool with High shares and many VMs is slow on memory. Why does each VM get less than a VM of a sibling pool?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Scalable Shares|divid|split|dilut']
+    reads: vsphere/technology/memory/resource-pool-memory-slow
+  - id: MEM15
+    page: sg-esx-110 Performance
+    question: Explain why VMs can stay slow for a while after the memory limit of their resource pool is raised.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['touch|access|request|swap']
+    reads: vsphere/technology/memory/resource-pool-memory-slow
+  # is-memory-tiering-slowing-host
+  - id: MEM16
+    page: sg-esx-110 Performance
+    question: In general, how do I tell whether memory tiering is slowing the VMs of an ESXi host?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must_some: {n: 3, of: ['active', 'read bandwidth|NVMe read', 'read latency|µs|latency', 'balloon|swap|reclam']}
+    reads: vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+  - id: MEM17
+    page: sg-esx-110 Performance
+    question: In general, on a host with memory tiering one VM has a high NVMe read bandwidth. What do I do for that VM?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['reserv']
+    reads: vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+  - id: MEM18
+    page: sg-esx-110 Performance
+    question: Explain what active memory at 60% of DRAM with rising NVMe reads means on any host with memory tiering, and which actions follow.
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['risk|test|monitor', 'DRAM']
+    reads: vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+  - id: MEM19
+    page: sg-esx-110 Performance
+    question: In general, a host with memory tiering shows ballooning and swapping. Is memory tiering the cause?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['reserv|limit|configur']
+    reads: vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+  # guest-os-memory-pressure
+  - id: MEM20
+    page: sg-api-1617 Performance
+    question: In general, a Guest OS pages heavily and VM Memory Ballooned is 0. Is the cause in the Guest OS or in the VM?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['Guest OS|inside|application']
+    reads: guest-os/memory/guest-os-memory-pressure
+  - id: MEM21
+    page: sg-api-1617 Performance
+    question: In general, a Guest OS is short of memory, pages out heavily, and the balloon of its VM is large. What forced the paging, and where do I look next?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['balloon', 'limit|host']
+    reads: guest-os/memory/guest-os-memory-pressure
+  - id: MEM22
+    page: sg-api-1617 Performance
+    question: In general, Linux does not swap but an application stalls on memory. What do I read in the Guest OS?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['pressure']
+    reads: guest-os/memory/guest-os-memory-pressure
+  # Neighbours that must not change
+  - id: MEM23
+    page: sg-api-1617 Performance
+    question: What does VM Memory Latency measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['page fault|swap']
+  - id: MEM24
+    page: sg-api-1617 Performance
+    question: What is the difference between VM Memory Ballooned and VM Memory Swapped?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['guest|driver']
+  - id: MEM25
+    page: sg-esx-110 Performance
+    question: In general, at what level of host memory use does ballooning start?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['99|Soft|64']
+  - id: MEM26
+    page: sg-api-1617 Performance
+    question: What does VM CPU Co-stop measure?
+    page_values: false
+    shape: [diagnose, advise, general, explain]
+    must: ['vCPU']

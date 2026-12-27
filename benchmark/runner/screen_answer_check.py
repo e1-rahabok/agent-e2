@@ -6,7 +6,8 @@ Runs every question of screen_answer_check.yaml through the service, in process,
   - page values: the opening is shown (the answer reads the page's values) exactly when the question needs them; an
     answer that should not read them names none of the opening's figures;
   - shape: the answer shape is one the question accepts;
-  - must, must_some, must_not: what the answer has to say, or must not say.
+  - must, must_some, must_not: what the answer has to say, or must not say;
+  - reads: the knowledge file the question needs is among the files read (the file-reading check of R-E2-094).
 No judge: every check is a pattern. Read the answers too (--out): a pattern proves a word is there, not that it is right.
 A development check of the service, not the benchmark; run it before and after a change to how the service reads a
 question or shapes an answer, and add the wordings of every wrong answer seen in the live test.
@@ -14,6 +15,7 @@ question or shapes an answer, and add the wordings of every wrong answer seen in
 Examples:
   AI_GATEWAY_API_KEY=... python3 benchmark/runner/screen_answer_check.py --out /tmp/answers.json
   AI_GATEWAY_API_KEY=... python3 benchmark/runner/screen_answer_check.py --only S01,P04
+  AI_GATEWAY_API_KEY=... python3 benchmark/runner/screen_answer_check.py --only MEM --runs 3   # every id that starts with MEM, 3 times
 """
 import argparse
 import json
@@ -55,7 +57,15 @@ def check(ask, out, page_lead):
     for p in ask.get('must_not') or []:
         if re.search(p, text, re.I):
             fails.append(f'has /{p}/')
+    if ask.get('reads') and ask['reads'] not in (out.get('files_read') or []):
+        fails.append(f'did not read {ask["reads"]}')
     return fails
+
+
+def chosen(asks, only):
+    """The questions that `only` names, each by its id or by the letters its id starts with; all of them without it."""
+    keep = set(only.split(',')) if only else None
+    return [x for x in asks if not keep or x['id'] in keep or re.match(r'[A-Z]+', x['id']).group() in keep]
 
 
 def main():
@@ -63,15 +73,13 @@ def main():
     ap.add_argument('--config', default=os.path.join(HERE, '..', '..', 'harness', 'service_config.yaml'))
     ap.add_argument('--asks', default=os.path.join(HERE, 'screen_answer_check.yaml'))
     ap.add_argument('--pages', default=os.path.join(HERE, 'screen_answer_check_pages.json'))
-    ap.add_argument('--only', help='comma-separated ids')
+    ap.add_argument('--only', help='comma-separated ids, or the letters an id starts with (S, P, MEM)')
+    ap.add_argument('--runs', type=int, default=1, help='ask each question this many times: the model samples, so one answer can fail by chance')
     ap.add_argument('--workers', type=int, default=6)
     ap.add_argument('--out', help='write every answer, its checks and timing to this JSON file')
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.config))
-    asks = yaml.safe_load(open(a.asks))['asks']
-    if a.only:
-        keep = set(a.only.split(','))
-        asks = [x for x in asks if x['id'] in keep]
+    asks = [x for x in chosen(yaml.safe_load(open(a.asks))['asks'], a.only) for _ in range(a.runs)]
     pages = json.load(open(a.pages))
     service = answer_service.Service(cfg)
     leads = {p: service.lead(f) for p, f in pages.items()}  # the opening each page shows: its figures
@@ -85,7 +93,7 @@ def main():
         fails = check(ask, out, leads[ask['page']]) if not out.get('error') else [f'error {out["error"]}']
         return {'id': ask['id'], 'question': ask['question'], 'page': ask['page'], 'fails': fails,
                 'seconds': round(time.time() - t, 1), 'shape': out.get('shape'), 'page_values': out.get('page_values'),
-                'lead': out.get('lead'), 'content': out.get('content'), 'files_read': len(out.get('files_read') or []),
+                'lead': out.get('lead'), 'content': out.get('content'), 'files_read': out.get('files_read') or [],
                 'sources': [x['id'] for x in out.get('sources') or []]}
 
     with ThreadPoolExecutor(a.workers) as pool:
@@ -93,7 +101,7 @@ def main():
     for r in rows:
         words = len((r['content'] or '').split())
         print(f"{r['id']} {'ok  ' if not r['fails'] else 'FAIL'} {r['shape'] or '-':8} {words:4}w {r['seconds']:5}s "
-              f"{r['files_read']:3}f {len(r['sources']):2}s  {'; '.join(r['fails'])}")
+              f"{len(r['files_read']):3}f {len(r['sources']):2}s  {'; '.join(r['fails'])}")
     ok = sum(not r['fails'] for r in rows)
     concept = [r for r, x in zip(rows, asks) if not x['page_values']]
     page = [r for r, x in zip(rows, asks) if x['page_values']]

@@ -47,7 +47,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - Do this step only when Worst VM Memory Latency is above its limit.
    - Read ESXi Memory State. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md).
    - Read the reclaimed memory: the ballooned memory that the host takes from its VMs ([`vsphere/technology/memory/metrics/host/ballooned`](metrics/host/ballooned.md)), and the compressed and swapped memory of the host ([`vsphere/technology/memory/metrics/host/swap-used`](metrics/host/swap-used.md)).
-   - If the state is High or Clear, the host does not reclaim memory. Stop: the host is not the cause.
+   - If the state is High or Clear, the host does not reclaim memory. Stop: the host is not the cause. If VMs are ballooned in this state, a limit is the cause. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
    - If the state is Soft, ballooning starts. → phase 2.
    - If the state is Hard or Low, compression and swapping start. In Low, the host also blocks new memory allocations of the VMs. → phase 2.
    - For the levels of each state, see [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), sections States and Ballooning start point.
@@ -58,7 +58,9 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 2.1 Ballooned, compressed and swapped (HostSystem, VirtualMachine).
    - Read the totals of the host. Then find the VMs that hold this memory. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
    - If there is swap out and no swap in, the pressure is in the past, and no VM waits yet.
+   - If the state is Soft and there is no swap in, the pressure is now, but no VM waits yet.
    - If there is swap in, the wait is real. Reason: the guest asks for its pages back.
+   - If only one VM swaps in, its pages are cold or it has a limit. Read the limit and the shares of that VM.
 
 2.2 ESXi Memory Consumed (HostSystem).
    - Read ESXi Memory Consumed. See [`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md). It contains the pages of the VMs, the kernel, vSAN, NSX and the VM overhead, so it is above the sum of the VMs. See [`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md).
@@ -88,22 +90,7 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Order rationale
-- The worst VM first: the host has no wait of its own, so its VMs score it.
-- State next: it separates host pressure from no host pressure, and ends the flow when the host does not reclaim.
-- The steps of phase 2 do not depend on each other. A person who does one step at a time reads what was reclaimed before who consumes it: the what before the why.
-- Memory tiering has a step of its own: a tiered host has a second wait that Latency misses.
-- That person reads hardware and cluster last: slowest to change, and the cluster is the next layer down.
-
-## Interpretation
-- State High with ballooned VMs: the host is not reclaiming, so the cause is not host pressure; the limit concept explains it ([`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md)).
-- Soft with no swap in: pressure now, no wait yet.
-- Hard with swap in on one VM: that VM's pages are cold or limited; read its limit and shares.
-
 ## Misconceptions
-- "Host Consumed near 100% is a problem" → memory is cache; check balloon, swap in and VM contention.
-- "Ballooning starts early, at a share of host memory well below full" → it starts in the Soft State, see host-memory-states, section Ballooning start point.
-- "Host memory Latency is low, so no VM waits" → check the worst VM.
 - "A DIMM that corrects its errors costs nothing" → a storm of corrected errors can slow the host before the DIMM fails.
 
 ## Metadata

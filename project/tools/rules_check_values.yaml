@@ -83,7 +83,6 @@ metric_comma_pending:
 # The rules check fails a listed file that no longer has either section, and an unlisted file that has one.
 flow_sections_pending:
   - guest-os/cpu/guest-os-cpu-queue-high
-  - guest-os/memory/guest-os-memory-pressure
   - guest-os/system/linux-os-performance-health-check
   - guest-os/system/ms-windows-performance-health-check
   - guest-os/system/troubleshooting/linux-os-slow
@@ -117,11 +116,6 @@ flow_sections_pending:
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
   - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - vsphere/technology/cpu/troubleshooting/vm-other-wait-high
-  - vsphere/technology/memory/cluster-memory-slow
-  - vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
-  - vsphere/technology/memory/esxi-memory-slow
-  - vsphere/technology/memory/resource-pool-memory-slow
-  - vsphere/technology/memory/vm-memory-slow
   - vsphere/technology/network/cluster-network-slow
   - vsphere/technology/network/esxi-network-slow
   - vsphere/technology/network/vm-network-slow
