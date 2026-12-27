@@ -111,10 +111,10 @@ flow_sections_pending:
   - vsphere/object-types/vm/vm-performance-health-check
   - vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
   - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+  - vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
   - vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
   - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
   - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
-  - vsphere/technology/cpu/troubleshooting/run-vs-used-gap
   - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - vsphere/technology/cpu/troubleshooting/vm-other-wait-high
   - vsphere/technology/memory/cluster-memory-slow
