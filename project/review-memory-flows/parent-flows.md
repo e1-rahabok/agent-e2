@@ -64,11 +64,10 @@ Flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../ai-knowled
 - Proposed change: link steps 2.2 and 2.5 of the memory flow for memory. Keep the CPU text as it is, because CPU is out of scope.
 
 ### 3.6 Expandable reservation
-- Verdict: keep. The requirement on the order of the steps asks for this step in the flow: R-E2-059 in [flow-structure.md](../requirements/flow-structure.md).
-- Cause chain: an expandable child pool takes the spare reservation of the parent. Its siblings then get none, so under host pressure they lose memory first.
-- Finding (sourced, high): the setting itself slows no running VM, and it refuses a power-on when no reservation is left. Evidence: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md), step 2.6. The step is therefore a setting to read with the reservations of step 3.5.
-- Finding (judgement, medium): the link from the setting to a slow sibling holds only when the hosts or a parent pool are short of memory.
-- When step 2.6 leaves the memory flow, this step holds the reading for CPU and memory.
+- Verdict: keep, and add two facts. The [requirement on the resource pool flow](../requirements/flow-structure.md) asks for this step.
+- Cause chain: an expandable child pool borrows reservation from its parent. One child can take all the spare reservation of the parent, and its siblings then get none. The effect is a refused power-on or a refused increase of a reservation.
+- Finding (sourced, high): the setting slows no running VM. When no reservation is left, a VM cannot power on. Evidence: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md), step 2.6; [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../ai-knowledge/vsphere/object-types/cluster/concepts/admission-control-and-cluster-state.md).
+- Proposed change: when step 2.6 leaves the memory flow, this step holds the reading for CPU and memory. Move two facts of step 2.6 here: Expandable is the default, and the setting slows no running VM.
 
 ## VM folder is slow
 - See [vm-folder-slow.md](vm-folder-slow.md).
