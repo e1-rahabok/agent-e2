@@ -324,6 +324,7 @@ flowchart LR
 | [`project/design-thresholds.md`](project/design-thresholds.md) | Threshold catalog design: use cases, files, fields. Proposal |
 | [`project/demo-site/`](project/demo-site) | Demo scenarios: one folder each, with its steps, gate and recorded results. Built by `demo_page_builder.py` |
 | [`project/question-bank-audit-2026-11-15.md`](project/question-bank-audit-2026-11-15.md) | Audit of every benchmark key against the knowledge base, for the author |
+| [`project/review-memory-flows/`](project/review-memory-flows) | Review of the memory flows: findings and proposed change for each step |
 | [`project/question-pairing-2026-11-14.md`](project/question-pairing-2026-11-14.md) | Theory and practical question pairs: audit and plan |
 | [`project/practical-questions-as-exports-2026-11-15.md`](project/practical-questions-as-exports-2026-11-15.md) | Practical questions answered from exports in place of screenshots |
 | [`project/terms.md`](project/terms.md) | Repository terms (words to avoid when writing knowledge: [`project/knowledge-rules/vocabulary.md`](project/knowledge-rules/vocabulary.md)) |
