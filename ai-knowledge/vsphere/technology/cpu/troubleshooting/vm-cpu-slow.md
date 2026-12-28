@@ -24,7 +24,7 @@ flowchart TD
   end
   subgraph Wait["3. Other Wait"]
     S31["3.1 Run, Idle and Other Wait"]
-    S32["3.2 Breadth"]
+    S32["3.2 Other VMs"]
     S33["3.3 Snapshots"]
   end
   S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S31 ~~~ S32 ~~~ S33
@@ -142,10 +142,11 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 - If the build is not affected, the wait is real.
 - If the host runs ESXi 9, no affected build is documented here. Do not clear the VM on this step.
 
-3.2 Breadth (VirtualMachine).
+3.2 Other VMs (VirtualMachine).
 
-- Read Other Wait of the other VMs on the same host and the same datastore.
-- If several VMs are affected, find what they share: the host, the datastore or the versions. It points to the cause.
+- Read Other Wait of the other VMs on the same ESXi host and in the same resource pool, for the same period.
+- If several of them show Other Wait above its row, the VM is not alone, and the cause is something they share. Compare the ESXi build and the driver versions of the host, and the setup of the pool. The host is the first place to look.
+- If only this VM shows it, the cause sits in the VM: continue with step 3.3.
 
 3.3 Snapshots (VirtualMachine).
 
