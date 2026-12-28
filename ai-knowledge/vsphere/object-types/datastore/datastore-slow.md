@@ -159,15 +159,10 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the storage driver, the firmware and the ESXi build. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the datastore: the array or the fabric.
 
-## Misconceptions
-- "Datastore latency is low on my host, so the datastore is not slow" → the host counters show this host's view only; read each host that mounts the datastore.
-- "The array is idle, so the VM is not throttled" → an IOPS limit on a virtual disk throttles the VM at any array load.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/datastore/datastore-slow
 retriever_guide: troubleshooting
-up_front: 'Datastore latency is low on my host, so the datastore is not slow'
 scope: vsphere
 technology:
 - storage

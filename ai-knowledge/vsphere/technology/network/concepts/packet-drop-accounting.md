@@ -73,6 +73,13 @@ sequenceDiagram
 - "vCenter shows receive drops on the VM, so the guest's ring must be full" → a Distributed Firewall rule drops frames before the guest; check the guest's out-of-buffer count and the filter statistics.
 - "The largest receive ring fixes every receive drop" → with one receive queue, one vCPU drains the ring; turn on RSS in the guest instead.
 - "Configure more receive queues than vCPUs for headroom" → the queues a VM can use are capped by its vCPU count.
+- "Every received drop on a port group is a network fault" → a full receive ring in the VM is a Guest OS problem.
+- "No host drops packets, so the network is clean" → a physical switch counts its own drops, and vSphere does not see them.
+- "No drops on the host, so the network is clean" → a drop inside the physical switch is counted only there.
+- "A larger ring fixes every receive drop" → it absorbs a burst. It does not repair a cable or add CPU.
+- "A larger receive ring stops the drops of a VM with high CPU Ready" → the ring fills because the vCPU does not drain it; a larger ring only delays the drops. Check VM CPU Ready and Co-stop and the Guest OS CPU of the vCPU that handles receive.
+- "The VM drops packets, so the network is broken" → a firewall rule that rejects traffic counts as a drop.
+- "No drops, so the network is not the cause" → a bandwidth limit, or a loss inside a physical switch, leaves the drop counters at 0.
 
 ## Metadata
 ```yaml

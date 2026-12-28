@@ -128,10 +128,6 @@ Do this phase only when Thread and Core Utilization is not high.
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "This flow checks the alerts, what the VMs share, the peers of the host, the events and tasks, the log and the known bugs" → they are not steps here: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md) checks them once for every technology.
-- "Usage above 100% means the host is overloaded" → Usage is measured against the base clock. Turbo pushes it past 100%.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow

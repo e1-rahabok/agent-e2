@@ -79,9 +79,6 @@ Do this phase only when Where the wait sits shows that the wait follows the pool
 
 Return to the parent flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../object-types/resource-pool/resource-pool-slow.md), the Resource pool slow flow. Continue there at What the slow VMs share, and the neighbours, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "The hosts have free memory, so the pool cannot be short" → a limit on the pool is enforced on a host with free memory too.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/memory/resource-pool-memory-slow

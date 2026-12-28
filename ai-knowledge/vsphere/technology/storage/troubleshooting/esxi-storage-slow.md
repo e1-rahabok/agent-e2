@@ -90,9 +90,6 @@ Do this phase only when Worst VM disk latency shows a high KAVG or a high DAVG. 
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "The log says the device performance has deteriorated, so ESXi has a fault" → ESXi only reports what the device did.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/storage/troubleshooting/esxi-storage-slow

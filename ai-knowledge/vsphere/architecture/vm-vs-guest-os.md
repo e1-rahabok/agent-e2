@@ -103,6 +103,8 @@ flowchart TB
 - "VM disk IOPS and latency are normal, so storage is not the problem" → incomplete when the guest disk queue is high: the IO may still be queued in area A, which the hypervisor does not see.
 - "Guest OS demand = A + B is the same as VM CPU Demand" → wrong. Demand and usage in the four areas are plain-English words; the vSphere Demand and Usage metrics have their own formulas and purposes.
 - "A counter stored on the VM object is a VM metric; the VM includes its Guest OS" → no. A VM is the virtual motherboard; the Guest OS is a separate layer above it. A counter belongs to the layer that produces it, not to the object that stores it.
+- "The Guest OS run queue is high, so the host is overloaded" → the run queue is inside the Guest OS; check VM contention first.
+- "No vSphere counter is high, so the users are wrong" → with no VM contention and a wait inside the Guest OS, the Guest OS is short of vCPU or memory, or the application is the bottleneck. The cause can also be outside the VM; say what was checked and what is not visible.
 
 ## Metadata
 ```yaml

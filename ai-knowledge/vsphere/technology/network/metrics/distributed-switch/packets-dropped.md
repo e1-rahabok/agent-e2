@@ -23,6 +23,7 @@
 ## Misconceptions
 - "No dropped packets at the switch, so no VM drops packets" → the switch total hides one port; check per DVPort and per vNIC.
 - "Drops at level 1 history" → these counters are level 3; the default history holds none.
+- "The switch total shows no drops, so no port drops" → read per distributed port and per link aggregation group.
 
 ## Metadata
 ```yaml

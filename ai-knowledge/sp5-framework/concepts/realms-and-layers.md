@@ -100,6 +100,8 @@ satisfied: t <= T    tolerating: T < t <= 4T    frustrated: t > 4T or HTTP 5xx
 - "ESXi CPU utilization is the host's performance metric" → the host's performance is the contention of its VMs. Utilization is its capacity metric.
 - "Low utilization rules out a performance problem" → limits, imbalance and configuration errors cause contention at low utilization.
 - "A slow VM on cluster A has its cause on cluster A" → flow dependency: an NSX Edge on another cluster carries its traffic.
+- "Linux is slow, so the VM is slow" → Linux and the VM are separate realms; a wait inside Linux is not a vSphere problem.
+- "Windows is slow, so the VM is slow" → Windows and the VM are separate realms; a wait inside Windows is not a vSphere problem.
 
 ## Metadata
 ```yaml

@@ -51,6 +51,9 @@
 - "Guest OS Performance is low, so the host is overloaded" → the Guest OS is a separate realm; read VM Performance (%) for what the host gives the VM.
 - "512 MB free memory scores 100" → 1 GB or more scores 100; 512 MB is the end of green.
 - "Guest OS Performance covers every VM" → only VMs with VMware Tools; the others have no score.
+- "Linux does not swap, so memory is fine" → tasks also wait for direct reclaim, compaction and refault. Read the memory pressure.
+- "Free memory is near 0, so Linux is short of memory" → Linux fills free memory with page cache; read MemAvailable, swap activity and memory pressure.
+- "The average CPU of the Linux VM is low, so CPU is not the cause" → one vCPU can be full of network interrupt work while the others are idle. Read each vCPU.
 
 ## Metadata
 ```yaml

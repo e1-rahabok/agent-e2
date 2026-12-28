@@ -174,11 +174,14 @@ The chart boxes show only the object name. Everything else about an object is in
 ## Misconceptions
 - "Read the diagram top to bottom as one flow" → it is a map of relationships; each arrow is one question you ask next, and a pair has two arrows because each way asks a different one.
 - "A host, cluster or resource pool has its own contention" → their Performance (%) is scored from the contention of their VMs.
+- "The folder has no counter and no control, so there is nothing to troubleshoot" → the folder is a group: the counters of its VMs and what they share are the checks.
+- "The VMs of the folder are slow, so the folder is the cause" → a folder holds no setting that changes performance; what the VMs share is the cause.
 
 ## Metadata
 ```yaml
 id: sp5-framework/performance/performance-level-1
 retriever_guide: how-it-works
+up_front: 'The folder has no counter and no control, so there is nothing to troubleshoot'
 scope: sp5-framework
 technology:
 - cpu

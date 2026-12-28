@@ -119,15 +119,10 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the ESXi build, the drivers and the firmware. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the host.
 
-## Misconceptions
-- "ESXi Performance (%) is green, so the host is not slow" → the KPI measures contention only. A host held at a low frequency runs its VMs slower with no Ready or Co-stop.
-- "The host's average Ready is low, so no VM waits" → the average hides the worst VM; read the worst VM and the 90th percentile.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/esxi/esxi-slow
 retriever_guide: troubleshooting
-up_front: 'ESXi Performance (%) is green, so the host is not slow'
 scope: vsphere
 technology:
 - cpu

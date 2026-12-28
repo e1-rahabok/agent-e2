@@ -80,9 +80,6 @@ Do this phase only when Latency is high on a virtual disk, or high in the Guest 
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "The virtual disk latency is low, so the Guest OS does not wait for its disk" → a full queue in the virtual adapter holds the IO in the Guest OS, before ESXi counts it.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/storage/troubleshooting/vm-storage-slow

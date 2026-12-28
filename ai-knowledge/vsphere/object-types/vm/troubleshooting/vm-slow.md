@@ -156,14 +156,6 @@ Do this phase in every case.
    - Present what you found to the VMware admin, who interprets it. The Agent E2 has no remediation for it. The chance of a hit is low, because slowness rarely leaves an event or a log line.
    - If no step found a cause, say that the cause is outside the VM and its host: the application, a dependency, or the network beyond the host. vSphere has no counter for these.
 
-## Misconceptions
-- "The host of the VM is idle, so no host slows this VM" → with Fault Tolerance, a busy host of the Secondary VM slows the Primary VM.
-- "The daily chart is flat, so nothing happened" → read the 20-second peak in the complaint window.
-- "The Guest OS run queue is high, so the host is overloaded" → the run queue is inside the Guest OS; check VM contention first.
-- "Our SLA is met, so the VM is not slow" → an SLA is a monthly contract number, often on the wrong object (the cluster, not the VM); troubleshoot with the KPI.
-- "Contention found, so the cause is the host" → a limit or an old version on the VM can cause it; check configuration and known bugs.
-- "No vSphere counter is high, so the users are wrong" → with no VM contention and a wait inside the Guest OS, the Guest OS is short of vCPU or memory, or the application is the bottleneck. The cause can also be outside the VM; say what was checked and what is not visible.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/vm/troubleshooting/vm-slow

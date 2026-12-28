@@ -91,9 +91,6 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "A DIMM that corrects its errors costs nothing" → a storm of corrected errors can slow the host before the DIMM fails.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/memory/esxi-memory-slow

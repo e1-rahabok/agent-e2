@@ -35,6 +35,9 @@
 - "Balloon is in Memory Latency" → it excludes the balloon.
 - "Memory Latency 5% means 5 ns" → it is a percentage of time, not a duration.
 - "Memory Latency is the share of memory space that is slow to read" → it is a share of time a vCPU waits on page faults.
+- "VM Memory Latency is low, so the VM did not hurt the guest" → Latency excludes the balloon.
+- "The average memory latency of the cluster is low" → read the worst VM and the 90th percentile.
+- "Latency is low, so memory is not the cause" → on a tiered host Latency does not count NVMe fetches; read NVMe wait first.
 
 ## Metadata
 ```yaml

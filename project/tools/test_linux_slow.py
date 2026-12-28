@@ -147,7 +147,7 @@ class LinuxSlow(unittest.TestCase):
 
     def test_io_uring(self):
         for name in ('io_uring', 'IO_URING', 'io-uring'):
-            self.broken('## Misconceptions', name + '\n## Misconceptions', 'the flow names io_uring')
+            self.broken('## Metadata', name + '\n## Metadata', 'the flow names io_uring')
 
 
 class SharedCauses(unittest.TestCase):

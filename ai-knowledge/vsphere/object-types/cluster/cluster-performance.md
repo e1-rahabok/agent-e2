@@ -92,11 +92,14 @@
 - "Cluster Performance is green, so no VM suffers" → the worst-VM rows tolerate more than the percentile rows; open the sub-metrics.
 - "Many vMotions lowered Cluster Performance" → vMotion is not in the KPI; check the maximum stun time instead.
 - "No bad packets scores 100 and lifts the KPI" → while exactly 0 the row is excluded.
+- "Few VMs affected means the cluster is fine" → depth matters: one VM can be badly hit.
+- "Cluster Performance (%) is green, so the cluster is not slow" → the KPI measures contention only. A host held at a low frequency runs its VMs slower with no Ready or Co-stop.
 
 ## Metadata
 ```yaml
 id: vsphere/object-types/cluster/cluster-performance
 retriever_guide: metric-meaning
+up_front: 'Cluster Performance (%) is green, so the cluster is not slow'
 scope: vsphere
 technology:
 - cpu

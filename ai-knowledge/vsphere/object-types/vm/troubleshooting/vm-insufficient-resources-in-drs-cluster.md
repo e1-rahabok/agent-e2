@@ -41,11 +41,6 @@ flowchart TD
    Remove the blocker, or move the migration threshold toward Aggressive and check again. If no blocker exists for this VM, look for the same blockers on the other VMs of the host.
 6. No cluster-level cause. Check the VM itself: vCPU or memory size, NUMA placement, in-guest load. CPU → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md); memory → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md).
 
-## Misconceptions
-- "DRS is enabled, so it balances" → rules, mounted devices, overrides, incompatibility and the threshold can all stop it.
-- "The cluster DRS Score is fine, so this VM is fine" → the cluster score is a weighted average of VM scores; check the VM's own DRS score.
-- "Increase the VM's reservation to fix contention" → only effective when the cluster has unreserved capacity; it can also block DRS moves.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster

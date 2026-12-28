@@ -90,11 +90,6 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "Memory is uneven across hosts, so DRS is broken" → DRS works for the VMs' efficiency. Uneven memory with no wait is normal.
-- "The cluster has free memory, so no VM waits" → one hot host, or a limit, hides in the cluster total.
-- "The average memory latency of the cluster is low" → read the worst VM and the 90th percentile.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/memory/cluster-memory-slow

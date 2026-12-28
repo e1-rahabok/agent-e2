@@ -138,15 +138,10 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the switch version, the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the switch: the physical network. If no vSphere counter shows drops and the VMs are still slow, suspect a drop in the physical switch, or a path with a smaller MTU. Ask the network team.
 
-## Misconceptions
-- "The distributed switch has no chart, so it cannot be the cause" → its counters exist at statistics level 3 through the API, and its settings reach every port group.
-- "The switch total shows no drops, so no port drops" → read per distributed port and per link aggregation group.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/distributed-switch/distributed-switch-slow
 retriever_guide: troubleshooting
-up_front: 'The distributed switch has no chart, so it cannot be the cause'
 scope: vsphere
 technology:
 - network

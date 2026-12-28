@@ -22,11 +22,13 @@
 ## Misconceptions
 - "Alert on a resource pool's CPU usage" → pool use varies; only contention is alerted.
 - "The pool alert covers pools inside it" → the condition does not work with nested pools.
+- "The hosts have spare CPU and memory, so the resource pool is not slow" → a limit holds back the pool's VMs with spare host CPU and memory. The host KPI cannot show it.
 
 ## Metadata
 ```yaml
 id: vsphere/object-types/resource-pool/resource-pool-alerts
 retriever_guide: what-to-set
+up_front: 'The hosts have spare CPU and memory, so the resource pool is not slow'
 scope: vsphere
 technology:
 - cpu

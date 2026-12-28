@@ -937,7 +937,7 @@ Source: DESIGN-2; the author, 2026-12-27, recorded in the workspace's [2026-12-2
 
 - Given the templates for a troubleshooting flow, a performance health check, a health check and a decision tree, and [`writing.md`](../knowledge-rules/writing.md) and [`flows.md`](../knowledge-rules/flows.md)
 - When the change is built
-- Then a flow has Symptom (or Question), Flow, Checks and Misconceptions, then Metadata
+- Then a flow has Symptom (or Question), Flow, Checks and Misconceptions, then Metadata (a troubleshooting flow has no Misconceptions: R-E2-102)
 - And a step holds what to do and what to compare, with no `Reason:` line (R-E2-101 replaces the rule that put the reason in the step)
 - And a decision tree keeps one section named Verdicts, in place of Interpretation, where the section holds the choice that the tree ends in and no line repeats a step. A comparison file (the file that R-E2-091 makes from `run-vs-used-gap`) is not a flow and keeps its interpretation table under its own heading
 - And Misconceptions keep the lines about the choice of steps. A line about one metric moves to that metric's file. When that line carries an `up_front` marker, the marker moves with it in the same change, and the old file loses the `up_front` key; a line that stays keeps its marker
@@ -1115,4 +1115,26 @@ Test scenarios:
 - T-E2-101a (anywhere, automated by the rules check, with a unit test in project/tools): a planted flow with a `Reason:` line fails, and so does one with `Reason to start here:`, `Examples:`, `For example:`, `Why:`, `Because`, an `## Example:` heading, or a line in a `## Step a` section; a flow with none passes; a flow with no Checks, Step or Verdicts heading fails; a pending id with no file fails. Flows not yet converted are named in a pending list, as `flow_sections_pending` does, and the list loses the flows of each batch; a flow outside the list with such a line fails.
 - T-E2-101b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after each batch, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
 - T-E2-101c (anywhere, manual by QA): QA reads each changed flow, finds each removed line in the pull request's list with its place or reason, and finds no step that lost a condition or an action.
+
+### R-E2-102 A troubleshooting flow has no Misconceptions section
+
+Milestone: M4.
+
+Why: a troubleshooting flow is read to run its steps. A wrong belief with its correction is knowledge: it belongs in the file that owns the fact, where a question that carries the belief finds it, and where the `up_front` marker is read. Two of the lines were pointers to other flows. The model does not browse flows, and a pointer can send it to look for a check that is not missing.
+
+Source: DESIGN-2; the author, 2026-12-28, recorded in the workspace's [2026-12-28-troubleshooting-template.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-28-troubleshooting-template.md): "Why does a troubleshooting flow need a section called misconception? A troubleshooting flow is an instructions for an LLM to follow step by step. While misconception is for knowledge." and "My question was, why does troubleshooting flow needs "wrong belief" and "misconceptions". The LLM just need to follow the steps." and, after the plan: "I approved."
+
+- Given the 27 files of `ai-knowledge/` with `retriever_guide` troubleshooting
+- When the change is built
+- Then none has a `## Misconceptions` section, and the template [`troubleshooting.md`](../templates/troubleshooting.md) has none
+- And each wrong belief that the flows held is a line of `## Misconceptions` in a knowledge file that owns the fact (a metric, concept or object file), with its links rewritten; a belief that the file already held is not repeated
+- And an `up_front` marker of a flow moves with its line in the same change, and the flow loses the key
+- And the two lines that only said a check is not in this flow are dropped, since the flow of the object checks it once for every technology; a line whose substance its file already states, or that the flow's own step states, is dropped with its reason in the pull request
+- And the health check and the decision tree keep their section, since a line of it corrects a reading of a verdict or a score, which a question can carry
+- And `rules_check.py` fails a troubleshooting flow that has `## Misconceptions`
+
+Test scenarios:
+- T-E2-102a (anywhere, automated by the rules check, with a unit test in project/tools): a planted troubleshooting flow with `## Misconceptions` fails; the same section in a decision tree passes.
+- T-E2-102b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
+- T-E2-102c (anywhere, manual by QA): QA finds each of the 69 removed lines in the pull request's list: 58 moved, 7 already in the file, 4 dropped with the reason.
 

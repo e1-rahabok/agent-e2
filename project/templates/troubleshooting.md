@@ -2,7 +2,7 @@
 
 <!-- Troubleshooting always has object(s) as context. Two types only: the object(s) is down (availability troubleshooting, which focuses on logs), or the object(s) is slow (performance troubleshooting, which focuses on metrics). -->
 
-<!-- Sections: Symptom, Flow, Checks, Misconceptions, then Metadata (R-E2-093). A step has no `Reason:` or `Example:` line; the theory is in the file it links (R-E2-101). No Order rationale and no Interpretation: the model reads the whole file, and a second statement of a step can go stale. -->
+<!-- Sections: Symptom, Flow, Checks, then Metadata (R-E2-093). No Misconceptions: a wrong belief is a line of the knowledge file that owns the fact, with its `up_front` marker (R-E2-102). A step has no `Reason:` or `Example:` line; the theory is in the file it links (R-E2-101). No Order rationale and no Interpretation: the model reads the whole file, and a second statement of a step can go stale. -->
 
 <!-- A Level 2 flow of an object follows the standard of project/knowledge-rules/flow-standard.md, which owns the order of its steps. The same page states what an arrow and a step number mean, for Level 2 and Level 3. -->
 
@@ -55,9 +55,6 @@ Do this phase only when <name of step 1.2> is above its limit.
 <!-- A Level 3 flow (a technology flow, <object> <technology> slow) ends with one line, after its last step:
 Return to the parent flow: [`<Level 2 flow id>`](<relative path>), the <Level 2 title> flow. Continue there at <step name>, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 No box in the chart, no Stop box (R-E2-068). -->
-
-## Misconceptions
-- Wrong choice of step or reading of the flow → correct choice. Only a line that fixes a wrong step choice in this flow. A line about one metric goes in that metric's file.
 
 ## Metadata
 ```yaml

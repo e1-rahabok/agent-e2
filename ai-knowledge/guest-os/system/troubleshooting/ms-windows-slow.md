@@ -112,11 +112,6 @@ Do this phase in every case. It needs the results of every step of phase 2.
    - If this flow started in another way and no step found a wait inside Windows, open the VM flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md). Use the slow period from step 1.1.
    - If this flow started in another way and the signs point below Windows, open the same VM flow. These signs are: every vCPU is busy, or the disk queue is high and the VM disk latency is also high.
 
-## Misconceptions
-- "Task Manager shows CPU at 100%, so the VM needs more vCPUs" → read the queue and VM CPU contention first; a busy vCPU can be waiting for a physical thread.
-- "The antivirus slows the disk, so Avg. Disk sec/Transfer shows it" → the counter starts below the antivirus driver. Compare it with the IO time that the application reports.
-- "Windows is slow, so the VM is slow" → Windows and the VM are separate realms; a wait inside Windows is not a vSphere problem.
-
 ## Metadata
 ```yaml
 id: guest-os/system/troubleshooting/ms-windows-slow

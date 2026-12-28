@@ -144,16 +144,10 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the port group: the physical network.
 
-## Misconceptions
-- "The uplinks are idle, so the port group is not slow" → a traffic shaping average or a vNIC limit caps the bandwidth at any uplink load.
-- "No dropped packets at the switch, so no VM drops packets" → the switch total hides one port; read per port and per vNIC.
-- "Every received drop on a port group is a network fault" → a full receive ring in the VM is a Guest OS problem.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/distributed-port-group/port-group-slow
 retriever_guide: troubleshooting
-up_front: 'The uplinks are idle, so the port group is not slow'
 scope: vsphere
 technology:
 - network

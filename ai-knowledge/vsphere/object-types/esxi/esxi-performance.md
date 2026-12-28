@@ -56,11 +56,14 @@
 - "ESXi Performance is low, so the host is overloaded" → it scores VM contention and bad packets, not utilization. A host can be busy and score 100.
 - "Host with no VMs scores 100, so the host is fine" → the KPI has nothing to score; availability and configuration are separate health check steps.
 - "ESXi KPI = average of its VM Performance KPIs" → different metrics: depth and breadth across the VMs, plus the host network.
+- "ESXi Performance (%) is green, so the host is not slow" → the KPI measures contention only. A host held at a low frequency runs its VMs slower with no Ready or Co-stop.
+- "The host's average Ready is low, so no VM waits" → the average hides the worst VM; read the worst VM and the 90th percentile.
 
 ## Metadata
 ```yaml
 id: vsphere/object-types/esxi/esxi-performance
 retriever_guide: metric-meaning
+up_front: 'ESXi Performance (%) is green, so the host is not slow'
 scope: vsphere
 technology:
 - cpu
