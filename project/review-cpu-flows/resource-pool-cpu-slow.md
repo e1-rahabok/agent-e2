@@ -55,7 +55,8 @@ Flow: [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../ai
 - Flat counter: a sibling with a large reservation and a low Usage takes nothing. CPU that is reserved and idle goes to others.
 - Wait or cause: a cause, only when threads are short.
 - Finding (sourced, high): "a large reservation leaves less CPU for the shares of this pool" is true only for the part in use. Evidence: [`vsphere/architecture/resource-controls`](../../ai-knowledge/vsphere/architecture/resource-controls.md), section Reservation: CPU vs memory.
-- Finding (sourced, high): the type fixed or expandable decides if a VM may power on. It slows no running VM. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1826, admission control. The memory review removes the same check from its technology flow. The parent flow has a step for this setting, so this flow does not need it.
+- Finding (sourced, high): the type fixed or expandable is read during admission control, when a VM powers on. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1889, Expandable Reservation.
+- Finding (judgement, high): so the type slows no running VM. The memory review removes the same check from its technology flow. The parent flow has a step for this setting, so this flow does not need it.
 - Proposed change: compare the Usage of the siblings with their reservations. Remove the bullet on expandable reservations.
 - Action check: lower a reservation that is larger than the need of its pool. It works at once and removes the guarantee of the sibling.
 

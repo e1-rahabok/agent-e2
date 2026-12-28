@@ -81,7 +81,9 @@ Flow: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../ai-knowledg
 - Wait or cause: a cause of low speed. It raises Ready only through longer run time on a host that is already busy.
 - Finding (judgement, high): phase 3 opens for VMs that wait on a host that is not busy. A low clock cannot explain that wait.
 - Finding (sourced, high): for Low Power and Custom, "set it to High Performance" differs from two other flows. [`vsphere/object-types/cluster/cluster-slow`](../../ai-knowledge/vsphere/object-types/cluster/cluster-slow.md), step 3.2, and [`vsphere/object-types/esxi/esxi-slow`](../../ai-knowledge/vsphere/object-types/esxi/esxi-slow.md), step 2.2, set Balanced and an OS controlled BIOS. The vendor agrees with them: Balanced is the default, and High Performance can be slower when many cores are idle. Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 31. Balanced wins.
-- Proposed change: do steps 3.1 and 3.2 only when step 1.2 found a low speed. Action: Balanced, and OS controlled in the BIOS. High Performance only for a latency-sensitive workload.
+- Finding (sourced, high): the first bullet reads Usage below Core Utilization as a clock that dropped, which is right. The knowledge file adds that power saving clocks cores down at low load. Evidence: [`vsphere/technology/cpu/metrics/host/usage`](../../ai-knowledge/vsphere/technology/cpu/metrics/host/usage.md), sections Formula and Misconceptions.
+- Finding (judgement, high): so that bullet alone is no reason for High Performance. It is a second way to read step 1.2 when esxtop was not running.
+- Proposed change: move the first bullet to step 1.2 as a reading. Do steps 3.1 and 3.2 only when step 1.2 found a low speed. Action: Balanced, and OS controlled in the BIOS. High Performance only for a latency-sensitive workload.
 - Action check: the policy changes on a running host, with no restart. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1832. It needs more power.
 
 ### 3.2 BIOS power profile and C-state settings
@@ -113,7 +115,7 @@ Flow: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../ai-knowledg
 - Flat counter: the option at FALSE clears the step.
 - Wait or cause: a cause of a wait.
 - Finding (sourced, high): the step blames the scheduler when "the host has idle cores while two threads share one core". The scheduler does the opposite: it keeps threads from sharing. Evidence: [`vsphere/technology/cpu/configuration/side-channel-scheduling`](../../ai-knowledge/vsphere/technology/cpu/configuration/side-channel-scheduling.md), section Side-Channel-Aware Scheduler versions.
-- Finding (search summary, medium): with version 1 the host shows one logical processor for each core, and a VM with more vCPUs than cores may not power on. Evidence: [330041](https://knowledge.broadcom.com/external/article/330041).
+- Finding (search summary, medium): with version 1 the host shows one logical processor for each core. Evidence: [317621](https://knowledge.broadcom.com/external/article/317621). A VM with more vCPUs than cores may then not power on. Evidence: [389921](https://knowledge.broadcom.com/external/article/389921), and the planning part of [317621](https://knowledge.broadcom.com/external/article/317621).
 - Proposed change: if it is on, VMs wait, cores are nearly all in use and Thread Utilization stays near half, the scheduler is a cause.
 - Action check: version 2 costs less than version 1 in nearly all cases. Each change needs a restart and is a decision of the security team. Newer processors have the fix in hardware.
 
@@ -125,7 +127,8 @@ Flow: [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../ai-knowledg
 - Counter: the vCPU count of the VMs with High, against the cores of the host.
 - Flat counter: no VM with High clears the step.
 - Wait or cause: a cause, for the other VMs.
-- Finding (sourced, high): the step says that the other VMs get fewer cores and then concludes "a cause of imbalance". The effect on the other VMs is a wait, so name Ready. Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 53.
+- Finding (sourced, high): a VM with High can reduce the performance of the other VMs of the host. Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 52.
+- Finding (judgement, high): the step concludes "a cause of imbalance". The effect on the other VMs is a wait, so name Ready.
 - Finding (judgement, medium): the step opens only when utilization is not high. The pinned vCPUs read Run at 100%, so the host can look busy with little work done. Do the step in both cases.
 - Finding (sourced, high): High with Hyperthreading takes one thread for each vCPU, which is half as many cores. Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 52.
 - Proposed change: subtract the cores of these VMs from the host. Read the load of the other VMs against the cores that are left.

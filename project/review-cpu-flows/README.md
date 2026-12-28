@@ -18,7 +18,7 @@ One file for each flow, written with the [flow review method](../knowledge-rules
 
 | Flow | Change | Add, move or remove | Keep |
 |---|---|---|---|
-| VM CPU slow | 11 | 1 added | 0 |
+| VM CPU slow | 11 | 0 | 0 |
 | ESXi CPU slow | 11 | 0 | 1 |
 | Cluster CPU slow | 7 | 0 | 0 |
 | Resource pool CPU slow | 4 | 0 | 0 |
@@ -56,8 +56,8 @@ Use one table in the VM flow, and link it from the other flows. Read the 20-seco
 |---|---|---|---|
 | Ready, with Max Limited above 0 | Wait | Limit of the VM or a pool | VM step 2.1 |
 | Ready, with Max Limited at 0 | Wait | Busy host or node, shares, affinity | VM steps 2.2 to 2.4 |
-| Co-stop | Wait | Ready of a sibling, limit, size, snapshot | VM steps 2.1 to 2.3, 3.3 |
-| Overlap | Wait | IO work of the VMkernel | New VM step |
+| Co-stop | Wait | Ready of a sibling, limit, size, snapshot | VM steps 2.1 to 2.3 |
+| Overlap | Wait | IO work of the VMkernel | VM step 2.2 |
 | Other Wait | Wait, or accounting | ESXi build, snapshot, device, datastore | VM phase 3 |
 | Latency high, the others green | Loss of speed | Clock, busy sibling thread | VM step 1.1 |
 | All green, guest still slow | Loss of speed, or guest | Remote memory, then the guest | VM step 2.3 |
@@ -88,7 +88,7 @@ Use one table in every flow that asks if the host is busy. It uses only rows tha
 - [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), revision 20260624.
 - [vSphere Web Services API 9.1, CPU counters](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/cpu_counters.html).
 - [Microsoft Learn, system-level bottlenecks](https://learn.microsoft.com/en-us/biztalk/technical-guides/system-level-bottlenecks), for the processor queue.
-- Broadcom knowledge base articles, by search summary: [304570](https://knowledge.broadcom.com/external/article/304570), [314059](https://knowledge.broadcom.com/external/article/314059), [330041](https://knowledge.broadcom.com/external/article/330041), [338438](https://knowledge.broadcom.com/external/article/338438), [385894](https://knowledge.broadcom.com/external/article/385894), [431738](https://knowledge.broadcom.com/external/article/431738), [434870](https://knowledge.broadcom.com/external/article/434870), [439993](https://knowledge.broadcom.com/external/article/439993).
+- Broadcom knowledge base articles, by search summary: [304570](https://knowledge.broadcom.com/external/article/304570), [314059](https://knowledge.broadcom.com/external/article/314059), [317621](https://knowledge.broadcom.com/external/article/317621), [338438](https://knowledge.broadcom.com/external/article/338438), [385894](https://knowledge.broadcom.com/external/article/385894), [389921](https://knowledge.broadcom.com/external/article/389921), [431738](https://knowledge.broadcom.com/external/article/431738), [434870](https://knowledge.broadcom.com/external/article/434870), [439993](https://knowledge.broadcom.com/external/article/439993).
 
 ## Vendor statements that disagree
 - Power policy. [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 31 says that Balanced has little or no cost and can be faster than High Performance. Article [434870](https://knowledge.broadcom.com/external/article/434870) advises High Performance. Performance Best Practices wins, because it explains the mechanism and is current. High Performance does not lift a power cap in the hardware (judgement, high).
@@ -108,7 +108,6 @@ Use one table in every flow that asks if the host is busy. It uses only rows tha
 - [`vsphere/architecture/resource-controls`](../../ai-knowledge/vsphere/architecture/resource-controls.md), section Shares: a pool at its limit divides by shares with free capacity on the host. The [memory review](../review-memory-flows/README.md) has this correction for memory. It holds for CPU too. Judgement, medium.
 - [`vsphere/technology/cpu/configuration/host-power-management`](../../ai-knowledge/vsphere/technology/cpu/configuration/host-power-management.md): add the power cap of the management controller. Search summary, medium.
 - [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/co-stop.md), section Causes: add [304570](https://knowledge.broadcom.com/external/article/304570) for snapshots, and a limit as a cause. Medium.
-- Step 3.6 of the resource pool flow, for the builder of the memory flows: the memory review removes it, and R-E2-059 asks for it. See [parent-flows.md](parent-flows.md).
 
 ## Misconceptions to add
 A flow has no Misconceptions section, so each one goes into the concept, metric or configuration file that owns the fact.

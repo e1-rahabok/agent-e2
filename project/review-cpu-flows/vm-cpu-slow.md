@@ -3,7 +3,7 @@
 Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md). Fields, shared tables and vendor documents: [README.md](README.md).
 
 ## Summary
-- Changed: all 11 steps: 1.1, 1.2, 2.1, 2.2, 2.2.1, 2.3, 2.4, 3.1, 3.1.1, 3.2 and 3.3. Added: a step for Overlap. Removed: none.
+- Changed: all 11 steps: 1.1, 1.2, 2.1, 2.2, 2.2.1, 2.3, 2.4, 3.1, 3.1.1, 3.2 and 3.3. Added or removed: none. The steps keep their order, which R-E2-063 in [flow-structure.md](../requirements/flow-structure.md) asks for.
 - Main fault: step 1.2 says that it does not matter which of Ready, Co-stop and Overlap is not green. The three have different causes. No step of phase 2 looks for the cause of Overlap.
 - Second fault: a slower vCPU is not a waiting vCPU. A low frequency, a busy sibling thread and remote memory leave Ready, Co-stop and Overlap at 0. The flow opens on CPU Latency, which counts two of these, and has no path for them when step 1.2 is green.
 
@@ -34,10 +34,15 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Flat counter: all four flat means that no vCPU waited for a thread or an event. It does not clear the speed (step 1.1) or remote memory (step 2.3).
 - Wait or cause: all four are waits, in the VM realm. The guest sees none of them.
 - Finding (judgement, high): "it does not matter which one" sends an Overlap to steps on limit, host, shares, size and affinity. None of them explains kernel work.
-- Finding (judgement, high): "there is no issue at the VM level. End this flow" is too strong. Step 1.1 can have a finding, and remote memory leaves all four green.
+- Finding (judgement, high): "there is no issue at the VM level. End this flow" comes too early. Step 1.1 can have a finding, and remote memory leaves all four green. Phase 2 runs only when Ready, Co-stop or Overlap is not green, so no arrow reaches the reading of remote memory in step 2.3. The memory review asks for that route.
 - Finding (sourced, high): the Symptom starts this flow on CPU Latency. It rises with a busy sibling thread, by up to 37.5%, and with a low frequency, with no wait. Evidence: [`vsphere/technology/cpu/metrics/virtual-motherboard/latency`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/latency.md). Article [385894](https://knowledge.broadcom.com/external/article/385894) names the same case (search summary, medium).
 - Finding (sourced, high): Ready needs Run beside it. Ready of 2% on a Run of 10% delays a fifth of the work. Evidence: [`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md), section Read against Run. The step compares only with the row.
-- Proposed change: keep the arrow to phase 2. Replace "it does not matter which one" by the table in [README.md](README.md), section Common reading of the VM CPU signals, so that each signal names its steps. End the flow only when the four are green, step 1.1 found no loss of speed, and the VM fits one NUMA node.
+- Proposed change: keep the arrow to phase 2. Replace "it does not matter which one" by the table in [README.md](README.md), section Common reading of the VM CPU signals, so that each signal names its steps.
+- Proposed route when Ready, Co-stop, Overlap and Other Wait are all clear:
+  - Text of step 1.2: "If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when the distance check of step 2.3 finds local memory and step 1.1 found no loss of speed. Then end this flow." This keeps the wording that the test of this step reads. The two lines that open the Windows or the Linux flow stay after it.
+  - Chart: an arrow from 1.2 to 2.3 with the label "all clear", and an arrow from 2.3 to the Guest OS flows with the label "memory is local".
+  - Condition of phase 2: "Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. Do the distance check of step 2.3 also when all of them are green."
+  - This holds for a VM of any size, because a small VM can read remote memory too. R-E2-079 still holds: the flow clears the VM only when all four waits are clear.
 - Hand-off: change. The Windows and Linux flows can open the Guest OS CPU flow, which opens this flow. If one of them opened this flow, return to it with the result and do not open it again.
 
 ## Phase 2: Cause
@@ -69,6 +74,12 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Finding (sourced, high): this flow calls a host busy from 75% Thread Utilization. The host flow uses more than 40% with Core Utilization above 80%. Evidence: [thresholds-performance.yaml](../../ai-knowledge/catalog/thresholds-performance.yaml) and [thresholds-alerts.yaml](../../ai-knowledge/catalog/thresholds-alerts.yaml). One host can be out of CPU in one flow and somewhat busy in the other.
 - Proposed change: use the table in [README.md](README.md), section Common reading of a busy host. Below the busy row, read the utilization of each NUMA node, ESXi CPU slow step 2.1.2. If all nodes have free threads, the cause is in steps 2.1, 2.3 and 2.4.
 - Hand-off: change. Step 1.1 of ESXi CPU slow sends one waiting VM back to this flow. If this flow opened the host flow, enter it at phase 2 and return with the result.
+- Kernel work, for Overlap. Verdict: add it to this step, because it is also a lack of free threads on the host.
+  - Cause chain: packets or disk commands arrive for any VM. The VMkernel finds no free thread and interrupts a running vCPU.
+  - Counter: VM CPU Overlap, percent, owned by the VMkernel. At 0 it clears this part.
+  - Finding (sourced, high): the IO can belong to another VM or to the host. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 2154, %OVRLP; [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/overlap.md), section Mechanism.
+  - Proposed step text: "If Overlap is not green, read the network packet rate and the IOPS of the host and of its VMs, and find the VM with the highest VM CPU System. Open the flow → ESXi CPU slow, step 2.1.1."
+  - Action check: move the VM with the heavy IO, or this VM, to a host with free threads. A vMotion works at once and holds until DRS moves a VM again.
 
 ### 2.2.1 Share
 - Verdict: change.
@@ -94,7 +105,12 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Finding (judgement, high): "above one of the three, the VM is wide or reads remote memory" is wrong for the L3 domain. A VM above one L3 domain and inside one node is not wide and reads local memory. It only shares less cache.
 - Finding (sourced, high): the unit differs from the vendor text. The flow counts threads, and [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 29 counts cores of the node. The knowledge base wins for the wait, because a vCPU needs a thread. The vendor count matters for speed, because two busy threads share one core.
 - Finding (search summary, medium): the fix for uneven nodes, `Numa.LocalityWeightActionAffinity` at 0, is the default from vSphere 9.1. Evidence: [439993](https://knowledge.broadcom.com/external/article/439993). Say that it applies to older hosts.
-- Proposed change: split the reading in two bullets, width and distance. Condition for width: the VM is larger than one L3 domain. Condition for distance: none, because one esxtop sample answers it. Add the Hot Add exception from the memory review.
+- Finding (search summary, medium): article [304570](https://knowledge.broadcom.com/external/article/304570) ties snapshot work to a high Co-stop. A VM that reaches phase 2 by Co-stop never reads its snapshots today, because phase 3 opens only for Other Wait.
+- Proposed change: split the reading into two checks, width and distance.
+  - Width: do it when Ready, Co-stop or Overlap is not green and the VM is larger than one L3 domain.
+  - Distance: do it for a VM of any size, also when step 1.2 is all clear. Step 1.2 has the route. One esxtop sample answers it.
+  - Snapshot: "If Co-stop is not green and the size does not explain it, do step 2.4 of the flow VM Storage slow." This keeps the rule of R-E2-090 that a snapshot is read in the storage flow.
+  - Add the Hot Add exception from the memory review.
 - Hand-off: right. The downsizing tree comes before a smaller size.
 - Action check: fewer vCPUs need a power-off (judgement, high). A smaller size can fill the run queue of the guest, so read the queue before and after. A new layout applies at the next power cycle.
 
@@ -109,17 +125,6 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Finding (judgement, medium): `numa.nodeAffinity` has the same effect for a whole node and belongs in this step. Step 2.3 lists it as a placement setting only.
 - Proposed change: the affinity is the cause when the listed processors, or the listed node, are busy while others have idle time.
 - Action check: remove the list. "Make the list longer" keeps the VM out of NUMA management. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1941. After a vMotion, the list can point to other processors. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1831.
-
-### New step: Kernel work (Overlap)
-- Verdict: add. Do it only when Overlap is not green.
-- Cause chain: packets or disk commands arrive for any VM. The VMkernel finds no free thread and interrupts a running vCPU.
-- Counter: Overlap, milliseconds or percent, owned by the VMkernel.
-- Flat counter: 0 clears the step.
-- Wait or cause: the wait. The cause is the IO load of the host together with few free threads.
-- Finding (sourced, high): the IO can belong to another VM or to the host. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 2154, %OVRLP; [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/overlap.md), section Mechanism.
-- Proposed step text: read the network packet rate and the IOPS of the host and of its VMs. Find the VM with the highest VM CPU System. Compare the peak with the free threads of the host.
-- Hand-off: open ESXi CPU slow, step 2.1.1.
-- Action check: move the VM with the heavy IO, or this VM, to a host with free threads. A vMotion works at once and holds until DRS moves a VM again.
 
 ## Phase 3: Other Wait
 
@@ -161,9 +166,8 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Counter: Other Wait, beside the presence and the age of a snapshot.
 - Flat counter: no snapshot clears the step.
 - Wait or cause: a cause.
-- Finding (search summary, medium): article [304570](https://knowledge.broadcom.com/external/article/304570) ties snapshot work to a high Co-stop too. A VM that reaches phase 2 by Co-stop never reads its snapshots today.
 - Finding (judgement, high): "the only one that can be removed at once" is wrong. Removing a snapshot merges its data, which adds disk load and stuns the VM at the end. On a busy VM it can take hours.
-- Proposed change: keep the hand-off to the storage flow. Do this step also when Co-stop is not green. Before the removal, check that no backup is using the snapshot, and remove it in a quiet hour.
+- Proposed change: keep the hand-off to the storage flow. The condition of the phase, Other Wait above its row, stays. The snapshot check for Co-stop is in step 2.3. Before the removal, check that no backup is using the snapshot, and remove it in a quiet hour.
 - Hand-off: right.
 
 ## Metadata

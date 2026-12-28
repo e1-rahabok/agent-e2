@@ -45,8 +45,8 @@ Flow: [`vsphere/object-types/cluster/cluster-slow`](../../ai-knowledge/vsphere/o
 
 ### 3.3 BIOS power profile and C-state settings
 - Verdict: change.
-- Finding (search summary, medium): "no vendor article confirms this yet" is out of date. Articles [434870](https://knowledge.broadcom.com/external/article/434870) and [431738](https://knowledge.broadcom.com/external/article/431738) describe a forced low clock after a lost power supply. The second one is loosely written, so cite the first.
-- Proposed change: remove that sentence and add the article. Close the review note after someone with a sign-in has read it.
+- Finding (search summary, medium): "no vendor article confirms this yet" is out of date. Articles [434870](https://knowledge.broadcom.com/external/article/434870) and [431738](https://knowledge.broadcom.com/external/article/431738) describe a forced low clock after a lost power supply. The second one ties the low clock to the power supply, and the first one lists the supply as a thing to check.
+- Proposed change: remove that sentence and add both articles. Close the review note after someone with a sign-in has read it.
 
 ### 3.1, 3.4, 3.5 and 3.6
 - Verdict: keep. 3.1 sends green rows with slow VMs to the host speed, which is right. 3.4 names VMs beside a pool, which the knowledge base calls a design error. The waiting recommendations of DRS go into step 2.3 of the cluster CPU flow.
@@ -68,9 +68,8 @@ Flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../ai-knowled
 - Proposed change: link steps 2.2 and 2.3 of the CPU flow for CPU. The memory review links its own flow for memory.
 
 ### 3.6 Expandable reservation
-- Verdict: keep for now.
-- The memory review removes this step for both resources, because it slows no running VM. The mechanism is right for CPU too (sourced, high): [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1826.
-- R-E2-059 in [flow-structure.md](../requirements/flow-structure.md) holds an answer of the author that asks for this step. Remove it only after that requirement is changed.
+- Verdict: keep. R-E2-059 in [flow-structure.md](../requirements/flow-structure.md) asks for this step, and the memory review keeps it with two added facts.
+- The reading holds for CPU too. The type is read during admission control (sourced, high): [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1889. So it slows no running VM (judgement, high).
 
 ### 3.1, 3.7 and 3.8
 - Verdict: keep. 3.7 looks for pools and VMs at one level, which the linked design file explains. 3.8 has the right action.
