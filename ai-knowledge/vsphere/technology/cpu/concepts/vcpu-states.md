@@ -124,6 +124,7 @@ Run + Ready + Co-stop + Wait = 100%    (per vCPU, per sample period)
 | G | Ready | Ready | Both demand runtime. No physical thread is free for either. |
 
 - Ready on one vCPU can cause Co-stop on its sibling.
+- The states of a vCPU always add up to 100%, so a low Run alone does not prove that the VM is idle.
 
 ## Misconceptions
 - "Ready + Co-stop + Run + Wait is 100% for the VM" → it is 100% per vCPU. Sum over vCPUs for the VM total in ms.

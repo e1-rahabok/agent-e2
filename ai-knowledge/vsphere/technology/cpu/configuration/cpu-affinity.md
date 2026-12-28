@@ -19,6 +19,7 @@
 
 ## Hyper-Threading
 - Pinning vCPUs, of one VM or of different VMs, to both logical processors of one core (CPUs 0 and 1, for example) can cause poor performance, because the two share most core resources ([`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md)).
+- VM CPU Ready counts the time when the listed processors are busy, even when other cores are free.
 
 ## Misconceptions
 - "Affinity gives the VM its own cores" → it limits where the VM may run; it reserves nothing. Latency Sensitivity High with a 100% CPU reservation gives exclusive cores ([`vsphere/technology/cpu/configuration/latency-sensitivity`](latency-sensitivity.md)).
