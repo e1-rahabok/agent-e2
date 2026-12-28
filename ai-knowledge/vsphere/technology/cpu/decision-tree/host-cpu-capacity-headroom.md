@@ -28,9 +28,9 @@ flowchart TD
 5. Free threads of each NUMA node. Compare the largest free node with the vCPUs of the new VM. One full node beside free nodes means that the new VM fits only on a free node ([`vsphere/technology/cpu/metrics/host/imbalance`](../metrics/host/imbalance.md)).
 
 ## Verdicts
-- Yes: no VM waits, one node has free threads for the size of the VM, and there is unreserved CPU for its reservation: a VM powers on only if its reservation fits.
+- Yes: the 90th percentile of Ready and Co-stop is green, one node has free threads for the size of the VM, and there is unreserved CPU for its reservation: a VM powers on only if its reservation fits.
 - Yes, at lower speed: free threads and no free cores. A new vCPU shares a core.
-- No: VMs wait, or no node has enough free threads.
+- No: the 90th percentile is not green, or no node has enough free threads.
 - Thread Utilization: Keep it around 80%-90% per host. Check contention.
 - The level to keep for a cluster is lower than the level per host, because of the HA host. In a cluster with DRS, the question belongs to the cluster, because DRS places the VM.
 

@@ -30,7 +30,7 @@ flowchart TD
    - Queue low → keep. The VM runs as fast as it can; more vCPUs add context switching.
 
 ## Verdicts
-- Keep at step 1 → the owner asks for speed, and the VM has idle vCPU time: more vCPUs is the wrong answer.
+- Keep, Run not near full → the owner asks for speed, and the VM has idle vCPU time: more vCPUs is the wrong answer.
 - Keep, the VM waits → fix the wait first.
 - Add → the new size must fit one NUMA node of the smallest host of the cluster, in vCPUs and memory, or the VM becomes wide. CPU Hot Add must be on before, and by default it gives the guest one NUMA node; without it the VM needs a power-off. Compare the same busy hours before and after, with Ready, Co-stop and the queue ([`guest-os/cpu/metrics/run-queue`](../../../../guest-os/cpu/metrics/run-queue.md), section After a change of the vCPU count).
 

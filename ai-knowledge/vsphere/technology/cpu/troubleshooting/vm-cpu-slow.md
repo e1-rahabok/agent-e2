@@ -41,7 +41,6 @@ flowchart TD
   S22 -->|free| TP
   S221 -->|VM in a pool| TP
   S31 -->|Run low| S311["3.1.1 ESXi build"]
-  S32 -->|shared datastore| TS
   S33 -->|snapshot| TS(["Details: VM Storage slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md" "Does this VM need more vCPUs?" _blank
@@ -77,7 +76,7 @@ Two types of problems. Do both.
 
 - Read the 20-second peaks of VM CPU Ready, VM CPU Co-stop and VM CPU Overlap. Compare them with the rows CPU Ready, CPU Co-Stop and CPU Overlap of VM Performance (%) in `catalog/thresholds-performance` (group VM contention, kb [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md)).
 - Read the 20-second peak of VM CPU Other Wait (VCF Operations: Peak Other Wait within collection cycle). Compare it with the row flow-vm-cpu-other-wait in `catalog/thresholds-performance`. VM Performance (%) has no row for it.
-- If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when step 1.1 found no loss of speed and no remote memory. End this flow, except for a wide VM (see its bullet). For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
+- If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when step 1.1 found no loss of speed and no remote memory. End this flow, except for a wide VM (see its bullet). For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md). If the Guest OS CPU queue flow opened this flow, return to it and open neither.
 - If Ready, Co-stop or Overlap is not green, it has causes of its own: read its row in the table. → phase 2.
 - If step 1.1 found remote memory and Ready, Co-stop and Overlap are green, → phase 2, step VM size and NUMA only.
 - A wide VM has more vCPUs or more memory than one NUMA node. When Ready, Co-stop and Overlap are green, a wide VM still needs the VM size and NUMA check, because remote memory raises none of them: → phase 2, step VM size and NUMA only. If that step finds no cause and phase 3 does not apply, open the Windows or Linux flow.
@@ -117,7 +116,7 @@ Do this phase only when Contention shows that Ready, Co-stop or Overlap is not g
 | Any | 75% or more | Ready from host |
 
 - If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). If this flow opened it, enter it at phase 2 and return with the result. Then → step 2.2.1.
-- If not busy (flow-host-cpu-free: not short as a whole), still read each NUMA node (ESXi CPU slow, step 2.1.2). With free threads on all nodes, see Limit, VM size and NUMA, and CPU affinity.
+- If not busy, still read each NUMA node (ESXi CPU slow, step 2.1.2). With free threads on all nodes, see Limit, VM size and NUMA, and CPU affinity.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
 - If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 2.1.1, and move that VM or this one.
 
@@ -167,13 +166,12 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 - Read the ESXi build of the host that ran the VM. Compare it with the affected builds: ESXi 7.0 Update 2 and later, before ESXi 8.0 Update 3j (Broadcom KB 338438, legacy 85393). See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md), section Known issue.
 - If the build is affected, ESXi counts idle time as Other Wait, and the value is no evidence of a wait. Read Other Wait as clear in step 1.2: if Ready, Co-stop and Overlap are green too, there is no issue at the VM level, so continue with the Guest OS flow that step 1.2 names; if one of them is not green, continue with phase 2. An update to ESXi 8.0 Update 3j or later removes the wrong value.
 - If the build is not affected, the wait is real.
-- Affected build, Run not low: the size of the wait is unknown; still read Other VMs and Snapshots.
 - If the host runs ESXi 9, no affected build is documented here. Do not clear the VM on this step.
 
 3.2 Other VMs (VirtualMachine).
 
-- Read Other Wait of the other VMs on the same ESXi host and on the same datastore, for the same period.
-- If several of them show Other Wait above its row, the VM is not alone. Something they share is the likely cause. A shared host points to a driver or the ESXi build. A shared datastore → open the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
+- Read Other Wait of the other VMs on the same ESXi host and in the same resource pool, for the same period.
+- If several of them show Other Wait above its row, the VM is not alone. Something they share is the likely cause: compare what they share, such as the ESXi build and the driver versions of the host.
 - If only this VM shows it, what is special about this VM is the likely cause.
 
 3.3 Snapshots (VirtualMachine).

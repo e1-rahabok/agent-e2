@@ -58,7 +58,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Read the load average (`uptime`, `/proc/loadavg`) and compare it with the vCPU count. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Load average.
    - If the load average is high and the vCPUs are idle, tasks wait for IO. Read the disk in step 2.4. Do not add vCPUs.
    - Read the pressure stall information in `/proc/pressure/cpu`. It gives the share of time when at least one task waited for a CPU. Compare `avg10` of the `some` line with a normal period.
-- If `avg10` is clearly higher than in the normal period, → step 2.1.1, also when the run queue is not above the vCPU count.
+   - If `avg10` is clearly higher than in the normal period, → step 2.1.1, also when the run queue is not above the vCPU count.
    - If the run queue is above the vCPU count, → step 2.1.1.
 
 2.1.1 Cause of the queue (Guest OS).

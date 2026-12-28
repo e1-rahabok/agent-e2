@@ -81,7 +81,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.2 CPU limit (ResourcePool).
    - Read the CPU Limit of the pool and of every parent pool up to the cluster.
    - If Max Limited of the waiting VMs is above 0, a limit of the VM, the pool or a parent holds them: step 2.1 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md) finds whose.
-- If VM CPU Ready is high while the host has spare CPU, suspect a CPU limit.
+   - If VM CPU Ready is high while the host has spare CPU, suspect a CPU limit.
    - If VM CPU Ready is high in this pool only, the host has spare CPU, and the CPU Usage of the pool stays flat at a round number, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
    - If a sibling pool waits and this pool does not, read the limit of the sibling pool.
 
