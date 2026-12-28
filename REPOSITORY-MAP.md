@@ -331,6 +331,7 @@ flowchart LR
 | [`project/question-bank-audit-2026-11-15.md`](project/question-bank-audit-2026-11-15.md) | Audit of every benchmark key against the knowledge base, for the author |
 | [`project/review-memory-flows/`](project/review-memory-flows) | Review of the memory flows: findings and proposed change for each step |
 | [`project/review-cpu-flows/`](project/review-cpu-flows) | Review of the CPU flows: findings and proposed change for each step |
+| [`project/sibling-check-plan.md`](project/sibling-check-plan.md) | Plan of the check "Am I alone?": flow, place, parent flow |
 | [`project/question-pairing-2026-11-14.md`](project/question-pairing-2026-11-14.md) | Theory and practical question pairs: audit and plan |
 | [`project/practical-questions-as-exports-2026-11-15.md`](project/practical-questions-as-exports-2026-11-15.md) | Practical questions answered from exports in place of screenshots |
 | [`project/terms.md`](project/terms.md) | Repository terms (words to avoid when writing knowledge: [`project/knowledge-rules/vocabulary.md`](project/knowledge-rules/vocabulary.md)) |

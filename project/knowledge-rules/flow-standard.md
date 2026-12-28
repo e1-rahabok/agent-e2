@@ -1,6 +1,6 @@
 # Standard of a flow
 
-Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers, reviewers and any model that writes or reads a flow. Not indexed. This page is the only place that states what an arrow and a step number mean, and the order of the steps of a Level 2 flow; every other file links here. The reviewer checks that, since a lint cannot tell a restated order from other text. `rules_check.py` checks structure: each flow's chart, steps and `steps` data agree; each step number that a file cites exists; and a line that says "Entered from" or "Started from" cites a step that opens the citing flow. The requirements behind it, with their reasons and sources, are R-E2-055 to R-E2-068, R-E2-071, R-E2-081 to R-E2-086 and R-E2-088 in [flow-structure.md](../requirements/flow-structure.md); this page states the result as one standard and does not replace them.
+Part of the knowledge rules; overview and why: [KNOWLEDGE-ENGINEERING.md](../../KNOWLEDGE-ENGINEERING.md). For writers, reviewers and any model that writes or reads a flow. Not indexed. This page is the only place that states what an arrow and a step number mean, and the order of the steps of a Level 2 flow; every other file links here. The reviewer checks that, since a lint cannot tell a restated order from other text. `rules_check.py` checks structure: each flow's chart, steps and `steps` data agree; each step number that a file cites exists; and a line that says "Entered from" or "Started from" cites a step that opens the citing flow. The requirements behind it, with their reasons and sources, are R-E2-055 to R-E2-068, R-E2-071, R-E2-081 to R-E2-086, R-E2-088 and R-E2-103 in [flow-structure.md](../requirements/flow-structure.md); this page states the result as one standard and does not replace them.
 
 A Level 2 flow is the troubleshooting flow of one object type that is slow: VM, ESXi host, cluster, resource pool, datastore, port group, distributed switch, VM folder. Level 1 is the pillar, here performance management, and its map of how the objects relate ([`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md)). Every Level 2 flow follows the same shape, so a reader, a model and the lint all know where to look. The Level 3 flows it calls (the technologies) are separate flows.
 
@@ -60,7 +60,7 @@ How the levels connect (R-E2-061, R-E2-062):
 
 ## The rules
 
-1. One instance (R-E2-058). The flow is about one VM, one host, one cluster. A question about many children belongs to the parent's flow.
+1. One instance (R-E2-058). The flow is about one VM, one host, one cluster. A question about many children belongs to the parent's flow. The one exception is the check of rule 8.
 2. Breadth and depth (R-E2-058). A parent reads where the affected children fall between a population and a narrow set. Many children point to something they share, so the flow has a step that looks for it. A narrow set points to one child, and the flow hands off to that child's flow. The two are the ends of one spectrum: the flow does not sort a case into two bins and does not read them in two stages.
 3. Four phases in one order (R-E2-059):
    - **Entry.** Phase 1 has one step, which reads the active alerts (a vCenter alarm or a VCF Operations alert). An alert is event based and the platform has already analyzed it, so it is an easy way to check the past. An alert does not end the flow and does not choose which metric to read, so no arrow leaves it.
@@ -71,6 +71,13 @@ How the levels connect (R-E2-061, R-E2-062):
 5. One cause, setting or source for each step. A step that names two splits in two. (Detail: [flows.md](flows.md).)
 6. A risk is not a cause. Use the measured counter of the window. (Detail: [flows.md](flows.md).)
 7. A step belongs to the object the flow troubleshoots. A check on another object goes to that object's flow. (Detail: [flows.md](flows.md).)
+8. Am I alone? (R-E2-103). The flow of a child object asks once whether its siblings have the same problem. A sibling is another child of the same parent, of the same object type. The rule holds for the Level 3 flows too. The flows that still lack the step are in [sibling-check-plan.md](../sibling-check-plan.md).
+   - Place: the phase that reads the counters. That is phase 1 of a Level 3 flow, and phase 2 of a Level 2 flow that reads its own counters. In Windows slow and Linux slow it is phase 1, which measures the slowness. When one step reads the counters, the check is its follow-up, such as 1.2.1. When several steps read them, the check is the last step of the phase, and its condition names those steps.
+   - Reading: each counter that is not green, on the siblings, over the same period. Read busy siblings only. When the object has several parents, read the siblings of each parent apart.
+   - Not alone: open the flow of the shared parent. Do the cause phase too when that flow finds no cause, or when this object is clearly worse than its siblings.
+   - Alone, or no busy sibling: go on to the cause phase. The parent is not cleared, because its limit, shares or placement rule can hit one child.
+   - Loop: when the parent's flow opened this flow, use its result and do not open it again.
+   - Without the step: an object with no parent in the Level 1 chart, a group such as a VM folder, a Level 2 flow whose technology flows ask, a health check and a decision tree.
 
 What VM slow adds (R-E2-066):
 - Phase 2 holds two more entry steps, read together: the Guest OS flows (2.1) and VM Performance (%) (2.2). They run in parallel because an AI runs the checks and both results are needed. The parallel checks are phase 3 and the closing steps are phase 4.
