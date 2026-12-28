@@ -18,7 +18,7 @@ One file for each flow, written with the [flow review method](../knowledge-rules
 
 | Flow | Change | Add, move or remove | Keep |
 |---|---|---|---|
-| VM CPU slow | 11 | 0 | 0 |
+| VM CPU slow | 10 | 1 moved | 0 |
 | ESXi CPU slow | 11 | 0 | 1 |
 | Cluster CPU slow | 7 | 0 | 0 |
 | Resource pool CPU slow | 4 | 0 | 0 |
@@ -58,7 +58,7 @@ Use one table in the VM flow, and link it from the other flows. Read the 20-seco
 | Ready, with Max Limited at 0 | Wait | Busy host or node, shares, affinity | VM steps 2.2 to 2.4 |
 | Co-stop | Wait | Ready of a sibling, limit, size, snapshot | VM steps 2.1 to 2.3 |
 | Overlap | Wait | IO work of the VMkernel | VM step 2.2 |
-| Other Wait | Wait, or accounting | ESXi build, snapshot, device, datastore | VM phase 3 |
+| Other Wait | Wait, or accounting | ESXi build, driver, snapshot | VM phase 3 |
 | Latency high, the others green | Loss of speed | Clock, busy sibling thread | VM step 1.1 |
 | N%L below 100%, the others green | Loss of speed | Remote memory | VM step 1.1, then 2.3 |
 | All of these clear, guest still slow | Not in the VM | Guest OS | Windows or Linux flow |
