@@ -40,6 +40,7 @@ reservation is guaranteed; utilization may be < reservation
 
 ## Shares
 - Shares act only under contention, when demand exceeds supply. Without contention each VM gets its demand.
+- A resource pool at its limit is short too: it divides its memory among its children by shares while the hosts have free memory.
 - Shares divide only what is left after reservations: with 80% of a host reserved, shares divide the other 20%.
 - Relative to siblings (VMs or resource pools under the same parent) at the cluster level, and to the other VMs at the host level (section Two scheduler levels).
 - Default VM shares are proportional to configured size: per vCPU for CPU, per MB for memory. A VM 10x bigger gets 10x the shares.

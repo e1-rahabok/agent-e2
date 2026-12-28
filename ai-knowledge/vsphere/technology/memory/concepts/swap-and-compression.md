@@ -60,6 +60,7 @@
 ## Compression, host cache and swap: triggers and cost
 - Compression starts when VM memory usage approaches the level at which host-level swapping would be required. It reduces the pages ESX must swap out.
 - Decompression latency is much smaller than swap-in latency: compression costs far less than swapping out the same pages.
+- Swap to host cache is deprecated from vSphere 9.0, and memory tiering takes its place: only a host that still has it configured uses it.
 - Swap to host cache starts when compression does not keep usage low enough, if a host cache is configured (an administrator-configured swap cache, in most cases on SSD). Much faster than regular swap files on hard disks, even if some swapped pages are active.
 - Regular host-level swapping starts when the host cache is full or none is configured. High access latency can degrade VM performance significantly.
 - Host-level swapping is transparent to the guest OS and distinct from swapping inside the guest OS.

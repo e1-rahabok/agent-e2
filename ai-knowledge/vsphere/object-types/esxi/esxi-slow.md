@@ -31,7 +31,7 @@ flowchart TD
     S43["4.3 Known bug"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|one VM, memory latency high| TA(["Next object: VM Memory slow"])
+  S31 -->|one VM, memory wait| TA(["Next object: VM Memory slow"])
   S31 -->|one resource pool| TB(["Next object: Resource pool is slow"])
   S31 -->|one datastore, several hosts| TC(["Next object: Datastore is slow"])
   S31 -->|one port group, several hosts| TD(["Next object: Port group is slow"])
@@ -59,6 +59,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1 reads a me
 
 1.1 Active alerts (HostSystem).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the host, its datastores and its network. Include the hardware alarms.
+   - Read the hardware health of the memory. A storm of corrected errors in the slow period makes a DIMM the cause: replace it, with the host in maintenance mode and powered off. See [`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md).
    - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Problem
@@ -73,7 +74,7 @@ Do this phase in every case.
    - If the VMs are slow, the score is green and the host frequency is far below the base, a Low Power or Custom policy or a BIOS profile is the probable cause. Set the policy back to Balanced and the BIOS to OS controlled. Then read %A/MPERF again.
 
 2.3 Memory slow (HostSystem).
-   - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
+   - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile memory wait of the VMs, NVMe wait included, the guests that page under a balloon, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
 
 2.4 Storage slow (HostSystem).
    - Open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md). It reads the worst and the 90th percentile VM Disk Latency, the kernel latency, the device latency and the throughput. It also checks the other storage causes.
@@ -89,11 +90,11 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the affected VMs share one resource pool, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
    - If they share one datastore and run on several hosts, open the flow → [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md).
    - If they share one port group and run on several hosts, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
-   - If only one VM is affected (depth) and its memory latency is high, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
+   - If only one VM is affected (depth) and its memory wait is not green or its guest pages under a balloon, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
    - If only one VM is affected and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
 
 3.2 The host against its peers in the cluster (HostSystem).
-   - Compare the BIOS version, the drivers and the firmware of the host with the other hosts of the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
+   - Compare the BIOS version, the drivers, the firmware, the DIMM population and the BIOS memory settings of the host with the other hosts of the cluster. Balance the DIMMs across the channels and the sockets ([`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
    - If the host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, make the host identical to its peers.
 
 3.3 Events and tasks of known impact (HostSystem).
@@ -111,6 +112,7 @@ Do this phase in every case.
 
 4.2 Log (HostSystem).
    - Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings in the slow period.
+   - Search the vmkernel log for memory error lines and `ApeiPageRetire`, which points to a failing DIMM.
    - Search the vmkernel log for "TSC disabled as reference timer", from the last start of the host and not only in the slow period. The TSC is the time stamp counter of the CPU.
    - If the vmkernel log has this line, it is a possible cause and no proof. Reads of the TSC in the VMs of this host can be slower, and an application that reads the time very often can become slow. Compare the ESXi release and the hardware with Broadcom KB 321363.
    - The chance of a hit is low, because slowness rarely leaves a log line.
@@ -179,7 +181,7 @@ steps:
   phase: cause
   kind: setting
   object: HostSystem
-  path: BIOS version, drivers and firmware
+  path: BIOS version, drivers, firmware, DIMM population and BIOS memory settings
   compare: the other hosts of the cluster and the compatibility guide
 - step: '3.3'
   phase: cause
@@ -198,7 +200,7 @@ steps:
   kind: log
   file: vmkernel log, hostd log and vobd log of the host
   object: HostSystem
-  keywords: errors and warnings, link, path and driver lines, in the window; "TSC disabled as reference timer" since the last start of the host
+  keywords: errors and warnings, link, path and driver lines, in the window; memory error and ApeiPageRetire lines; "TSC disabled as reference timer" since the last start of the host
   unlikely: true
 - step: '4.3'
   phase: closing
@@ -232,6 +234,7 @@ internal_derive:
 - vsphere/technology/storage/metrics/host/adapter-and-path
 - vsphere/technology/storage/metrics/host/datastore
 - vsphere/technology/network/esxi-network-slow
+- vsphere/technology/memory/configuration/memory-hardware
 related:
 - vsphere/architecture/log-files
 - sp5-framework/performance/performance-management
@@ -241,6 +244,7 @@ source:
   path: 'Step 4.2, TSC disabled as reference timer: https://knowledge.broadcom.com/external/article/321363'
 corrections: []
 review_notes:
+- 'To check: Section ''Checks'', step 4.2 (ApeiPageRetire) comes from a search summary of Broadcom KB 434881, not read in full (https://knowledge.broadcom.com/external/article/434881).'
 - 'To check: Section ''Checks'', step 4.2 (TSC disabled as reference timer) comes from a search summary of Broadcom KB 321363, not read in full (https://knowledge.broadcom.com/external/article/321363). The summary names ESXi 5.5 to 6.7, says a read can be about 100 times slower, and says that most HPE Superdome machines are affected. To check for ESXi 9.1: that the line still exists, and when ESXi writes it.'
 status: draft
 ```

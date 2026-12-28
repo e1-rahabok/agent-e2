@@ -54,6 +54,7 @@
 - Without the driver (Windows without VMware Tools, Linux with the module missing or blacklisted), ESXi can only compress or swap, blind to which pages the guest uses.
 
 ## Misconceptions
+- "The balloon is a wait" → the balloon is a cause. The wait is the guest's read of a page that it gave up. A balloon with no guest page-in costs nothing now.
 - "ESXi can balloon any VM" → only a VM with the balloon driver loaded (VMware Tools on Windows, the kernel module on Linux); otherwise the host compresses and swaps.
 - "Ballooned 10 GB, so the guest is slow" → the cost comes only when the guest needs data it gave up for the balloon. VM Memory Latency does not count the balloon; check Guest OS paging (Performance Best Practices for vSphere 9.1, step d).
 - "Ballooned stays above 0 after the pressure, so the guest has not asked for the pages back" → the balloon deflates when the Balloon Target falls, not on a guest request. A flat Ballooned means the target held: host pressure, a limit, or an idle VM on an overcommitted host.
@@ -96,6 +97,6 @@ source:
   path: Memory > VM > Contention Metrics > Balloon; Swap + Compress > Balloon; ESX Memory Considerations > Memory Overcommit Techniques (pp. 33-34); Resource Management, How ESX Hosts Allocate Memory, Memory Tax for Idle Virtual Machines, Memory Balloon Driver, Swap Space and Memory Overcommitment (pp. 1838-1840, 1874); Monitoring and Performance, Balloon Target (pp. 2073, 2104)
 corrections: []
 review_notes:
-- 'To check: Section ''Inflate and deflate, step by step'': the one-second polling interval of the driver; vSphere 9.1 documentation, Memory Balloon Driver (p. 1839), does not state it.'
+- 'To check: Section ''Inflate and deflate, step by step'': the one-second polling interval of the driver on Windows. The Linux kernel source (drivers/misc/vmw_balloon.c) confirms it for Linux; vSphere 9.1 documentation, Memory Balloon Driver (p. 1839), does not state it.'
 status: draft
 ```

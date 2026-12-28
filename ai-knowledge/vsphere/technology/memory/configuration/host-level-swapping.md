@@ -15,6 +15,7 @@
 - Disk space must be at least this large, plus the space for VMX swap. See [`vsphere/technology/memory/concepts/memory-overhead`](../concepts/memory-overhead.md).
 
 ## Swap to host cache
+- Deprecated from vSphere 9.0: the host cache API says so and suggests the memory tiering API ([host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html)). For a new design, memory tiering takes its place ([`vsphere/technology/memory/concepts/memory-tiering`](../concepts/memory-tiering.md)). A host that still has it configured still uses it.
 - Optional. Configured on an SSD, if one is installed.
 - Shared by all VMs on the host. The host-level swapping of their most active pages benefits from the low latency of the SSD.
 - Gives a large performance gain for a relatively small amount of SSD storage.
@@ -27,7 +28,7 @@
   1. local SSD, usually the best choice,
   2. remote SSD, if the host has no local SSD. Still provides low latency, with the added latency of remote access.
   3. the fastest available storage, if no SSD can be used, for example a Fibre Channel SAN array or a fast local disk.
-- Local SSD is recommended for the swap to host cache. Performance Best Practices for vSphere 9.1 notes that local SSD space is often too small for a host's entire swap file needs.
+- Performance Best Practices for vSphere 9.1 notes that local SSD space is often too small for a host's entire swap file needs.
 - Placing swap files on local storage can reduce vMotion performance. Pages in a local swap file must be swapped back into memory before the vMotion can proceed.
 - Regardless of storage type, swap files should not be placed on thin-provisioned storage. Reason: performance and the risk of running out of space.
 - Swap file location per VM: vSphere Client, right-click the VM, Edit Settings, VM Options tab, expand Advanced, select Swap file location.
@@ -62,6 +63,7 @@
 - See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](../../../object-types/vm/configuration/resource-settings-guidance.md) for reservation guidance.
 
 ## Misconceptions
+- "Put the swap file on the host cache" → the host cache and the swap file location are two separate mechanisms. ESXi still creates the regular swap file.
 - "Swap file size equals configured memory" → size is configured memory minus reservation.
 - "Powered-off VMs keep their swap files, so powering them on needs no new space" → the swap file is created at each power-on and deleted at power-off; a VM whose swap file fits neither on the host's swap datastore nor in its own folder does not power on.
 - "Put the swap file on the fastest datastore" → Performance Best Practices for vSphere 9.1 ranks local SSD first, then remote SSD, then fastest available storage. Thin-provisioned storage is excluded.

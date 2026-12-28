@@ -2,42 +2,48 @@
 
 ## Question
 - Is host memory overcommit affecting this VM now?
-- The answer is yes or no, with the indicator that shows it: ballooning, host swap or compression, or Guest OS swap.
+- The answer is yes or no, with the indicator that shows it: the balloon, host swap or compression, or Guest OS paging.
 - An operational question, answered by a decision tree; not troubleshooting. When the VM is already slow and memory is the suspect, start at [`vsphere/technology/memory/vm-memory-slow`](../vm-memory-slow.md).
 
 ## Principle
 - The point where overcommitment starts to affect a workload depends on the workload.
 - Some workloads show impact earlier than others.
-- Check the indicators in the order below.
+- Do all the steps in every case. A VM without a working balloon driver is swapped with a balloon of 0.
 
 ```mermaid
 flowchart TD
-  Sa[a. Ballooning] -->|no ballooning| Ea[Not affected]
-  Sa -->|ballooning| Sb[b. Consumed against Active]
+  Sa[a. Balloon] --> Sb[b. ESXi Memory State]
   Sb --> Sc[c. Host swap and compression]
-  Sc --> Sd[d. Guest OS swap]
+  Sc --> Sd[d. Guest OS paging]
 ```
 
-## Step a: ballooning
+## Step a: balloon
 - Menu path: Monitor, Performance, Advanced. In the drop-down at the upper right, select Memory. Read Ballooned memory (Average).
-- No ballooning: ESX is not under heavy memory pressure. Overcommitment is not affecting this VM.
-- The indicator is valid only if the balloon driver is installed in the VM and is not prevented from working.
-- Some ballooning is normal. It is not a sign of a problem by itself. → step b.
+- A balloon of 0 means no balloon now. It does not exclude compression and swap.
+- A balloon needs a working driver in the VM.
+- A balloon is a cause. It hurts only when the guest pages because of it: step d. → step b.
 
-## Step b: consumed vs active
-- Menu path: Monitor, Performance, Advanced. Select Memory. Compare Consumed memory with Active memory.
-- Consumed above Active: the guest is currently getting all the memory it requires for best performance. → step c.
+## Step b: ESXi Memory State
+- Read the state of the host, and the Balloon Target and Swap Target of the VM. They tell overcommit from a limit. See [`vsphere/technology/memory/concepts/host-memory-states`](../concepts/host-memory-states.md), section Reading the state of a slow period.
+- Soft, Hard or Low: the host is short of memory now. High or Clear: it is not; a target above 0 points to a limit.
+- Consumed above Active is the normal state of a VM and tells nothing here. → step c.
 
-## Step c: host-level swapping and compression
-- Menu path: Monitor, Utilization. Expand the Guest Memory pane. Read Swapped and Compressed.
-- Non-zero Swapped or Compressed: host-level swapping or compression is active. This is a sign of more significant memory pressure. → step d.
+## Step c: host swap and compression
+- Read the swap-in rate, the decompression rate and VM Memory Latency. They show the wait now.
+- Swapped or compressed amounts with rates of 0 are from the past, with no wait now. → step d.
 
-## Step d: guest OS swap
-- Check for swap activity inside the guest OS.
-- Possible meanings:
-  - ballooning might be starting to affect performance,
-  - the guest OS has another issue unrelated to the host,
-  - the guest memory size is too small.
+## Step d: Guest OS paging
+- Read it together with step a. Read the guest page-in and cache re-reads, as in step 1 of [`guest-os/memory/guest-os-memory-pressure`](../../../../guest-os/memory/guest-os-memory-pressure.md). Windows: Memory\Pages Input/sec. Linux: `pswpin` and the `workingset_refault` counters.
+- A balloon with flat page-in does not affect the VM.
+
+## Verdicts
+- Yes, by host swap or compression: Latency is not green, the rates are above 0 and the state is Soft or worse → [`vsphere/technology/memory/esxi-memory-slow`](../esxi-memory-slow.md).
+- Yes, through the guest: the balloon grew, guest page-in rose with it and the state is Soft or worse → the same flow.
+- Affected by a limit: the same signals with the state High or Clear and a target above 0. Overcommit is not the cause → [`vsphere/technology/memory/vm-memory-slow`](../vm-memory-slow.md).
+- Still paying for past overcommit: the state is High or Clear, the targets are 0 and the rates are above 0 → the same VM flow.
+- At risk: memory is ballooned, compressed or swapped, with no wait and no guest page-in.
+- No: nothing is reclaimed, and Latency is green.
+- A host with memory tiering: add NVMe wait to Latency, or ask [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](is-memory-tiering-slowing-host.md).
 
 ## Misconceptions
 - "Ballooned memory above zero means the VM is short of memory now" → some ballooning is normal, and ballooning can reflect earlier reclamation. See [`vsphere/technology/memory/metrics/virtual-motherboard/ballooned`](../metrics/virtual-motherboard/ballooned.md).
@@ -58,14 +64,18 @@ product:
 object:
 - VirtualMachine
 - HostSystem
-internal_derive: []
-related:
+internal_derive:
 - vsphere/technology/memory/concepts/host-memory-states
+- guest-os/memory/guest-os-memory-pressure
+- vsphere/technology/memory/esxi-memory-slow
+- vsphere/technology/memory/vm-memory-slow
+- vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+related:
 - vsphere/technology/memory/configuration/host-level-swapping
 - vsphere/technology/memory/metrics/virtual-motherboard/usage
 source:
   document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624)
-  path: ESX Memory Considerations > Memory Overcommit Techniques > steps a-d (p. 34)
+  path: ESX Memory Considerations > Memory Overcommit Techniques > steps a-d (p. 34); step b and the Verdicts differ from that text
 corrections: []
 review_notes: []
 status: draft

@@ -9,7 +9,7 @@
 
 ## Contents of VMware Tools
 - The guest drivers for the paravirtual devices. A Windows guest has no VMXNET3 driver of its own (Performance Best Practices, p. 62), so Tools is installed first and the VMXNET3 adapter added after it; Tools also replaces the driver for the BusLogic SCSI adapter with VMware's, which has optimizations the Windows driver lacks (p. 55).
-- The balloon driver. Ballooning does not work without Tools (p. 55): [`vsphere/technology/memory/concepts/ballooning`](../../../technology/memory/concepts/ballooning.md).
+- The balloon driver. On Windows, ballooning does not work without Tools (p. 55). On Linux the driver is the kernel module `vmw_balloon`, outside Tools (Broadcom KB 313773): [`vsphere/technology/memory/concepts/ballooning`](../../../technology/memory/concepts/ballooning.md).
 - Guest OS counters in VCF Operations: older Tools versions do not report some of them ([`vsphere/object-types/vm/configuration/vm-configuration-review`](vm-configuration-review.md), section VMware Tools).
 - Install the latest version, and update it after each ESX upgrade (p. 55).
 

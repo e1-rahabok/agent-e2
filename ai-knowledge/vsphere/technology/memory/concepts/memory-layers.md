@@ -51,7 +51,7 @@
 - So VM pages and ESXi pages for the same VM differ. Hence two sets of metrics.
 - Ballooned pages do not map to the physical layer.
 - Physical memory is shared by VMs and the hypervisor's own processes (VMkernel, VM overhead). Manage them as one: sum them for total consumption.
-- The physical layer can include host cache and tiered memory, not only DIMM.
+- The physical layer can include host cache (deprecated from vSphere 9.0) and tiered memory, not only DIMM.
 - With memory tiering: be on guard when the active memory metric crosses 50%. NVMe latency should be low.
 - A page may map to a non-local DIMM: NUMA effect.
 - Memory on another NUMA node is slower than local memory, and VM Memory Latency does not show this.

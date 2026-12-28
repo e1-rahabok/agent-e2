@@ -35,6 +35,7 @@
 - Check the pool and its ancestors, not only the VM.
 
 ## Misconceptions
+- "Consumed is flat, so a limit holds the VM" → a guest that has touched all its memory also has a flat Consumed, at its configured size.
 - "A limit acts only when the host is short of memory" → a limit is absolute and is enforced on a host with free memory too.
 - "A limit causes only Compressed or Swapped, never Balloon" → the balloon is first when the driver runs. Compression and swap take over when it cannot reclaim enough.
 - "Switching the balloon off (`sched.mem.maxmemctl` 0) stops the reclamation" → the memory above the limit must still go: ESXi compresses and swaps instead, blind to which pages the guest uses.
