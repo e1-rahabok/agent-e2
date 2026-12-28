@@ -55,6 +55,7 @@
 - Dies and NUMA nodes by processor: [`vsphere/technology/cpu/concepts/cpu-topology`](../concepts/cpu-topology.md), section NUMA.
 
 ## Misconceptions
+- "`numa.vcpu.maxPerMachineNode` keeps a VM on one node" → it caps the vCPUs on a node, so it spreads the VM.
 - "NUMA settings are always better tuned manually" → Performance Best Practices for vSphere 9.1 calls the ESX NUMA scheduling and memory placement intelligent and adaptive. Manual controls are for specific cases.
 - "NPS-4 is the optimal setting for AMD EPYC 9005, because it matches the four quadrants of the socket" → EPYC 9005 has one central IOD; NPS-4 cuts each node to 3 of the 12 memory channels and a quarter of the cores, so a VM above a quarter of the socket spans nodes. Broadcom and AMD's vSphere tuning guide default a general-purpose cluster to NPS-1.
 - "A monster VM runs better with NPS-4, because its memory is closer" → it spans several NPS-4 nodes; AMD's vSphere tuning guide names NPS-1 for VMs above half the cores of a socket.

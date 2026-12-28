@@ -12,7 +12,7 @@
 ## Interpretation
 | Pattern | Meaning |
 |---|---|
-| All vCPUs balanced and low | The application cannot consume even one vCPU. Questions the vendor's vCPU request. Wastes software licenses. |
+| All vCPUs balanced and low | The vCPUs in use are the average multiplied by the vCPU count. Only below 1 can the application not consume even one vCPU. Far below the vCPU count, it questions the vendor's vCPU request and wastes software licenses. |
 | Imbalance | Some vCPUs saturated, others not. Peak among vCPUs shows saturation. |
 | Jumping process | vCPUs take turns being high. Process ping-pong: frequent start/stop or moving between vCPUs. Each move costs a context switch and cache warm-up. |
 | CPU affinity | The same vCPUs are always busier. Not normal. Investigate. |

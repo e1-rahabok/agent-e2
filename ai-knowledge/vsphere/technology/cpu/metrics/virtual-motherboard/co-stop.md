@@ -20,7 +20,8 @@
 
 ## Causes
 - Ready on a sibling vCPU.
-- Snapshots (Broadcom KB 2000058).
+- Snapshots (Broadcom KB 2000058, 304570).
+- A CPU limit.
 - VM size relative to the NUMA boundary.
 
 ## Effect on the Guest OS
@@ -81,6 +82,7 @@ source:
   document: Knowledge base
   path: CPU > VM > Contention Metrics > Co-stop
 corrections: []
-review_notes: []
+review_notes:
+- 'To check: Section ''Causes'': Broadcom KB 304570 (https://knowledge.broadcom.com/external/article/304570) on snapshots, read only as a search summary.'
 status: draft
 ```

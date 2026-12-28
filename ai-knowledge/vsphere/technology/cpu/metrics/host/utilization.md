@@ -44,6 +44,7 @@
 - Core Utilization 48%. Usage below Core Utilization: the clock speed dropped to save power: ESXi asked for a lower frequency and the processor set it.
 
 ## Misconceptions
+- "The host is at 50%, so no VM can wait for a thread" → one NUMA node can be full while another is empty.
 - "ESXi Utilization = sum of VM Run + kernel" → different vantage points. See [`vsphere/technology/cpu/concepts/cpu-measurement-levels`](../../concepts/cpu-measurement-levels.md).
 - "Thread Utilization 50%, so half the host is free" → in space, yes: half the threads are free. In speed, no: every core may already run one thread, and a second thread shares the core (Hyper-Threading delivers about 1.25x per core, not 2x). Check Core Utilization for the speed effect.
 - "Core Utilization is the ESXi utilization for capacity" → it counts a half-used core as full. ESXi CPU Utilization read per thread (Thread Utilization) is the capacity metric, not Core Utilization nor ESXi CPU Usage.
