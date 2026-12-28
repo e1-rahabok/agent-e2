@@ -25,6 +25,7 @@ How Claude works in this repository. Read at the start of every session. The des
 
 ## Rules for knowledge files
 - Design (where knowledge lives, forms, Level 400 and misconceptions): [`KNOWLEDGE-ENGINEERING.md`](KNOWLEDGE-ENGINEERING.md). Rules, one module each in [`project/knowledge-rules/`](project/knowledge-rules): placement, flows, metadata (with the dimensions not to mix), thresholds, writing (including no AI-speak, images, versions and sources), terminology, vocabulary (words to avoid).
+- Review of a flow: follow [`project/knowledge-rules/flow-review.md`](project/knowledge-rules/flow-review.md) for every step.
 - Architecture rule to keep in mind: a VM is a virtual motherboard; the Guest OS is a separate layer. Decide a metric's home by the layer that produces it, not by the object that stores it.
 - When a repository rule conflicts with the author's architecture, raise it in [`project/author-questions.md`](project/author-questions.md); do not resolve it silently.
 

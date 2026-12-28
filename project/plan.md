@@ -75,6 +75,8 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 | The test website | Not started; its design is in git history ([design-kb-test-site.md at commit ebbc7dc](https://github.com/e1-rahabok/agent-e2/blob/ebbc7dc0be3268abc0f4939fe1ea40e400ac9bbb/project/archive/design-kb-test-site.md)) |
 
 ## Open work
+### Memory troubleshooting flows
+- Review of the memory flows of every object by [flow-review.md](knowledge-rules/flow-review.md): not started. It starts after the method is merged.
 ### Embedding in a larger system
 - Specified in [project/requirements/embedding.md](requirements/embedding.md), workspace milestone M4. Built: calculator modules without the agent (R-E2-039), one file for each stage and no benchmark file in the harness (R-E2-040). The scope file [ai-knowledge/catalog/scope.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/scope.yaml) with its lint in [project/tools/scope_check.py](https://github.com/e1-rahabok/agent-e2/blob/main/project/tools/scope_check.py) (R-E2-041). The ARCHITECTURE.md section on embedding and on cutting into skills, with [project/tools/flow_closure.py](https://github.com/e1-rahabok/agent-e2/blob/main/project/tools/flow_closure.py) (R-E2-042). Nothing in the specification is left unbuilt. The workspace's contract C6 names the scope file and its check reads it (R-E2-044).
 - The author reviews `scope.yaml` when the work is done. The open questions stay as comments in it: which questions near the edge are outside scope and which are thin (vSAN, NSX, Kubernetes on vSphere, VCF Operations setup, availability, a VM that is down); whether the entries are the right size; which real questions admins ask most; the Linux flow is settled.
