@@ -3,7 +3,7 @@
 Fields, shared tables and vendor documents: [README.md](README.md). Only the memory steps are in scope.
 
 ## Summary
-- Changed: the memory step of the four parents, resource pool steps 3.3 to 3.6, and ESXi steps 1.1, 3.2 and 4.2, which take over the DIMM checks. Kept: the order of the steps, and the return points of the four memory flows, which match the parent steps.
+- Changed: the memory step of the four parents, resource pool steps 3.3 to 3.5, and ESXi steps 1.1, 3.2 and 4.2, which take over the DIMM checks. Kept: resource pool step 3.6, the order of the steps, and the return points of the four memory flows, which match the parent steps.
 
 ## VM is slow
 Flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md).
@@ -64,9 +64,11 @@ Flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../ai-knowled
 - Proposed change: link steps 2.2 and 2.5 of the memory flow for memory. Keep the CPU text as it is, because CPU is out of scope.
 
 ### 3.6 Expandable reservation
-- Verdict: remove, with step 2.6 of the memory flow. Step 3.5 of the health check covers it: [`vsphere/object-types/resource-pool/resource-pool-performance-health-check`](../../ai-knowledge/vsphere/object-types/resource-pool/resource-pool-performance-health-check.md).
-- Finding (sourced, high): it refuses a power-on and slows no running VM. Evidence: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md), step 2.6.
-- The step also covers CPU, where the same mechanism holds: admission control acts at power-on.
+- Verdict: keep. The requirement on the order of the steps asks for this step in the flow: R-E2-059 in [flow-structure.md](../requirements/flow-structure.md).
+- Cause chain: an expandable child pool takes the spare reservation of the parent. Its siblings then get none, so under host pressure they lose memory first.
+- Finding (sourced, high): the setting itself slows no running VM, and it refuses a power-on when no reservation is left. Evidence: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md), step 2.6. The step is therefore a setting to read with the reservations of step 3.5.
+- Finding (judgement, medium): the link from the setting to a slow sibling holds only when the hosts or a parent pool are short of memory.
+- When step 2.6 leaves the memory flow, this step holds the reading for CPU and memory.
 
 ## VM folder is slow
 - See [vm-folder-slow.md](vm-folder-slow.md).

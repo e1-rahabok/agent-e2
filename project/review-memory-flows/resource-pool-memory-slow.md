@@ -73,7 +73,7 @@ Flow: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge
 - Hand-off: [`vsphere/technology/memory/cluster-memory-slow`](../../ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md) matches the signal, for hosts in Soft or worse.
 
 ### 2.6 Expandable reservation
-- Verdict: remove. The health check has it already: [`vsphere/object-types/resource-pool/resource-pool-performance-health-check`](../../ai-knowledge/vsphere/object-types/resource-pool/resource-pool-performance-health-check.md), step 3.5.
+- Verdict: remove here. Step 3.6 of [`vsphere/object-types/resource-pool/resource-pool-slow`](../../ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md) stays and reads the same setting for CPU and memory. The health check has it too: [`vsphere/object-types/resource-pool/resource-pool-performance-health-check`](../../ai-knowledge/vsphere/object-types/resource-pool/resource-pool-performance-health-check.md), step 3.5.
 - Cause chain: admission control finds no unreserved memory and refuses a power-on.
 - Counter: the unreserved memory of the pool and its parents.
 - Flat counter: running VMs keep running in every case.
