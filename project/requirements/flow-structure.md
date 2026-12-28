@@ -377,7 +377,7 @@ Milestone: M4.
 
 Why: Windows virtualization-based security (VBS) runs a small hypervisor inside the VM. Broadcom calls this nested virtualization and says that it can impact performance. The flows read only waits, so an administrator could finish them and never learn that VBS was on. vSphere has a setting for VBS on each VM, so the check stands with the other settings of the VM. VBS has two sides, Windows and the VM setting in vSphere, and turning it off on the vSphere side alone can also cause performance issues.
 
-Source: DESIGN-2; the author, 2026-12-24: "Add to Windows slow.": "I agree", to a list whose third item adds VBS to the Windows configuration review; the author, 2026-12-25: "add to VM slow then not Guest OS. Part of setting or config check".
+Source: DESIGN-2; the author, 2026-12-24: "Add to Windows slow."; and "I agree", to a list whose third item adds VBS to the Windows configuration review; the author, 2026-12-25: "add to VM slow then not Guest OS. Part of setting or config check".
 
 - Given the flow VM slow
 - When its chart, numbered steps and `steps` data are read
