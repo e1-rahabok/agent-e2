@@ -31,7 +31,8 @@ Proposed text of the step:
 
 > 1.2.1 Am I alone? (VirtualMachine).
 > - Do this step only when a counter of Contention is not green.
-> - Read each counter that is not green on the other VMs of the same ESXi host, over the same period. If this VM is in a resource pool, read it on the other VMs of the pool too, on every host. Leave out a VM with a low Run: it is idle.
+> - Read each counter that is not green on the other VMs of the same ESXi host, over the same period. If this VM is in a resource pool, read it on the other VMs of the pool too, on every host. Leave out a VM only when the counter is green and its Run is low: it is idle.
+> - A VM with a low Run and a high Other Wait is idle or blocked. Leave it out only when its host runs an affected build of step 3.1.1 (ESXi build).
 > - If VMs of the host are affected, and at least one is outside the pool of this VM, open ESXi CPU slow. If this VM is in no pool, any affected VM of the host counts.
 > - If only VMs of the pool are affected, and the counter is Ready or Co-stop, open Resource pool CPU slow.
 > - If only VMs of the pool are affected, and the counter is Overlap or Other Wait, look for the cause in this VM. A pool has no known part in these two.
@@ -39,8 +40,9 @@ Proposed text of the step:
 > - Look for the cause in this VM when it is alone, when no other VM is busy, when it is clearly worse than the others, or when the parent's flow found no cause. Ready, Co-stop or Overlap leads to phase 2. Other Wait leads to phase 3.
 
 Two points for the builder:
-- An idle VM can show a high Other Wait on some ESXi builds. The line on a low Run keeps idle VMs out of the comparison. When this VM itself is the idle one, step 3.1.1 (ESXi build) still finds it.
+- An idle VM can show a high Other Wait on some ESXi builds. The line on the affected build keeps it out of the comparison, and a blocked VM stays in. When this VM itself is the idle one, step 3.1.1 (ESXi build) still finds it.
 - A wide VM, or a VM with remote memory, still goes from step 1.2 to the NUMA check of phase 2 when its counters are green. That arrow stays.
+- Step 1.1 (Consumption) gives no counter to the check. Run is the demand of this VM, remote memory is its own placement, and a loss of speed already opens ESXi CPU slow.
 
 What each result suggests:
 
@@ -58,8 +60,10 @@ What each result suggests:
 
 ## Place of the step
 
-- One step reads the counters: the check is its follow-up, such as 1.2.1.
-- Several steps read the counters: the check is the first step of the cause phase, and the steps after it move down by one.
+- The counters of the check are waits, latencies, drops, errors, the balloon and the speed of a host. Consumption is not one of them.
+- One step reads these counters: the check is its follow-up, such as 1.2.1.
+- Several steps of a technology flow read them: the check is the only step of a new phase 2, "Am I alone?". The cause starts at phase 3. This holds for ESXi CPU slow and VM Memory slow.
+- Several steps of the flow of an object read them: the check is step 3.1, the first step of the cause phase. The steps after it move down by one, and the phase still runs in every case. This holds for Datastore slow and Port group slow.
 - The step number in the tables is the place on `main` today. The builder takes the next free number if a flow has changed since.
 
 ## Flows that need the step
@@ -69,11 +73,12 @@ What each result suggests:
 | Flow | Place | Siblings to read | Flow to open |
 |---|---|---|---|
 | [VM CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) | 1.2.1; replaces 3.2 | VMs of the host; VMs of the pool | [ESXi CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md); [Resource pool CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md) |
-| ESXi CPU slow | 2.1, new | Hosts of the cluster | [Cluster CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md) |
+| ESXi CPU slow | 2.1, in a new phase 2 | Hosts of the cluster | [Cluster CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md) |
 | Resource pool CPU slow | 1.1.1, split from 1.1 | Pools of the same hosts; pools of the cluster | ESXi CPU slow; Cluster CPU slow |
 
 - ESXi CPU slow compares only utilization with the other hosts today, in Thread and Core Utilization. The new step compares what phase 1 reads: Ready, Co-stop and host speed. The line on placement stays where it is.
-- Phase 2 of ESXi CPU slow then also runs for a low host speed, and only for the new step.
+- The new phase 2 of ESXi CPU slow runs when many VMs wait or the host speed is low. Its own cause leads to Load for a wait, and to Self configuration for a low speed. Load, Self configuration and Children configuration become phases 3, 4 and 5.
+- When one VM or a few wait, step 1.1 still opens VM CPU slow, before the check.
 - Overlap and Other Wait on several hosts point to the ESXi build or a driver. ESXi CPU slow compares these with the other hosts itself, so it does not open the cluster's flow for them.
 - Step 1.1 of Resource pool CPU slow reads the counters and compares the pools in one step. The comparison becomes the follow-up.
 - After step 3.2 of VM CPU slow goes, step 3.3 (Snapshots) becomes 3.2. Steps 3.1 and 3.1.1 keep their conditions; only a cited step number changes.
@@ -83,11 +88,11 @@ What each result suggests:
 
 | Flow | Place | Siblings to read | Flow to open |
 |---|---|---|---|
-| [VM Memory slow](../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md) | 2.1, new | VMs of the host; VMs of the pool | [ESXi Memory slow](../ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md); [Resource pool Memory slow](../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md) |
+| [VM Memory slow](../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md) | 2.1, in a new phase 2 | VMs of the host; VMs of the pool | [ESXi Memory slow](../ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md); [Resource pool Memory slow](../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md) |
 | ESXi Memory slow | 1.1.2, new | Hosts of the cluster | [Cluster Memory slow](../ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md) |
 | Resource pool Memory slow | 1.1.1, split from 1.1 | Pools of the same hosts; pools of the cluster | ESXi Memory slow; Cluster Memory slow |
 
-- Two steps lead VM Memory slow to phase 2: Latency, and Balloon after the guest flow finds paging. The check names both.
+- Two steps lead VM Memory slow to its cause phase today: Latency, and Balloon after the guest flow finds paging. The condition of the new phase 2 names both, and the cause becomes phase 3.
 - NVMe wait alone keeps its hand-off to the decision tree on memory tiering, which is about the host.
 - The part of step 2.5 of ESXi Memory slow on several hosts moves to the new step. The part on placement stays.
 - Resource pool Memory slow keeps the reading of ESXi Memory State, which tells a full host from a limit on a parent pool.
@@ -130,6 +135,7 @@ What each result suggests:
 - Windows slow and Linux slow start from a complaint, and step 1.1 measures it. The check asks which other servers have the complaint in the same period, and reads Guest OS Performance (%) of each.
 - [business-applications.md](../ai-knowledge/vcf-operations/dashboards/business-applications.md) says how to find the sibling servers of an application. An application has no flow of its own yet, so the VM folder flow takes the case.
 - The last two flows ask only when they start on their own, such as from an alert. When the flow of Windows, Linux or VM Memory opened them, the question has been asked.
+- Guest OS CPU queue high: the queue of step 1.1 is the counter of the check. Step 1.2 reads how busy each vCPU is, which is consumption, and it still chooses the steps of phase 2. Phase 2 waits for the check only when the queue is high.
 - Guest OS memory pressure is in the older numbered form. This batch converts it before it adds the step.
 
 ### Batch 6: VM starved in a DRS cluster

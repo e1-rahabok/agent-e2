@@ -45,14 +45,15 @@ Steps of one phase, such as 2.1 and 2.2, are independent: do them together. A lo
 
 1.2.1 Am I alone? (<object>).
    - Do this step only when <name of step 1.2> is above its limit.
-   - Read each counter that is above its limit on the siblings: the other <objects> of the same <parent>, over the same period. Compare busy siblings only.
+   - Read each counter that is above its limit on the siblings: the other <objects> of the same <parent>, over the same period. Leave out a sibling only when its counters are green and its consumption is low: it is idle.
    - If several siblings are above the limit too, → `<parent flow id>`, the <parent> <technology> slow flow. If that flow opened this one, use its result and do not open it again.
    - If this <object> is alone, no sibling is busy, this <object> is clearly worse than its siblings, or the <parent> flow found no cause, → phase 2.
 
 <!-- "Am I alone?" is asked once, for every counter of the phase that reads the counters (R-E2-103; flow-standard.md, rule 8).
-- Several steps read the counters: make the check the first step of the cause phase, and name those steps in its condition.
+- Counters of the check: a wait, a latency, a drop, an error, a balloon, the speed of a host. Consumption, size and placement of this object are not.
+- Several steps of a Level 3 flow read the counters: give the check a phase of its own, `### 2. Am I alone?`, with the one step 2.1. Its first line: "Do this phase only when <name of step 1.1> or <name of step 1.2> is above its limit." The cause is then phase 3, with the first line below.
 - Several parents (a VM has a host, a pool, a datastore and a port group): one line and one arrow for each parent of this technology.
-- Level 2 flow with its own counters: the check is step 3.1, the first step of the cause phase.
+- Level 2 flow with its own counters: the check is step 3.1, the first step of the cause phase. The phase keeps the line "Do this phase in every case."
 - The parent's flow reads the same counter. If it does not, add the reading there in the same change.
 - Leave the step out when the object has no parent, the object is a group, or the technology flows of this flow ask. -->
 
