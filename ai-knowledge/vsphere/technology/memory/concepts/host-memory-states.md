@@ -37,6 +37,7 @@
 - The order holds for a VM above its memory target because of a limit too, with the host in any state.
 - Ballooning starts when host memory begins to get low and a VM's memory usage approaches its memory target.
 - Compression starts when VM memory usage approaches the level at which host-level swapping would be required.
+- Swap to host cache is deprecated from vSphere 9.0, and memory tiering takes its place: only a host that still has it configured uses it.
 - Swap to host cache starts when compression does not keep VM memory usage low enough, if a host cache is configured.
 - Regular host-level swapping starts when the host cache is full or none is configured.
 - Sharing, ballooning, compression and swap to host cache allow significant overcommitment, usually with little or no performance impact. Regular host-level swapping can degrade performance significantly.
@@ -65,6 +66,18 @@ Free   = Total Capacity - Consumed
 ![ESXi memory Consumed vs Guest Active vs total capacity over 3 months](../images/esxi-memory-consumed-vs-guest-active-vs-capacity.png)
 - Overcommitted host at 100%: inactive granted pages cause no ballooning at first. When Active rises, Consumed rises and ballooning starts. When Active falls, ESXi deflates the balloon.
 ![Overcommitted host: balloon follows Active](../images/esxi-memory-overcommit-balloon-follows-active.png)
+
+## Reading the state of a slow period
+Read the state of the slow period. The state now can differ.
+
+| State in the slow period | Other signal | Cause | Next |
+|---|---|---|---|
+| Soft, Hard or Low | Any | Host pressure now | [`vsphere/technology/memory/esxi-memory-slow`](../esxi-memory-slow.md) |
+| High or Clear | Balloon Target or Swap Target above 0 | A limit on the VM or a pool | The limit step |
+| High or Clear | Targets 0, swap-in or decompression above 0 | Pages reclaimed in the past | The swap-in step |
+| High or Clear | NVMe wait above 0 | Fetches from the NVMe tier | [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](../decision-tree/is-memory-tiering-slowing-host.md) |
+
+- A target can stay above 0 for a short time while the host leaves the Soft state. A flat Consumed at the limit confirms a limit.
 
 ## Misconceptions
 - "Ballooning starts at 90% host memory" → about 99%.

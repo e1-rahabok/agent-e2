@@ -82,7 +82,7 @@ Do this phase in every case. Read all the results before phase 4. If there is co
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads VM CPU Ready, Co-stop, Overlap, Other Wait, Run and Usage. It also checks the limits, the shares and the other CPU causes.
 
 3.2 Memory slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md). It reads VM Memory Latency and VM Memory Consumed. It also checks the other memory causes.
+   - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md). It reads the memory wait of the VM, NVMe wait included, and the balloon. It also checks the other memory causes. The guest paging that a balloon causes is read in the Guest OS memory flow.
 
 3.3 Storage slow (VirtualMachine).
    - Open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../../technology/storage/troubleshooting/vm-storage-slow.md). It reads the disk latency, the outstanding IO, the IOPS and the throughput. It also checks the other storage causes.

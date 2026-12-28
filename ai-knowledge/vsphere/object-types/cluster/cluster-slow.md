@@ -70,7 +70,7 @@ Do this phase in every case.
    - vSAN CPU Ready comes from kernel scheduling. Only the ESXi advanced settings can change it.
 
 2.3 Memory slow (ClusterComputeResource).
-   - Open the flow → [`vsphere/technology/memory/cluster-memory-slow`](../../technology/memory/cluster-memory-slow.md). It reads the worst and the 90th percentile VM Memory Latency, and the memory that the hosts reclaimed. It also checks the memory causes.
+   - Open the flow → [`vsphere/technology/memory/cluster-memory-slow`](../../technology/memory/cluster-memory-slow.md). It reads the worst and the 90th percentile memory wait of the VMs, NVMe wait included, the guests that page under a balloon, and the memory that the hosts reclaimed. It also checks the memory causes.
 
 2.4 Storage slow (ClusterComputeResource).
    - Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../technology/storage/troubleshooting/cluster-storage-slow.md). It reads the worst and the 90th percentile VM Disk Latency, and finds what the slow VMs share. It also checks the storage causes.

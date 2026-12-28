@@ -2,6 +2,7 @@
 
 ## Symptom
 - Many VMs of one cluster wait for memory, or the memory rows of Cluster Performance (%) are yellow or worse.
+- A past slow period: at the default statistics level, vCenter keeps the history of the swap-in rate and the balloon only. The other memory counters are level 2: read them in VCF Operations, or raise the level.
 - Started from the Memory slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), or from the cluster step of [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md) or [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
 - A cluster is a set of ESXi hosts and is not performing when its VMs wait for memory, the same definition as a host ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). It has no memory wait of its own: it is the wait of its VMs. The cause is a hot host, a cluster out of memory, or VMs that DRS cannot move.
 
@@ -22,13 +23,15 @@ flowchart TD
     S27["2.7 Swap file location of the hosts"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27
-  S11 -->|not green| S111["1.1.1 What the slow VMs share, and the worst host"]
+  S11 -->|not green, or a guest pages under a balloon| S111["1.1.1 What the slow VMs share, and the worst host"]
   S111 -->|one host| TE(["Next object: ESXi Memory slow"])
   S111 -->|one pool| TR(["Next object: Resource pool Memory slow"])
   S111 -->|several hosts reclaim, or one host while others have free memory| Cause
+  S26 -->|tiered host with NVMe wait| TT(["Details: Is memory tiering slowing this host?"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TR "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md" "Resource pool Memory slow" _blank
-  class TE,TR detail
+  click TT "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md" "Is memory tiering slowing this host?" _blank
+  class TE,TR,TT detail
 ```
 
 ## Checks
@@ -37,21 +40,22 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
 ### 1. Problem
 
 1.1 Worst and 90th percentile VM memory latency (ClusterComputeResource).
-   - Read VM Memory Latency of all the VMs of the cluster.
-   - For the depth, compare the worst VM with the row `ClusterComputeResource/Worst VM Memory Latency`.
+   - Read VM Memory Latency and, on tiered hosts, NVMe wait of all the VMs of the cluster.
+   - For the depth, compare the sum of the worst VM with the row `ClusterComputeResource/Worst VM Memory Latency`.
    - For the breadth, compare the 90th percentile with the row `ClusterComputeResource/90th Percentile VM Memory Latency`. This limit is lower than the depth limit.
-   - If both rows are green, stop: the cluster is not the cause.
-   - If one or both rows are not green, write down the worst VMs. → step 1.1.1.
+   - If VMs are ballooned, read the guest page-in of the VMs with the largest balloon, as in step 2 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md).
+   - If both rows are green and no guest pages in because of a balloon, stop: the cluster is not the cause.
+   - Otherwise write down the worst VMs. → step 1.1.1.
 
 1.1.1 What the slow VMs share, and the worst host (ClusterComputeResource, HostSystem).
-   - Do this step only when Worst and 90th percentile VM memory latency is not green.
+   - Do this step only when Worst and 90th percentile VM memory latency is not green, or a guest pages in because of a balloon.
    - Read the rows `ClusterComputeResource/Worst ESXi Memory Ballooned` and `ClusterComputeResource/Worst ESXi Memory Zip Swap` of `catalog/thresholds-risk`.
-   - Read ESXi Memory State of each host. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md).
-   - If the slow VMs are on one host, open the flow → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md).
-   - If the slow VMs are in one resource pool, on several hosts that have free memory, open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
+   - Read ESXi Memory State of each host in the slow period. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md).
+   - If the slow VMs are on one host, → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). If that host reclaims and others have free memory, also do phase 2: it finds why DRS leaves the host full.
+   - If the slow VMs are in one resource pool, on several hosts that have free memory, → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
    - If only one VM is slow, open the flow [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
    - If several hosts reclaim memory, or one host reclaims memory while other hosts have free memory, → phase 2.
-   - If VMs wait and no host reclaims memory, the cause is a limit on the VMs or on their pool. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
+   - If VMs wait and every host is High or Clear, read [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section Reading the state of a slow period. A limit on several VMs of one pool: the pool flow. A limit on single VMs: the VM flow. NVMe wait on tiered hosts: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
 
 ### 2. Cause
 Do this phase only when What the slow VMs share, and the worst host shows that several hosts reclaim memory, or that one host does while other hosts have free memory. Do all the steps, also when one of them finds a cause.
@@ -59,34 +63,42 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
 2.1 Cluster-wide memory against usable capacity (ClusterComputeResource).
    - Read the rows `ClusterComputeResource/Cluster-wide ESXi Memory Consumed`, `ClusterComputeResource/Cluster-wide ESXi Memory Ballooned` and `ClusterComputeResource/Cluster-wide ESXi Memory Zip Swap` of `catalog/thresholds-capacity`. See [`vsphere/object-types/cluster/models/cluster-consumption`](../../object-types/cluster/models/cluster-consumption.md).
    - The usable capacity is the total capacity minus the capacity that HA and the buffer keep for a host failure.
-   - If the cluster has no room, it needs more memory or fewer VMs. A host that failed also takes its memory away.
-   - If the cluster has room and VMs wait, the cause is a hot host that DRS leaves hot.
+   - Consumed near the capacity is no shortage by itself: idle pages stay in Consumed. The cluster has no room only when several hosts are Soft or worse. Ballooned and swapped memory at 0 on every host means that the cluster is not short.
+   - No room: add memory or hosts, or reduce VMs. A host that failed also takes its memory away, and its return ends the shortage. Reducing a VM size needs a power-off. A new host helps after DRS has moved VMs to it.
+   - Room and VMs wait: either a hot host that DRS leaves hot, or a limit. See the step on what the slow VMs share.
 
 2.2 DRS settings and rules (ClusterComputeResource).
-   - Read the automation level and the migration threshold. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md).
-   - Read the VM and host rules that hold VMs in place.
+   - Read the pending DRS recommendations and faults first. They show that DRS wants to move a VM and does not.
+   - Read the automation level and the migration threshold. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md). Read the VM and host rules that hold VMs in place.
    - If one host reclaims memory, other hosts have free memory, and DRS does not move VMs, the cause is in this step or in the step VMs that DRS cannot move.
    - If the cluster is uneven and no VM waits, no action is necessary. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md).
+   - Action: apply the recommendations, set the automation level to fully automated, or relax the rule. It works at the next DRS run, once a minute. Each vMotion costs CPU and network for a short time.
 
 2.3 VMs that DRS cannot move (VirtualMachine).
-   - Find the VMs that have one of these: an override set to Manual or Disabled, a passthrough device, a reservation too large for any other host, or a size that fits on no other host.
+   - On the full host, find the VMs that have one of these: an override set to Manual or Disabled, a passthrough device, a reservation too large for any other host, or a size that fits on no other host.
    - For the size, read the row `ClusterComputeResource/Highest Memory Monster VM to Host Ratio` of `catalog/thresholds-risk`. See [`vsphere/object-types/cluster/models/cluster-risk`](../../object-types/cluster/models/cluster-risk.md), section Monster VM.
+   - Action: remove the override, or move the other VMs away by hand.
 
 2.4 Reservations across the cluster (ClusterComputeResource).
-   - Read the row `ClusterComputeResource/Highest ESXi Memory Reservation` of `catalog/thresholds-risk`.
-   - See [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../object-types/cluster/concepts/admission-control-and-cluster-state.md).
+   - Read the row `ClusterComputeResource/Highest ESXi Memory Reservation` of `catalog/thresholds-risk`. See [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../object-types/cluster/concepts/admission-control-and-cluster-state.md).
+   - Reserved memory that a VM touched cannot be reclaimed, so the other VMs give all the pages. Reservations that fully commit a host or the cluster can stop DRS from moving VMs.
+   - Compare the reservation of each VM that should move with the unreserved memory of the peers. If no peer has enough, the reservations block the move.
+   - Action: lower the reservations that exceed the active working set of their VM.
 
 2.5 Memory size of the hosts (HostSystem).
-   - Compare the memory size of each host with its peers. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md), section Host homogeneity.
+   - Compare the memory size of each host with its peers, beside its state. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md), section Host homogeneity.
+   - If the host that reclaims has less memory than its peers, the size is part of the cause. Action: move large VMs to larger hosts now, and make the hosts equal at the next hardware change.
 
 2.6 Memory tiering on some hosts only (HostSystem).
    - Find out which hosts have memory tiering. See [`vsphere/technology/memory/concepts/memory-tiering`](concepts/memory-tiering.md).
-   - If only some hosts have it, the same VM waits on one host and runs well on another.
-   - A host with memory tiering can look better than it is.
+   - Compare the NVMe wait of the VMs between the hosts. VM Memory Latency leaves out NVMe fetches, so the same VM can wait on a tiered host and look well by Latency.
+   - A host without tiering above 75% CPU lowers the efficiency of tiering in a mixed cluster.
+   - For each tiered host whose VMs wait, → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
 
 2.7 Swap file location of the hosts (HostSystem, Datastore).
-   - Compare the datastore where each host keeps the swap files of its VMs. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
-   - If a host keeps them on a slower datastore than its peers, each swap-in on that host is a longer wait.
+   - Do this step only when a host has swap-in.
+   - Compare the datastore where each host keeps the swap files of its VMs, and its latency. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
+   - A slower datastore makes each swap-in on that host longer. Action: use the same class of datastore on every host. The change applies at the next power-on, or at a vMotion to a host with another location.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
@@ -118,12 +130,13 @@ internal_derive:
 - vsphere/technology/memory/concepts/memory-tiering
 - vsphere/technology/memory/concepts/memory-limit
 - vsphere/technology/memory/configuration/host-level-swapping
-- vsphere/architecture/log-files
+- vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
+- guest-os/memory/guest-os-memory-pressure
 related:
 - vsphere/object-types/cluster/cluster-performance
 source:
   document: Knowledge base; vSphere 9.1 documentation (PDF built 2026-11-02); Performance Best Practices for VMware vSphere 9.1 (revision 20260624); Broadcom KB articles listed in the source note
-  path: 'project/sources/technology-slow-flows.md > Memory: causes at the cluster; project/sources/technology-slow-flows.md > Log lines; project/sources/technology-slow-flows.md > Known bug search terms'
+  path: 'project/sources/technology-slow-flows.md > Memory: causes at the cluster; vSphere 9.1 documentation (pp. 1825, 1900)'
 corrections: []
 review_notes:
 - 'To check: Section ''Checks'': the order of steps 2.1 to 2.7 is Claude''s judgment, after the pattern of Cluster CPU slow; no source gives an order. The steps are independent, so the order is only for a person who does one at a time.'

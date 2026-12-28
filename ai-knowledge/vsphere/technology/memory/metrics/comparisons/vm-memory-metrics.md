@@ -15,7 +15,7 @@
 ![vCenter VM memory page-fault latency counter](../../images/vcenter-vm-memory-page-fault-latency-counter-table.png)
 2. Swap: 6 metrics (Swap in, Swap in rate, Swap out, Swap out rate, Swap target, Swapped). Slower than compression.
 3. Compression: Compressed, Compression rate, Compression saved, Decompression rate.
-4. Host cache: Host cache consumed, swap in rate, swap out rate. Faster than disk if built on fast SSD.
+4. Host cache: Host cache consumed, swap in rate, swap out rate. Faster than disk if built on fast SSD. Deprecated from vSphere 9.0: only a host that still has it configured shows values.
 ![vCenter VM memory host cache counters](../../images/vcenter-vm-memory-host-cache-counters-table.png)
 5. Balloon: Balloon target, Ballooned memory.
 ![vCenter VM memory balloon counters](../../images/vcenter-vm-memory-balloon-counters-table.png)

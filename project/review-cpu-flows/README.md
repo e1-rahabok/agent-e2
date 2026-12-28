@@ -60,7 +60,8 @@ Use one table in the VM flow, and link it from the other flows. Read the 20-seco
 | Overlap | Wait | IO work of the VMkernel | VM step 2.2 |
 | Other Wait | Wait, or accounting | ESXi build, snapshot, device, datastore | VM phase 3 |
 | Latency high, the others green | Loss of speed | Clock, busy sibling thread | VM step 1.1 |
-| All green, guest still slow | Loss of speed, or guest | Remote memory, then the guest | VM step 2.3 |
+| N%L below 100%, the others green | Loss of speed | Remote memory | VM step 1.1, then 2.3 |
+| All of these clear, guest still slow | Not in the VM | Guest OS | Windows or Linux flow |
 
 - Sourced: the parts of each counter, [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 2153 and [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 2154, and [`vsphere/technology/cpu/metrics/virtual-motherboard/latency`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/latency.md).
 - Judgement, high: the split of causes, from the mechanism of each state.
@@ -118,10 +119,10 @@ A flow has no Misconceptions section, so each one goes into the concept, metric 
 - [`guest-os/cpu/metrics/run-queue`](../../ai-knowledge/guest-os/cpu/metrics/run-queue.md): "Locks fill the run queue" → a thread that waits for a lock is blocked and leaves the queue. A spin lock burns CPU time.
 
 ## Order of work for the builder
-1. Wait for the memory build. It changes step 2.3 of the VM CPU flow and several parent steps.
+1. Start from `main` with the memory build in it. This review is checked against that state. The memory build changed steps 1.2 and 2.3 of the VM CPU flow and several parent steps.
 2. The knowledge file corrections and the misconceptions, because the flows link to them.
 3. VM CPU slow with the two common tables, then the Guest OS flow, because they hand off to each other.
 4. ESXi, cluster and resource pool, then the three decision trees with their catalog rows.
 5. The CPU lines of the parent flows and the VM folder flow.
 - [`project/tools/test_other_wait.py`](../tools/test_other_wait.py) checks the text of steps 1.2 and 3.1 to 3.3. No change may weaken it. A change to when the build is checked needs R-E2-080 and R-E2-090 changed first, by the architect.
-- Run the retrieval check before and after. The questions that read these flows are in [screen_answer_check.yaml](../../benchmark/runner/screen_answer_check.yaml).
+- Run the retrieval check before and after. The memory build left it at 254 of 291 questions complete, one below the floor of 255 in R-E2-090: question 0059 lost VM CPU slow ([plan.md](../plan.md), section Memory troubleshooting flows). Keep the added text of VM CPU slow short, and report question 0059. The questions that read these flows are in [screen_answer_check.yaml](../../benchmark/runner/screen_answer_check.yaml).
