@@ -158,6 +158,7 @@ flowchart LR
     F37["is-overcommit-affecting-vm"]
     F44["datastore-space-headroom"]
   end
+  F0 --> F30
   F0 --> F34
   F1 --> F40
   F2 --> F4

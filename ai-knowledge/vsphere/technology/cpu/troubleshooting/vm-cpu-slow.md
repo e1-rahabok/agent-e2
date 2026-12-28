@@ -117,7 +117,7 @@ Do this phase only when Contention shows that Ready, Co-stop or Overlap is not g
 | Any | 75% or more | Ready from host |
 
 - If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). If this flow opened it, enter it at phase 2 and return with the result. Then → step 2.2.1.
-- If not busy (flow-host-cpu-free: not short as a whole), still read each NUMA node (ESXi CPU slow, step 2.1.2). With free threads on all nodes, see steps 2.1, 2.3 and 2.4.
+- If not busy (flow-host-cpu-free: not short as a whole), still read each NUMA node (ESXi CPU slow, step 2.1.2). With free threads on all nodes, see Limit, VM size and NUMA, and CPU affinity.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
 - If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 2.1.1, and move that VM or this one.
 
@@ -167,7 +167,7 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 - Read the ESXi build of the host that ran the VM. Compare it with the affected builds: ESXi 7.0 Update 2 and later, before ESXi 8.0 Update 3j (Broadcom KB 338438, legacy 85393). See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md), section Known issue.
 - If the build is affected, ESXi counts idle time as Other Wait, and the value is no evidence of a wait. Read Other Wait as clear in step 1.2: if Ready, Co-stop and Overlap are green too, there is no issue at the VM level, so continue with the Guest OS flow that step 1.2 names; if one of them is not green, continue with phase 2. An update to ESXi 8.0 Update 3j or later removes the wrong value.
 - If the build is not affected, the wait is real.
-- Affected build, Run not low: wait size unknown; do steps 3.2 and 3.3.
+- Affected build, Run not low: the size of the wait is unknown; still read Other VMs and Snapshots.
 - If the host runs ESXi 9, no affected build is documented here. Do not clear the VM on this step.
 
 3.2 Other VMs (VirtualMachine).
