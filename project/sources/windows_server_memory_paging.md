@@ -1,6 +1,7 @@
 # Windows Server Memory Paging, Read-Ahead & Counter Telemetry (2016–2025)
 
-**Primary Sources:** Microsoft Learn (*Troubleshoot performance problems in Windows*, Feb 2026; *System-Level Bottlenecks*, May 2022), *Windows Internals*
+- Release: Windows Server 2016 to 2025
+- Date: 2026-12-28
 
 ---
 
@@ -18,7 +19,7 @@ In a VMware vSphere guest experiencing ESXi memory ballooning (`vmmemctl`), the 
 | :--- | :--- | :--- | :--- |
 | **`Memory\Pages Input/sec`** | Rate at which pages are read from disk to resolve hard page faults. Counts **individual 4 KB pages**, including adjacent pages fetched in the same cluster read. | **Yes** (Clustered read-ahead, file cache, `SysMain`). | Volume metric. High values are benign if `Page Reads/sec` and disk latency remain low. |
 | **`Memory\Pages Output/sec`** | Rate at which modified pages are written to `pagefile.sys` or memory-mapped files to free physical frames (Modified Page Writer / Mapped Page Writer). | **No** (Write-only, asynchronous unless free list is exhausted). | Pressure indicator. Spikes during balloon inflation or working-set trimming. |
-| **`Memory\Page Reads/sec`** | Rate of **distinct disk read operations** issued to resolve hard page faults, regardless of how many pages each read fetches. | **No** (Per-operation, not per-page; one 8-page cluster read = `1`). | **True I/O contention indicator.** Separates cluster efficiency from fault storming. |
+| **`Memory\Page Reads/sec`** | Rate of **distinct disk read operations** issued to resolve hard page faults, regardless of how many pages each read fetches [E2]. Hard faults include program files and mapped files [E3]. | **Partly** (one 8-page cluster read = `1`; reads by `SysMain` count too, section 3.2). | Closest counter to the number of waits. |
 | **`Memory\Page Writes/sec`** | Rate of **distinct disk write operations** issued to write dirty pages to disk. | **No** | Measures write IOPS load from the Modified Page Writer. |
 | **`Memory\Pages/sec`** | Composite rate: `Pages Input/sec + Pages Output/sec`. | **Yes** (Inherits `Pages Input/sec` read-ahead). | High-level paging activity; never interpret without splitting Input vs. Output. |
 | **`Memory\Page Faults/sec`** | Total fault rate (Hard + Soft faults: Transition, Demand Zero, Copy-on-Write). | **N/A** | **Do not use** to diagnose disk paging. High values occur normally in memory-rich systems. |
@@ -54,16 +55,16 @@ When ESXi inflates the balloon driver:
 
 ## 5. Threshold Guidance
 
-Microsoft does **not** publish a single universal fixed `Pages Input/sec` threshold for modern Windows Server (2016–2025) workloads. Use the following **correlated multi-counter thresholds**:
+No Microsoft page read for this note gives a `Pages Input/sec` threshold for Windows Server. The BizTalk levels are from a guide for BizTalk servers and are old for solid-state disks. A level marked unknown has no source: do not use it as a limit.
 
 | Metric / Formula | Healthy | Warning | Critical / Stalled | Source / Basis |
 | :--- | :--- | :--- | :--- | :--- |
-| **`Memory\Available MBytes`** | `> 10%` of RAM (or `≥ 4 GB`) | `< 10%` of RAM | `< 1%` of RAM (or `< 500 MB`) | Microsoft Learn (Feb 2026) |
-| **`Memory\% Committed Bytes In Use`** | `< 70%` | `70% – 80%` | `> 80%` | Microsoft Learn (Feb 2026) |
-| **`Memory\Page Reads/sec`** | `< 5` sustained | `5 – 20` sustained | `> 20` sustained with latency | Microsoft Learn (BizTalk, May 2022) |
-| **`Pages Input/sec ÷ Page Reads/sec`** | `≤ 5` pages/read | `> 5` pages/read | High ratio + high `Page Reads/sec` | Microsoft Learn (BizTalk, May 2022) |
-| **`PhysicalDisk(*)\Avg. Disk sec/Read`** | `< 15 ms` | `15 – 25 ms` | `> 25 ms` (`> 50 ms` severe) | Microsoft Learn (Feb 2026) |
-| **`Avg. Disk sec/Transfer × Pages/sec`** | `< 0.1` (`< 10%` disk time) | `0.1 – 0.2` | `> 0.2` (`> 20%` disk time) | Microsoft Learn (BizTalk, May 2022) |
+| **`Memory\Available MBytes`** | `> 10%` of RAM (or `≥ 4 GB`) | `< 10%` of RAM | `< 1%` of RAM (or `< 500 MB`) | [E1] |
+| **`Memory\% Committed Bytes In Use`** | `0–50%` | `60–80%` | `80–100%` | [E1] |
+| **`Memory\Page Reads/sec`** | `≤ 5` sustained | `> 5` sustained | `> 20` sustained with latency (unknown origin) | `5`: [E2] |
+| **`Pages Input/sec ÷ Page Reads/sec`** | `≤ 5` pages/read | `> 5` pages/read | High ratio + high `Page Reads/sec` (unknown origin) | `5`: [E2] |
+| **`PhysicalDisk(*)\Avg. Disk sec/Read`** | `< 15 ms` | `> 25 ms` | `> 50 ms` | [E1] |
+| **`Avg. Disk sec/Transfer × Pages/sec`** | `≤ 0.1` (`10%` disk time) | `> 0.1` | `> 0.2` (unknown origin) | `0.1`: [E2] |
 
 ### 5.1 Triage Workflow (PowerShell)
 ```powershell
@@ -77,5 +78,16 @@ Get-Counter -Counter @(
   '\PhysicalDisk(_Total)\Avg. Disk sec/Read'
 ) -SampleInterval 2 -MaxSamples 15
 ```
+The two conclusions below are judgement, not checked.
+
 * **If `Pages Input/sec` is high, `Page Reads/sec` is low, and `Avg. Disk sec/Read < 15 ms`:** Benign clustered read-ahead. No action required.
-* **If `Page Reads/sec > 5`, `Available MBytes < 10%`, and `Avg. Disk sec/Read > 25 ms`:** Active demand page-in stall. Verify ESXi host ballooning (`esxtop` → `MEMCTL`) and right-size VM memory or reservations.
+* **If `Page Reads/sec > 5`, `Available MBytes < 10%`, and `Avg. Disk sec/Read > 25 ms`:** Likely demand page-in stall. Verify ESXi host ballooning (`esxtop` → `MEMCTL`) and right-size VM memory or reservations.
+
+## Not checked
+- The conclusions in section 5.1 join several levels. No source states them: they are judgement, not checked.
+- A claim with no evidence tag in sections 1 to 4 is not checked against a primary source. This includes the size of a read-ahead cluster, the I/O priority of `SysMain` and the steps of the balloon driver.
+
+## Evidence
+- E1: Microsoft Learn, Scenario guide: Troubleshoot performance problems in Windows (read 2026-12-28) https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows
+- E2: Microsoft Learn, BizTalk Server, System-Level Bottlenecks (read 2026-12-28) https://learn.microsoft.com/biztalk/technical-guides/system-level-bottlenecks
+- E3: Microsoft Learn, How to determine the appropriate page file size for 64-bit versions of Windows, section Performance counters (read 2026-12-28) https://learn.microsoft.com/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows
