@@ -4,6 +4,7 @@ Flow: [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/m
 
 ## Summary
 - Changed: steps 1, 2, 3 and 4, and their order. Kept as it is: none as a whole. The Linux reading of `avg10`, MemAvailable and huge page compaction stays.
+- Takes over: the check of guest paging under a balloon, from step 1.2 of [VM Memory slow](vm-memory-slow.md).
 - Main fault: step 3 names a leak before step 4 has read the balloon. Under a growing balloon, In Use grows in the same way.
 
 ## Steps
@@ -19,7 +20,7 @@ Flow: [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/m
 - Finding (judgement, medium): the condition "with a high disk queue" misses paging on a fast disk. Each hard fault still stops its thread, and a fast disk keeps the queue short. A high queue makes the case stronger and is no condition.
 - Finding (judgement, medium): `avg10` above 0 is too sensitive, because one short stall gives a value above 0. Compare it with the time when the application was well.
 - Proposed change: Windows: page-in clearly above its usual level in the slow period → next step. Linux: `avg10`, `pswpin` or a refault counter clearly above its usual level → next step. The queue is supporting evidence.
-- Hand-off: "Otherwise → stop" is right. The parent flow goes on.
+- Hand-off: "Otherwise → stop" needs an end. Return to the flow that opened this one. For step 1.2 of VM Memory slow, the result is that the balloon is clear.
 
 ### 2 Commit, page file and available memory
 - Verdict: change, and make it step 3.
@@ -46,11 +47,17 @@ Flow: [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/m
 - Counter: VM Memory Ballooned and Swapped, KB, owned by the VMkernel.
 - Flat counter: both at 0 in the slow period put the cause inside the guest.
 - Wait or cause: a cause, set by the host, for the wait of step 1.
+- Finding (search summary, medium): the driver does not know which pages the guest has pinned, so a guest with much pinned memory can run out of memory under a balloon. Evidence: [340369](https://knowledge.broadcom.com/external/article/340369), an old article.
 - Finding (judgement, high): the step must come before the application step, for the reason above.
 - Finding (judgement, high): the condition is the first level of the Ballooned row. Step 1 has already found page-in, so any balloon that grew before it matters.
 - Finding (judgement, high): after the change, [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md) opens this flow and this flow opens it. Nothing stops the loop.
-- Proposed change: Ballooned above 0, and page-in rose when or after the balloon grew → open the VM flow. Ballooned above 0, and page-in did not follow it → continue in the guest.
-- Hand-off: if VM Memory slow opened this flow, do not open it again. Return to it with the result.
+- Proposed change, as step text:
+  - Read VM Memory Swapped and its swap-in rate. If pages are swapped in, ESXi took them below the guest, and the VM waits. Open the VM flow.
+  - Read VM Memory Ballooned in the slow period, and compare the page-in of step 1 with the time before the balloon grew.
+  - If page-in rose when or after the balloon grew, the balloon hurts the guest. Open the VM flow at phase 2, which finds why ESXi ballooned the VM.
+  - If page-in is flat, the balloon costs nothing now. Do not act on it.
+  - If page-in is high and did not change with the balloon, the guest is short of memory by itself. Continue in the guest.
+- Hand-off: if step 1.2 of VM Memory slow opened this flow and the balloon hurts the guest, continue at phase 2 of that flow. Do not repeat its phase 1. In every other case, return to step 1.2 of that flow with the result that the balloon is clear, and go on with its other steps. Its step 1.1 reads the wait for swapped pages. Do not open this flow again.
 - Action check: "size it" leads to more memory for the VM. With memory hot-add, the virtual NUMA layout is off (search summary of [311579](https://knowledge.broadcom.com/external/article/311579), medium), and a host under pressure then reclaims more. Add both costs.
 
 ## Format

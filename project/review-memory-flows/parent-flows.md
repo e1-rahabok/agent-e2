@@ -14,7 +14,7 @@ Flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../ai-knowledge/vsp
 - Counter: Memory Wait, and guest page-in under a balloon.
 - Flat counter: all three flat clear memory below the guest.
 - Finding (judgement, high): the step says that the flow reads VM Memory Latency and VM Memory Consumed. Consumed is no sign of a wait, and the balloon and NVMe wait are not named.
-- Proposed change: "It reads the memory wait of the VM, NVMe wait included, and the guest paging that a balloon causes. It also finds the cause."
+- Proposed change: "It reads the memory wait of the VM, NVMe wait included, and the balloon. It also finds the cause." The guest paging that a balloon causes is read in the Guest OS memory flow.
 - Hand-off: right, and it runs in every case.
 - Check for a loop: step 2.1 opens the Guest OS flows, which open the Guest OS memory flow, which can open VM Memory slow. Step 3.2 opens VM Memory slow too. The flow standard keeps the two branches apart. The proposed return rule in [guest-os-memory-pressure.md](guest-os-memory-pressure.md) keeps this: no arrow from step 2.1 to a check of the VM is added.
 

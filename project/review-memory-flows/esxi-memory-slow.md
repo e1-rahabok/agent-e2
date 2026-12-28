@@ -16,7 +16,7 @@ Flow: [`vsphere/technology/memory/esxi-memory-slow`](../../ai-knowledge/vsphere/
 - Wait or cause: a wait, in the VM realm.
 - Finding (sourced, high): both rows are defined as Memory Contention plus NVMe wait, and the step reads Latency alone. Evidence: [thresholds-performance.yaml](../../ai-knowledge/catalog/thresholds-performance.yaml).
 - Finding (judgement, high): the flow stops when Latency is green, also when the state is Soft and ballooned guests page. The Symptom section lists the state and the balloon as reasons to start the flow, and step 1.1 then ignores both.
-- Proposed change: compare Latency plus NVMe wait with the rows. Add: if VMs are ballooned, read guest page-in of the VMs with the largest balloon, as in step 1.2 of [VM Memory slow](vm-memory-slow.md). If a guest pages in because of the balloon, → step 1.1.1.
+- Proposed change: compare Latency plus NVMe wait with the rows. Add: if VMs are ballooned, read guest page-in of the VMs with the largest balloon, as in step 4 of the [Guest OS memory flow](guest-os-memory-pressure.md). If a guest pages in because of the balloon, → step 1.1.1.
 - Hand-off: the stop needs an end. If nothing waits, return to the parent flow.
 
 ### 1.1.1 ESXi Memory State and memory reclaimed
@@ -70,9 +70,9 @@ Flow: [`vsphere/technology/memory/esxi-memory-slow`](../../ai-knowledge/vsphere/
 - Counter: swap-in rate, with the read latency of the datastore in ms.
 - Flat counter: without swap-in, placement does not matter.
 - Wait or cause: it lengthens a wait.
-- Finding (sourced, high): "Swap to host cache on SSD helps" recommends a mechanism whose manager is deprecated from 9.0. Evidence: [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html).
+- Finding (sourced, high): "Swap to host cache on SSD helps" recommends a mechanism that is deprecated from 9.0. Evidence: [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html). That memory tiering replaces it is judgement, high: the reference names no direct replacement and suggests the tiering interface.
 - Finding (judgement, high): the step has no condition and no action.
-- Proposed change: do the step only when step 2.1 shows swap-in. Remove the host cache. Add that a new location applies at the next power-on or at a vMotion to a host with another location.
+- Proposed change: do the step only when step 2.1 shows swap-in. Remove the host cache. For a new design from 9.0, name [`vsphere/technology/memory/concepts/memory-tiering`](../../ai-knowledge/vsphere/technology/memory/concepts/memory-tiering.md) in its place. Add that a new location applies at the next power-on or at a vMotion to a host with another location.
 - Hand-off: [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md) matches the signal.
 
 ### 2.5 DIMM population and BIOS

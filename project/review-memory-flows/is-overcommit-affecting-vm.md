@@ -40,7 +40,7 @@ Decision tree: [`vsphere/technology/memory/decision-tree/is-overcommit-affecting
 
 ### d Guest OS swap
 - Verdict: change.
-- Cause chain: as in step 1.2 of [VM Memory slow](vm-memory-slow.md).
+- Cause chain: as in step 4 of the [Guest OS memory flow](guest-os-memory-pressure.md).
 - Counter: guest page-in and cache re-reads, pages per second.
 - Flat counter: a balloon with flat page-in does not affect the VM.
 - Wait or cause: a wait, in the Guest OS realm.
