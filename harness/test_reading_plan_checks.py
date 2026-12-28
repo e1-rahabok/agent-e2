@@ -195,7 +195,7 @@ class PlanByWordsTest(unittest.TestCase):
 class GlossaryEntriesTest(unittest.TestCase):
     """The glossary gives only the entries that the question names (R-E2-097, T-E2-097f)."""
     TEXT = ('# Planted glossary\n\n## Terminology\n### CPU\n- **Gizmo (VM)**: a part.\n  - Also called: widget\n'
-            '- **Sprocket**: another part.\n### Memory\n- **Flange**: a third part.\n')
+            '- **Sprocket**: another part.\n  - Also called: Steal Time (Linux, for Ready), cog\n### Memory\n- **Flange**: a third part.\n')
 
     def given(self, question, cap=400):
         doc = knowledge_loader.Doc('/planted/glossary.md', {'id': 'glossary', 'status': 'reviewed'}, self.TEXT)
@@ -206,6 +206,11 @@ class GlossaryEntriesTest(unittest.TestCase):
         self.assertIn('### CPU\n- **Gizmo (VM)**', out)
         self.assertIn('### Memory\n- **Flange**', out)
         self.assertNotIn('Sprocket', out)
+
+    def test_a_name_with_a_comma_inside_brackets(self):
+        self.assertIn('Sprocket', self.given('What is steal time?'))
+        self.assertIn('Sprocket', self.given('What does the cog do?'))
+        self.assertIsNone(self.given('Is it Linux?'))
 
     def test_no_entry_named_gives_nothing(self):
         self.assertIsNone(self.given('Why are the gizmos slow?'))

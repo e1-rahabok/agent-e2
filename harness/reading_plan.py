@@ -389,8 +389,8 @@ def _glossary_entries(doc, question, cap):
             if not term:
                 continue
             also = re.search(r'^\s+- Also called: (.+)$', part, re.M)
-            names = [term.group(1)] + (also.group(1).split(',') if also else [])
-            names = [re.sub(r'\([^)]*\)', '', n).strip() for n in names]
+            names = [term.group(1)] + ([also.group(1)] if also else [])
+            names = [n.strip() for text in names for n in re.sub(r'\([^)]*\)', '', text).split(',')]   # brackets first: they hold commas
             if not any(n and re.search(rf'(?<!\w){re.escape(n)}(?!\w)', question, re.I) for n in names):
                 continue
             entry = part.rstrip()
