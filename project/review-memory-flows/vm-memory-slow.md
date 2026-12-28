@@ -3,6 +3,7 @@
 Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md). Fields, shared tables and vendor documents: [README.md](README.md).
 
 ## Summary
+- Moved in part: the guest paging check of 1.2 goes to the Guest OS memory flow.
 - Changed: 1.1, 1.2, 1.3, 2.1, 2.1.1, 2.2, 2.3, 2.4, 2.5. Moved out: 2.6. Kept as it is: none.
 - Main fault: phase 1 is titled "The waits of the VM" and lists the balloon as one of them. The balloon is a cause of a wait inside the Guest OS.
 
@@ -17,26 +18,24 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 - Finding (sourced, high): the limit is the row `VirtualMachine/Memory Wait`, which is Memory Contention plus NVMe wait. The step compares Latency alone with it. Evidence: [thresholds-performance.yaml](../../ai-knowledge/catalog/thresholds-performance.yaml).
 - Finding (sourced, high): the last bullet ends with "stop" and names no next flow. Evidence: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md), step 1.1. A VM with no memory wait can still have a guest that is short of memory.
 - Proposed change: compare Latency plus NVMe wait with the row. On a host without tiering, NVMe wait is 0.
-- Hand-off: if 1.1, 1.2 and 1.3 are all clear, memory below the guest is not the cause. Return to the parent flow. If the guest pages, open [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/memory/guest-os-memory-pressure.md), unless that flow opened this one.
+- Hand-off: if 1.1, 1.2 and 1.3 are all clear, memory below the guest is not the cause. Return to the parent flow.
 
 ### 1.2 Balloon
-- Verdict: change. Rename to "Guest paging under a balloon".
+- Verdict: change. The check of guest paging moves to [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/memory/guest-os-memory-pressure.md). This step keeps one reading and the hand-off.
 - Cause chain: the VMkernel sets a balloon target. The driver in the guest allocates and pins pages. The guest gives free pages, then drops cache, then writes pages to its own swap. Later an application needs a dropped or paged-out page, and the guest reads it from its virtual disk. The application waits for that read.
-- Counter: guest page-in and cache re-reads, owned by the Guest OS, in pages per second. The names are in [README.md](README.md), section Guest counters of paging under a balloon. VM Memory Ballooned, in KB, shows only that the cause exists.
-- Flat counter: a balloon with flat guest page-in is no problem now. It took pages that nobody asked for again.
+- Counter: guest page-in and cache re-reads, owned by the Guest OS, in pages per second. VM Memory Ballooned, in KB, shows only that the cause exists.
+- Flat counter: VM Memory Ballooned at 0 in the slow period clears the balloon. A balloon with flat guest page-in is no problem now.
 - Wait or cause: the balloon is a cause, set by the host. The wait is in the Guest OS realm. ESXi sees only more reads on the virtual disk.
+- Finding (judgement, high): the wait belongs to the flow of the realm that measures it. The Guest OS memory flow already reads paging in its step 1 and the balloon in its step 4. The same check here is a duplicate, and it sits under the title "The waits of the VM".
 - Finding (sourced, high): the step says "the paging of the Guest OS" and names no counter and no direction. Page-out happens while the balloon grows and is the guest giving pages up. Page-in is the wait. Evidence: [`vsphere/technology/memory/concepts/ballooning`](../../ai-knowledge/vsphere/technology/memory/concepts/ballooning.md), section Performance impact; [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 34, step d.
 - Finding (judgement, high): the first level of the Ballooned row decides if the step goes on. The size of the balloon does not measure harm. A small balloon in a full guest hurts, and a large one in an idle guest does not.
-- Finding (sourced, high): too little guest swap is a second kind of harm. The guest swap must be at least the configured memory minus the reservation, or the guest operating system can fail. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1874.
-- Finding (search summary, medium): the driver does not know which pages the guest has pinned, so a guest with much pinned memory can run out of memory under a balloon. Evidence: [340369](https://knowledge.broadcom.com/external/article/340369), an old article.
 - Proposed change, as step text:
   - Read VM Memory Ballooned. If it is 0 in the slow period, this step is clear.
-  - If it is above 0, read the guest page-in counters of the slow period, and compare them with the time before the balloon grew.
-  - If page-in rose when or after the balloon grew, the balloon hurts the guest. → phase 2, also when Latency is low.
-  - If page-in is flat, the balloon costs nothing now. Do not act on it.
-  - If page-in is high and did not change with the balloon, the guest is short of memory by itself. Open the Guest OS memory flow.
+  - If it is above 0, the balloon can slow the guest, also when Latency is low. Open the Guest OS memory flow. It finds out if the guest pages because of the balloon.
+  - If the Guest OS memory flow opened this flow because of the balloon, leave this step out. → phase 2, which finds why ESXi ballooned the VM.
   - If nobody can read the guest, say that the harm is unknown. More virtual disk reads at the same time is weak evidence.
-- Hand-off: missing today. Add [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/memory/guest-os-memory-pressure.md). The Level 1 chart draws the relationship from VM to Guest OS (`vm-gos`), so an arrow is allowed. If that flow opened this one, return to it and do not open it again.
+- What stays in this flow: the causes of the balloon, in steps 2.2, 2.3 and 2.4, and the driver, in step 2.5. The host sets the balloon, so the guest cannot find its cause.
+- Hand-off: missing today. The Level 1 chart draws the relationship from VM to Guest OS (`vm-gos`), so an arrow is allowed.
 
 ### 1.3 NVMe wait on a tiered host
 - Verdict: change.
@@ -50,7 +49,7 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 - Hand-off: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](../../ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md), moved from step 2.4.
 
 ## Phase 2: Cause
-- Finding (judgement, high): when only step 1.2 opens the phase, step 2.1 has nothing to show, because no page was swapped or compressed. Say so: do 2.2, 2.3 and 2.4.
+- Finding (judgement, high): when the balloon alone opens the phase, from the Guest OS memory flow, step 2.1 has nothing to show, because no page was swapped or compressed. Say so: do 2.2, 2.3 and 2.4.
 
 ### 2.1 Swap-in rate and decompression rate
 - Verdict: change.
@@ -75,9 +74,9 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 - Flat counter: without swap-in, the datastore does not matter.
 - Wait or cause: it lengthens a wait. The cause is the reclamation.
 - Finding (sourced, high): "faster storage, such as the host swap cache" is wrong. The host cache is a separate mechanism and cannot be a swap file location. ESXi still creates the regular swap file. Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 35.
-- Finding (sourced, high): the host cache manager is deprecated as of vSphere API 9.0 with no direct replacement, and the 9.1 reference still says so. Evidence: [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html).
+- Finding (sourced, high): the host cache manager is deprecated as of vSphere API 9.0 and memory tiering replaces it. Evidence: [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html).
 - Finding (judgement, medium): a new location does not move the file of a running VM. It applies at the next power-on, or when a vMotion copies the file to a host with another location. Evidence: [`vsphere/technology/memory/configuration/host-level-swapping`](../../ai-knowledge/vsphere/technology/memory/configuration/host-level-swapping.md), section Swap space per host.
-- Proposed change: remove the host cache. Keep the order local SSD, remote SSD, fastest storage left, and no thin-provisioned storage. Add when the change applies, and that a local swap file can slow vMotion (p. 36). State that faster storage shortens the wait and leaves its cause.
+- Proposed change: remove the host cache. Keep the order local SSD, remote SSD, fastest storage left, and no thin-provisioned storage. Add when the change applies, and that a local swap file can slow vMotion (p. 36). State that faster storage shortens the wait and leaves its cause. For a new design from 9.0, name [`vsphere/technology/memory/concepts/memory-tiering`](../../ai-knowledge/vsphere/technology/memory/concepts/memory-tiering.md) in place of the host cache. It is a design change, so it is no action for the slow VM of today.
 - Hand-off: missing. If the datastore is slow for other reads too, open [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../ai-knowledge/vsphere/technology/storage/troubleshooting/vm-storage-slow.md), as the ESXi flow does with its storage flow.
 
 ### 2.2 Memory limit
@@ -123,19 +122,21 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 ### 2.5 Balloon driver
 - Verdict: change.
 - Cause chain: without a working driver, ESXi cannot ask the guest for pages. It compresses and swaps pages without knowing which ones the guest uses, so more of them are touched again.
-- Counter: Swapped or Compressed above 0 with Ballooned 0. In esxtop, `MCTL?` shows Y or N, and `MCTLSZ` against `MCTLMAX` shows a balloon at its ceiling.
+- Counter: Swapped or Compressed above 0 with Ballooned 0 is a hint only. Pressure in the past leaves the same picture, because the balloon deflates and swapped pages stay out. The state of the driver is the proof. In esxtop, `MCTL?` shows Y or N, and `MCTLSZ` against `MCTLMAX` shows a balloon at its ceiling.
 - Flat counter: with nothing swapped or compressed, the driver has no effect on this problem. Leave the finding to the health check.
 - Wait or cause: it makes a wait worse. The cause of the reclamation is a limit or host pressure.
 - Finding (sourced, high): "the missing driver is the cause" overstates. It explains swap in place of balloon. Steps 2.2 and 2.4 explain why ESXi reclaims. Evidence: [`vsphere/technology/memory/concepts/swap-and-compression`](../../ai-knowledge/vsphere/technology/memory/concepts/swap-and-compression.md), section Swap instead of ballooning.
 - Finding (sourced, high): "VMware Tools installs the driver" holds for Windows. On Linux the driver is the kernel module `vmw_balloon`. Evidence: [313773](https://knowledge.broadcom.com/external/article/313773) by search summary, [kernel source](https://github.com/torvalds/linux/blob/master/drivers/misc/vmw_balloon.c) read.
 - Finding (sourced, high): four more states exist: deactivated, not running (the guest boots), too slow for the demand, and at its maximum size. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1873.
+- Finding (sourced, high): a sixth state exists on Linux: the kernel is built without the module. Evidence: [source note on the balloon driver](../sources/vmware_tools_and_linux_memory_balloon_driver_vmw_balloon_technical_architecture.md), section 4; the [kernel build option](https://github.com/torvalds/linux/blob/master/drivers/misc/Kconfig) `VMWARE_BALLOON` is optional.
 - Proposed change, as step text:
   - Do this step only when Swapped or Compressed is above 0.
-  - Find the state: never installed, deactivated (`sched.mem.maxmemctl` is 0), not running, too slow, or at its maximum of 65% of configured memory.
-  - Windows: read the status of VMware Tools. Linux: `lsmod | grep vmw_balloon`, or the `balloon_` lines of `/proc/vmstat`.
-  - Action, Windows: install or repair VMware Tools. Action, Linux: load `vmw_balloon` and remove it from any blacklist. Action, deactivated: remove `sched.mem.maxmemctl` with the VM powered off.
+  - Find the state: never installed, not built into the Linux kernel, deactivated (`sched.mem.maxmemctl` is 0), not running, too slow, or at its maximum of 65% of configured memory.
+  - Windows: read the status of VMware Tools. Linux: `lsmod | grep vmw_balloon`. If it shows nothing, search for `vmw_balloon` in `/lib/modules/$(uname -r)/modules.builtin`, because a built-in driver is not in `lsmod`.
+  - Linux, too slow: `current` stays below `target` in `/sys/kernel/debug/vmmemctl`. Root access is needed.
+  - Action, Windows: install or repair VMware Tools. Action, Linux: load `vmw_balloon` and remove it from any blacklist. If the kernel has no such module, use a kernel of the distribution that has it, or reserve the active working set of the VM. Action, deactivated: remove `sched.mem.maxmemctl` with the VM powered off.
   - The driver helps the next reclamation. Pages that are already swapped stay out.
-- Confidence of the Linux commands: medium. They follow from the module name and the counters in the kernel source, and no lab test was done.
+- Confidence of the Linux commands: medium. The names are in the kernel source and in the source note, and no lab test was done.
 
 ### 2.6 Remote memory across NUMA nodes
 - Verdict: move to [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), step 2.3.

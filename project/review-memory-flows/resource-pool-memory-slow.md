@@ -14,7 +14,7 @@ Flow: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge
 - Counter: Memory Wait and reclaimed memory of the VMs in the pool, against the VMs of other pools on the same hosts.
 - Flat counter: VMs of the pool with no wait and no guest page-in clear the pool.
 - Wait or cause: it reads the wait and sorts the causes.
-- Finding (judgement, high): balloon alone is read as a problem of the pool. The signal is guest page-in, as in step 1.2 of [VM Memory slow](vm-memory-slow.md).
+- Finding (judgement, high): balloon alone is read as a problem of the pool. The signal is guest page-in, as in step 4 of the [Guest OS memory flow](guest-os-memory-pressure.md).
 - Finding (sourced, high): VM Memory Latency is compared alone with the row Memory Wait, which contains NVMe wait. Evidence: [thresholds-performance.yaml](../../ai-knowledge/catalog/thresholds-performance.yaml).
 - Finding (judgement, high): two cases have no next step: other pools wait too while the state is High or Clear, and only one VM of the pool waits.
 - Proposed change: use the table in [README.md](README.md), section Common reading of the host state, for every host. Add the balloon reading with the guest counter.
