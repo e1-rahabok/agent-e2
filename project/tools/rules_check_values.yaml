@@ -91,3 +91,35 @@ flow_sections_pending: []
 # Performance flow files whose chart still breaks the rules of R-E2-100 (T-E2-100c). The batches of R-E2-094 fix them and remove each id here.
 # The rules check fails a listed file whose chart is clean, and an unlisted file whose chart breaks a rule.
 chart_rules_pending: []
+
+# Troubleshooting flows that still lack the step "Am I alone?" (R-E2-103). The batches of project/sibling-check-plan.md add it and
+# remove each id here. The rules check fails a listed flow that has the step.
+sibling_pending:
+  - guest-os/cpu/guest-os-cpu-queue-high
+  - guest-os/memory/guest-os-memory-pressure
+  - guest-os/system/troubleshooting/linux-os-slow
+  - guest-os/system/troubleshooting/ms-windows-slow
+  - vsphere/object-types/datastore/datastore-slow
+  - vsphere/object-types/distributed-port-group/port-group-slow
+  - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+  - vsphere/technology/memory/esxi-memory-slow
+  - vsphere/technology/memory/resource-pool-memory-slow
+  - vsphere/technology/memory/vm-memory-slow
+  - vsphere/technology/network/esxi-network-slow
+  - vsphere/technology/network/vm-network-slow
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
+
+# Troubleshooting flows with no step of their own (R-E2-103). The first three ask through the technology flows that they open; the rest
+# have no parent, or are about a group.
+sibling_exempt:
+  - vsphere/object-types/esxi/esxi-slow
+  - vsphere/object-types/resource-pool/resource-pool-slow
+  - vsphere/object-types/vm/troubleshooting/vm-slow
+  - vsphere/object-types/cluster/cluster-slow
+  - vsphere/object-types/distributed-switch/distributed-switch-slow
+  - vsphere/object-types/vm-folder/vm-folder-slow
+  - vsphere/technology/cpu/troubleshooting/cluster-cpu-slow
+  - vsphere/technology/memory/cluster-memory-slow
+  - vsphere/technology/network/cluster-network-slow
+  - vsphere/technology/storage/troubleshooting/cluster-storage-slow

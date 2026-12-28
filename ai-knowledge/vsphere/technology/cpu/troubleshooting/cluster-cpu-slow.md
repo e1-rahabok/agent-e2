@@ -2,7 +2,7 @@
 
 ## Symptom
 - Many VMs of one cluster wait for CPU: the Worst or 90th Percentile VM CPU Ready or Co-Stop rows of Cluster Performance (%) are yellow or worse.
-- Started from step 2.1 of [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) (the host is busy, or busier than its peers) or from step 2.2 of [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md).
+- Started from step 2.1 or step 3.1 of [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) (other hosts are affected too, or the host is busy or busier than its peers), or from step 1.1.1 or step 2.2 of [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md).
 - A cluster is a set of ESXi hosts and is not performing when its VMs face CPU contention, the same definition as a host ([`vsphere/architecture/provider-consumer`](../../../architecture/provider-consumer.md), section ESXi and cluster performing). The flow reads that first, then looks for why. The native cluster counters average over hosts and VMs, so one suffering VM or one hot host is hidden; the worst VM and the 90th percentile rows of Cluster Performance (%) are not averaged ([`vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention`](../../../object-types/cluster/concepts/cluster-utilization-vs-contention.md)). The cluster is the lowest layer of this drill down: no flow of a lower layer follows it.
 
 - Past slow period: vCenter level 1 keeps only Ready; read VCF Operations.

@@ -48,11 +48,15 @@ def contention_problems(text, rows):
     clear = [b for b in bullets(two) if 'no issue at the VM level' in b]
     if not clear or not all(w in clear[0] for w in ('Ready', 'Co-stop', 'Overlap', 'Other Wait')):
         out.append('step 1.2 clears the VM without all four waits')
-    causes = [b for b in bullets(two) if '→ phase 2' in b]
-    if not causes or any('Other Wait' in b for b in causes) or [t for l, t in arrows(text, 'S12') if 'Ready' in l] != ['Cause']:
+    ask = step(text, '1.2.1')  # R-E2-103: the check stands between step 1.2 and phases 2 and 3
+    if not any('Other Wait is above its row' in b and '→ step 1.2.1' in b for b in bullets(two)) or ('a counter is not green', 'S121') not in arrows(text, 'S12'):
+        out.append('a counter that is not green does not lead from step 1.2 to the check')
+    own = [b for b in bullets(ask) if '→ phase 2' in b]
+    if not own or any('Other Wait leads → phase 2' in b for b in own) or not any('Other Wait leads → phase 3' in b for b in own) \
+            or [t for l, t in arrows(text, 'S121') if 'Ready, Co-stop or Overlap' in l and 'own cause' in l] != ['Cause']:
         out.append('Other Wait leads to phase 2, or nothing does')
-    if not any('Other Wait' in label and target == 'Wait' for label, target in arrows(text, 'S12')):
-        out.append('the chart has no arrow from step 1.2 to phase 3, Other Wait')
+    if not any('Other Wait' in label and target == 'Wait' for label, target in arrows(text, 'S121')):
+        out.append('the chart has no arrow from the check to phase 3, Other Wait')
     if '### 3. Other Wait' not in text:
         out.append('VM CPU slow has no phase 3, Other Wait')
     return out
@@ -63,7 +67,7 @@ def other_wait_problems(text):
     out = []
     if '### 3. Other Wait' not in text:
         return ['VM CPU slow has no phase 3, Other Wait']
-    one, two, snap = step(text, '3.1'), step(text, '3.1.1'), step(text, '3.3')
+    one, two, snap = step(text, '3.1'), step(text, '3.1.1'), step(text, '3.2')
     if '5-minute averages' not in one:
         out.append('step 3.1 does not read 5-minute averages')
     if {t for _, t in arrows(text, 'S31')} != {'S311'} or not any('Run is low' in b and '→ step 3.1.1' in b for b in bullets(one)):
@@ -74,7 +78,7 @@ def other_wait_problems(text):
         out.append('an idle VM does not read Other Wait as clear in step 1.2 and continue with the Guest OS flow')
     if not re.search(r'^Return to the parent flow: .*vm-slow', text, re.M):
         out.append('no return line to VM slow')
-    if 'vm-storage-slow' not in snap or 'step 2.4 of the flow' not in snap or ('S33', 'TS') not in {(a, b) for a, b in re.findall(r'(\w+) -->(?:\|[^|]*\|)? (\w+)', text.split('```mermaid', 1)[1].split('```', 1)[0])}:
+    if 'vm-storage-slow' not in snap or 'step 2.4 of the flow' not in snap or ('S32', 'TS') not in {(a, b) for a, b in re.findall(r'(\w+) -->(?:\|[^|]*\|)? (\w+)', text.split('```mermaid', 1)[1].split('```', 1)[0])}:
         out.append('the snapshot step does not hand off to step 2.4 of VM Storage slow')
     if 'vm-other-wait-high' in text:
         out.append('the retired Other Wait flow is still named')
@@ -101,8 +105,10 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.cpu, 'Read the 20-second peak of VM CPU Other Wait', 'Read the 20-second peak of VM CPU Wait', self.rows)
         self.breaks(c, self.cpu, ROW, 'another-row', self.rows)
         self.breaks(c, self.cpu, ' and Other Wait is not above its row, there', ', there', self.rows)
-        self.breaks(c, self.cpu, '  S12 -->|Other Wait above its limit| Wait\n', '', self.rows)
-        self.breaks(c, self.cpu, 'If Ready, Co-stop or Overlap is not green, it', 'If Ready, Co-stop, Overlap or Other Wait is not green, it', self.rows)
+        self.breaks(c, self.cpu, '  S121 -->|own cause: Other Wait| Wait\n', '', self.rows)
+        self.breaks(c, self.cpu, '  S12 -->|a counter is not green| S121\n', '', self.rows)
+        self.breaks(c, self.cpu, 'or Other Wait is above its row, → step 1.2.1', 'or Other Wait is above its row, → phase 2', self.rows)
+        self.breaks(c, self.cpu, 'Other Wait leads → phase 3', 'Other Wait leads → phase 2', self.rows)
         self.assertNotEqual(c(self.cpu, {}), [])
 
     def test_other_wait_flow(self):
@@ -117,7 +123,7 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.wait, '5-minute averages', 'peaks')
         self.breaks(c, self.wait, 'continue with the Guest OS flow that step 1.2 names', 'continue with VM slow')
         self.breaks(c, self.wait, 'Do step 2.4 of the flow', 'Do step 1 of the flow')
-        self.breaks(c, self.wait, '  S33 -->|snapshot| TS(["Details: VM Storage slow"])\n', '')
+        self.breaks(c, self.wait, '  S32 -->|snapshot| TS(["Details: VM Storage slow"])\n', '')
         self.breaks(c, self.wait, '### 3. Other Wait', '### 3. Waiting')
 
     def test_score_leaves_other_wait_out(self):

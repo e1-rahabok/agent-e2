@@ -16,6 +16,7 @@ flowchart TD
   subgraph Problem["1. Problem"]
     S11["1.1 Consumption: Usage against Run"]
     S12["1.2 Contention: Ready, Co-stop, Overlap, Other Wait"]
+    S121["1.2.1 Am I alone?"]
   end
   subgraph Cause["2. Cause"]
     S21["2.1 Limit"]
@@ -25,23 +26,26 @@ flowchart TD
   end
   subgraph Wait["3. Other Wait"]
     S31["3.1 Run, Idle and Other Wait"]
-    S32["3.2 Other VMs"]
-    S33["3.3 Snapshots"]
+    S32["3.2 Snapshots"]
   end
-  S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S31 ~~~ S32 ~~~ S33
+  S11 ~~~ S12 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S31 ~~~ S32
   S11 -->|Usage below Run, more than Overlap and Hyper-Threading explain| TE(["Next object: ESXi CPU slow"])
   S11 -->|Run above 95%| TN(["Details: Does this VM need more vCPUs?"])
   S12 -->|all green, Windows VM| TW(["Next object: Windows is slow"])
   S12 -->|all green, Linux VM| TL(["Next object: Linux is slow"])
-  S12 -->|Other Wait above its limit| Wait
-  S12 -->|Ready, Co-stop or Overlap not green, wide VM or remote memory| Cause
+  S12 -->|a counter is not green| S121
+  S12 -->|all green, wide VM or remote memory| Cause
+  S121 -->|other VMs of the host affected| TE
+  S121 -->|only VMs of the pool affected: Ready or Co-stop| TP
+  S121 -->|own cause: Ready, Co-stop or Overlap| Cause
+  S121 -->|own cause: Other Wait| Wait
   S21 -->|VM in a pool| TP(["Next object: Resource pool CPU slow"])
   S22 -->|busy: why the host is busy| TE
   S22 -->|busy: what this VM gets| S221["2.2.1 Share"]
   S22 -->|free| TP
   S221 -->|VM in a pool| TP
   S31 -->|Run low| S311["3.1.1 ESXi build"]
-  S33 -->|snapshot| TS(["Details: VM Storage slow"])
+  S32 -->|snapshot| TS(["Details: VM Storage slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md" "Does this VM need more vCPUs?" _blank
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md" "Resource pool CPU slow" _blank
@@ -55,7 +59,7 @@ flowchart TD
 
 Steps such as 2.1 and 2.2 are independent: do them together.
 
-Step 2.2.1 follows 2.2 only.
+Step 1.2.1 follows 1.2 only. Step 2.2.1 follows 2.2 only.
 
 Do not reopen the flow that opened this one; return to it with the result.
 
@@ -78,11 +82,10 @@ Two types of problems. Do both.
 - Read the 20-second peak of VM CPU Other Wait (VCF Operations: Peak Other Wait within collection cycle). Compare it with the row flow-vm-cpu-other-wait in `catalog/thresholds-performance`. VM Performance (%) has no row for it.
 - If the Guest OS CPU queue flow opened this flow, no step opens the Windows or the Linux flow: return to it.
 - If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when step 1.1 found no loss of speed and no remote memory. End this flow, except for a wide VM (see its bullet). For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
-- If Ready, Co-stop or Overlap is not green, it has causes of its own: read its row in the table. → phase 2.
+- If Ready, Co-stop or Overlap is not green, or Other Wait is above its row, → step 1.2.1.
+- Ready, Co-stop and Overlap have causes of their own: read its row in the table.
 - If step 1.1 found remote memory and Ready, Co-stop and Overlap are green, → phase 2, step VM size and NUMA only.
 - A wide VM has more vCPUs or more memory than one NUMA node. When Ready, Co-stop and Overlap are green, a wide VM still needs the VM size and NUMA check, because remote memory raises none of them: → phase 2, step VM size and NUMA only. If that step finds no cause and phase 3 does not apply, open the Windows or Linux flow.
-- If Other Wait is above its row, → phase 3. It tells a blocked VM from an idle VM, and then looks for the cause. If step 3.1.1 finds that the VM is idle, read Other Wait as clear in this step.
-- If Other Wait is above its row and one of the other three is not green, do phase 2 and phase 3.
 - Other Wait is the time when a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. It shows no correlation with Ready or Co-stop: a VM can be blocked while the other three are green. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
 - See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../metrics/virtual-motherboard/overlap.md).
 
@@ -95,9 +98,20 @@ Two types of problems. Do both.
 | Only Latency high | clock, busy sibling thread | 1.1 |
 | Only remote memory | NUMA | 2.3 |
 
+1.2.1 Am I alone? (VirtualMachine).
+
+- Do this step only when a counter of Contention is not green, or Other Wait is above its row.
+- Read each such counter on the other VMs of the host, same period, and of the pool on every host.
+- Leave out an idle VM: counter green and Run low. A high Other Wait is idle only on an affected build (step 3.1.1): [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md), section Known issue.
+- Not alone: several of those VMs show the same counter above its row.
+- Affected VMs on the host, at least one outside this pool (no pool: any): → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
+- Affected VMs only in the pool, Ready or Co-stop: → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). For Overlap or Other Wait, take it as this VM's own: a pool has no known part.
+- If the host or pool flow opened this flow, use its result and do not open it again.
+- Own cause: this VM is alone (then what is special about it is likely the cause), no other VM is busy, it is clearly worse than the others, or the host or pool flow found no cause. Ready, Co-stop or Overlap leads → phase 2. Other Wait leads → phase 3. Alone does not clear the host or the pool.
+
 ### 2. Cause
 
-Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. For a wide VM or a VM with remote memory, with all three green, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
+Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Overlap is this VM's own, or when Contention shows all three green for a wide VM or a VM with remote memory. In the second case, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
 
 2.1 Limit (VirtualMachine).
 
@@ -116,10 +130,10 @@ Do this phase only when Contention shows that Ready, Co-stop or Overlap is not g
 | Above 80% | Below 75% | slower, not Ready |
 | Any | 75% or more | Ready from host |
 
-- If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). If this flow opened it, enter it at phase 2 and return with the result. Then → step 2.2.1.
-- If not busy, still read each NUMA node (ESXi CPU slow, step 2.1.2). With free threads on all nodes, see Limit, VM size and NUMA, and CPU affinity.
+- If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 3, and return with the result. If Am I alone? already opened it, use that result. Then → step 2.2.1.
+- If not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). With free threads on all nodes, see Limit, VM size and NUMA, and CPU affinity.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
-- If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 2.1.1, and move that VM or this one.
+- If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 3.1.1, and move that VM or this one.
 
 2.2.1 Share (VirtualMachine).
 
@@ -151,7 +165,7 @@ Do this phase only when Contention shows that Ready, Co-stop or Overlap is not g
 
 ### 3. Other Wait
 
-Do this phase only when Contention (step 1.2) shows that Other Wait is above its row. It runs beside phase 2 when Ready, Co-stop or Overlap is not green too. Steps 3.1 to 3.3 are independent: do them together. Step 3.1.1 follows 3.1 only.
+Do this phase only when Am I alone? (step 1.2.1) finds that the cause of Other Wait is this VM's own. It runs beside phase 2 when Ready, Co-stop or Overlap is its own too. Steps 3.1 and 3.2 are independent: do them together. Step 3.1.1 follows 3.1 only.
 
 3.1 Run, Idle and Other Wait (VirtualMachine).
 
@@ -159,7 +173,7 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 - See [`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md), section Limitations.
 - No source gives a number for a low Run. The states of a vCPU add up to 100%, so Idle and Other Wait together are 100% minus Run, Ready, Co-stop and Swap Wait.
 - If Run is low, the VM can be idle or blocked. → step 3.1.1.
-- If Run is not low, the VM works and its vCPUs are blocked for the time of Other Wait. The wait is real; steps 3.2 and 3.3 look for its cause.
+- If Run is not low, the VM works and its vCPUs are blocked for the time of Other Wait. The wait is real; step 3.2 looks for its cause.
 
 3.1.1 ESXi build (VirtualMachine, HostSystem).
 
@@ -169,13 +183,7 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 - If the build is not affected, the wait is real.
 - If the host runs ESXi 9, no affected build is documented here. Do not clear the VM on this step.
 
-3.2 Other VMs (VirtualMachine).
-
-- Read Other Wait of the other VMs on the same ESXi host and in the same resource pool, for the same period.
-- If several of them show Other Wait above its row, the VM is not alone. Something they share is the likely cause: compare what they share, such as the ESXi build and the driver versions of the host.
-- If only this VM shows it, what is special about this VM is the likely cause.
-
-3.3 Snapshots (VirtualMachine).
+3.2 Snapshots (VirtualMachine).
 
 - Look for snapshots on the VM, and for a snapshot that a backup left behind. Do step 2.4 of the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md): a snapshot is read in the storage flow.
 - If the VM has a snapshot, it is the likely cause of Other Wait. Remove it, then read Other Wait again. Removal can take hours: check that no backup uses it, and do it in a quiet hour. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../storage/concepts/snapshot-impact.md).

@@ -6,7 +6,7 @@ relationship of the pillar's Level 1 file. A flow with no `steps` block is not c
 
 An entry:
     - step: 1                          # the number or letter of the numbered step
-      kind: metric                     # metric, setting, event, log, alarm, known-bug, unknown, flow-phase or handoff
+      kind: metric                     # metric, setting, event, log, alarm, known-bug, unknown, flow-phase, siblings or handoff
       object: VirtualMachine
       metric: CPU Ready                # kind fields: see KINDS
       test: flow-vm-vmotion-downtime   # a catalog row id, or <object>/<key> for a KPI row
@@ -36,6 +36,7 @@ KINDS = {
     'known-bug': (('terms', 'source'), ()),
     'unknown': (('window', 'search'), ()),  # catch-all bugs, events, tasks and logs, presented to the VMware admin to interpret
     'flow-phase': (('flow', 'flow_phase'), ()),  # reads one phase of another flow and nothing else of it (R-E2-086)
+    'siblings': (('object', 'counters', 'siblings', 'handoffs'), ()),  # "Am I alone?" of R-E2-103
     'handoff': (('flow',), ()),  # the relationship is checked with the hand-offs: it may be absent between two flows of one object
 }
 HAND_OFF_TEXT = re.compile(r'→[^→.;\n`]{0,30}?`([a-z0-9][a-z0-9/-]+)`')

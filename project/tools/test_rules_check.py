@@ -17,6 +17,58 @@ flowchart TD
 STEPS = [('1', 'Ready. High → step 2. Low → the other flow, then → step 3.'), ('2', 'Limit found → cause.'), ('3', 'Placement.')]
 
 
+class SiblingStepTest(unittest.TestCase):  # T-E2-103a
+    VM = 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow'
+    HOST = 'vsphere/technology/cpu/troubleshooting/esxi-cpu-slow'
+    FLOWS = {VM, HOST}
+    ASK = f'Am I alone? (VirtualMachine).\n- Other VMs affected: → `{HOST}`.'
+    PHASES = [('1', 'Problem', ''), ('2', 'Cause', '')]
+
+    def check(self, steps, phases=None, flow=None):
+        return rules_check.sibling_step_problems(flow or self.VM, steps, phases or self.PHASES, self.FLOWS)
+
+    def test_follow_up_passes(self):
+        self.assertEqual(self.check([('1.1', 'Ready.'), ('1.1.1', self.ASK)]), [])
+
+    def test_own_phase_passes(self):
+        self.assertEqual(self.check([('1.1', 'Ready.'), ('2.1', self.ASK)], [('1', 'Problem', ''), ('2', 'Am I alone?', '')]), [])
+
+    def test_first_cause_step_of_level_2_passes(self):
+        level_2 = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+        self.assertEqual(self.check([('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')], flow=level_2), [])
+
+    def test_missing_and_double(self):
+        self.assertTrue(self.check([('1.1', 'Ready.')]))
+        self.assertTrue(self.check([('1.1', 'Ready.'), ('1.1.1', self.ASK), ('1.1.2', self.ASK)]))
+
+    def test_wrong_place(self):
+        self.assertTrue(self.check([('1.1', 'Ready.'), ('1.2', self.ASK)]))
+        self.assertTrue(self.check([('1.1', 'Ready.'), ('2.1', self.ASK)]))  # a Level 3 flow, a phase with another name
+        self.assertTrue(self.check([('1.1', 'Ready.'), ('2.1', self.ASK), ('2.2', 'Limit.')], [('2', 'Am I alone?', '')]))
+
+    def test_no_parent_flow(self):
+        for text in ('Am I alone? (VirtualMachine). Look.', f'Am I alone? (VirtualMachine). → `{self.VM}`.'):
+            self.assertTrue(self.check([('1.1', 'Ready.'), ('1.1.1', text)]), text)
+
+    def test_object_type_in_the_name(self):
+        self.assertTrue(self.check([('1.1', 'Ready.'), ('1.1.1', f'Am I alone? → `{self.HOST}`.')]))
+
+    def test_lists(self):
+        got = rules_check.sibling_list_problems({'a', 'b'}, ['a', 'gone'], ['b', 'typo'], lambda i: i == 'a')
+        self.assertEqual(sorted(i for i, _ in got), ['a', 'gone', 'typo'])
+        self.assertEqual(rules_check.sibling_list_problems({'a', 'b'}, ['a'], ['b'], lambda i: False), [])
+
+    def test_planted_flow_without_the_step_fails_and_exempt_passes(self):
+        flow = 'vsphere/technology/cpu/troubleshooting/pod-cpu-slow'
+        body = '# Pod CPU slow\n\n## Checks\n\n### 1. Problem\n\n1.1 Ready (VirtualMachine).\n\n1.2 Usage (VirtualMachine).\n'
+        docs = {flow: ({'retriever_guide': 'troubleshooting', 'pillar': ['performance']}, body)}
+        flow_docs = {flow: rules_check._FlowDoc(flow, docs[flow][0], body)}
+        for exempt, want in (([], 1), ([flow], 0)):
+            seen = []
+            rules_check.check_sibling_steps(docs, flow_docs, [], exempt, lambda p, m: seen.append(m))
+            self.assertEqual(len(seen), want, seen)
+
+
 class FlowChartCheckTest(unittest.TestCase):
     def test_matching_chart_passes(self):
         self.assertEqual(rules_check.flow_chart_problems(CHART, STEPS), [])

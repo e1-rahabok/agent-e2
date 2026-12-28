@@ -15,7 +15,7 @@ Other Wait = Wait - Idle - Swap Wait
 ## Mechanism
 - The hypervisor scheduled the vCPU, but it is blocked.
 - Many reasons exist. Pinpointing one requires low-level debug data: stats vmx, schedtraces, custom vprobes.
-- A real wait with no snapshot: do the actions of step 3.3 of the flow. They are vMotion the VM, update ESXi and the drivers, then a Broadcom support request.
+- A real wait with no snapshot: do the actions of step 3.2 of the flow. They are vMotion the VM, update ESXi and the drivers, then a Broadcom support request.
 - Snapshot is a common reason.
 - Include Other Wait in Guest OS CPU sizing: it is runtime the guest demanded.
 

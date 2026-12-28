@@ -2,7 +2,7 @@
 
 ## Symptom
 - The VMs of one resource pool show CPU Ready on every host they run on, while VMs of other pools on the same hosts show little or none; or the resource pool CPU contention alert fired.
-- Started from step 2.1, step 2.2 or step 2.2.1 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), or from the resource pool CPU contention alert ([`vsphere/object-types/resource-pool/resource-pool-alerts`](../../../object-types/resource-pool/resource-pool-alerts.md)).
+- Started from step 1.2.1, step 2.1, step 2.2 or step 2.2.1 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), or from the resource pool CPU contention alert ([`vsphere/object-types/resource-pool/resource-pool-alerts`](../../../object-types/resource-pool/resource-pool-alerts.md)).
 - A resource pool is a provider of CPU for its VMs: its contention is the contention of its VMs. The drill down goes below the pool: the host where its VMs wait, and the cluster that holds the pool.
 
 - Past slow period: vCenter level 1 keeps only Ready; read VCF Operations.
@@ -12,7 +12,8 @@
 flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
-    S11["1.1 Where the wait sits: the pool's VMs against other pools on the same hosts"]
+    S11["1.1 Where the wait sits: the pool's VMs and their hosts"]
+    S111["1.1.1 Am I alone?"]
   end
   subgraph Cause["2. Cause"]
     S21["2.1 Limit on the pool or a parent"]
@@ -20,11 +21,13 @@ flowchart TD
     S23["2.3 Reservations of siblings and parents"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23
-  S11 -->|the wait follows the pool| Cause
-  S11 -->|other pools wait too| TE(["Next object: ESXi CPU slow"])
+  S11 -->|Ready or Co-stop not green| S111
+  S111 -->|own cause| Cause
+  S111 -->|other pools on the same hosts wait too| TE(["Next object: ESXi CPU slow"])
+  S111 -->|pools on other hosts wait too| TC(["Next object: Cluster CPU slow"])
   S11 -->|only one VM waits| TV(["Next object: VM CPU slow"])
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
-  S22 -->|hosts busy| TC(["Next object: Cluster CPU slow"])
+  S22 -->|hosts busy| TC
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md" "Cluster CPU slow" _blank
   class TE,TC,TV detail
@@ -34,7 +37,7 @@ flowchart TD
 
 Do not reopen the flow that opened this one; return to it with the result.
 
-Steps such as 2.1 and 2.2 are independent: do them together.
+Step 1.1.1 follows 1.1 only. Steps such as 2.1 and 2.2 are independent: do them together.
 
 ### 1. Problem
 
@@ -42,13 +45,19 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - Read the peaks of the VMs in the pool (rows `VirtualMachine/CPU Ready` and `VirtualMachine/CPU Co-Stop`), their Max Limited, the total CPU Usage of the pool, and the ESXi CPU Thread Utilization and Core Utilization of their hosts ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)). Use the table of step 2.2 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md): Core Utilization at 100% can leave half of the threads free.
    - If the hosts have free threads, the problem is in the pool. If a host is busy, the problem is in the host.
    - Max Limited above 0 separates a limit from every other cause in one reading. A total CPU Usage that stays flat is a sign of a limit, also at a number that is not round.
-   - Read the row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host that they run on. Compare them with the VMs of other pools on the same hosts. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set.
+   - Read the row CPU Ready of VM Performance (%) in `catalog/thresholds-performance` for the VMs of the pool, on each host that they run on. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../../object-types/resource-pool/resource-pool-design.md), section Reading a pool with limit set.
    - If only one VM of the pool waits, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
-   - If the VMs of this pool wait and the other pools on the same hosts wait little, → phase 2.
-   - If the other pools on the same hosts also wait, the host is the cause. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md).
+   - If the VMs of the pool show Ready or Co-stop that is not green, → step 1.1.1.
+
+1.1.1 Am I alone? (ResourcePool).
+   - Do this step only when Where the wait sits shows Ready or Co-stop that is not green.
+   - Read it on the VMs of the other pools, same period: pools on the same hosts, then pools on other hosts of the cluster. Leave out an idle pool: counters green, CPU Usage low.
+   - Not alone: several pools show it. Only on the same hosts: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). On other hosts too: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
+   - If the host or cluster flow opened this flow, use its result and do not open it again.
+   - Own cause: alone, no other pool busy, clearly worse, or the host or cluster flow found none: → phase 2. Alone does not clear the host or the cluster.
 
 ### 2. Cause
-Do this phase only when Where the wait sits shows that the wait follows the pool. Do all the steps, also when one of them finds a cause. If you do one step at a time, read the limit, then the shares, then the reservations.
+Do this phase only when Am I alone? finds that the cause of the wait is in this pool. Do all the steps, also when one of them finds a cause. If you do one step at a time, read the limit, then the shares, then the reservations.
 
 2.1 Limit on the pool or a parent (ResourcePool).
    - Read the CPU Limit of the pool and of every parent pool up to the cluster.
