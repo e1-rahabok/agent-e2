@@ -20,7 +20,7 @@ Flow: [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/m
 - Finding (judgement, medium): the condition "with a high disk queue" misses paging on a fast disk. Each hard fault still stops its thread, and a fast disk keeps the queue short. A high queue makes the case stronger and is no condition.
 - Finding (judgement, medium): `avg10` above 0 is too sensitive, because one short stall gives a value above 0. Compare it with the time when the application was well.
 - Proposed change: Windows: page-in clearly above its usual level in the slow period → next step. Linux: `avg10`, `pswpin` or a refault counter clearly above its usual level → next step. The queue is supporting evidence.
-- Hand-off: "Otherwise → stop" is right. The parent flow goes on.
+- Hand-off: "Otherwise → stop" needs an end. Return to the flow that opened this one. For step 1.2 of VM Memory slow, the result is that the balloon is clear.
 
 ### 2 Commit, page file and available memory
 - Verdict: change, and make it step 3.
@@ -56,7 +56,7 @@ Flow: [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/m
   - If page-in rose when or after the balloon grew, the balloon hurts the guest. Open the VM flow at phase 2, which finds why ESXi ballooned the VM.
   - If page-in is flat, the balloon costs nothing now. Do not act on it.
   - If page-in is high and did not change with the balloon, the guest is short of memory by itself. Continue in the guest.
-- Hand-off: if step 1.2 of VM Memory slow opened this flow and the balloon hurts the guest, continue at phase 2 of that flow. Do not repeat its phase 1.
+- Hand-off: if step 1.2 of VM Memory slow opened this flow and the balloon hurts the guest, continue at phase 2 of that flow. Do not repeat its phase 1. In every other case, return to step 1.2 of that flow with the result that the balloon is clear, and go on with its other steps. Do not open this flow again.
 - Action check: "size it" leads to more memory for the VM. With memory hot-add, the virtual NUMA layout is off (search summary of [311579](https://knowledge.broadcom.com/external/article/311579), medium), and a host under pressure then reclaims more. Add both costs.
 
 ## Format

@@ -70,7 +70,7 @@ Flow: [`vsphere/technology/memory/esxi-memory-slow`](../../ai-knowledge/vsphere/
 - Counter: swap-in rate, with the read latency of the datastore in ms.
 - Flat counter: without swap-in, placement does not matter.
 - Wait or cause: it lengthens a wait.
-- Finding (sourced, high): "Swap to host cache on SSD helps" recommends a mechanism that is deprecated from 9.0 and replaced by memory tiering. Evidence: [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html).
+- Finding (sourced, high): "Swap to host cache on SSD helps" recommends a mechanism that is deprecated from 9.0. Evidence: [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html). That memory tiering replaces it is judgement, high: the reference names no direct replacement and suggests the tiering interface.
 - Finding (judgement, high): the step has no condition and no action.
 - Proposed change: do the step only when step 2.1 shows swap-in. Remove the host cache. For a new design from 9.0, name [`vsphere/technology/memory/concepts/memory-tiering`](../../ai-knowledge/vsphere/technology/memory/concepts/memory-tiering.md) in its place. Add that a new location applies at the next power-on or at a vMotion to a host with another location.
 - Hand-off: [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md) matches the signal.
