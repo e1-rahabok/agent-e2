@@ -100,8 +100,9 @@ Do this phase in every case. Read the results of phase 2 first.
    - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.5.
 
 3.6 Expandable reservation (ResourcePool).
-   - Read the reservation type of the pool and of each parent pool, for CPU and for memory: Expandable or Fixed. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
+   - Read the reservation type of the pool and of each parent pool, for CPU and for memory: Expandable or Fixed. Expandable is the default. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
    - An expandable pool borrows reservation from its parent. One expandable child pool can take all the spare reservation of the parent and leave none for its siblings.
+   - When no reservation is left, a VM cannot power on. The setting slows no VM that already runs.
    - A Fixed pool is isolated. It holds back only its own reservation.
 
 3.7 Pool structure (ResourcePool).
