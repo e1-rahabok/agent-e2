@@ -61,6 +61,7 @@ Do this phase in every case.
    - For each VM that is not green, find the sub-metric that makes its VM Performance (%) low.
    - If a few VMs are not green and their low sub-metrics are different, the folder is not the cause. Open the flow [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md) for each slow VM.
    - If all or most of the VMs are not green because of the same sub-metric, look for a shared cause.
+   - If the shared sub-metric is CPU Run, the VMs share a load, such as the same surge of users: look for the shared factor inside the VMs. If it is CPU Ready, Co-stop or Overlap, they share a host, a pool or a limit: look for the shared object.
    - If the shared sub-metric is Memory Ballooned or Memory Zip Swap, it shows memory that was taken and is no wait by itself. Open the flow [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md) for one of the VMs, and apply the result to the others.
 
 ### 3. Cause
@@ -74,7 +75,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.1.1 Shared factor inside the VMs (Guest OS).
    - Do this step only when Shared object below the Guest OS finds no shared object that explains the slow VMs.
    - Find what the slow VMs have in common that the other VMs of the vCenter do not have. Examine each of these:
-     - The same VM settings from one template, such as a memory limit or a CPU limit.
+     - The same VM settings from one template, such as a memory limit, a CPU limit, Scheduling Affinity, which ties every copy to the same processors, or Latency Sensitivity.
      - The same operating system and patch level.
      - The same application and release.
      - The same agents: antivirus, backup or monitoring.

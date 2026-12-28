@@ -19,11 +19,12 @@ flowchart TD
     S24["2.4 Network: receive discards"]
     S25["2.5 File filter drivers: delay above the disk counters"]
     S26["2.6 File server: large cache flush"]
+    S27["2.7 Logs and known issues"]
   end
   subgraph Verdict["3. Verdict"]
     S31["3.1 Wait inside Windows?"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S31
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S31
   S21 -->|high| S211["2.1.1 CPU: cause of the queue"]
   S211 -->|always| TQ(["Details: Guest OS CPU queue is high"])
   S22 -->|always| TM(["Details: Guest OS memory is under pressure"])
@@ -49,7 +50,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1.1 follows 
 Do this phase in every case. Do all the steps, also when one of them finds a cause.
 
 2.1 CPU queue (Guest OS).
-   - Read Processor Queue Length for each processor. See [`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md), which also has the bands.
+   - Read Processor Queue Length and divide it by the vCPU count: Windows shows one total. See [`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md), which also has the bands.
    - If the queue is high, → step 2.1.1.
 
 2.1.1 Cause of the queue (Guest OS).
@@ -99,6 +100,10 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - To test the cause on Windows Server 2016 or later, raise the limit in steps, as Microsoft advises, and measure the same remote write after each step. Each step needs a restart of Windows, so agree the time with the owner of the file server. If the slowdowns stop, the flush was the cause.
    - Before Windows Server 2016, this limit for remote writes does not exist, so this test is not possible.
    - If the VM disk latency is high in the slow period, also check the storage below Windows.
+
+2.7 Logs and known issues (Guest OS).
+   - Read the System and Application event logs in the slow period. Look for entries about CPU, drivers and services that started or stopped. A hit is unlikely.
+   - Search the Microsoft knowledge base for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base.
 
 ### 3. Verdict
 Do this phase in every case. It needs the results of every step of phase 2.

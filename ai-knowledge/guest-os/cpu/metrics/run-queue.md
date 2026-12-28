@@ -46,6 +46,7 @@
 ![Imbalanced vCPU run with a high queue](../images/windows-high-run-queue-with-imbalanced-vcpu-run.png)
 
 ## Misconceptions
+- "Locks fill the run queue" → a thread that waits for a lock is blocked and leaves the queue. A spin lock burns CPU time.
 - "The queue in VCF Operations is the Windows Processor Queue Length" → it is that value divided by the vCPU count. Multiply by the vCPU count to compare it with PerfMon or `vmstat`.
 - "The 20-second peak is 15 times the 5-minute value" → the peak is the highest of 15 samples and the 5-minute value their mean: the ratio runs from 1 to 15.
 - "Queue 53 on 8 vCPUs means add vCPUs" → check vCPU imbalance, processor affinity and kernel time first.

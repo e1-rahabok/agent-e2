@@ -21,13 +21,14 @@ flowchart TD
     S25["2.5 Network: receive drops"]
     S26["2.6 Network: interrupt work of one vCPU"]
     S27["2.7 Audit rules: system time high?"]
-    S28["2.8 Clock source: tsc?"]
+    S28["2.8 Logs and known issues"]
+    S29["2.9 Clock source: tsc?"]
   end
   subgraph Verdict["3. Verdict"]
     S31["3.1 Cause inside Linux?"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31
-  S21 -->|above the vCPU count| S211["2.1.1 CPU: cause of the queue"]
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S29 ~~~ S31
+  S21 -->|queue or pressure high| S211["2.1.1 CPU: cause of the queue"]
   S211 -->|always| TQ(["Details: Guest OS CPU queue is high"])
   S22 -->|always| TM(["Details: Guest OS memory is under pressure"])
   S31 -->|started another way: no cause inside, or signs point below| TA(["Next object: Users say the VM is slow"])
@@ -56,11 +57,12 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Compare the run queue with the vCPU count.
    - Read the load average (`uptime`, `/proc/loadavg`) and compare it with the vCPU count. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Load average.
    - If the load average is high and the vCPUs are idle, tasks wait for IO. Read the disk in step 2.4. Do not add vCPUs.
-   - Read the pressure stall information in `/proc/pressure/cpu`. It gives the share of time when at least one task waited for a CPU.
+   - Read the pressure stall information in `/proc/pressure/cpu`. It gives the share of time when at least one task waited for a CPU. Compare `avg10` of the `some` line with a normal period.
+   - If `avg10` is clearly higher than in the normal period, → step 2.1.1, also when the run queue is not above the vCPU count.
    - If the run queue is above the vCPU count, → step 2.1.1.
 
 2.1.1 Cause of the queue (Guest OS).
-   - Do this step only when CPU queue is above the vCPU count.
+   - Do this step only when CPU queue is above the vCPU count, or the CPU pressure is clearly higher than normal.
    - Open the Guest OS CPU flow → [`guest-os/cpu/guest-os-cpu-queue-high`](../../cpu/guest-os-cpu-queue-high.md). It reads the time of each vCPU, the kernel and driver work, and the context switch rate.
    - If every vCPU is busy, that flow also opens the VM flow.
 
@@ -108,7 +110,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Read `/proc/interrupts` for the receive queues of the vmxnet3 interface. If one vCPU takes the interrupts of most queues, spread the queues over more vCPUs. Do not add vCPUs for it. A manual setting can be replaced by the `irqbalance` service.
 
 2.7 Audit rules (Guest OS).
-   - Do this step and step 2.8 also when no wait is high. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Audit rules.
+   - Do this step and step 2.9 also when no wait is high. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Audit rules.
    - Read `%sys` of each vCPU in `mpstat -P ALL` in the slow period. `%sys` is the share of time in the kernel, without interrupts.
    - Compare `%sys` with `%system` of a normal period in the sar history. If there is no normal period to compare with, list the audit rules.
    - If `%sys` is not higher than in the normal period, the system call rules show no sign of a delay. Read `backlog` in every case.
@@ -117,7 +119,11 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Audit rules are a possible cause and no proof. To prove the cause, run the same load on a test VM with and without the rules, and compare the response time.
    - The security team decides if a rule changes. The number of rules can go down with no loss: one rule can name several system calls when the other fields are the same.
 
-2.8 Clock source (Guest OS).
+2.8 Logs and known issues (Guest OS).
+   - Read the system journal and the kernel log in the slow period. Look for entries about CPU, drivers and services that started or stopped. A hit is unlikely.
+   - Search the knowledge base of the distribution for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base.
+
+2.9 Clock source (Guest OS).
    - Read `/sys/devices/system/clocksource/clocksource0/current_clocksource`.
    - If the clock source is `tsc`, the setting in Linux is right. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Clock source.
    - If the clock source is `tsc` and the slow application reads the time very often, report this with the verdict. Ask the VMware admin to do the log step of [`vsphere/object-types/esxi/esxi-slow`](../../../vsphere/object-types/esxi/esxi-slow.md) for the ESXi host of the VM.
@@ -179,8 +185,8 @@ source:
   path: 'Step 2.1, load average: proc_loadavg(5) DESCRIPTION (jobs in the run queue, state R, or waiting for disk I/O, state D, averaged over 1, 5 and 15 minutes), https://man7.org/linux/man-pages/man5/proc_loadavg.5.html; loadavg.c header comment (exponentially decaying average of nr_running + nr_uninterruptible); loadavg.h LOAD_FREQ (5-second intervals). Steps 2.1 and 2.2, pressure stall information: https://docs.kernel.org/accounting/psi.html (some = share of time at least one task stalled; 10, 60 and 300 second averages). Step 2.2, MemAvailable: https://docs.kernel.org/filesystems/proc.html (/proc/meminfo). Step 2.3: https://docs.kernel.org/admin-guide/mm/transhuge.html (defrag values; compact_stall); mm/page_alloc.c (__alloc_pages_direct_compact counts COMPACTSTALL for any large allocation and is a memory stall of the pressure stall information); mm/khugepaged.c (khugepaged allocates huge pages with direct compaction). Step 2.6: https://docs.kernel.org/networking/scaling.html (receive queues, interrupts, irqbalance); https://docs.kernel.org/admin-guide/sysctl/net.html (netdev_budget, netdev_budget_usecs); net/core/net-procfs.c and net/core/dev.c (third column, time_squeeze); kernel/softirq.c (ksoftirqd); https://man7.org/linux/man-pages/man1/sar.1.html; https://man7.org/linux/man-pages/man1/mpstat.1.html. Step 2.7: https://man7.org/linux/man-pages/man8/auditctl.8.html (PERFORMANCE TIPS, -s, -b); kernel/audit.c (audit_log_start waits above the backlog limit). Step 2.8: arch/x86/kernel/cpu/vmware.c (vmware_set_capabilities); arch/x86/kernel/tsc.c, arch/x86/kernel/hpet.c, drivers/clocksource/acpi_pm.c and lib/vdso/gettimeofday.c (only the TSC is read with no system call); kernel/time/clocksource.c (unstable); https://man7.org/linux/man-pages/man7/vdso.7.html'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks'': the order of steps 2.1 to 2.8 (CPU, memory, compaction, disk, receive drops, interrupt work, audit rules, clock source) against field practice; step 1.1 (quantify in Guest OS counters first) is settled.'
+- 'To check: Section ''Checks'': the order of steps 2.1 to 2.9 (CPU, memory, compaction, disk, receive drops, interrupt work, audit rules, logs, clock source) against field practice; step 1.1 (quantify in Guest OS counters first) is settled.'
 - 'To check: Section ''Checks'', steps 2.1 to 2.4: the vmstat fields (r, si, so, cs), the iostat fields (aqu-sz, r_await, w_await) and mpstat per-vCPU time; procps and sysstat man pages.'
-- 'To check: Section ''Checks'', step 2.8: that a read of hpet or acpi_pm in a VM reaches a timer device that ESXi emulates, and what one read costs; no Broadcom page read for it.'
+- 'To check: Section ''Checks'', step 2.9: that a read of hpet or acpi_pm in a VM reaches a timer device that ESXi emulates, and what one read costs; no Broadcom page read for it.'
 status: draft
 ```

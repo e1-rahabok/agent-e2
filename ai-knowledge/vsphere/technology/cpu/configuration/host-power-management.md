@@ -57,6 +57,9 @@
 - A host with Low Power, or a policy that its peers do not have, runs its VMs slower with no Ready and no Co-stop, so the score stays green.
 - A BIOS power profile that is not OS controlled means ESXi cannot manage the power, and the profile can hold the CPU at a low frequency.
 
+## Power cap of the management controller
+- The server's management controller can force the lowest clock, for example after a lost power supply (Broadcom KB 434870, 431738). No setting in ESXi shows it; read the controller's event log and power cap.
+
 ## Misconceptions
 - "Deactivate C-states for better performance everywhere" → Performance Best Practices for vSphere 9.1 names only a few latency-sensitive multithreaded workloads that gain from it. Activating all C-states gives the best performance per watt.
 - "Balanced always lowers performance" → typically it has little or no effect. On systems with idle CPUs it can raise performance through Turbo Boost.
@@ -88,6 +91,7 @@ source:
   document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)
   path: ESX CPU Considerations > Host Power Management in ESX (pp. 31-32); Power Management BIOS Settings (pp. 22-23); Intel Hardware P-States (p. 12); VMware Distributed Power Management (DPM) (p. 80). vSphere 9.1, vSphere Resource Management > Host Power Management Policies in ESX, Table 304 CPU Power Management Policies (p. 1831), Configure Custom Policy Parameters (p. 1832)
 corrections: []
-review_notes: []
+review_notes:
+- 'To check: Section ''Power cap of the management controller'': read only as a search summary of Broadcom KB 434870 (https://knowledge.broadcom.com/external/article/434870) and 431738 (https://knowledge.broadcom.com/external/article/431738).'
 status: draft
 ```
