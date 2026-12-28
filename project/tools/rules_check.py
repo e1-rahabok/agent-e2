@@ -1097,12 +1097,17 @@ def embedding_problems(text, tool_table, architecture=''):
     return out
 
 
+def measured_commit(text):
+    """The commit that COPYING.md (the text `text`) says its flow_closure table was measured at, or None."""
+    named = re.search(r'Measured at commit ([0-9a-f]{7,40})', text)
+    return named.group(1) if named else None
+
+
 def check_embedding_section(bad):
     import flow_closure
     text = open('COPYING.md', encoding='utf-8').read()
-    named = re.search(r'Measured at commit ([0-9a-f]{7,40})', text)
     architecture = open('ARCHITECTURE.md', encoding='utf-8').read()
-    for msg in embedding_problems(text, flow_closure.run_tool(named.group(1) if named else None), architecture):
+    for msg in embedding_problems(text, flow_closure.run_tool(measured_commit(text)), architecture):
         bad('COPYING.md', msg)
 
 
