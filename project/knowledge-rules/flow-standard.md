@@ -71,13 +71,13 @@ How the levels connect (R-E2-061, R-E2-062):
 5. One cause, setting or source for each step. A step that names two splits in two. (Detail: [flows.md](flows.md).)
 6. A risk is not a cause. Use the measured counter of the window. (Detail: [flows.md](flows.md).)
 7. A step belongs to the object the flow troubleshoots. A check on another object goes to that object's flow. (Detail: [flows.md](flows.md).)
-8. Am I alone? (R-E2-103). The flow of a child object asks once whether its siblings have the same problem. A sibling is another child of the same parent, of the same object type. The rule holds for the Level 3 flows too. The flows that still lack the step are in [sibling-check-plan.md](../sibling-check-plan.md).
-   - Place: the phase that reads the counters. That is phase 1 of a Level 3 flow, and phase 2 of a Level 2 flow that reads its own counters. In Windows slow and Linux slow it is phase 1, which measures the slowness. When one step reads the counters, the check is its follow-up, such as 1.2.1. When several steps read them, the check is the last step of the phase, and its condition names those steps.
+8. Am I alone? (R-E2-103). The flow of a child object asks once whether its siblings have the same problem. A sibling is another child of the same parent, of the same object type. The requirement lists the parents. The rule holds for the Level 3 flows too. The flows that still lack the step are in [sibling-check-plan.md](../sibling-check-plan.md).
+   - Place: when one step reads the counters, the check is its follow-up, such as 1.2.1. When several steps read them, the check is the first step of the cause phase, and its condition names those steps. In Windows slow and Linux slow it follows the step that measures the complaint.
    - Reading: each counter that is not green, on the siblings, over the same period. Read busy siblings only. When the object has several parents, read the siblings of each parent apart.
-   - Not alone: open the flow of the shared parent. Do the cause phase too when that flow finds no cause, or when this object is clearly worse than its siblings.
-   - Alone, or no busy sibling: go on to the cause phase. The parent is not cleared, because its limit, shares or placement rule can hit one child.
+   - Not alone: open the flow of the shared parent. That flow reads the same counter.
+   - Own cause: look for a cause in this object when it is alone, when no sibling is busy, when it is clearly worse than its siblings, or when the parent's flow finds no cause. An object that is alone does not clear the parent, because the parent's limit, shares or placement rule can hit one child.
    - Loop: when the parent's flow opened this flow, use its result and do not open it again.
-   - Without the step: an object with no parent in the Level 1 chart, a group such as a VM folder, a Level 2 flow whose technology flows ask, a health check and a decision tree.
+   - Without the step: an object with no parent, a group such as a VM folder, a Level 2 flow whose technology flows ask, a health check and a decision tree.
 
 What VM slow adds (R-E2-066):
 - Phase 2 holds two more entry steps, read together: the Guest OS flows (2.1) and VM Performance (%) (2.2). They run in parallel because an AI runs the checks and both results are needed. The parallel checks are phase 3 and the closing steps are phase 4.

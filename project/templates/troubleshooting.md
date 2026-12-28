@@ -22,7 +22,7 @@ flowchart TD
     S22["2.2 <metric>"]
   end
   S12 -->|above its limit| S121["1.2.1 Am I alone?"]
-  S121 -->|alone, or clearly worse| Cause
+  S121 -->|alone, no busy sibling, clearly worse, or parent clear| Cause
   S121 -->|siblings affected too| TP(["Next object: <parent> <technology> slow"])
   S22 -->|busy| S221["2.2.1 <follow-up>"]
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/<parent flow id>.md" "<parent> <technology> slow" _blank
@@ -50,10 +50,11 @@ Steps of one phase, such as 2.1 and 2.2, are independent: do them together. A lo
    - If this <object> is alone, no sibling is busy, this <object> is clearly worse than its siblings, or the <parent> flow found no cause, → phase 2.
 
 <!-- "Am I alone?" is asked once, for every counter of the phase that reads the counters (R-E2-103; flow-standard.md, rule 8).
-- Several steps read the counters: make the check the last step of the phase, such as 1.4, and name those steps in its condition.
+- Several steps read the counters: make the check the first step of the cause phase, and name those steps in its condition.
 - Several parents (a VM has a host, a pool, a datastore and a port group): one line and one arrow for each parent of this technology.
-- Level 2 flow with its own counters: the check stands in phase 2, because phase 1 holds the active alerts.
-- Leave the step out when the object has no parent in the Level 1 chart, the object is a group, or the technology flows of this flow ask. -->
+- Level 2 flow with its own counters: the check is step 3.1, the first step of the cause phase.
+- The parent's flow reads the same counter. If it does not, add the reading there in the same change.
+- Leave the step out when the object has no parent, the object is a group, or the technology flows of this flow ask. -->
 
 ### 2. Cause
 Do this phase only when Am I alone? finds that this <object> is alone, has no busy sibling or is clearly worse than its siblings, or when the <parent> flow found no cause.
