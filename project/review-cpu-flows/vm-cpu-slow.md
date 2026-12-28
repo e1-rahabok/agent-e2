@@ -41,12 +41,13 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Finding (sourced, high): the Symptom starts this flow on CPU Latency. It rises with a busy sibling thread, by up to 37.5%, and with a low frequency, with no wait. Evidence: [`vsphere/technology/cpu/metrics/virtual-motherboard/latency`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/latency.md). Article [385894](https://knowledge.broadcom.com/external/article/385894) names the same case (search summary, medium).
 - Finding (sourced, high): Ready needs Run beside it. Ready of 2% on a Run of 10% delays a fifth of the work. Evidence: [`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/ready.md), section Read against Run. The step compares only with the row.
 - Proposed change: keep the arrow to phase 2. Replace "it does not matter which one" by the table in [README.md](README.md), section Common reading of the VM CPU signals, so that each signal names its steps.
-- Proposed route for remote memory. Step 1.1 reads it for every VM, and the arrow from 1.2 to phase 2 that the flow has carries it. No new arrow or step is needed:
-  - Text for the VM that is clear: "If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when Consumption found no loss of speed and no remote memory. End this flow." The two lines that open the Windows or the Linux flow stay after it.
-  - Text in place of the bullet on the wide VM: "If Consumption found remote memory and Ready, Co-stop and Overlap are green, → phase 2, step VM size and NUMA only."
-  - Chart: the label on the arrow from 1.2 to phase 2 becomes "Ready, Co-stop or Overlap not green, or remote memory".
-  - Condition of phase 2: "For a VM with all three green and remote memory, do only VM size and NUMA."
-  - The Guest OS flows open only from step 1.2, with all four waits clear, so R-E2-079 holds. A wide VM with local memory and no wait ends here, which is right.
+- Proposed route for remote memory. Step 1.1 reads it for every VM. The arrow from 1.2 to phase 2 carries it beside the wide VM, which stays. No new arrow or step is needed:
+  - Text for the VM that is clear: "If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when Consumption found no loss of speed and no remote memory. End this flow, except for a wide VM (see its bullet)." The two lines that open the Windows or the Linux flow stay after it.
+  - New bullet before the one on the wide VM, which stays as it is: "If Consumption found remote memory and Ready, Co-stop and Overlap are green, → phase 2, step VM size and NUMA only."
+  - Chart: the label on the arrow from 1.2 to phase 2 becomes "Ready, Co-stop or Overlap not green, wide VM or remote memory".
+  - Condition of phase 2: "For a wide VM or a VM with remote memory, with all three green, do only VM size and NUMA."
+  - R-E2-079 holds: a Guest OS flow opens only when all four waits are clear.
+  - The wide VM keeps its route also with local memory. N%L shows where ESXi keeps the memory. It does not show whether the guest places its threads and memory by the right layout (judgement, high). The layout can be wrong after CPU Hot Add or a vMotion: [`vsphere/technology/cpu/concepts/virtual-numa`](../../ai-knowledge/vsphere/technology/cpu/concepts/virtual-numa.md).
   - Tried on a copy of the flow, with the reading in step 1.1: the rules check and the tests of the flow pass.
 - Hand-off: change. The Windows and Linux flows can open the Guest OS CPU flow, which opens this flow. If one of them opened this flow, return to it with the result and do not open it again.
 
@@ -113,7 +114,7 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Finding (search summary, medium): article [304570](https://knowledge.broadcom.com/external/article/304570) ties snapshot work to a high Co-stop. A VM that reaches phase 2 by Co-stop never reads its snapshots today, because phase 3 opens only for Other Wait.
 - Proposed change: split the reading into two checks, width and distance.
   - Width: do it when Ready, Co-stop or Overlap is not green and the VM is larger than one L3 domain.
-  - Distance: step 1.1 reads N%L and NRMEM for a VM of any size. This step finds the cause when they show remote memory: a VM larger than the node, the layout that the guest sees, NMIG and the placement settings.
+  - Distance: step 1.1 reads N%L and NRMEM for a VM of any size. This step finds the cause when they show remote memory: a VM larger than the node, the layout that the guest sees, NMIG and the placement settings. For a wide VM, read the layout that the guest sees also when N%L is at 100%.
   - Snapshot: "If Co-stop is not green and the size does not explain it, do step 2.4 of the flow VM Storage slow." This keeps the rule of R-E2-090 that a snapshot is read in the storage flow.
 - Hand-off: right. The downsizing tree comes before a smaller size.
 - Action check: fewer vCPUs need a power-off (judgement, high). A smaller size can fill the run queue of the guest, so read the queue before and after. A new layout applies at the next power cycle.
