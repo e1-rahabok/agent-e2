@@ -74,21 +74,20 @@ The two readings of the VM. Do both, also when one of them opens another flow.
 - If Ready, Co-stop or Overlap is not green, it does not matter which one. → phase 2.
 - If Other Wait is above its row, → phase 3. It tells a blocked VM from an idle VM, and then looks for the cause. If step 3.1.1 finds that the VM is idle, read Other Wait as clear in this step.
 - If Other Wait is above its row and one of the other three is not green, do phase 2 and phase 3.
-- Reason: Other Wait is the time when a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. The steps of phase 2 do not look for these. Other Wait shows no correlation with Ready or Co-stop, so a VM can be blocked while the other three are green. It is not in VM Performance (%) because an idle VM can show it with no real wait. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
-- Reason: Ready, Co-stop and Overlap name different causes, and the steps of phase 2 look for all of them. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../metrics/virtual-motherboard/overlap.md).
+- Other Wait is the time when a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. It shows no correlation with Ready or Co-stop: a VM can be blocked while the other three are green. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
+- See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../metrics/virtual-motherboard/overlap.md).
 
 ### 2. Cause
 
-Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. More than one cause can be true at the same time, so do all the steps. Latency Sensitivity is not a step here: it makes a VM take cores from the other VMs of the host, and this flow is about the VM that waits. ESXi CPU slow checks it.
+Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. More than one cause can be true at the same time, so do all the steps.
 
 2.1 Limit (VirtualMachine).
 
 - Read the CPU Limit in the VM settings.
 - Compare VM CPU Usage (MHz) with the CPU Limit, for the time when VM CPU Ready was high. See [`vsphere/technology/cpu/metrics/virtual-motherboard/usage`](../metrics/virtual-motherboard/usage.md).
 - If VM CPU Usage stays flat at or near the CPU Limit, the limit caused VM CPU Ready: the VM is held back by design. Raise or remove the limit, or accept it.
-- Reason: VM CPU Ready includes the time that a limit holds the VM back. vCenter calls this time Max Limited, and esxtop counts it as %MLMTD inside %RDY.
-- If VM CPU Usage is clearly below the CPU Limit, the limit is only a possible cause. Reason: VM CPU Usage is a 5-minute average that hides micro bursts.
-- If VM CPU Latency is near 0% and VM CPU Ready is high, suspect a limit. Reason: VM CPU Latency leaves out the time that a limit holds back.
+- If VM CPU Usage is clearly below the CPU Limit, the limit is only a possible cause.
+- If VM CPU Latency is near 0% and VM CPU Ready is high, suspect a limit.
 - If the VM is in a resource pool, read the limits of its parent pools too, also when the VM has a limit of its own. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its limit check.
 
 2.2 Host Thread Utilization (HostSystem).
@@ -100,20 +99,18 @@ Do this phase only when Contention shows that Ready, Co-stop or Overlap is not g
 
 2.2.1 Share (VirtualMachine).
 
-- Do this step only when Host Thread Utilization is busy. Reason: shares act only under contention, and only on the CPU that the reservations leave. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
+- Do this step only when Host Thread Utilization is busy, which is contention on the host: shares act only then. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
 - Read the CPU shares of the VM, and compare them with the other VMs of the host. The shares of a VM follow its configured size, so a much larger VM gets more CPU time.
-- Example: one VM with 10 vCPUs and one with 1 vCPU each want to run one vCPU, and the host has one free physical thread. The VM with 10 vCPUs has 10 times the shares, so it gets the thread 10 times as often.
 - If the VM has much smaller shares than its neighbours and the neighbours are busy, the shares are the cause.
 - The vCPUs of a VM divide the shares of the VM. Default shares increase with the vCPU count, so every vCPU gets the same runtime. Shares that a person set keep their number after a resize.
-- An IO-heavy VM with low VM CPU Run can use up its shares and have VM CPU Ready. Reason: ESXi charges the shares against VM CPU Used, which includes the System time from IO. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
+- An IO-heavy VM with low VM CPU Run can use up its shares and have VM CPU Ready. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 - If the VM is in a resource pool, compare the shares of the pool with its sibling pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its shares check.
 
 2.3 VM size and NUMA (VirtualMachine).
 
-- VM size and NUMA are one check. It matters only when the VM is larger than one L3 domain of the host. Do it also when the host is free. Reason: a wide VM waits for its siblings on a calm host too. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section L3 domain, and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
-- Count threads: compare the vCPU count with the physical threads of one domain of the host, and with the physical threads of one NUMA node. Compare the memory of the VM with the memory of that node. Reason: the thread is the unit of a vCPU and of the limits of this step. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section VM categories, and [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md).
+- VM size and NUMA are one check. It matters only when the VM is larger than one L3 domain of the host. Do it also when the host is free: a wide VM shows Co-stop on a calm host too. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section L3 domain, and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
+- Count threads: compare the vCPU count with the physical threads of one domain of the host, and with the physical threads of one NUMA node. Compare the memory of the VM with the memory of that node. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section VM categories, and [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md).
 - If the VM is above one of the three, the VM is wide or reads remote memory. Use fewer vCPUs, or a size within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md), or rebuild the layout for the host.
-- Reason: VM CPU Co-stop rises with the vCPU count, because a vCPU waits for its siblings, and a VM that spans domains makes VM CPU Ready and VM CPU Co-stop worse.
 - In esxtop, read N%L, NRMEM and NMIG in the slow period. See [`vsphere/tools/esxtop/memory`](../../../tools/esxtop/memory.md), section NUMA. N%L below 100% or NRMEM above 0 shows remote memory. NMIG is the count of NUMA moves. Take two samples to tell a steady placement from a migration.
 - Read the layout that the guest sees. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA. A vMotion does not change the layout. A layout that was built for larger nodes stays until the next power cycle.
 - Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
@@ -123,7 +120,6 @@ Do this phase only when Contention shows that Ready, Co-stop or Overlap is not g
 - Read Scheduling Affinity in the CPU settings of the VM. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../configuration/cpu-affinity.md).
 - If it is empty, this setting is not the cause.
 - If it has a list and VM CPU Ready is not green, the affinity is the cause. Remove the affinity, or make the list longer.
-- Reason: the vCPUs run only on the processors in the list. VM CPU Ready counts the time when those processors are busy, even when other cores are free.
 - Affinity also blocks the reservation and the shares, and takes the VM out of NUMA management.
 
 ### 3. Other Wait
@@ -133,15 +129,14 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 3.1 Run, Idle and Other Wait (VirtualMachine).
 
 - Read VM CPU Run, VM CPU Idle and VM CPU Other Wait of the slow period as 5-minute averages. See [`vsphere/technology/cpu/metrics/virtual-motherboard/idle`](../metrics/virtual-motherboard/idle.md).
-- Reason: the 20-second peaks of different metrics can come from different moments, so their sum means nothing. See [`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md), section Limitations.
+- See [`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md), section Limitations.
 - No source gives a number for a low Run. Read the sum: Run is low when Idle and Other Wait together fill nearly all of the time.
 - If Run is low, and Idle and Other Wait add up to about 100%, the VM can be idle or blocked. → step 3.1.1.
-- Reason: the states of a vCPU always add up to 100%, so a low Run alone does not prove that the VM is idle.
 - If Run is not low, the VM works and its vCPUs are blocked for the time of Other Wait. The wait is real; steps 3.2 and 3.3 look for its cause.
 
 3.1.1 ESXi build (VirtualMachine, HostSystem).
 
-- Do this step only when Run, Idle and Other Wait (step 3.1) show a low Run. Reason: the known issue is about idle VMs.
+- Do this step only when Run, Idle and Other Wait (step 3.1) show a low Run.
 - Read the ESXi build of the host that ran the VM. Compare it with the affected builds: ESXi 7.0 Update 2 and later, before ESXi 8.0 Update 3j (Broadcom KB 338438, legacy 85393). See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md), section Known issue.
 - If the build is affected, ESXi counts idle time as Other Wait, and the value is no evidence of a wait. Read Other Wait as clear in step 1.2: if Ready, Co-stop and Overlap are green too, there is no issue at the VM level, so continue with the Guest OS flow that step 1.2 names; if one of them is not green, continue with phase 2. An update to ESXi 8.0 Update 3j or later removes the wrong value.
 - If the build is not affected, the wait is real.
@@ -155,11 +150,11 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 3.3 Snapshots (VirtualMachine).
 
 - Look for snapshots on the VM, and for a snapshot that a backup left behind. Do step 2.4 of the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md): a snapshot is read in the storage flow.
-- If the VM has a snapshot, it is the likely cause of Other Wait. Remove it before any other action, then read Other Wait again. Reason: a snapshot is a common cause, and it can be removed now. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../storage/concepts/snapshot-impact.md).
+- If the VM has a snapshot, it is the likely cause of Other Wait. Remove it before any other action, then read Other Wait again. A snapshot is a common cause, and the only one that can be removed at once. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../storage/concepts/snapshot-impact.md).
 - If the wait is real, and Other Wait stays high or the VM has no snapshot, do these actions:
   - vMotion the VM.
   - Update ESXi (including the physical device drivers), the virtual hardware and VMware Tools (the virtual device drivers) to the latest build.
-  - If Other Wait is still high, open a support request with Broadcom. Reason: the root cause takes low-level debug data (stats vmx, schedtraces, vprobes).
+  - If Other Wait is still high, open a support request with Broadcom.
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
@@ -169,6 +164,7 @@ Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](.
 - "Run is low, so Other Wait is only accounting" → a blocked VM has a low Run too. Compare the ESXi build.
 - "High Ready, so add vCPUs" → more vCPUs make co-scheduling harder and can raise Ready and Co-stop.
 - "The host is overcommitted, so that is the cause" → overcommit is a ratio on paper. The host's Thread Utilization and the Ready of its VMs show whether VMs waited.
+- "Latency Sensitivity is a cause for this VM" → it makes a VM take cores from the other VMs of the host, and this flow is about the VM that waits. ESXi CPU slow checks it.
 - "Shares guarantee CPU" → shares act only under contention. A reservation is the guarantee.
 - "Within one NUMA node, so size is cleared" → a large VM within one node still sees Ready and Co-stop; spanning nodes makes it worse.
 

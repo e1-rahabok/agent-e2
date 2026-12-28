@@ -57,6 +57,7 @@
 
 ## Settings
 - NUMA controls, sizing, snoop modes and processor-specific settings: see [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
+- A wide VM waits for its siblings on a calm host too. The thread is the unit of a vCPU and of the limits of the size check.
 
 ## Misconceptions
 - "A VM with more vCPUs than threads per node is as fast as one that fits" → wide VMs can access remote memory and have higher average memory latency.

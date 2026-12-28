@@ -113,6 +113,7 @@ Usage <= Entitlement   (at any point in time)
 - vCenter reports Usage in % as the average over the sample period.
 - vCenter reports Entitlement in MHz as the latest value in the sample period.
 - For a highly utilized vCPU, the average can be slightly above the latest value.
+- Shares act only under contention, and only on the CPU that the reservations leave. Example: one VM with 10 vCPUs and one with 1 vCPU each want to run one vCPU, and the host has one free physical thread. The VM with 10 vCPUs has 10 times the shares, so it gets the thread 10 times as often.
 
 ## Misconceptions
 - "CPU reservation shows up in CPU usage" → wrong. CPU reservation is on demand and not in utilization metrics.

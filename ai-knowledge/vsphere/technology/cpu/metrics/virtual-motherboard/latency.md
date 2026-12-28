@@ -44,6 +44,7 @@ Used + Latency = 100%
 
 ## Historical issue
 - ESXi 6.5 and older: VMs with Latency Sensitivity = High showed guest idle time as %LAT_C. Fixed in ESXi 6.7.
+- VM CPU Latency leaves out the time that a limit holds back, so a Latency near 0% with a high Ready points to a limit.
 
 ## Misconceptions
 - "CPU Latency rose, so the VM has CPU contention" → VM CPU Latency also rises with no wait: a busy sibling thread (up to 37.5%) or a frequency below nominal. Waiting shows in VM CPU Ready and Co-stop; read those and the frequency.
