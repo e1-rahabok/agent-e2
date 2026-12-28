@@ -36,7 +36,7 @@
 - Page sharing is per node: each node keeps its own copy of a shared page, so shared pages never force remote access.
 - A VM with manual CPU affinity or memory affinity is no longer managed by the NUMA scheduler: no rebalancing, no memory migration. NUMA node affinity (numa.nodeAffinity) keeps NUMA management but limits the nodes.
 - Memory affinity without CPU affinity breaks automatic rebalancing.
-- Action affinity: the scheduler places NUMA clients that communicate often on one node. That usually helps, but can overload some nodes while others idle, so VMs on the busy nodes show higher Ready and some VMs move back and forth. Setting the host advanced option /Numa/LocalityWeightActionAffinity to 0 turns it off; vMotion or power-cycle the VMs so placement is redone (Broadcom KB 314059, ESXi 7.x and 8.x).
+- Action affinity: the scheduler places NUMA clients that communicate often on one node. That usually helps, but can overload some nodes while others idle, so VMs on the busy nodes show higher Ready and some VMs move back and forth. Setting the host advanced option /Numa/LocalityWeightActionAffinity to 0 turns it off; vMotion or power-cycle the VMs so placement is redone (Broadcom KB 314059, ESXi 7.x and 8.x). From vSphere 9.1 it is off by default (Broadcom KB 439993).
 
 ## Virtual topology (ESXi 8.0 and later)
 - ESXi 8.0 enhanced virtual topology:
@@ -92,6 +92,7 @@ source:
   path: 'ESX CPU Considerations > Non-Uniform Memory Access (NUMA) (pp. 29-30); Hardware BIOS Settings > General BIOS Settings (p. 21). vSphere 9.1, vSphere Resource Management > Using NUMA Systems with ESX: How ESX NUMA Scheduling Works, Home Nodes and Initial Placement, Dynamic Load Balancing and Page Migration, Transparent Page Sharing Optimized for NUMA, Specifying NUMA Controls (pp. 1936-1942); Virtual Topology in ESX (pp. 1939-1940), hardware version 20 or later; by default a VM with CPU hotplug enforces a single NUMA node; vSphere Monitoring and Performance > resxtop and esxtop > Memory Panel, NHN, NRMEM, N%L (p. 2157). KB 314059 (NUMA nodes are heavily load imbalanced causing high contention for some virtual machines)'
 corrections: []
 review_notes:
+- 'To check: Section ''Scheduler mechanics'': action affinity off by default from vSphere 9.1, read only as a search summary of Broadcom KB 439993 (https://knowledge.broadcom.com/external/article/439993).'
 - 'To check: Section ''Scheduler mechanics'': the esxtop field NMIG (count of NUMA migrations); not in the vSphere 9.1 documentation esxtop memory panel (p. 2157).'
 - 'To check: Section ''VM categories'': a VM whose vCPUs fit one node but whose memory exceeds it stays one NUMA client with steady remote memory; vSphere 9.1 Home Nodes and Initial Placement (p. 1938) says only that new memory comes from the home node. Needs a lab test on a 9.1 host (esxtop N%L, NRMEM).'
 status: draft

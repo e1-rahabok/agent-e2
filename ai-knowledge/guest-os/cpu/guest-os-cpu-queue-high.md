@@ -9,24 +9,55 @@
 ```mermaid
 flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
-  S1[1. Queue per vCPU above the KPI level?]
-  S1 -->|yes| S2[2. Per vCPU time: every vCPU busy?]
-  S2 -->|one or some busy| S3[3. In-guest cause: locks, kernel, driver]
-  S2 -->|every vCPU busy| S4[4. Wait below the guest]
-  S3 --> S5[5. Guest OS logs]
-  S5 --> S6[6. Vendor KB articles]
-  S4 --> T4(["Next object: VM CPU slow"])
-  click T4 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
-  class T4 detail
+  subgraph Problem["1. Problem"]
+    S11["1.1 Queue per vCPU"]
+    S12["1.2 Per vCPU time"]
+  end
+  subgraph Cause["2. Cause"]
+    S21["2.1 In-guest cause"]
+    S22["2.2 Wait below the guest"]
+  end
+  S11 ~~~ S12 ~~~ S21 ~~~ S22
+  S12 -->|some or every vCPU busy| Cause
+  S22 -->|always| TV(["Next object: VM CPU slow"])
+  S22 -->|VM clear| TN(["Details: Does this VM need more vCPUs?"])
+  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
+  click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md" "Does this VM need more vCPUs?" _blank
+  class TV,TN detail
 ```
 
-## Checks, in order
-1. Queue per vCPU (Guest OS). Start here. The row Guest CPU Run Queue per vCPU in `catalog/thresholds-performance`, group Guest OS contention, kb [`guest-os/system/guest-os-performance`](../system/guest-os-performance.md). VCF Operations already divides by the vCPU count; a PerfMon or `vmstat` total is divided first ([`guest-os/cpu/metrics/run-queue`](metrics/run-queue.md)). Windows excludes running threads, so a sustained queue means threads wait for a vCPU. Linux includes running threads, so compare `r` with the vCPU count; a high Linux load average with idle vCPUs points to disk IO, because the load average counts tasks in uninterruptible sleep. At or below the green limit of the row → stop: CPU is not the cause. Above → step 2.
-2. Per vCPU time (Guest OS). Windows: % Processor Time per vCPU ([`guest-os/cpu/metrics/processor-time`](metrics/processor-time.md)). Linux: user and system time per vCPU (`mpstat`). One vCPU busy and the rest idle, or only some busy → step 3. Every vCPU busy → step 4.
-3. In-guest cause (Guest OS). The vCPUs are not all used, so the vCPU count is not the limit and more vCPUs do not help. If the queue is high and only one vCPU is busy, do not add vCPUs: the work is not parallel. Read the context switch rate against the bands of [`guest-os/cpu/metrics/context-switch`](metrics/context-switch.md). Privileged, DPC and Interrupt Time on Windows, or system time and interrupts on Linux, show kernel or driver work: locks, threads that cannot run in parallel, or a driver ([`guest-os/cpu/windows-cpu-scheduling`](windows-cpu-scheduling.md)). On Windows, a deferred procedure call (DPC) of a driver blocks every thread of its processor while it runs. Compare % DPC Time and % Interrupt Time of each vCPU with the Microsoft limits in [`guest-os/cpu/metrics/processor-time`](metrics/processor-time.md), section Driver work. The cause is the application or the configuration. Adding vCPUs adds context switching. → step 5.
-4. Wait below the guest (Guest OS, VirtualMachine). Every vCPU looks busy, and a vCPU frozen by Ready or Co-stop looks busy too ([`vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu`](../../vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu.md)). Linux with the VM's steal clock shows the frozen time as Steal Time (`st` in `mpstat` and `top`): above 0 for the window → the wait is the VM's. Windows and Linux without the steal clock show nothing. Open the VM flow with the time window from the Windows or Linux flow and the verdict "the queue points to the VM" → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md). The VM flow ends the investigation. When it finds no wait, the workload demands more CPU than the VM has and needs more vCPUs: [`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md).
-5. Guest OS logs (Guest OS). Windows: the System and Application event logs in the window. Linux: the system journal and the kernel log in the window. Look for entries about CPU, drivers and services that started or stopped. Do this step and step 6 after the counters. A hit is unlikely. → step 6.
-6. Vendor KB articles (Guest OS). Search the Microsoft or distribution knowledge base for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base. The chance of a hit is low; the page may or may not yield a result.
+## Checks
+
+Do not reopen the flow that opened this one; return to it with the result.
+
+### 1. Problem
+
+1.1 Queue per vCPU (Guest OS).
+   - Start here. Read the row Guest CPU Run Queue per vCPU in `catalog/thresholds-performance`, group Guest OS contention, kb [`guest-os/system/guest-os-performance`](../system/guest-os-performance.md). VCF Operations already divides by the vCPU count; a PerfMon or `vmstat` total is divided first ([`guest-os/cpu/metrics/run-queue`](metrics/run-queue.md)).
+   - Windows excludes running threads, so a sustained queue means threads wait for a vCPU. Linux includes running threads, so compare `r` with the vCPU count; a high Linux load average with idle vCPUs points to disk IO, because the load average counts tasks in uninterruptible sleep.
+   - At or below the green limit of the row, the queue is not the cause. If one thread or one vCPU is full, go on with Per vCPU time: a slow clock or a shared core is slow with a queue of 0. Otherwise return to the flow that opened this one.
+
+1.2 Per vCPU time (Guest OS).
+   - Windows: % Processor Time per vCPU ([`guest-os/cpu/metrics/processor-time`](metrics/processor-time.md)). Linux: user and system time per vCPU (`mpstat`).
+   - A vCPU that ESXi has stopped looks busy to the guest ([`vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu`](../../vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu.md), section Frozen time).
+   - If every vCPU is busy, → phase 2, Wait below the guest.
+   - If only some vCPUs are busy, → phase 2, both steps: the second reads the wait of those vCPUs. More vCPUs do not help: the work is not parallel.
+   - If no vCPU is busy and the queue is high, threads arrive in bursts. Report the thread design of the application. Do not add vCPUs.
+
+### 2. Cause
+Do this phase only when Per vCPU time shows that one, some or every vCPU is busy.
+
+2.1 In-guest cause (Guest OS).
+   - Do this step only when some vCPUs are busy and others idle.
+   - Look for what fits a queue on some vCPUs: a process with processor affinity, interrupts that all go to one vCPU, a driver, or a spin lock. A thread that waits for a blocking lock leaves the queue: it gives slow work with a low queue.
+   - Read the context switch rate against the bands of [`guest-os/cpu/metrics/context-switch`](metrics/context-switch.md). Privileged, DPC and Interrupt Time on Windows, or system time and interrupts on Linux, show kernel or driver work ([`guest-os/cpu/windows-cpu-scheduling`](windows-cpu-scheduling.md)). On Windows, a deferred procedure call (DPC) of a driver blocks every thread of its processor while it runs. Compare % DPC Time and % Interrupt Time of each vCPU with the Microsoft limits in [`guest-os/cpu/metrics/processor-time`](metrics/processor-time.md), section Driver work. Low kernel and interrupt time on the full vCPU puts the cause in the application.
+   - For Linux interrupts, do step 2.6 of [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md).
+   - Spreading interrupts or removing an affinity works at once. A manual setting is lost at a restart.
+
+2.2 Wait below the guest (Guest OS, VirtualMachine).
+   - Linux with the VM's steal clock shows the frozen time as Steal Time (`st` in `mpstat` and `top`): above 0 means that the wait is the VM's. Steal Time leaves out Overlap, so 0 does not clear the VM. Windows and Linux without the steal clock show nothing.
+   - Open the VM flow at step 1.2, with the time window and the verdict "the queue points to the VM" → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md).
+   - If the VM flow finds no wait, open the tree → [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../../vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md), which also checks the size ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)).
 
 ## Metadata
 ```yaml
@@ -51,6 +82,9 @@ internal_derive:
 - guest-os/system/guest-os-performance
 - guest-os/system/guest-os-sizing
 - vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu
+- vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+- vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
+- guest-os/system/troubleshooting/linux-os-slow
 related:
 - guest-os/system/troubleshooting/ms-windows-slow
 - guest-os/system/troubleshooting/linux-os-slow
@@ -60,7 +94,6 @@ source:
   path: n/a
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'', steps 5 and 6: the log files and the keywords for CPU entries on Windows and Linux; the vendor documentation to search.'
-- 'To check: Section ''Checks, in order'', step 4: Steal Time (`st`) needs the VM''s steal clock; `stealclock.enable`, hardware version 13 or later (guest-os-vs-vm-cpu).'
+- 'To check: Section ''Checks'', step 2.2: Steal Time (`st`) needs the VM''s steal clock; `stealclock.enable`, hardware version 13 or later (guest-os-vs-vm-cpu).'
 status: draft
 ```

@@ -62,7 +62,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Steps 2.1 and 2.2 e
 Do this phase in every case.
 
 2.1 CPU slow (ResourcePool).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md). It reads the VM CPU Ready and VM CPU Co-stop of the VMs in the pool, the CPU Usage of the pool and the spare CPU of the hosts. It also checks the limit, the shares and the other CPU causes.
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md). It reads the VM CPU Ready and VM CPU Co-stop of the VMs in the pool, the CPU Usage of the pool, the spare CPU of the hosts and Max Limited, which finds a limit. It also checks the limit, the shares and the other CPU causes.
 
 2.2 Memory slow (ResourcePool).
    - Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md). It reads the memory wait of the VMs in the pool, NVMe wait included, their ballooned, compressed and swapped memory, the guests that page under a balloon, and the memory state of their hosts. It also checks the limit, the shares and the other memory causes.
@@ -80,6 +80,7 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.2 CPU limit (ResourcePool).
    - Read the CPU Limit of the pool and of every parent pool up to the cluster.
+   - If Max Limited of the waiting VMs is above 0, a limit of the VM, the pool or a parent holds them: step 2.1 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md) finds whose.
    - If VM CPU Ready is high while the host has spare CPU, suspect a CPU limit.
    - If VM CPU Ready is high in this pool only, the host has spare CPU, and the CPU Usage of the pool stays flat at a round number, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
    - If a sibling pool waits and this pool does not, read the limit of the sibling pool.
@@ -91,12 +92,14 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.4 Shares (ResourcePool).
    - Compare the shares of the pool with its sibling pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
+   - For CPU, step 2.2 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md) says when the shares are the cause.
    - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.2.
 
 3.5 Reservations (ResourcePool, HostSystem, ClusterComputeResource).
    - Read the reservations of the sibling pools and the parent pools.
    - Read the derived reservation of each host and of the cluster. It is the sum of the reservations of all the pools and VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
    - If the derived reservation of the host is large and the shares divide little, the reservations of other pools and VMs leave little. Lower the reservations, or add capacity.
+   - A CPU reservation that is not used is lent to others. For CPU, see step 2.3 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md).
    - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.5.
 
 3.6 Expandable reservation (ResourcePool).

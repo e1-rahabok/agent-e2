@@ -40,7 +40,7 @@ Proposed text of the step:
 
 Two points for the builder:
 - An idle VM can show a high Other Wait on some ESXi builds. The line on a low Run keeps idle VMs out of the comparison. When this VM itself is the idle one, step 3.1.1 (ESXi build) still finds it.
-- A wide VM with green counters still goes from step 1.2 to the NUMA check of phase 2. That arrow stays.
+- A wide VM, or a VM with remote memory, still goes from step 1.2 to the NUMA check of phase 2 when its counters are green. That arrow stays.
 
 What each result suggests:
 
@@ -124,13 +124,13 @@ What each result suggests:
 |---|---|---|---|
 | [Windows slow](../ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) | 1.1.1, new | Servers of the application or VM folder | [VM folder slow](../ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md) |
 | [Linux slow](../ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md) | 1.1.1, new | Servers of the application or VM folder | VM folder slow |
-| [Guest OS CPU queue high](../ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) | Follow-up of step 1 | Servers of the application or VM folder | VM folder slow |
+| [Guest OS CPU queue high](../ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) | 1.1.1, new | Servers of the application or VM folder | VM folder slow |
 | [Guest OS memory pressure](../ai-knowledge/guest-os/memory/guest-os-memory-pressure.md) | Follow-up of step 1 | Servers of the application or VM folder | VM folder slow |
 
 - Windows slow and Linux slow start from a complaint, and step 1.1 measures it. The check asks which other servers have the complaint in the same period, and reads Guest OS Performance (%) of each.
 - [business-applications.md](../ai-knowledge/vcf-operations/dashboards/business-applications.md) says how to find the sibling servers of an application. An application has no flow of its own yet, so the VM folder flow takes the case.
 - The last two flows ask only when they start on their own, such as from an alert. When the flow of Windows, Linux or VM Memory opened them, the question has been asked.
-- The last two flows are in the older numbered form on `main`. The CPU build converts the first of them. This batch converts the memory one before it adds the step.
+- Guest OS memory pressure is in the older numbered form. This batch converts it before it adds the step.
 
 ### Batch 6: VM starved in a DRS cluster
 
@@ -179,10 +179,9 @@ What each result suggests:
 
 ## Order of work
 
-1. The author has approved the siblings to read and the flows to open. The build can start.
-2. [Pull request 799](https://github.com/e1-rahabok/agent-e2/pull/799) (CPU flows) merges first, because batch 1 changes the same files.
-3. Batch 1 also builds the check in `rules_check.py`, with a pending list of the flows of batches 2 to 6, and the new kind of step in the `steps` data.
-4. Each batch is one pull request with its own QA. When a batch hands off to a parent's flow, that flow reads the same counter in the same batch.
+1. The batches run in the order of their numbers, one after another, because each one shortens the same pending list.
+2. Batch 1 also builds the check in `rules_check.py`, with a pending list of the flows of batches 2 to 6, and the new kind of step in the `steps` data.
+3. Each batch is one pull request with its own QA. When a batch hands off to a parent's flow, that flow reads the same counter in the same batch.
 
 Each batch:
 - Run the retrieval check before and after. The floor is in the requirement.

@@ -70,7 +70,7 @@ Do this phase in every case.
    - If many VMs wait and only one sub-metric is red, contention of that resource is the probable cause. Give the flow of that technology the most attention.
 
 2.2 CPU slow (HostSystem).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed and the ESXi CPU Core Utilization. It also checks the other CPU causes: the power policy, the BIOS power profile and Hyper-Threading.
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed, the ESXi CPU Thread Utilization and Core Utilization, and the load of each NUMA node. It also checks the other CPU causes: the power policy, the BIOS power profile and Hyper-Threading.
    - If the VMs are slow, the score is green and the host frequency is far below the base, a Low Power or Custom policy or a BIOS profile is the probable cause. Set the policy back to Balanced and the BIOS to OS controlled. Then read %A/MPERF again.
 
 2.3 Memory slow (HostSystem).

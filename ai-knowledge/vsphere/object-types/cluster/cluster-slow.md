@@ -67,7 +67,7 @@ Do this phase in every case.
 
 2.2 CPU slow (ClusterComputeResource).
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](../../technology/cpu/troubleshooting/cluster-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed, the inter-host imbalance and the vSAN CPU Ready. It also checks the other CPU causes.
-   - vSAN CPU Ready comes from kernel scheduling. Only the ESXi advanced settings can change it.
+   - vSAN CPU Ready comes from kernel scheduling and shows as storage latency. The first action is less load on the busy host.
 
 2.3 Memory slow (ClusterComputeResource).
    - Open the flow → [`vsphere/technology/memory/cluster-memory-slow`](../../technology/memory/cluster-memory-slow.md). It reads the worst and the 90th percentile memory wait of the VMs, NVMe wait included, the guests that page under a balloon, and the memory that the hosts reclaimed. It also checks the memory causes.
@@ -99,7 +99,7 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.3 BIOS power profile and C-state settings (HostSystem).
    - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).
-   - Read the power cap in the management controller. A power cap has the same effect, and it can be set when a power supply has failed. No vendor article confirms this yet (see review_notes).
+   - Read the power cap in the management controller. A power cap has the same effect, and it can be set when a power supply has failed (Broadcom KB 434870, 431738).
 
 3.4 DRS settings and rules (ClusterComputeResource).
    - Read the automation level and the migration threshold of DRS. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md).
@@ -288,6 +288,7 @@ source:
 corrections: []
 review_notes:
 - "Step 3.5: the vSphere API reference calls runtime.minRequiredEVCModeKey a general indicator of the CPU features that the VM uses: the EVC mode with the fewest features that could admit the VM. Compare it with the column EVC CPU Mode in the lab, for a VM with an EVC mode of its own and for a VM that kept an old mode"
-- 'To check: step 3.2, a power cap in the host''s management controller. Source to read in full and cite: Broadcom KB article "All hosts are running at a reduced CPU clock speed" (https://knowledge.broadcom.com/external/article/431738, found by search on 2026-12-21; the page did not load for the fetch, so it is not read). Then add the cause to vsphere/technology/cpu/configuration/host-power-management with its version and date.'
+- 'To check: Broadcom KB 434870 (https://knowledge.broadcom.com/external/article/434870), read only as a search summary.'
+- 'To check: step 3.3, a power cap in the host''s management controller. Source to read in full and cite: Broadcom KB article "All hosts are running at a reduced CPU clock speed" (https://knowledge.broadcom.com/external/article/431738, found by search on 2026-12-21; the page did not load for the fetch, so it is not read). Then add the cause to vsphere/technology/cpu/configuration/host-power-management with its version and date.'
 status: draft
 ```

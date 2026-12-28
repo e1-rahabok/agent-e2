@@ -64,6 +64,7 @@
 ![Worst and 99th percentile 20-second Ready across 3,937 VMs](../../images/vm-cpu-ready-20-second-worst-vs-99th-percentile-across-vms.png)
 
 ## Misconceptions
+- "Many VMs have Ready, so the host is short of CPU" → a limit is inside Ready. Read Max Limited first.
 - "Host-level Ready is the host waiting for CPU" → Ready is a consumer metric. See [`vsphere/architecture/provider-consumer`](../../../../architecture/provider-consumer.md).
 - "Ready 2% is always low" → read it against Run.
 - "Ready is always caused by ESXi" → shares, vMotion and limits are VM-side causes.

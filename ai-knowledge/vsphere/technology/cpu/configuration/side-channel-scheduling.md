@@ -51,6 +51,7 @@
   - activates and deactivates SCAv1, SCAv2 and related settings.
 
 ## Misconceptions
+- "The scheduler makes two threads share a core" → it keeps threads of different VMs apart, so threads stay empty.
 - "Side-channel mitigation has no performance cost" → some mitigations have significant impact. Hardware mitigations on newer CPUs usually have little or none.
 - "Hyper-Threading is safe by default" → with L1TF, the concurrent-context vector is not addressed by default: the Side-Channel-Aware Scheduler is off until `VMkernel.Boot.hyperthreadingMitigation` is set to TRUE (Broadcom KB 317621).
 
