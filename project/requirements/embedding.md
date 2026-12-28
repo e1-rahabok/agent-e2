@@ -1,6 +1,6 @@
 # Requirements: embedding Agent E2 in a larger system
 
-What Agent E2 changes so that a caller, such as PCM or isvara.io, or a larger program that copies it, can take its pipeline, replace one stage of it and read what it answers. The decision is DESIGN-38 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); the contract on the scope file (C6) and its check are in the workspace's [agent-e2-scope.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/agent-e2-scope.md). The author's input is in [2026-12-19-embeddable-agent-e2.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-19-embeddable-agent-e2.md). IDs are explained in the workspace's [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+What Agent E2 changes so that a caller, such as PCM or isvara.io, or a larger program that copies it, can take its pipeline, replace one stage of it and read what it answers. The decision is DESIGN-38 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); the contract on the scope file (C6) and its check are in the workspace's [agent-e2-scope.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/agent-e2-scope.md). IDs are explained in the workspace's [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
 Files involved:
 
@@ -83,7 +83,7 @@ Test scenarios:
 
 Why: a program uses Agent E2 in one of two ways. Calling Agent E2: it takes Agent E2 as it is, through its service and its export, and names it, as PCM and isvara.io do; each caller documents that in its own repository. Copying Agent E2: a larger program takes a copy of parts of the code and the knowledge, owns them and does not name Agent E2. Its builder needs to know what to take, what to supply and what it then owns, and a reader who proposes to cut Agent E2 into skills needs the facts about what that does to the answer.
 
-Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting Agent E2 into skills degrades the knowledge quality". Document why we need the mapping file, and how to use it. Add it to the repo. The other repositories should use it. They become the examples of how to use Agent E2."; the author, 2026-12-20: "should be split. There is the Agent E2 architecture itself. It's covering this repository only." and "For other AI system that covers other knowledge, they typically want to white label. This should be a separate file." ([record](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-19-embeddable-agent-e2.md#calling-agent-e2-and-copying-agent-e2))
+Source: DESIGN-38; the author, 2026-12-19: "Document with facts why "Why cutting Agent E2 into skills degrades the knowledge quality". Document why we need the mapping file, and how to use it. Add it to the repo. The other repositories should use it. They become the examples of how to use Agent E2."; the author, 2026-12-20: "should be split. There is the Agent E2 architecture itself. It's covering this repository only." and "For other AI system that covers other knowledge, they typically want to white label. This should be a separate file."
 
 - Given [ARCHITECTURE.md](../../ARCHITECTURE.md) and a new file, [`COPYING.md`](../../COPYING.md), at the root of the repository
 - When a reader opens them
@@ -108,7 +108,7 @@ Test scenarios:
 
 Why: agent-e2's [terms rule](../terms.md#code-file-names) keeps a word a VMware administrator uses, such as host, for that meaning only. The file that names what the program supplies, and the text written for this work, used "host" for the program that runs Agent E2.
 
-Source: DESIGN-38; [project/terms.md](../terms.md), section Code file names; the author, 2026-12-20, on the split ([record](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-19-embeddable-agent-e2.md#calling-agent-e2-and-copying-agent-e2)).
+Source: DESIGN-38; [project/terms.md](../terms.md), section Code file names; the author, 2026-12-20, on the split.
 
 - Given the file that names what the program supplies, and the text of ARCHITECTURE.md, COPYING.md, this file outside this requirement, the harness's comments and docstrings, and [`ai-knowledge/catalog/scope.yaml`](../../ai-knowledge/catalog/scope.yaml)
 - When the change is made

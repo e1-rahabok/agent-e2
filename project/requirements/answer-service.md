@@ -2,7 +2,7 @@
 
 What Agent E2 must do in release 1.0 for its two callers, PCM and isvara.io, and how each part is tested. The service is one Python program, [harness/answer_service.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/answer_service.py). Its HTTP calls are contract [C3, the Agent E2 API](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md#c3), and its docstring is that contract's specification.
 
-How to read the IDs: "Q-WS-5" is a question of the interview, with the author's answer, in [interview, round 1](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-1.md). "SCOPE-6" is an item of the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md), and "DESIGN-2" a choice in its [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md). Every other ID is explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
+How to read the IDs: "Q-WS-5" is a question the author answered earlier; git history of the workspace keeps the answer. "SCOPE-6" is an item of the workspace's [brief](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/brief.md), and "DESIGN-2" a choice in its [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md). Every other ID is explained in the [glossary](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/glossary.md).
 
 Files involved:
 
@@ -92,7 +92,7 @@ Why it waits: the grader is built, and its runs, the author's grade of 20 answer
 
 Why: the author cannot grade every run (CONSTRAINT-8), and a grader that runs on every change catches a regression before it ships.
 
-Source: answer to Q-WS-5 ("It was graded by Opus 5.5", the grader before the author's cost rule); the author, 2026-11-28 (no bill beyond the existing Vercel gateway spend; the cheapest grader that agrees with the author, Haiku at low effort, a different maker from the answering model Gemma); SCOPE-6; the author, 2026-11-28 ("no re-grading of answers that haven't changed", [round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md#spending-on-tests)); DESIGN-31.
+Source: answer to Q-WS-5 ("It was graded by Opus 5.5", the grader before the author's cost rule); the author, 2026-11-28 (no bill beyond the existing Vercel gateway spend; the cheapest grader that agrees with the author, Haiku at low effort, a different maker from the answering model Gemma); SCOPE-6; the author, 2026-11-28 ("no re-grading of answers that haven't changed"); DESIGN-31.
 
 - Given an answer to an answer-set question
 - When the grader reads it
@@ -328,11 +328,11 @@ Test scenarios:
 
 Milestone: M4.
 
-Status: superseded on 2026-12-27 by R-PUBLIC-006 in private-cloud-manager's [public-demo.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/spec/requirements/public-demo.md). It is not built: the pull request that built it was closed unmerged, and no test below is run. The author chose a switch in PCM's panel over a clause in this repository's prompt, because a switch states the person's intent and a clause guesses it (the author, 2026-12-27, in the workspace's author-input file 2026-12-27-ask-mode-switch.md). The text below stays as the record of the finding and of the wordings; the finding still holds for a person who asks a general question on an object's page without choosing the general mode, and PCM documents that limit.
+Status: superseded on 2026-12-27 by R-PUBLIC-006 in private-cloud-manager's [public-demo.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/spec/requirements/public-demo.md). It is not built: the pull request that built it was closed unmerged, and no test below is run. The author chose a switch in PCM's panel over a clause in this repository's prompt, because a switch states the person's intent and a clause guesses it (the author, 2026-12-27). The text below stays as the record of the finding and of the wordings; the finding still holds for a person who asks a general question on an object's page without choosing the general mode, and PCM documents that limit.
 
 Why: a person who types "why would the VMs of a folder be slow after an agent update?" on a monitoring page asks about any folder, not the one on screen. Agent E2 first asks the model whether the answer needs the values of the open page. Its list of questions that need them holds "what to check next" and "a cause or a next step for this object", and has no clause for a symptom that any object of a kind can have. On the batch of object flows, 5 of the 8 questions worded in general were taken, in at least one of three runs, as questions about the open page, and 9 of the 15 answers to these five opened with a line about the page. Two of the five also did not read the flow of that kind. The batch hid it by rewording the questions.
 
-Source: DESIGN-1; QA's finding on the batch of object flows (agent-e2 pull request 750); the author's ruling "fix it" in the workspace's author-input file 2026-12-27-general-question.md.
+Source: DESIGN-1; QA's finding on the batch of object flows (agent-e2 pull request 750); the author's ruling "fix it".
 
 - Given a question typed on a PCM page that names no object, no point or window of time on the page and no figure, and asks the cause, the fix or the check of a symptom that any object of a kind can have (a cluster, a host, a VM, a port group, a datastore, a folder, a resource pool)
 - When Agent E2 reads the question
@@ -511,7 +511,7 @@ Test scenarios:
 
 ## Questions for round two
 
-The questions on this file, with their decisions, are in the [interview, round 2](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-2.md): Q-WS-90 to Q-WS-99 (and Q-WS-57, Q-WS-61, Q-WS-62). None is open.
+The questions on this file, with their decisions, are: Q-WS-90 to Q-WS-99 (and Q-WS-57, Q-WS-61, Q-WS-62). None is open.
 
 ### R-E2-034 The web lookup follows no redirect to a non-public address
 

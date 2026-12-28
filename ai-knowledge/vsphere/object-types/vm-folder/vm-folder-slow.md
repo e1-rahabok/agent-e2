@@ -208,6 +208,6 @@ source:
 corrections: []
 review_notes:
 - 'To check: the statements that a folder has no resource control and carries only permissions and a grouping rest on the vSphere documentation for folders, https://docs.vmware.com/en/VMware-vSphere/8.0/vsphere-vcenter-esxi-management/GUID-031BDB12-D3B2-4E2D-80E6-604F304B4D0C.html (now redirected to Broadcom TechDocs), read as a search summary only, and on the contrast of a resource pool with a folder in resource-pool-design. Check the folder page of the vSphere 9.1 documentation.'
-- 'To check: step 3.1.1 lists the factors the slow VMs of a folder share (patch level, application release, agents, schedule, user surge, outside dependency). The list comes from the author, 2026-12-21, in the workspace record spec/author-input/2026-12-21-vm-folder-slow.md (a folder groups the VMs of one application, so a common problem points to the Guest OS); the individual factors have no vendor page.'
+- 'To check: step 3.1.1 lists the factors the slow VMs of a folder share (patch level, application release, agents, schedule, user surge, outside dependency). (A folder groups the VMs of one application, so a common problem points to the Guest OS); the individual factors have no vendor page.'
 status: draft
 ```

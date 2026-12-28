@@ -13,7 +13,7 @@ Files involved:
 
 Why: an answer whose inputs have not changed is one more sample of the same thing, so asking again spends money and measures nothing new. In November 2026 the frontier reference was about half of each round, though its answers do not depend on Agent E2 and most questions had not changed.
 
-Source: the author, 2026-11-28 ("no re-grading of answers that haven't changed", [round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md#spending-on-tests)); CONSTRAINT-1; DESIGN-31.
+Source: the author, 2026-11-28 ("no re-grading of answers that haven't changed"); CONSTRAINT-1; DESIGN-31.
 
 - Given a benchmark run, and the run folders already in [`benchmark/results/`](../../benchmark/results)
 - When an answer's inputs equal those of an earlier answer that did not fail
@@ -34,7 +34,7 @@ Test scenarios:
 
 Why: the round of 16 November 2026 cost US$115 against a projection of US$77 to 85, because only the projection was checked before the round started.
 
-Source: CONSTRAINT-1 (US$100 a test run at most; a step under US$10 without asking); the author, 2026-11-28 ("It can't be $71. Way too expensive", on the projection of the full round; "Anything under $10 no need my approval", [round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md#q-ws-141-what-may-be-spent-without-asking-the-author)); DESIGN-31.
+Source: CONSTRAINT-1 (US$100 a test run at most; a step under US$10 without asking); the author, 2026-11-28 ("It can't be $71. Way too expensive", on the projection of the full round; "Anything under $10 no need my approval"); DESIGN-31.
 
 - Given a benchmark round, and the limit `release.max_cost_usd` of `runner_config.yaml`, US$25
 - When the money it has spent reaches the limit: the larger of the list price of the tokens of the answers it asked, runs restarted with other settings included, and the drop in the gateway's credit balance since its preflight
@@ -54,7 +54,7 @@ Test scenarios:
 
 Why: the last round took 3 hours, three full rounds in one week of November 2026 spent US$350, and Agent E2's knowledge has barely changed since. The answer set and the free checks test each change.
 
-Source: the author, 2026-11-28 ([round 6](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/interview-round-6.md#spending-on-tests)); CONSTRAINT-1; DESIGN-31.
+Source: the author, 2026-11-28; CONSTRAINT-1; DESIGN-31.
 
 - Given [`benchmark/runner/round_executor.py`](../../benchmark/runner/round_executor.py) and `release.full_round` of `runner_config.yaml`, which is `false`
 - When a new round starts

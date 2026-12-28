@@ -968,7 +968,7 @@ def date_problems(body):
 def check_dates_in_sentences(docs, bad):
     for i, (_, body) in docs.items():
         for n, text in date_problems(body):
-            bad(f'{KB}/{i}.md', f'line {n} has a date inside a sentence ("{text}"): drop it; a ruling and its date live in the workspace\'s spec/author-input')
+            bad(f'{KB}/{i}.md', f'line {n} has a date inside a sentence ("{text}"): drop it; the ruling lives in the requirement it changes')
 
 
 # Who ruled something, or whose reading it is: a history note that a rule or a fact does not need. A sentence on what the author
@@ -1015,7 +1015,7 @@ def check_attributions(docs, bad):
     texts += [(f'{KB}/{i}.md', body, False) for i, (_, body) in docs.items()]
     for path, text, dates in texts:
         for n, line in attribution_problems(text, dates):
-            bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling and its date live in the workspace\'s spec/author-input')
+            bad(path, f'line {n} says who ruled something or when ("{line}"): state the rule; the ruling lives in the requirement it changes')
 
 
 def step_citation_problems(doc_id, body, steps_of, names=None):
