@@ -230,14 +230,14 @@ rules:
   metric: ESXi Core Utilization
   object: HostSystem
   layer: hypervisor
-  operator: <
-  value: 100
+  operator: <=
+  value: 80
   unit: '%'
-  condition: or ESXi Thread Utilization below 50%
-  meaning: Physical cores are still free. New VMs can go on.
+  condition: and ESXi Thread Utilization below 75%
+  meaning: Physical cores are free, so Ready on this host has another cause.
   source: knowledge-base
-  kb: vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
-  quote: 'Core Utilization below 100% or Thread Utilization below 50% → physical cores are still free.'
+  kb: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  quote: '| Up to 80% | Below 75% | free cores |'
 - id: host-cpu-thread-utilization-target
   metric: ESXi Thread Utilization
   object: HostSystem
