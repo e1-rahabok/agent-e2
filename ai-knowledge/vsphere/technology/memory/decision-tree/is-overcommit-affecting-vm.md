@@ -75,7 +75,7 @@ related:
 - vsphere/technology/memory/metrics/virtual-motherboard/usage
 source:
   document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624)
-  path: ESX Memory Considerations > Memory Overcommit Techniques > steps a-d (p. 34); the steps b and the Verdicts differ from that text, which suggests where this tree answers
+  path: ESX Memory Considerations > Memory Overcommit Techniques > steps a-d (p. 34); step b and the Verdicts differ from that text
 corrections: []
 review_notes: []
 status: draft

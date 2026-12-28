@@ -15,7 +15,7 @@
 - Disk space must be at least this large, plus the space for VMX swap. See [`vsphere/technology/memory/concepts/memory-overhead`](../concepts/memory-overhead.md).
 
 ## Swap to host cache
-- Deprecated from vSphere 9.0: the host cache API says so and suggests the memory tiering API ([host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html)). For a new design, memory tiering takes its place ([`vsphere/technology/memory/concepts/memory-tiering`](../concepts/memory-tiering.md)). The lines below describe a host that still has it configured.
+- Deprecated from vSphere 9.0: the host cache API says so and suggests the memory tiering API ([host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html)). For a new design, memory tiering takes its place ([`vsphere/technology/memory/concepts/memory-tiering`](../concepts/memory-tiering.md)). A host that still has it configured still uses it.
 - Optional. Configured on an SSD, if one is installed.
 - Shared by all VMs on the host. The host-level swapping of their most active pages benefits from the low latency of the SSD.
 - Gives a large performance gain for a relatively small amount of SSD storage.
