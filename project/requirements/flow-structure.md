@@ -1017,10 +1017,12 @@ Source: DESIGN-2; the builder's measurement on batch 1 of R-E2-094 (agent-e2 pul
 - And the line below a phase heading, such as "Do this phase only when...", stays with the kept steps of its phase, and a parent's line is printed once, however many of its follow-ups are kept
 - And a section other than Checks, a flow read whole, and a Checks section within the cap are unchanged
 - And the same question gives the same steps every time
+- And the glossary, when it is not read whole, gives only the entries whose term, or a name in Also called, stands in the question as a whole word, each under its area heading, within the cap; with no such entry it is left out. Its one section holds every entry (6,651 tokens), which put it into the reading sets of 45 of 291 questions, none of which needs it, and pushed VM CPU slow out of question 0059
 - And the count of tokens of a reading set that holds ESXi Memory slow as a non-main flow is back near its size before R-E2-093: at most 400 tokens for Checks, plus the heading lines
 
 Test scenarios:
 - T-E2-097a (anywhere, automated by [test_harness.py](../../harness/test_harness.py) or a new test file): a planted flow with 20 steps and a question that matches two of them gives those two with their phase headings, within the cap; a short Checks section is unchanged; a flow read whole is unchanged, a flow found by the question's words in claims, search_rest or a second hit of a claim search keeps its Checks section whole, the "Do this phase only when..." line stays with its phase, and two follow-ups kept without their parent print the parent's line once.
+- T-E2-097f (anywhere, automated by [test_harness.py](../../harness/test_harness.py)): a planted glossary and a question give the entries named by term or by Also called, within the cap, and nothing when no entry is named.
 - T-E2-097b (anywhere, automated by `retrieval_check.py`, BM25 only): run on main before and after, on the same method. Before: main, with batch 1, gives 999 of 1,044 needed files. After: at least 1,000 of 1,044, the count before batch 1, so the floor does not accept that loss; at least 255 of 291 questions complete; and no main file missing. The builder reports the tier in which the file lost on batch 1 sat.
 - T-E2-097c (anywhere, automated): the tokens of Checks given for ESXi Memory slow as a non-main flow, before and after.
 - T-E2-097d (anywhere, manual by QA): QA reads the output for three questions and finds the right steps with their phase headings.

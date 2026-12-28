@@ -76,7 +76,7 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 
 ## Open work
 ### Memory troubleshooting flows
-- Review of the memory flows of every object by [flow-review.md](knowledge-rules/flow-review.md): written, one file for each flow in [review-memory-flows](review-memory-flows/README.md). The proposed changes are applied to the flows, decision trees and knowledge files, checked and merged. Retrieval check: 255 of 291 questions complete before and 254 after with options (0059 loses the VM CPU slow flow), 96% reading set recall and no main file missing. Open: the field value for guest page-in is Q-E2-277.
+- Review of the memory flows of every object by [flow-review.md](knowledge-rules/flow-review.md): written, one file for each flow in [review-memory-flows](review-memory-flows/README.md). The proposed changes are applied to the flows, decision trees and knowledge files, checked and merged. Retrieval check: 255 of 291 questions complete before and after with options, since the reading plan gives only the named glossary entries, 96% reading set recall and no main file missing. Open: the field value for guest page-in is Q-E2-277.
 ### CPU troubleshooting flows
 - Review of the CPU flows of every object by [flow-review.md](knowledge-rules/flow-review.md): written, one file for each flow in [review-cpu-flows](review-cpu-flows/README.md). Open: the builder applies the proposed changes, then QA checks each changed step. The field value for a busy host is Q-E2-278.
 ### Embedding in a larger system
