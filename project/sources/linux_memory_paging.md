@@ -78,10 +78,13 @@ sysctl vm.page-cluster
 # 4. Check ESXi balloon inflation from inside the guest
 vmware-toolbox-cmd stat balloon
 ```
+The two conclusions below are judgement, not checked.
+
 * **If `pswpin/s` or `vmstat si` is high, but `some avg10 ≈ 0.00`:** not proof of harmless activity (section 1). After a balloon grew, compare with the time before it.
 * **If `some` or `full avg10` is above its usual level with raised `pswpin/s` and `majflt/s`:** tasks are stalled on memory. Inspect ESXi host ballooning (`esxtop` → `MEMCTL`), cgroup limits, and backing swap storage latency.
 
 ## Not checked
+- The conclusions in section 5.1 join several levels. No source states them: they are judgement, not checked.
 - A claim with no evidence tag in sections 1 to 4 is not checked against a primary source. This includes file readahead with `MADV_WILLNEED`, the `vmw_balloon` steps and the units of `vmstat`.
 
 ## Evidence

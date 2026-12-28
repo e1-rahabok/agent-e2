@@ -78,10 +78,13 @@ Get-Counter -Counter @(
   '\PhysicalDisk(_Total)\Avg. Disk sec/Read'
 ) -SampleInterval 2 -MaxSamples 15
 ```
+The two conclusions below are judgement, not checked.
+
 * **If `Pages Input/sec` is high, `Page Reads/sec` is low, and `Avg. Disk sec/Read < 15 ms`:** Benign clustered read-ahead. No action required.
 * **If `Page Reads/sec > 5`, `Available MBytes < 10%`, and `Avg. Disk sec/Read > 25 ms`:** Likely demand page-in stall. Verify ESXi host ballooning (`esxtop` → `MEMCTL`) and right-size VM memory or reservations.
 
 ## Not checked
+- The conclusions in section 5.1 join several levels. No source states them: they are judgement, not checked.
 - A claim with no evidence tag in sections 1 to 4 is not checked against a primary source. This includes the size of a read-ahead cluster, the I/O priority of `SysMain` and the steps of the balloon driver.
 
 ## Evidence
