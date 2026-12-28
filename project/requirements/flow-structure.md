@@ -48,6 +48,7 @@ Source: DESIGN-2; the author, 2026-12-21: "Within each file, there is check on a
   - `alarm`: the alarm definition and the object
   - `known-bug`: the search terms and the source, such as a Broadcom KB article
   - `handoff`: the id of the next flow and the id of the Level 1 relationship it follows
+  - `siblings`, from the first batch of R-E2-103: the counters, the siblings to read, and the hand-offs
 - And a step that code cannot run has `kind` and no test; the model reads it
 - And every value a step compares comes from a catalog row, never typed in the flow
 - And a `metric` step names its metric in its numbered step, the name is a metric file title, and `test` is the `id` of a catalog row, or `<object>/<key>` for a KPI row, which has no `id`
@@ -92,6 +93,7 @@ Source: DESIGN-2; the author, 2026-12-21: "The Level 2 is for 1 instance of the 
 - Then it is about one instance of that object: one VM, one host, one cluster
 - And a symptom, an entry point or a step that asks how many children are slow (many VMs on one host, many members of one pool, many port groups of one switch) is not in it
 - And the question about many children is answered in the flow of the parent object
+- And one step is the exception: the check "Am I alone?" of R-E2-103 reads the siblings of this one object. It asks only whether this object is alone. How many children are affected, and what they share, stays with the parent's flow
 
 The author's ruling on breadth and depth (2026-12-21): "a parent always check for breadth versus depth problem. This is covered in Agent E2 knowledge. Breadth means population issue, many children are affected. It points to something common among them. Depth means narrow, it points to 1 or specific narrow set of children. Breadth problems have lower threshold than depth problems."
 - The author's third ruling (same day, same file): breadth and depth are "either or, not sequential. They are not binary. They are 2 ends of the same spectrum." So a parent flow reads where the affected children fall between a population and a narrow set. It does not check one first and the other second, and it does not sort the case into two bins.
@@ -107,7 +109,7 @@ Claude's reading, pending the author's word. It is not the author's rule until t
 
 Test scenarios:
 - T-E2-058b (anywhere, manual review): the author reads each parent flow (cluster, host, pool, datastore, switch) and finds a step that looks for what the affected children share, before the hand-off to a child, and finds no step order that checks depth first or breadth first.
-- T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children.
+- T-E2-058a (anywhere, manual review): the author reads each Level 2 flow and finds no symptom, entry point or step that asks about a group of children, other than the check of R-E2-103.
 
 ### R-E2-059 The steps of a Level 2 flow run in one order: the alerts, the problem, the cause, then logs and the knowledge base
 
@@ -232,11 +234,11 @@ Source: DESIGN-2; the author, 2026-12-22: "Write a document from the sources. [.
 - And a resource pool has no storage flow and no network flow, because a pool controls CPU and memory only
 - And one note in [project/sources/](../sources) holds the facts from the Internet and the vendor documents: written in Claude's own words, each claim tagged to an entry of its Evidence section with a link, and an article that was read only as a search summary marked as such
 - And each fact that a flow takes from outside the knowledge base is in that note, and the flow names the note in `source.path`
-- And each flow reads the metrics of its technology first, then the causes with one cause for each step, then returns to its Level 2 flow. It has no events, tasks, log or knowledge base step: the Level 2 flow reads them once for all of its technologies (flow-standard.md). The event step and the log step of the Level 2 flow say that the chance of a hit is low. Its knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20)
+- And each flow reads the metrics of its technology first, then asks whether the object is alone (R-E2-103), then the causes with one cause for each step, then returns to its Level 2 flow. It has no events, tasks, log or knowledge base step: the Level 2 flow reads them once for all of its technologies (flow-standard.md). The event step and the log step of the Level 2 flow say that the chance of a hit is low. Its knowledge base step says that it may or may not yield a result, because the author gave it better odds (2026-12-20)
 - And the Level 2 flow of a cluster or a resource pool, which writes no log of its own, has a log step that reads the vCenter Server log and the logs of its hosts (R-E2-059)
 - And a flow takes a threshold only from the catalog; a different number in a source is reported in the note, and the flow does not use it
 - And each Level 2 flow of the ESXi host, cluster and resource pool opens the technology flow of each of its technologies
-- And the four CPU flows keep their steps and their order, and none has an events, tasks, log or knowledge base step
+- And the four CPU flows keep their steps and their order, except for the check of R-E2-103 and the renumbering it needs, and none has an events, tasks, log or knowledge base step
 
 Test scenarios:
 - T-E2-063a (anywhere, automated by the rules check): every flow, its chart, its links and its evidence tags pass.
@@ -588,7 +590,7 @@ Source: DESIGN-2; the author, 2026-12-24: "Step 2: you miss Other Wait. See Agen
 - And the limit of Other Wait is a flow row of the performance catalog, 1% on the 20-second peak, and the step names the row and not the number
 - And the step clears the VM, and opens the flow of the Guest OS, only when all four waits are clear
 - And Other Wait above its row opens the flow `vm-other-wait-high`, and does not lead to phase 2 by itself, because the causes in phase 2 are not causes of Other Wait
-- And Ready, Co-stop or Overlap that is not green leads to phase 2, whatever Other Wait shows
+- And Ready, Co-stop or Overlap that is not green leads to phase 2, whatever Other Wait shows. When the CPU batch of R-E2-103 is built, the check "Am I alone?" stands between step 1.2 and phases 2 and 3
 - And VM Performance (%) still leaves Other Wait out, because the score runs on idle VMs too
 
 Test scenarios:
@@ -610,7 +612,7 @@ Source: DESIGN-2; the author, 2026-12-24: "Step 2: you miss Other Wait. See Agen
 - Then step 1 reads Run, Idle and Other Wait as 5-minute averages, because the 20-second peaks of different metrics can come from different moments
 - And a low Run leads to the check of the ESXi build, and does not end the flow
 - And only a low Run on an affected ESXi build is idle time counted wrongly. The flow then says to read Other Wait as clear and to return to step 1.2 of VM CPU slow
-- And every other result leads to the checks of a real wait: what the affected VMs share, then snapshots, then the actions
+- And every other result leads to the checks of a real wait: what the affected VMs share, then snapshots, then the actions. When the CPU batch of R-E2-103 is built, what the affected VMs share is asked once for all four contention counters, before this phase
 - And the flow names VM CPU slow as the flow to return to
 
 Test scenarios:
@@ -868,7 +870,7 @@ Source: DESIGN-2; the author, 2026-12-27.
 - Given the flows [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) and `vm-other-wait-high`
 - When the merge is built
 - Then VM CPU slow has a third phase for Other Wait, done when Other Wait is above its row, in parallel with phase 2 when Ready, Co-stop or Overlap is not green too
-- And the phase keeps the facts and the order of the old flow: Run, Idle and Other Wait first; the ESXi build only for a low Run, as a step that follows it; breadth; the actions
+- And the phase keeps the facts and the order of the old flow: Run, Idle and Other Wait first; the ESXi build only for a low Run, as a step that follows it; breadth; the actions. When the CPU batch of R-E2-103 is built, breadth leaves this phase and becomes the check of all four contention counters
 - And the snapshot step becomes a hand-off to VM Storage slow, whose step 2.4 already reads snapshots, because a snapshot is read in the storage flow; the old text on what a snapshot does to Other Wait moves into the hand-off line
 - And the loop of the old flow is gone: an idle VM reads Other Wait as clear inside step 1.2, and the file's return line is the one VM CPU slow already has
 - And the file `vm-other-wait-high` is retired, with a line in [moved_ids.yaml](../tools/moved_ids.yaml) that sends its id to `vm-cpu-slow`. Every link, chart box, click line, `internal_derive` entry, scope entry (`catalog/scope.yaml`), benchmark `knowledge` and `knowledge_main` line, test and the REPOSITORY-MAP use the new place
@@ -1140,3 +1142,75 @@ Test scenarios:
 - T-E2-102b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
 - T-E2-102c (anywhere, manual by QA): QA finds each of the 69 removed lines in the pull request's list: 58 moved, 7 already in the file, 4 dropped with the reason.
 
+### R-E2-103 The flow of a child object asks once whether the object is alone
+
+Milestone: M4.5.
+
+Why: when the siblings of an object show the same problem, the cause is most likely in something they share, and the search inside one object wastes time. The check is a standard step of troubleshooting and holds for every child object and every counter. In VM CPU slow it stands under Other Wait only, so a high Ready, Co-stop or Overlap is never compared with the other VMs. ESXi Storage slow has the same gap: it compares one of its latency counters with the other hosts.
+
+Source: DESIGN-2; the author's review of VM CPU slow; the breadth and depth rule of R-E2-058.
+
+Terms: a parent is an object that the [Level 1 file](../../ai-knowledge/sp5-framework/performance/performance-level-1.md) calls a parent, with an engine or with rules, or a group. A sibling is another child of the same parent, of the same object type.
+
+| Child | Parents |
+|---|---|
+| VM | ESXi host, resource pool, datastore, port group |
+| ESXi host | Cluster |
+| Resource pool | ESXi host, cluster |
+| Port group | Distributed switch |
+| Guest OS | Business application, VM folder |
+| Datastore | Datastore cluster, which has no flow |
+
+- Given a troubleshooting flow about one object of that table
+- When the flow is written or changed
+- Then it has one step named "Am I alone?", with the object type, after the counters are read
+- And a counter belongs to the check when it measures a problem that siblings can share: a wait, a latency, a drop, an error, a balloon, or the speed of a host. These readings do not belong to it:
+  - consumption, such as VM CPU Run or the time of each guest vCPU, because it shows the demand of this object
+  - the size or the placement of this object, such as remote memory
+  - a reading that already opens the parent's flow, such as a VM CPU Usage below VM CPU Run
+- And the place follows the steps that read the counters of the check:
+  - one step reads them: the check is a follow-up of that step, such as 1.2.1
+  - several steps of a Level 3 flow read them: the check is the only step of a phase of its own, between the problem and the cause. The condition of that phase names those steps, and the condition of each phase that the check opens names the check
+  - several steps of a Level 2 flow read them: the check is the first step of the cause phase. That phase still runs in every case, and the check chooses only the hand-off
+  - Windows slow and Linux slow start from a complaint: the check is a follow-up of the step that measures the complaint
+- And the step runs when a counter is not green, and in Windows slow and Linux slow when the slow period is known. It reads each counter that is not green on the siblings, over the same period
+- And the step serves every counter of the check. No flow keeps a sibling check for one counter, or a second one in a later phase
+- And the step leaves out an idle sibling, because it proves nothing. A sibling is idle when its counter is green and its consumption is low. Low consumption alone does not show it: a blocked sibling consumes little too
+- And a sibling whose counter is not green counts, unless a knowledge file says that its value is a known fault of the counter
+- And the object is not alone when several siblings that count show the same counter above its row. A counter with no row uses the test that the flow already has for it, such as receive drops above 0. The step gives no count and no percentage: the parent's flow measures how many are affected
+- And when the object is not alone, the step opens the flow of the parent that the affected siblings share
+- And the flow looks for a cause in its own object in four cases: the object is alone, no sibling is busy, the object is clearly worse than its siblings, or the parent's flow finds no cause
+- And when the object is alone, the step does not say that the parent is healthy, because a limit, a share or a placement rule of the parent can hit one child
+- And when the object has more than one parent of the technology, the step reads the siblings of each parent apart. Affected siblings on one ESXi host and in many pools point to the host. Affected siblings in one pool and on many hosts point to the pool
+- And a datastore asks too. Its siblings are the other datastores of the same ESXi host, because a datastore cluster has no flow. The step follows the relationship `ds-esxi` of the Level 1 file
+- And the check is asked once in a case. When the parent's flow opened this flow, the step uses that result and does not open the parent's flow again. The step says so in one line
+- And the flow of the parent reads each counter that sends a reader there. A parent's flow that does not read it gains the reading in the same batch. When the parent has no part in a counter, the step does not open its flow for that counter
+- And the step gives no cause for a counter unless a knowledge file or a vendor document supports it, and it links that file (R-E2-101)
+- And in the `steps` data the entry has a kind of its own, `siblings`, with the counters, the siblings and the hand-offs. The first batch adds the kind to [flow_steps.py](../tools/flow_steps.py)
+- And these flows have no step of their own:
+  - the flow of an object with no parent, such as a cluster or a distributed switch
+  - the flow of a group, such as a VM folder
+  - a Level 2 flow that reads its counters through its technology flows, because each of those asks (R-E2-061)
+  - a health check and a decision tree, because they start with no problem
+- And a flow written later for a new child object, such as a Kubernetes pod or a Kubernetes node, has the step from its first version
+- And the template [`troubleshooting.md`](../templates/troubleshooting.md) shows the step, and [flow-standard.md](../knowledge-rules/flow-standard.md) states the rule
+- And the flows are changed in the batches of [sibling-check-plan.md](../sibling-check-plan.md), after the author's review of the plan. Each batch has the retrieval check before and after
+- And `rules_check.py` fails a troubleshooting flow without the step, except the exempt flows and the flows of a pending list that each batch shortens. The check is built with the first batch
+
+What it changes in earlier requirements:
+- R-E2-056 lists the kinds of a step. The kind `siblings` is added.
+- R-E2-058 keeps a flow to one instance. The check is its one exception.
+- R-E2-059 puts the flows of other objects first in the cause phase of a Level 2 flow. The check stands there, so the order holds.
+- R-E2-060 and R-E2-081 keep the steps of one phase independent. They hold: no other step of the same phase waits for the check. It is a follow-up, the only step of its phase, or a step of a phase that runs in every case.
+- R-E2-063 kept the steps and the order of the four CPU flows. The check is added to them.
+- R-E2-079 sends Ready, Co-stop and Overlap from step 1.2 to phase 2, and Other Wait to phase 3. The check now stands between them.
+- R-E2-080 and R-E2-090 place the look at the other VMs in the Other Wait phase. It moves up to the check. All else in the two stays, with the text and the conditions of steps 3.1 and 3.1.1.
+- [test_other_wait.py](../tools/test_other_wait.py) asserts the arrows of R-E2-079 and the step numbers of R-E2-090. The first batch writes new assertions for the path through the check. Each fault that the test catches today still fails.
+- R-E2-066 and R-E2-091 do not conflict: VM slow asks through its four technology flows, and the tree on more vCPUs is a decision tree.
+
+Test scenarios:
+- T-E2-103a (anywhere, automated by the rules check, with a unit test in project/tools): a planted child flow without the step fails. So does one with two such steps, one whose step stands in none of the three places, and one whose step opens no parent's flow. An exempt flow passes. A pending id that matches no flow fails.
+- T-E2-103b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after each batch, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
+- T-E2-103c (anywhere, manual by QA): for each changed flow, QA follows these cases and writes the step that each one reaches: siblings affected in one parent; siblings affected in another parent, when the object has two; object alone; siblings all idle; a sibling with low consumption and a counter that is not green; object much worse than affected siblings; the parent's flow finds no cause; flow opened by the parent's flow. The last case does not return to the parent's flow.
+- T-E2-103d (anywhere, manual by QA): for each counter and each hand-off to a parent, QA finds the step of the parent's flow that reads the same counter.
+- T-E2-103e (anywhere, manual by QA): QA finds each fact and condition of a sibling step that moved, such as step 3.2 of VM CPU slow, in its new place, or named in the pull request as dropped with its reason.
