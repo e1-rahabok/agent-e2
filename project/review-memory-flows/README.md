@@ -66,6 +66,7 @@ Use one table in every flow that reads ESXi Memory State, so that the flows cann
 - ESXi sees none of these. It sees only more reads on the virtual disks.
 
 ## Vendor documents used
+- https://github.com/e1-rahabok/agent-e2/blob/main/project/sources/vmware_tools_and_linux_memory_balloon_driver_vmw_balloon_technical_architecture.md
 - [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), PDF built 2026-11-02.
 - [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), revision 20260624.
 - [vSphere Web Services API 9.1, memory counters](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/memory_counters.html) and [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html).
@@ -74,7 +75,7 @@ Use one table in every flow that reads ESXi Memory State, so that the flows cann
 
 ## Vendor statements that disagree
 - Balloon driver on Linux. Performance Best Practices (pp. 33 and 55) puts the driver in VMware Tools. Article 313773 and the kernel source put it in the Linux kernel. The kernel source wins, because it is the code that runs.
-- Host cache. Performance Best Practices (pp. 35-36) recommends local SSD for it, and the documentation (p. 1371) still describes the setup. The API reference marks the manager deprecated as of 9.0 with no direct replacement and points to memory tiering. The API reference wins for new designs, because a deprecated interface can be removed.
+- Host cache has been deprecated as of 9.0 with memory tiering as the replacement.
 - Host states. The API counter describes four threshold levels, and esxtop (p. 2156) lists high, soft, hard and low. The knowledge base has five, with Clear. The knowledge base wins: Clear changes the backing of new memory and reclaims nothing, so it reads the same as High in every flow.
 - Overcommit with tiering. The documentation (p. 1870) says not to use overcommit with tiering. The knowledge base reads this as no allocation beyond DRAM plus NVMe. The knowledge base wins, because tiering exists to allocate more than DRAM.
 
