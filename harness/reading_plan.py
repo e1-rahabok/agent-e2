@@ -376,6 +376,34 @@ def _checks_steps(retriever, doc, text, query, cap):
     return '\n'.join(out)
 
 
+def _glossary_entries(doc, question, cap):
+    """The entries of the glossary whose term, or a name in Also called, stands in the question, each under its area heading,
+    in file order, within cap tokens (at least the first one). None when no entry matches."""
+    out, used, area, shown = [], 0, '', None
+    for _, text in doc.sections:
+        for part in re.split(r'(?m)^(?=- \*\*|### )', text):
+            if part.startswith('### '):
+                area = part.split('\n', 1)[0]
+                continue
+            term = re.match(r'- \*\*(.+?)\*\*', part)
+            if not term:
+                continue
+            also = re.search(r'^\s+- Also called: (.+)$', part, re.M)
+            names = [term.group(1)] + (also.group(1).split(',') if also else [])
+            names = [re.sub(r'\([^)]*\)', '', n).strip() for n in names]
+            if not any(n and re.search(rf'(?<!\w){re.escape(n)}(?!\w)', question, re.I) for n in names):
+                continue
+            entry = part.rstrip()
+            if out and used + _tok(entry) > cap:
+                continue
+            if area != shown:
+                out.append(area)
+                shown = area
+            out.append(entry)
+            used += _tok(entry)
+    return '\n'.join([f'### {doc.title} (entries)\nid: {doc.id} | status: {doc.status}'] + out) if out else None
+
+
 def _sections(retriever, doc_id, scores, cap, query=None):
     """The best sections of one file for the question, in file order, within cap tokens (at least the best one).
     A Checks section of a flow that is longer than cap gives its matching steps (R-E2-097); query is the question they are matched to."""
@@ -433,7 +461,11 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
     for i in ids:
         d = retriever.docs[i]
         block = f'### {d.title}\nid: {d.id} | status: {d.status}\n{d.body}'
-        if cap and (i not in whole or _tok(block) > budget):
+        if cap and i == 'glossary' and (i not in whole or _tok(block) > budget):   # one section holds every entry (R-E2-097)
+            block = _glossary_entries(d, question, min(cap, budget))
+            if block is None:
+                continue
+        elif cap and (i not in whole or _tok(block) > budget):
             block = _sections(retriever, i, scores, min(cap, budget) if i not in whole else budget,
                               question if i not in by_words else None)   # a file that only a link reached gives matching steps (R-E2-097)
         if _tok(block) > budget:

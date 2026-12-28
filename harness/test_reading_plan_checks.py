@@ -192,5 +192,29 @@ class PlanByWordsTest(unittest.TestCase):
         self.assertGreater(checked_link, 0)
 
 
+class GlossaryEntriesTest(unittest.TestCase):
+    """The glossary gives only the entries that the question names (R-E2-097, T-E2-097f)."""
+    TEXT = ('# Planted glossary\n\n## Terminology\n### CPU\n- **Gizmo (VM)**: a part.\n  - Also called: widget\n'
+            '- **Sprocket**: another part.\n### Memory\n- **Flange**: a third part.\n')
+
+    def given(self, question, cap=400):
+        doc = knowledge_loader.Doc('/planted/glossary.md', {'id': 'glossary', 'status': 'reviewed'}, self.TEXT)
+        return reading_plan._glossary_entries(doc, question, cap)
+
+    def test_entries_named_by_term_or_other_name_under_their_area(self):
+        out = self.given('Is the widget or the flange the cause?')
+        self.assertIn('### CPU\n- **Gizmo (VM)**', out)
+        self.assertIn('### Memory\n- **Flange**', out)
+        self.assertNotIn('Sprocket', out)
+
+    def test_no_entry_named_gives_nothing(self):
+        self.assertIsNone(self.given('Why are the gizmos slow?'))
+
+    def test_the_cap_holds_after_the_first_entry(self):
+        out = self.given('gizmo and flange', cap=1)
+        self.assertIn('Gizmo', out)
+        self.assertNotIn('Flange', out)
+
+
 if __name__ == '__main__':
     unittest.main()
