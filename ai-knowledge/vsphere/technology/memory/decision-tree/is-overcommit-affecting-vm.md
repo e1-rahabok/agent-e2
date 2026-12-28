@@ -33,15 +33,17 @@ flowchart TD
 - Swapped or compressed amounts with rates of 0 are from the past, with no wait now. → step d.
 
 ## Step d: Guest OS paging
-- Read it together with step a. Read the guest page-in and cache re-reads, as in step 1 of [`guest-os/memory/guest-os-memory-pressure`](../../../../guest-os/memory/guest-os-memory-pressure.md). Windows: Memory\Pages Input/sec. Linux: `pswpin` and the `workingset_refault` counters.
-- A balloon with flat page-in does not affect the VM.
+- Read it together with step a. Read the guest wait and page-in, as in step 1 of [`guest-os/memory/guest-os-memory-pressure`](../../../../guest-os/memory/guest-os-memory-pressure.md), and compare with the time before the balloon grew.
+  - Windows: Memory\Page Reads/sec × PhysicalDisk\Avg. Disk sec/Read of the page file's disk, a derived read wait, and Memory\Pages Input/sec.
+  - Linux: the memory pressure (`some` and `full`), `pswpin`, `pgmajfault` and the `workingset_refault` counters. A low pressure with a raised `pswpin` does not clear the balloon.
+- A balloon with flat wait and flat page-in does not affect the VM.
 
 ## Verdicts
 - Yes, by host swap or compression: Latency is not green, the rates are above 0 and the state is Soft or worse → [`vsphere/technology/memory/esxi-memory-slow`](../esxi-memory-slow.md).
-- Yes, through the guest: the balloon grew, guest page-in rose with it and the state is Soft or worse → the same flow.
+- Yes, through the guest: the balloon grew, guest wait or page-in rose with it and the state is Soft or worse → the same flow.
 - Affected by a limit: the same signals with the state High or Clear and a target above 0. Overcommit is not the cause → [`vsphere/technology/memory/vm-memory-slow`](../vm-memory-slow.md).
 - Still paying for past overcommit: the state is High or Clear, the targets are 0 and the rates are above 0 → the same VM flow.
-- At risk: memory is ballooned, compressed or swapped, with no wait and no guest page-in.
+- At risk: memory is ballooned, compressed or swapped, with no wait and no rise in guest wait or page-in.
 - No: nothing is reclaimed, and Latency is green.
 - A host with memory tiering: add NVMe wait to Latency, or ask [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](is-memory-tiering-slowing-host.md).
 
@@ -75,7 +77,7 @@ related:
 - vsphere/technology/memory/metrics/virtual-motherboard/usage
 source:
   document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624)
-  path: ESX Memory Considerations > Memory Overcommit Techniques > steps a-d (p. 34); step b and the Verdicts differ from that text
+  path: ESX Memory Considerations > Memory Overcommit Techniques > steps a-d (p. 34); steps b and d and the Verdicts differ from that text
 corrections: []
 review_notes: []
 status: draft
