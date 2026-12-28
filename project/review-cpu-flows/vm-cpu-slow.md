@@ -3,7 +3,7 @@
 Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md). Fields, shared tables and vendor documents: [README.md](README.md).
 
 ## Summary
-- Changed: 10 of 11 steps: 1.1, 1.2, 2.1, 2.2, 2.2.1, 2.3, 2.4, 3.1, 3.1.1 and 3.3. Kept: 3.2, until its check moves up. Added or removed: none. The steps keep their order, which R-E2-063 in [flow-structure.md](../requirements/flow-structure.md) asks for.
+- Changed: 10 of 11 steps: 1.1, 1.2, 2.1, 2.2, 2.2.1, 2.3, 2.4, 3.1, 3.1.1 and 3.3. Moved: 3.2, in a later change. Until then the steps keep their order, which R-E2-063 in [flow-structure.md](../requirements/flow-structure.md) asks for.
 - Main fault: step 1.2 says that it does not matter which of Ready, Co-stop and Overlap is not green. The three have different causes. No step of phase 2 looks for the cause of Overlap.
 - Second fault: a slower vCPU is not a waiting vCPU. A low frequency, a busy sibling thread and remote memory leave Ready, Co-stop and Overlap at 0. The flow opens on CPU Latency, which counts two of these, and has no path for them when step 1.2 is green.
 
@@ -157,14 +157,19 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Hand-off: right.
 
 ### 3.2 Other VMs
-- Verdict: keep the text until the check moves (last bullet). This entry replaces the first one, which was wrong.
-- Cause chain: a cause that several VMs share, such as a driver of the host, blocks the vCPUs of all of them.
-- Counter: Other Wait of the other VMs, percent.
-- Flat counter: only this VM high points to what is special about this VM.
+- Verdict: move.
+- Cause chain: something that several VMs share, the host or the resource pool, makes all of them wait. The mechanism differs for each counter:
+  - Ready. Host: too few free threads, on the host or on one NUMA node. Pool: its limit, or its shares on a busy host.
+  - Co-stop. Host: one vCPU waits for a thread, and its siblings are held back. Pool: its limit holds one vCPU, with the same effect.
+  - Overlap. Host: the VMkernel does IO work on a thread that runs a vCPU. The IO can belong to another VM. Pool: none.
+  - Other Wait. Host: the ESXi build or a driver. Pool: none known.
+- Counter: the counter that is high on this VM, read on the other VMs of the same ESXi host and the same resource pool, percent.
+- Flat counter: only this VM high points to what is special about this VM. It does not clear the host or the pool: shares or a reservation can protect the other VMs, and an idle VM has nothing to wait for.
 - Wait or cause: it sorts the causes.
-- Correction (sourced, high): the first entry proposed to compare the VMs of the same datastore, and to open the storage flow. The step had that text before, and [pull request 787](https://github.com/e1-rahabok/agent-e2/pull/787) removed it: [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/other-wait.md), section Observations, finds no correlation with disk latency or outstanding IO. Do not add the datastore.
-- Correction (judgement, high): the first entry also proposed to drop the resource pool, because a pool has no mechanism for Other Wait. A pool does have one for Ready and Co-stop. The fault is the place of the step: the check of the other VMs holds for all four counters, and the flow has it under one.
-- Proposed change: one check of the other VMs for Ready, Co-stop, Overlap and Other Wait, before phase 2 and phase 3. It adds a step, so it needs a change of R-E2-063 in [flow-structure.md](../requirements/flow-structure.md) first, and follows the build of this review as a change of its own.
+- Finding (judgement, high): the check holds for Ready, Co-stop, Overlap and Other Wait. The flow has it under Other Wait only, so a VM with high Ready never reaches it.
+- Finding (sourced, high): the datastore does not belong in this step. Other Wait shows no correlation with disk latency or outstanding IO. Evidence: [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/other-wait.md), section Observations, and [pull request 787](https://github.com/e1-rahabok/agent-e2/pull/787), which removed it.
+- Evidence for the mechanisms: sourced for Overlap ([`vsphere/technology/cpu/metrics/virtual-motherboard/overlap`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/overlap.md), section Mechanism) and for Co-stop from the Ready of a sibling vCPU ([`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../../ai-knowledge/vsphere/technology/cpu/metrics/virtual-motherboard/co-stop.md), section Causes). Judgement, high, for Ready and for a pool limit. Judgement, medium, for Other Wait.
+- Proposed change: one check of the other VMs for the four counters, after step 1.2 and before phases 2 and 3. R-E2-063 in [flow-structure.md](../requirements/flow-structure.md) keeps the steps and their order, so the requirement changes first. The build of this review leaves the text of step 3.2 as it is.
 
 ### 3.3 Snapshots
 - Verdict: change.
