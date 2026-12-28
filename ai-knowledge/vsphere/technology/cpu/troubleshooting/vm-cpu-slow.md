@@ -145,8 +145,8 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 3.2 Other VMs (VirtualMachine).
 
 - Read Other Wait of the other VMs on the same ESXi host and in the same resource pool, for the same period.
-- If several of them show Other Wait above its row, the VM is not alone, and the cause is something they share. Compare the ESXi build and the driver versions of the host, and the setup of the pool. The host is the first place to look.
-- If only this VM shows it, the cause sits in the VM: continue with step 3.3.
+- If several of them show Other Wait above its row, the VM is not alone. Something they share is the likely cause: compare what they share, such as the ESXi build and the driver versions of the host.
+- If only this VM shows it, what is special about this VM is the likely cause.
 
 3.3 Snapshots (VirtualMachine).
 
