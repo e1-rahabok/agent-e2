@@ -1198,7 +1198,7 @@ What it changes in earlier requirements:
 - R-E2-060 and R-E2-081 keep the steps of one phase independent. They hold: the check is a follow-up, or a step of the later phase.
 - R-E2-063 kept the steps and the order of the four CPU flows. The check is added to them.
 - R-E2-079 sends Ready, Co-stop and Overlap from step 1.2 to phase 2, and Other Wait to phase 3. The check now stands between them.
-- R-E2-080 and R-E2-090 place the look at the other VMs in the Other Wait phase. It moves up to the check.
+- R-E2-080 and R-E2-090 place the look at the other VMs in the Other Wait phase. It moves up to the check. All else in the two stays, with the text and the conditions of steps 3.1 and 3.1.1.
 - [test_other_wait.py](../tools/test_other_wait.py) asserts the arrows of R-E2-079 and the step numbers of R-E2-090. The first batch writes new assertions for the path through the check. Each fault that the test catches today still fails.
 - R-E2-066 and R-E2-091 do not conflict: VM slow asks through its four technology flows, and the tree on more vCPUs is a decision tree.
 
