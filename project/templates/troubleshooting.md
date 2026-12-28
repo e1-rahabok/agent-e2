@@ -1,4 +1,8 @@
-# <Symptom: what is down or slow, on which object>
+# <Summary>
+Troubleshooting always has object(s) as context.
+Only 2 types of troubleshooting: 
+The object(s) is down. Availability troubleshooting focuses on logs. 
+The object(s) is slow. Performance troubleshooting focuses on metrics.
 
 <!-- Sections: Symptom, Flow, Checks, Misconceptions, then Metadata (R-E2-093). A step has no `Reason:` or `Example:` line; the theory is in the file it links (R-E2-101). No Order rationale and no Interpretation: the model reads the whole file, and a second statement of a step can go stale. -->
 
