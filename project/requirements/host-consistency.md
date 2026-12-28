@@ -1,6 +1,6 @@
 # Requirements: consistency of the hosts of a cluster
 
-What Agent E2 needs to check whether the hosts of one cluster are set up alike, and what it does with the result. The check belongs to the cluster's configuration step, after the measured causes of contention. It is not part of the Cluster Performance (%) score, which measures contention of the VMs. Specification only: the calculator and the catalog file are built later. These requirements belong to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The author's words are in the workspace's [record of 2026-12-21](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-host-consistency.md).
+What Agent E2 needs to check whether the hosts of one cluster are set up alike, and what it does with the result. The check belongs to the cluster's configuration step, after the measured causes of contention. It is not part of the Cluster Performance (%) score, which measures contention of the VMs. Specification only: the calculator and the catalog file are built later. These requirements belong to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md).
 
 ## Who decides
 

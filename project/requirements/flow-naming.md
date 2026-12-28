@@ -1,6 +1,6 @@
 # Requirements: name each flow by its slow object
 
-Specification only. Nothing is renamed or built until the author approves this plan. These requirements belong to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md). The author's words are in the workspace's [record of 2026-12-21](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-slow-naming.md).
+Specification only. Nothing is renamed or built until the author approves this plan. These requirements belong to milestone M4 in the workspace's [ROADMAP.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/ROADMAP.md).
 
 ## Opinion
 
@@ -21,7 +21,7 @@ Agree. Reasons:
 | Resource pool | none (`resource-pool-cpu-slow`, `resource-pool-design`) | New `resource-pool-slow`. |
 | Datastore | none (`esxi-storage-slow`, `datastore-space-headroom`) | New `datastore-slow`. |
 | Port group | none (`vm-network-slow`, ESXi error packets) | New `port-group-slow`. |
-| VM folder | none | New `vm-folder-slow` in `vm-folder/`: a folder has no counter and no control, so the flow reads the counters of its VMs, finds what they share, and hands off to the Guest OS flow (the author, 2026-12-21, recorded in the workspace's [2026-12-21-vm-folder-slow.md](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/author-input/2026-12-21-vm-folder-slow.md)). |
+| VM folder | none | New `vm-folder-slow` in `vm-folder/`: a folder has no counter and no control, so the flow reads the counters of its VMs, finds what they share, and hands off to the Guest OS flow (the author, 2026-12-21). |
 
 ## Requirements
 
@@ -99,7 +99,7 @@ Source: DESIGN-2.
   4. Add the speed path (R-E2-052).
   5. Add the four new flows (R-E2-053), one pull request each.
 - And private-cloud-manager's `scenario-stories.yaml` name the old id: it gets its own pull request after step 3 merges. The Level 1 drawing is now [`sp5-framework/performance/performance-level-1`](../../ai-knowledge/sp5-framework/performance/performance-level-1.md) and names the new id. isvara's generated files (`search-terms.json`, the export records, `dashboard-files.json`) are not edited by hand: they refresh from Agent E2's export at the next pinned commit.
-- And these files hold the old id and stay as history, not edited: the benchmark result files (`answers.csv`, `meta_*.json`), agent-e2's [`project/question-bank-audit-2026-11-15.md`](../question-bank-audit-2026-11-15.md) and the workspace's `spec/author-input/2026-12-21-performance-level-1-diagram.md`.
+- And these files hold the old id and stay as history, not edited: the benchmark result files (`answers.csv`, `meta_*.json`), agent-e2's [`project/question-bank-audit-2026-11-15.md`](../question-bank-audit-2026-11-15.md).
 - And each pull request passes QA by a thread other than the builder.
 
 Test scenarios:
