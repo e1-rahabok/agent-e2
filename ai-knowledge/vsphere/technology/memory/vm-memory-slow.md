@@ -96,11 +96,6 @@ Do this phase only when Latency is high, when Balloon shows a ballooned VM whose
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "Latency is low, so memory is not the cause" → on a tiered host Latency does not count NVMe fetches; read NVMe wait first.
-- "The host has free memory, so the VM cannot wait for memory" → a limit, or pages swapped or compressed in the past, cause a wait on a host with free memory ([`vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention`](../../object-types/cluster/concepts/cluster-utilization-vs-contention.md)).
-- "The VM shows no ballooning, so the host did not reclaim from it" → without the balloon driver ESXi compresses and swaps instead.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/memory/vm-memory-slow

@@ -71,10 +71,6 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "Cluster utilization is low, so contention cannot come from load" → one host is full while the cluster total is low.
-- "Few VMs affected means the cluster is fine" → depth matters: one VM can be badly hit.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/cpu/troubleshooting/cluster-cpu-slow

@@ -63,6 +63,7 @@
 - "The disk queue and the VM disk latency are unrelated" → they connect through Little's Law: queue = IOPS x latency. Compare the queue with IOPS x the vCenter latency.
 - "A 1 MB request adds ten times the queue of a 100 KB request" → each request counts as one while active.
 - "% Disk Time cannot exceed 100%" → it is the average queue length x 100, so it does.
+- "The antivirus slows the disk, so Avg. Disk sec/Transfer shows it" → the counter starts below the antivirus driver. Compare it with the IO time that the application reports.
 
 ## Metadata
 ```yaml

@@ -75,11 +75,14 @@
 - "Each VM can use the full uplink speed" → the uplink is shared, dynamic and often oversubscribed.
 - "No NIOC metric, so NIOC never capped" → no such metric exists.
 - "Set the vNIC speed to 500 Mbps to cap the VM" or "the vNIC takes the uplink speed" → the VMXNET3 speed is a label, 10 Gbps by default; cap bandwidth with traffic shaping on the port group or a Network I/O Control limit on the VM network adapter.
+- "The uplinks are idle, so the port group is not slow" → a traffic shaping average or a vNIC limit caps the bandwidth at any uplink load.
+- "Ping works, so the path is fine" → a ping is small. Test with a full-size packet that must not be fragmented.
 
 ## Metadata
 ```yaml
 id: vsphere/technology/network/concepts/network-characteristics
 retriever_guide: how-it-works
+up_front: 'The uplinks are idle, so the port group is not slow'
 scope: vsphere
 technology:
 - network

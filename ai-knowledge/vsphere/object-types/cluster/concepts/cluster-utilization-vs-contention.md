@@ -30,6 +30,8 @@
 - "Low cluster utilization means no performance problem" → check worst VM contention.
 - "No ballooning, so no memory contention" → past compression can cause contention now.
 - "The cluster is saturated, so there is a performance problem" → saturation is consumption beyond utilization (ballooned, compressed and swapped memory, the NVMe tier), not contention. It can lead to contention but does not have to; a performance problem exists only with contention: check Cluster Performance (%) and the worst VM's contention.
+- "Cluster utilization is low, so contention cannot come from load" → one hot host is full while the cluster total is low.
+- "The cluster has free memory, so no VM waits" → one hot host, or a limit, hides in the cluster total.
 
 ## Metadata
 ```yaml

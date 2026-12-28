@@ -53,6 +53,8 @@ DAVG (NFS) = network latency + remote NAS processing time
 - "NFS has no DAVG" → it has; for NFS, DAVG is network latency plus NAS processing time.
 - "DAVG, KAVG and GAVG are fine below 10 ms (Broadcom KB 344099)" → the KB gives an upper bound for sustained latency on any array. A KAVG of several ms means each command waits most of that time in a VMkernel queue (QAVG); on a flash array a DAVG near 10 ms is many times its normal service time. Read KAVG against QAVG, and DAVG against the latency the array reports.
 - "KAVG is fine up to 2 ms" → the VMkernel stack itself adds a fraction of a millisecond; KAVG above that is queueing, read in QAVG. Behind a flash array with a DAVG below 1 ms, 2 ms of KAVG more than triples GAVG.
+- "No host is busy, so the array is not busy" → the array sees the sum of all hosts.
+- "The log says the device performance has deteriorated, so ESXi has a fault" → ESXi only reports what the device did.
 
 ## Metadata
 ```yaml

@@ -65,6 +65,12 @@
 - When the hosts of a cluster differ, a VM performs differently after a move to another host.
 - EVC hides CPU features and does not lower the CPU frequency, so software that needs the hidden features can be slow with no Ready or Co-stop.
 
+## Misconceptions
+- "DRS is enabled, so it balances" → rules, mounted devices, overrides, incompatibility and the threshold can all stop it.
+- "The cluster DRS Score is fine, so this VM is fine" → the cluster score is a weighted average of VM scores; check the VM's own DRS score.
+- "Increase the VM's reservation to fix contention" → only effective when the cluster has unreserved capacity; it can also block DRS moves.
+- "Memory is uneven across hosts, so DRS is broken" → DRS works for the VMs' efficiency. Uneven memory with no wait is normal.
+
 ## Metadata
 ```yaml
 id: vsphere/object-types/cluster/concepts/drs-overview

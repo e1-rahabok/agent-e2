@@ -69,6 +69,7 @@
 - "Raising the Paravirtual SCSI queue depth speeds up a VM whose device queue is full" → the commands move from the guest queue to the VMkernel queue. The device still takes the same number at once.
 - "GAVG is everything the application waits for" → GAVG starts at the virtual device. The wait in the guest queue is outside it.
 - "There is one queue depth" → the guest device and adapter, the VMkernel device and the adapter each have their own.
+- "Lowering the queue depth on one host fixes a queue full array" → the other hosts take the free slots. Set all hosts alike, with the storage vendor.
 
 ## Metadata
 ```yaml

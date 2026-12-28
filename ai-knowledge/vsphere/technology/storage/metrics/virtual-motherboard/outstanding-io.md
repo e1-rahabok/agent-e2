@@ -19,6 +19,7 @@ Average Latency = Average Outstanding IO / Average IOPS
 ## Misconceptions
 - "High Outstanding IO means a problem" → check latency.
 - "Low Outstanding IO, so storage latency is fine" → outstanding IO is IOPS × latency; at low IOPS a long latency still gives a small count. Read the latency.
+- "The virtual disk latency is low, so the Guest OS does not wait for its disk" → a full queue in the virtual adapter holds the IO in the Guest OS, before ESXi counts it.
 
 ## Metadata
 ```yaml

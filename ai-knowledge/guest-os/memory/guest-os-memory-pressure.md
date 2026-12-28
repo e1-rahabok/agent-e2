@@ -33,10 +33,6 @@ flowchart TD
 3. Application (Guest OS). In Use growing steadily is a leak. An application that reserves a contiguous block up front (a Java heap, a database) counts all of it as used ([`vsphere/technology/memory/concepts/guest-os-vs-vm-memory`](../../vsphere/technology/memory/concepts/guest-os-vs-vm-memory.md), section Example: VM more accurate; database: [`guest-os/memory/sql-server-memory`](sql-server-memory.md)). → step 4.
 4. Memory taken by the VM (VirtualMachine). The balloon driver runs inside the guest and takes Free pages first, then Cache, then Modified, then In Use, so the guest pages out ([`vsphere/technology/memory/concepts/ballooning`](../../vsphere/technology/memory/concepts/ballooning.md), section Mechanism). Read VM Memory Ballooned (row Memory Ballooned in the threshold catalog). VM Memory Latency excludes the balloon, so a low Latency does not clear the VM. VM Memory Ballooned above the first level of its row, or pages swapped by the host (double paging) → [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md), which finds why: a limit or host pressure. None of these: the cause is inside the Guest OS or the application; size it ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)).
 
-## Misconceptions
-- "Linux does not swap, so memory is fine" → tasks also wait for direct reclaim, compaction and refault. Read the memory pressure.
-- "VM Memory Latency is low, so the VM did not hurt the guest" → Latency excludes the balloon.
-
 ## Metadata
 ```yaml
 id: guest-os/memory/guest-os-memory-pressure

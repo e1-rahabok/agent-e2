@@ -25,6 +25,7 @@ Contention (%) = Overlap + Co-stop + Ready + Other Wait (if less than 1%)
 ## Misconceptions
 - "Contention = Latency" → true only before July 2024.
 - "High Contention means the cluster is overloaded" → a limit can cause it.
+- "Contention and Latency are low, so the VM does not wait" → neither shows Other Wait of 1% or more. Read Other Wait itself.
 
 ## Metadata
 ```yaml

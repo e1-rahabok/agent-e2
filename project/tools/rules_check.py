@@ -329,6 +329,8 @@ def main():
         for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
     for fm, body in docs.values():
+        for msg in troubleshooting_misconceptions_problems(fm, body):
+            bad(f'{KB}/{fm.get("id")}.md', msg)
         for msg in reason_line_problems(fm.get('id'), fm, body, allowed.get('reason_lines_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
     for i in unmatched_pending(allowed.get('reason_lines_pending') or [], pdocs):
@@ -1194,6 +1196,14 @@ def flow_section_problems(doc_id, meta, body, pending=()):
     if 'Interpretation' in old:
         out.append('a flow file has no ## Interpretation: a decision tree has ## Verdicts, a comparison file is not a flow (R-E2-093)')
     return out
+
+
+def troubleshooting_misconceptions_problems(meta, body):
+    """R-E2-102: a troubleshooting flow is read to run its steps, so it has no `## Misconceptions`; a wrong belief is a line of the
+    knowledge file that owns the fact. A health check and a decision tree keep the section."""
+    if meta.get('retriever_guide') != 'troubleshooting' or not re.search(r'^## Misconceptions\s*$', body, re.M):
+        return []
+    return ['a troubleshooting flow has no ## Misconceptions: the wrong belief is a line of the knowledge file that owns the fact (R-E2-102)']
 
 
 # A theory line starts, after its list marker or heading mark, with one of these words (R-E2-101).

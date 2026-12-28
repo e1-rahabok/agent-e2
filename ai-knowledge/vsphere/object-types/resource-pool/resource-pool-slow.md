@@ -130,15 +130,10 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, resource pools and Scalable Shares. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the pool.
 
-## Misconceptions
-- "The hosts have spare CPU and memory, so the resource pool is not slow" → a limit holds back the pool's VMs with spare host CPU and memory. The host KPI cannot show it.
-- "Unlimited on the VM means no limit" → a parent pool can hold the limit.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/resource-pool/resource-pool-slow
 retriever_guide: troubleshooting
-up_front: 'The hosts have spare CPU and memory, so the resource pool is not slow'
 scope: vsphere
 technology:
 - cpu

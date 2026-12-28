@@ -46,6 +46,7 @@ Control frame with no payload = 14 + 20 + 20 + 48 + 4 = 106 bytes
 ## Misconceptions
 - "Storage reads appear as network Transmit because the host issues the command" → only the command is Transmit; the data returns as Receive.
 - "Network Receive throughput equals storage read throughput" → network bytes include headers and acknowledgements.
+- "The storage network drops only 1% of the packets, so it does not matter" → a small loss costs far more than its share in IOPS.
 
 ## Metadata
 ```yaml

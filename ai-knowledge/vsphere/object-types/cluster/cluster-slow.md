@@ -151,16 +151,10 @@ Do this phase in every case.
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, DRS and HA, and of the driver and firmware versions of the hosts. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the cluster.
 
-## Misconceptions
-- "Few VMs affected means the cluster is fine" → depth matters: one VM can be badly hit.
-- "Cluster Performance (%) is green, so the cluster is not slow" → the KPI measures contention only. A host held at a low frequency runs its VMs slower with no Ready or Co-stop.
-- "Cluster utilization is low, so contention cannot come from load" → one hot host is full while the cluster total is low.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/cluster/cluster-slow
 retriever_guide: troubleshooting
-up_front: 'Cluster Performance (%) is green, so the cluster is not slow'
 scope: vsphere
 technology:
 - cpu

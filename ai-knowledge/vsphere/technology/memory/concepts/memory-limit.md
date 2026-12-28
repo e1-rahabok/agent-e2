@@ -40,6 +40,9 @@
 - "Switching the balloon off (`sched.mem.maxmemctl` 0) stops the reclamation" → the memory above the limit must still go: ESXi compresses and swaps instead, blind to which pages the guest uses.
 - "Moving the VM to a host with more free memory ends the swapping" → the limit belongs to the VM or its pool and follows it to any host.
 - "Consumed can climb to Memory|Effective limit" → the configured limit caps Consumed. The effective limit adds the VM overhead, which the limit does not cap.
+- "Unlimited on the VM means no limit" → a parent pool can hold the limit.
+- "The hosts have free memory, so the pool cannot be short" → a limit on the pool is enforced on a host with free memory too.
+- "The host has free memory, so the VM cannot wait for memory" → a limit, or pages swapped or compressed in the past, cause a wait on a host with free memory ([`vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention`](../../../object-types/cluster/concepts/cluster-utilization-vs-contention.md)).
 
 ## Metadata
 ```yaml

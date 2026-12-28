@@ -38,11 +38,14 @@
 - "Write latency high, read low is odd" → expected when reads are served by cache.
 - "Unmap IO is IO load like reads and writes" → it moves no data; it releases blocks on the array.
 - "Deleting files in the guest frees array space at once" → VMFS6 unmaps in the background at a set rate (Low: 25-50 MB/s), and regions under 1 MB are not reclaimed.
+- "Datastore latency is low on my host, so the datastore is not slow" → the host counters show this host's view only; read each host that mounts the datastore.
+- "The array is idle, so the VM is not throttled" → an IOPS limit on a virtual disk throttles the VM at any array load.
 
 ## Metadata
 ```yaml
 id: vsphere/technology/storage/metrics/host/datastore
 retriever_guide: metric-meaning
+up_front: 'Datastore latency is low on my host, so the datastore is not slow'
 scope: vsphere
 technology:
 - storage

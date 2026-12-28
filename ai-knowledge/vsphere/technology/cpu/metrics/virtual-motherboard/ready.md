@@ -70,6 +70,7 @@
 - "5-minute Ready is low, so no problem" → Ready lasts seconds. Check the 20-second peak.
 - "Idle VM should show 0% Ready" → scheduling cost keeps it slightly above 0.
 - "A smaller VM gets fewer shares per vCPU, so each vCPU waits longer" → default shares are per vCPU; each vCPU keeps the same share after downsizing.
+- "High Ready, so add vCPUs" → more vCPUs make co-scheduling harder and can raise Ready and Co-stop.
 
 ## Metadata
 ```yaml

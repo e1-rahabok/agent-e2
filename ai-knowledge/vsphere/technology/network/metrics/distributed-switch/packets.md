@@ -30,11 +30,13 @@
 - "No chart for the distributed switch, so vCenter has no switch data" → the counters exist at level 3, through the API.
 - "Distributed port group has its own counters in vCenter" → it has none; port data sits on the switch, per DVPort.
 - "Switch packets = sum of vmnic packets" → the switch also counts VM-to-VM traffic that never leaves the host.
+- "The distributed switch has no chart, so it cannot be the cause" → its counters exist at statistics level 3 through the API, and its settings reach every port group.
 
 ## Metadata
 ```yaml
 id: vsphere/technology/network/metrics/distributed-switch/packets
 retriever_guide: metric-meaning
+up_front: 'The distributed switch has no chart, so it cannot be the cause'
 scope: vsphere
 technology:
 - network

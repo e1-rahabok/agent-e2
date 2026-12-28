@@ -323,6 +323,20 @@ if __name__ == '__main__':
     unittest.main()
 
 
+class TroubleshootingMisconceptionsTest(unittest.TestCase):  # T-E2-102a
+    BODY = '# Flow\n\n## Checks\n- x\n\n## Misconceptions\n- "a" → b.\n'
+
+    def test_a_planted_section_in_a_troubleshooting_flow_fails(self):
+        self.assertTrue(rules_check.troubleshooting_misconceptions_problems({'retriever_guide': 'troubleshooting'}, self.BODY))
+
+    def test_a_decision_tree_and_a_health_check_keep_the_section(self):
+        for kind in ('decision-tree', 'health-check'):
+            self.assertEqual(rules_check.troubleshooting_misconceptions_problems({'retriever_guide': kind}, self.BODY), [])
+
+    def test_a_troubleshooting_flow_without_it_passes(self):
+        self.assertEqual(rules_check.troubleshooting_misconceptions_problems({'retriever_guide': 'troubleshooting'}, '# Flow\n\n## Checks\n- x\n'), [])
+
+
 class FlowSectionTest(unittest.TestCase):  # T-E2-093b
     META = {'retriever_guide': 'troubleshooting', 'pillar': ['performance']}
     TREE = {'retriever_guide': 'decision-tree', 'pillar': ['capacity', 'performance']}

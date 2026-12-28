@@ -102,6 +102,10 @@ flowchart TD
 - "A KPI of 100 on a VM with no data is healthy" → with no data the KPI is not published at all.
 - "Use datastore latency in the VM KPI" → it is an average of the VMs on the datastore; the KPI reads the VM's own disk latency.
 - "A low VM DRS Score means the VM runs badly" → it reflects execution efficiency, not contention; read VM Performance (%).
+- "The host of the VM is idle, so no host slows this VM" → with Fault Tolerance, a busy host of the Secondary VM slows the Primary VM.
+- "The daily chart is flat, so nothing happened" → read the 20-second peak in the complaint window.
+- "Our SLA is met, so the VM is not slow" → an SLA is a monthly contract number, often on the wrong object (the cluster, not the VM); troubleshoot with the KPI.
+- "Contention found, so the cause is the host" → a limit or an old version on the VM can cause it; check configuration and known bugs.
 
 ## Metadata
 ```yaml

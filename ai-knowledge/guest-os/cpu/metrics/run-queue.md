@@ -51,6 +51,8 @@
 - "Queue 53 on 8 vCPUs means add vCPUs" → check vCPU imbalance, processor affinity and kernel time first.
 - "Halving the vCPUs doubles the queue per vCPU" → only if the total stayed the same, and it does not: the Windows total changes with the vCPU count, Ready, Co-stop and NUMA. Verify after the resize.
 - "Threads waiting on a lock lengthen the processor queue" → a blocked thread is in Wait; it joins the queue only when the lock is released.
+- "Task Manager shows CPU at 100%, so the VM needs more vCPUs" → read the queue first. A busy vCPU can be waiting for a physical thread.
+- "Queue 53 on 8 vCPUs, so add vCPUs" → check locks and an imbalance between vCPUs first.
 
 ## Metadata
 ```yaml

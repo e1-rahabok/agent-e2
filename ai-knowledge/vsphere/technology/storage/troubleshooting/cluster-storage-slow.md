@@ -84,11 +84,6 @@ Do this phase only when What the slow VMs share shows several datastores and sev
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "No host is busy, so the array is not busy" → the array sees the sum of all hosts.
-- "Lowering the queue depth on one host fixes a queue full array" → the other hosts take the free slots. Set all hosts alike, with the storage vendor.
-- "The storage network drops only 1% of the packets, so it does not matter" → a small loss costs far more than its share in IOPS.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/storage/troubleshooting/cluster-storage-slow

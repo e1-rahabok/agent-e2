@@ -48,6 +48,7 @@ Run (VM) = sum of Run (vCPU)
 - "Run 100% means full performance" → Run is time. Throughput depends on frequency and Hyper-Threading.
 - "Compare Run (ms) across VMs" → ms scales with vCPU count. Use %.
 - "Run includes the hypervisor IO done for the VM" → System is not in Run.
+- "Run is low, so Other Wait is only accounting" → a blocked VM has a low Run too. Compare the ESXi build.
 
 ## Metadata
 ```yaml

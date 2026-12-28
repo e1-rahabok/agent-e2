@@ -59,6 +59,7 @@
 - "Ballooned stays above 0 after the pressure, so the guest has not asked for the pages back" → the balloon deflates when the Balloon Target falls, not on a guest request. A flat Ballooned means the target held: host pressure, a limit, or an idle VM on an overcommitted host.
 - "Balloon frees exactly its size in ESXi" → shared pages free less.
 - "A VM that frees memory and then needs it again gets swapped or ballooned to make room" → no: the guest reuses pages it already has mapped; ESXi is not involved unless the host is under pressure.
+- "The VM shows no ballooning, so the host did not reclaim from it" → without the balloon driver ESXi compresses and swaps instead.
 
 ## Metadata
 ```yaml

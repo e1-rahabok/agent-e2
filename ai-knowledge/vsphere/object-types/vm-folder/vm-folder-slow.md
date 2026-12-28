@@ -109,15 +109,10 @@ Do this phase in every case.
    - A known bug rarely depends on a folder, so a result is not likely.
    - If no step found a cause, say that the cause is outside vSphere: the application or a dependency.
 
-## Misconceptions
-- "The folder has no counter and no control, so there is nothing to troubleshoot" → the folder is a group: the counters of its VMs and what they share are the checks.
-- "The VMs of the folder are slow, so the folder is the cause" → a folder holds no setting that changes performance; what the VMs share is the cause.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/vm-folder/vm-folder-slow
 retriever_guide: troubleshooting
-up_front: 'The folder has no counter and no control, so there is nothing to troubleshoot'
 scope: vsphere
 technology:
 - cpu

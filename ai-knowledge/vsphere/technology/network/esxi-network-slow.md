@@ -90,10 +90,6 @@ Do this phase only when Drops, errors and throughput of each vmnic shows errors,
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "No drops on the host, so the network is clean" → a drop inside the physical switch is counted only there.
-- "A larger ring fixes every receive drop" → it absorbs a burst. It does not repair a cable or add CPU.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/network/esxi-network-slow

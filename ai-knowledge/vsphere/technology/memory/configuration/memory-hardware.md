@@ -12,6 +12,7 @@
 
 ## Misconceptions
 - "Uneven population across channels is acceptable" → Performance Best Practices for vSphere 9.1 (p. 14) says balance across all channels in most environments.
+- "A DIMM that corrects its errors costs nothing" → a storm of corrected errors can slow the host before the DIMM fails.
 
 ## Metadata
 ```yaml

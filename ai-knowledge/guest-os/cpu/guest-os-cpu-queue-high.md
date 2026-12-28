@@ -28,11 +28,6 @@ flowchart TD
 5. Guest OS logs (Guest OS). Windows: the System and Application event logs in the window. Linux: the system journal and the kernel log in the window. Look for entries about CPU, drivers and services that started or stopped. Do this step and step 6 after the counters. A hit is unlikely. → step 6.
 6. Vendor KB articles (Guest OS). Search the Microsoft or distribution knowledge base for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base. The chance of a hit is low; the page may or may not yield a result.
 
-## Misconceptions
-- "This flow checks network interrupt work and audit rules on Linux" → they are not steps here: [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md) checks both. If Linux slow opened this flow, do not start it again.
-- "Task Manager shows CPU at 100%, so the VM needs more vCPUs" → read the queue first. A busy vCPU can be waiting for a physical thread.
-- "Queue 53 on 8 vCPUs, so add vCPUs" → check locks and an imbalance between vCPUs first.
-
 ## Metadata
 ```yaml
 id: guest-os/cpu/guest-os-cpu-queue-high

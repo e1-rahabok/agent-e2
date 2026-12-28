@@ -107,11 +107,6 @@ Do this phase only when Drops and throughput of each vNIC shows transmit drops, 
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "A larger receive ring stops the drops of a VM with high CPU Ready" → the ring fills because the vCPU does not drain it; a larger ring only delays the drops. Check VM CPU Ready and Co-stop and the Guest OS CPU of the vCPU that handles receive.
-- "The VM drops packets, so the network is broken" → a firewall rule that rejects traffic counts as a drop.
-- "No drops, so the network is not the cause" → a bandwidth limit, or a loss inside a physical switch, leaves the drop counters at 0.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/network/vm-network-slow

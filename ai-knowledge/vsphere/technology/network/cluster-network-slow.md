@@ -89,10 +89,6 @@ Do this phase only when What the affected hosts share shows the hosts of one rac
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-- "No host drops packets, so the network is clean" → a physical switch counts its own drops, and vSphere does not see them.
-- "Ping works, so the path is fine" → a ping is small. Test with a full-size packet that must not be fragmented.
-
 ## Metadata
 ```yaml
 id: vsphere/technology/network/cluster-network-slow

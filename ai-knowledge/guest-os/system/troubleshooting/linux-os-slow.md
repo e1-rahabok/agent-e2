@@ -139,12 +139,6 @@ Do this phase in every case. It needs the results of every step of phase 2.
    - If this flow started in another way and no step found a cause inside Linux, open the VM flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../vsphere/object-types/vm/troubleshooting/vm-slow.md). Use the slow period from step 1.1.
    - If this flow started in another way and the signs point below Linux, open the same VM flow. These signs are: every vCPU is busy, or the disk wait is high and the VM disk latency is also high.
 
-## Misconceptions
-- "Free memory is near 0, so Linux is short of memory" → Linux fills free memory with page cache; read MemAvailable, swap activity and memory pressure.
-- "Linux does not swap, so memory does not slow the application" → tasks also wait for compaction, for page cache that Linux frees, and for pages that Linux reads back. Read the memory pressure.
-- "The average CPU of the Linux VM is low, so CPU is not the cause" → one vCPU can be full of network interrupt work while the others are idle. Read each vCPU.
-- "Linux is slow, so the VM is slow" → Linux and the VM are separate realms; a wait inside Linux is not a vSphere problem.
-
 ## Metadata
 ```yaml
 id: guest-os/system/troubleshooting/linux-os-slow

@@ -45,6 +45,7 @@
 - "4:1 overcommit means the same capacity on every host" → say whether it is per core or per physical thread; with Hyper-Threading the two differ by 2x.
 - "A vCPU is worth the core's GHz" → with both threads busy, a vCPU is charged about 62.5% of the core; sell threads, not GHz.
 - "Reservations can be overcommitted like allocation" → a reservation is a guarantee: admission control refuses what cannot be reserved.
+- "The host is overcommitted, so that is the cause" → overcommit is a ratio on paper. The host's Thread Utilization and the Ready of its VMs show whether VMs waited.
 
 ## Metadata
 ```yaml

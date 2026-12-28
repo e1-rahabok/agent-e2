@@ -159,16 +159,6 @@ Do this phase only when Contention (step 1.2) shows that Other Wait is above its
 
 Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
-## Misconceptions
-
-- "Contention and Latency are low, so the VM does not wait" → neither shows Other Wait of 1% or more. Read Other Wait itself.
-- "Run is low, so Other Wait is only accounting" → a blocked VM has a low Run too. Compare the ESXi build.
-- "High Ready, so add vCPUs" → more vCPUs make co-scheduling harder and can raise Ready and Co-stop.
-- "The host is overcommitted, so that is the cause" → overcommit is a ratio on paper. The host's Thread Utilization and the Ready of its VMs show whether VMs waited.
-- "Latency Sensitivity is a cause for this VM" → it makes a VM take cores from the other VMs of the host, and this flow is about the VM that waits. ESXi CPU slow checks it.
-- "Shares guarantee CPU" → shares act only under contention. A reservation is the guarantee.
-- "Within one NUMA node, so size is cleared" → a large VM within one node still sees Ready and Co-stop; spanning nodes makes it worse.
-
 ## Metadata
 
 ```yaml
