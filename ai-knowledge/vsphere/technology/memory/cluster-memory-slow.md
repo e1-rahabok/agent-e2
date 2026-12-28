@@ -43,7 +43,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - Read VM Memory Latency and, on tiered hosts, NVMe wait of all the VMs of the cluster.
    - For the depth, compare the sum of the worst VM with the row `ClusterComputeResource/Worst VM Memory Latency`.
    - For the breadth, compare the 90th percentile with the row `ClusterComputeResource/90th Percentile VM Memory Latency`. This limit is lower than the depth limit.
-   - If VMs are ballooned, read the guest page-in of the VMs with the largest balloon, as in step 1.2 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md).
+   - If VMs are ballooned, read the guest page-in of the VMs with the largest balloon, as in step 2 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md).
    - If both rows are green and no guest pages in because of a balloon, stop: the cluster is not the cause.
    - Otherwise write down the worst VMs. → step 1.1.1.
 

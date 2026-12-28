@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM memory Latency (VCF Operations: Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md) (step 3.2), a health check performance step, an alert, or [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), step 1.2.
+- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md) (step 3.2), a health check performance step, an alert, or [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), step 2.
 - A past slow period: at the default statistics level, vCenter keeps the history of the swap-in rate and the balloon only. Latency, the decompression rate, Compressed, Swapped, the targets and ESXi Memory State are level 2: read them in VCF Operations, or raise the level.
 
 ## Flow
@@ -121,7 +121,6 @@ product:
 object:
 - VirtualMachine
 internal_derive:
-- guest-os/memory/guest-os-memory-pressure
 - vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host
 - vsphere/technology/memory/esxi-memory-slow
 - vsphere/technology/memory/metrics/virtual-motherboard/latency
@@ -137,6 +136,7 @@ internal_derive:
 - vsphere/technology/memory/configuration/host-level-swapping
 - vsphere/technology/storage/troubleshooting/vm-storage-slow
 - vsphere/tools/esxtop/memory
+- guest-os/memory/guest-os-memory-pressure
 related:
 - vsphere/technology/memory/metrics/virtual-motherboard/swapped
 - vsphere/technology/memory/metrics/virtual-motherboard/compressed

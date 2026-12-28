@@ -33,7 +33,7 @@ flowchart TD
 - Swapped or compressed amounts with rates of 0 are from the past, with no wait now. → step d.
 
 ## Step d: Guest OS paging
-- Read it together with step a. Read the guest page-in and cache re-reads, as in step 1.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../../guest-os/memory/guest-os-memory-pressure.md). Windows: Memory\Pages Input/sec. Linux: `pswpin` and the `workingset_refault` counters.
+- Read it together with step a. Read the guest page-in and cache re-reads, as in step 1 of [`guest-os/memory/guest-os-memory-pressure`](../../../../guest-os/memory/guest-os-memory-pressure.md). Windows: Memory\Pages Input/sec. Linux: `pswpin` and the `workingset_refault` counters.
 - A balloon with flat page-in does not affect the VM.
 
 ## Verdicts
