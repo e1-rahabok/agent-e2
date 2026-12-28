@@ -23,18 +23,17 @@ flowchart TD
     S33["3.3 Memory limit of the pool and its parents"]
     S34["3.4 Shares against the sibling pools"]
     S35["3.5 Reservations of the siblings and parents"]
-    S36["3.6 Expandable reservation"]
-    S37["3.7 Pool structure"]
-    S38["3.8 Scalable Shares"]
-    S39["3.9 Tasks and events of known impact"]
+    S36["3.6 Pool structure"]
+    S37["3.7 Scalable Shares"]
+    S38["3.8 Tasks and events of known impact"]
   end
   subgraph Closing["4. Closing"]
     S41["4.1 Catch-all events and tasks"]
     S42["4.2 Log"]
     S43["4.3 Known bug"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S39 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|one VM, memory latency high| TA(["Next object: VM Memory slow"])
+  S11 ~~~ S21 ~~~ S22 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S37 ~~~ S38 ~~~ S41 ~~~ S42 ~~~ S43
+  S31 -->|one VM, memory wait| TA(["Next object: VM Memory slow"])
   S31 -->|other pools on the hosts wait too| TB(["Next object: ESXi host is slow"])
   S31 -->|every host slow| TC(["Next object: Cluster is slow"])
   S31 -->|one VM, other complaint| TD(["Next object: Users say the VM is slow"])
@@ -65,7 +64,7 @@ Do this phase in every case.
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md). It reads the VM CPU Ready and VM CPU Co-stop of the VMs in the pool, the CPU Usage of the pool and the spare CPU of the hosts. It also checks the limit, the shares and the other CPU causes.
 
 2.2 Memory slow (ResourcePool).
-   - Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md). It reads the memory latency and the ballooned, compressed and swapped memory of the VMs in the pool, and the memory state of their hosts. It also checks the limit, the shares and the other memory causes.
+   - Open the flow → [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md). It reads the memory wait of the VMs in the pool, NVMe wait included, their ballooned, compressed and swapped memory, the guests that page under a balloon, and the memory state of their hosts. It also checks the limit, the shares and the other memory causes.
 
 ### 3. Cause
 Do this phase in every case. Read the results of phase 2 first.
@@ -75,7 +74,7 @@ Do this phase in every case. Read the results of phase 2 first.
    - If other pools on the same hosts also wait, the host is the cause. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - If the VMs of the pool have high Ready and the hosts are busy with a high overcommit, the allocation of all the pools can exceed the capacity. Do the same host flow, then plan the capacity.
    - If every host of the cluster is slow, open the flow → [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md).
-   - If only one VM of the pool is slow and its memory latency is high, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
+   - If only one VM of the pool is slow and its memory wait is not green or its guest pages under a balloon, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
    - If only one VM of the pool is slow and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
 
 3.2 CPU limit (ResourcePool).
@@ -87,28 +86,26 @@ Do this phase in every case. Read the results of phase 2 first.
 3.3 Memory limit (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
    - If the VMs of this pool only balloon, compress or swap, and the host has free memory, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
+   - The reading of the limit: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.1.
 
 3.4 Shares (ResourcePool).
    - Compare the shares of the pool with its sibling pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
+   - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.2.
 
 3.5 Reservations (ResourcePool, HostSystem, ClusterComputeResource).
    - Read the reservations of the sibling pools and the parent pools.
    - Read the derived reservation of each host and of the cluster. It is the sum of the reservations of all the pools and VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
    - If the derived reservation of the host is large and the shares divide little, the reservations of other pools and VMs leave little. Lower the reservations, or add capacity.
+   - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.5.
 
-3.6 Expandable reservation (ResourcePool).
-   - Read the reservation type of the pool and of each parent pool, for CPU and for memory: Expandable or Fixed. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
-   - An expandable pool borrows reservation from its parent. One expandable child pool can take all the spare reservation of the parent and leave none for its siblings.
-   - A Fixed pool is isolated. It holds back only its own reservation.
-
-3.7 Pool structure (ResourcePool).
+3.6 Pool structure (ResourcePool).
    - Look for pools and VMs at the same level, and for nested pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
 
-3.8 Scalable Shares (ResourcePool).
+3.7 Scalable Shares (ResourcePool).
    - Read the Scalable Shares setting of the pool. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
    - If Scalable Shares is off and the pool has many VMs, the shares of each VM are diluted. On a busy host, this explains high Ready in a High pool with many VMs. Turn Scalable Shares on, or give the pool shares that follow its VMs.
 
-3.9 Tasks and events of known impact (ResourcePool).
+3.8 Tasks and events of known impact (ResourcePool).
    - Search the tasks and events for a change of the limit, the shares or the reservation of the pool or a parent pool.
    - Search for VMs that moved into or out of the pool.
    - Compare the time of each change with the slow period.
@@ -196,21 +193,15 @@ steps:
   phase: cause
   kind: setting
   object: ResourcePool
-  path: config.cpuAllocation.expandableReservation and config.memoryAllocation.expandableReservation of the pool and its parents
-  compare: the reservation the pool needs against the unreserved capacity of its parent
-- step: '3.7'
-  phase: cause
-  kind: setting
-  object: ResourcePool
   path: Pools and VMs at one level, nesting depth
   compare: the design of the resource pool
-- step: '3.8'
+- step: '3.7'
   phase: cause
   kind: setting
   object: ResourcePool
   path: Scalable Shares of the cluster
   expected: On, where the pool holds many VMs
-- step: '3.9'
+- step: '3.8'
   phase: cause
   kind: event
   object: ResourcePool
