@@ -45,6 +45,10 @@ jobs:
         run: python -m unittest harness/test_harness.py
       - name: Benchmark runner unit tests
         run: python -m unittest benchmark/runner/test_runner.py
+      # T-E2-042a measures the commit that COPYING.md names, which a shallow checkout lacks. The history comes after the
+      # rules check, which keeps comparing the table with the files of the pull request.
+      - name: Full history for the flow closure test
+        run: git fetch --unshallow origin
       - name: Tests of the project tools
         run: |
           status=0

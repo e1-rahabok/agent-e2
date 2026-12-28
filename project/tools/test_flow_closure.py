@@ -13,11 +13,16 @@ sys.path.insert(0, HERE)
 import flow_closure  # noqa: E402
 import rules_check  # noqa: E402
 
-COMMIT = 'b5e68cb'
+with open(os.path.join(ROOT, 'COPYING.md'), encoding='utf-8') as copying:
+    COMMIT = rules_check.measured_commit(copying.read())
 
 
 def has_commit(rev):
     return subprocess.run(['git', '-C', ROOT, 'cat-file', '-e', rev + '^{commit}'], capture_output=True).returncode == 0
+
+
+def is_shallow():
+    return subprocess.run(['git', '-C', ROOT, 'rev-parse', '--is-shallow-repository'], capture_output=True, text=True).stdout.strip() == 'true'
 
 
 def page(name, guide, links=None, text='text'):
@@ -116,10 +121,13 @@ class ShippedSectionTest(unittest.TestCase):
         with open(os.path.join(ROOT, 'ARCHITECTURE.md'), encoding='utf-8') as f:
             return f.read()
 
+    def test_the_section_names_the_commit_it_measured(self):
+        self.assertIsNotNone(COMMIT)
+
     def test_the_shipped_section_passes_against_the_tool(self):
         self.assertEqual(rules_check.embedding_problems(self.section(), flow_closure.run_tool(COMMIT), self.architecture()), [])
 
-    @unittest.skipUnless(has_commit(COMMIT), f'commit {COMMIT} is not in this clone')
+    @unittest.skipIf(is_shallow() and not has_commit(COMMIT), f'commit {COMMIT} is not in this shallow clone')
     def test_the_tool_at_the_measured_commit_prints_the_table_of_the_section(self):
         out = subprocess.run([sys.executable, os.path.join(HERE, 'flow_closure.py'), '--table', '--commit', COMMIT],
                              capture_output=True, text=True, check=True).stdout
