@@ -67,6 +67,12 @@
 - D, the usable capacity threshold: a capacity limit only. Performance above it is better, not worse.
 ![Utilization scale from 0% to above 100% physical capacity, with the buffer between usable and physical capacity and points A to D](images/utilization-scale-points-a-b-c-d-diagram.png)
 
+## Health check depth
+- The health check is deep for performance and shallow for capacity.
+- Performance: prevention. There is no problem yet. The check reads every setting, metric and event, and the tasks and logs, to stop a problem before it starts. It first rules out a problem that already exists, then runs the preventive checks ([`sp5-framework/concepts/health-check`](health-check.md)).
+- Capacity: future health. While there is ample capacity, the check passes, and it goes no further. The daily check reads basic counters such as Capacity Remaining (%) and runs no What If scenario.
+- Deeper capacity work is a separate process. It runs weekly, is more manual, and uses What If analysis on several future scenarios. It looks further ahead than the health check does.
+
 ## Pattern difference
 - Performance cannot be forecast from capacity: the two metrics move differently.
 - Cluster utilization rises with demand, roughly in a line. Aim: as high as possible, since the hardware is paid for.
@@ -83,6 +89,7 @@
 - "The host is ballooning and swapping, so its VMs have a memory problem" → host reclamation is not VM contention. Read each VM's memory contention.
 - "Cluster utilization trends up slowly, so performance will degrade slowly" → performance is flat, then drops steeply. Forecast capacity from utilization; watch performance through contention.
 - "Average host utilization of a 16-host cluster is 60%, so no host is hot" → the average is the capacity reading; the highest host is the risk reading (Cluster Risk %).
+- "Capacity needs as deep a daily health check as performance" → the capacity check passes while ample capacity remains and reads basic counters. The deeper look is the weekly What If process.
 - "Performance is measured against usable capacity" → usable capacity is a capacity concept. Performance is measured against total capacity and ignores HA, buffer and reservation.
 
 ## Metadata
@@ -114,6 +121,7 @@ related:
 - sp5-framework/capacity/capacity-management
 - sp5-framework/performance/kpi-vs-sla
 - sp5-framework/concepts/realms-and-layers
+- sp5-framework/concepts/health-check
 - vsphere/object-types/cluster/cluster-performance
 - vsphere/architecture/provider-consumer
 images:
