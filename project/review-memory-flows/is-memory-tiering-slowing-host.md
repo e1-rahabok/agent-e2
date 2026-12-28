@@ -40,7 +40,7 @@ Decision tree: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowi
 - Counter: read latency of the NVMe tier, ns, of the host.
 - Flat counter: below 200 µs clears the device. Many reads at that latency still slow a VM.
 - Wait or cause: the length of each wait.
-- Finding (sourced, high): the counter is level 3, so vCenter keeps no history at the default level. The tree does not say what to do without it.
+- Finding (sourced, high): the counter is level 3, so vCenter keeps no history at the default level. The tree does not say what to do without it. Evidence: [`vsphere/technology/memory/concepts/memory-tiering`](../../ai-knowledge/vsphere/technology/memory/concepts/memory-tiering.md), section Monitoring counters.
 - Proposed change: say that a past period needs VCF Operations or a higher level, and otherwise read it live while the problem lasts.
 - Sourced and right: 200 µs and 400 µs. Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 38.
 

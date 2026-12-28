@@ -32,7 +32,7 @@ One file for each flow, written with the [flow review method](../knowledge-rules
 - Each step has the same fields: verdict, cause chain, counter, flat counter, wait or cause, findings, proposed change, hand-off and action. A field that has nothing to say is left out.
 - Verdict: keep, change, move or remove.
 - "Sourced" means that a vendor document, the kernel source or a knowledge file states the fact. "Judgement" means that the reviewer derived it from the mechanism.
-- "Search summary" marks a Broadcom article that needs a sign-in. The reviewer read the summary of a search and not the article. Confidence is medium at most.
+- "Search summary" marks a Broadcom article that needs a sign-in. The reviewer read only the summary that a search gave. Confidence is medium at most.
 - Confidence is high, medium or low.
 
 ## Faults found in more than one flow

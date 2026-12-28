@@ -69,8 +69,8 @@ Flow: [`vsphere/technology/memory/cluster-memory-slow`](../../ai-knowledge/vsphe
 - Flat counter: a low reservation clears the step.
 - Wait or cause: a cause, for the VMs that have no reservation.
 - Finding (judgement, high): the step reads the row and draws no conclusion.
-- Finding (sourced, high): the vendor text supplies one. Leave at least 10% unreserved, and full reservations can stop DRS from migrating VMs. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1825.
-- Proposed change: if less than 10% of the full host or of its peers is unreserved, reservations hold the memory and block the moves. Lower the reservations that exceed the active working set of their VM.
+- Finding (sourced, high): the vendor text supplies one. Reservations that fully commit the capacity of the cluster or of a host can stop DRS from migrating VMs. The text also advises to plan for at least 10% unreserved. The 10% is planning advice and gives no point where moves stop. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1825.
+- Proposed change (judgement, medium): compare the reservation of each VM that should move with the unreserved memory of the peers. If no peer has enough, the reservations block the move. No percentage is needed. Lower the reservations that exceed the active working set of their VM.
 
 ### 2.5 Memory size of the hosts
 - Verdict: change.

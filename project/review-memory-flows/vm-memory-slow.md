@@ -15,7 +15,7 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 - Flat counter: no vCPU waits for a swapped or compressed page. It says nothing on the balloon, on NVMe fetches or on remote memory.
 - Wait or cause: a wait, in the VM realm.
 - Finding (sourced, high): the limit is the row `VirtualMachine/Memory Wait`, which is Memory Contention plus NVMe wait. The step compares Latency alone with it. Evidence: [thresholds-performance.yaml](../../ai-knowledge/catalog/thresholds-performance.yaml).
-- Finding (sourced, high): the last bullet ends with "stop" and names no next flow. A VM with no memory wait can still have a guest that is short of memory.
+- Finding (sourced, high): the last bullet ends with "stop" and names no next flow. Evidence: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md), step 1.1. A VM with no memory wait can still have a guest that is short of memory.
 - Proposed change: compare Latency plus NVMe wait with the row. On a host without tiering, NVMe wait is 0.
 - Hand-off: if 1.1, 1.2 and 1.3 are all clear, memory below the guest is not the cause. Return to the parent flow. If the guest pages, open [`guest-os/memory/guest-os-memory-pressure`](../../ai-knowledge/guest-os/memory/guest-os-memory-pressure.md), unless that flow opened this one.
 
@@ -61,7 +61,7 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 - Finding (sourced, high): the citation is wrong. The section Delete Swap Files ([vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1876) is about files that a failed host left behind. The right source is `sched.swap.persist`, default False, on p. 1944: the swap file is deleted at power-off.
 - Finding (judgement, high): the power cycle comes before the cause. While a limit or host pressure remains, ESXi swaps the same VM again after the power-on.
 - Finding (judgement, high): the decompression rate is read and leads to nothing.
-- Finding (third-party source, medium): the unswap command exists, `localcli --plugin-dir=/usr/lib/vmware/esxcli/int vm process unswap`. [The article](https://www.yellow-bricks.com/2016/06/02/memory-pages-swapped-can-unswap/) calls it internally supported and at your own risk. In its test of 12 GB, 0.5% of pings dropped and about 3.5% took 10 ms or more. That the swap file keeps its size is judgement: ESXi creates the file at full size.
+- Finding (third-party source, medium): the unswap command exists, `localcli --plugin-dir=/usr/lib/vmware/esxcli/int vm process unswap`. [The article](https://www.yellow-bricks.com/2016/06/02/memory-pages-swapped-can-unswap/) calls it internally supported and at your own risk. In its test, during the unswap of 12 GB, 3.5% of pings took 10 ms or more and 0.5% dropped. Without the unswap, the same two VMs had 0.29% and 0.21%. That the swap file keeps its size is judgement: ESXi creates the file at full size.
 - Proposed change, as step text:
   - Swap-in above 0 → step 2.1.1.
   - Only decompression above 0: the wait is short for each page and costs CPU. Skip 2.1.1. The cause is in 2.2, 2.3 or 2.4.
@@ -113,7 +113,7 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 - Counter: ESXi Memory State, owned by the VMkernel, and the free memory of the host.
 - Flat counter: High or Clear means that the host is not the cause now.
 - Wait or cause: a cause, in the VMkernel.
-- Finding (sourced, high): the step never reads the state. It reads what other VMs hold, which can be days old.
+- Finding (sourced, high): the step never reads the state. It reads what other VMs hold, which can be days old. Evidence: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md), step 2.4; [`vsphere/technology/memory/metrics/virtual-motherboard/ballooned`](../../ai-knowledge/vsphere/technology/memory/metrics/virtual-motherboard/ballooned.md), section Meaning.
 - Finding (judgement, high): "swap out and no swap in: the pressure is in the past" is reversed. A swap-out rate above 0 is reclamation now. Swapped memory with no rate is the past.
 - Finding (judgement, high): the step contradicts the ESXi flow. It opens that flow when other VMs hold reclaimed memory, and that flow stops when the state is High or Clear.
 - Finding (sourced, high): "does not always count" contradicts step 1.1, which says that Latency does not count NVMe fetches. Step 1.1 is right. Evidence: [`vsphere/technology/memory/metrics/virtual-motherboard/latency`](../../ai-knowledge/vsphere/technology/memory/metrics/virtual-motherboard/latency.md).
@@ -126,7 +126,7 @@ Flow: [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/te
 - Counter: Swapped or Compressed above 0 with Ballooned 0. In esxtop, `MCTL?` shows Y or N, and `MCTLSZ` against `MCTLMAX` shows a balloon at its ceiling.
 - Flat counter: with nothing swapped or compressed, the driver has no effect on this problem. Leave the finding to the health check.
 - Wait or cause: it makes a wait worse. The cause of the reclamation is a limit or host pressure.
-- Finding (sourced, high): "the missing driver is the cause" overstates. It explains swap in place of balloon. Steps 2.2 and 2.4 explain why ESXi reclaims.
+- Finding (sourced, high): "the missing driver is the cause" overstates. It explains swap in place of balloon. Steps 2.2 and 2.4 explain why ESXi reclaims. Evidence: [`vsphere/technology/memory/concepts/swap-and-compression`](../../ai-knowledge/vsphere/technology/memory/concepts/swap-and-compression.md), section Swap instead of ballooning.
 - Finding (sourced, high): "VMware Tools installs the driver" holds for Windows. On Linux the driver is the kernel module `vmw_balloon`. Evidence: [313773](https://knowledge.broadcom.com/external/article/313773) by search summary, [kernel source](https://github.com/torvalds/linux/blob/master/drivers/misc/vmw_balloon.c) read.
 - Finding (sourced, high): four more states exist: deactivated, not running (the guest boots), too slow for the demand, and at its maximum size. Evidence: [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), p. 1873.
 - Proposed change, as step text:

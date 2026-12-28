@@ -27,7 +27,7 @@ Flow: [`vsphere/technology/memory/esxi-memory-slow`](../../ai-knowledge/vsphere/
 - Wait or cause: a cause.
 - Finding (sourced, high): "If VMs are ballooned in this state, a limit is the cause" names one of three cases. The other two are pages reclaimed in the past and NVMe fetches. Evidence: [`vsphere/technology/memory/concepts/swap-and-compression`](../../ai-knowledge/vsphere/technology/memory/concepts/swap-and-compression.md), section Swap out vs swap in; [`vsphere/technology/memory/concepts/memory-tiering`](../../ai-knowledge/vsphere/technology/memory/concepts/memory-tiering.md), section Touching a page on NVMe.
 - Finding (judgement, high): the step stops with a cause (a limit) and no next flow.
-- Finding (sourced, medium): the state is a level 2 counter, so vCenter does not keep it at the default level. The present state says little on yesterday's slow period.
+- Finding (sourced, medium): the state is a level 2 counter, so vCenter does not keep it at the default level. The present state says little on yesterday's slow period. Evidence: [memory counters](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/memory_counters.html).
 - Proposed change: use the table in [README.md](README.md), section Common reading of the host state. Keep the bullets on Soft, Hard and Low.
 - Hand-off: High or Clear with a limit → [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md) for one VM, or [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md) when the VMs share a pool. High or Clear with NVMe wait → step 2.3.
 

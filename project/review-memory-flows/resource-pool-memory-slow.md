@@ -15,7 +15,7 @@ Flow: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge
 - Flat counter: VMs of the pool with no wait and no guest page-in clear the pool.
 - Wait or cause: it reads the wait and sorts the causes.
 - Finding (judgement, high): balloon alone is read as a problem of the pool. The signal is guest page-in, as in step 1.2 of [VM Memory slow](vm-memory-slow.md).
-- Finding (sourced, high): VM Memory Latency is compared alone with the row Memory Wait, which contains NVMe wait.
+- Finding (sourced, high): VM Memory Latency is compared alone with the row Memory Wait, which contains NVMe wait. Evidence: [thresholds-performance.yaml](../../ai-knowledge/catalog/thresholds-performance.yaml).
 - Finding (judgement, high): two cases have no next step: other pools wait too while the state is High or Clear, and only one VM of the pool waits.
 - Proposed change: use the table in [README.md](README.md), section Common reading of the host state, for every host. Add the balloon reading with the guest counter.
 - Hand-off: one VM → [`vsphere/technology/memory/vm-memory-slow`](../../ai-knowledge/vsphere/technology/memory/vm-memory-slow.md). Other pools wait and the state is High or Clear → look for a limit on a parent that the pools share, then NVMe wait with [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](../../ai-knowledge/vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host.md).

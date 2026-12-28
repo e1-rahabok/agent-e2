@@ -65,7 +65,7 @@ Flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../ai-knowled
 
 ### 3.6 Expandable reservation
 - Verdict: remove, with step 2.6 of the memory flow. Step 3.5 of the health check covers it: [`vsphere/object-types/resource-pool/resource-pool-performance-health-check`](../../ai-knowledge/vsphere/object-types/resource-pool/resource-pool-performance-health-check.md).
-- Finding (sourced, high): it refuses a power-on and slows no running VM.
+- Finding (sourced, high): it refuses a power-on and slows no running VM. Evidence: [`vsphere/technology/memory/resource-pool-memory-slow`](../../ai-knowledge/vsphere/technology/memory/resource-pool-memory-slow.md), step 2.6.
 - The step also covers CPU, where the same mechanism holds: admission control acts at power-on.
 
 ## VM folder is slow

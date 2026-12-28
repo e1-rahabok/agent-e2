@@ -15,7 +15,7 @@ Decision tree: [`vsphere/technology/memory/decision-tree/is-overcommit-affecting
 - Counter: VM Memory Ballooned, KB.
 - Flat counter: 0 means no balloon now. It does not exclude compression and swap.
 - Wait or cause: a cause.
-- Finding (sourced, high): the arrow "no ballooning → Not affected" contradicts the note in the vendor text that the indicator needs a working driver.
+- Finding (sourced, high): the arrow "no ballooning → Not affected" contradicts the note in the vendor text that the indicator needs a working driver. Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 34, step a.
 - Proposed change: remove the exit. Do steps a, c and d in every case.
 
 ### b Consumed against Active
@@ -25,7 +25,8 @@ Decision tree: [`vsphere/technology/memory/decision-tree/is-overcommit-affecting
 - Flat counter: no conclusion is given for Consumed near Active.
 - Wait or cause: neither.
 - Finding (judgement, high): the reading is almost always true, so it tells an affected VM from a healthy one in few cases.
-- Finding (sourced, medium): the vendor text keeps the step and says "suggests". Its conclusion fails for a VM that swaps in, where Consumed can still be above Active.
+- Finding (sourced, high): the vendor text keeps the step and says "suggests". Evidence: [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), p. 34, step b.
+- Finding (judgement, medium): the conclusion of the vendor text fails for a VM that swaps in, where Consumed can still be above Active.
 - Proposed change: replace it with ESXi Memory State, which tells overcommit from a limit. The table is in [README.md](README.md), section Common reading of the host state.
 
 ### c Host swap and compression
