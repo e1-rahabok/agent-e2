@@ -42,7 +42,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - For the ballooned VMs, read the guest page-in, as in step 2 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). A balloon with no page-in costs nothing now.
    - Compare the VMs with the VMs of other pools on the same hosts.
    - Read ESXi Memory State of those hosts in the slow period. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md) and [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section Reading the state of a slow period.
-   - If only the VMs of this pool wait or page under a balloon, and the state is High or Clear, → phase 2.
+   - If only the VMs of this pool wait or page under a balloon, → phase 2, in any host state.
    - If only one VM of the pool waits, open the flow [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
    - If VMs have swapped memory and do not wait, the pressure is in the past. The guest did not ask for those pages since.
    - If other pools on the same hosts also wait, and the state is Soft or worse, the host is the cause → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md).

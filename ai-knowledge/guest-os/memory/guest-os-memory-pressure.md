@@ -42,7 +42,7 @@ flowchart TD
 4. Application (Guest OS).
    - Read the memory of each process over time. A leak is one process that grows steadily, also at constant load, while the balloon does not grow: the pages of the balloon driver count as In Use too. Action: restart the process, which helps until it grows again, and ask the application owner for the fix.
    - An application that reserves a contiguous block up front (a Java heap, a database) counts all of it as used ([`vsphere/technology/memory/concepts/guest-os-vs-vm-memory`](../../vsphere/technology/memory/concepts/guest-os-vs-vm-memory.md), section Example: VM more accurate; database: [`guest-os/memory/sql-server-memory`](sql-server-memory.md)).
-   - Without a finding, size the guest ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)). Adding memory to a VM with memory hot-add turns off its virtual NUMA layout, and on a host under pressure the host then reclaims more.
+   - Without a finding, size the guest ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)). While memory hot-add is enabled on a VM, its virtual NUMA layout is off. On a host under pressure, the host reclaims more from a larger VM.
 
 ## Metadata
 ```yaml

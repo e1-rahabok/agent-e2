@@ -33,7 +33,7 @@ flowchart TD
   S12 -->|all green, Windows VM| TW(["Next object: Windows is slow"])
   S12 -->|all green, Linux VM| TL(["Next object: Linux is slow"])
   S12 -->|Other Wait above its limit| Wait
-  S12 -->|Ready, Co-stop or Overlap not green| Cause
+  S12 -->|Ready, Co-stop or Overlap not green, or wide VM| Cause
   S21 -->|VM in a pool| TP(["Next object: Resource pool CPU slow"])
   S22 -->|busy: why the host is busy| TE
   S22 -->|busy: what this VM gets| S221["2.2.1 Share"]
@@ -70,9 +70,9 @@ Two types of problems. Do both.
 
 - Read the 20-second peaks of VM CPU Ready, VM CPU Co-stop and VM CPU Overlap. Compare them with the rows CPU Ready, CPU Co-Stop and CPU Overlap of VM Performance (%) in `catalog/thresholds-performance` (group VM contention, kb [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md)).
 - Read the 20-second peak of VM CPU Other Wait (VCF Operations: Peak Other Wait within collection cycle). Compare it with the row flow-vm-cpu-other-wait in `catalog/thresholds-performance`. VM Performance (%) has no row for it.
-- If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level. End this flow. For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
+- If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level. End this flow, except for a wide VM (next bullet). For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
 - If Ready, Co-stop or Overlap is not green, it does not matter which one. → phase 2.
-- For a VM with more vCPUs or more memory than one NUMA node, do the step VM size and NUMA also when all three are green. Remote memory raises none of them.
+- A wide VM has more vCPUs or more memory than one NUMA node. When Ready, Co-stop and Overlap are green, a wide VM still needs the VM size and NUMA check, because remote memory raises none of them: → phase 2, step VM size and NUMA only. If that step finds no cause and phase 3 does not apply, open the Windows or Linux flow.
 - If Other Wait is above its row, → phase 3. It tells a blocked VM from an idle VM, and then looks for the cause. If step 3.1.1 finds that the VM is idle, read Other Wait as clear in this step.
 - If Other Wait is above its row and one of the other three is not green, do phase 2 and phase 3.
 - Other Wait is the time when a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. It shows no correlation with Ready or Co-stop: a VM can be blocked while the other three are green. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
@@ -80,7 +80,7 @@ Two types of problems. Do both.
 
 ### 2. Cause
 
-Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. More than one cause can be true at the same time, so do all the steps.
+Do this phase only when Contention shows that Ready, Co-stop or Overlap is not green. For a wide VM with all three green, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
 
 2.1 Limit (VirtualMachine).
 
