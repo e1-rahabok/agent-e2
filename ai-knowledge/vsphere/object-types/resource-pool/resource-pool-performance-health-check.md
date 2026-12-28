@@ -100,7 +100,7 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 
 3.5 Expandable reservation (ResourcePool).
    - Read the reservation type of the pool and of its siblings: Expandable or Fixed.
-   - If a sibling is expandable and this pool must be protected, it is a finding. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Cluster-wide pool settings.
+   - If a sibling is expandable and this pool must be protected, it is a finding. One expandable child can take all the spare reservation of its parent. With none left, a VM cannot power on. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Cluster-wide pool settings.
 
 3.6 Pool structure (ResourcePool).
    - Look for VMs at the same level as a pool, for nested pools, and for a pool that is used as a folder.

@@ -26,7 +26,7 @@
 - Ballooned above 0 means host pressure or a limit on the VM or on a pool above it ([`vsphere/technology/memory/concepts/ballooning`](ballooning.md), section Trigger and requirement).
 - Compressed pages stay in DIMM, at a smaller size.
 - Swapped and Compressed share one input, the Swap Target: ESXi compresses a page it would otherwise swap.
-- Host cache and memory tiering add layers below DRAM; memory tiering adds a performance risk ([`vsphere/technology/memory/concepts/memory-tiering`](memory-tiering.md)).
+- Host cache (deprecated from vSphere 9.0) and memory tiering add layers below DRAM; memory tiering adds a performance risk ([`vsphere/technology/memory/concepts/memory-tiering`](memory-tiering.md)).
 - VM overhead is small against the VM's memory; ESXi Memory Utilization includes it.
 
 ## VCF Operations metrics (ESXi)

@@ -32,6 +32,7 @@
 ![Worst VM memory contention per VM across 2,441 VMs](../../images/vm-memory-contention-worst-value-distribution-across-vms.png)
 
 ## Misconceptions
+- "Remote NUMA memory raises VM Memory Latency" → a remote access causes no page fault, so the counter stays flat.
 - "Balloon is in Memory Latency" → it excludes the balloon.
 - "Memory Latency 5% means 5 ns" → it is a percentage of time, not a duration.
 - "Memory Latency is the share of memory space that is slow to read" → it is a share of time a vCPU waits on page faults.
