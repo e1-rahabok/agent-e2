@@ -52,6 +52,15 @@ Each entry:
 
 ## Future release
 
+### Q-E2-277 · Performance > Memory · The guest page-in that a ballooned VM can bear
+
+- Files: [VM Memory slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md), step 1.2; [review of the flow](review-memory-flows/vm-memory-slow.md).
+- Now: no limit for guest page-in. Microsoft and the Linux kernel documents give none that holds for every VM. The row `Guest Page-Out Rate` in [thresholds-performance.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-performance.yaml) covers page-out only.
+- Question: from which page-in rate, in pages per second, does a ballooned VM feel slow in the field?
+- Options: no fixed value, and the flow compares the VM with its own rate before the balloon grew; or one value, which is easier to alert on and also flags VMs that read many files.
+- Recommended: no fixed value. The review proposes the flow text in this form, so the work goes on without an answer.
+- Answer:
+
 ### Q-E2-276 · Health check · The tasks, events and log lines that matter for performance
 
 - Files: [VM performance health check](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-performance-health-check.md), steps 4.1 to 4.3, and the same steps of the other nine objects, listed in [health-check.md](../ai-knowledge/sp5-framework/concepts/health-check.md).
