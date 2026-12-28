@@ -41,7 +41,7 @@ One file for each flow, written with the [flow review method](../knowledge-rules
 3. The host state High or Clear ends the search. Three causes exist in that state: a limit, pages reclaimed in the past, and fetches from NVMe. Today some of these cases reach no next flow.
 4. Amounts are read as if they were happening now. Ballooned, Compressed and Swapped are what is held. The rates and the targets show the present.
 5. A slow component is listed as a cause of memory wait, although it raises no memory wait counter: remote memory across NUMA nodes, DIMM population, a failing DIMM.
-6. Host cache is recommended. It is deprecated from vSphere 9.0, and memory tiering replaces it.
+6. Host cache is recommended. It is deprecated from vSphere 9.0 (sourced), and memory tiering replaces it (judgement, high).
 7. The metadata of the four Level 3 flows lists [`vsphere/architecture/log-files`](../../ai-knowledge/vsphere/architecture/log-files.md) in `internal_derive`, and the sections Log lines and Known bug search terms in `source.path`. No step uses them, because a Level 3 flow has no log step and no bug step.
 
 ## Common reading of the host state
@@ -67,7 +67,7 @@ Use one table in every flow that reads ESXi Memory State, so that the flows cann
 
 ## Vendor documents used
 - The [source note on the balloon driver](../sources/vmware_tools_and_linux_memory_balloon_driver_vmw_balloon_technical_architecture.md). The section below lists what it adds and what to correct in it.
-- [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), PDF built 2026-11-02.
+- [vSphere 9.1 documentation](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1.html), page numbers of the PDF built 2026-11-02, the copy in [`project/sources/`](../sources). A newer build of 2026-12-23 holds the same statements on every cited page, 13 to 23 pages later: p. 1371 is p. 1384 there.
 - [Performance Best Practices for vSphere 9.1](https://www.vmware.com/docs/vsphere-esxi-vcenter-server-9-1-performance-best-practices), revision 20260624.
 - [vSphere Web Services API 9.1, memory counters](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/memory_counters.html) and [host cache manager](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html).
 - Broadcom knowledge base articles, by search summary: [321931](https://knowledge.broadcom.com/external/article/321931), [313375](https://knowledge.broadcom.com/external/article/313375), [311579](https://knowledge.broadcom.com/external/article/311579), [313773](https://knowledge.broadcom.com/external/article/313773), [374743](https://knowledge.broadcom.com/external/article/374743), [340369](https://knowledge.broadcom.com/external/article/340369), [434881](https://knowledge.broadcom.com/external/article/434881), [398210](https://knowledge.broadcom.com/external/article/398210).
@@ -75,7 +75,7 @@ Use one table in every flow that reads ESXi Memory State, so that the flows cann
 
 ## Vendor statements that disagree
 - Balloon driver on Linux. Performance Best Practices (pp. 33 and 55) puts the driver in VMware Tools. Article 313773 and the kernel source put it in the Linux kernel. The kernel source wins, because it is the code that runs.
-- Host cache has been deprecated as of 9.0 with memory tiering as the replacement. The deprecation is sourced: the [API reference](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html) says "Deprecated. as of vSphere API 9.0 with no direct replacement" and adds "you may consider using Memory Tiering APIs". The replacement is judgement, high. Performance Best Practices (pp. 35-36) and the documentation (p. 1371) still describe host cache, because the manuals lag behind.
+- Host cache has been deprecated as of 9.0 with memory tiering as the replacement. The deprecation is sourced: the [API reference](https://developer.broadcom.com/xapis/vsphere-web-services-api/9.1/vim.host.CacheConfigurationManager.html) says "Deprecated. as of vSphere API 9.0 with no direct replacement" and adds "you may consider using Memory Tiering APIs". The replacement is judgement, high. The documentation (p. 1371) still describes the setup and says that the function "will be deprecated in the future vSphere releases". Performance Best Practices (pp. 35-36) still recommends it. The API reference wins. That the two manuals lag behind is judgement, high.
 - Host states. The API counter describes four threshold levels, and esxtop (p. 2156) lists high, soft, hard and low. The knowledge base has five, with Clear. The knowledge base wins: Clear changes the backing of new memory and reclaims nothing, so it reads the same as High in every flow.
 - Overcommit with tiering. The documentation (p. 1870) says not to use overcommit with tiering. The knowledge base reads this as no allocation beyond DRAM plus NVMe. The knowledge base wins, because tiering exists to allocate more than DRAM.
 
