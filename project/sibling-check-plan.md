@@ -1,6 +1,6 @@
 # Plan: "Am I alone?" in troubleshooting flows
 
-For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batch 1 is built; its tables below say what it changed.
+For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1 and 6 are built; their tables below say what they changed.
 
 ## Summary
 
@@ -146,7 +146,7 @@ What each result suggests:
 
 - The sentences on "this VM only" (step 2) and "one host only" (step 5) go to the new step.
 - Step 3 keeps "all the hosts". It compares the demand of the cluster with its capacity, and the chart draws no line from a VM to a cluster.
-- This flow is in the older numbered form too. The batch converts it first.
+- The batch converted this flow from the older numbered form first: phase 1 holds the cluster state, phase 2 the cause with the check as step 2.1, and phase 3 the VM itself.
 
 ## Counters that a parent's flow gains
 
