@@ -81,7 +81,7 @@ What each result suggests:
 - When one VM or a few wait, step 1.1 still opens VM CPU slow, before the check.
 - Overlap and Other Wait on several hosts point to the ESXi build or a driver. ESXi CPU slow compares these with the other hosts itself, so it does not open the cluster's flow for them.
 - Step 1.1 of Resource pool CPU slow reads the counters and compares the pools in one step. The comparison becomes the follow-up.
-- After step 3.2 of VM CPU slow goes, step 3.3 (Snapshots) becomes 3.2. Steps 3.1 and 3.1.1 keep their conditions; only a cited step number changes.
+- After step 3.2 of VM CPU slow goes, step 3.3 (Snapshots) becomes 3.2. Step 3.1 keeps its text, and only a cited step number changes. Step 3.1.1 checks the build at any Run (R-E2-080).
 - [test_other_wait.py](tools/test_other_wait.py) gets new assertions for the path from 1.2 through the check to phases 2 and 3. Each fault that it catches today still fails.
 
 ### Batch 2: memory
@@ -156,12 +156,11 @@ What each result suggests:
 | Cluster Storage slow | Kernel latency of each host | ESXi Storage slow | 3 |
 | ESXi Network slow | Transmit and receive drops of its VMs | VM Network slow | 4 |
 | VM folder slow | Guest OS Performance (%) and page-in of members | The Guest OS flows | 5 |
-| Resource pool Memory slow | Swap-in rate of its VMs | VM starved in a DRS cluster | 2 |
+| Resource pool Memory slow | Swap-in rate of its VMs | VM starved in a DRS cluster | 6 |
 
 - For Other Wait, ESXi CPU slow takes the facts of step 3.2 of VM CPU slow: the ESXi build and the driver versions, against the other hosts.
 - ESXi Network slow stops today when the physical adapters are clean. With drops on several VMs it goes on.
-- Until batch 2 adds the swap-in rate to Resource pool Memory slow, step 2.1 of VM starved in a DRS cluster reads swap-in on the VMs of the host only. The batch then lets that step read it on the pool too.
-- VM Memory slow starts its cause phase on Latency or balloon. Swap-in without Latency does not enter it from the DRS flow: batch 2 decides it.
+- VM Memory slow enters its phase 2 on a swap-in from the DRS flow too, and skips its own check then.
 - Guest OS Performance (%) holds the run queue. It does not hold page-in, so the VM folder flow reads page-in apart.
 
 ## Flows that ask through the flows they open
@@ -172,7 +171,6 @@ What each result suggests:
 | ESXi host slow | ESXi CPU, Memory, Storage and Network slow |
 | Resource pool slow | Resource pool CPU and Memory slow |
 
-- The line of step 3.1 of Resource pool slow on the other pools of the same hosts goes when batches 1 and 2 are merged.
 
 ## Flows with no step
 
