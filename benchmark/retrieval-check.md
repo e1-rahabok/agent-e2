@@ -16,7 +16,7 @@ Script: [benchmark/runner/retrieval_check.py](https://github.com/e1-rahabok/agen
 - Input: every benchmark question that lists `knowledge` ids, the files a correct answer depends on ([benchmark/README.md](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/README.md)).
 - For each question it builds Agent E2's reading set ([harness/reading_plan.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/reading_plan.py)) from the code-only reading of the question (no model call), on the same `## Prompt` text the model sees, options included:
   1. Search: the top 6 files (`--k`, default 6; the reading plan itself searches `search_k` files, set in `runner_config.yaml`).
-  2. Reading set: the tiers of [harness/AGENT.md](https://github.com/e1-rahabok/agent-e2/blob/main/harness/AGENT.md), section 4.2 (flow, named files, search, mechanism links, one search per claim, the rest), cut to the context budget (`context_tokens: 32000`). Settings: [benchmark/runner/runner_config.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/runner_config.yaml).
+  2. Reading set: the tiers of [harness/AGENT.md](https://github.com/e1-rahabok/agent-e2/blob/main/harness/AGENT.md), section 4.2 (flow, named files, search, mechanism links, one search per claim, the rest), cut to the context budget (`context_tokens: 33000`). Settings: [benchmark/runner/runner_config.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/runner/runner_config.yaml).
 - It never drops an unknown id: a needed file that no longer exists (moved, renamed) stops the check, because dropping it would raise recall falsely. Moved files go in [project/tools/moved_ids.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/project/tools/moved_ids.yaml).
 
 ```bash
@@ -81,7 +81,7 @@ AI_GATEWAY_API_KEY=... python3 benchmark/runner/retrieval_check.py --embeddings 
 - No, as a target. 100% is possible on paper and still not the aim:
   - The key is a human judgment: each question's `knowledge` list is what its writer thought necessary. Some lists name a file the answer does not strictly need; some miss one. 100% against an imperfect key is not 100% of what matters.
   - Overfitting: the last few percent are reached by tuning files and links to the visible questions. That raises this number without helping a real user's question. The held-out set ([benchmark/design.md](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/design.md), section 7.5) would expose it.
-  - The budget is finite: a question that needs 7 files competes for 32K tokens; cutting other context to fit it can hurt elsewhere.
+  - The budget is finite: a question that needs 7 files competes for 33K tokens; cutting other context to fit it can hurt elsewhere.
   - Real users phrase questions in ways no set covers; a perfect score here does not carry over.
 - Perfect is the right goal for one thing, and it is the gate: no question misses its main file (`knowledge_main`). A miss of a supporting file is tolerable; a miss of the main file is a defect to fix every time.
 - Watch the held-out set: when it scores clearly below the visible set, retrieval is being fitted, not improved.

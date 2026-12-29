@@ -222,7 +222,7 @@
 <text x="479" y="748" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">    at most 20</text>
 <text x="479" y="763" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">T6 Rest: hits 4-10, 2nd claim hit,</text>
 <text x="479" y="778" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">    related: 4 out + 4 back</text>
-<text x="479" y="793" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">Pack 32K in tier order: term notes,</text>
+<text x="479" y="793" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">Pack 33K in tier order: term notes,</text>
 <text x="479" y="808" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">catalog facts, then files whole</text>
 <text x="479" y="823" font-size="11.5" font-weight="normal" fill="#0d2a4d" text-anchor="start">or best sections, 400 tokens each</text>
 <rect x="755" y="562" width="200" height="184" rx="6" fill="#e4edfa" stroke="#1f5fae" stroke-width="1.4"/>
@@ -293,7 +293,7 @@
 <text x="284" y="946" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">premise, claims, missing</text>
 <rect x="470" y="865" width="260" height="64" rx="6" fill="#f2f2f2" stroke="#666666" stroke-width="1.4"/>
 <text x="479" y="883" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Reading set</text>
-<text x="479" y="901" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">text within 32K tokens</text>
+<text x="479" y="901" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">text within 33K tokens</text>
 <text x="479" y="916" font-size="11.5" font-weight="normal" fill="#222222" text-anchor="start">ids used, tier of each id</text>
 <rect x="755" y="865" width="200" height="64" rx="6" fill="#f2f2f2" stroke="#666666" stroke-width="1.4"/>
 <text x="764" y="883" font-size="13" font-weight="bold" fill="#222222" text-anchor="start">Computed (exact)</text>
@@ -426,7 +426,7 @@
 <text x="24" y="1290" font-size="13" font-weight="bold" fill="#333" text-anchor="start">Notes</text>
 <text x="24" y="1310" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement between samples comes from the reasoning, because every sample used the same search.</text>
 <text x="24" y="1327" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.</text>
-<text x="24" y="1344" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.</text>
+<text x="24" y="1344" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 33K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.</text>
 <text x="24" y="1361" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring the planning calculator into the answer is still open work, and wiring the flow executor is parked (R-E2-096).</text>
 <text x="24" y="1378" font-size="11.5" font-weight="normal" fill="#444" text-anchor="start">- Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.</text>
 </svg>

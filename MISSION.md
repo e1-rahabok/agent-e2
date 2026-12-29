@@ -93,7 +93,7 @@ These are the requirements for the shipped assistant. Findings from the author's
 - URLs and web search:
   - A page the user gives is evidence to check, not a source to follow. A small model tends to repeat text the user supplied, so the harness labels the page, and the answer states where the page agrees with the knowledge base, where it does not, and why. Level 300 errors in vendor KB articles and blogs are common. Correcting them is where Agent E2 beats a frontier model, which tends to agree with the page.
   - Web search runs only when the question needs current facts: a known bug or defect, a symptom after an upgrade, a version, build or patch level, a configuration maximum or default of a release, or a renamed product or feature. Known bugs are part of every configuration check (Q-E2-104), and the knowledge base is always behind on them. Other questions are answered from the knowledge base without search.
-  - Trim: a page or search result is chunked, and only the relevant parts (a few hundred to about 2,000 tokens) enter the context. They go after the knowledge-base files, so the 32K budget stays with the knowledge base.
+  - Trim: a page or search result is chunked, and only the relevant parts (a few hundred to about 2,000 tokens) enter the context. They go after the knowledge-base files, so the 33K budget stays with the knowledge base.
   - Without Internet access, Agent E2 says it cannot open the page, asks for the relevant paragraph, and answers from the knowledge base.
 
 ### Answer
