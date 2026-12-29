@@ -1,6 +1,6 @@
 # Proposal: place of the check Am I alone
 
-For the author. Not indexed. The reasons behind the new place rule of [R-E2-103](requirements/flow-structure.md) and the way the check judges "alone". The specification pull request that holds this file writes the rule; it changes no flow. Builds start with the CPU flows.
+For the author. Not indexed. The reasons behind the new place rule of [R-E2-103](requirements/flow-structure.md), the way the check judges "alone" and the place of its text (Question 5). The specification pull requests that hold this file write the rule; they change no flow. Builds start with the CPU flows.
 
 ## Findings of the review
 
@@ -175,8 +175,45 @@ Count across the 27 troubleshooting flows (17 have the check today):
 - Expected effect: small. A flow that is not read whole gives matching steps of its Checks section (R-E2-097). Moving the check into its own phase changes where the lines sit and adds a phase title that two flows already have, so no new vocabulary enters. The step text grows by the readings table.
 - Each batch runs the check before and after, and reports both. A drop below the floor stops that batch.
 
+## Question 5: where the reading text lives
+
+Finding: the CPU build (agent-e2 pull request 812) put the group test and the six readings into the "Am I alone?" step of each flow. The step grew by about 200 tokens in each of the four flows, and the retrieval check fell from 255 to 252 of 291 questions and from 1,001 to 997 of 1,044 needed files, below the floor of 255 and 1,001. The reading set of the CPU questions is full: 31,800 to 32,000 of 32,000 tokens, so what one file adds pushes the last file of the last tier out. The questions lost were 0260, 0261 (Guest OS CPU queue high), 0377 (VM CPU slow and ESXi CPU slow) and 0438 (Resource pool CPU slow). The same text would be copied 13 more times in the other batches, and a question that reads two flows (0377, 0438) would carry it twice.
+
+Options:
+- **A. Keep the text in every flow and shorten it.** For: no new file, no change to the reading plan. Against: the text is the same in 17 flows and goes stale in some of them; the saving is small, because the test needs about 400 tokens, and none of it can be cut without cutting the rule.
+- **B. One shared file, linked from each step (recommended).** The file [`sp5-framework/performance/am-i-alone`](../ai-knowledge/sp5-framework/performance/am-i-alone.md) holds the test and the six readings. Each step keeps what differs in its object and links the file. The reading plan gives the file after the first flow whose step it reads. For: the text is written once, a question that reads several flows pays for it once, and the 13 later flows start with the short form. Against: a question that reads one flow pays about the same as with A, and the plan needs one new rule.
+- **C. Put the test in the parent flows only.** For: no new file. Against: a child flow no longer says how to read the siblings, and a flow read by its steps loses the rule.
+
+The shared file must be read whenever a step is read, or the step has no test. A link is not enough: the plan follows links only from some tiers (the mechanism tier from the flow, the named files and the top two hits; the related tier from the top hits, the named files and the claims) and within a count for each file, so a flow that the plan reached another way does not bring a file that it links. So the plan gives the file as the companion of the step (R-E2-103). The file is kept out of search and out of the related tier, because its words (group, siblings, share, setting) are common and a new file with them can take a place of the top hits that a file the question needs holds today.
+
+What each consumer loses or gains:
+- the model: reads the test once, in the same words, in every flow; loses nothing, as long as the plan gives the file; a flow read alone (such as in a link from an answer) shows its step without the test, and the step says where it is
+- the author as reviewer: reads one file for the test and the flow's step for what is specific; the requirement stays the master and QA compares the two
+- the code: `reading_plan.py` gains the companion rule, and `rules_check.py` gains the checks of T-E2-103f
+- isvara.io: the file is a page of the knowledge base like any other, and the export carries it
+
+Measure, on a scratch build of the four CPU flows with the file (not committed; the build is the builder's):
+
+| Build | Questions complete (floor 255) | Needed files found (floor 1,001) |
+|---|---|---|
+| main | 255 | 1,001 |
+| main with the file only | 255 | 1,001 |
+| pull request 812 (text in each flow) | 252 | 997 |
+| scratch, file of 651 tokens, steps cut | 255 | 1,000 |
+| scratch, file of 512 tokens | 254 | 999 |
+| scratch, file of 429 tokens | 254 | 999 |
+
+Reading of the table: the shared form recovers questions 0260 and 0438 at once and brings the result next to the floor. It does not reach it by itself: the order of the files in the last tier changed with the wording of the flows, and question 0377 (needs ESXi host utilization and VM CPU ready, which sit at the end of the more tier) and question 0261 move in and out with it. So the builder must tune the wording of the steps against the check, and the requirement keeps the floor as the gate. The floor is not lowered, and no knowledge is cut: the steps keep every counter, hand-off and setting of the merged flows.
+
+Order of the work after this pull request:
+1. This pull request: R-E2-103, flow-standard.md rule 8, the template, `rules_check.py` with its values and test, the file itself, and this section. No flow changes. No harness code: the companion rule is the builder's.
+2. Builder: the companion rule in `reading_plan.py` with T-E2-103g, then the CPU build rebased on it: the four flows with the short step, removed from `sibling_text_pending`.
+3. QA runs T-E2-103c to T-E2-103h.
+4. The other 13 flows move in their batches, each with the short step.
+
 ## Recommendation
 
 - Accept B for the Level 3 flows, the lead-in rule of Question 2, and the group test and six readings of Question 3.
 - Answer Q-E2-279: the source of the background rate. The recommendation is the history of the same row, with the level fallback.
 - Build the CPU batch first, as in the order above.
+- Write the group test and the six readings once, in the shared file of Question 5, and keep the step of each flow to what differs.
