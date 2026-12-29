@@ -89,9 +89,9 @@ The proposal takes three tests from them. A group needs all three:
 2. **Concentration.** The affected siblings sit under one parent or one sub-parent, or share one setting, more than the unaffected ones do. Fifty affected VMs spread evenly over all hosts are no group of the host. Forty on one host of 60 VMs are.
 3. **Same time.** They start within the same window of the slow period.
 
-Most siblings is tested first, on the levels of the row alone: more than half of the siblings that count are above the first level. It needs no history, and it is the costliest case to miss, so no spread test can hide it. Where the background is unknown, the fallback places the siblings on the levels of the row and takes two or more siblings at a level above that of most others as an excess. The deviation from the median is not used: it is 0 when most siblings sit at one level.
+In a set of more than five, most siblings is tested first, on the levels of the row alone: more than half of the siblings that count are above the first level. It needs no history, and it is the costliest case to miss, so no spread test can hide it. Where the background is unknown, the fallback places the siblings on the levels of the row and takes two or more siblings at a level above that of most others as an excess. The deviation from the median is not used: it is 0 when most siblings sit at one level. In a large set the concentration test carries the group: two or more affected siblings among hundreds are a group only when they sit under one sub-parent or share one setting more than the others do.
 
-Small sets (up to 5 non-idle siblings) give a weak reading, and the flow says that the sample is small. With a shared parent, the parent's flow opens and the own Cause phase runs too: a wrong reading costs one flow, and a missed shared cause costs hours. With a shared setting and no shared parent, the reading is the group with a shared setting, and the parent's flow stays closed.
+Small sets (up to 5 non-idle siblings) give a weak reading whatever share is affected, so this rule wins over "most siblings" (3 of 5 is a weak group), and the flow says that the sample is small. With a shared parent, the parent's flow opens and the own Cause phase runs too: a wrong reading costs one flow, and a missed shared cause costs hours. With a shared setting and no shared parent, the reading is the group with a shared setting, and the parent's flow stays closed.
 
 Readings and what each leads to:
 
@@ -105,7 +105,7 @@ Readings and what each leads to:
   - Hand-off: that parent's flow. Own Cause phase: runs when the parent's flow finds no cause, or a cause that does not explain this object's level.
 - **Group with a shared setting:** a group by the test that differs from the rest in a setting.
   - Hand-off: none. Own Cause phase: runs, and the Cause step that reads the setting also reads it on the affected siblings.
-- **Most siblings:** more than half of the siblings that count are above the first level.
+- **Most siblings:** in a set of more than five, more than half of the siblings that count are above the first level.
   - Hand-off: the shared parent's flow. Own Cause phase: runs only when the parent's flow finds no cause.
 
 Changes against today:
