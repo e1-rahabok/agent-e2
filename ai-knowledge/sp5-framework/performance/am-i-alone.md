@@ -17,7 +17,7 @@
 - Alone: no hand-off. The own cause runs.
 - Weak group (a small set with excess and a shared parent) and outlier in a group (this object is clearly worse): the parent's flow opens, and the own cause runs too.
 - Group with a shared parent: the parent's flow opens. The own cause runs when that flow finds no cause, or one that does not explain this object.
-- Group with a shared setting and no shared parent: no hand-off. The own cause runs, and the cause step that reads the setting reads it on the affected siblings too.
+- Group with a shared setting and no shared parent, also in a small set: no hand-off. The own cause runs, and the cause step that reads the setting reads it on the affected siblings too.
 - Most siblings: the parent's flow opens. The own cause runs only when that flow finds no cause.
 - If the parent's flow opened this flow, use its result and do not open it again. Alone does not clear the parent: its limit, shares or placement rule can hit one child.
 

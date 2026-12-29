@@ -1192,7 +1192,7 @@ def sibling_step_problems(flow_id, steps_text, phases, flows, follow_up_ok=True,
 
 
 def sibling_file_problems(doc):
-    """R-E2-103, T-E2-103d: what is wrong with the shared reading of the check. doc: (front matter, body) of SIBLING_FILE, or None when it is missing."""
+    """R-E2-103, T-E2-103f: what is wrong with the shared reading of the check. doc: (front matter, body) of SIBLING_FILE, or None when it is missing."""
     if doc is None:
         return [f'the shared reading `{SIBLING_FILE}` of the check "Am I alone?" is missing (R-E2-103)']
     body = doc[1].split('\n## Metadata')[0]
