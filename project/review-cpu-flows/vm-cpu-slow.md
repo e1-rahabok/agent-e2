@@ -143,7 +143,7 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Finding (judgement, high): the step compares a peak with averages. The row of step 1.2 is a 20-second peak, and this step reads 5 minutes. A short block can be real and disappear in the average.
 - Finding (judgement, medium): "the wait is real" at a Run that is not low fails on an affected build. A VM that runs half of the time halts in the other half, and the same fault applies to that half.
 - Proposed change: read Run alone for "low". Send both results to step 3.1.1. A low Run on an affected build stays the only case that reads as clear.
-- Requirement: R-E2-080 and R-E2-090 in [flow-structure.md](../requirements/flow-structure.md) ask for the build check only at a low Run. The architect changes them first. Until then, the builder changes only the text on the sum.
+- Requirement: R-E2-080 and R-E2-090 in [flow-structure.md](../requirements/flow-structure.md) asked for the build check only at a low Run. The architect has changed them: the build is checked at any Run, with an outcome for an affected build and a Run that is not low. The builder applies the proposed change.
 
 ### 3.1.1 ESXi build
 - Verdict: change.

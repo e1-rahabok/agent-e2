@@ -101,9 +101,6 @@ sibling_pending:
   - guest-os/system/troubleshooting/ms-windows-slow
   - vsphere/object-types/distributed-port-group/port-group-slow
   - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
-  - vsphere/technology/memory/esxi-memory-slow
-  - vsphere/technology/memory/resource-pool-memory-slow
-  - vsphere/technology/memory/vm-memory-slow
   - vsphere/technology/network/esxi-network-slow
   - vsphere/technology/network/vm-network-slow
 
