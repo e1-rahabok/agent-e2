@@ -156,9 +156,12 @@ What each result suggests:
 | Cluster Storage slow | Kernel latency of each host | ESXi Storage slow | 3 |
 | ESXi Network slow | Transmit and receive drops of its VMs | VM Network slow | 4 |
 | VM folder slow | Guest OS Performance (%) and page-in of members | The Guest OS flows | 5 |
+| Resource pool Memory slow | Swap-in rate of its VMs | VM starved in a DRS cluster | 2 |
 
 - For Other Wait, ESXi CPU slow takes the facts of step 3.2 of VM CPU slow: the ESXi build and the driver versions, against the other hosts.
 - ESXi Network slow stops today when the physical adapters are clean. With drops on several VMs it goes on.
+- Until batch 2 adds the swap-in rate to Resource pool Memory slow, step 2.1 of VM starved in a DRS cluster reads swap-in on the VMs of the host only. The batch then lets that step read it on the pool too.
+- VM Memory slow starts its cause phase on Latency or balloon. Swap-in without Latency does not enter it from the DRS flow: batch 2 decides it.
 - Guest OS Performance (%) holds the run queue. It does not hold page-in, so the VM folder flow reads page-in apart.
 
 ## Flows that ask through the flows they open
