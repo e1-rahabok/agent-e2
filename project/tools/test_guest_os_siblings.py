@@ -22,7 +22,7 @@ def read(flow_id):
 
 
 def ask_step(text):
-    found = re.search(r'^(\d+\.\d+\.\d+) Am I alone\? \(Guest OS\)\.\n(.*?)(?=^\d+\.\d+ |^### |^## )', text, re.M | re.S)
+    found = re.search(r'^(\d+\.\d+(?:\.\d+)?) Am I alone\? \(Guest OS\)\.\n(.*?)(?=^\d+\.\d+ |^### |^## )', text, re.M | re.S)
     return (found.group(1), found.group(2)) if found else (None, '')
 
 
@@ -31,7 +31,7 @@ def problems(flow_id, text, counter):
     number, body = ask_step(text)
     if not number:
         return ['no step "Am I alone? (Guest OS)."']
-    if len(re.findall(r'^\d+\.\d+\.\d+ Am I alone\?', text, re.M)) != 1:
+    if len(re.findall(r'^\d+\.\d+(?:\.\d+)? Am I alone\?', text, re.M)) != 1:
         out.append('the step is not asked once')
     if f'→ [`{FOLDER}`]' not in body:
         out.append('the step does not open VM folder slow')

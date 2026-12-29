@@ -99,12 +99,9 @@ sibling_pending: []
 # of its own and removes the ids here; Windows slow and Linux slow stay for good, because they start from a complaint. The rules check fails a
 # listed flow whose check is in a phase of its own.
 sibling_follow_up:
-  - guest-os/cpu/guest-os-cpu-queue-high
   - guest-os/memory/guest-os-memory-pressure
   - guest-os/system/troubleshooting/linux-os-slow
   - guest-os/system/troubleshooting/ms-windows-slow
-  - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
-  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   - vsphere/technology/memory/esxi-memory-slow
   - vsphere/technology/memory/resource-pool-memory-slow
   - vsphere/technology/network/esxi-network-slow

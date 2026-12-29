@@ -2,7 +2,7 @@
 
 ## Symptom
 - Many VMs of one cluster wait for CPU: the Worst or 90th Percentile VM CPU Ready or Co-Stop rows of Cluster Performance (%) are yellow or worse.
-- Started from step 2.1 or step 3.1 of [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) (other hosts are affected too, or the host is busy or busier than its peers), or from step 1.1.1 or step 2.2 of [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md).
+- Started from step 2.1 or step 3.1 of [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md) (other hosts are affected too, or the host is busy or busier than its peers), or from step 2.1 or step 3.2 of [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md).
 - A cluster is a set of ESXi hosts and is not performing when its VMs face CPU contention, the same definition as a host ([`vsphere/architecture/provider-consumer`](../../../architecture/provider-consumer.md), section ESXi and cluster performing). The flow reads that first, then looks for why. The native cluster counters average over hosts and VMs, so one suffering VM or one hot host is hidden; the worst VM and the 90th percentile rows of Cluster Performance (%) are not averaged ([`vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention`](../../../object-types/cluster/concepts/cluster-utilization-vs-contention.md)). The cluster is the lowest layer of this drill down: no flow of a lower layer follows it.
 
 - Past slow period: vCenter level 1 keeps only Ready; read VCF Operations.
@@ -96,7 +96,7 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
    - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the threads of its host divided by the threads per core (2 with Hyper-Threading). See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.
    - Count the monster VMs.
    - Read the CPU Co-stop and Ready of each large VM. If they are green, the ratio is only a risk.
-   - If a large VM waits, open the flow [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 2.3. If it is large and little used, open the tree [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off and the consent of its owner.
+   - If a large VM waits, open the flow [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 3.3. If it is large and little used, open the tree [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off and the consent of its owner.
    - A monster VM causes contention even when the utilization is low. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
