@@ -23,7 +23,7 @@ flowchart TD
    - 90th percentile not green → no headroom until [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../troubleshooting/esxi-cpu-slow.md) has found the cause.
    - Only one VM not green → open its flow, and go on. → step 2.
 2. Core Utilization (%), a primary counter ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)). Read it in the busy hours. An average below 100% is true for nearly every host, so it is no test by itself. → step 3.
-3. Thread Utilization (%), the other primary counter. Two worked hosts, one busy and one lightly loaded: [`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md). For the state now, use the table of step 2.2 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../troubleshooting/vm-cpu-slow.md). → step 4.
+3. Thread Utilization (%), the other primary counter. Two worked hosts, one busy and one lightly loaded: [`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md). For the state now, use the table of step 3.2 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../troubleshooting/vm-cpu-slow.md). → step 4.
 4. Usage (MHz), only for a VM that comes from a host with another clock: it gives the size of its demand in MHz. → step 5.
 5. Free threads of each NUMA node. Compare the largest free node with the vCPUs of the new VM. One full node beside free nodes means that the new VM fits only on a free node ([`vsphere/technology/cpu/metrics/host/imbalance`](../metrics/host/imbalance.md)).
 

@@ -65,7 +65,7 @@ Each entry:
 
 ### Q-E2-278 · Performance > CPU · The host utilization at which VMs wait for a thread
 
-- Files: [VM CPU slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), step 2.2; [ESXi CPU slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md), step 3.1; [review of the CPU flows](review-cpu-flows/README.md), section Common reading of a busy host.
+- Files: [VM CPU slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md), step 3.2; [ESXi CPU slow](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md), step 3.1; [review of the CPU flows](review-cpu-flows/README.md), section Common reading of a busy host.
 - Now: the CPU flows call a host busy from 75% ESXi CPU Thread Utilization. The capacity catalog keeps a host at 80 to 90% Thread Utilization. No vendor document gives a limit.
 - Question: from which ESXi CPU Thread Utilization do VMs on a host without limits or affinity start to show Ready in the field?
 - Options: 75% in every CPU flow, which warns early and calls a host at its capacity target busy; or 80%, which agrees with the capacity target and finds a busy host later.

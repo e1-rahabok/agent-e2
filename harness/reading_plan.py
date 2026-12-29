@@ -315,6 +315,7 @@ def plan(retriever, question, cfg, case=None):
     return tiers, matched, hits
 
 
+SHARED_READING = 'sp5-framework/performance/am-i-alone'   # the reading of "Am I alone?", written once (R-E2-103): a companion, never found by search
 ORDER = ('flow', 'named', 'search', 'mechanism', 'claims', 'search_rest', 'more')
 WHOLE = ('flow', 'named', 'search')  # read in full (named: the first plan_named_whole); the rest give their best sections
 
@@ -436,6 +437,8 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
         tiers = {**tiers, 'flow': [first_file] + [i for i in tiers.get('flow', []) if i != first_file]}
         for t in ORDER[1:]:
             tiers[t] = [i for i in tiers.get(t, []) if i != first_file]
+    if first_file != SHARED_READING:
+        tiers = {**tiers, **{t: [i for i in tiers.get(t, []) if i != SHARED_READING] for t in ORDER}}   # only a step of a flow brings it
     ids, whole = [], set()
     named_whole = cfg.get('plan_named_whole')   # named files read whole; the others give their best sections. None: all
     for t in ORDER:
@@ -473,6 +476,16 @@ def reading_set(retriever, question, cfg, budget=None, case=None, first_file=Non
         parts.append(block)
         used.append(i)
         budget -= _tok(block) + 1   # one token for the blank line that joins the blocks
+        if SHARED_READING in block and SHARED_READING in retriever.docs and SHARED_READING not in used and i != SHARED_READING:
+            # a step "Am I alone?" is in this block: the shared reading follows it, whole, once, and counts against the budget (R-E2-103)
+            shared = retriever.docs[SHARED_READING]
+            block = f'### {shared.title}\nid: {shared.id} | status: {shared.status}\n{shared.body}'
+            if _tok(block) > budget:
+                block = block[:budget * 4]
+            parts.append(block)
+            used.append(SHARED_READING)
+            whole.add(SHARED_READING)
+            budget -= _tok(block) + 1
         if budget <= 200:
             break
     tier_of = {}

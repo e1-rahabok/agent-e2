@@ -22,7 +22,7 @@ def read(flow_id):
 
 
 def ask_step(text):
-    found = re.search(r'^(\d+\.\d+\.\d+) Am I alone\? \(Guest OS\)\.\n(.*?)(?=^\d+\.\d+ |^### |^## )', text, re.M | re.S)
+    found = re.search(r'^(\d+\.\d+(?:\.\d+)?) Am I alone\? \(Guest OS\)\.\n(.*?)(?=^\d+\.\d+ |^### |^## )', text, re.M | re.S)
     return (found.group(1), found.group(2)) if found else (None, '')
 
 
@@ -31,16 +31,20 @@ def problems(flow_id, text, counter):
     number, body = ask_step(text)
     if not number:
         return ['no step "Am I alone? (Guest OS)."']
-    if len(re.findall(r'^\d+\.\d+\.\d+ Am I alone\?', text, re.M)) != 1:
+    if len(re.findall(r'^\d+\.\d+(?:\.\d+)? Am I alone\?', text, re.M)) != 1:
         out.append('the step is not asked once')
     if f'→ [`{FOLDER}`]' not in body:
         out.append('the step does not open VM folder slow')
-    if 'opened this flow' not in body or 'do not open it again' not in body.replace('do not open the folder flow again', 'do not open it again'):
-        out.append('the step does not use the result of the flow that opened this one')
+    if flow_id.endswith('guest-os-cpu-queue-high'):   # built with the shared reading (R-E2-103); the other flows keep their own until their batch
+        if 'sp5-framework/performance/am-i-alone' not in body:
+            out.append('the step does not link the shared reading, which holds the loop line')
+    else:
+        if 'opened this flow' not in body or 'do not open it again' not in body.replace('do not open the folder flow again', 'do not open it again'):
+            out.append('the step does not use the result of the flow that opened this one')
+        if 'Leave out an idle server' not in body:
+            out.append('the step does not leave out an idle server')
     if counter not in body:
         out.append(f'the step does not read {counter}')
-    if 'Leave out an idle server' not in body:
-        out.append('the step does not leave out an idle server')
     if 'business-applications' not in body:
         out.append('the step does not say how to find the sibling servers')
     return out
@@ -55,7 +59,7 @@ class GuestOsSiblings(unittest.TestCase):
         for flow_id, counter in FLOWS.items():
             text = read(flow_id)
             number, body = ask_step(text)
-            for old, new in ((f'→ [`{FOLDER}`]', '→ [`x`]'), ('Leave out an idle server', 'Count every server'),
+            for old, new in ((f'→ [`{FOLDER}`]', '→ [`x`]'), ('Leave out an idle server' if not flow_id.endswith('guest-os-cpu-queue-high') else 'sp5-framework/performance/am-i-alone', 'x'),
                              ('business-applications', 'x'), (counter, 'x')):
                 self.assertTrue(problems(flow_id, text.replace(body, body.replace(old, new)), counter), (flow_id, old))
             self.assertTrue(problems(flow_id, text.replace(f'{number} Am I alone? (Guest OS).', f'{number} Look (Guest OS).'), counter))
