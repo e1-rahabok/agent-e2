@@ -3,7 +3,7 @@
 ## Symptom
 - VMs on several hosts of one cluster lose packets or get low throughput, traffic between hosts is slow, or the network row of Cluster Performance (%) is yellow or worse.
 - Small pings pass, and vMotion, vSAN or NFS stalls between the hosts.
-- Started from the Network slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 3.2 of [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md), or from step 2.6 of [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../storage/troubleshooting/cluster-storage-slow.md).
+- Started from the Network slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 1.1.1 of [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md), or from step 2.6 of [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../storage/troubleshooting/cluster-storage-slow.md).
 - A cluster is a set of ESXi hosts and takes the host with the most bad packets as its network reading ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). The flow looks for what the hosts share: the way traffic is spread over them, the settings end to end, and the physical switches.
 
 ## Flow
@@ -40,7 +40,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
 1.1 Bad network packets and throughput per host (ClusterComputeResource, HostSystem).
    - Read the row `ClusterComputeResource/Highest ESXi Bad Network Packets`: the error packets and the dropped packets of the worst host. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md) and [`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md).
    - Read ESXi Network Throughput and Packets of each host. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md).
-   - Read VM Network Packets Dropped for the transmit drops of the VMs (row `VirtualMachine/Network Dropped Tx`).
+   - Read VM Network Packets Dropped for the transmit drops of the VMs (row `VirtualMachine/Network Dropped Tx`) and for their receive drops (droppedRx above 0, the test of [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md)).
    - Do What the affected hosts share even when all these metrics are clean.
 
 1.2 What the affected hosts share (ClusterComputeResource).

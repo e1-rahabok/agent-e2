@@ -1,6 +1,6 @@
 # Plan: "Am I alone?" in troubleshooting flows
 
-For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batch 1 is built; its tables below say what it changed.
+For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1 and 4 are built; their tables below say what they changed.
 
 ## Summary
 
@@ -122,6 +122,7 @@ What each result suggests:
 - Receive drops of a VM have no limit in the threshold catalog. The step uses the test that VM Network slow has today: droppedRx above 0.
 - The comparison with other hosts in ESXi Network slow stands inside step 3.2 (Balance of the team) today. It moves to the new step.
 - The line on several port groups in step 3.1 (Technology flows) of Port group slow moves to the new step.
+- Built: steps 3.1 to 3.7 of Port group slow became 3.2 to 3.8. In VM Network slow, the check is 1.1.2 and the transmit cause stays 1.1.1, so a transmit drop is read on the host before the siblings are. ESXi Network slow reads the drops of the VMs of its host in step 1.1, and Cluster Network slow reads their receive drops.
 
 ### Batch 5: Guest OS
 
