@@ -1,6 +1,6 @@
 # Plan: "Am I alone?" in troubleshooting flows
 
-For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1, 2 and 3 are built; their tables below say what they changed.
+For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1, 2, 3 and 5 are built; their tables below say what they changed.
 
 ## Summary
 
@@ -130,13 +130,14 @@ What each result suggests:
 | [Windows slow](../ai-knowledge/guest-os/system/troubleshooting/ms-windows-slow.md) | 1.1.1, new | Servers of the application or VM folder | [VM folder slow](../ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md) |
 | [Linux slow](../ai-knowledge/guest-os/system/troubleshooting/linux-os-slow.md) | 1.1.1, new | Servers of the application or VM folder | VM folder slow |
 | [Guest OS CPU queue high](../ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) | 1.1.1, new | Servers of the application or VM folder | VM folder slow |
-| [Guest OS memory pressure](../ai-knowledge/guest-os/memory/guest-os-memory-pressure.md) | Follow-up of step 1 | Servers of the application or VM folder | VM folder slow |
+| [Guest OS memory pressure](../ai-knowledge/guest-os/memory/guest-os-memory-pressure.md) | 1.1.1, after the conversion to phases | Servers of the application or VM folder | VM folder slow |
 
 - Windows slow and Linux slow start from a complaint, and step 1.1 measures it. The check asks which other servers have the complaint in the same period, and reads Guest OS Performance (%) of each.
 - [business-applications.md](../ai-knowledge/vcf-operations/dashboards/business-applications.md) says how to find the sibling servers of an application. An application has no flow of its own yet, so the VM folder flow takes the case.
 - The last two flows ask only when they start on their own, such as from an alert. When the flow of Windows, Linux or VM Memory opened them, the question has been asked.
 - Guest OS CPU queue high: the queue of step 1.1 is the counter of the check. Step 1.2 reads how busy each vCPU is, which is consumption, and it still chooses the steps of phase 2. Phase 2 waits for the check only when the queue is high.
-- Guest OS memory pressure is in the older numbered form. This batch converts it before it adds the step.
+- Guest OS memory pressure was in the older numbered form. The batch converted it to three phases: Problem, Below the guest, Inside the guest. The old step 1 is 1.1, the old step 2 is 2.1, and the old steps 3 and 4 are 3.1 and 3.2.
+- In the four flows the check reads the rows of Guest OS Performance (%) on the servers of the application, or of the VM folder. VM folder slow reads the same rows and the guest page-in, and does not open a Guest OS flow again when one opened it.
 
 ### Batch 6: VM starved in a DRS cluster
 
@@ -193,3 +194,8 @@ Each batch:
 - Search the knowledge files, the tests and the benchmark questions for each step number that changes.
 - After the merge, run `tools/check_flow_references.py` of [private-cloud-manager](https://github.com/e1-rahabok/private-cloud-manager), and correct the steps that its cases name.
 - Render each changed chart and read it. If a chart is no longer readable in one view, report it to the architect.
+
+## Open item: a chain of three flows
+
+- Each reuse clause names only the flow that opened this one. A chain of three flows is not covered: Cluster Storage slow opens Datastore is slow, which opens ESXi Storage slow, which opens Cluster Storage slow again. The same holds for the other technologies, as QA found in the storage batch.
+- To decide before the network batch: one rule for all flows ("a flow that a flow of its own case already opened is not opened again, whatever the chain"), or a check in `rules_check.py` on the hand-offs.

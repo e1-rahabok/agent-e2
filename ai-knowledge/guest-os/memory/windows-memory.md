@@ -32,7 +32,7 @@ In Use    = Total - (Modified + Standby + Free)
 - Server VMs: read free memory against the Guest OS KPI row "Free memory (MB)" in the threshold catalog (one place per number).
 - VDI VMs run with less: the free memory of every desktop adds up (10K users × 100 MB = 1 TB). The KPI has no VDI level.
 - Near-zero free memory with healthy other metrics is ideal: no waste.
-- Free, page-in rate and commit ratio are capacity (utilization) metrics, not contention. They cannot measure severity. Windows has no counter for the time that a thread waits for memory. Linux measures this wait as memory pressure, `/proc/pressure/memory` ([`guest-os/memory/guest-os-memory-pressure`](guest-os-memory-pressure.md), step 1).
+- Free, page-in rate and commit ratio are capacity (utilization) metrics, not contention. They cannot measure severity. Windows has no counter for the time that a thread waits for memory. Linux measures this wait as memory pressure, `/proc/pressure/memory` ([`guest-os/memory/guest-os-memory-pressure`](guest-os-memory-pressure.md), step 1.1).
 - A freed guest page only updates the guest free list; the hypervisor keeps the page mapped. Hence high Consumed after Active has dropped.
 
 ## Page file
