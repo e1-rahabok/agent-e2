@@ -99,7 +99,6 @@ sibling_pending: []
 # of its own and removes the ids here; Windows slow and Linux slow stay for good, because they start from a complaint. The rules check fails a
 # listed flow whose check is in a phase of its own.
 sibling_follow_up:
-  - guest-os/memory/guest-os-memory-pressure
   - guest-os/system/troubleshooting/linux-os-slow
   - guest-os/system/troubleshooting/ms-windows-slow
 
@@ -108,12 +107,6 @@ sibling_follow_up:
 # and removes the flow's id here. The rules check fails a listed flow whose step already links the shared file, and an unlisted flow whose
 # step links no shared file or restates the reading.
 sibling_text_pending:
-  - guest-os/memory/guest-os-memory-pressure
-  - guest-os/system/troubleshooting/linux-os-slow
-  - guest-os/system/troubleshooting/ms-windows-slow
-  - vsphere/object-types/datastore/datastore-slow
-  - vsphere/object-types/distributed-port-group/port-group-slow
-  - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
 
 # Phrases that belong to the shared reading and that the step of a flow must not repeat (regular expressions, case ignored).
 sibling_reading_phrases:

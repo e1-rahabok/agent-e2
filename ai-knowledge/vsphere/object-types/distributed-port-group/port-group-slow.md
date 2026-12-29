@@ -99,10 +99,10 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.1 Am I alone? (DistributedVirtualPortgroup).
    - Do this step only when step 2.1, 2.2 or 2.3 shows drops above the limit.
-   - Read the same drops on the other port groups of the same distributed switch, over the same period, in Distributed Switch Packets Dropped (switch, port and LAG). Leave out a port group only when it has no drops and its packet rate (step 2.4) is low: it is idle.
-   - If several port groups of the switch drop too, → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md), the Distributed switch is slow flow. If that flow opened this one, use its result and do not open it again.
-   - Look for the cause in this port group when it is alone, when no other port group drops, when it is clearly worse than the others, or when the switch's flow found no cause. The steps below still run in every case: this step chooses only the hand-off.
-   - A port group that is alone does not clear the switch: a setting of the switch can hit one port group.
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
+   - Read the same drops on the other port groups of the same distributed switch, over the same period, in Distributed Switch Packets Dropped (switch, port and LAG).
+   - A group, most port groups, or an outlier: → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md), the Distributed switch is slow flow.
+   - Own cause: look for it in this port group. The steps below still run in every case: this step chooses only the hand-off.
 
 3.2 Technology flows (DistributedVirtualPortgroup).
    - If one vNIC has receive drops and its ring is full, open the flow → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md).

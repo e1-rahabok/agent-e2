@@ -112,11 +112,11 @@ Do this phase in every case.
 Do this phase in every case. Read the results of phase 2 first. Am I alone? chooses only the hand-off to the host. Do not reopen the flow that opened this one; return to it with the result.
 
 3.1 Am I alone? (Datastore).
-   - Read each latency of steps 2.1 to 2.4 that is high here, on the other datastores of each host that mounts this one, same period. The limits are the rows flow-esxi-disk-kernel-latency and flow-esxi-disk-device-latency. Leave out a datastore with no load: latencies green and IOPS low.
-   - Not alone: several datastores of one host show the same latency.
-   - If several datastores of one host are affected, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md). If it opened this flow, use its result and do not open it again.
-   - If several datastores of one array are slow on several hosts, the array or the fabric is the cause. Open the flow Cluster Storage slow, [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../technology/storage/troubleshooting/cluster-storage-slow.md). If it opened this flow, use its result and do not open it again. The chart of the parents ([`sp5-framework/performance/performance-level-1`](../../../sp5-framework/performance/performance-level-1.md)) draws no line from a datastore to a cluster, so this flow has no arrow to it.
-   - Own cause: this datastore is alone, no other datastore of the host is busy, this datastore is clearly worse than the others, or the host flow found no cause. Go on with the steps below. Alone does not clear the host: a limit, a queue depth or a path can hit one datastore.
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
+   - Read each latency of steps 2.1 to 2.4 that is high here, on the other datastores of each host that mounts this one, same period. The limits are the rows flow-esxi-disk-kernel-latency and flow-esxi-disk-device-latency.
+   - A group, most datastores, or an outlier: several datastores of one host show the same latency: → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md).
+   - Several datastores of one array slow on several hosts: the array or the fabric is the cause. Open the flow Cluster Storage slow, [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../technology/storage/troubleshooting/cluster-storage-slow.md). The chart of the parents ([`sp5-framework/performance/performance-level-1`](../../../sp5-framework/performance/performance-level-1.md)) draws no line from a datastore to a cluster, so this flow has no arrow to it.
+   - Own cause: go on with the steps below.
 
 3.2 Technology flows (Datastore).
    - If the kernel latency is high, or both the kernel latency and the device latency are high, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md).
