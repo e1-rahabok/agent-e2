@@ -64,6 +64,7 @@ Do this phase in every case.
 
 2.2 Drops per port (VmwareDistributedVirtualSwitch).
    - Read the transmit and receive drops of each distributed port in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope.
+   - Add the drops of the ports of each port group, to see which port groups drop.
    - If only the VMs of one host have drops, the problem is in that host.
 
 2.3 Drops per link aggregation group (VmwareDistributedVirtualSwitch).

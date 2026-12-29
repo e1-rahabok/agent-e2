@@ -94,10 +94,7 @@ chart_rules_pending: []
 # Troubleshooting flows that still lack the step "Am I alone?" (R-E2-103). The batches of project/sibling-check-plan.md add it and
 # remove each id here. The rules check fails a listed flow that has the step.
 sibling_pending:
-  - vsphere/object-types/distributed-port-group/port-group-slow
   - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
-  - vsphere/technology/network/esxi-network-slow
-  - vsphere/technology/network/vm-network-slow
 
 # Troubleshooting flows with no step of their own (R-E2-103). The first three ask through the technology flows that they open; the rest
 # have no parent, or are about a group.

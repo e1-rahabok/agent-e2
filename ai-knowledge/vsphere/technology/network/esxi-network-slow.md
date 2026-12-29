@@ -2,7 +2,7 @@
 
 ## Symptom
 - The physical adapters of one host drop packets or report errors, one of them runs near its link speed, or the network row of ESXi Performance (%) is yellow or worse.
-- Started from the Network slow step of [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), or from step 3.2 of [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md).
+- Started from the Network slow step of [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), or from step 1.1.2 or step 3.2 of [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md), or from step 1.2 of [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
 - The bad packets of its physical network are the one reading that belongs to the host in the definition of a performing host ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). The VMs of the host are read in the other flows.
 - The flow covers what the host owns: its adapters, their team and their driver. A drop inside a physical switch is in no counter of the host.
 
@@ -12,6 +12,7 @@ flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Dropped packets, error packets and throughput of each vmnic"]
+    S111["1.1.1 Am I alone?"]
   end
   subgraph Link["2. Errors and drops"]
     S21["2.1 Which counter: cable, ring or driver"]
@@ -25,27 +26,37 @@ flowchart TD
     S34["3.4 Driver, firmware and slot"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34
-  S11 -->|errors or drops| Link
-  S11 -->|errors, drops, or near link speed| Load
-  S32 -->|several hosts| TC(["Next object: Cluster Network slow"])
+  S11 -->|vmnic errors or drops, or VMs drop| S111
+  S11 -->|near link speed| Load
+  S111 -->|own cause: vmnic errors or drops| Link
+  S111 -->|own cause: errors, drops or VMs that drop| Load
+  S111 -->|other hosts of the cluster show it too| TC(["Next object: Cluster Network slow"])
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
   class TC detail
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together.
+Step 1.1.1 follows 1.1 only. Steps such as 2.1 and 2.2 are independent: do them together.
 
 ### 1. Problem
 
 1.1 Drops, errors and throughput of each vmnic (HostSystem).
    - Read ESXi Network Packets Dropped ([`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md)) and ESXi Network Error Packets and Unknown Protocol Frames ([`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md)). The limit is the row `HostSystem/ESXi Bad Network Packets`.
    - Read ESXi Network Throughput and Packets for each vmnic and each direction. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md).
-   - If there are errors or drops, → phase 2 and → phase 3.
-   - If there are no errors or drops, and a vmnic is near its link speed, → phase 3.
-   - If there are no errors or drops, and no vmnic is near its link speed, stop: the host is not the cause. If the VMs still lose packets, the drop is in the port of the VM or in a physical switch.
+   - Read the transmit drops (row `VirtualMachine/Network Dropped Tx`) and the receive drops (droppedRx above 0) of the VMs of the host in VM Network Packets Dropped. Several VMs that drop with clean vmnics point to the host CPU or to the ports of the VMs.
+   - If there are errors or drops on a vmnic, or several VMs of the host drop, → step 1.1.1.
+   - If there are no errors or drops on a vmnic, no VMs drop, and a vmnic is near its link speed, → phase 3.
+   - If there are no errors or drops, no VMs drop, and no vmnic is near its link speed, stop: the host is not the cause. If the VMs still lose packets, the drop is in the port of the VM or in a physical switch.
+
+1.1.1 Am I alone? (HostSystem).
+   - Do this step only when Drops, errors and throughput of each vmnic shows errors or drops on a vmnic, or several VMs of the host drop.
+   - Read the row `HostSystem/ESXi Bad Network Packets` and the drops of the VMs on the other hosts of the cluster, over the same period. Leave out a host only when it has no errors or drops and its throughput is low: it is idle.
+   - If several other hosts show errors, drops or VMs that drop too, → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md), the Cluster Network slow flow. If that flow opened this one, use its result and do not open it again.
+   - Look for the cause in this host when it is alone, when no other host is busy, when it is clearly worse than the others, or when the cluster's flow found no cause. Errors or drops on a vmnic lead to → phase 2 and → phase 3. VMs that drop with clean vmnics lead to → phase 3.
+   - A host that is alone does not clear the cluster: a team policy against the physical switch can hit one host.
 
 ### 2. Errors and drops
-Do this phase only when Drops, errors and throughput of each vmnic shows errors or drops. Do all the steps, also when one of them finds a cause.
+Do this phase only when Am I alone? finds the cause of the errors or drops in this host. Do all the steps, also when one of them finds a cause.
 
 2.1 Which counter (HostSystem).
    - Run `esxcli network nic stats get -n <vmnic>` two times and compare the results. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), section Detail with esxcli.
@@ -65,7 +76,7 @@ Do this phase only when Drops, errors and throughput of each vmnic shows errors 
    - If one receive queue has discards and the other queues are quiet, there are two possible causes: bursts of one flow, or receive side scaling that is off. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
 
 ### 3. Load and hardware
-Do this phase only when Drops, errors and throughput of each vmnic shows errors, drops or a vmnic near its link speed. Do all the steps, also when one of them finds a cause.
+Do this phase only when Am I alone? finds the cause in this host, or when Drops, errors and throughput of each vmnic shows a vmnic near its link speed and no errors, no drops and no VMs that drop. Do all the steps, also when one of them finds a cause.
 
 3.1 Who fills the vmnic (HostSystem, VirtualMachine).
    - In esxtop, find the ports that use the vmnic. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md). VMs, vMotion, vSAN, NFS, iSCSI and backup share the adapter.
@@ -77,7 +88,6 @@ Do this phase only when Drops, errors and throughput of each vmnic shows errors,
    - If one uplink is full and the others are idle, examine the teaming policy. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink. One large flow also fills one uplink.
    - If the policy is IP hash, make sure that the physical switch has a matching EtherChannel. Without it, packets are lost.
    - If all the uplinks are full, the host needs less traffic or more bandwidth.
-   - If other hosts of the cluster have the same problem, open the flow → [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
 
 3.3 Host CPU for network work (HostSystem).
    - Read ESXi CPU Core Utilization. See [`vsphere/technology/cpu/metrics/host/core-utilization`](../cpu/metrics/host/core-utilization.md).
