@@ -62,7 +62,7 @@ Do not reopen the flow that opened this one; return to it with the result.
 
 1.1.3 Am I alone? (HostSystem).
    - Do this step only when Worst VM disk latency shows a high KAVG or a high DAVG.
-   - Read each of them that is high here on the other hosts of the cluster, same period: the kernel latency (row flow-esxi-disk-kernel-latency) and the device latency (row flow-esxi-disk-device-latency). Leave out an idle host: both latencies green and IOPS low.
+   - Read each of them that is high here on the other hosts of the cluster, same period: the kernel latency (row flow-esxi-disk-kernel-latency) and the device latency (row flow-esxi-disk-device-latency). Leave out a host with no load: both latencies green and IOPS low.
    - Not alone: several hosts show the same latency above its row.
    - If several hosts show the same device latency, the cause is the array or the fabric that they share. If several hosts show the same kernel latency, the cause is something they share: the queue settings and the paths that step 2.2 and step 2.3 of the cluster flow compare. Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](cluster-storage-slow.md). If it opened this flow, use its result and do not open it again.
    - Own cause: this host is alone (then what is special about it is likely the cause), no other host is busy, this host is clearly worse than the others, or the cluster flow found no cause. → phase 2. Alone does not clear the cluster.

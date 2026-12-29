@@ -50,7 +50,7 @@ Do not reopen the flow that opened this one; return to it with the result.
 
 1.1.1 Am I alone? (VirtualMachine).
    - Do this step only when the latency of a virtual disk is above the first level of its row.
-   - Read the latency, read and write, of the other VMs on each datastore of the slow disks, and of the other VMs on the same ESXi host, over the same period. Use the same row, `VirtualMachine/Disk Latency`. Leave out an idle VM: latency below the first level and IOPS low.
+   - Read the latency, read and write, of the other VMs on each datastore of the slow disks, and of the other VMs on the same ESXi host, over the same period. Use the same row, `VirtualMachine/Disk Latency`. Leave out a VM with no load: latency below the first level and IOPS low.
    - Not alone: several of those VMs are above the row.
    - If VMs of the host are affected, and at least one is outside the datastores of this VM, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md). It splits the total latency (GAVG) into the kernel latency (KAVG) and the device latency (DAVG).
    - If only VMs of a datastore are affected, whatever the host, open the flow → [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md). It reads each host that mounts the datastore.
