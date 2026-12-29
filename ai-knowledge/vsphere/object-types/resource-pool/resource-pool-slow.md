@@ -72,8 +72,7 @@ Do this phase in every case. Read the results of phase 2 first.
 
 3.1 What the slow VMs share, and the neighbours (ResourcePool).
    - Before you open another flow, find what the slow VMs share.
-   - If other pools on the same hosts also wait, the host is the cause. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
-   - If the VMs of the pool have high Ready and the hosts are busy with a high overcommit, the allocation of all the pools can exceed the capacity. Do the same host flow, then plan the capacity.
+   - If the VMs of the pool have high Ready and the hosts are busy with a high overcommit, the allocation of all the pools can exceed the capacity. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), then plan the capacity.
    - If every host of the cluster is slow, open the flow → [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md).
    - If only one VM of the pool is slow and its memory wait is not green or its guest pages under a balloon, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
    - If only one VM of the pool is slow and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).

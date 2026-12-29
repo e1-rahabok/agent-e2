@@ -169,7 +169,6 @@ What each result suggests:
 | ESXi host slow | ESXi CPU, Memory, Storage and Network slow |
 | Resource pool slow | Resource pool CPU and Memory slow |
 
-- The line of step 3.1 of Resource pool slow on the other pools of the same hosts goes when batches 1 and 2 are merged.
 
 ## Flows with no step
 
