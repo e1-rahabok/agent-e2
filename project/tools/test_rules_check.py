@@ -46,6 +46,27 @@ class SiblingStepTest(unittest.TestCase):  # T-E2-103a
         got = rules_check.sibling_step_problems(windows, [('1.1', 'Quantify.'), ('1.1.1', ask)], self.PHASES, {windows})
         self.assertTrue(got)  # the folder flow does not exist
 
+    def test_follow_up_fails_when_the_flow_is_not_on_the_follow_up_list(self):  # option B of R-E2-103
+        steps = [('1.1', 'Ready.'), ('1.1.1', self.ASK)]
+        self.assertEqual(rules_check.sibling_step_problems(self.VM, steps, self.PHASES, self.FLOWS, True), [])
+        self.assertTrue(rules_check.sibling_step_problems(self.VM, steps, self.PHASES, self.FLOWS, False))
+
+    def test_own_phase_passes_without_the_list(self):
+        steps = [('1.1', 'Ready.'), ('2.1', self.ASK), ('3.1', 'Limit.')]
+        phases = [('1', 'Problem', ''), ('2', 'Am I alone?', ''), ('3', 'Cause', '')]
+        self.assertEqual(rules_check.sibling_step_problems(self.VM, steps, phases, self.FLOWS, False), [])
+
+    def test_level_2_flow_needs_the_first_cause_step(self):
+        level_2 = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+        first = [('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')]
+        self.assertEqual(rules_check.sibling_step_problems(level_2, first, self.PHASES, self.FLOWS, False), [])
+        follow_up = [('1.1', 'Ready.'), ('1.1.1', self.ASK)]
+        self.assertTrue(rules_check.sibling_step_problems(level_2, follow_up, self.PHASES, self.FLOWS, False))
+
+    def test_follow_up_list(self):
+        got = rules_check.sibling_list_problems({'a', 'b'}, [], [], lambda i: True, ['a', 'gone', 'b'], lambda i: i == 'b')
+        self.assertEqual(sorted(i for i, _ in got), ['b', 'gone'])
+
     def test_missing_and_double(self):
         self.assertTrue(self.check([('1.1', 'Ready.')]))
         self.assertTrue(self.check([('1.1', 'Ready.'), ('1.1.1', self.ASK), ('1.1.2', self.ASK)]))

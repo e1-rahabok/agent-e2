@@ -95,6 +95,23 @@ chart_rules_pending: []
 # remove each id here. The rules check fails a listed flow that has the step.
 sibling_pending: []
 
+# Troubleshooting flows whose check "Am I alone?" is still a follow-up of a problem step (R-E2-103). Each batch moves the check into a phase
+# of its own and removes the ids here; Windows slow and Linux slow stay for good, because they start from a complaint. The rules check fails a
+# listed flow whose check is in a phase of its own.
+sibling_follow_up:
+  - guest-os/cpu/guest-os-cpu-queue-high
+  - guest-os/memory/guest-os-memory-pressure
+  - guest-os/system/troubleshooting/linux-os-slow
+  - guest-os/system/troubleshooting/ms-windows-slow
+  - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - vsphere/technology/memory/esxi-memory-slow
+  - vsphere/technology/memory/resource-pool-memory-slow
+  - vsphere/technology/network/esxi-network-slow
+  - vsphere/technology/network/vm-network-slow
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
+
 # Troubleshooting flows with no step of their own (R-E2-103). The first three ask through the technology flows that they open; the rest
 # have no parent, or are about a group.
 sibling_exempt:

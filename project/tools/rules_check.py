@@ -318,7 +318,7 @@ def main():
     check_catalog(allowed, ids, {fm.get('id'): FILE_LINK.sub(r'\1', body) for fm, body in docs.values()}, bad)
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad, flag,
-                (allowed.get('sibling_pending') or [], allowed.get('sibling_exempt') or []))
+                (allowed.get('sibling_pending') or [], allowed.get('sibling_exempt') or [], allowed.get('sibling_follow_up') or []))
     import health_chart
     for fm, body in docs.values():
         i = fm.get('id') or ''
@@ -1146,9 +1146,10 @@ SIBLING_STEP = 'Am I alone?'
 PARENTS = {'vm': ('esxi', 'rp', 'ds', 'pg'), 'esxi': ('cluster',), 'rp': ('esxi', 'cluster'), 'pg': ('dvs',), 'gos': ('folder',), 'ds': ('esxi',)}
 
 
-def sibling_step_problems(flow_id, steps_text, phases, flows):
+def sibling_step_problems(flow_id, steps_text, phases, flows, follow_up_ok=True):
     """R-E2-103, T-E2-103a: what is wrong with the "Am I alone?" step of a troubleshooting flow about a child object. steps_text: [(key, text)];
-    phases: [(number, name, text)]; flows: the ids of the flows."""
+    phases: [(number, name, text)]; flows: the ids of the flows. follow_up_ok: the flow may still hold the check as a follow-up (the list
+    sibling_follow_up of rules_check_values.yaml, Windows slow and Linux slow); a Level 2 flow holds it as the first step of its cause phase."""
     import flow_numbers
     found = [(k, t) for k, t in steps_text if flow_numbers.name_of(t).startswith(SIBLING_STEP.rstrip('?'))]
     if len(found) != 1:
@@ -1163,9 +1164,14 @@ def sibling_step_problems(flow_id, steps_text, phases, flows):
     name = next((n for number, n, _ in phases if number == parts[0]), '')
     first_of_phase = len(parts) == 2 and parts[1] == '1' and int(parts[0]) > 1
     own_phase = first_of_phase and name == SIBLING_STEP and [k for k in keys if k.split('.')[0] == parts[0]] == [key]
-    cause_of_level_2 = first_of_phase and name == 'Cause' and '/technology/' not in flow_id
-    if not (follow_up or own_phase or cause_of_level_2):
-        out.append(f'step {key}: "{SIBLING_STEP}" is a follow-up (1.2.1), the only step of a phase named "{SIBLING_STEP}", '
+    level_2 = flow_id.startswith('vsphere/object-types/')
+    cause_of_level_2 = first_of_phase and name == 'Cause' and level_2
+    if level_2:
+        ok = cause_of_level_2 or (follow_up and follow_up_ok)
+    else:
+        ok = own_phase or (follow_up and follow_up_ok)
+    if not ok:
+        out.append(f'step {key}: "{SIBLING_STEP}" is the only step of a phase named "{SIBLING_STEP}", between the problem and the cause, '
                    'or the first step of the cause phase of a Level 2 flow (R-E2-103)')
     mine = flow_numbers.object_of(flow_id)
     opened = {flow_numbers.object_of(x) for x in flow_steps_hand_offs(text) if x in flows}
@@ -1179,26 +1185,31 @@ def flow_steps_hand_offs(text):
     return flow_steps.HAND_OFF_TEXT.findall(text)
 
 
-def sibling_list_problems(flows, pending, exempt, has_step):
-    """Messages [(flow id, message)] of the two lists of R-E2-103. flows: the troubleshooting flows of the performance pillar."""
+def sibling_list_problems(flows, pending, exempt, has_step, follow_up=(), in_own_phase=lambda i: False):
+    """Messages [(flow id, message)] of the lists of R-E2-103. flows: the troubleshooting flows of the performance pillar. follow_up: the
+    flows that may keep the check as a follow-up until their batch moves it."""
     out = [(i, f'listed in sibling_{name} but it is no troubleshooting flow: remove it from the list (R-E2-103)')
-           for name, ids in (('pending', pending), ('exempt', exempt)) for i in ids if i not in flows]
+           for name, ids in (('pending', pending), ('exempt', exempt), ('follow_up', follow_up)) for i in ids if i not in flows]
+    out += [(i, 'listed in sibling_follow_up and its check is in a phase of its own: remove it from the list (R-E2-103)')
+            for i in follow_up if i in flows and in_own_phase(i)]
     out += [(i, 'listed in sibling_pending and it has the step: remove it from the list (R-E2-103)') for i in pending if i in flows and has_step(i)]
     return out
 
 
-def check_sibling_steps(docs, flow_docs, pending, exempt, bad):
+def check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up=()):
     """R-E2-103: every troubleshooting flow has the step "Am I alone?", but the exempt flows and the flows of the pending list."""
     import flow_executor
     flows = [i for i in flow_executor.flow_ids(flow_docs)
              if docs[i][0].get('retriever_guide') == 'troubleshooting' and 'performance' in (docs[i][0].get('pillar') or [])]
     ids = set(flow_executor.flow_ids(flow_docs))
-    problems = {i: sibling_step_problems(i, flow_executor.steps_of(flow_docs[i]), flow_executor.phases_of(flow_docs[i]), ids) for i in flows}
+    problems = {i: sibling_step_problems(i, flow_executor.steps_of(flow_docs[i]), flow_executor.phases_of(flow_docs[i]), ids, i in follow_up)
+                for i in flows}
+    strict = {i: sibling_step_problems(i, flow_executor.steps_of(flow_docs[i]), flow_executor.phases_of(flow_docs[i]), ids, False) for i in flows}
     for i in flows:
         if i not in exempt and i not in pending:
             for msg in problems[i]:
                 bad(f'{KB}/{i}.md', msg)
-    for i, msg in sibling_list_problems(flows, pending, exempt, lambda i: not problems[i]):
+    for i, msg in sibling_list_problems(flows, pending, exempt, lambda i: not problems[i], follow_up, lambda i: not strict[i]):
         bad(f'{KB}/{i}.md', msg)
 
 
@@ -1210,7 +1221,8 @@ def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None):
     for i, msg in flow_executor.check(flow_docs):
         bad(f'{KB}/{i}.md', msg)
     if sibling_lists is not None:
-        check_sibling_steps(docs, flow_docs, *sibling_lists, bad)
+        pending, exempt, follow_up = sibling_lists
+        check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up)
     import flow_steps
     ctx = flow_steps_context(docs)
     ctx['phases'] = {i: [f'{n}. {name}' for n, name, _ in flow_executor.phases_of(flow_docs[i])] for i in flow_executor.flow_ids(flow_docs)}

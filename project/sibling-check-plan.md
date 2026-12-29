@@ -60,11 +60,12 @@ What each result suggests:
 
 ## Place of the step
 
+The place rule changed after the six batches were built: the check is the only step of a phase of its own between Problem and Cause in every Level 3 flow, and in the two Guest OS flows that start from a counter. The reasons and the rollout are in [sibling-check-place-proposal.md](sibling-check-place-proposal.md); the rule is R-E2-103. The tables below give the place on `main` when each batch was built. The list `sibling_follow_up` in `rules_check_values.yaml` names the flows that still hold the check as a follow-up.
+
 - The counters of the check are waits, latencies, drops, errors, the balloon and the speed of a host. Consumption is not one of them.
-- One step reads these counters: the check is its follow-up, such as 1.2.1.
-- Several steps of a technology flow read them: the check is the only step of a new phase 2, "Am I alone?". The cause starts at phase 3. This holds for ESXi CPU slow and VM Memory slow.
-- Several steps of the flow of an object read them: the check is step 3.1, the first step of the cause phase. The steps after it move down by one, and the phase still runs in every case. This holds for Datastore slow and Port group slow.
-- The step number in the tables is the place on `main` today. The builder takes the next free number if a flow has changed since.
+- A Level 2 flow keeps the check as step 3.1 or 2.1, the first step of the cause phase.
+- Windows slow and Linux slow keep a follow-up of the step that measures the complaint.
+- The step number in the tables is the place on `main` when the batch was built. The builder takes the next free number if a flow has changed since.
 
 ## Flows that need the step
 
