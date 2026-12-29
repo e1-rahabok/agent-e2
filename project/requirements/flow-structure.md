@@ -1218,7 +1218,7 @@ Terms: a parent is an object that the [Level 1 file](../../ai-knowledge/sp5-fram
   - it states none of the group test, the levels, the small-set rule or the six readings with their conditions. A flow that restates them can go stale beside the file
 - And the reading plan reads the file whenever it gives the text of a step "Am I alone?" of a flow (R-E2-097 gives a flow whole or by matching steps, and the step counts in both):
   - the file follows the block of the first flow whose step is in the reading set, whole, never cut by `plan_section_tokens`, and once however many flows it follows
-  - it counts against the context budget, which has no slack: `retrieval_check.py` shows a reading set at 31,800 to 32,000 of 32,000 tokens for the CPU questions
+  - it counts against the context budget, which has no slack: `retrieval_check.py` shows a reading set at 31,800 to 33,000 of 33,000 tokens for the CPU questions
   - it is never reached by search, claims, search_rest, the related tier or the best flow search: its words (group, siblings, share, setting) match many questions that have no flow, and it would take a place of the top hits. It enters a reading set only as the companion of a step
   - a flow whose step is not in the reading set does not bring it, so a question about a metric alone pays nothing
   - [harness/AGENT.md](../../harness/AGENT.md), section 4.2, states it with the plan

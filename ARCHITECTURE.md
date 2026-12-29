@@ -140,7 +140,7 @@ Boxes, nested as drawn:
   - n31 **capacity_calculator.py**: planning calculator
 - n32 **Agent**: via computed_facts.py | search, links | lookup | ask rule | up-front | issues, repair prompt | expert_agent.py (70 lines): | prepare, write only; | answer_modes.py; stage files | case_reading, reading_plan, | computed_facts, | answer_writing, answer_followup | prepare: stages 1-4; | write: stages 5-6 | 3 gap, once | 4 repair, once | Consensus, kind choice | answer_modes._consensus: n samples | on one reading set | next sample: | same letters? | stages 5-6 again | agreed, or n = 1 | disagree or Unsure | 2 the draft | case, reading set, computed facts into the prompt
   - n33 **1 Understand**: case_reading.understand model reads question + images into the case: JSON schema UNDERSTAND, temperature 0 parse_case: known fields only; not JSON: code-only case reading_plan.objects_in: code reads object words, always
-  - n34 **2 Plan: reading_plan.reading_set**: code only; same question, same set T1 Flow: best file of the case kind, filter retriever_guide; whole T2 Named: term rows, titles, counter keys, case metrics; first 3 whole T3 Search: hits 1-3, whole (k 10) T4 Mechanism: same_name and internal_derive (8) of named, top 2 hits and the flow T5 Claims: one search per option, at most 20 T6 Rest: hits 4-10, 2nd claim hit, related: 4 out + 4 back Pack 32K in tier order: term notes, catalog facts, then files whole or best sections, 400 tokens each
+  - n34 **2 Plan: reading_plan.reading_set**: code only; same question, same set T1 Flow: best file of the case kind, filter retriever_guide; whole T2 Named: term rows, titles, counter keys, case metrics; first 3 whole T3 Search: hits 1-3, whole (k 10) T4 Mechanism: same_name and internal_derive (8) of named, top 2 hits and the flow T5 Claims: one search per option, at most 20 T6 Rest: hits 4-10, 2nd claim hit, related: 4 out + 4 back Pack 33K in tier order: term notes, catalog facts, then files whole or best sections, 400 tokens each
   - n35 **3 Compute (exact)**: computed_facts.compute, before the model reads: counter in ms + chart interval (20 s, 300 s, 1,800 s, 7,200 s, 1 day) + vCPUs: % of one vCPU and % per vCPU, with source reading_plan.coverage: weak when no flow and no named file to build: flow path, band verdict, capacity plan
   - n36 **4 Ask? (kind chat)**: allowed when the case has a missing fact or a premise, or a premise term row hits yes: prompt chat, model may reply CLARIFY: no: prompt chat_final choice, open: never ask
   - n37 **Prompt**: answer_prompts.py: rules by kind + ANSWER_RULES + OPEN_SHAPE (open kinds) + FLOW_STEPS (a flow read) + LABEL_ORDER (label hit) + up-front block user: case JSON, Computed (exact), coverage note, Knowledge base: reading set, web block (untrusted), question + images (chat_ messages.py); over_window: flag > 128K
@@ -148,7 +148,7 @@ Boxes, nested as drawn:
   - n39 **6 Check**: answer_followup.gaps: names a metric file not in the reading set: add its best sections (reading_plan.sections_of, at most 2 files), answer again answer_check.check (kind choice): a hard issue gets one repair turn grounding: numbers and file ids
   - n40 **answer_modes.converse**: turn 1: kind chat turn 3: question + asked + reply, kind chat_final answer_modes.answer( agent-e2), kind: choice, open, chat, chat_final
   - n41 **Case**: kind, objects, metrics (value, unit, interval, tool), vcpus, symptom, premise, claims, missing
-  - n42 **Reading set**: text within 32K tokens ids used, tier of each id
+  - n42 **Reading set**: text within 33K tokens ids used, tier of each id
   - n43 **Computed (exact)**: lines with source file coverage: weak or named
 - n44 **Model**: harness/model_client.py: | the only place the | endpoint differs between | benchmark and site | embed
   - n45 **Trace, per answer**: understand, plan by tier, compute, coverage, ask, web, answer, gap, verify, repair, consensus, context_over; written by every step
@@ -203,7 +203,7 @@ Notes on the diagram:
 - Notes
 - Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement between samples comes from the reasoning, because every sample used the same search.
 - The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.
-- Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 32K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.
+- Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 33K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.
 - Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring the planning calculator into the answer is still open work, and wiring the flow executor is parked (R-E2-096).
 - Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.
 
