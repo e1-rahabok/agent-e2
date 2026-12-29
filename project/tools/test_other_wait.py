@@ -70,8 +70,26 @@ def other_wait_problems(text):
     one, two, snap = step(text, '3.1'), step(text, '3.1.1'), step(text, '3.2')
     if '5-minute averages' not in one:
         out.append('step 3.1 does not read 5-minute averages')
-    if {t for _, t in arrows(text, 'S31')} != {'S311'} or not any('Run is low' in b and '→ step 3.1.1' in b for b in bullets(one)):
-        out.append('step 3.1 can end the flow, or a low Run skips the build check')
+    if {t for _, t in arrows(text, 'S31')} != {'S311'} or [l for l, _ in arrows(text, 'S31')] != ['any Run'] \
+            or not any('any Run' in b and '→ step 3.1.1' in b for b in bullets(one)) or 'Run is not low' in one:
+        out.append('step 3.1 can end the flow, or the build check is reached only for a low Run (R-E2-080)')
+    if 'every time phase 3 runs, at any Run' not in two:
+        out.append('step 3.1.1 is not done at every Run')
+    if not any('not affected' in b and 'wait is real, whatever Run shows' in b for b in bullets(two)):
+        out.append('a build that is not affected does not read the wait as real')
+    if not re.search(r'before ESXi 8\.0 Update 3j', two) or 'ESXi 7.0 Update 2 and later' not in two:
+        out.append('the affected range differs from ESXi 7.0 Update 2 up to, not including, 8.0 Update 3j')
+    judged = [b for b in bullets(two) if 'affected and Run is not low' in b]
+    if len(judged) != 1 or 'size of the real wait is unknown' not in judged[0] or 'snapshot or a vMotion' not in judged[0] \
+            or 'Do not say the VM is blocked' not in judged[0] or 'judgement' not in judged[0] \
+            or 'clear' in judged[0] or 'no issue' in judged[0]:
+        out.append('an affected build with a Run that is not low does not say the size is unknown, or clears or blames the VM')
+    esxi9 = [b for b in bullets(two) if 'ESXi 9' in b]
+    if len(esxi9) != 1 or 'Do not clear the VM' not in esxi9[0]:
+        out.append('ESXi 9 clears the VM')
+    low = [b for b in bullets(two) if 'affected and Run is low' in b]
+    if len(low) != 1 or 'Read Other Wait as clear in step 1.2' not in low[0]:
+        out.append('an affected build with a low Run does not read Other Wait as clear')
     if 'ESXi build' not in two or '338438' not in two or 'step 3.1' not in two:
         out.append('step 3.1.1 does not check the ESXi build of a low Run')
     if 'step 1.2' not in two or not any('affected' in b and 'Guest OS flow' in b for b in bullets(two)):
@@ -116,8 +134,15 @@ class OtherWaitTest(unittest.TestCase):
 
     def test_other_wait_flow_broken(self):
         c = other_wait_problems
-        self.breaks(c, self.wait, '  S31 -->|Run low| S311["3.1.1 ESXi build"]\n', '')
-        self.breaks(c, self.wait, 'can be idle or blocked. → step 3.1.1.', 'is idle. Stop.')
+        self.breaks(c, self.wait, '  S31 -->|any Run| S311["3.1.1 ESXi build"]\n', '')
+        self.breaks(c, self.wait, '  S31 -->|any Run| S311', '  S31 -->|Run low| S311')
+        self.breaks(c, self.wait, 'At any Run, → step 3.1.1.', 'If Run is low, → step 3.1.1.')
+        self.breaks(c, self.wait, 'every time phase 3 runs, at any Run', 'only when Run is low')
+        self.breaks(c, self.wait, 'the wait is real, whatever Run shows', 'the wait is real')
+        self.breaks(c, self.wait, 'before ESXi 8.0 Update 3j (Broadcom', 'before ESXi 8.0 Update 3a (Broadcom')
+        self.breaks(c, self.wait, 'the size of the real wait is unknown', 'the VM is blocked')
+        self.breaks(c, self.wait, 'Do not say the VM is blocked.', 'Read Other Wait as clear.')
+        self.breaks(c, self.wait, 'Do not clear the VM on this step.', 'Clear the VM on this step.')
         self.breaks(c, self.wait, '338438, legacy', '000000, legacy')
         self.breaks(c, self.wait, 'Return to the parent flow:', 'See')
         self.breaks(c, self.wait, '5-minute averages', 'peaks')
