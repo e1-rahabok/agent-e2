@@ -1,4 +1,4 @@
-"""T-E2-103 for the six flows of batch 4 of project/sibling-check-plan.md: Guest OS memory pressure holds the check "Am I alone?" as the
+"""T-E2-103 for the six flows of batches 3 to 6 of project/sibling-check-plan.md: Guest OS memory pressure holds the check "Am I alone?" as the
 only step of the phase "2. Am I alone?"; Windows slow, Linux slow, Datastore slow, Port group slow and VM starved in a DRS cluster keep the
 check where it stands. In all six the step links the shared reading and holds none of it, names its hand-offs, and the flow is off the lists
 `sibling_text_pending` (and, for Guest OS memory pressure, `sibling_follow_up`). Each fault is planted in a copy of the text.
