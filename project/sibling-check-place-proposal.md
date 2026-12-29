@@ -1,8 +1,8 @@
-# Proposal: where "Am I alone?" sits in a flow
+# Proposal: place of the check Am I alone
 
 For the author. Not indexed. Proposal only: no flow, requirement, template or check changes with this file. It replaces the place rule of [R-E2-103](requirements/flow-structure.md) and the way the check judges "alone", if the author accepts it. Builds start with the CPU flows.
 
-## What the author found
+## Findings of the review
 
 - The check sits inside phase 1, Problem, as step 1.2.1 of [VM CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md). Whether a VM has a problem does not depend on its siblings, so the check does not belong to the phase that measures the problem.
 - Step 1.1 (Consumption) has no arrow to the check. Only step 1.2 has one, labelled "a counter is not green".
@@ -20,12 +20,18 @@ All four points are right on the merged flows. The reason for today's place: the
 
 ## Question 1: where the check sits
 
-| Option | What it is | For | Against |
-|---|---|---|---|
-| A. Keep, add arrows | Follow-up of the step that reads the counter (1.2.1), plus an arrow from 1.1 | Smallest change: 1 flow of the CPU batch | Check stays in phase 1, so point 1 stays unanswered |
-| B. Own phase between Problem and Cause (recommended) | Phase 2 "Am I alone?" with the one step 2.1. Cause is phase 3 | Problem only measures. The branch has its own box in the chart. Same shape as ESXi CPU slow today. Phase 2 runs when a Problem step finds a problem; phase 3 runs by its result | Renumbers every step after phase 1 in 3 more CPU flows, and each file that cites those numbers |
-| C. First step of the Cause phase | Step 2.1 of the Cause phase, as in the Level 2 flows | One phase fewer | The Cause phase of a Level 3 flow runs only on an own cause, while the first Cause step would run always. The two rules clash |
-| D. Own phase in the Level 2 flows too | Datastore, port group and VM insufficient resources get a phase between Problem and Cause | One shape everywhere | Changes the four-phase order of every Level 2 flow ([flow-standard.md](knowledge-rules/flow-standard.md), rule 3) for no gain: their check already comes after the problem steps, as the first step of Cause |
+- **A. Keep and add arrows.** The check stays a follow-up of the step that reads the counter (1.2.1), plus an arrow from 1.1.
+  - For: smallest change.
+  - Against: the check stays in phase 1, so point 1 stays unanswered.
+- **B. Own phase between Problem and Cause (recommended).** Phase 2 "Am I alone?" holds the one step 2.1. Cause is phase 3.
+  - For: Problem only measures. The branch has its own box in the chart. ESXi CPU slow has this shape today.
+  - Against: every step after phase 1 is renumbered in three more CPU flows, and in each file that cites those numbers.
+- **C. First step of the Cause phase.** As in the Level 2 flows.
+  - For: one phase fewer.
+  - Against: the Cause phase of a Level 3 flow runs only on an own cause, while its first step would run always. The two rules clash.
+- **D. Own phase in the Level 2 flows too.** Datastore, port group and VM insufficient resources get a phase between Problem and Cause.
+  - For: one shape everywhere.
+  - Against: it changes the four-phase order of every Level 2 flow ([flow-standard.md](knowledge-rules/flow-standard.md), rule 3) for no gain, since their check already follows the problem steps.
 
 Recommendation: B for the Level 3 flows (technology flows and the Guest OS flows), and the Level 2 flows keep 3.1 or 2.1 as merged. Reason: B answers point 1 directly and costs the least among options that do.
 
@@ -67,13 +73,18 @@ The model does these five things, in order:
 
 A short list of siblings gives no spread. With one or two non-idle siblings, the reading is "too few siblings to judge": treat the object as alone, and say that the parent is not cleared.
 
-| Reading | Meaning | Hand-off | Own Cause phase |
-|---|---|---|---|
-| Alone | no sibling above the first level | none | runs |
-| Outlier in a group | siblings affected, this object clearly worse (higher level, top of the spread) | the shared parent's flow | runs too: two causes can be true |
-| Group with a shared parent | a set of siblings under one parent or one sub-parent | that parent's flow | runs when the parent's flow finds no cause, or finds a cause that does not explain this object's level |
-| Group with a shared setting | affected siblings differ from the rest in a setting | none | runs, and the Cause step that reads the setting also reads it on the affected siblings |
-| Most siblings | nearly all non-idle siblings | the shared parent's flow | runs only when the parent's flow finds no cause |
+Readings and what each leads to:
+
+- **Alone:** no sibling above the first level.
+  - Hand-off: none. Own Cause phase: runs.
+- **Outlier in a group:** siblings are affected and this object is clearly worse (higher level, top of the spread).
+  - Hand-off: the shared parent's flow. Own Cause phase: runs too, since two causes can be true.
+- **Group with a shared parent:** a set of siblings under one parent or sub-parent.
+  - Hand-off: that parent's flow. Own Cause phase: runs when the parent's flow finds no cause, or a cause that does not explain this object's level.
+- **Group with a shared setting:** the affected siblings differ from the rest in a setting.
+  - Hand-off: none. Own Cause phase: runs, and the Cause step that reads the setting also reads it on the affected siblings.
+- **Most siblings:** nearly all non-idle siblings.
+  - Hand-off: the shared parent's flow. Own Cause phase: runs only when the parent's flow finds no cause.
 
 Changes against today:
 
@@ -90,12 +101,18 @@ Scope of the rollout, as the author asked: the CPU flows first, other areas late
 
 ### CPU files that change
 
-| File | Today | After |
-|---|---|---|
-| [VM CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) | Check is 1.2.1. Phases: 1 Problem, 2 Cause, 3 Other Wait | Phase 2 "Am I alone?" with step 2.1. Cause becomes phase 3 and Other Wait phase 4. Arrows from 1.1 and 1.2. Step text rewritten for the five readings. Steps after phase 1 move down one phase |
-| [ESXi CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md) | Phase 2 already holds the check. Reads Ready, Co-Stop, Overlap, Other Wait and speed on the other hosts | Phase numbers stay. Step 2.1 gets the five readings. Its entry condition stays. Arrow from step 1.2 (Host speed) stays |
-| [Resource pool CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md) | Check is 1.1.1. Cause is phase 2 | Phase 2 "Am I alone?", step 2.1. Cause becomes phase 3 |
-| [Guest OS CPU queue high](../ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) | Check is 1.1.1. Step 1.2 follows it. Cause is phase 2 | Phase 2 "Am I alone?", step 2.1. Per vCPU time (1.2) stays in phase 1, because it measures the problem. Cause becomes phase 3 |
+- [VM CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md)
+  - Today: the check is 1.2.1. Phases: 1 Problem, 2 Cause, 3 Other Wait.
+  - After: phase 2 "Am I alone?" with step 2.1. Cause becomes phase 3 and Other Wait phase 4. Arrows from 1.1 and 1.2. The step text is rewritten for the five readings.
+- [ESXi CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md)
+  - Today: phase 2 already holds the check. It reads Ready, Co-Stop, Overlap, Other Wait and speed on the other hosts.
+  - After: phase numbers stay. Step 2.1 gets the five readings. Its entry condition and the arrow from step 1.2 (Host speed) stay.
+- [Resource pool CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md)
+  - Today: the check is 1.1.1. Cause is phase 2.
+  - After: phase 2 "Am I alone?" with step 2.1. Cause becomes phase 3.
+- [Guest OS CPU queue high](../ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md)
+  - Today: the check is 1.1.1. Step 1.2 follows it. Cause is phase 2.
+  - After: phase 2 "Am I alone?" with step 2.1. Per vCPU time (1.2) stays in phase 1, because it measures the problem. Cause becomes phase 3.
 
 ### CPU files that stay as merged
 
