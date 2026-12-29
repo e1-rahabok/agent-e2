@@ -136,7 +136,7 @@ class OtherWaitTest(unittest.TestCase):
         c = other_wait_problems
         self.breaks(c, self.wait, '  S31 -->|any Run| S311["3.1.1 ESXi build"]\n', '')
         self.breaks(c, self.wait, '  S31 -->|any Run| S311', '  S31 -->|Run low| S311')
-        self.breaks(c, self.wait, 'At any Run, → step 3.1.1:', 'If Run is low, → step 3.1.1:')
+        self.breaks(c, self.wait, 'At any Run, → step 3.1.1.', 'If Run is low, → step 3.1.1.')
         self.breaks(c, self.wait, 'every time phase 3 runs, at any Run', 'only when Run is low')
         self.breaks(c, self.wait, 'the wait is real, whatever Run shows', 'the wait is real')
         self.breaks(c, self.wait, 'before ESXi 8.0 Update 3j (Broadcom', 'before ESXi 8.0 Update 3a (Broadcom')

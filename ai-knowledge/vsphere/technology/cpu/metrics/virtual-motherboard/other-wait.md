@@ -32,7 +32,7 @@ Other Wait = Wait - Idle - Swap Wait
 ## Misconceptions
 - "Other Wait means storage latency" → no correlation was found with disk latency or outstanding IO.
 - "Other Wait correlates with Ready" → no correlation found.
-- "High Other Wait is always real" → on ESXi 7.0 Update 2 and later before 8.0 Update 3j, idle VMs show it by accounting (Broadcom KB 338438). Check the ESXi build at any Run: an affected build with a low Run reads as clear; with a Run that is not low, the size of the real wait is unknown.
+- "High Other Wait is always real" → on ESXi 7.0 Update 2 and later before 8.0 Update 3j, idle VMs show it by accounting (Broadcom KB 338438). Check the ESXi build at any Run.
 
 ## Metadata
 ```yaml

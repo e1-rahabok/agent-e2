@@ -172,16 +172,15 @@ Do this phase only when Am I alone? (step 1.2.1) finds that the cause of Other W
 - Read VM CPU Run, VM CPU Idle and VM CPU Other Wait of the slow period as 5-minute averages. See [`vsphere/technology/cpu/metrics/virtual-motherboard/idle`](../metrics/virtual-motherboard/idle.md).
 - See [`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md), section Limitations.
 - No source gives a number for a low Run. The states of a vCPU add up to 100%, so Idle and Other Wait together are 100% minus Run, Ready, Co-stop and Swap Wait.
-- At any Run, → step 3.1.1: a low Run does not tell an idle VM from a blocked one, and a VM that runs half of the time can have its halted half booked as Other Wait.
-- Step 3.2 looks for the cause of a wait that is real.
+- At any Run, → step 3.1.1. Step 3.2 finds the cause of a real wait.
 
 3.1.1 ESXi build (VirtualMachine, HostSystem).
 
 - Do this step only when Run, Idle and Other Wait (step 3.1) is done, which is every time phase 3 runs, at any Run.
 - Read the ESXi build of the host that ran the VM. Compare it with the affected builds: ESXi 7.0 Update 2 and later, before ESXi 8.0 Update 3j (Broadcom KB 338438, legacy 85393). See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md), section Known issue.
 - If the build is not affected, the wait is real, whatever Run shows.
-- If the build is affected and Run is low, ESXi counts idle time as Other Wait, and the value is no evidence of a wait. Read Other Wait as clear in step 1.2: if Ready, Co-stop and Overlap are green too, there is no issue at the VM level, so continue with the Guest OS flow that step 1.2 names; if one of them is not green, continue with phase 2. An update to ESXi 8.0 Update 3j or later removes the wrong value.
-- If the build is affected and Run is not low, the value mixes a real wait with idle time counted wrongly, so the size of the real wait is unknown. Look for a snapshot or a vMotion in the slow period. Do not say that the VM is blocked. This is a judgement: the knowledge base describes idle VMs on an affected build, and the case has not been seen in the field.
+- If the build is affected and Run is low, ESXi counts idle time as Other Wait, and the value is no evidence of a wait. Read Other Wait as clear in step 1.2: if Ready, Co-stop and Overlap are green too, there is no issue at the VM level, so continue with the Guest OS flow that step 1.2 names; if one of them is not green, continue with phase 2.
+- If the build is affected and Run is not low, the value mixes a real wait with idle time counted wrongly, so the size of the real wait is unknown. Look for a snapshot or a vMotion in the period. Do not say that the VM is blocked. This is a judgement: the case has not been seen in the field.
 - If the host runs ESXi 9, no affected build is documented here. Do not clear the VM on this step.
 
 3.2 Snapshots (VirtualMachine).
