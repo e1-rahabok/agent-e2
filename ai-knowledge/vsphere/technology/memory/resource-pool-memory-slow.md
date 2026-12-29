@@ -44,7 +44,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
      - VM Memory Latency, plus NVMe wait on a tiered host (row `VirtualMachine/Memory Wait`).
      - VM Memory Ballooned (row `VirtualMachine/Memory Ballooned`).
      - VM Memory Compressed and Swapped (row `VirtualMachine/Memory Zip Swap`).
-   - For the ballooned VMs, read the guest page-in, as in step 2 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). A balloon with no page-in costs nothing now.
+   - For the ballooned VMs, read the guest page-in, as in step 2.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). A balloon with no page-in costs nothing now.
    - Read ESXi Memory State of those hosts in the slow period. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md) and [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section Reading the state of a slow period.
    - If only one VM of the pool waits, open the flow → [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
    - If VMs have swapped memory and do not wait, the pressure is in the past. The guest did not ask for those pages since.

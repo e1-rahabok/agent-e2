@@ -37,6 +37,15 @@ class SiblingStepTest(unittest.TestCase):  # T-E2-103a
         level_2 = 'vsphere/object-types/vm/troubleshooting/vm-slow'
         self.assertEqual(self.check([('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')], flow=level_2), [])
 
+    def test_guest_os_flow_names_its_object_in_two_words_and_opens_the_folder_flow(self):
+        folder = 'vsphere/object-types/vm-folder/vm-folder-slow'
+        windows = 'guest-os/system/troubleshooting/ms-windows-slow'
+        ask = f'Am I alone? (Guest OS).\n- Other servers affected: → `{folder}`.'
+        got = rules_check.sibling_step_problems(windows, [('1.1', 'Quantify.'), ('1.1.1', ask)], self.PHASES, {windows, folder})
+        self.assertEqual(got, [])
+        got = rules_check.sibling_step_problems(windows, [('1.1', 'Quantify.'), ('1.1.1', ask)], self.PHASES, {windows})
+        self.assertTrue(got)  # the folder flow does not exist
+
     def test_missing_and_double(self):
         self.assertTrue(self.check([('1.1', 'Ready.')]))
         self.assertTrue(self.check([('1.1', 'Ready.'), ('1.1.1', self.ASK), ('1.1.2', self.ASK)]))
