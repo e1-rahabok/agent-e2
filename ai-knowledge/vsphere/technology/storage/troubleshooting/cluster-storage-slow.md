@@ -2,7 +2,7 @@
 
 ## Symptom
 - Many VMs of one cluster show high disk latency, or the disk rows of Cluster Performance (%) are yellow or worse.
-- Started from the Storage slow step of [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), or from step 1.1.2 of [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md) when several hosts show the same device latency.
+- Started from the Storage slow step of [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), or from step 1.1.3 of [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md) when several hosts show the same kernel latency or the same device latency.
 - A cluster is a set of ESXi hosts and is not performing when its VMs face disk latency, the same definition as a host ([`vsphere/architecture/provider-consumer`](../../../architecture/provider-consumer.md), section ESXi and cluster performing). It has no disk latency of its own: it is the latency of its VMs. The cause is something the hosts share: the datastore, the array, the fabric, or a setting that differs between hosts.
 
 ## Flow
@@ -23,7 +23,7 @@ flowchart TD
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26
   S11 -->|not green| S111["1.1.1 What the slow VMs share"]
   S111 -->|one host| TE(["Next object: ESXi Storage slow"])
-  S111 -->|several datastores and several hosts| Cause
+  S111 -->|several datastores and several hosts, or a host flow found several hosts| Cause
   S26 -->|errors, drops or an MTU mismatch| TN(["Details: Cluster Network slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/cluster-network-slow.md" "Cluster Network slow" _blank
@@ -48,12 +48,14 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - If the slow VMs share one host and use several datastores, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](esxi-storage-slow.md).
    - If the slow VMs share one datastore and run on several hosts, open the flow [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md).
    - If the slow VMs use several datastores and run on several hosts, they share the array, the fabric or the storage network. → phase 2.
+   - If the flow of a host opened this flow, several hosts show the same latency: → phase 2, and do not open the flow of a host again.
 
 ### 2. Cause
-Do this phase only when What the slow VMs share shows several datastores and several hosts. Do all the steps, also when one of them finds a cause.
+Do this phase only when What the slow VMs share shows several datastores and several hosts, or when the flow of a host found the same latency on several hosts. Do all the steps, also when one of them finds a cause.
 
 2.1 Load of all hosts on the array (HostSystem, Datastore).
    - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, suspect the array or the fabric. If it is high on one host only, suspect that host, its adapter or its path. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
+   - Read the kernel latency (KAVG) of every host too, the row flow-esxi-disk-kernel-latency. If KAVG is high on several hosts and DAVG is not, the IO queues inside ESXi on each of them: compare what they share in steps 2.2 and 2.3.
    - Add the IOPS and the throughput of all the hosts and datastores on that array. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
    - Ask the storage team to confirm this with the counters of the array.
 
