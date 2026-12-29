@@ -155,7 +155,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - For remote memory, read NMIG, the count of NUMA moves, beside N%L and NRMEM. Take two samples to tell a steady placement from a migration.
 - For a wide VM, read the layout that the guest sees, also when N%L is at 100%. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA, unless `numa.allowHotadd` is TRUE on virtual hardware 20 or later. A vMotion does not change the layout. A layout that was built for larger nodes stays until the next power cycle.
 - Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
-- If size does not explain Co-stop, do step 2.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
+- If size does not explain Co-stop, do step 3.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
 - Fewer vCPUs need a power-off.
 
 3.4 CPU affinity (VirtualMachine).
@@ -188,7 +188,7 @@ Do this phase only when Am I alone? (step 2.1) finds that the cause of Other Wai
 
 4.2 Snapshots (VirtualMachine).
 
-- Look for snapshots on the VM, and for a snapshot that a backup left behind. Do step 2.4 of the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md): a snapshot is read in the storage flow.
+- Look for snapshots on the VM, and for a snapshot that a backup left behind. Do step 3.4 of the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md): a snapshot is read in the storage flow.
 - If the VM has a snapshot, it is the likely cause of Other Wait. Remove it, then read Other Wait again. Removal can take hours: check that no backup uses it, and do it in a quiet hour. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../storage/concepts/snapshot-impact.md).
 - If the wait is real, and Other Wait stays high or the VM has no snapshot, do these actions:
   - vMotion the VM.

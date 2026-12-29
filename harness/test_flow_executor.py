@@ -19,7 +19,7 @@ class FlowTest(unittest.TestCase):
         back = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '4.1.1')
         self.assertEqual(back['refers_to'], ['4.1', '1.2'])  # step 1.2 is a step of this flow now
         snap = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '4.2')
-        self.assertEqual(snap['refers_to'], [])  # step 2.4 is a step of VM Storage slow, not of this flow
+        self.assertEqual(snap['refers_to'], [])  # step 3.4 is a step of VM Storage slow, not of this flow
 
     def test_dotted_step_and_reference(self):
         out = flow_executor.run(DOCS, 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow', '3.2')
