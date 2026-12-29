@@ -3,7 +3,7 @@
 ## Symptom
 - The VMs of one resource pool wait for memory, or show ballooned, compressed or swapped memory, while VMs of other pools on the same hosts do not; or the resource pool memory contention alert fired.
 - A past slow period: at the default statistics level, vCenter keeps the history of the swap-in rate and the balloon only. The other memory counters are level 2: read them in VCF Operations, or raise the level.
-- Started from the Memory slow step of [`vsphere/object-types/resource-pool/resource-pool-slow`](../../object-types/resource-pool/resource-pool-slow.md), from step 2.2 of [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md), or from the alert ([`vsphere/object-types/resource-pool/resource-pool-alerts`](../../object-types/resource-pool/resource-pool-alerts.md)).
+- Started from the Memory slow step of [`vsphere/object-types/resource-pool/resource-pool-slow`](../../object-types/resource-pool/resource-pool-slow.md), from step 2.1 or step 3.2 of [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md), or from the alert ([`vsphere/object-types/resource-pool/resource-pool-alerts`](../../object-types/resource-pool/resource-pool-alerts.md)).
 - A resource pool provides memory to its VMs: its contention is the contention of its VMs. The drill down goes below the pool: the host where its VMs wait, and the cluster that holds the pool.
 
 ## Flow
@@ -11,7 +11,8 @@
 flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
-    S11["1.1 Where the wait sits: wait and reclaimed memory of the pool's VMs, State of their hosts"]
+    S11["1.1 Where the wait sits: the pool's VMs and the State of their hosts"]
+    S111["1.1.1 Am I alone?"]
   end
   subgraph Cause["2. Cause"]
     S21["2.1 Memory limit on the pool or a parent"]
@@ -21,16 +22,20 @@ flowchart TD
     S25["2.5 Reservations of siblings and parents"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25
-  S11 -->|the wait follows the pool| Cause
-  S11 -->|other pools wait too, Soft or worse| TE(["Next object: ESXi Memory slow"])
+  S11 -->|VMs wait or page under a balloon| S111
+  S111 -->|own cause| Cause
+  S111 -->|pools on the same hosts too, Soft or worse| TE(["Next object: ESXi Memory slow"])
+  S111 -->|pools on other hosts too| TC
+  S11 -->|only one VM waits| TV(["Next object: VM Memory slow"])
+  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   S25 -->|hosts Soft or worse| TC(["Next object: Cluster Memory slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
-  class TE,TC detail
+  class TE,TC,TV detail
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together.
+Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 1.1 only.
 
 ### 1. Problem
 
@@ -40,16 +45,21 @@ Steps such as 2.1 and 2.2 are independent: do them together.
      - VM Memory Ballooned (row `VirtualMachine/Memory Ballooned`).
      - VM Memory Compressed and Swapped (row `VirtualMachine/Memory Zip Swap`).
    - For the ballooned VMs, read the guest page-in, as in step 2 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). A balloon with no page-in costs nothing now.
-   - Compare the VMs with the VMs of other pools on the same hosts.
    - Read ESXi Memory State of those hosts in the slow period. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md) and [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section Reading the state of a slow period.
-   - If only the VMs of this pool wait or page under a balloon, → phase 2, in any host state.
-   - If only one VM of the pool waits, open the flow [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
+   - If only one VM of the pool waits, open the flow → [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
    - If VMs have swapped memory and do not wait, the pressure is in the past. The guest did not ask for those pages since.
-   - If other pools on the same hosts also wait, and the state is Soft or worse, the host is the cause → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md).
-   - If other pools wait too and the state is High or Clear, look for a limit on a parent that the pools share, then NVMe wait: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
+   - If the VMs of the pool wait or page under a balloon, → step 1.1.1.
+
+1.1.1 Am I alone? (ResourcePool).
+   - Do this step only when Where the wait sits shows VMs that wait or page under a balloon.
+   - Read the counters that are not green on the VMs of the other pools, same period: pools on the same hosts, then on other hosts of the cluster. Leave out an idle pool: counters green, active memory low.
+   - Not alone: several pools show it. Only on the same hosts, state Soft or worse: → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). On other hosts too: → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
+   - Other pools wait and the state is High or Clear: look for a limit on a parent that the pools share, then NVMe wait: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
+   - If the host or cluster flow opened this flow, use its result and do not open it again.
+   - Own cause (alone, no other pool busy, clearly worse, or the host or cluster flow found none): → phase 2, in any host state. Alone does not clear the host or the cluster.
 
 ### 2. Cause
-Do this phase only when Where the wait sits shows that the wait follows the pool. Do all the steps, also when one of them finds a cause. The limit acts at all times. Shares and reservations act only when the hosts or a parent pool are short of memory.
+Do this phase only when Am I alone? finds that the cause is in this pool. Do all the steps, also when one of them finds a cause. The limit acts at all times. Shares and reservations act only when the hosts or a parent pool are short of memory.
 
 2.1 Memory limit on the pool or a parent (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool up to the cluster, and the total Consumed of the pool.
