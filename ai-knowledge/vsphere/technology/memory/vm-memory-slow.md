@@ -66,7 +66,7 @@ Do all the steps. VM Memory Latency shows neither the balloon nor the fetches fr
    - If Latency plus NVMe wait is not green and NVMe wait is part of it, → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md). NVMe wait alone does not open phase 2.
 
 ### 2. Am I alone?
-Do this phase only when Latency leaves the memory wait not green, or when the Guest OS memory flow finds that the balloon makes the guest page.
+Do this phase only when Latency leaves the memory wait not green, when the Guest OS memory flow finds that the balloon makes the guest page, or when the VM swaps in and step 3.1 of [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) opened this flow. In the last case that step asked "Am I alone?" already: skip step 2.1 and use its result.
 
 2.1 Am I alone? (VirtualMachine).
    - Read on the other VMs of the host, same period, and of the pool on every host, what is not green here: VM Memory Latency plus NVMe wait, or VM Memory Ballooned with the guest page-in. Leave out an idle VM: counter green and active memory low.

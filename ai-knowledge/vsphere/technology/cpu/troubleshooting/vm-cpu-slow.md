@@ -111,7 +111,7 @@ Two types of problems. Do both.
 
 ### 2. Cause
 
-Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Overlap is this VM's own, or when Contention shows all three green for a wide VM or a VM with remote memory. In the second case, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
+Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Overlap is this VM's own, or when step 3.1 of [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../../object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) opened this flow (it asked already), or when Contention shows all three green for a wide VM or a VM with remote memory. In the third case, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
 
 2.1 Limit (VirtualMachine).
 

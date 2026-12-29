@@ -95,7 +95,6 @@ chart_rules_pending: []
 # remove each id here. The rules check fails a listed flow that has the step.
 sibling_pending:
   - vsphere/object-types/datastore/datastore-slow
-  - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
   - vsphere/technology/storage/troubleshooting/esxi-storage-slow
   - vsphere/technology/storage/troubleshooting/vm-storage-slow
 

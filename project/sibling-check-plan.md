@@ -1,6 +1,6 @@
 # Plan: "Am I alone?" in troubleshooting flows
 
-For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1, 2, 4 and 5 are built; their tables below say what they changed.
+For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1, 2, 4, 5 and 6 are built; their tables below say what they changed.
 
 ## Summary
 
@@ -148,7 +148,7 @@ What each result suggests:
 
 - The sentences on "this VM only" (step 2) and "one host only" (step 5) go to the new step.
 - Step 3 keeps "all the hosts". It compares the demand of the cluster with its capacity, and the chart draws no line from a VM to a cluster.
-- This flow is in the older numbered form too. The batch converts it first.
+- The batch converted this flow from the older numbered form first: phase 1 holds the cluster state, phase 2 the cause with the check as step 2.1, and phase 3 the VM itself.
 
 ## Counters that a parent's flow gains
 
@@ -158,9 +158,11 @@ What each result suggests:
 | Cluster Storage slow | Kernel latency of each host | ESXi Storage slow | 3 |
 | ESXi Network slow | Transmit and receive drops of its VMs | VM Network slow | 4 |
 | VM folder slow | Guest OS Performance (%) and page-in of members | The Guest OS flows | 5 |
+| Resource pool Memory slow | Swap-in rate of its VMs | VM starved in a DRS cluster | 6 |
 
 - For Other Wait, ESXi CPU slow takes the facts of step 3.2 of VM CPU slow: the ESXi build and the driver versions, against the other hosts.
 - ESXi Network slow stops today when the physical adapters are clean. With drops on several VMs it goes on.
+- VM Memory slow enters its phase 2 on a swap-in from the DRS flow too, and skips its own check then.
 - Guest OS Performance (%) holds the run queue. It does not hold page-in, so the VM folder flow reads page-in apart.
 
 ## Flows that ask through the flows they open
