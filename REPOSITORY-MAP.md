@@ -219,6 +219,8 @@ flowchart LR
   F22 --> F23
   F23 --> F4
   F23 --> F5
+  F24 --> F19
+  F24 --> F21
   F24 --> F34
   F24 --> F40
   F25 --> F4
@@ -264,11 +266,13 @@ flowchart LR
   F40 --> F47
   F41 --> F42
   F42 --> F41
+  F43 --> F14
   F43 --> F42
   F45 --> F41
   F45 --> F46
   F46 --> F42
   F46 --> F45
+  F47 --> F12
   F47 --> F25
   F47 --> F46
   click F0 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank

@@ -1,6 +1,6 @@
 # Plan: "Am I alone?" in troubleshooting flows
 
-For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batch 1 is built; its tables below say what it changed.
+For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). All six batches are built; their tables below say what they changed.
 
 ## Summary
 
@@ -122,6 +122,7 @@ What each result suggests:
 - Receive drops of a VM have no limit in the threshold catalog. The step uses the test that VM Network slow has today: droppedRx above 0.
 - The comparison with other hosts in ESXi Network slow stands inside step 3.2 (Balance of the team) today. It moves to the new step.
 - The line on several port groups in step 3.1 (Technology flows) of Port group slow moves to the new step.
+- Built: steps 3.1 to 3.7 of Port group slow became 3.2 to 3.8. In VM Network slow, the check is 1.1.2 and the transmit cause stays 1.1.1, so a transmit drop is read on the host before the siblings are. ESXi Network slow reads the drops of the VMs of its host in step 1.1, and Cluster Network slow reads their receive drops.
 
 ### Batch 5: Guest OS
 
@@ -147,7 +148,7 @@ What each result suggests:
 
 - The sentences on "this VM only" (step 2) and "one host only" (step 5) go to the new step.
 - Step 3 keeps "all the hosts". It compares the demand of the cluster with its capacity, and the chart draws no line from a VM to a cluster.
-- This flow is in the older numbered form too. The batch converts it first.
+- The batch converted this flow from the older numbered form first: phase 1 holds the cluster state, phase 2 the cause with the check as step 2.1, and phase 3 the VM itself.
 
 ## Counters that a parent's flow gains
 
@@ -157,9 +158,11 @@ What each result suggests:
 | Cluster Storage slow | Kernel latency of each host | ESXi Storage slow | 3 |
 | ESXi Network slow | Transmit and receive drops of its VMs | VM Network slow | 4 |
 | VM folder slow | Guest OS Performance (%) and page-in of members | The Guest OS flows | 5 |
+| Resource pool Memory slow | Swap-in rate of its VMs | VM starved in a DRS cluster | 6 |
 
 - For Other Wait, ESXi CPU slow takes the facts of step 3.2 of VM CPU slow: the ESXi build and the driver versions, against the other hosts.
 - ESXi Network slow stops today when the physical adapters are clean. With drops on several VMs it goes on.
+- VM Memory slow enters its phase 2 on a swap-in from the DRS flow too, and skips its own check then.
 - Guest OS Performance (%) holds the run queue. It does not hold page-in, so the VM folder flow reads page-in apart.
 
 ## Flows that ask through the flows they open
@@ -194,3 +197,8 @@ Each batch:
 - Search the knowledge files, the tests and the benchmark questions for each step number that changes.
 - After the merge, run `tools/check_flow_references.py` of [private-cloud-manager](https://github.com/e1-rahabok/private-cloud-manager), and correct the steps that its cases name.
 - Render each changed chart and read it. If a chart is no longer readable in one view, report it to the architect.
+
+## Open item: a chain of three flows
+
+- Each reuse clause names only the flow that opened this one. A chain of three flows is not covered: Cluster Storage slow opens Datastore is slow, which opens ESXi Storage slow, which opens Cluster Storage slow again. The same holds for the other technologies, as QA found in the storage batch.
+- To decide before the network batch: one rule for all flows ("a flow that a flow of its own case already opened is not opened again, whatever the chain"), or a check in `rules_check.py` on the hand-offs.
