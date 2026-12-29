@@ -69,11 +69,10 @@ Do all the steps. VM Memory Latency shows neither the balloon nor the fetches fr
 Do this phase only when Latency leaves the memory wait not green, when the Guest OS memory flow finds that the balloon makes the guest page, or when the VM swaps in and step 3.1 of [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) opened this flow. In the last case that step asked "Am I alone?" already: skip step 2.1 and use its result.
 
 2.1 Am I alone? (VirtualMachine).
-   - Read on the other VMs of the host, same period, and of the pool on every host, what is not green here: VM Memory Latency plus NVMe wait, or VM Memory Ballooned with the guest page-in. Leave out an idle VM: counter green and active memory low.
-   - Affected VMs on the host, at least one outside this pool (no pool: any): → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md).
-   - Affected VMs only in the pool: → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
-   - If the host or pool flow opened this flow, use its result and do not open it again.
-   - Own cause (alone, no other VM busy, clearly worse, or the host or pool flow found none): → phase 3. Alone does not clear the host or the pool.
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
+   - Read on the other VMs of the host, same period, and of the pool on every host: VM Memory Latency plus NVMe wait, or VM Memory Ballooned with the guest page-in.
+   - A group, most VMs, or an outlier: affected VMs on the host, at least one outside this pool (no pool: any): → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). Affected VMs only in the pool: → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
+   - Own cause: → phase 3.
 
 ### 3. Cause
 Do this phase only when Am I alone? finds that the cause is in this VM. Do all the steps, also when one of them finds a cause. When only the balloon opens the phase, no page was swapped or compressed: do the limit, the shares and the host memory pressure.

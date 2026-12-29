@@ -87,19 +87,19 @@ Do this phase in every case. Read the results of phase 2 first.
 3.3 Memory limit (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
    - If the VMs of this pool only balloon, compress or swap, and the host has free memory, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
-   - The reading of the limit: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.1.
+   - The reading of the limit: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 3.1.
 
 3.4 Shares (ResourcePool).
    - Compare the shares of the pool with its sibling pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
    - For CPU, step 3.2 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md) says when the shares are the cause.
-   - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.2.
+   - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 3.2.
 
 3.5 Reservations (ResourcePool, HostSystem, ClusterComputeResource).
    - Read the reservations of the sibling pools and the parent pools.
    - Read the derived reservation of each host and of the cluster. It is the sum of the reservations of all the pools and VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
    - If the derived reservation of the host is large and the shares divide little, the reservations of other pools and VMs leave little. Lower the reservations, or add capacity.
    - A CPU reservation that is not used is lent to others. For CPU, see step 3.3 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md).
-   - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 2.5.
+   - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 3.5.
 
 3.6 Expandable reservation (ResourcePool).
    - Read the reservation type of the pool and of each parent pool, for CPU and for memory: Expandable or Fixed. Expandable is the default. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).

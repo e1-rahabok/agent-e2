@@ -3,7 +3,7 @@
 ## Symptom
 - Many VMs of one cluster wait for memory, or the memory rows of Cluster Performance (%) are yellow or worse.
 - A past slow period: at the default statistics level, vCenter keeps the history of the swap-in rate and the balloon only. The other memory counters are level 2: read them in VCF Operations, or raise the level.
-- Started from the Memory slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 1.1.2 or step 2.5 of [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md), or from step 1.1.1 or step 2.5 of [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
+- Started from the Memory slow step of [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), from step 2.1 or step 3.5 of [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md), or from step 2.1 or step 3.5 of [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
 - A cluster is a set of ESXi hosts and is not performing when its VMs wait for memory, the same definition as a host ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). It has no memory wait of its own: it is the wait of its VMs. The cause is a hot host, a cluster out of memory, or VMs that DRS cannot move.
 
 ## Flow
