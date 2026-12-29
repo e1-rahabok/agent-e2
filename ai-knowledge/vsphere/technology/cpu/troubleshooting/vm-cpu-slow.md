@@ -130,7 +130,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 | Above 80% | Below 75% | slower, not Ready |
 | Any | 75% or more | Ready from host |
 
-- If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 3, and return with the result. If Am I alone? already opened it, use that result. Then → step 2.2.1.
+- If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 2, and return with the result. If Am I alone? already opened it, use that result. Then → step 2.2.1.
 - If not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). With free threads on all nodes, see Limit, VM size and NUMA, and CPU affinity.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
 - If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 3.1.1, and move that VM or this one.

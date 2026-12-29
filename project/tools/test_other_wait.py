@@ -126,6 +126,15 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.wait, '  S32 -->|snapshot| TS(["Details: VM Storage slow"])\n', '')
         self.breaks(c, self.wait, '### 3. Other Wait', '### 3. Waiting')
 
+    def test_host_check_reads_each_counter_on_the_other_hosts(self):  # R-E2-103
+        read_line = bullets(step(read(CPU + 'esxi-cpu-slow.md'), '2.1'))[0]
+        for counter in ('other hosts', 'Ready', 'Co-Stop', 'Overlap', 'Other Wait', 'host speed'):
+            self.assertIn(counter, read_line)
+
+    def test_busy_host_is_entered_at_its_check(self):  # R-E2-103: phase 2 of the host flow is "Am I alone?"
+        self.assertIn('(esxi-cpu-slow.md), at phase 2', step(self.cpu, '2.2'))
+        self.assertIn('step 2.2 of VM CPU slow', read(CPU + 'esxi-cpu-slow.md').split('### 2. Am I alone?')[1].split('\n')[1])
+
     def test_score_leaves_other_wait_out(self):
         kpi = yaml.safe_load(read('catalog/thresholds-performance.yaml'))['kpi']
         self.assertEqual([r['metric'] for r in kpi if 'Other Wait' in r['metric']], [])

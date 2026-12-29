@@ -1,7 +1,7 @@
 # ESXi CPU slow
 
 ## Symptom
-- Several VMs of one host wait for CPU: the Worst or 90th Percentile VM CPU Ready or Co-Stop rows of ESXi Performance (%) are yellow or worse, or the ESXi CPU contention alert fired.
+- Several VMs of one host wait for CPU: the Worst or 90th Percentile VM CPU Ready or Co-Stop rows of ESXi Performance (%) are yellow or worse, several VMs have CPU Overlap or Other Wait above its row, or the ESXi CPU contention alert fired.
 - Started from step 1.1, step 1.2.1 or step 2.2 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), from step 1.1.1 of [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md), or from step 2 of [`vsphere/object-types/esxi/esxi-health-check`](../../../object-types/esxi/esxi-health-check.md).
 - The host is not performing when its VMs face CPU contention. ESXi has no CPU contention of its own: it is a provider, and its contention is the contention of its VMs ([`vsphere/architecture/provider-consumer`](../../../architecture/provider-consumer.md), section ESXi and cluster performing). The flow reads that first, then looks for why. The drill down goes below the host: its counters and settings first, then the cluster.
 
@@ -37,7 +37,7 @@ flowchart TD
   S11 -->|many VMs wait| Alone
   S12 -->|clearly below the base clock while busy| Alone
   S21 -->|other hosts affected too| TC(["Next object: Cluster CPU slow"])
-  S21 -->|own cause: a wait| Load
+  S21 -->|own cause: a wait, or Overlap or Other Wait| Load
   S21 -->|own cause: a low speed| Self
   S31 -->|high| S311["3.1.1 Hypervisor CPU: vSAN, NSX, kernel"]
   S31 -->|busier than its peers, or every host busy| TC
@@ -78,16 +78,17 @@ First ask whether this host is alone: phase 2. If utilization is high, the cause
    - If the host speed is clearly below 100 while the processor is busy, every VM on the host runs slower with no contention. The score of the host does not measure this. → phase 2.
 
 ### 2. Am I alone?
-Do this phase only when VM CPU waits shows that many VMs wait, or Host speed finds a low speed.
+Do this phase only when VM CPU waits shows that many VMs wait, or Host speed finds a low speed, or when step 2.2 of VM CPU slow opened this flow for a busy host (then read the waits of that VM on the other hosts).
 
 2.1 Am I alone? (HostSystem).
-   - Read each VM Ready or Co-Stop row and the host speed that is not green here on the other hosts of the cluster, same period. Leave out an idle host: rows green, utilization low.
-   - Not alone: several hosts show the same. → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md). If it opened this flow, use its result and do not open it again.
-   - Own cause: alone, no other host busy, clearly worse, or the cluster flow found none. A wait leads → phase 3. A low speed leads → phase 4, power policy and BIOS only. Alone does not clear the cluster.
-   - Overlap and Other Wait do not open the cluster flow: → phase 3. For Other Wait, compare ESXi build and driver versions with the other hosts (affected builds: step 3.1.1 of VM CPU slow). For Overlap, read step 3.1.1.
+   - Read on the other hosts of the cluster, same period, each of these that is not green here: the VM Ready and Co-Stop rows, VM Overlap, VM Other Wait, host speed. Leave out an idle host: counters green, utilization low.
+   - A host shows Overlap or Other Wait when several of its VMs are above the row. Not alone: several hosts show the same.
+   - Ready, Co-Stop or speed, not alone: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md). If it opened this flow, use its result and do not open it again.
+   - Ready, Co-Stop or speed, own cause (alone, no other host busy, clearly worse, or the cluster flow found none): a wait leads → phase 3, a low speed → phase 4, power policy and BIOS only. Alone does not clear the cluster.
+   - Overlap and Other Wait, alone or not: no cluster flow, → phase 3. Compare the hosts with and without it: ESXi build and driver versions for Other Wait (affected builds: step 3.1.1 of VM CPU slow), IO load for Overlap (step 3.1.1).
 
 ### 3. Load
-Do this phase only when Am I alone? finds that the cause of a wait is on this host.
+Do this phase only when Am I alone? finds that the cause of a wait is on this host, or the wait is Overlap or Other Wait.
 
 3.1 Thread and Core Utilization (HostSystem).
    - Read ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)) and ESXi CPU Core Utilization ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)), for the host and for each NUMA node. Use the table of step 2.2 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md). Busy is the row flow-host-cpu-busy.
