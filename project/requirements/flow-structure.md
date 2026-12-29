@@ -603,20 +603,24 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the flow stopped when Run was low and called the VM idle. The states of a vCPU always add up to 100%, so a VM that is truly blocked also has a low Run. Only some ESXi builds count idle time as Other Wait. The flow also ended with a bare stop, so a reader who came from VM CPU slow had no place to continue.
+Why: the flow stopped when Run was low and called the VM idle. The states of a vCPU always add up to 100%, so a VM that is truly blocked also has a low Run. Only some ESXi builds count idle time as Other Wait. The flow also ended with a bare stop, so a reader who came from VM CPU slow had no place to continue. A later review found that the build check, asked only at a low Run, misses a VM that runs half of the time: on an affected build the halted half is booked as Other Wait too, whatever Run shows. The build can matter at any Run, so the check runs every time the phase runs.
 
 Source: DESIGN-2; the author, 2026-12-24: "Step 2: you miss Other Wait. See Agent E2 documentation."
 
 - Given the flow `vm-other-wait-high`
 - When its chart and numbered steps are read
 - Then step 1 reads Run, Idle and Other Wait as 5-minute averages, because the 20-second peaks of different metrics can come from different moments
-- And a low Run leads to the check of the ESXi build, and does not end the flow
-- And only a low Run on an affected ESXi build is idle time counted wrongly. The flow then says to read Other Wait as clear and to return to step 1.2 of VM CPU slow
+- And the check of the ESXi build runs every time the flow runs, at any Run, and a low Run does not end the flow
+- And the affected builds are ESXi 7.0 Update 2 up to, and not including, ESXi 8.0 Update 3j, and no other range. ESXi 9 has no documented affected build, so the check does not clear the VM on it
+- And on a build that is not affected, the wait is real, whatever Run shows
+- And on an affected build with a low Run, the Other Wait is idle time counted wrongly. The flow says to read Other Wait as clear and to return to step 1.2 of VM CPU slow
+- And on an affected build with a Run that is not low, the flow says that the size of the real wait is unknown, because the value mixes a real wait with idle time counted wrongly. It says to look for a snapshot or a vMotion in the period, and it does not say that the VM is blocked. This outcome is a judgement: the knowledge base describes idle VMs on an affected build, and the case has not been seen in the field
 - And every other result leads to the checks of a real wait: what the affected VMs share, then snapshots, then the actions. When the CPU batch of R-E2-103 is built, what the affected VMs share is asked once for all four contention counters, before this phase
 - And the flow names VM CPU slow as the flow to return to
 
 Test scenarios:
 - T-E2-080a (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when step 1 can end the flow, when the build check is missing, or when the return to VM CPU slow is missing.
+- T-E2-080c (anywhere, automated, written in project/tools/test_other_wait.py): the check fails when the build check is reached only for a low Run, when an affected build with a Run that is not low reads Other Wait as clear or the VM as blocked, when the affected range differs from the one above, or when ESXi 9 clears the VM.
 - T-E2-080b (anywhere, manual by QA): QA follows the flow for the two VMs of benchmark question [L4-045](../../benchmark/questions/L4-045-other-wait-after-backup.md) and gets the answers of its key.
 
 
@@ -870,7 +874,7 @@ Source: DESIGN-2; the author, 2026-12-27.
 - Given the flows [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) and `vm-other-wait-high`
 - When the merge is built
 - Then VM CPU slow has a third phase for Other Wait, done when Other Wait is above its row, in parallel with phase 2 when Ready, Co-stop or Overlap is not green too
-- And the phase keeps the facts and the order of the old flow: Run, Idle and Other Wait first; the ESXi build only for a low Run, as a step that follows it; breadth; the actions. When the CPU batch of R-E2-103 is built, breadth leaves this phase and becomes the check of all four contention counters
+- And the phase keeps the facts and the order of the old flow: Run, Idle and Other Wait first; the ESXi build, checked every time the phase runs at any Run (R-E2-080), as a step that follows it; breadth; the actions. When the CPU batch of R-E2-103 is built, breadth leaves this phase and becomes the check of all four contention counters
 - And the snapshot step becomes a hand-off to VM Storage slow, whose step 2.4 already reads snapshots, because a snapshot is read in the storage flow; the old text on what a snapshot does to Other Wait moves into the hand-off line
 - And the loop of the old flow is gone: an idle VM reads Other Wait as clear inside step 1.2, and the file's return line is the one VM CPU slow already has
 - And the file `vm-other-wait-high` is retired, with a line in [moved_ids.yaml](../tools/moved_ids.yaml) that sends its id to `vm-cpu-slow`. Every link, chart box, click line, `internal_derive` entry, scope entry (`catalog/scope.yaml`), benchmark `knowledge` and `knowledge_main` line, test and the REPOSITORY-MAP use the new place
@@ -1204,7 +1208,7 @@ What it changes in earlier requirements:
 - R-E2-060 and R-E2-081 keep the steps of one phase independent. They hold: no other step of the same phase waits for the check. It is a follow-up, the only step of its phase, or a step of a phase that runs in every case.
 - R-E2-063 kept the steps and the order of the four CPU flows. The check is added to them.
 - R-E2-079 sends Ready, Co-stop and Overlap from step 1.2 to phase 2, and Other Wait to phase 3. The check now stands between them.
-- R-E2-080 and R-E2-090 place the look at the other VMs in the Other Wait phase. It moves up to the check. All else in the two stays, with the text and the conditions of steps 3.1 and 3.1.1.
+- R-E2-080 and R-E2-090 place the look at the other VMs in the Other Wait phase. It moves up to the check. All else in the two stays, with the text of steps 3.1 and 3.1.1. The condition of step 3.1.1 is the one R-E2-080 now gives: the build is checked at any Run.
 - [test_other_wait.py](../tools/test_other_wait.py) asserts the arrows of R-E2-079 and the step numbers of R-E2-090. The first batch writes new assertions for the path through the check. Each fault that the test catches today still fails.
 - R-E2-066 and R-E2-091 do not conflict: VM slow asks through its four technology flows, and the tree on more vCPUs is a decision tree.
 
