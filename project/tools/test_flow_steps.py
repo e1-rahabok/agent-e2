@@ -133,6 +133,13 @@ class FlowStepsTest(unittest.TestCase):
         s[2] = {'step': 3, 'kind': 'setting', 'object': 'VirtualMachine', 'path': 'p', 'compare': 'peers', 'handoffs': [{'flow': 'esxi-flow', 'relationship': 'vm-esxi'}]}
         self.assertEqual(run(s), [])
 
+    def test_siblings_kind(self):  # R-E2-103
+        step = {'step': 3, 'kind': 'siblings', 'object': 'VirtualMachine', 'counters': ['CPU Ready'], 'siblings': ['HostSystem'],
+                'handoffs': [{'flow': 'esxi-flow', 'relationship': 'vm-esxi'}]}
+        self.assertEqual(run(steps=STEPS[:2] + [step]), [])
+        for field in ('counters', 'siblings', 'handoffs'):
+            self.assertIn(f'steps: step 3 (kind siblings) lacks {field}', run(steps=STEPS[:2] + [{k: v for k, v in step.items() if k != field}]))
+
     def test_catalog_rows(self):
         rows = flow_steps.catalog_rows([[{'id': 'a'}, {'object': 'VirtualMachine', 'key': 'CPU Ready'}]])
         self.assertEqual(rows, {'a', 'VirtualMachine/CPU Ready'})
