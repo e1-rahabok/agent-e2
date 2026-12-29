@@ -96,8 +96,8 @@ def other_wait_problems(text):
         out.append('an idle VM does not read Other Wait as clear in step 1.2 and continue with the Guest OS flow')
     if not re.search(r'^Return to the parent flow: .*vm-slow', text, re.M):
         out.append('no return line to VM slow')
-    if 'vm-storage-slow' not in snap or 'step 2.4 of the flow' not in snap or ('S42', 'TS') not in {(a, b) for a, b in re.findall(r'(\w+) -->(?:\|[^|]*\|)? (\w+)', text.split('```mermaid', 1)[1].split('```', 1)[0])}:
-        out.append('the snapshot step does not hand off to step 2.4 of VM Storage slow')
+    if 'vm-storage-slow' not in snap or 'step 3.4 of the flow' not in snap or ('S42', 'TS') not in {(a, b) for a, b in re.findall(r'(\w+) -->(?:\|[^|]*\|)? (\w+)', text.split('```mermaid', 1)[1].split('```', 1)[0])}:
+        out.append('the snapshot step does not hand off to step 3.4 of VM Storage slow')
     if 'vm-other-wait-high' in text:
         out.append('the retired Other Wait flow is still named')
     return out
@@ -147,7 +147,7 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.wait, 'Return to the parent flow:', 'See')
         self.breaks(c, self.wait, '5-minute averages', 'peaks')
         self.breaks(c, self.wait, 'continue with the Guest OS flow that step 1.2 names', 'continue with VM slow')
-        self.breaks(c, self.wait, 'Do step 2.4 of the flow', 'Do step 1 of the flow')
+        self.breaks(c, self.wait, 'Do step 3.4 of the flow', 'Do step 1 of the flow')
         self.breaks(c, self.wait, '  S42 -->|snapshot| TS(["Details: VM Storage slow"])\n', '')
         self.breaks(c, self.wait, '### 4. Other Wait', '### 4. Waiting')
 
