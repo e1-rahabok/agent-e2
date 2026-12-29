@@ -82,7 +82,6 @@ metric_comma_pending:
 # Performance flow files that still have a Reason: or Example: line in Checks (R-E2-101). R-E2-094 converts them in batches and removes each id here.
 # The rules check fails a listed file that has none, and an unlisted file that has one.
 reason_lines_pending:
-  - guest-os/memory/guest-os-memory-pressure
 
 # Performance flow files that still have ## Order rationale or ## Interpretation (R-E2-093). R-E2-094 converts them in batches and removes each id here.
 # The rules check fails a listed file that no longer has either section, and an unlisted file that has one.
@@ -95,10 +94,6 @@ chart_rules_pending: []
 # Troubleshooting flows that still lack the step "Am I alone?" (R-E2-103). The batches of project/sibling-check-plan.md add it and
 # remove each id here. The rules check fails a listed flow that has the step.
 sibling_pending:
-  - guest-os/cpu/guest-os-cpu-queue-high
-  - guest-os/memory/guest-os-memory-pressure
-  - guest-os/system/troubleshooting/linux-os-slow
-  - guest-os/system/troubleshooting/ms-windows-slow
   - vsphere/object-types/datastore/datastore-slow
   - vsphere/object-types/distributed-port-group/port-group-slow
   - vsphere/technology/network/esxi-network-slow

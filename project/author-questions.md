@@ -63,7 +63,7 @@ Each entry:
 
 ### Q-E2-277 · Performance > Memory · The guest page-in that a ballooned VM can bear
 
-- Files: [Guest OS memory is under pressure](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md), steps 1 and 4; [review of the flow](review-memory-flows/guest-os-memory-pressure.md).
+- Files: [Guest OS memory is under pressure](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md), steps 1.1 and 3.2; [review of the flow](review-memory-flows/guest-os-memory-pressure.md).
 - Now: no limit for guest page-in. Microsoft and the Linux kernel documents give none that holds for every VM. The row `Guest Page-Out Rate` in [thresholds-performance.yaml](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/catalog/thresholds-performance.yaml) covers page-out only.
 - Question: from which page-in rate, in pages per second, does a ballooned VM feel slow in the field?
 - Options: no fixed value, and the flow compares the VM with its own rate before the balloon grew; or one value, which is easier to alert on and also flags VMs that read many files.
