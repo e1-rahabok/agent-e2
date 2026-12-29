@@ -81,7 +81,7 @@ def other_wait_problems(text):
         out.append('the affected range differs from ESXi 7.0 Update 2 up to, not including, 8.0 Update 3j')
     judged = [b for b in bullets(two) if 'affected and Run is not low' in b]
     if len(judged) != 1 or 'size of the real wait is unknown' not in judged[0] or 'snapshot or a vMotion' not in judged[0] \
-            or 'Do not say that the VM is blocked' not in judged[0] or 'judgement' not in judged[0] \
+            or 'Do not say the VM is blocked' not in judged[0] or 'judgement' not in judged[0] \
             or 'clear' in judged[0] or 'no issue' in judged[0]:
         out.append('an affected build with a Run that is not low does not say the size is unknown, or clears or blames the VM')
     esxi9 = [b for b in bullets(two) if 'ESXi 9' in b]
@@ -141,7 +141,7 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.wait, 'the wait is real, whatever Run shows', 'the wait is real')
         self.breaks(c, self.wait, 'before ESXi 8.0 Update 3j (Broadcom', 'before ESXi 8.0 Update 3a (Broadcom')
         self.breaks(c, self.wait, 'the size of the real wait is unknown', 'the VM is blocked')
-        self.breaks(c, self.wait, 'Do not say that the VM is blocked.', 'Read Other Wait as clear.')
+        self.breaks(c, self.wait, 'Do not say the VM is blocked.', 'Read Other Wait as clear.')
         self.breaks(c, self.wait, 'Do not clear the VM on this step.', 'Clear the VM on this step.')
         self.breaks(c, self.wait, '338438, legacy', '000000, legacy')
         self.breaks(c, self.wait, 'Return to the parent flow:', 'See')
