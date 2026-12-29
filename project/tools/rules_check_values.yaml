@@ -109,6 +109,38 @@ sibling_follow_up:
   - vsphere/technology/storage/troubleshooting/esxi-storage-slow
   - vsphere/technology/storage/troubleshooting/vm-storage-slow
 
+# Troubleshooting flows whose check "Am I alone?" still holds the group test and the six readings in its own step (R-E2-103). Each build
+# moves the reading into the shared file ai-knowledge/sp5-framework/performance/am-i-alone.md, cuts the step to what differs in its object
+# and removes the flow's id here. The rules check fails a listed flow whose step already links the shared file, and an unlisted flow whose
+# step links no shared file or restates the reading.
+sibling_text_pending:
+  - guest-os/cpu/guest-os-cpu-queue-high
+  - guest-os/memory/guest-os-memory-pressure
+  - guest-os/system/troubleshooting/linux-os-slow
+  - guest-os/system/troubleshooting/ms-windows-slow
+  - vsphere/object-types/datastore/datastore-slow
+  - vsphere/object-types/distributed-port-group/port-group-slow
+  - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+  - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+  - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
+  - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
+  - vsphere/technology/memory/esxi-memory-slow
+  - vsphere/technology/memory/resource-pool-memory-slow
+  - vsphere/technology/memory/vm-memory-slow
+  - vsphere/technology/network/esxi-network-slow
+  - vsphere/technology/network/vm-network-slow
+  - vsphere/technology/storage/troubleshooting/esxi-storage-slow
+  - vsphere/technology/storage/troubleshooting/vm-storage-slow
+
+# Phrases that belong to the shared reading and that the step of a flow must not repeat (regular expressions, case ignored).
+sibling_reading_phrases:
+  - '(?i)\bbackground\b'
+  - '(?i)more than half'
+  - '(?i)share alone'
+  - '(?i)small set'
+  - '(?i)\bconcentration\b'
+  - '(?i)\bone window\b'
+
 # Troubleshooting flows with no step of their own (R-E2-103). The first three ask through the technology flows that they open; the rest
 # have no parent, or are about a group.
 sibling_exempt:
