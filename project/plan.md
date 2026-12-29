@@ -85,6 +85,8 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 - After 1.0: Agent E2 reads the scope file while it answers (R-E2-043), and the copy of Agent E2 for a larger program (Goal 2).
 ### The check "Am I alone?" in the troubleshooting flows
 - Specified (R-E2-103 in [flow-structure.md](requirements/flow-structure.md)), with the step in the template [troubleshooting.md](templates/troubleshooting.md). Batch 1 (CPU) is built: the three CPU slow flows below the cluster have the step, and `rules_check.py` fails a child flow without it; the other 14 flows are on its pending list. Open: batches 2 to 6. The plan names the 17 flows that need the step, in six batches: [sibling-check-plan.md](sibling-check-plan.md). Next: the memory batch.
+- Batch 5 (Guest OS) is built: Windows slow, Linux slow, Guest OS CPU queue high and Guest OS memory pressure ask in step 1.1.1 and open VM folder slow, which now reads Guest OS Performance (%) and the guest page-in of its members. Guest OS memory pressure was converted to phases first, so its old steps 1 and 2 are 1.1 and 2.1.
+
 ### Public service
 - The public service as a container image on Vercel (R-E2-038): deployed at agent-e2.vercel.app from `main`, answering with the project's own gateway token. Follow-ups from QA and the first deploy: run the container as a non-root user; shrink the image (about 460 MB, mostly `pypandoc-binary`, which only the book converter needs; move it to a second requirements file); `knowledge_commit` reads `unknown` in the container (pass the commit into the image); the deploy-time check T-E2-038b, a script, is not built.
 ### Consistency of the hosts of a cluster

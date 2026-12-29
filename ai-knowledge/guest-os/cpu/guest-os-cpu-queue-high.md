@@ -2,7 +2,7 @@
 
 ## Symptom
 - The Guest OS run queue per vCPU is high: the row Guest CPU Run Queue per vCPU of Guest OS Performance (%) is yellow or worse, or the Guest OS CPU queue alert fired.
-- Started from step 2.1.1 of [`guest-os/system/troubleshooting/ms-windows-slow`](../system/troubleshooting/ms-windows-slow.md) or [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md), which read the queue in step 2.1.
+- Started from step 2.1.1 of [`guest-os/system/troubleshooting/ms-windows-slow`](../system/troubleshooting/ms-windows-slow.md) or [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md), which read the queue in step 2.1. They have asked whether the server is alone.
 - The Guest OS is a separate realm. It cannot see the VM's waits: a vCPU that waits for a physical thread looks busy to the guest. The drill down goes below the guest, to the VM flow.
 
 ## Flow
@@ -11,6 +11,7 @@ flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Queue per vCPU"]
+    S111["1.1.1 Am I alone?"]
     S12["1.2 Per vCPU time"]
   end
   subgraph Cause["2. Cause"]
@@ -18,12 +19,15 @@ flowchart TD
     S22["2.2 Wait below the guest"]
   end
   S11 ~~~ S12 ~~~ S21 ~~~ S22
+  S11 -->|queue above the green limit, flow started alone| S111
+  S111 -->|other servers of the application or folder have it too| TF(["Next object: VM folder is slow"])
   S12 -->|some or every vCPU busy| Cause
   S22 -->|always| TV(["Next object: VM CPU slow"])
   S22 -->|VM clear| TN(["Details: Does this VM need more vCPUs?"])
+  click TF "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md" "VM folder is slow" _blank
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md" "VM CPU slow" _blank
   click TN "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md" "Does this VM need more vCPUs?" _blank
-  class TV,TN detail
+  class TV,TN,TF detail
 ```
 
 ## Checks
@@ -35,7 +39,14 @@ Do not reopen the flow that opened this one; return to it with the result.
 1.1 Queue per vCPU (Guest OS).
    - Start here. Read the row Guest CPU Run Queue per vCPU in `catalog/thresholds-performance`, group Guest OS contention, kb [`guest-os/system/guest-os-performance`](../system/guest-os-performance.md). VCF Operations already divides by the vCPU count; a PerfMon or `vmstat` total is divided first ([`guest-os/cpu/metrics/run-queue`](metrics/run-queue.md)).
    - Windows excludes running threads, so a sustained queue means threads wait for a vCPU. Linux includes running threads, so compare `r` with the vCPU count; a high Linux load average with idle vCPUs points to disk IO, because the load average counts tasks in uninterruptible sleep.
+   - If the queue is above the green limit and the flow started on its own, → step 1.1.1.
    - At or below the green limit of the row, the queue is not the cause. If one thread or one vCPU is full, go on with Per vCPU time: a slow clock or a shared core is slow with a queue of 0. Otherwise return to the flow that opened this one.
+
+1.1.1 Am I alone? (Guest OS).
+   - Do this step only when Queue per vCPU is above the green limit and this flow started on its own. If Windows slow or Linux slow opened this flow, they have asked: use their result.
+   - Read the row Guest CPU Run Queue per vCPU on the other servers of the application, or of the VM folder if it has no application object ([`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md)), in the same period. Leave out an idle server: queue green, CPU use low.
+   - Several servers above the row → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md). If that flow opened this flow, do not open it again.
+   - Alone, no busy server, clearly worse, or the folder flow found no cause: go on with step 1.2. Alone does not clear the folder.
 
 1.2 Per vCPU time (Guest OS).
    - Windows: % Processor Time per vCPU ([`guest-os/cpu/metrics/processor-time`](metrics/processor-time.md)). Linux: user and system time per vCPU (`mpstat`).
@@ -45,7 +56,7 @@ Do not reopen the flow that opened this one; return to it with the result.
    - If no vCPU is busy and the queue is high, threads arrive in bursts. Report the thread design of the application. Do not add vCPUs.
 
 ### 2. Cause
-Do this phase only when Per vCPU time shows that one, some or every vCPU is busy.
+Do this phase only when Per vCPU time shows that one, some or every vCPU is busy. When Am I alone? ran, also only when it finds that the cause is this server's, or the VM folder flow found no cause.
 
 2.1 In-guest cause (Guest OS).
    - Do this step only when some vCPUs are busy and others idle.

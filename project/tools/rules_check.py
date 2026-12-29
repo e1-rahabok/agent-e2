@@ -1155,7 +1155,7 @@ def sibling_step_problems(flow_id, steps_text, phases, flows):
         return [f'a flow about a child object has one step "{SIBLING_STEP}", not {len(found)} (R-E2-103)']
     key, text = found[0]
     out = []
-    if not re.match(rf'{re.escape(SIBLING_STEP)} \([A-Za-z]+(?:, [A-Za-z]+)*\)\.', text):
+    if not re.match(rf'{re.escape(SIBLING_STEP)} \([A-Za-z]+(?: [A-Za-z]+)*(?:, [A-Za-z]+(?: [A-Za-z]+)*)*\)\.', text):
         out.append(f'step {key} is written "{SIBLING_STEP} (ObjectType)." (R-E2-103)')
     parts = key.split('.')
     follow_up = len(parts) == 3

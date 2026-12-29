@@ -12,6 +12,7 @@ flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Symptom["1. Symptom"]
     S11["1.1 Quantify: what, when, how slow"]
+    S111["1.1.1 Am I alone?"]
   end
   subgraph Inside["2. Inside Linux"]
     S21["2.1 CPU: run queue above vCPU count?"]
@@ -28,14 +29,17 @@ flowchart TD
     S31["3.1 Cause inside Linux?"]
   end
   S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S29 ~~~ S31
+  S11 -->|slow period known| S111
+  S111 -->|other servers of the application or folder slow too| TF(["Next object: VM folder is slow"])
   S21 -->|queue or pressure high| S211["2.1.1 CPU: cause of the queue"]
   S211 -->|always| TQ(["Details: Guest OS CPU queue is high"])
   S22 -->|always| TM(["Details: Guest OS memory is under pressure"])
   S31 -->|started another way: no cause inside, or signs point below| TA(["Next object: Users say the VM is slow"])
+  click TF "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md" "VM folder is slow" _blank
   click TQ "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md" "Guest OS CPU queue is high" _blank
   click TM "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/guest-os/memory/guest-os-memory-pressure.md" "Guest OS memory is under pressure" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
-  class TQ,TM,TA detail
+  class TQ,TM,TA,TF detail
 ```
 
 ## Checks
@@ -48,6 +52,16 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1.1 follows 
    - Ask how slow it is: the response time now, and the normal response time.
    - Ask when it is slow: at one time, on a schedule, or all the time. This is the slow period. Use it in every later step, in Linux and in vSphere.
    - Read the counters of the slow period at their highest resolution: the sar history, or vmstat and iostat at 1-5 seconds while the problem occurs.
+   - If the slow period is known, → step 1.1.1.
+
+1.1.1 Am I alone? (Guest OS).
+   - Do this step only when Quantify gave the slow period.
+   - Find the other servers of the same application, and if it has no application object, the other VMs of the same VM folder: [`vcf-operations/dashboards/business-applications`](../../../vcf-operations/dashboards/business-applications.md), section Finding sibling Guest OS. Ask the application team if the same transaction is slow on them in the slow period.
+   - Read Guest OS Performance (%) of each such server in the slow period: the rows Guest CPU Run Queue per vCPU, Guest Disk Queue, Guest Free Memory and Guest Page-Out Rate ([`guest-os/system/guest-os-performance`](../guest-os-performance.md)). Leave out an idle server: its rows are green and its CPU use is low.
+   - Not alone: several servers show the same row not green, or the same slow transaction → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../../vsphere/object-types/vm-folder/vm-folder-slow.md).
+   - If the VM folder flow or the VM slow flow opened this flow, use its result and do not open the folder flow again.
+   - Do phase 2 in every case. The folder flow reads what the servers share, and phase 2 reads this server. The folder flow opens this flow for one server to find the shared factor inside the VMs, so phase 2 is that reading.
+   - Alone does not clear the folder: a setting that all its VMs share can hit one server first.
 
 ### 2. Inside Linux
 Do this phase in every case. Do all the steps, also when one of them finds a cause.
@@ -134,7 +148,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Report the clock source and the reason as a cause inside Linux.
 
 ### 3. Verdict
-Do this phase in every case. It needs the results of every step of phase 2.
+Do this phase in every case. It needs the results of every step of phase 2. If step 1.1.1 opened the VM folder flow, add its result to the verdict.
 
 3.1 Verdict.
    - If nothing is high in Linux and the users still report slowness, the cause is in the VM, or in a dependency outside the VM, such as another server that the application calls. Check both.

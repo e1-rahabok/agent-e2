@@ -33,7 +33,7 @@ flowchart TD
 - Swapped or compressed amounts with rates of 0 are from the past, with no wait now. → step d.
 
 ## Step d: Guest OS paging
-- Read it together with step a. Read the guest wait and page-in, as in step 1 of [`guest-os/memory/guest-os-memory-pressure`](../../../../guest-os/memory/guest-os-memory-pressure.md), and compare with the time before the balloon grew.
+- Read it together with step a. Read the guest wait and page-in, as in step 1.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../../guest-os/memory/guest-os-memory-pressure.md), and compare with the time before the balloon grew.
   - Windows: Memory\Page Reads/sec × PhysicalDisk\Avg. Disk sec/Read of the page file's disk, a derived read wait, and Memory\Pages Input/sec.
   - Linux: the memory pressure (`some` and `full`), `pswpin`, `pgmajfault` and the `workingset_refault` counters. A low pressure with a raised `pswpin` does not clear the balloon.
 - A balloon with no rise in page reads, page-in or Linux memory pressure does not affect the VM.
