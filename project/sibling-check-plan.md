@@ -1,6 +1,6 @@
 # Plan: "Am I alone?" in troubleshooting flows
 
-For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1 and 6 are built; their tables below say what they changed.
+For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1, 2, 5 and 6 are built; their tables below say what they changed.
 
 ## Summary
 
