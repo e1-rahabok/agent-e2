@@ -1,6 +1,6 @@
 # Plan: "Am I alone?" in troubleshooting flows
 
-For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). Batches 1, 2, 4, 5 and 6 are built; their tables below say what they changed.
+For the author and for the builder. Not indexed. The rule is the last requirement of [flow-structure.md](requirements/flow-structure.md), "The flow of a child object asks once whether the object is alone". The form of the step is in the template [troubleshooting.md](templates/troubleshooting.md). All six batches are built; their tables below say what they changed.
 
 ## Summary
 
@@ -197,3 +197,8 @@ Each batch:
 - Search the knowledge files, the tests and the benchmark questions for each step number that changes.
 - After the merge, run `tools/check_flow_references.py` of [private-cloud-manager](https://github.com/e1-rahabok/private-cloud-manager), and correct the steps that its cases name.
 - Render each changed chart and read it. If a chart is no longer readable in one view, report it to the architect.
+
+## Open item: a chain of three flows
+
+- Each reuse clause names only the flow that opened this one. A chain of three flows is not covered: Cluster Storage slow opens Datastore is slow, which opens ESXi Storage slow, which opens Cluster Storage slow again. The same holds for the other technologies, as QA found in the storage batch.
+- To decide before the network batch: one rule for all flows ("a flow that a flow of its own case already opened is not opened again, whatever the chain"), or a check in `rules_check.py` on the hand-offs.
