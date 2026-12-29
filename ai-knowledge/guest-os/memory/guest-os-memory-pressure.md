@@ -24,7 +24,7 @@ flowchart TD
   S11 -->|clearly above the usual level, flow started alone| S111
   S111 -->|other servers of the application or folder page too| TF(["Next object: VM folder is slow"])
   S111 -->|own cause| Below
-  S11 -->|another flow opened this flow| Below
+  S11 -->|Windows slow or Linux slow opened this flow| Below
   S21 -->|swap-in by the host, or the balloon hurts| D4(["Next object: VM Memory slow"])
   S21 -->|the balloon does not explain the paging| Inside
   click TF "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm-folder/vm-folder-slow.md" "VM folder is slow" _blank
@@ -48,7 +48,7 @@ Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 
    - Linux: `avg10` in the `full` line, the share of time when all tasks that had work waited for memory at once, shows how severe the wait is. The kernel documentation calls the impact of this state severe.
    - Linux: a low memory pressure with a raised `pswpin` does not clear the balloon. A swap-in counts as memory pressure only for a page that was recently in active use, and a balloon takes cold pages first. `pswpin` or `pgmajfault` clearly above the usual level → step 1.1.1.
    - Linux without `/proc/pressure/memory`: the kernel is built or started without pressure stall information, which the start parameter `psi=1` turns on. Read `compact_stall` and the `allocstall` lines of `/proc/vmstat` two times in the slow period instead. One of them increases → step 1.1.1.
-   - If another flow opened this flow and the level is clearly above the usual one, there is no step 1.1.1: → phase 2.
+   - If Windows slow or Linux slow opened this flow and the level is clearly above the usual one, they have asked the question: → phase 2. When VM Memory slow opened it, → step 1.1.1.
    - Otherwise → stop, and return to the flow that opened this one. If [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md), step 1.2, opened it, the balloon is clear.
 
 1.1.1 Am I alone? (Guest OS).
@@ -115,6 +115,6 @@ source:
   path: 'Step 1, Windows: the read wait is derived from Page Reads/sec and Avg. Disk sec/Read. Step 1, Linux, full and swap-in: https://docs.kernel.org/accounting/psi.html and mm/page_io.c. Guest page-in: https://learn.microsoft.com/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows and https://docs.kernel.org/admin-guide/cgroup-v2.html; guest swap size (p. 1874); Steps 1 and 3, Linux, the events of a memory stall: the callers of psi_memstall_enter in mm/page_alloc.c (direct compaction, direct reclaim), mm/filemap.c (refault of a workingset page) and mm/page_io.c (swap-in of a workingset page); allocstall: mm/vmscan.c; psi=1: https://docs.kernel.org/admin-guide/kernel-parameters.html. Step 3, Linux: https://docs.kernel.org/accounting/psi.html, https://docs.kernel.org/filesystems/proc.html (/proc/meminfo)'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks, in order'', step 4: that memory hot-add turns off the virtual NUMA layout comes from a search summary of Broadcom KB 311579, not read in full (https://knowledge.broadcom.com/external/article/311579).'
+- 'To check: Section ''Checks'', step 3.2: that memory hot-add turns off the virtual NUMA layout comes from a search summary of Broadcom KB 311579, not read in full (https://knowledge.broadcom.com/external/article/311579).'
 status: draft
 ```
