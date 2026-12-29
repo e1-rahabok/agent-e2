@@ -14,7 +14,7 @@ All four points are right on the merged flows. The reason for today's place: the
 ## Proposal in one view
 
 - The check becomes the one step of its own phase, "2. Am I alone?", between Problem and Cause. ESXi CPU slow and VM Memory slow already have this shape.
-- Every Problem step that finds a problem has an arrow to that phase, consumption steps included.
+- Every Problem step that finds a contention or speed effect has an arrow to that phase. A consumption, size or placement finding has none.
 - The phase reads the siblings as a spread, not as a count, and gives one of four readings. Each reading has a defined hand-off.
 - A reading never switches off the object's own Cause phase on its own: "alone" does not clear the parent, and "not alone" does not clear the object.
 
@@ -37,63 +37,86 @@ Recommendation: B for the Level 3 flows (technology flows and the Guest OS flows
 
 What leads in under B:
 
-- Every step of phase 1 that finds a problem gets an arrow to phase 2. A step that finds nothing, or hands off before any sibling reading is meaningful, gets none.
+- Every step of phase 1 that finds a contention or speed effect gets an arrow to phase 2. A step that finds nothing, or hands off before any sibling reading is meaningful, gets none.
 - A result about the size or placement of this object, such as a wide VM or remote memory, may still go straight to the Cause step that reads it. These readings differ between siblings by design, so a comparison proves nothing. The flow lists each such arrow.
 - The phase condition names each step that leads in, as VM Memory slow does today.
 
-## Question 2: should consumption lead in
+## Question 2: which Problem steps lead in
 
-R-E2-103 excludes consumption (VM CPU Run, Usage below Run) from the counters of the check, because consumption shows the demand of this object. The author asks that step 1.1 lead to the check.
+R-E2-103 excludes consumption (VM CPU Run, Usage below Run) from the counters of the check. The author asked that step 1.1 lead to the check, and then ruled on the Run reading.
 
-Proposal: yes, with a different test for consumption. The check reads the same consumption counter on the siblings, and a sibling counts when it shows the same finding.
+Rule of the Triple See Method: a parent changes the contention of its children and never their consumption. An ESXi host cannot raise VM CPU Run. So a consumption reading is never compared with siblings to find a parent cause.
 
-| Step 1.1 finding | Siblings show the same | Reading | Hand-off |
-|---|---|---|---|
-| Usage below Run (lost speed) | other VMs of the host too | host speed | ESXi CPU slow. This hand-off exists today |
-| Usage below Run | alone | speed loss of this VM only | ESXi CPU slow stays open too: alone does not clear the host |
-| Run above 95% (vCPUs full) | other VMs of the host or pool full too | shared demand or shared capacity | no flow reads this today. Open question below |
-| Remote memory, wide VM | not compared | placement of this VM | Cause step VM size and NUMA, as merged |
+Result for step 1.1 of VM CPU slow:
 
-Open question for the author (field fact, no file holds it): when several busy VMs of one host all have Run above 95% and none shows a wait, is that a finding for the host's flow, or for each VM's own sizing question? Until it is answered, the full-vCPU row only reports the siblings' reading and leaves the hand-off as merged ("Does this VM need more vCPUs?").
+- Usage below Run (lost speed): leads in. It is a speed effect of the host, so siblings can share it. The check reads the same finding on the other VMs of the host. Not alone: ESXi CPU slow, as merged. Alone: ESXi CPU slow stays open too, because alone does not clear the host.
+- Run above 95% (vCPUs full): does not lead in. It shows the demand of this VM, whatever its siblings show. The hand-off stays as merged: "Does this VM need more vCPUs?".
+- Remote memory or a wide VM: does not lead in. It is the placement or size of this VM. The arrow to the Cause step VM size and NUMA stays as merged.
+- Step 1.2 (Contention): leads in, as today.
+
+So the lead-in rule is: a Problem step leads to the check when it finds a contention or speed effect that a parent can cause. A consumption, size or placement finding does not. This keeps the exclusion of R-E2-103 and adds the speed finding of step 1.1, which the exclusion text already allows for "a reading that opens the parent's flow".
+
 
 ## Question 3: how "not alone" is judged
 
-The current step counts siblings above a row. The proposal replaces the count with a reading of a spread. It still gives no count and no percentage in the text, which the author's rule keeps.
+The current step counts siblings above a row. The proposal replaces the count with a reading of a spread. The text of the step gives no count and no percentage.
 
 The model does these five things, in order:
 
 1. Take the same counter, with the same row and the same period, for every sibling. Leave out an idle sibling: counter green and consumption low. A blocked sibling stays in.
-2. Place each sibling, and this object, on the levels of the row: green, first level, second level or worse. Placement uses the levels, not one limit, so a sibling just under the line and one far over it differ.
-3. Read the shape of the list: whether the affected siblings form a group set apart from the rest, and where this object stands in it (top, middle, bottom).
+2. Place each sibling, and this object, on the levels of the row: green, first level, second level or worse. A sibling just under the line and one far over it differ.
+3. Decide whether the affected siblings form a group (the test below).
 4. Look for what the affected siblings share and the unaffected ones do not:
    - first a parent: host, pool, datastore, port group, cluster, as R-E2-103 lists them;
    - then a setting that a Cause step of this flow reads: limit, shares, size, affinity, policy, version. The Cause step then reads that setting on all affected siblings, not on this object only;
    - then the time: the same start and the same shape in the slow period.
-5. Give one reading from the table below.
+5. Give one reading from the list below.
 
-A short list of siblings gives no spread. With one or two non-idle siblings, the reading is "too few siblings to judge": treat the object as alone, and say that the parent is not cleared.
+### The test for a group
+
+A share of the siblings cannot define a group. Two of three is 67% and small. Fifty of 1,000 is 5% and may be normal. Other fields reach the same result:
+
+- Outlier tests compare a unit with the spread of the others, using the median and the median absolute deviation, which a few extreme values do not distort. The usual cut is a modified z-score of 3.5. An ordinary z-score cannot flag anything in a set of fewer than 12 values ([Oracle documentation](https://docs.oracle.com/en/cloud/saas/freeform/ffuuu/insights_metrics_MODIFIED_Z_SCORE.html), [R package documentation of the Iglewicz and Hoaglin test](https://rdrr.io/github/fosterlab/modern/man/iglewicz_hoaglin.html)).
+- Cluster detection in public health asks whether a count exceeds what the background rate gives by chance, and whether the cases concentrate in one place or time. It names the "small numbers problem": a count from a small set is unstable ([review in PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2838429)). The scan statistic searches for the window with the strongest concentration, and daily runs raise false alarms unless the bar is stricter ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3018432)).
+
+The proposal takes three tests from them. A group needs all three:
+
+1. **Excess over the background.** The background is the share of non-idle siblings of this type that are above the first level of the row on a normal day of this fleet. A group has more affected siblings than the background gives by chance. Examples with a background of 5%:
+   - 2 of 3: a chance of about 0.7%. Unusual.
+   - 3 of 10: about 1%. Unusual. 2 of 10: about 9%. Not unusual.
+   - 10 of 100: about 3%. Unusual.
+   - 50 of 1,000: about 52%. Normal, so no group. At a background of 1% the same 50 are far beyond chance.
+2. **Concentration.** The affected siblings sit under one parent or one sub-parent, or share one setting, more than the unaffected ones do. Fifty affected VMs spread evenly over all hosts are no group of the host. Forty on one host of 60 VMs are.
+3. **Same time.** They start within the same window of the slow period.
+
+When no background is known, use the spread of the siblings (the modified z-score idea): a sibling set with several members far above the median of the others, and no more than a third of the set, is a candidate.
+
+Small sets (up to 5 non-idle siblings) give a weak reading. The cost of a wrong reading is small there. Opening the parent's flow costs one flow. A missed shared cause costs hours. So the bar for opening the parent is low, and the object's own Cause phase runs as well. The reading is "weak group", and the flow says that the sample is small.
 
 Readings and what each leads to:
 
-- **Alone:** no sibling above the first level.
+- **Alone:** no sibling above the first level, or no group by the test.
   - Hand-off: none. Own Cause phase: runs.
-- **Outlier in a group:** siblings are affected and this object is clearly worse (higher level, top of the spread).
+- **Weak group:** a small set, with excess and a shared parent.
+  - Hand-off: the shared parent's flow. Own Cause phase: runs too.
+- **Outlier in a group:** a group by the test, and this object is clearly worse (a higher level, or far above the median of the group).
   - Hand-off: the shared parent's flow. Own Cause phase: runs too, since two causes can be true.
-- **Group with a shared parent:** a set of siblings under one parent or sub-parent.
+- **Group with a shared parent:** a group by the test, under one parent or sub-parent.
   - Hand-off: that parent's flow. Own Cause phase: runs when the parent's flow finds no cause, or a cause that does not explain this object's level.
-- **Group with a shared setting:** the affected siblings differ from the rest in a setting.
+- **Group with a shared setting:** a group by the test that differs from the rest in a setting.
   - Hand-off: none. Own Cause phase: runs, and the Cause step that reads the setting also reads it on the affected siblings.
-- **Most siblings:** nearly all non-idle siblings.
+- **Most siblings:** nearly all non-idle siblings, beyond the background.
   - Hand-off: the shared parent's flow. Own Cause phase: runs only when the parent's flow finds no cause.
 
 Changes against today:
 
 - "Clearly worse" no longer chooses between a hand-off and an own cause. It lets both run.
 - A shared setting is a new reading. Today the step knows only a parent.
-- The step says "too few siblings" in place of treating one affected neighbour as a group.
+- The test replaces the word "several". A set is a group by excess over the background, concentration and time. A small set is a weak group.
 - Timing is a new cue. It matters most when a problem with one start time reaches several children.
 
-Open question for the author (field fact): is a sibling set with one affected VM out of two or three a group? The proposal says no. The author's field experience decides.
+Open question for the author: where does the background rate come from? VCF Operations history of the same row over the previous weeks gives it. The proposal uses that, and falls back to the spread of the siblings when the history is short.
+
 
 ## Question 4: what the change costs
 
@@ -103,10 +126,10 @@ Scope of the rollout, as the author asked: the CPU flows first, other areas late
 
 - [VM CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md)
   - Today: the check is 1.2.1. Phases: 1 Problem, 2 Cause, 3 Other Wait.
-  - After: phase 2 "Am I alone?" with step 2.1. Cause becomes phase 3 and Other Wait phase 4. Arrows from 1.1 and 1.2. The step text is rewritten for the five readings.
+  - After: phase 2 "Am I alone?" with step 2.1. Cause becomes phase 3 and Other Wait phase 4. Arrows from 1.1 and 1.2. The step text is rewritten for the six readings.
 - [ESXi CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md)
   - Today: phase 2 already holds the check. It reads Ready, Co-Stop, Overlap, Other Wait and speed on the other hosts.
-  - After: phase numbers stay. Step 2.1 gets the five readings. Its entry condition and the arrow from step 1.2 (Host speed) stay.
+  - After: phase numbers stay. Step 2.1 gets the six readings. Its entry condition and the arrow from step 1.2 (Host speed) stay.
 - [Resource pool CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md)
   - Today: the check is 1.1.1. Cause is phase 2.
   - After: phase 2 "Am I alone?" with step 2.1. Cause becomes phase 3.
@@ -123,7 +146,7 @@ Scope of the rollout, as the author asked: the CPU flows first, other areas late
 
 ### Other files that follow
 
-- [flow-structure.md](requirements/flow-structure.md), R-E2-103: place rule, the consumption exclusion, the five readings. Written first, before any flow changes.
+- [flow-structure.md](requirements/flow-structure.md), R-E2-103: place rule, the consumption exclusion, the six readings. Written first, before any flow changes.
 - [flow-standard.md](knowledge-rules/flow-standard.md) rule 8, the template [troubleshooting.md](templates/troubleshooting.md), and this plan's [sibling-check-plan.md](sibling-check-plan.md).
 - `rules_check.py`, function `sibling_step_problems`: it accepts a follow-up, an own phase or the first Cause step. Under B it keeps accepting all three until the last batch is built, then the follow-up goes. A new case fails a Level 3 flow that has the check outside its own phase, after the last batch.
 - `test_other_wait.py` and its fixture `fixtures_vm_cpu_slow_chart.txt`: paths from 1.2 to phases 2 and 3 become paths through 2.1.
@@ -154,6 +177,6 @@ Count across the 27 troubleshooting flows (17 have the check today):
 
 ## Recommendation
 
-- Accept B for the Level 3 flows, the lead-in from every Problem step that finds a problem, and the five readings of Question 3.
-- Answer the two field questions (full vCPUs on several VMs; one affected sibling out of two or three).
+- Accept B for the Level 3 flows, the lead-in rule of Question 2, and the group test and six readings of Question 3.
+- Confirm that the background rate comes from the history of the same row in VCF Operations.
 - Build the CPU batch first, as in the order above.
