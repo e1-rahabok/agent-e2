@@ -115,7 +115,7 @@ Flow: [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../ai-knowledge/
 - Proposed change: split the reading into two checks, width and distance.
   - Width: do it when Ready, Co-stop or Overlap is not green and the VM is larger than one L3 domain.
   - Distance: step 1.1 reads N%L and NRMEM for a VM of any size. This step finds the cause when they show remote memory: a VM larger than the node, the layout that the guest sees, NMIG and the placement settings. For a wide VM, read the layout that the guest sees also when N%L is at 100%.
-  - Snapshot: "If Co-stop is not green and the size does not explain it, do step 2.4 of the flow VM Storage slow." This keeps the rule of R-E2-090 that a snapshot is read in the storage flow.
+  - Snapshot: "If Co-stop is not green and the size does not explain it, do step 3.4 of the flow VM Storage slow." This keeps the rule of R-E2-090 that a snapshot is read in the storage flow.
 - Hand-off: right. The downsizing tree comes before a smaller size.
 - Action check: fewer vCPUs need a power-off (judgement, high). A smaller size can fill the run queue of the guest, so read the queue before and after. A new layout applies at the next power cycle.
 

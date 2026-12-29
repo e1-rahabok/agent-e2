@@ -1,4 +1,4 @@
-"""T-E2-103 for the three memory flows (batch 3 of project/sibling-check-plan.md): each has the check "Am I alone?" as the only step
+"""T-E2-103 for the three memory flows (batch 2 of project/sibling-check-plan.md): each has the check "Am I alone?" as the only step
 of the phase "2. Am I alone?", leads in from the problem step, links the shared reading and holds none of it, names its hand-offs and the
 settings of its object, and is off the lists `sibling_follow_up` and `sibling_text_pending`. Each fault is planted in a copy of the text.
 Run: python3 -m unittest project/tools/test_memory_siblings.py"""
