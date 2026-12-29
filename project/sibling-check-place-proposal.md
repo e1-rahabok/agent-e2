@@ -1,0 +1,142 @@
+# Proposal: where "Am I alone?" sits in a flow
+
+For the author. Not indexed. Proposal only: no flow, requirement, template or check changes with this file. It replaces the place rule of [R-E2-103](requirements/flow-structure.md) and the way the check judges "alone", if the author accepts it. Builds start with the CPU flows.
+
+## What the author found
+
+- The check sits inside phase 1, Problem, as step 1.2.1 of [VM CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md). Whether a VM has a problem does not depend on its siblings, so the check does not belong to the phase that measures the problem.
+- Step 1.1 (Consumption) has no arrow to the check. Only step 1.2 has one, labelled "a counter is not green".
+- "Alone" is not a threshold. Problems come in ranges, so the reading is grey. The current text counts "several siblings above the row" and gives four own-cause cases joined by "or".
+- If the siblings are affected, the cues move to what they share: a common parent, or common settings. The current text names only the parent.
+
+All four points are right on the merged flows. The reason for today's place: the CPU review proposed it, and the author approved the proposal in the batch of all proposals. It follows the first rule of R-E2-103, "one step reads the counters, so the check is its follow-up". That rule treats the check as part of reading the problem.
+
+## Proposal in one view
+
+- The check becomes the one step of its own phase, "2. Am I alone?", between Problem and Cause. ESXi CPU slow and VM Memory slow already have this shape.
+- Every Problem step that finds a problem has an arrow to that phase, consumption steps included.
+- The phase reads the siblings as a spread, not as a count, and gives one of four readings. Each reading has a defined hand-off.
+- A reading never switches off the object's own Cause phase on its own: "alone" does not clear the parent, and "not alone" does not clear the object.
+
+## Question 1: where the check sits
+
+| Option | What it is | For | Against |
+|---|---|---|---|
+| A. Keep, add arrows | Follow-up of the step that reads the counter (1.2.1), plus an arrow from 1.1 | Smallest change: 1 flow of the CPU batch | Check stays in phase 1, so point 1 stays unanswered |
+| B. Own phase between Problem and Cause (recommended) | Phase 2 "Am I alone?" with the one step 2.1. Cause is phase 3 | Problem only measures. The branch has its own box in the chart. Same shape as ESXi CPU slow today. Phase 2 runs when a Problem step finds a problem; phase 3 runs by its result | Renumbers every step after phase 1 in 3 more CPU flows, and each file that cites those numbers |
+| C. First step of the Cause phase | Step 2.1 of the Cause phase, as in the Level 2 flows | One phase fewer | The Cause phase of a Level 3 flow runs only on an own cause, while the first Cause step would run always. The two rules clash |
+| D. Own phase in the Level 2 flows too | Datastore, port group and VM insufficient resources get a phase between Problem and Cause | One shape everywhere | Changes the four-phase order of every Level 2 flow ([flow-standard.md](knowledge-rules/flow-standard.md), rule 3) for no gain: their check already comes after the problem steps, as the first step of Cause |
+
+Recommendation: B for the Level 3 flows (technology flows and the Guest OS flows), and the Level 2 flows keep 3.1 or 2.1 as merged. Reason: B answers point 1 directly and costs the least among options that do.
+
+What leads in under B:
+
+- Every step of phase 1 that finds a problem gets an arrow to phase 2. A step that finds nothing, or hands off before any sibling reading is meaningful, gets none.
+- A result about the size or placement of this object, such as a wide VM or remote memory, may still go straight to the Cause step that reads it. These readings differ between siblings by design, so a comparison proves nothing. The flow lists each such arrow.
+- The phase condition names each step that leads in, as VM Memory slow does today.
+
+## Question 2: should consumption lead in
+
+R-E2-103 excludes consumption (VM CPU Run, Usage below Run) from the counters of the check, because consumption shows the demand of this object. The author asks that step 1.1 lead to the check.
+
+Proposal: yes, with a different test for consumption. The check reads the same consumption counter on the siblings, and a sibling counts when it shows the same finding.
+
+| Step 1.1 finding | Siblings show the same | Reading | Hand-off |
+|---|---|---|---|
+| Usage below Run (lost speed) | other VMs of the host too | host speed | ESXi CPU slow. This hand-off exists today |
+| Usage below Run | alone | speed loss of this VM only | ESXi CPU slow stays open too: alone does not clear the host |
+| Run above 95% (vCPUs full) | other VMs of the host or pool full too | shared demand or shared capacity | no flow reads this today. Open question below |
+| Remote memory, wide VM | not compared | placement of this VM | Cause step VM size and NUMA, as merged |
+
+Open question for the author (field fact, no file holds it): when several busy VMs of one host all have Run above 95% and none shows a wait, is that a finding for the host's flow, or for each VM's own sizing question? Until it is answered, the full-vCPU row only reports the siblings' reading and leaves the hand-off as merged ("Does this VM need more vCPUs?").
+
+## Question 3: how "not alone" is judged
+
+The current step counts siblings above a row. The proposal replaces the count with a reading of a spread. It still gives no count and no percentage in the text, which the author's rule keeps.
+
+The model does these five things, in order:
+
+1. Take the same counter, with the same row and the same period, for every sibling. Leave out an idle sibling: counter green and consumption low. A blocked sibling stays in.
+2. Place each sibling, and this object, on the levels of the row: green, first level, second level or worse. Placement uses the levels, not one limit, so a sibling just under the line and one far over it differ.
+3. Read the shape of the list: whether the affected siblings form a group set apart from the rest, and where this object stands in it (top, middle, bottom).
+4. Look for what the affected siblings share and the unaffected ones do not:
+   - first a parent: host, pool, datastore, port group, cluster, as R-E2-103 lists them;
+   - then a setting that a Cause step of this flow reads: limit, shares, size, affinity, policy, version. The Cause step then reads that setting on all affected siblings, not on this object only;
+   - then the time: the same start and the same shape in the slow period.
+5. Give one reading from the table below.
+
+A short list of siblings gives no spread. With one or two non-idle siblings, the reading is "too few siblings to judge": treat the object as alone, and say that the parent is not cleared.
+
+| Reading | Meaning | Hand-off | Own Cause phase |
+|---|---|---|---|
+| Alone | no sibling above the first level | none | runs |
+| Outlier in a group | siblings affected, this object clearly worse (higher level, top of the spread) | the shared parent's flow | runs too: two causes can be true |
+| Group with a shared parent | a set of siblings under one parent or one sub-parent | that parent's flow | runs when the parent's flow finds no cause, or finds a cause that does not explain this object's level |
+| Group with a shared setting | affected siblings differ from the rest in a setting | none | runs, and the Cause step that reads the setting also reads it on the affected siblings |
+| Most siblings | nearly all non-idle siblings | the shared parent's flow | runs only when the parent's flow finds no cause |
+
+Changes against today:
+
+- "Clearly worse" no longer chooses between a hand-off and an own cause. It lets both run.
+- A shared setting is a new reading. Today the step knows only a parent.
+- The step says "too few siblings" in place of treating one affected neighbour as a group.
+- Timing is a new cue. It matters most when a problem with one start time reaches several children.
+
+Open question for the author (field fact): is a sibling set with one affected VM out of two or three a group? The proposal says no. The author's field experience decides.
+
+## Question 4: what the change costs
+
+Scope of the rollout, as the author asked: the CPU flows first, other areas later.
+
+### CPU files that change
+
+| File | Today | After |
+|---|---|---|
+| [VM CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/vm-cpu-slow.md) | Check is 1.2.1. Phases: 1 Problem, 2 Cause, 3 Other Wait | Phase 2 "Am I alone?" with step 2.1. Cause becomes phase 3 and Other Wait phase 4. Arrows from 1.1 and 1.2. Step text rewritten for the five readings. Steps after phase 1 move down one phase |
+| [ESXi CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md) | Phase 2 already holds the check. Reads Ready, Co-Stop, Overlap, Other Wait and speed on the other hosts | Phase numbers stay. Step 2.1 gets the five readings. Its entry condition stays. Arrow from step 1.2 (Host speed) stays |
+| [Resource pool CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow.md) | Check is 1.1.1. Cause is phase 2 | Phase 2 "Am I alone?", step 2.1. Cause becomes phase 3 |
+| [Guest OS CPU queue high](../ai-knowledge/guest-os/cpu/guest-os-cpu-queue-high.md) | Check is 1.1.1. Step 1.2 follows it. Cause is phase 2 | Phase 2 "Am I alone?", step 2.1. Per vCPU time (1.2) stays in phase 1, because it measures the problem. Cause becomes phase 3 |
+
+### CPU files that stay as merged
+
+- [Cluster CPU slow](../ai-knowledge/vsphere/technology/cpu/troubleshooting/cluster-cpu-slow.md): the cluster has no parent, so it has no check.
+- Every other step of the four files above keeps its text, except the cited step numbers and the arrows named above. Step 3.1.1 of VM CPU slow (ESXi build, in review in the Other Wait build check) keeps its text and becomes 4.1.1.
+- Decision trees and the VM slow flow: no change. VM slow opens VM CPU slow and cites no number of it.
+- The hand-offs of each flow keep their targets. No flow gains or loses a hand-off, except the new reading "group with a shared setting", which has none.
+
+### Other files that follow
+
+- [flow-structure.md](requirements/flow-structure.md), R-E2-103: place rule, the consumption exclusion, the five readings. Written first, before any flow changes.
+- [flow-standard.md](knowledge-rules/flow-standard.md) rule 8, the template [troubleshooting.md](templates/troubleshooting.md), and this plan's [sibling-check-plan.md](sibling-check-plan.md).
+- `rules_check.py`, function `sibling_step_problems`: it accepts a follow-up, an own phase or the first Cause step. Under B it keeps accepting all three until the last batch is built, then the follow-up goes. A new case fails a Level 3 flow that has the check outside its own phase, after the last batch.
+- `test_other_wait.py` and its fixture `fixtures_vm_cpu_slow_chart.txt`: paths from 1.2 to phases 2 and 3 become paths through 2.1.
+- Flows that cite a renumbered step of a CPU flow: the three CPU flows above, [VM needs more vCPUs](../ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md), and any file that `rules_check.py` finds with a missing step. The builder lists them from the check, not from this file.
+
+### Order of the CPU rollout
+
+1. Specification pull request: R-E2-103, flow-standard.md, the template, `rules_check.py` and its test. No flow changes. QA reads it.
+2. After the Other Wait build check (pull request 810) merges: one build pull request for the four CPU flows and the files that cite them. VM CPU slow and the build check change the same step, so they do not run in parallel.
+3. QA runs the scenarios on the four flows, then the CPU batch is final.
+4. Later batches, one pull request each: storage, network, Guest OS (Windows slow, Linux slow, Guest OS memory pressure), objects (datastore, port group, VM insufficient resources), memory. The Level 2 flows (3 files) change only the step text.
+
+Count across the 27 troubleshooting flows (17 have the check today):
+
+| Group | Files | Change under B |
+|---|---|---|
+| CPU Level 3 with the check | 4 | built first |
+| Memory, storage, network Level 3 | 7 (1 already in its own phase) | 6 follow-ups move to an own phase; 1 gets new step text only |
+| Guest OS (Windows slow, Linux slow, memory pressure) | 3 | follow-up moves to an own phase |
+| Level 2 (datastore, port group, VM insufficient resources) | 3 | step text only |
+| No check (cluster, distributed switch, folder, health checks, trees) | 10 | none |
+
+### Retrieval check
+
+- Today's main, BM25 only: 255 of 291 questions complete, reading set recall 96%, main file missing in 0 of 291. The workspace floor is 255 of 291 and 1001 of 1044 needed files found.
+- Expected effect: small. A flow that is not read whole gives matching steps of its Checks section (R-E2-097). Moving the check into its own phase changes where the lines sit and adds a phase title that two flows already have, so no new vocabulary enters. The step text grows by the readings table.
+- Each batch runs the check before and after, and reports both. A drop below the floor stops that batch.
+
+## Recommendation
+
+- Accept B for the Level 3 flows, the lead-in from every Problem step that finds a problem, and the five readings of Question 3.
+- Answer the two field questions (full vCPUs on several VMs; one affected sibling out of two or three).
+- Build the CPU batch first, as in the order above.
