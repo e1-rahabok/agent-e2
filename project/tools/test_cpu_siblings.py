@@ -1,7 +1,6 @@
 """T-E2-103 for the four CPU flows (batch 1 of project/sibling-check-plan.md, moved to a phase of its own by R-E2-103): each flow has the
 check "Am I alone?" as the only step of the phase "2. Am I alone?", leads in from the problem steps that find a contention or a speed effect
-and from no consumption step, reads every counter of the problem phase on the siblings, has the wording for a group, a small set, most
-siblings and a shared setting, uses the result of the flow that opened it, and is off the list `sibling_follow_up`. Each fault is planted
+and from no consumption step, reads every counter of the problem phase on the siblings, links the shared reading and names its hand-offs and the settings of its object, uses the result of the flow that opened it, and is off the list `sibling_follow_up`. Each fault is planted
 in a copy of the text. Run: python3 -m unittest project/tools/test_cpu_siblings.py"""
 import os
 import re
@@ -18,8 +17,8 @@ FLOWS = {
     CPU + 'resource-pool-cpu-slow': ('ResourcePool', ('Ready', 'Co-stop'), ('esxi-cpu-slow', 'cluster-cpu-slow')),
     'guest-os/cpu/guest-os-cpu-queue-high': ('Guest OS', ('Guest CPU Run Queue per vCPU',), ('vm-folder-slow',)),
 }
-WORDS = ('levels of the row', 'More than half', 'background', 'A share alone is no group', 'a small set, say so', 'not alone', 'outlier',
-         'do not open it again', 'Alone does not clear', 'setting', 'idle')
+WORDS = ('sp5-framework/performance/am-i-alone', 'outlier', 'setting', 'Own cause')   # what differs in the object; the reading is in the shared file (R-E2-103)
+NOT_IN_STEP = ('background', 'more than half', 'share alone', 'small set', 'concentration', 'one window')   # the shared file holds them
 
 
 def read(flow_id):
@@ -61,6 +60,9 @@ def problems(flow_id, text):
     for w in WORDS:
         if w.lower() not in body.lower():
             out.append(f'the step lacks "{w}"')
+    for w in NOT_IN_STEP:
+        if w in body.lower():
+            out.append(f'the step restates "{w}", which the shared file holds')
     for f in opens:
         if f'`{f}`' not in body and f'/{f}`' not in body:
             out.append(f'the step does not open {f}')

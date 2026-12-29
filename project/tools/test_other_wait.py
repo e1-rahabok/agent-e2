@@ -152,7 +152,7 @@ class OtherWaitTest(unittest.TestCase):
         self.breaks(c, self.wait, '### 4. Other Wait', '### 4. Waiting')
 
     def test_host_check_reads_each_counter_on_the_other_hosts(self):  # R-E2-103
-        read_line = bullets(step(read(CPU + 'esxi-cpu-slow.md'), '2.1'))[0]
+        read_line = bullets(step(read(CPU + 'esxi-cpu-slow.md'), '2.1'))[1]   # the first bullet links the shared reading
         for counter in ('other hosts', 'Ready', 'Co-Stop', 'Overlap', 'Other Wait', 'host speed'):
             self.assertIn(counter, read_line)
 

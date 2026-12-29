@@ -55,11 +55,11 @@ Steps such as 3.1 and 3.2 are independent: do them together. Phase 2 follows pha
 Do this phase only when Where the wait sits shows Ready or Co-stop that is not green.
 
 2.1 Am I alone? (ResourcePool).
-   - Read Ready and Co-stop that are not green on the VMs of the other pools, same period: pools on the same hosts, then on other hosts of the cluster. Leave out an idle pool: counters green, CPU Usage low. A blocked pool has low usage, so it counts.
-   - Place the pools on the levels of the row. More than half of more than five above the first level: most pools. Below that, a group needs an excess over the background of a normal day (no background: two or more above most others; in a large set the concentration decides), the same hosts or one setting in common (limit, shares, reservation), and one window of the slow period. A share alone is no group. Up to five pools: a small set, say so.
-   - Not alone, a group only on the same hosts, or an outlier above the median of the group: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). A group on other hosts too, or most pools: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md). A weak group or an outlier: the own cause runs too; most pools: only when that flow finds none. If the host or cluster flow opened this flow, use its result and do not open it again.
-   - A group with a setting in common and no host: no flow opens. Do phase 3 and read that setting on the affected pools too.
-   - Own cause (alone, no group, or the flow found none that explains this pool): → phase 3. Alone does not clear the host or the cluster.
+- Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
+   - Read Ready and Co-stop that are not green on the VMs of the other pools: pools on the same hosts, then on other hosts of the cluster. A blocked pool has low usage, so it counts.
+   - A group only on the same hosts, or an outlier: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). A group on other hosts too, or most pools: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
+   - A group with a setting in common (limit, shares, reservation) and no host: do phase 3 and read that setting on the affected pools too.
+   - Own cause: → phase 3.
 
 ### 3. Cause
 Do this phase only when Am I alone? finds that the cause of the wait is in this pool. Do all the steps, also when one of them finds a cause. If you do one step at a time, read the limit, then the shares, then the reservations.

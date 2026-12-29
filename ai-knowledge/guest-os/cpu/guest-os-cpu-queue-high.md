@@ -58,10 +58,10 @@ Phase 2 follows phase 1 and comes before the Cause.
 Do this phase only when Queue per vCPU is above the green limit and this flow started on its own. Windows slow and Linux slow have asked: use their result.
 
 2.1 Am I alone? (Guest OS).
-   - Read the row Guest CPU Run Queue per vCPU on the other servers of the application, or of the VM folder if it has no application object ([`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md)), same period. Leave out an idle server: queue green, CPU use low. A blocked server counts.
-   - On the levels of the row, more than half of more than five above the first level is most servers. Below that, a group needs an excess over the background of a normal day (no background: two or more above most others; in a large set the concentration decides), one application, folder or setting in common, and one window. A share alone is no group. Up to five: a small set, say so.
-   - Not alone (a group, most servers, or an outlier above the median of the group): → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md). A weak group or an outlier: the own cause runs too; most servers: only when that flow finds none. If it opened this flow, use its result and do not open it again. A group with only a setting in common opens no flow: phase 3 reads that setting on the affected servers too.
-   - Own cause (alone, no group, or the folder flow found none that explains this server): → phase 3, when Per vCPU time shows a busy vCPU. Alone does not clear the folder.
+- Reading: [`sp5-framework/performance/am-i-alone`](../../sp5-framework/performance/am-i-alone.md).
+   - Read the row Guest CPU Run Queue per vCPU, the queue of threads waiting for each vCPU, on the other servers of the application, or of the VM folder if it has no application object ([`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md)).
+   - A group, most servers, or an outlier: → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md). A group with only a setting in common opens no flow: phase 3 reads that setting on the affected servers too.
+   - Own cause: → phase 3, when Per vCPU time shows a busy vCPU.
 
 ### 3. Cause
 Do this phase only when Per vCPU time shows that one, some or every vCPU is busy. When Am I alone? ran, also only when it finds that the cause is this server's, or the VM folder flow found no cause.
