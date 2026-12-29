@@ -76,6 +76,13 @@ class CpuSiblings(unittest.TestCase):
         for flow_id in FLOWS:
             self.assertEqual(problems(flow_id, read(flow_id)), [], flow_id)
 
+    def test_the_reading_line_sits_inside_the_step(self):   # at column 0 it would end the step's list, and the bullets after it would nest under it
+        for flow_id in FLOWS:
+            _, body = ask_step(read(flow_id))
+            lines = [l for l in body.split('\n') if l.strip().startswith('- ')]
+            self.assertTrue(lines[0].lstrip().startswith('- Reading:'), flow_id)
+            self.assertEqual({len(l) - len(l.lstrip()) for l in lines}, {len(lines[0]) - len(lines[0].lstrip())}, flow_id)
+
     def test_a_missing_part_fails(self):
         for flow_id in FLOWS:
             text = read(flow_id)

@@ -55,7 +55,7 @@ Steps such as 3.1 and 3.2 are independent: do them together. Phase 2 follows pha
 Do this phase only when Where the wait sits shows Ready or Co-stop that is not green.
 
 2.1 Am I alone? (ResourcePool).
-- Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
    - Read Ready and Co-stop that are not green on the VMs of the other pools: pools on the same hosts, then on other hosts of the cluster. A blocked pool has low usage, so it counts.
    - A group only on the same hosts, or an outlier: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). A group on other hosts too, or most pools: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
    - A group with a setting in common (limit, shares, reservation) and no host: do phase 3 and read that setting on the affected pools too.

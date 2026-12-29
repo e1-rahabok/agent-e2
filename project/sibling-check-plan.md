@@ -32,7 +32,7 @@ Proposed text of the step:
 > 1.2.1 Am I alone? (VirtualMachine).
 > - Do this step only when a counter of Contention is not green.
 > - Read each counter that is not green on the other VMs of the same ESXi host, over the same period. If this VM is in a resource pool, read it on the other VMs of the pool too, on every host. Leave out a VM only when the counter is green and its Run is low: it is idle.
-> - A VM with a low Run and a high Other Wait is idle or blocked. Leave it out only when its host runs an affected build of step 3.1.1 (ESXi build).
+> - A VM with a low Run and a high Other Wait is idle or blocked. Leave it out only when its host runs an affected build of step 4.1.1 (ESXi build).
 > - If VMs of the host are affected, and at least one is outside the pool of this VM, open ESXi CPU slow. If this VM is in no pool, any affected VM of the host counts.
 > - If only VMs of the pool are affected, and the counter is Ready or Co-stop, open Resource pool CPU slow.
 > - If only VMs of the pool are affected, and the counter is Overlap or Other Wait, look for the cause in this VM. A pool has no known part in these two.
@@ -40,7 +40,7 @@ Proposed text of the step:
 > - Look for the cause in this VM when it is alone, when no other VM is busy, when it is clearly worse than the others, or when the parent's flow found no cause. Ready, Co-stop or Overlap leads to phase 2. Other Wait leads to phase 3.
 
 Two points for the builder:
-- An idle VM can show a high Other Wait on some ESXi builds. The line on the affected build keeps it out of the comparison, and a blocked VM stays in. When this VM itself is the idle one, step 3.1.1 (ESXi build) still finds it.
+- An idle VM can show a high Other Wait on some ESXi builds. The line on the affected build keeps it out of the comparison, and a blocked VM stays in. When this VM itself is the idle one, step 4.1.1 (ESXi build) still finds it.
 - A wide VM, or a VM with remote memory, still goes from step 1.2 to the NUMA check of phase 2 when its counters are green. That arrow stays.
 - Step 1.1 (Consumption) gives no counter to the check. Run is the demand of this VM, remote memory is its own placement, and a loss of speed already opens ESXi CPU slow.
 
@@ -82,7 +82,7 @@ The place rule changed after the six batches were built: the check is the only s
 - When one VM or a few wait, step 1.1 still opens VM CPU slow, before the check.
 - Overlap and Other Wait on several hosts point to the ESXi build or a driver. ESXi CPU slow compares these with the other hosts itself, so it does not open the cluster's flow for them.
 - Step 1.1 of Resource pool CPU slow reads the counters and compares the pools in one step. The comparison becomes the follow-up.
-- After step 3.2 of VM CPU slow goes, step 3.3 (Snapshots) becomes 3.2. Step 3.1 keeps its text, and only a cited step number changes. Step 3.1.1 checks the build at any Run (R-E2-080).
+- After step 3.2 of VM CPU slow goes, Snapshots becomes step 4.2 (phase 4, Other Wait). Step 3.1 keeps its text, and only a cited step number changes. Step 4.1.1 checks the build at any Run (R-E2-080).
 - [test_other_wait.py](tools/test_other_wait.py) gets new assertions for the path from 1.2 through the check to phases 2 and 3. Each fault that it catches today still fails.
 
 ### Batch 2: memory
@@ -161,7 +161,7 @@ The place rule changed after the six batches were built: the check is the only s
 | VM folder slow | Guest OS Performance (%) and page-in of members | The Guest OS flows | 5 |
 | Resource pool Memory slow | Swap-in rate of its VMs | VM starved in a DRS cluster | 6 |
 
-- For Other Wait, ESXi CPU slow takes the facts of step 3.2 of VM CPU slow: the ESXi build and the driver versions, against the other hosts.
+- For Other Wait, ESXi CPU slow takes the facts of step 4.1.1 of VM CPU slow: the ESXi build and the driver versions, against the other hosts.
 - ESXi Network slow stops today when the physical adapters are clean. With drops on several VMs it goes on.
 - VM Memory slow enters its phase 2 on a swap-in from the DRS flow too, and skips its own check then.
 - Guest OS Performance (%) holds the run queue. It does not hold page-in, so the VM folder flow reads page-in apart.

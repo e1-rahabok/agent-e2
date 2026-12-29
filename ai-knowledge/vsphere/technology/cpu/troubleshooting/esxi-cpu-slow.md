@@ -81,7 +81,7 @@ First ask whether this host is alone: phase 2. High utilization is load: phase 3
 Do this phase only when VM CPU waits shows that many VMs wait, or Host speed finds a low speed, or when step 3.2 of VM CPU slow opened this flow for a busy host (then read the waits of that VM on the other hosts).
 
 2.1 Am I alone? (HostSystem).
-- Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
    - Read on the other hosts of the cluster each counter that is not green here (Worst and 90th Percentile VM Ready and Co-Stop, VM Overlap, VM Other Wait, host speed). A host shows Overlap or Other Wait when several of its VMs are above the row.
    - Ready, Co-Stop or speed, with a group, most hosts or an outlier: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
    - A group with a setting in common (power policy, BIOS profile, Hyper-Threading, ESXi build, driver version) and no sub-parent: read it on the affected hosts too.

@@ -58,7 +58,7 @@ Phase 2 follows phase 1 and comes before the Cause.
 Do this phase only when Queue per vCPU is above the green limit and this flow started on its own. Windows slow and Linux slow have asked: use their result.
 
 2.1 Am I alone? (Guest OS).
-- Reading: [`sp5-framework/performance/am-i-alone`](../../sp5-framework/performance/am-i-alone.md).
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../sp5-framework/performance/am-i-alone.md).
    - Read the row Guest CPU Run Queue per vCPU, the queue of threads waiting for each vCPU, on the other servers of the application, or of the VM folder if it has no application object ([`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md)).
    - A group, most servers, or an outlier: → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md). A group with only a setting in common opens no flow: phase 3 reads that setting on the affected servers too.
    - Own cause: → phase 3, when Per vCPU time shows a busy vCPU.
