@@ -96,7 +96,7 @@ chart_rules_pending: []
 sibling_pending: []
 
 # Troubleshooting flows whose check "Am I alone?" is still a follow-up of a problem step (R-E2-103). Each batch moves the check into a phase
-# of its own and removes the ids here; Windows slow and Linux slow stay, because they start from a complaint. The rules check fails a
+# of its own and removes the ids here; Windows slow and Linux slow stay for good, because they start from a complaint. The rules check fails a
 # listed flow whose check is in a phase of its own.
 sibling_follow_up:
   - guest-os/cpu/guest-os-cpu-queue-high

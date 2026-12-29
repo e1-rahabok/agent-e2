@@ -1176,7 +1176,7 @@ Terms: a parent is an object that the [Level 1 file](../../ai-knowledge/sp5-fram
   - every step of the problem phase that finds a contention or speed effect that a parent can cause leads to that phase with an arrow. A consumption, size or placement finding has no such arrow and keeps its own hand-off, such as the arrow of a wide VM to the cause step VM size and NUMA
   - the condition of the phase names each step that leads in, and the condition of each phase that the check opens names the check
   - a Level 2 flow keeps the check as the first step of its cause phase. That phase still runs in every case, and the check chooses only the hand-off
-  - Windows slow and Linux slow start from a complaint, not from a counter: the check is a follow-up of the step that measures the complaint
+  - Windows slow and Linux slow start from a complaint, not from a counter: the check is a follow-up of the step that measures the complaint, and they stay on the list `sibling_follow_up` for good
 - And the check runs when a step of the problem phase finds a contention or speed effect, such as a counter that is not green, and in Windows slow and Linux slow when the slow period is known. It reads each counter that is not green on the siblings, over the same period
 - And the step serves every counter of the check. No flow keeps a sibling check for one counter, or a second one in a later phase
 - And the step leaves out an idle sibling, because it proves nothing. A sibling is idle when its counter is green and its consumption is low. Low consumption alone does not show it: a blocked sibling consumes little too
@@ -1187,19 +1187,22 @@ Terms: a parent is an object that the [Level 1 file](../../ai-knowledge/sp5-fram
   - decide whether the affected siblings are a group, by the test below
   - look for what the affected siblings share and the others do not: first a parent, then a setting that a step of the cause phase reads (limit, shares, size, affinity, policy, version), then the time of the start
   - give one reading of the list below
-- And the siblings are a group when all three tests hold:
-  - excess: more siblings are affected than the background gives by chance. The background is the share of the siblings of this type that are above the first level of the row on a normal day of this fleet, read from the history of the same row. When the history is short, the test uses the spread of the siblings: several siblings far above the median of the others, and no more than a third of the set. A share alone defines no group: 2 of 3 is small, and 50 of 1,000 can be normal. At a background of 5%, 2 of 3 and 3 of 10 are unusual, and 50 of 1,000 is normal
+- And "most siblings" is tested first, on the levels of the row alone, with no history: more than half of the siblings that count are above the first level. It is the costliest case to miss, so no spread or background can hide it
+- And below that, the siblings are a group when all three tests hold:
+  - excess: more siblings are affected than the background gives by chance. The background is the share of the siblings of this type that are above the first level of the row on a normal day of this fleet. The source of that share is open (Q-E2-279 in [author-questions.md](../author-questions.md)); until it is answered, the fallback below holds
+  - fallback with no background: place the siblings on the levels of the row. Two or more siblings at a level above the level of most of the others are an excess. The deviation from the median is not used, because it is 0 when most siblings sit at one level
   - concentration: the affected siblings sit under one parent or sub-parent, or share one setting, more than the unaffected ones do
   - time: they start within the same window of the slow period
+  - a share alone defines no group: 2 of 3 is small, and 50 of 1,000 can be normal. At a background of 5%, 2 of 3 and 3 of 10 are unusual, and 50 of 1,000 is normal
 - And a counter with no row uses the test that the flow already has for it, such as receive drops above 0. The step gives no count and no percentage: the parent's flow measures how many are affected
-- And a set of up to five siblings that count gives a weak reading: the parent's flow opens, the own cause runs too, and the step says that the set is small. A wrong reading costs one flow there, and a missed shared cause costs hours
+- And a set of up to five siblings that count gives a weak reading, and the step says that the set is small. With excess and a shared parent, the parent's flow opens and the own cause runs too: a wrong reading costs one flow there, and a missed shared cause costs hours. With a shared setting and no shared parent, the reading is the group with a shared setting, and the parent's flow stays closed
 - And the step gives one of six readings, and no reading ends the search in the parent or in the object alone:
   - alone: no sibling above the first level, or no group by the test. No hand-off. The own cause runs
-  - weak group: a small set with excess and a shared parent. The parent's flow opens, and the own cause runs too
+  - weak group: a small set with excess and a shared parent. The parent's flow opens, and the own cause runs too. A small set with a shared setting and no shared parent is the group with a shared setting
   - outlier in a group: a group, and this object is clearly worse, at a higher level or far above the median of the group. The parent's flow opens, and the own cause runs too, because two causes can be true
   - group with a shared parent: the parent's flow opens. The own cause runs when that flow finds no cause, or one that does not explain the level of this object
   - group with a shared setting: no hand-off. The own cause runs, and the cause step that reads the setting reads it on the affected siblings too
-  - most siblings: the parent's flow opens. The own cause runs only when that flow finds no cause
+  - most siblings: more than half of the siblings that count are above the first level. The parent's flow opens. The own cause runs only when that flow finds no cause
 - And when the object is alone, the step does not say that the parent is healthy, because a limit, a share or a placement rule of the parent can hit one child
 - And when the object has more than one parent of the technology, the step reads the siblings of each parent apart. Affected siblings on one ESXi host and in many pools point to the host. Affected siblings in one pool and on many hosts point to the pool
 - And a datastore asks too. Its siblings are the other datastores of the same ESXi host, because a datastore cluster has no flow. The step follows the relationship `ds-esxi` of the Level 1 file
@@ -1214,7 +1217,7 @@ Terms: a parent is an object that the [Level 1 file](../../ai-knowledge/sp5-fram
   - a health check and a decision tree, because they start with no problem
 - And a flow written later for a new child object, such as a Kubernetes pod or a Kubernetes node, has the step from its first version
 - And the template [`troubleshooting.md`](../templates/troubleshooting.md) shows the step, and [flow-standard.md](../knowledge-rules/flow-standard.md) states the rule
-- And the flows move to the own phase in batches, the CPU flows first (VM CPU slow, ESXi CPU slow, Resource pool CPU slow, Guest OS CPU queue high), then storage, network, Guest OS, the objects, and memory last. Each batch has the retrieval check before and after. [sibling-check-place-proposal.md](../sibling-check-place-proposal.md) holds the reasons
+- And the flows move to the own phase in batches, the CPU flows first (VM CPU slow, ESXi CPU slow, Resource pool CPU slow, Guest OS CPU queue high), then storage, network, Guest OS memory pressure and memory last. The objects (datastore slow, port group slow, VM starved in a DRS cluster) and Windows slow and Linux slow change step text only: they have no entry to remove from the list, so QA reads them by hand. Each batch has the retrieval check before and after. [sibling-check-place-proposal.md](../sibling-check-place-proposal.md) holds the reasons
 - And `rules_check.py` fails a troubleshooting flow without the step, except the exempt flows and the flows of a pending list that each batch shortens. It also fails a flow whose check is not in a phase of its own, except a Level 2 flow, Windows slow, Linux slow and the flows of the list `sibling_follow_up`, which each batch shortens
 
 What it changes in earlier requirements:

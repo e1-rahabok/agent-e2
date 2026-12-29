@@ -62,8 +62,8 @@ Do this phase only when <name of step 1.1> or <name of step 1.2> finds <a conten
 
 2.1 Am I alone? (<object>).
    - Read each counter that is not green on the siblings: the other <objects> of the same <parent>, over the same period, against the same row. Leave out an idle sibling: its counter is green and its consumption is low. A sibling with a counter that is not green and low consumption can be blocked, so it counts.
-   - Place each sibling and this <object> on the levels of the row. The affected siblings are a group when more of them are affected than the background gives by chance on a normal day, they sit under one <parent> or share one setting, and they start in the same window. A share alone defines no group.
-   - A set of up to five siblings is small: say so, open the <parent> flow and also look for the own cause.
+   - Place each sibling and this <object> on the levels of the row. Most siblings are affected when more than half of those that count are above the first level. Below that, the affected siblings are a group when more of them are affected than the background gives by chance on a normal day, they sit under one <parent> or share one setting, and they start in the same window. A share alone defines no group.
+   - A set of up to five siblings is small: say so. With a shared <parent>, open the <parent> flow and also look for the own cause. With a shared setting only, go to phase 3.
    - If a group sits under one <parent>, or most siblings are affected, or this <object> is an outlier in a group, → `<parent flow id>`, the <parent> <technology> slow flow. If that flow opened this one, use its result and do not open it again.
    - If the affected siblings share a setting that a cause step reads, → phase 3, and read that setting on the affected siblings too.
    - If this <object> is alone, or the <parent> flow found no cause, or the <parent> flow does not explain the level of this <object>, → phase 3. Alone does not clear the <parent>.

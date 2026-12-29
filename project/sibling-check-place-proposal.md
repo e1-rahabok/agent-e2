@@ -1,6 +1,6 @@
 # Proposal: place of the check Am I alone
 
-For the author. Not indexed. Proposal only: no flow, requirement, template or check changes with this file. It replaces the place rule of [R-E2-103](requirements/flow-structure.md) and the way the check judges "alone", if the author accepts it. Builds start with the CPU flows.
+For the author. Not indexed. The reasons behind the new place rule of [R-E2-103](requirements/flow-structure.md) and the way the check judges "alone". The specification pull request that holds this file writes the rule; it changes no flow. Builds start with the CPU flows.
 
 ## Findings of the review
 
@@ -15,7 +15,7 @@ All four points are right on the merged flows. The reason for today's place: the
 
 - The check becomes the one step of its own phase, "2. Am I alone?", between Problem and Cause. ESXi CPU slow and VM Memory slow already have this shape.
 - Every Problem step that finds a contention or speed effect has an arrow to that phase. A consumption, size or placement finding has none.
-- The phase reads the siblings as a spread, not as a count, and gives one of four readings. Each reading has a defined hand-off.
+- The phase reads the siblings as a spread, not as a count, and gives one of six readings. Each reading has a defined hand-off.
 - A reading never switches off the object's own Cause phase on its own: "alone" does not clear the parent, and "not alone" does not clear the object.
 
 ## Question 1: where the check sits
@@ -89,9 +89,9 @@ The proposal takes three tests from them. A group needs all three:
 2. **Concentration.** The affected siblings sit under one parent or one sub-parent, or share one setting, more than the unaffected ones do. Fifty affected VMs spread evenly over all hosts are no group of the host. Forty on one host of 60 VMs are.
 3. **Same time.** They start within the same window of the slow period.
 
-When no background is known, use the spread of the siblings (the modified z-score idea): a sibling set with several members far above the median of the others, and no more than a third of the set, is a candidate.
+Most siblings is tested first, on the levels of the row alone: more than half of the siblings that count are above the first level. It needs no history, and it is the costliest case to miss, so no spread test can hide it. Where the background is unknown, the fallback places the siblings on the levels of the row and takes two or more siblings at a level above that of most others as an excess. The deviation from the median is not used: it is 0 when most siblings sit at one level.
 
-Small sets (up to 5 non-idle siblings) give a weak reading. The cost of a wrong reading is small there. Opening the parent's flow costs one flow. A missed shared cause costs hours. So the bar for opening the parent is low, and the object's own Cause phase runs as well. The reading is "weak group", and the flow says that the sample is small.
+Small sets (up to 5 non-idle siblings) give a weak reading, and the flow says that the sample is small. With a shared parent, the parent's flow opens and the own Cause phase runs too: a wrong reading costs one flow, and a missed shared cause costs hours. With a shared setting and no shared parent, the reading is the group with a shared setting, and the parent's flow stays closed.
 
 Readings and what each leads to:
 
@@ -105,7 +105,7 @@ Readings and what each leads to:
   - Hand-off: that parent's flow. Own Cause phase: runs when the parent's flow finds no cause, or a cause that does not explain this object's level.
 - **Group with a shared setting:** a group by the test that differs from the rest in a setting.
   - Hand-off: none. Own Cause phase: runs, and the Cause step that reads the setting also reads it on the affected siblings.
-- **Most siblings:** nearly all non-idle siblings, beyond the background.
+- **Most siblings:** more than half of the siblings that count are above the first level.
   - Hand-off: the shared parent's flow. Own Cause phase: runs only when the parent's flow finds no cause.
 
 Changes against today:
@@ -115,7 +115,7 @@ Changes against today:
 - The test replaces the word "several". A set is a group by excess over the background, concentration and time. A small set is a weak group.
 - Timing is a new cue. It matters most when a problem with one start time reaches several children.
 
-Open question for the author: where does the background rate come from? VCF Operations history of the same row over the previous weeks gives it. The proposal uses that, and falls back to the spread of the siblings when the history is short.
+Open question for the author: where does the background rate come from? It is Q-E2-279 in [author-questions.md](author-questions.md). The recommendation is the history of the same row in VCF Operations over the previous weeks, with the level fallback when the history is short.
 
 
 ## Question 4: what the change costs
@@ -148,7 +148,7 @@ Scope of the rollout, as the author asked: the CPU flows first, other areas late
 
 - [flow-structure.md](requirements/flow-structure.md), R-E2-103: place rule, the consumption exclusion, the six readings. Written first, before any flow changes.
 - [flow-standard.md](knowledge-rules/flow-standard.md) rule 8, the template [troubleshooting.md](templates/troubleshooting.md), and this plan's [sibling-check-plan.md](sibling-check-plan.md).
-- `rules_check.py`, function `sibling_step_problems`: it accepts a follow-up, an own phase or the first Cause step. Under B it keeps accepting all three until the last batch is built, then the follow-up goes. A new case fails a Level 3 flow that has the check outside its own phase, after the last batch.
+- `rules_check.py`, function `sibling_step_problems`: a Level 3 flow needs the check in a phase of its own, unless it is on the list `sibling_follow_up` of `rules_check_values.yaml`. The list holds the 12 flows not yet moved, and each batch removes its flows. A listed flow whose check is already in its own phase fails until it is removed. Windows slow and Linux slow stay on the list for good. A Level 2 flow needs the check as the first step of its cause phase.
 - `test_other_wait.py` and its fixture `fixtures_vm_cpu_slow_chart.txt`: paths from 1.2 to phases 2 and 3 become paths through 2.1.
 - Flows that cite a renumbered step of a CPU flow: the three CPU flows above, [VM needs more vCPUs](../ai-knowledge/vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus.md), and any file that `rules_check.py` finds with a missing step. The builder lists them from the check, not from this file.
 
@@ -157,7 +157,7 @@ Scope of the rollout, as the author asked: the CPU flows first, other areas late
 1. Specification pull request: R-E2-103, flow-standard.md, the template, `rules_check.py` and its test. No flow changes. QA reads it.
 2. After the Other Wait build check (pull request 810) merges: one build pull request for the four CPU flows and the files that cite them. VM CPU slow and the build check change the same step, so they do not run in parallel.
 3. QA runs the scenarios on the four flows, then the CPU batch is final.
-4. Later batches, one pull request each: storage, network, Guest OS (Windows slow, Linux slow, Guest OS memory pressure), objects (datastore, port group, VM insufficient resources), memory. The Level 2 flows (3 files) change only the step text.
+4. Later batches, one pull request each: storage, network, Guest OS (Guest OS memory pressure, Windows slow, Linux slow), memory. The Level 2 flows (datastore slow, port group slow, VM starved in a DRS cluster) change only the step text. They have no entry on the list, so QA reads them by hand. Windows slow and Linux slow stay as follow-ups, with new step text only.
 
 Count across the 27 troubleshooting flows (17 have the check today):
 
@@ -165,7 +165,7 @@ Count across the 27 troubleshooting flows (17 have the check today):
 |---|---|---|
 | CPU Level 3 with the check | 4 | built first |
 | Memory, storage, network Level 3 | 7 (1 already in its own phase) | 6 follow-ups move to an own phase; 1 gets new step text only |
-| Guest OS (Windows slow, Linux slow, memory pressure) | 3 | follow-up moves to an own phase |
+| Guest OS (Windows slow, Linux slow, memory pressure) | 3 | 1 moves (memory pressure); 2 change text only |
 | Level 2 (datastore, port group, VM insufficient resources) | 3 | step text only |
 | No check (cluster, distributed switch, folder, health checks, trees) | 10 | none |
 
@@ -178,5 +178,5 @@ Count across the 27 troubleshooting flows (17 have the check today):
 ## Recommendation
 
 - Accept B for the Level 3 flows, the lead-in rule of Question 2, and the group test and six readings of Question 3.
-- Confirm that the background rate comes from the history of the same row in VCF Operations.
+- Answer Q-E2-279: the source of the background rate. The recommendation is the history of the same row, with the level fallback.
 - Build the CPU batch first, as in the order above.
