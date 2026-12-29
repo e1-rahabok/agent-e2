@@ -81,7 +81,7 @@ What each result suggests:
 - When one VM or a few wait, step 1.1 still opens VM CPU slow, before the check.
 - Overlap and Other Wait on several hosts point to the ESXi build or a driver. ESXi CPU slow compares these with the other hosts itself, so it does not open the cluster's flow for them.
 - Step 1.1 of Resource pool CPU slow reads the counters and compares the pools in one step. The comparison becomes the follow-up.
-- After step 3.2 of VM CPU slow goes, step 3.3 (Snapshots) becomes 3.2. Steps 3.1 and 3.1.1 keep their conditions; only a cited step number changes.
+- After step 3.2 of VM CPU slow goes, step 3.3 (Snapshots) becomes 3.2. Step 3.1 keeps its text, and only a cited step number changes. Step 3.1.1 checks the build at any Run (R-E2-080).
 - [test_other_wait.py](tools/test_other_wait.py) gets new assertions for the path from 1.2 through the check to phases 2 and 3. Each fault that it catches today still fails.
 
 ### Batch 2: memory
