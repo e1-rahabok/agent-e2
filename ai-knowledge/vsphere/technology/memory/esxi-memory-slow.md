@@ -62,8 +62,8 @@ Steps such as 2.1 and 2.2 are independent: do them together. Steps 1.1.1 and 1.1
    - NVMe wait above 0: do the step Memory tiering, in every state.
 
 1.1.2 Am I alone? (HostSystem).
-   - Do this step only when Worst memory wait of the VMs is above its limit, or a guest pages in because of the balloon.
-   - Read on the other hosts of the cluster, same period, what is not green here: the worst and 90th percentile VM memory wait, ESXi Memory State, ballooned, compressed and swapped memory. Leave out an idle host: all green, ESXi Memory Consumed low.
+   - Do this step only when a value of Worst memory wait of the VMs is above its limit, the worst VM or the 90th percentile, or a guest pages in because of the balloon.
+   - Read on the other hosts of the cluster, same period, what is not green here: VM Memory Latency plus NVMe wait, worst VM and 90th percentile; guest page-in under a balloon; ESXi Memory State; ballooned, compressed and swapped memory. Leave out an idle host: all green, ESXi Memory Consumed low.
    - Not alone: several hosts show it: → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md). If it opened this flow, use its result and do not open it again.
    - Own cause (alone, no other host busy, clearly worse, or the cluster flow found none): the cause is on this host, → phase 2. Alone does not clear the cluster.
 
