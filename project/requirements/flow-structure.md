@@ -875,7 +875,7 @@ Source: DESIGN-2; the author, 2026-12-27.
 - When the merge is built
 - Then VM CPU slow has a third phase for Other Wait, done when Other Wait is above its row, in parallel with phase 2 when Ready, Co-stop or Overlap is not green too
 - And the phase keeps the facts and the order of the old flow: Run, Idle and Other Wait first; the ESXi build, checked every time the phase runs at any Run (R-E2-080), as a step that follows it; breadth; the actions. When the CPU batch of R-E2-103 is built, breadth leaves this phase and becomes the check of all four contention counters
-- And the snapshot step becomes a hand-off to VM Storage slow, whose step 2.4 already reads snapshots, because a snapshot is read in the storage flow; the old text on what a snapshot does to Other Wait moves into the hand-off line
+- And the snapshot step becomes a hand-off to VM Storage slow, whose step 3.4 already reads snapshots, because a snapshot is read in the storage flow; the old text on what a snapshot does to Other Wait moves into the hand-off line
 - And the loop of the old flow is gone: an idle VM reads Other Wait as clear inside step 1.2, and the file's return line is the one VM CPU slow already has
 - And the file `vm-other-wait-high` is retired, with a line in [moved_ids.yaml](../tools/moved_ids.yaml) that sends its id to `vm-cpu-slow`. Every link, chart box, click line, `internal_derive` entry, scope entry (`catalog/scope.yaml`), benchmark `knowledge` and `knowledge_main` line, test and the REPOSITORY-MAP use the new place
 - And the chart of VM CPU slow gains at most four boxes and is shown to the author as a picture in the pull request
