@@ -1,4 +1,4 @@
-# <Symptom: what is down or slow, on which object>
+# <Symptom: object and what is wrong>
 
 <!-- Troubleshooting always has object(s) as context. Two types only: the object(s) is down (availability troubleshooting, which focuses on logs), or the object(s) is slow (performance troubleshooting, which focuses on metrics). -->
 
@@ -17,21 +17,25 @@ flowchart TD
     S11["1.1 <metric>"]
     S12["1.2 <metric>"]
   end
-  subgraph Cause["2. Cause"]
-    S21["2.1 <setting>"]
-    S22["2.2 <metric>"]
+  subgraph Alone["2. Am I alone?"]
+    S21["2.1 Am I alone?"]
   end
-  S12 -->|above its limit| S121["1.2.1 Am I alone?"]
-  S121 -->|alone, no busy sibling, clearly worse, or parent clear| Cause
-  S121 -->|siblings affected too| TP(["Next object: <parent> <technology> slow"])
-  S22 -->|busy| S221["2.2.1 <follow-up>"]
+  subgraph Cause["3. Cause"]
+    S31["3.1 <setting>"]
+    S32["3.2 <metric>"]
+  end
+  S11 -->|speed effect of the parent| Alone
+  S12 -->|above its limit| Alone
+  S21 -->|a group with a shared parent, an outlier in a group, a weak group, or most siblings| TP(["Next object: <parent> <technology> slow"])
+  S21 -->|alone, a shared setting, or an outlier: the own cause| Cause
+  S32 -->|busy| S321["3.2.1 <follow-up>"]
   click TP "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/<parent flow id>.md" "<parent> <technology> slow" _blank
   class TP detail
 ```
 ![<what the author's diagram shows>](../../images/<name>.png)
 
 ## Checks
-Steps of one phase, such as 2.1 and 2.2, are independent: do them together. A longer number is a follow-up: 2.2.1 follows 2.2 only.
+Steps of one phase, such as 3.1 and 3.2, are independent: do them together. A longer number is a follow-up: 3.2.1 follows 3.2 only.
 
 ### 1. Problem
 
@@ -40,34 +44,41 @@ Steps of one phase, such as 2.1 and 2.2, are independent: do them together. A lo
    - See `<file that explains why this step finds the cause>`.
 
 1.2 <Metric> (<object>).
-   - If <metric> is above the limit, → step 1.2.1.
+   - If <metric> is above the limit, → phase 2.
    - If <metric> is not above the limit, <what that proves>.
 
-1.2.1 Am I alone? (<object>).
-   - Do this step only when <name of step 1.2> is above its limit.
-   - Read each counter that is above its limit on the siblings: the other <objects> of the same <parent>, over the same period. Leave out a sibling only when its counters are green and its consumption is low: it is idle.
-   - If several siblings are above the limit too, → `<parent flow id>`, the <parent> <technology> slow flow. If that flow opened this one, use its result and do not open it again.
-   - If this <object> is alone, no sibling is busy, this <object> is clearly worse than its siblings, or the <parent> flow found no cause, → phase 2.
-
-<!-- "Am I alone?" is asked once, for every counter of the phase that reads the counters (R-E2-103; flow-standard.md, rule 8).
+<!-- "Am I alone?" is asked once, for every counter of the problem phase (R-E2-103; flow-standard.md, rule 8).
+- It follows a confirmed problem. Whether this object has a problem does not depend on its siblings, so the check is not part of the problem phase.
+- Level 3 flow: the check is the only step of its own phase, named "Am I alone?" like its step (the heading below is a placeholder, because the style check flags a question), between the problem and the cause. Its first line: "Do this phase only when <name of step 1.1> or <name of step 1.2> finds <a contention or speed effect>." Every problem step that finds one has an arrow to the phase. A consumption, size or placement finding has none: a parent never raises the consumption of its children.
+- Level 2 flow: the check is step 3.1, the first step of the cause phase. The phase keeps the line "Do this phase in every case."
+- Windows slow and Linux slow start from a complaint: the check is a follow-up of the step that measures the complaint.
 - Counters of the check: a wait, a latency, a drop, an error, a balloon, the speed of a host. Consumption, size and placement of this object are not.
-- Several steps of a Level 3 flow read the counters: give the check a phase of its own, `### 2. Am I alone?`, with the one step 2.1. Its first line: "Do this phase only when <name of step 1.1> or <name of step 1.2> is above its limit." The cause is then phase 3, with the first line below.
 - Several parents (a VM has a host, a pool, a datastore and a port group): one line and one arrow for each parent of this technology.
-- Level 2 flow with its own counters: the check is step 3.1, the first step of the cause phase. The phase keeps the line "Do this phase in every case."
 - The parent's flow reads the same counter. If it does not, add the reading there in the same change.
 - Leave the step out when the object has no parent, the object is a group, or the technology flows of this flow ask. -->
 
-### 2. Cause
-Do this phase only when Am I alone? finds that this <object> is alone, has no busy sibling or is clearly worse than its siblings, or when the <parent> flow found no cause.
+### 2. <Phase named like the step>
+Do this phase only when <name of step 1.1> or <name of step 1.2> finds <a contention or speed effect that the <parent> can cause>.
 
-2.1 <Setting> (<object>).
+2.1 Am I alone? (<object>).
+   - Read each counter that is not green on the siblings: the other <objects> of the same <parent>, over the same period, against the same row. Leave out an idle sibling: its counter is green and its consumption is low. A sibling with a counter that is not green and low consumption can be blocked, so it counts.
+   - Place each sibling and this <object> on the levels of the row. The affected siblings are a group when more of them are affected than the background gives by chance on a normal day, they sit under one <parent> or share one setting, and they start in the same window. A share alone defines no group.
+   - A set of up to five siblings is small: say so, open the <parent> flow and also look for the own cause.
+   - If a group sits under one <parent>, or most siblings are affected, or this <object> is an outlier in a group, → `<parent flow id>`, the <parent> <technology> slow flow. If that flow opened this one, use its result and do not open it again.
+   - If the affected siblings share a setting that a cause step reads, → phase 3, and read that setting on the affected siblings too.
+   - If this <object> is alone, or the <parent> flow found no cause, or the <parent> flow does not explain the level of this <object>, → phase 3. Alone does not clear the <parent>.
+
+### 3. Cause
+Do this phase only when Am I alone? leaves a cause in this <object>.
+
+3.1 <Setting> (<object>).
    - Read <setting>.
 
-2.2 <Metric> (<object>).
-   - If <metric> is busy, → step 2.2.1.
+3.2 <Metric> (<object>).
+   - If <metric> is busy, → step 3.2.1.
 
-2.2.1 <Follow-up> (<object>).
-   - Do this step only when <name of step 2.2> is busy.
+3.2.1 <Follow-up> (<object>).
+   - Do this step only when <name of step 3.2> is busy.
 
 <!-- Performance troubleshooting: contention first, then consumption, then context (the Triple See Method; context is typically configuration). Availability troubleshooting: the availability order of [`project/knowledge-rules/flows.md`](../knowledge-rules/flows.md). -->
 
