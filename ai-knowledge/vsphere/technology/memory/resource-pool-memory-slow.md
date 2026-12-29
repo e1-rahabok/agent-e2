@@ -12,30 +12,32 @@ flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
   subgraph Problem["1. Problem"]
     S11["1.1 Where the wait sits: the pool's VMs and the State of their hosts"]
-    S111["1.1.1 Am I alone?"]
   end
-  subgraph Cause["2. Cause"]
-    S21["2.1 Memory limit on the pool or a parent"]
-    S22["2.2 Shares against sibling pools"]
-    S23["2.3 Pools and VMs at one level"]
-    S24["2.4 Crowded pool"]
-    S25["2.5 Reservations of siblings and parents"]
+  subgraph Alone["2. Am I alone?"]
+    S21["2.1 Am I alone?"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25
-  S11 -->|VMs wait or page under a balloon| S111
-  S111 -->|own cause| Cause
-  S111 -->|pools on the same hosts too, Soft or worse| TE(["Next object: ESXi Memory slow"])
-  S111 -->|pools on other hosts too| TC
+  subgraph Cause["3. Cause"]
+    S31["3.1 Memory limit on the pool or a parent"]
+    S32["3.2 Shares against sibling pools"]
+    S33["3.3 Pools and VMs at one level"]
+    S34["3.4 Crowded pool"]
+    S35["3.5 Reservations of siblings and parents"]
+  end
+  S11 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35
+  S11 -->|VMs wait or page under a balloon| Alone
+  S21 -->|own cause| Cause
+  S21 -->|pools on the same hosts too, Soft or worse| TE(["Next object: ESXi Memory slow"])
+  S21 -->|pools on other hosts too| TC
   S11 -->|only one VM waits| TV(["Next object: VM Memory slow"])
   click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
-  S25 -->|hosts Soft or worse| TC(["Next object: Cluster Memory slow"])
+  S35 -->|hosts Soft or worse| TC(["Next object: Cluster Memory slow"])
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/cluster-memory-slow.md" "Cluster Memory slow" _blank
   class TE,TC,TV detail
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 1.1 only.
+Steps such as 3.1 and 3.2 are independent: do them together.
 
 ### 1. Problem
 
@@ -49,41 +51,43 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - Read ESXi Memory State of those hosts in the slow period. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md) and [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section Reading the state of a slow period.
    - If only one VM of the pool waits, open the flow → [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
    - If VMs have swapped memory and do not wait, the pressure is in the past. The guest did not ask for those pages since.
-   - If the VMs of the pool wait or page under a balloon, → step 1.1.1.
+   - If the VMs of the pool wait or page under a balloon, → phase 2.
 
-1.1.1 Am I alone? (ResourcePool).
-   - Do this step only when Where the wait sits shows VMs that wait or page under a balloon.
-   - Read the counters that are not green on the VMs of the other pools, same period: pools on the same hosts, then on other hosts of the cluster. Leave out an idle pool: counters green, active memory low.
-   - Not alone: several pools show it. Only on the same hosts, state Soft or worse: → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). On other hosts too: → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
+### 2. Am I alone?
+Do this phase only when Where the wait sits (step 1.1) shows VMs that wait or page under a balloon.
+
+2.1 Am I alone? (ResourcePool).
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
+   - Read VM Memory Latency plus NVMe wait, ballooned memory with the guest page-in, and compressed and swapped memory on the VMs of the other pools, same period: pools on the same hosts, then on other hosts of the cluster.
+   - A group, most pools, or an outlier: only on the same hosts, ESXi Memory State Soft or worse: → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). On other hosts too: → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
    - Other pools wait and the state is High or Clear: look for a limit on a parent that the pools share, then NVMe wait: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
-   - If the host or cluster flow opened this flow, use its result and do not open it again.
-   - Own cause (alone, no other pool busy, clearly worse, or the host or cluster flow found none): → phase 2, in any host state. Alone does not clear the host or the cluster.
+   - Own cause: → phase 3, in any host state.
 
-### 2. Cause
+### 3. Cause
 Do this phase only when Am I alone? finds that the cause is in this pool. Do all the steps, also when one of them finds a cause. The limit acts at all times. Shares and reservations act only when the hosts or a parent pool are short of memory.
 
-2.1 Memory limit on the pool or a parent (ResourcePool).
+3.1 Memory limit on the pool or a parent (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool up to the cluster, and the total Consumed of the pool.
    - The limit is the cause when the pool total is flat at or near it, the VMs have reclaimed memory and the hosts are High or Clear. A limit far above the Consumed of the pool does nothing. The limit is for the whole cluster and divided between the hosts, so VMs on one host can be held while the total is a little under it. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
    - Action: raise the limit, which works on a running pool. Read the free memory of the hosts first: the pool then takes more. The wait ends as the guests touch their pages. When a contract sets the limit, reduce the VM sizes, which needs a power-off.
 
-2.2 Shares against sibling pools (ResourcePool).
+3.2 Shares against sibling pools (ResourcePool).
    - Shares act only when memory is short. With free memory in the hosts and no limit on a parent, they have no effect. A parent pool at its limit divides by shares while the hosts have free memory. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
    - Compare the memory shares of the pool with its sibling pools, beside the reclaimed memory of their VMs.
    - Read the active memory of the VMs: ESXi charges idle memory more than active memory, so a pool of idle VMs loses pages first.
    - Action: change the shares, which works at once and takes memory from the siblings.
 
-2.3 Pools and VMs at one level (ResourcePool).
+3.3 Pools and VMs at one level (ResourcePool).
    - Do this step only when shares act. A VM beside a pool competes with the whole pool as one child.
    - Look for VMs at the same level as the pool. Each level must hold only pools or only VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Siblings and Scalable Shares.
    - Action: move the VM into a pool of its own level, which works on a running VM.
 
-2.4 Crowded pool (ResourcePool).
+3.4 Crowded pool (ResourcePool).
    - Do this step only when shares act. If Scalable Shares is on, this step is not the cause.
    - Divide the pool shares by the configured memory of its powered-on VMs, and compare with the sibling pools.
    - Action: turn on Scalable Shares, or raise the shares of the pool.
 
-2.5 Reservations of siblings and parents (ResourcePool).
+3.5 Reservations of siblings and parents (ResourcePool).
    - Do this step only when the hosts are Soft or worse.
    - Read the memory reservations of the sibling pools, the parent pools and the VMs.
    - A VM reservation holds memory harder than a pool reservation. A VM keeps the memory that it touched once, even when the VM is idle. A pool reservation goes to the VMs of the pool that use their memory. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Reservation and overcommit on the host and the cluster.

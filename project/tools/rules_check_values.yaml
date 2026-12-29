@@ -102,8 +102,6 @@ sibling_follow_up:
   - guest-os/memory/guest-os-memory-pressure
   - guest-os/system/troubleshooting/linux-os-slow
   - guest-os/system/troubleshooting/ms-windows-slow
-  - vsphere/technology/memory/esxi-memory-slow
-  - vsphere/technology/memory/resource-pool-memory-slow
 
 # Troubleshooting flows whose check "Am I alone?" still holds the group test and the six readings in its own step (R-E2-103). Each build
 # moves the reading into the shared file ai-knowledge/sp5-framework/performance/am-i-alone.md, cuts the step to what differs in its object
@@ -116,9 +114,6 @@ sibling_text_pending:
   - vsphere/object-types/datastore/datastore-slow
   - vsphere/object-types/distributed-port-group/port-group-slow
   - vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
-  - vsphere/technology/memory/esxi-memory-slow
-  - vsphere/technology/memory/resource-pool-memory-slow
-  - vsphere/technology/memory/vm-memory-slow
 
 # Phrases that belong to the shared reading and that the step of a flow must not repeat (regular expressions, case ignored).
 sibling_reading_phrases:

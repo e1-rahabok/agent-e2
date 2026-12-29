@@ -52,7 +52,7 @@ Flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../ai-knowled
 
 ### 3.3 Memory limit
 - Verdict: change.
-- Cause chain: as in step 2.1 of [Resource pool Memory slow](resource-pool-memory-slow.md).
+- Cause chain: as in step 3.1 of [Resource pool Memory slow](resource-pool-memory-slow.md).
 - Counter: total Consumed of the pool against the limit.
 - Finding (judgement, high): the condition here (only this pool is reclaimed, and the host has free memory) is better than the one in the memory flow. The memory flow takes it over.
 - Finding (judgement, medium): the parent and the memory flow both do the check, so a change must be made two times.
