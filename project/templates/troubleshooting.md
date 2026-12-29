@@ -47,7 +47,7 @@ Steps of one phase, such as 3.1 and 3.2, are independent: do them together. A lo
    - If <metric> is above the limit, → phase 2.
    - If <metric> is not above the limit, <what that proves>.
 
-<!-- "Am I alone?" is asked once, for every counter of the problem phase (R-E2-103; flow-standard.md, rule 8).
+<!-- "Am I alone?" is asked once, for every counter of the problem phase (R-E2-103; flow-standard.md, rule 8). The step holds only what differs in its object and links the shared reading [`sp5-framework/performance/am-i-alone`](../../ai-knowledge/sp5-framework/performance/am-i-alone.md); it never restates the group test, the levels, the small-set rule or the six readings (the rules check fails a step that does).
 - It follows a confirmed problem. Whether this object has a problem does not depend on its siblings, so the check is not part of the problem phase.
 - Level 3 flow: the check is the only step of its own phase, named "Am I alone?" like its step (the heading below is a placeholder, because the style check flags a question), between the problem and the cause. Its first line: "Do this phase only when <name of step 1.1> or <name of step 1.2> finds <a contention or speed effect>." Every problem step that finds one has an arrow to the phase. A consumption, size or placement finding has none: a parent never raises the consumption of its children.
 - Level 2 flow: the check is step 3.1, the first step of the cause phase. The phase keeps the line "Do this phase in every case."
@@ -61,12 +61,11 @@ Steps of one phase, such as 3.1 and 3.2, are independent: do them together. A lo
 Do this phase only when <name of step 1.1> or <name of step 1.2> finds <a contention or speed effect that the <parent> can cause>.
 
 2.1 Am I alone? (<object>).
-   - Read each counter that is not green on the siblings: the other <objects> of the same <parent>, over the same period, against the same row. Leave out an idle sibling: its counter is green and its consumption is low. A sibling with a counter that is not green and low consumption can be blocked, so it counts.
-   - Place each sibling and this <object> on the levels of the row. In a set of more than five, most siblings are affected when more than half of those that count are above the first level. In a large set the concentration decides the group. Below that, the affected siblings are a group when more of them are affected than the background gives by chance on a normal day, they sit under one <parent> or share one setting, and they start in the same window. A share alone defines no group.
-   - A set of up to five siblings is small, whatever share is affected: say so. With a shared <parent>, open the <parent> flow and also look for the own cause. With a shared setting only, go to phase 3.
-   - If a group sits under one <parent>, or most siblings are affected, or this <object> is an outlier in a group, → `<parent flow id>`, the <parent> <technology> slow flow. If that flow opened this one, use its result and do not open it again.
-   - If the affected siblings share a setting that a cause step reads, → phase 3, and read that setting on the affected siblings too.
-   - If this <object> is alone, or the <parent> flow found no cause, or the <parent> flow does not explain the level of this <object>, → phase 3. Alone does not clear the <parent>.
+   - Reading, the group test and the six readings: [`sp5-framework/performance/am-i-alone`](<relative path>/sp5-framework/performance/am-i-alone.md).
+   - Read each counter that is not green on the siblings: the other <objects> of the same <parent>, over the same period, against the same row. <Several parents: one line for each, in the order to read them.>
+   - If a group sits under one <parent>, most siblings are affected, or this <object> is an outlier in a group, → `<parent flow id>`, the <parent> <technology> slow flow.
+   - If the affected siblings share a setting that a cause step reads (<the settings of this object>), → phase 3, and read that setting on the affected siblings too.
+   - If this <object> is alone, → phase 3.
 
 ### 3. Cause
 Do this phase only when Am I alone? leaves a cause in this <object>.

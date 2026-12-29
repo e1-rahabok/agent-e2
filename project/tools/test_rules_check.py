@@ -99,6 +99,45 @@ class SiblingStepTest(unittest.TestCase):  # T-E2-103a
             self.assertEqual(len(seen), want, seen)
 
 
+class SiblingReadingTest(unittest.TestCase):  # T-E2-103f: the group test and the six readings live in one shared file
+    VM = SiblingStepTest.VM
+    HOST = SiblingStepTest.HOST
+    FLOWS = {VM, HOST}
+    PHASES = [('1', 'Problem', ''), ('2', 'Am I alone?', ''), ('3', 'Cause', '')]
+    PHRASES = [r'(?i)\bbackground\b', r'(?i)more than half', r'(?i)share alone', r'(?i)small set']
+    LINK = f'[`{rules_check.SIBLING_FILE}`](../../../sp5-framework/performance/am-i-alone.md)'
+    SHORT = f'Am I alone? (VirtualMachine).\n- Reading: {LINK}.\n- A group on the host, most VMs, or an outlier: → `{HOST}`.'
+
+    def check(self, text, own_reading_ok=False):
+        steps = [('1.1', 'Ready.'), ('2.1', text), ('3.1', 'Limit.')]
+        return rules_check.sibling_step_problems(self.VM, steps, self.PHASES, self.FLOWS, False, own_reading_ok, self.PHRASES)
+
+    def test_short_step_with_the_link_passes(self):
+        self.assertEqual(self.check(self.SHORT), [])
+
+    def test_step_without_the_link_fails_unless_listed(self):
+        text = self.SHORT.replace(self.LINK, 'the file')
+        self.assertTrue(self.check(text))
+        self.assertEqual(self.check(text, own_reading_ok=True), [])
+
+    def test_step_that_restates_the_reading_fails(self):
+        for phrase in ('More than half are above the first level.', 'A share alone is no group.', 'Up to five: a small set.', 'Excess over the background.'):
+            self.assertTrue(self.check(self.SHORT + '\n- ' + phrase), phrase)
+        self.assertEqual(self.check(self.SHORT + '\n- Excess over the background.', own_reading_ok=True), [])
+
+    def test_listed_flow_that_links_the_file_is_reported(self):
+        got = rules_check.sibling_list_problems({'a', 'b'}, [], [], lambda i: True, (), lambda i: False, ['a', 'gone'], lambda i: i == 'a')
+        self.assertEqual(sorted(i for i, _ in got), ['a', 'gone'])
+
+    def test_shared_file(self):
+        good = '# Am I alone\n\n## The group test\n- x\n\n## The six readings\n' + '\n'.join(f'- {r}: y' for r in rules_check.SIBLING_READINGS)
+        self.assertEqual(rules_check.sibling_file_problems(({}, good + '\n\n## Metadata\n```yaml\nid: z\n```')), [])
+        self.assertTrue(rules_check.sibling_file_problems(None))
+        self.assertTrue(rules_check.sibling_file_problems(({}, good.replace('## The group test', '## Test'))))
+        self.assertTrue(rules_check.sibling_file_problems(({}, good.replace('Most siblings', 'Many'))))
+        self.assertTrue(rules_check.sibling_file_problems(({}, good + '\n' + 'x' * rules_check.SIBLING_FILE_MAX)))
+
+
 class FlowChartCheckTest(unittest.TestCase):
     def test_matching_chart_passes(self):
         self.assertEqual(rules_check.flow_chart_problems(CHART, STEPS), [])

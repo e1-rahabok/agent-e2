@@ -318,7 +318,8 @@ def main():
     check_catalog(allowed, ids, {fm.get('id'): FILE_LINK.sub(r'\1', body) for fm, body in docs.values()}, bad)
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad, flag,
-                (allowed.get('sibling_pending') or [], allowed.get('sibling_exempt') or [], allowed.get('sibling_follow_up') or []))
+                (allowed.get('sibling_pending') or [], allowed.get('sibling_exempt') or [], allowed.get('sibling_follow_up') or [],
+                 allowed.get('sibling_text_pending') or [], allowed.get('sibling_reading_phrases') or []))
     import health_chart
     for fm, body in docs.values():
         i = fm.get('id') or ''
@@ -1146,7 +1147,12 @@ SIBLING_STEP = 'Am I alone?'
 PARENTS = {'vm': ('esxi', 'rp', 'ds', 'pg'), 'esxi': ('cluster',), 'rp': ('esxi', 'cluster'), 'pg': ('dvs',), 'gos': ('folder',), 'ds': ('esxi',)}
 
 
-def sibling_step_problems(flow_id, steps_text, phases, flows, follow_up_ok=True):
+SIBLING_FILE = 'sp5-framework/performance/am-i-alone'   # the shared reading of the check (R-E2-103)
+SIBLING_FILE_MAX = 2400   # characters before its Metadata: every flow read with its check carries it
+SIBLING_READINGS = ('Alone', 'Weak group', 'Outlier in a group', 'Group with a shared parent', 'Group with a shared setting', 'Most siblings')
+
+
+def sibling_step_problems(flow_id, steps_text, phases, flows, follow_up_ok=True, own_reading_ok=True, reading_phrases=()):
     """R-E2-103, T-E2-103a: what is wrong with the "Am I alone?" step of a troubleshooting flow about a child object. steps_text: [(key, text)];
     phases: [(number, name, text)]; flows: the ids of the flows. follow_up_ok: the flow may still hold the check as a follow-up (the list
     sibling_follow_up of rules_check_values.yaml, Windows slow and Linux slow); a Level 2 flow holds it as the first step of its cause phase."""
@@ -1177,6 +1183,23 @@ def sibling_step_problems(flow_id, steps_text, phases, flows, follow_up_ok=True)
     opened = {flow_numbers.object_of(x) for x in flow_steps_hand_offs(text) if x in flows}
     if not opened & set(PARENTS.get(mine, ())):
         out.append(f'step {key} opens no flow of a parent of this object (R-E2-103)')
+    if not own_reading_ok:
+        if f'`{SIBLING_FILE}`' not in text:
+            out.append(f'step {key} links no `{SIBLING_FILE}`: the group test and the six readings are read from that file (R-E2-103)')
+        out += [f'step {key} restates the reading ("{m.group(0)}"): it belongs to `{SIBLING_FILE}` only (R-E2-103)'
+                for m in (re.search(p, text) for p in reading_phrases) if m]
+    return out
+
+
+def sibling_file_problems(doc):
+    """R-E2-103, T-E2-103d: what is wrong with the shared reading of the check. doc: (front matter, body) of SIBLING_FILE, or None when it is missing."""
+    if doc is None:
+        return [f'the shared reading `{SIBLING_FILE}` of the check "Am I alone?" is missing (R-E2-103)']
+    body = doc[1].split('\n## Metadata')[0]
+    out = [f'missing the section "{h}"' for h in ('The group test', 'The six readings') if f'## {h}' not in body]
+    out += [f'does not name the reading "{r}"' for r in SIBLING_READINGS if r.lower() not in body.lower()]
+    if len(body) > SIBLING_FILE_MAX:
+        out.append(f'is {len(body)} characters before its Metadata, above {SIBLING_FILE_MAX}: every flow read with its check carries it (R-E2-103)')
     return out
 
 
@@ -1185,31 +1208,35 @@ def flow_steps_hand_offs(text):
     return flow_steps.HAND_OFF_TEXT.findall(text)
 
 
-def sibling_list_problems(flows, pending, exempt, has_step, follow_up=(), in_own_phase=lambda i: False):
+def sibling_list_problems(flows, pending, exempt, has_step, follow_up=(), in_own_phase=lambda i: False, text_pending=(), links_shared=lambda i: False):
     """Messages [(flow id, message)] of the lists of R-E2-103. flows: the troubleshooting flows of the performance pillar. follow_up: the
     flows that may keep the check as a follow-up until their batch moves it."""
     out = [(i, f'listed in sibling_{name} but it is no troubleshooting flow: remove it from the list (R-E2-103)')
-           for name, ids in (('pending', pending), ('exempt', exempt), ('follow_up', follow_up)) for i in ids if i not in flows]
+           for name, ids in (('pending', pending), ('exempt', exempt), ('follow_up', follow_up), ('text_pending', text_pending)) for i in ids if i not in flows]
+    out += [(i, 'listed in sibling_text_pending and its step already links the shared reading: remove it from the list (R-E2-103)')
+            for i in text_pending if i in flows and links_shared(i)]
     out += [(i, 'listed in sibling_follow_up and its check is in a phase of its own: remove it from the list (R-E2-103)')
             for i in follow_up if i in flows and in_own_phase(i)]
     out += [(i, 'listed in sibling_pending and it has the step: remove it from the list (R-E2-103)') for i in pending if i in flows and has_step(i)]
     return out
 
 
-def check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up=()):
+def check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up=(), text_pending=(), reading_phrases=()):
     """R-E2-103: every troubleshooting flow has the step "Am I alone?", but the exempt flows and the flows of the pending list."""
     import flow_executor
     flows = [i for i in flow_executor.flow_ids(flow_docs)
              if docs[i][0].get('retriever_guide') == 'troubleshooting' and 'performance' in (docs[i][0].get('pillar') or [])]
     ids = set(flow_executor.flow_ids(flow_docs))
-    problems = {i: sibling_step_problems(i, flow_executor.steps_of(flow_docs[i]), flow_executor.phases_of(flow_docs[i]), ids, i in follow_up)
-                for i in flows}
-    strict = {i: sibling_step_problems(i, flow_executor.steps_of(flow_docs[i]), flow_executor.phases_of(flow_docs[i]), ids, False) for i in flows}
+    def run(i, follow_up_ok, own_reading_ok):
+        return sibling_step_problems(i, flow_executor.steps_of(flow_docs[i]), flow_executor.phases_of(flow_docs[i]), ids, follow_up_ok, own_reading_ok, reading_phrases)
+    problems = {i: run(i, i in follow_up, i in text_pending) for i in flows}
+    strict = {i: run(i, False, i in text_pending) for i in flows}
     for i in flows:
         if i not in exempt and i not in pending:
             for msg in problems[i]:
                 bad(f'{KB}/{i}.md', msg)
-    for i, msg in sibling_list_problems(flows, pending, exempt, lambda i: not problems[i], follow_up, lambda i: not strict[i]):
+    for i, msg in sibling_list_problems(flows, pending, exempt, lambda i: not problems[i], follow_up, lambda i: not strict[i], text_pending,
+                                        lambda i: not run(i, i in follow_up, False)):
         bad(f'{KB}/{i}.md', msg)
 
 
@@ -1221,8 +1248,10 @@ def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None):
     for i, msg in flow_executor.check(flow_docs):
         bad(f'{KB}/{i}.md', msg)
     if sibling_lists is not None:
-        pending, exempt, follow_up = sibling_lists
-        check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up)
+        pending, exempt, follow_up, *more = sibling_lists
+        check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up, *more)
+        for msg in sibling_file_problems(docs.get(SIBLING_FILE)):
+            bad(f'{KB}/{SIBLING_FILE}.md', msg)
     import flow_steps
     ctx = flow_steps_context(docs)
     ctx['phases'] = {i: [f'{n}. {name}' for n, name, _ in flow_executor.phases_of(flow_docs[i])] for i in flow_executor.flow_ids(flow_docs)}
