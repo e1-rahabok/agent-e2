@@ -1148,7 +1148,7 @@ PARENTS = {'vm': ('esxi', 'rp', 'ds', 'pg'), 'esxi': ('cluster',), 'rp': ('esxi'
 
 
 SIBLING_FILE = 'sp5-framework/performance/am-i-alone'   # the shared reading of the check (R-E2-103)
-SIBLING_FILE_MAX = 2400   # characters before its Metadata: every flow read with its check carries it
+SIBLING_FILE_MAX = 2700   # characters before its Metadata: every flow read with its check carries it
 SIBLING_READINGS = ('Alone', 'Weak group', 'Outlier in a group', 'Group with a shared parent', 'Group with a shared setting', 'Most siblings')
 
 

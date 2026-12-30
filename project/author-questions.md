@@ -20,17 +20,6 @@ Each entry:
 
 ## Release 1.0
 
-### Q-E2-279 · Performance > Am I alone? · Where the background rate of a row comes from
-
-- Files: [R-E2-103](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/flow-structure.md), the group test; [sibling-check-place-proposal.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/sibling-check-place-proposal.md), Question 3. Search string: "background".
-- Now: the check "Am I alone?" calls a set of affected siblings a group when more of them are affected than the background gives by chance. The background is the share of siblings of one type that are above the first level of a row on a normal day. No file says where that share is read.
-- Question: where does Agent E2 read the background?
-  - A. The history of the same row in VCF Operations over the previous weeks, the same fleet. The reading adapts to each fleet. It needs the history, which a new fleet lacks.
-  - B. A fixed share for every fleet, such as 5%. Simple, and wrong for a fleet that runs hot or quiet.
-  - C. No background: the fallback only, which places the siblings on the levels of the row and takes two or more at a level above the others. No history needed, and coarser for large sets.
-- Recommended: A with C as the fallback when the history is short. It is the only option that fits both a quiet and a hot fleet.
-- Answer:
-
 ### Q-E2-266 · Capacity > Supply · Hosts out of service in total capacity
 
 - Files: [Supply: total and usable capacity](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/sp5-framework/capacity/supply.md), section Total vs usable after host loss; [Cluster Consumption (%)](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/models/cluster-consumption.md), section Usable capacity and its review note on maintenance mode.
