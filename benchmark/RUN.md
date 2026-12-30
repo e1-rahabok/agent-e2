@@ -43,7 +43,7 @@ The figures are scaled from the round of 2026-11-16 (5 runs each), the last one 
 - With the safety factor of 1.3, the projection is about US$ 21, under the limit of US$ 25.
 - A later round reuses the Opus and Base answers whose questions have not changed, so a change to Agent E2 alone costs about US$ 7. This is the projection for a full round, which never runs (DESIGN-31); an answer-set run has its own limit, US$ 9, and its cost is not projected here.
 - The two runs go in parallel, so the round lasts as long as the slower run. Opus starts at a concurrency of 3; the runner raises it while the provider allows.
-- An Agent E2 answer sends about 28,500 input tokens over its 2 model calls, against about 400 for Base. The case call takes about 1,500. The answer call takes about 27,000 with the reading set, against the 33,000 budget.
+- An Agent E2 answer sends about 28,500 input tokens over its 2 model calls, against about 400 for Base. The case call takes about 1,500. The answer call takes about 27,000 with the reading set, against the 33,500 budget.
 - Add about 3 minutes for the preflight (under US$ 1) and 1 or 2 relaunches. One command lives 2 hours and the runner stops at 110 minutes.
 - The projection is checked again before anything long starts. If it is above the credits, `max_cost_usd` (25) or `max_hours` (6) in [`benchmark/runner/runner_config.yaml`](runner/runner_config.yaml), the round does not start.
 
