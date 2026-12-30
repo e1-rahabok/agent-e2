@@ -112,10 +112,10 @@ Changes against today:
 
 - "Clearly worse" no longer chooses between a hand-off and an own cause. It lets both run.
 - A shared setting is a new reading. Today the step knows only a parent.
-- The test replaces the word "several". A set is a group by excess over the background, concentration and time. A small set is a weak group.
+- The test replaces the word "several". The group is read over the last 2 hours at the 5-minute points: persistence, spread and depth weigh together, with worked cases as calibration and no fixed number.
 - Timing is a new cue. It matters most when a problem with one start time reaches several children.
 
-Open question for the author: where does the background rate come from? It is Q-E2-279 in [author-questions.md](author-questions.md). The recommendation is the history of the same row in VCF Operations over the previous weeks, with the level fallback when the history is short.
+The author ruled that no background rate is read: siblings that take turns above the first level count, and many of them is never normal.
 
 
 ## Question 4: what the change costs
@@ -214,6 +214,6 @@ Order of the work after this pull request:
 ## Recommendation
 
 - Accept B for the Level 3 flows, the lead-in rule of Question 2, and the group test and six readings of Question 3.
-- Answer Q-E2-279: the source of the background rate. The recommendation is the history of the same row, with the level fallback.
+- Q-E2-279 is answered (no background rate); see the resolved questions.
 - Build the CPU batch first, as in the order above.
 - Write the group test and the six readings once, in the shared file of Question 5, and keep the step of each flow to what differs.

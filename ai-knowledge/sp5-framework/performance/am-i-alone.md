@@ -1,25 +1,32 @@
 # Am I alone: reading the siblings
 
 ## Definition
-- A sibling is another child of the same parent, of the same object type. The step "Am I alone?" of a flow names the counter, the siblings, the hand-offs and the settings of its object, and links this file for the reading, which is the same in every flow.
-- Take the same counter, row and period on every sibling that counts. Place each sibling and this object on the levels of the row: green, first level, second level or worse. Leave out an idle sibling (counter green, consumption low); a blocked sibling counts. With several parents, read each apart.
+- A sibling is another child of the same parent, of the same object type. The step "Am I alone?" of a flow names the counter, the siblings, the hand-offs and the settings of its object, and links this file for the reading.
+- Name the counter and the object in every sentence: VM CPU Ready of the VMs of one ESXi host, never "high" alone.
+- Window: the last 2 hours up to now, or of a finished slow period, at the 5-minute points. A sibling is affected at a point when the counter is above the first level of its row. Leave out an idle sibling (green at every point, consumption low); a blocked one counts. Read each parent apart. No background rate is taken: many siblings with a high counter is never normal.
 
 ## The group test
-- Most siblings is tested first, in a set of more than five that count: more than half are above the first level. It needs no history.
-- A set of up to five is small: its reading is weak whatever share is affected, and this rule wins over most siblings. Say so.
-- Below that, the affected siblings are a group when all three tests hold:
-  - Excess: more are affected than the background gives on a normal day. With no background, two or more sit at a level above that of most others.
-  - Concentration: they sit under one parent or sub-parent, or share one setting, more than the unaffected ones do. In a large set this test carries the group.
-  - Time: they start within the same window of the slow period.
-- A share alone defines no group: 2 of 3 is small, and 50 of 1,000 can be normal.
+- Siblings that take turns count: a different VM above the first level at each point of an hour makes 12 affected VMs, and the parent is their cause.
+- Weigh three things together, with no cut value:
+  - persistence: at how many points at least one other sibling is affected; a parent problem fills most, noise a few;
+  - spread: how many different siblings, and what share of that parent's siblings;
+  - depth: how far above the first level; second level or worse counts more.
+- Then look for what the affected siblings share: a parent, then a setting a cause step reads, then the start time. A share alone decides nothing.
+- Place the case among these, VM CPU Ready on one ESXi host, and take the nearest reading; a case that fits none is weak:
+  - 1 of 60 VMs, 1 point of 24: alone.
+  - 12 of 60, one at a time, 12 of 12 points: strong, shared parent.
+  - 4 of 5 for the whole 2 hours: strong. 3 of 5: weak group.
+  - 3 of 60, 1 point each, apart: alone; at second level or worse: weak.
+  - 30 of 60 together for 20 minutes: most siblings.
+  - 2 of 1,000 on one cluster, other hosts and pools: alone.
 
 ## The six readings
 - Alone: no hand-off. The own cause runs.
-- Weak group (a small set with excess and a shared parent) and outlier in a group (this object is clearly worse): the parent's flow opens, and the own cause runs too.
-- Group with a shared parent: the parent's flow opens. The own cause runs when that flow finds no cause, or one that does not explain this object.
-- Group with a shared setting and no shared parent, also in a small set: no hand-off. The own cause runs, and the cause step that reads the setting reads it on the affected siblings too.
-- Most siblings: the parent's flow opens. The own cause runs only when that flow finds no cause.
-- If the parent's flow opened this flow, use its result and do not open it again. Alone does not clear the parent: its limit, shares or placement rule can hit one child.
+- Weak group, outlier in a group (this object clearly worse): the parent's flow opens, and the own cause runs too.
+- Group with a shared parent: the parent's flow opens. The own cause runs when it finds no cause, or one that does not explain this object.
+- Group with a shared setting, no shared parent: no hand-off. The own cause runs and reads the setting on the affected siblings too.
+- Most siblings: the parent's flow opens. The own cause runs only when it finds no cause.
+- If the parent's flow opened this flow, use its result and do not open it again. Alone does not clear the parent: its limit, shares or placement can hit one child.
 
 ## Metadata
 ```yaml
