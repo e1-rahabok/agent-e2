@@ -56,13 +56,13 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1.1 follows 
 
 1.1.1 Am I alone? (Guest OS).
    - Do this step only when Quantify gave the slow period.
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
    - Find the other servers of the same application, and if it has no application object, the other VMs of the same VM folder: [`vcf-operations/dashboards/business-applications`](../../../vcf-operations/dashboards/business-applications.md), section Finding sibling Guest OS. Ask the application team if the same transaction is slow on them in the slow period.
-   - Read Guest OS Performance (%) of each such server in the slow period: the rows Guest CPU Run Queue per vCPU, Guest Disk Queue, Guest Free Memory and Guest Page-Out Rate ([`guest-os/system/guest-os-performance`](../guest-os-performance.md)). Leave out an idle server: its rows are green and its CPU use is low.
+   - Read Guest OS Performance (%) of each such server in the slow period: the rows Guest CPU Run Queue per vCPU, Guest Disk Queue, Guest Free Memory and Guest Page-Out Rate ([`guest-os/system/guest-os-performance`](../guest-os-performance.md)).
    - Guest OS Performance (%) holds no page-in. Read the page-in apart on each server: `pswpin`, `pgmajfault` and the memory pressure (`avg10` of `/proc/pressure/memory`). The memory flow of step 2.2 uses this reading and does not ask again.
    - Not alone: several servers show the same row not green, or the same slow transaction → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../../vsphere/object-types/vm-folder/vm-folder-slow.md).
    - If the VM folder flow or the VM slow flow opened this flow, use its result and do not open the folder flow again.
    - Do phase 2 in every case. The folder flow reads what the servers share, and phase 2 reads this server. The folder flow opens this flow for one server to find the shared factor inside the VMs, so phase 2 is that reading.
-   - Alone does not clear the folder: a setting that all its VMs share can hit one server first.
 
 ### 2. Inside Linux
 Do this phase in every case. Do all the steps, also when one of them finds a cause.

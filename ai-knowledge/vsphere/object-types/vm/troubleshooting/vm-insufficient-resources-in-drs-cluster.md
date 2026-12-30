@@ -50,12 +50,11 @@ Do this phase only when Cluster state is green.
 
 2.1 Am I alone? (VirtualMachine).
    - Do this step only when a counter of the Symptom is not green on this VM: CPU Ready, CPU Co-stop, Memory Latency or swap-in.
-   - Read each such counter on the other VMs of the same ESXi host, over the same period. If this VM is in a resource pool, read it on the other VMs of the pool too, on every host. Leave out a VM only when its counters are green and its consumption is low: it is idle.
-   - Not alone: several of those VMs show the same counter above its row.
-   - If VMs of the host are affected, and at least one is outside the pool of this VM, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../../esxi/esxi-slow.md). If this VM is in no pool, any affected VM of the host counts.
-   - If only VMs of the pool are affected, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../../resource-pool/resource-pool-slow.md).
-   - If that flow opened this one, use its result and do not open it again.
-   - Own cause: this VM is alone, no other VM is busy, it is clearly worse than the others, or the host or pool flow found no cause. Contention on this VM only, on a host that is not busy, points to step 2.2 or to phase 3. Alone does not clear the host or the pool.
+   - Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
+   - Read each such counter on the other VMs of the same ESXi host, over the same period. If this VM is in a resource pool, read it on the other VMs of the pool too, on every host.
+   - A group, most VMs, or an outlier: VMs of the host affected, at least one outside the pool of this VM: → [`vsphere/object-types/esxi/esxi-slow`](../../esxi/esxi-slow.md). If this VM is in no pool, any affected VM of the host counts.
+   - Only VMs of the pool affected: → [`vsphere/object-types/resource-pool/resource-pool-slow`](../../resource-pool/resource-pool-slow.md).
+   - Own cause: contention on this VM only, on a host that is not busy, points to step 2.2 or to phase 3.
    - If all the affected VMs are on one host while other hosts have room, step 2.4 finds the host oversubscribed, and step 2.4.1 then says why DRS leaves the load there.
 
 2.2 Limit on the VM or a parent pool (VirtualMachine, ResourcePool).

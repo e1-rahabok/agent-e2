@@ -86,7 +86,7 @@ def memory_problems(text):
     pressure = next((i for i, x in enumerate(lines) if '`some` line of `/proc/pressure/memory`' in x), len(lines))
     if pressure > stop:
         return ['step 1 can stop before it reads the Linux memory pressure']
-    return [] if '`avg10` above 0 → step 1.1.1' in lines[pressure] else ['the Linux memory pressure does not lead to step 1.1.1']
+    return [] if '`avg10` above 0 → phase 2' in lines[pressure] else ['the Linux memory pressure does not lead to phase 2']
 
 
 def esxi_problems(text):
@@ -154,7 +154,7 @@ class SharedCauses(unittest.TestCase):
     def test_memory_flow(self):
         text = read(MEMORY)
         self.assertEqual(memory_problems(text), [])
-        for word in ('/proc/pressure/memory', '`avg10` above 0 → step 1.1.1'):
+        for word in ('/proc/pressure/memory', '`avg10` above 0 → phase 2'):
             self.assertIn(word, text)
             self.assertTrue(memory_problems(text.replace(word, 'x')))
 

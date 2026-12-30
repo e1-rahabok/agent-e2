@@ -35,14 +35,8 @@ def problems(flow_id, text, counter):
         out.append('the step is not asked once')
     if f'→ [`{FOLDER}`]' not in body:
         out.append('the step does not open VM folder slow')
-    if flow_id.endswith('guest-os-cpu-queue-high'):   # built with the shared reading (R-E2-103); the other flows keep their own until their batch
-        if 'sp5-framework/performance/am-i-alone' not in body:
-            out.append('the step does not link the shared reading, which holds the loop line')
-    else:
-        if 'opened this flow' not in body or 'do not open it again' not in body.replace('do not open the folder flow again', 'do not open it again'):
-            out.append('the step does not use the result of the flow that opened this one')
-        if 'Leave out an idle server' not in body:
-            out.append('the step does not leave out an idle server')
+    if 'sp5-framework/performance/am-i-alone' not in body:   # the shared reading holds the loop line and the idle sibling
+        out.append('the step does not link the shared reading, which holds the loop line')
     if counter not in body:
         out.append(f'the step does not read {counter}')
     if 'business-applications' not in body:
@@ -59,7 +53,7 @@ class GuestOsSiblings(unittest.TestCase):
         for flow_id, counter in FLOWS.items():
             text = read(flow_id)
             number, body = ask_step(text)
-            for old, new in ((f'→ [`{FOLDER}`]', '→ [`x`]'), ('Leave out an idle server' if not flow_id.endswith('guest-os-cpu-queue-high') else 'sp5-framework/performance/am-i-alone', 'x'),
+            for old, new in ((f'→ [`{FOLDER}`]', '→ [`x`]'), ('sp5-framework/performance/am-i-alone', 'x'),
                              ('business-applications', 'x'), (counter, 'x')):
                 self.assertTrue(problems(flow_id, text.replace(body, body.replace(old, new)), counter), (flow_id, old))
             self.assertTrue(problems(flow_id, text.replace(f'{number} Am I alone? (Guest OS).', f'{number} Look (Guest OS).'), counter))

@@ -51,7 +51,7 @@ Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 
    - Read VM Memory Latency and, on a tiered host, NVMe wait of the VMs on the host, at the 20-second peak. See [`vsphere/technology/memory/metrics/host/latency`](metrics/host/latency.md).
    - Compare the sum of the worst VM with the row Worst VM Memory Latency of HostSystem in `catalog/thresholds-performance`. This row is the depth limit.
    - Compare the 90th percentile with the row 90th Percentile VM Memory Latency. This row is the breadth limit, and it is lower than the depth limit.
-   - If VMs are ballooned, read the guest page-in of the VMs with the largest balloon, as in step 2.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). A balloon can slow a guest while the memory wait is green.
+   - If VMs are ballooned, read the guest page-in of the VMs with the largest balloon, as in step 3.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). A balloon can slow a guest while the memory wait is green.
    - If a value is above its limit, or a guest pages in because of the balloon, → step 1.1.1 and → phase 2, to compare the hosts.
    - If nothing waits, return to the parent flow.
 
