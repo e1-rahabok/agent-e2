@@ -2,7 +2,7 @@
 
 ## Symptom
 - The Guest OS run queue per vCPU is high: the row Guest CPU Run Queue per vCPU of Guest OS Performance (%) is yellow or worse, or the Guest OS CPU queue alert fired.
-- Started from step 2.1.1 of [`guest-os/system/troubleshooting/ms-windows-slow`](../system/troubleshooting/ms-windows-slow.md) or [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md), which read the queue in step 2.1. They have asked whether the server is alone.
+- Started from step 2.1.1 of [`guest-os/system/troubleshooting/ms-windows-slow`](../system/troubleshooting/ms-windows-slow.md) or [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md), which read the queue in step 2.1.
 - The Guest OS is a separate realm: it cannot see the VM's waits, so the drill down goes below the guest, to the VM flow.
 
 ## Flow
@@ -37,8 +37,6 @@ flowchart TD
 
 Do not reopen the flow that opened this one; return to it with the result.
 
-Phase 2 follows phase 1 and comes before the Cause.
-
 ### 1. Problem
 
 1.1 Queue per vCPU (Guest OS).
@@ -59,12 +57,12 @@ Do this phase only when Queue per vCPU is above the green limit and this flow st
 
 2.1 Am I alone? (Guest OS).
    - Reading: [`sp5-framework/performance/am-i-alone`](../../sp5-framework/performance/am-i-alone.md).
-   - Read the row Guest CPU Run Queue per vCPU, the queue of threads waiting for each vCPU, on the other servers of the application, or of the VM folder if it has no application object ([`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md)).
-   - A group, most servers, or an outlier: → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md). A group with only a setting in common opens no flow: phase 3 reads that setting on the affected servers too.
+   - Read the row Guest CPU Run Queue per vCPU on the other servers of the application, or of the VM folder without one ([`vcf-operations/dashboards/business-applications`](../../vcf-operations/dashboards/business-applications.md)).
+   - A group, weak or not, most servers, or an outlier: → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../vsphere/object-types/vm-folder/vm-folder-slow.md). A group with only a setting in common opens no flow: phase 3 reads that setting on the affected servers too.
    - Own cause: → phase 3, when Per vCPU time shows a busy vCPU.
 
 ### 3. Cause
-Do this phase only when Per vCPU time shows that one, some or every vCPU is busy. When Am I alone? ran, also only when it finds that the cause is this server's, or the VM folder flow found no cause.
+Do this phase only when Per vCPU time shows that one, some or every vCPU is busy. When Am I alone? ran, also only when it leaves a cause in this server (a weak group or an outlier does), or the VM folder flow found no cause.
 
 3.1 In-guest cause (Guest OS).
    - Do this step only when some vCPUs are busy and others idle.

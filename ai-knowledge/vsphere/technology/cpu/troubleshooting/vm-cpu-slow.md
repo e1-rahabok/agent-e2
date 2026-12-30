@@ -106,11 +106,11 @@ Do this phase only when Consumption (step 1.1) finds Usage below Run, or Content
 2.1 Am I alone? (VirtualMachine).
 
 - Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
-- Read each finding that led here (Usage below Run; Ready, Co-stop, Overlap or Other Wait not green) on the other VMs of the host, and of the pool on every host, apart. The pool counts only for Ready and Co-stop. A high Other Wait is idle only on an affected build (step 4.1.1).
-- A group on the host, most VMs, or an outlier: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). A group only in one pool, Ready or Co-stop: → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md).
-- A group with a setting in common (limit, shares, size, affinity, ESXi build for Other Wait) and no host or pool: phase 3 (Other Wait: 4), and read that setting on the affected VMs too.
+- Read each finding that led here (VM CPU Usage below VM CPU Run; VM CPU Ready, VM CPU Co-stop, VM CPU Overlap or VM CPU Other Wait not green) on the other VMs of the ESXi host, and of the resource pool on every host, apart. The pool counts only for VM CPU Ready and VM CPU Co-stop. A high VM CPU Other Wait is idle only on an affected build (step 4.1.1).
+- A weak group, a group, most VMs or an outlier on the host: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). The same only in one pool, for VM CPU Ready or VM CPU Co-stop: → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md).
+- A group with a setting in common (limit, shares, size, affinity, ESXi build for VM CPU Other Wait) and no host or pool: phase 3 (VM CPU Other Wait: 4), and read that setting on the affected VMs too.
 - Step 1.1 may have opened the host flow: use its result.
-- Own cause: Ready, Co-stop or Overlap leads → phase 3. Other Wait leads → phase 4.
+- Own cause (also after a weak group or an outlier): VM CPU Ready, VM CPU Co-stop or VM CPU Overlap leads → phase 3. VM CPU Other Wait leads → phase 4.
 
 ### 3. Cause
 
