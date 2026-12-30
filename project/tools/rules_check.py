@@ -331,6 +331,8 @@ def main():
         for msg in flow_section_problems(fm.get('id'), fm, body, allowed.get('flow_sections_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
     for fm, body in docs.values():
+        for msg in metric_file_flow_problems(fm, body):
+            bad(f'{KB}/{fm.get("id")}.md', msg)
         for msg in troubleshooting_misconceptions_problems(fm, body):
             bad(f'{KB}/{fm.get("id")}.md', msg)
         for msg in reason_line_problems(fm.get('id'), fm, body, allowed.get('reason_lines_pending') or []):
@@ -1315,6 +1317,18 @@ def troubleshooting_misconceptions_problems(meta, body):
     if meta.get('retriever_guide') != 'troubleshooting' or not re.search(r'^## Misconceptions\s*$', body, re.M):
         return []
     return ['a troubleshooting flow has no ## Misconceptions: the wrong belief is a line of the knowledge file that owns the fact (R-E2-102)']
+
+
+def metric_file_flow_problems(meta, body):
+    """R-E2-104: a metric or score file explains; the slow flows run the checks. It holds no mermaid chart and no reading order."""
+    if meta.get('retriever_guide') != 'metric-meaning':
+        return []
+    out = []
+    if re.search(r'^```mermaid', body, re.M):
+        out.append('a metric file has no mermaid chart: the route is in the slow flow that it points to (R-E2-104)')
+    if re.search(r'^## Reading order', body, re.M):
+        out.append('a metric file has no ## Reading order: use ## Routes to the slow flows, one line for each slow flow (R-E2-104)')
+    return out
 
 
 # A theory line starts, after its list marker or heading mark, with one of these words (R-E2-101).

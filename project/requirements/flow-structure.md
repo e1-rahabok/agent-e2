@@ -1254,3 +1254,24 @@ Test scenarios:
 - T-E2-103f (anywhere, automated by the rules check, with a unit test in project/tools): a planted step that links no shared file, one that holds a phrase of the reading, a listed flow whose step links the file, a missing shared file, one without its two sections, one that lacks the name of a reading, and one over the length fail. A short step with the link passes, and so does a listed flow with its own reading.
 - T-E2-103g (anywhere, automated by [test_harness.py](../../harness/test_harness.py)): a planted reading set with two flows that both have the step gives the file once, after the first of them, whole; a flow read by matching steps without its step does not bring the file; a question that names no flow never reads it; the file is in no search result, claim result or related list; the file is counted in the budget.
 - T-E2-103h (anywhere, automated by `retrieval_check.py`, BM25 only): the floor of T-E2-103b with the shared file and the companion rule on main before any flow moves (255 of 291 and 1,001 of 1,044, as on main), and the same after the CPU batch is built with its steps cut to what differs. The builder reports both tables. On a scratch build of the CPU batch with a draft of the file, the check gave 255 of 291 and 1,000 of 1,044 with the file at 651 tokens (question 0377 lost one file), and 254 of 291 and 999 of 1,044 at 512 and at 429 tokens (questions 0261 and 0377 lost one file each). A smaller file did not help, because the order of the files that the plan reads changed with the wording of the flows. The builder shortens and rewords the steps and reruns until the floor holds.
+
+### R-E2-104 A score file points to the slow flows and holds no flow of its own
+
+Milestone: M4.
+
+Why: the VM, ESXi and cluster Performance (%) files explain a score. The slow flows run the checks. A diagram and a numbered reading order in a score file repeat the route that the slow flow already holds, in a file that the executor never runs, so a change to the flow can leave a second, older route in the score file. The metric files hold the facts that the repeated lines carried.
+
+Source: DESIGN-2; the author, in the project thread of 2026-12-30: review each of the three files in depth, then build and merge.
+
+- Given the three files [`vsphere/object-types/vm/vm-performance`](../../ai-knowledge/vsphere/object-types/vm/vm-performance.md), [`vsphere/object-types/esxi/esxi-performance`](../../ai-knowledge/vsphere/object-types/esxi/esxi-performance.md) and [`vsphere/object-types/cluster/cluster-performance`](../../ai-knowledge/vsphere/object-types/cluster/cluster-performance.md)
+- When the change is built
+- Then none has a mermaid chart or a `## Reading order when the score is not green` section
+- And each has a `## Routes to the slow flows` section: one line for each failing sub-metric, with the slow flow of the object or technology that reads it, and one line to the files of the consumption counters
+- And each fact of the removed lines stands in the knowledge file that owns it, or is named in the pull request as dropped with its reason
+- And `rules_check.py` fails a file with `retriever_guide` metric-meaning that has a mermaid chart or a `## Reading order` section
+
+Test scenarios:
+- T-E2-104a (anywhere, automated by the rules check, with a unit test in project/tools): a planted metric file with a mermaid chart fails; one with `## Reading order when the score is not green` fails; a troubleshooting flow with a chart passes; a metric file with neither passes.
+- T-E2-104b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
+- T-E2-104c (anywhere, manual by QA): QA finds each line of the three removed sections in its new place, or in the pull request's list of dropped lines with the reason.
+- T-E2-104d (anywhere, manual by QA): QA opens each link of the three new sections and finds the slow flow or file that it names.

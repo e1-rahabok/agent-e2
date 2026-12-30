@@ -458,6 +458,21 @@ class TroubleshootingMisconceptionsTest(unittest.TestCase):  # T-E2-102a
         self.assertEqual(rules_check.troubleshooting_misconceptions_problems({'retriever_guide': 'troubleshooting'}, '# Flow\n\n## Checks\n- x\n'), [])
 
 
+class MetricFileFlowTest(unittest.TestCase):  # T-E2-104a
+    META = {'retriever_guide': 'metric-meaning'}
+
+    def test_a_chart_in_a_metric_file_fails(self):
+        self.assertTrue(rules_check.metric_file_flow_problems(self.META, '# M\n\n## Sub-metrics\n```mermaid\nflowchart TD\n  A-->B\n```\n'))
+
+    def test_a_reading_order_in_a_metric_file_fails(self):
+        self.assertTrue(rules_check.metric_file_flow_problems(self.META, '# M\n\n## Reading order when the score is not green\n- x\n'))
+
+    def test_a_flow_with_a_chart_and_a_clean_metric_file_pass(self):
+        chart = '# F\n\n```mermaid\nflowchart TD\n  A-->B\n```\n'
+        self.assertEqual(rules_check.metric_file_flow_problems({'retriever_guide': 'troubleshooting'}, chart), [])
+        self.assertEqual(rules_check.metric_file_flow_problems(self.META, '# M\n\n## Routes to the slow flows\n- x\n'), [])
+
+
 class FlowSectionTest(unittest.TestCase):  # T-E2-093b
     META = {'retriever_guide': 'troubleshooting', 'pillar': ['performance']}
     TREE = {'retriever_guide': 'decision-tree', 'pillar': ['capacity', 'performance']}
