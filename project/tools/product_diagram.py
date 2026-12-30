@@ -176,7 +176,7 @@ s2 = box(X2, ys, W2, '2 Plan: reading_plan.reading_set', ['code only; same quest
                                                     '    internal_derive (8) of named,', '    top 2 hits and the flow',
                                                     'T5 Claims: one search per option,', '    at most 20',
                                                     'T6 Rest: hits 4-10, 2nd claim hit,', '    related: 4 out + 4 back',
-                                                    'Pack 33K in tier order: term notes,', 'catalog facts, then files whole',
+                                                    'Pack 33.5K in tier order: term notes,', 'catalog facts, then files whole',
                                                     'or best sections, 400 tokens each'], 'stage')
 s3 = box(X3, ys, W3, '3 Compute (exact)', ['computed_facts.compute, before', 'the model reads: counter in ms',
                                            '+ chart interval (20 s, 300 s,', '1,800 s, 7,200 s, 1 day)',
@@ -209,7 +209,7 @@ t(cx, cy + 28, 'same letters?', 11.5, 'normal', '#0d2a4d', 'middle')
 yd = 865
 case = box(X1 + 30, yd, W1 - 30, 'Case', ['kind, objects, metrics', '(value, unit, interval,', 'tool), vcpus, symptom,',
                                           'premise, claims, missing'], 'data')
-rs = box(X2, yd, W2, 'Reading set', ['text within 33K tokens', 'ids used, tier of each id'], 'data')
+rs = box(X2, yd, W2, 'Reading set', ['text within 33.5K tokens', 'ids used, tier of each id'], 'data')
 cf = box(X3, yd, W3, 'Computed (exact)', ['lines with source file', 'coverage: weak or named'], 'data')
 
 # ---------------------------------------------------------------- model band
@@ -301,7 +301,7 @@ t(24, 1290, 'Notes', 13, 'bold', '#333')
 notes = [
     'Stages 1-4 run once per question (expert_agent.prepare), so every consensus sample reads the same reading set: a disagreement between samples comes from the reasoning, because every sample used the same search.',
     'The model never chooses a file or a tool. It reads the question into the case (call 1) and the reading set into the answer (call 2). Calls 3 and 4 fire only on a gap or a hard verifier issue.',
-    'Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 33K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.',
+    'Tiers T1-T3 are read whole (named: the first 3), the rest as their best sections; the order is the priority when the 33.5K budget runs out. Settings: search_k, context_tokens, plan_* in the runner config.',
     'Dashed grey: flow_executor.py (runs the steps of a flow in code) and capacity_calculator.py (planning calculator) are built and unit-tested; wiring the planning calculator into the answer is still open work, and wiring the flow executor is parked (R-E2-096).',
     'Same code for benchmark and site: only the endpoint in model_client.py differs. public_web_lookup.py sends only public requests; customer data stays on site.',
 ]
