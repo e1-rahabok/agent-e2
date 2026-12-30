@@ -74,39 +74,25 @@ The model does these five things, in order:
 
 ### The test for a group
 
-A share of the siblings cannot define a group. Two of three is 67% and small. Fifty of 1,000 is 5% and may be normal. Other fields reach the same result:
+A share of the siblings cannot define a group. Two of three is 67% and small. Fifty of 1,000 is 5% and may be normal. The author ruled that no background rate, baseline or control group is read, because many siblings with a high counter is never normal. The reading uses the last 2 hours.
 
-- Outlier tests compare a unit with the spread of the others, using the median and the median absolute deviation, which a few extreme values do not distort. The usual cut is a modified z-score of 3.5. An ordinary z-score cannot flag anything in a set of fewer than 12 values ([Oracle documentation](https://docs.oracle.com/en/cloud/saas/freeform/ffuuu/insights_metrics_MODIFIED_Z_SCORE.html), [R package documentation of the Iglewicz and Hoaglin test](https://rdrr.io/github/fosterlab/modern/man/iglewicz_hoaglin.html)).
-- Cluster detection in public health asks whether a count exceeds what the background rate gives by chance, and whether the cases concentrate in one place or time. It names the "small numbers problem": a count from a small set is unstable ([review in PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2838429)). The scan statistic searches for the window with the strongest concentration, and daily runs raise false alarms unless the bar is stricter ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3018432)).
-
-The proposal takes three tests from them. A group needs all three:
-
-1. **Excess over the background.** The background is the share of non-idle siblings of this type that are above the first level of the row on a normal day of this fleet. A group has more affected siblings than the background gives by chance. Examples with a background of 5%:
-   - 2 of 3: a chance of about 0.7%. Unusual.
-   - 3 of 10: about 1%. Unusual. 2 of 10: about 9%. Not unusual.
-   - 10 of 100: about 3%. Unusual.
-   - 50 of 1,000: about 52%. Normal, so no group. At a background of 1% the same 50 are far beyond chance.
-2. **Concentration.** The affected siblings sit under one parent or one sub-parent, or share one setting, more than the unaffected ones do. Fifty affected VMs spread evenly over all hosts are no group of the host. Forty on one host of 60 VMs are.
-3. **Same time.** They start within the same window of the slow period.
-
-In a set of more than five, most siblings is tested first, on the levels of the row alone: more than half of the siblings that count are above the first level. It needs no history, and it is the costliest case to miss, so no spread test can hide it. Where the background is unknown, the fallback places the siblings on the levels of the row and takes two or more siblings at a level above that of most others as an excess. The deviation from the median is not used: it is 0 when most siblings sit at one level. In a large set the concentration test carries the group: two or more affected siblings among hundreds are a group only when they sit under one sub-parent or share one setting more than the others do.
-
-Small sets (up to 5 non-idle siblings) give a weak reading whatever share is affected, so this rule wins over "most siblings" (3 of 5 is a weak group), and the flow says that the sample is small. With a shared parent, the parent's flow opens and the own Cause phase runs too: a wrong reading costs one flow, and a missed shared cause costs hours. With a shared setting and no shared parent, the reading is the group with a shared setting, and the parent's flow stays closed.
+- Window: the last 2 hours up to now, or of a finished slow period, at the 5-minute points. A sibling is affected at a point when its counter is above the first level of its row.
+- Siblings that take turns count. One VM above the first level at each point of an hour, a different VM each time, makes 12 affected VMs. The parent is their cause and they are its victims.
+- Three things are weighed together, with no cut value:
+  - persistence: at how many points at least one other sibling is affected. A parent problem fills most points, noise a few;
+  - spread: how many different siblings, and what share of that parent's siblings;
+  - depth: how far above the first level. The second level or worse counts more.
+- The shared file holds worked cases that calibrate the reading, in place of a threshold: the model places the case among them and takes the nearest. A case that fits none is weak.
+- The names stay exact: every sentence names the counter and the object, such as VM CPU Ready of the VMs of one ESXi host.
 
 Readings and what each leads to:
 
-- **Alone:** no sibling above the first level, or no group by the test.
-  - Hand-off: none. Own Cause phase: runs.
-- **Weak group:** a small set, with excess and a shared parent.
-  - Hand-off: the shared parent's flow. Own Cause phase: runs too.
-- **Outlier in a group:** a group by the test, and this object is clearly worse (a higher level, or far above the median of the group).
-  - Hand-off: the shared parent's flow. Own Cause phase: runs too, since two causes can be true.
-- **Group with a shared parent:** a group by the test, under one parent or sub-parent.
-  - Hand-off: that parent's flow. Own Cause phase: runs when the parent's flow finds no cause, or a cause that does not explain this object's level.
-- **Group with a shared setting:** a group by the test that differs from the rest in a setting.
-  - Hand-off: none. Own Cause phase: runs, and the Cause step that reads the setting also reads it on the affected siblings.
-- **Most siblings:** in a set of more than five, more than half of the siblings that count are above the first level.
-  - Hand-off: the shared parent's flow. Own Cause phase: runs only when the parent's flow finds no cause.
+- **Alone:** few siblings affected, rarely and shallow. Hand-off: none. Own Cause phase: runs.
+- **Weak group:** persistence, spread or depth is thin, or the set is small, and the siblings share a parent. Hand-off: the shared parent's flow. Own Cause phase: runs too.
+- **Outlier in a group:** a group, and this object is clearly worse. Hand-off: the shared parent's flow. Own Cause phase: runs too, since two causes can be true.
+- **Group with a shared parent:** persistent and spread, under one parent or sub-parent. Hand-off: that parent's flow. Own Cause phase: runs when the parent's flow finds no cause, or one that does not explain this object.
+- **Group with a shared setting:** the affected siblings differ from the rest in a setting and share no parent. Hand-off: none. Own Cause phase: runs, and the Cause step that reads the setting also reads it on the affected siblings.
+- **Most siblings:** persistent, and covering most of the siblings of the parent. Hand-off: the shared parent's flow. Own Cause phase: runs only when the parent's flow finds no cause.
 
 Changes against today:
 

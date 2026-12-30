@@ -17,7 +17,7 @@
   - 12 of 60, one at a time, 12 of 12 points: strong, shared parent.
   - 4 of 5 for the whole 2 hours: strong. 3 of 5: weak group.
   - 3 of 60, 1 point each, apart: alone; at second level or worse: weak.
-  - 30 of 60 together for 20 minutes: most siblings.
+  - 30 of 60 together for the whole 2 hours: most siblings. For 20 minutes only: strong, shared parent; the host flow checks for a spike.
   - 2 of 1,000 on one cluster, other hosts and pools: alone.
 
 ## The six readings

@@ -4,7 +4,7 @@ Answered questions, moved out of [author-questions.md](author-questions.md) on 2
 
 ## Resolved
 
-### Q-E2-279 · Performance > Am I alone? · Where the background rate of a row comes from
+### Q-E2-279 · Am I alone? · Background rate source
 
 - Files: [R-E2-103](https://github.com/e1-rahabok/agent-e2/blob/main/project/requirements/flow-structure.md), the group test; [sibling-check-place-proposal.md](https://github.com/e1-rahabok/agent-e2/blob/main/project/sibling-check-place-proposal.md), Question 3. Search string: "background".
 - Now: the check "Am I alone?" calls a set of affected siblings a group when more of them are affected than the background gives by chance. The background is the share of siblings of one type that are above the first level of a row on a normal day. No file says where that share is read.
