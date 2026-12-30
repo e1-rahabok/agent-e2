@@ -12,7 +12,7 @@ VALUES = os.path.join(KB, '..', 'project', 'tools', 'rules_check_values.yaml')
 
 # flow id -> (object of its step, counters it reads on the siblings, flows it opens)
 FLOWS = {
-    CPU + 'vm-cpu-slow': ('VirtualMachine', ('Ready', 'Co-stop', 'Overlap', 'Other Wait', 'Usage below Run'), ('esxi-cpu-slow', 'resource-pool-cpu-slow')),
+    CPU + 'vm-cpu-slow': ('VirtualMachine', ('Ready', 'Co-stop', 'Overlap', 'Other Wait', 'VM CPU Usage below VM CPU Run'), ('esxi-cpu-slow', 'resource-pool-cpu-slow')),
     CPU + 'esxi-cpu-slow': ('HostSystem', ('Ready', 'Co-Stop', 'Overlap', 'Other Wait', 'host speed'), ('cluster-cpu-slow',)),
     CPU + 'resource-pool-cpu-slow': ('ResourcePool', ('Ready', 'Co-stop'), ('esxi-cpu-slow', 'cluster-cpu-slow')),
     'guest-os/cpu/guest-os-cpu-queue-high': ('Guest OS', ('Guest CPU Run Queue per vCPU',), ('vm-folder-slow',)),

@@ -56,10 +56,10 @@ Do this phase only when Where the wait sits shows Ready or Co-stop that is not g
 
 2.1 Am I alone? (ResourcePool).
    - Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
-   - Read Ready and Co-stop that are not green on the VMs of the other pools: pools on the same hosts, then on other hosts of the cluster. A blocked pool has low usage, so it counts.
-   - A group only on the same hosts, or an outlier: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). A group on other hosts too, or most pools: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
+   - Read VM CPU Ready and VM CPU Co-stop that are not green on the VMs of the other resource pools: pools on the same ESXi hosts, then on other hosts of the cluster. A blocked pool has low usage, so it counts.
+   - A weak group or a group only on the same hosts, or an outlier: → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md). A group on other hosts too, or most pools: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
    - A group with a setting in common (limit, shares, reservation) and no host: do phase 3 and read that setting on the affected pools too.
-   - Own cause: → phase 3.
+   - Own cause (also after a weak group or an outlier): → phase 3.
 
 ### 3. Cause
 Do this phase only when Am I alone? finds that the cause of the wait is in this pool. Do all the steps, also when one of them finds a cause. If you do one step at a time, read the limit, then the shares, then the reservations.

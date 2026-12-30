@@ -82,11 +82,11 @@ Do this phase only when VM CPU waits shows that many VMs wait, or Host speed fin
 
 2.1 Am I alone? (HostSystem).
    - Reading: [`sp5-framework/performance/am-i-alone`](../../../../sp5-framework/performance/am-i-alone.md).
-   - Read on the other hosts of the cluster each counter that is not green here (Worst and 90th Percentile VM Ready and Co-Stop, VM Overlap, VM Other Wait, host speed). A host shows Overlap or Other Wait when several of its VMs are above the row.
-   - Ready, Co-Stop or speed, with a group, most hosts or an outlier: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
+   - Read on the other hosts of the cluster each counter that is not green here (Worst and 90th Percentile VM CPU Ready and VM CPU Co-Stop, VM CPU Overlap, VM CPU Other Wait, ESXi host speed). A host shows VM CPU Overlap or VM CPU Other Wait when several of its VMs are above the row.
+   - VM CPU Ready, VM CPU Co-Stop or ESXi host speed, with a weak group, a group, most hosts or an outlier: → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
    - A group with a setting in common (power policy, BIOS profile, Hyper-Threading, ESXi build, driver version) and no sub-parent: read it on the affected hosts too.
-   - Own cause: a wait → phase 3; a low speed → phase 4, power policy and BIOS only.
-   - Overlap and Other Wait, alone or not: the cluster has no known part in them, so no cluster flow, → phase 3. Compare the hosts with and without it: ESXi build and driver versions for Other Wait (affected builds: step 4.1.1 of VM CPU slow), IO load for Overlap (step 3.1.1).
+   - Own cause (also after a weak group or an outlier): a wait → phase 3; a low speed → phase 4, power policy and BIOS only.
+   - VM CPU Overlap and VM CPU Other Wait, alone or not: the cluster has no known part in them, so no cluster flow, → phase 3. Compare the hosts with and without it: ESXi build and driver versions for VM CPU Other Wait (affected builds: step 4.1.1 of VM CPU slow), IO load for VM CPU Overlap (step 3.1.1).
 
 ### 3. Load
 Do this phase only when Am I alone? finds that the cause of a wait is on this host, or the wait is Overlap or Other Wait.
