@@ -76,7 +76,7 @@ Do this phase in every case.
    - This is the overall monitoring, so it does not end the flow. Find which of its counters makes the score low, and note them. Give the flow of that technology the most attention in steps 3.1 to 3.4.
 
 ### 3. Checks of the VM
-Do this phase in every case. Read all the results before phase 4. If there is contention and a configuration finding, such as a limit or an old version, fix the configuration first.
+Do this phase in every case. Read all the results before phase 4. 
 
 3.1 CPU slow (VirtualMachine).
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads the waits of the vCPUs, their speed and remote memory, and finds the cause.
