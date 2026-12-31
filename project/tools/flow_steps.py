@@ -141,7 +141,7 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
 
 
 PHASES = ('entry', 'problem', 'cause', 'closing')
-VM_SLOW = 'vsphere/object-types/vm/vm-slow'  # R-E2-066: two more entry steps, more kinds in its parallel group, four closing steps
+VM_SLOW = 'vsphere/object-types/vm/vm-slow'  # R-E2-066: the Guest OS step in its entry phase, three closing steps
 
 
 HEALTH_SUFFIX = '-performance-health-check'
@@ -253,7 +253,7 @@ def phase_problems(flow_id, entries, dotted=False):
     lead to one next step. The closing steps end with a log step and then a known-bug step; the others are events.
     In the dotted form (R-E2-081) the box of a phase shows what runs together, so no arrow from the alerts or to one next step is needed,
     and the steps of one phase number carry one phase name.
-    VM slow (R-E2-066) has two more entry steps, takes settings and events in its problem group, and closes with four steps."""
+    VM slow (R-E2-066) has the Guest OS step in its entry phase and closes with three steps, after its known events and tasks."""
     if not any('phase' in e for e in entries):
         return []
     out = []
@@ -269,13 +269,13 @@ def phase_problems(flow_id, entries, dotted=False):
     entry, problem, closing = ([e for e in entries if e['phase'] == p] for p in ('entry', 'problem', 'closing'))
     if entries[0]['phase'] != 'entry' or entries[0].get('kind') != 'alarm':
         out.append('steps: step 1 reads the active alerts: phase entry, kind alarm')
-    entry_kinds = ('alarm', 'metric', 'handoff') if vm_slow else ('alarm',)
+    entry_kinds = ('alarm', 'handoff') if vm_slow else ('alarm',)
     for e in entry:
         if e.get('kind') not in entry_kinds:
             out.append(f'steps: step {e["step"]} is in the entry phase, so its kind is {" or ".join(entry_kinds)}, not {e.get("kind")}')
     if not vm_slow and len(entry) > 1:
         out.append('steps: the entry phase holds one step, the active alerts')
-    problem_kinds = ('metric', 'handoff', 'setting', 'event') if vm_slow else ('metric', 'handoff')
+    problem_kinds = ('metric', 'handoff')
     for e in problem:
         if e.get('kind') not in problem_kinds:
             out.append(f'steps: step {e["step"]} is in the problem phase, so its kind is {" or ".join(problem_kinds)}, not {e.get("kind")}')
@@ -284,7 +284,7 @@ def phase_problems(flow_id, entries, dotted=False):
     if dotted:
         for n in sorted({str(e['step']).split('.')[0] for e in entries}, key=int):
             names = {e['phase'] for e in entries if str(e['step']).split('.')[0] == n}
-            if len(names) > 1:
+            if len(names) > 1 and names != {'cause', 'closing'}:  # the last section holds the known events (cause), then the closing steps (R-E2-105)
                 out.append(f'steps: the steps of phase {n} carry two phase names: {", ".join(sorted(names))}')
     if not dotted and len({tuple(sorted(targets(e))) for e in problem}) > 1:
         out.append('steps: the problem steps are one parallel group, so every one of them leads to the same next step')
@@ -293,8 +293,8 @@ def phase_problems(flow_id, entries, dotted=False):
         out.append('steps: the active alerts lead to every problem step and to no other step')
     if vm_slow:
         # The known first, each in its own step (bugs, logs, events and tasks), then one step for the unknown, which the admin reads.
-        if [e.get('kind') for e in closing] != ['known-bug', 'log', 'event', 'unknown']:
-            out.append('steps: VM slow ends with four closing steps: the known bugs, the known logs, the known events and tasks, then the unknown (kind unknown)')
+        if [e.get('kind') for e in closing] != ['known-bug', 'log', 'unknown']:
+            out.append('steps: VM slow ends with three closing steps: the known bugs, the known logs, then the unknown (kind unknown); its known events and tasks are the cause step before them')
     elif len(closing) < 3:
         out.append('steps: a flow ends with three closing steps: catch-all events and tasks, the object log, then known bugs')
     else:
@@ -313,7 +313,7 @@ GUEST_OS_FLOWS = {'guest-os/system/troubleshooting/ms-windows-slow', 'guest-os/s
 
 def vm_slow_entry_problems(flow_id, entries, dotted=False):
     """R-E2-066, T-E2-066c: the Guest OS is a separate realm, so its step in VM slow opens the Windows and the Linux flow and leads to no
-    other step. VM Performance (%) alone leads to every step of the parallel group. The chart and the numbered steps are compared with
+    other step. VM Performance (%) is a metric step of section 3. The chart and the numbered steps are compared with
     `then` in problems(), so an arrow drawn there and not in the data fails as well."""
     if flow_id != VM_SLOW:
         return []
@@ -328,13 +328,8 @@ def vm_slow_entry_problems(flow_id, entries, dotted=False):
         opened = {f for _, f, _ in handoff_records([e])}
         if opened != GUEST_OS_FLOWS:
             out.append(f'steps: the Guest OS step {e["step"]} opens {", ".join(sorted(map(str, opened)))}; it opens the Windows and the Linux flow and no other')
-    parallel = {str(e['step']).lower() for e in entries if e.get('phase') == 'problem'}
-    metrics = [e for e in entry if e.get('kind') == 'metric']
-    if not metrics:
-        out.append('steps: VM slow has VM Performance (%) in its entry phase')
-    for e in metrics:
-        if not dotted and targets(e) != parallel:
-            out.append(f'steps: VM Performance (%), step {e["step"]}, leads to every step of the parallel group and to no other step')
+    if not [e for e in entries if e.get('phase') == 'problem' and e.get('kind') == 'metric']:
+        out.append('steps: VM slow has VM Performance (%) as a metric step of its problem phase (section 3)')
     return out
 
 
@@ -415,4 +410,40 @@ def handoff_problems(flow_id, meta, entries, steps_text, ctx):
             typ = (nodes.get(r[end]) or {}).get('type')
             if typ and objs and typ not in objs:
                 out.append(f'steps: relationship {rel} {verb} {typ}, but the object of {what} is {", ".join(sorted(objs))}')
+    return out
+
+
+# R-E2-105: the sections of a Level 2 flow, in one order, with the names that the chart and the headings of the text carry.
+SECTIONS = ('Alerts', 'Guest OS', 'Performance (%)', 'Metrics', 'Scope', 'Configuration', 'Events, logs and known bugs')
+LEVEL_2_OBJECTS = ('vm', 'esxi', 'cluster', 'rp', 'ds', 'pg', 'dvs', 'folder')
+NO_SCOPE = ('vm', 'dvs')   # the technology flows of a VM ask "Am I alone?"; a distributed switch is no child in the table of R-E2-103
+NO_CONFIGURATION = ('folder',)
+NO_METRICS = ('folder',)   # its member sub-metrics are the follow-up of its Performance (%) step
+
+
+def is_level_2(flow_id):
+    return flow_id.startswith('vsphere/object-types/') and flow_id.endswith('-slow') and flow_numbers.object_of(flow_id) in LEVEL_2_OBJECTS
+
+
+def section_problems(flow_id, phases):
+    """R-E2-105, T-E2-105a: the sections of a Level 2 flow. phases: [(number, name, text)] of its headings. The names are those of SECTIONS,
+    in that order, with numbers that run on with no gap, and a section that has no step for the object is left out: Guest OS is the VM's,
+    Scope is every object's but a VM's and a distributed switch's, Configuration every object's but a VM folder's, and Metrics every
+    object's but a VM folder's. The Alerts, the Performance (%) and the Events, logs and known bugs sections are every object's."""
+    if not is_level_2(flow_id):
+        return []
+    obj = flow_numbers.object_of(flow_id)
+    names = [n for _, n, _ in phases]
+    out = [f'section {num} is named "{n}": the names are {", ".join(SECTIONS)} (R-E2-105)' for num, n, _ in phases if n not in SECTIONS]
+    known = [n for n in names if n in SECTIONS]
+    if [SECTIONS.index(n) for n in known] != sorted(SECTIONS.index(n) for n in set(known)) or len(set(known)) != len(known):
+        out.append(f'the sections run in the order {", ".join(SECTIONS)}, each once (R-E2-105)')
+    if [num for num, _, _ in phases] != [str(i) for i in range(1, len(phases) + 1)]:
+        out.append(f'the section numbers {", ".join(num for num, _, _ in phases)} run 1 to {len(phases)} with no gap (R-E2-105)')
+    for name, wanted in (('Alerts', True), ('Performance (%)', True), ('Events, logs and known bugs', True), ('Guest OS', obj == 'vm'),
+                         ('Scope', obj not in NO_SCOPE), ('Configuration', obj not in NO_CONFIGURATION), ('Metrics', obj not in NO_METRICS)):
+        if wanted and name not in names:
+            out.append(f'a flow of this object has a section "{name}" (R-E2-105)')
+        elif not wanted and name in names:
+            out.append(f'a flow of this object has no section "{name}" (R-E2-105)')
     return out

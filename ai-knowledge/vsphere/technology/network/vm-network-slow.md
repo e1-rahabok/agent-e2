@@ -125,7 +125,7 @@ Do this phase only when Am I alone? finds the cause of the transmit drops in thi
    - Look for a second VM with the same MAC address on the same network. Two such VMs lose packets at random.
    - If the Guest OS has TCP retransmits and every vSphere counter is clean, a physical switch loses the packets. Open the flow [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
 
-Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Metadata
 ```yaml

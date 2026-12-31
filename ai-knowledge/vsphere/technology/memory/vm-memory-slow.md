@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM memory Latency (VCF Operations: Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md) (step 3.2), a health check performance step, an alert, or [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), step 3.1.
+- Entered from [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md) (step 4.2), a health check performance step, an alert, or [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), step 3.1.
 - A past slow period: at the default statistics level, vCenter keeps the history of the swap-in rate and the balloon only. Latency, the decompression rate, Compressed, Swapped, the targets and ESXi Memory State are level 2: read them in VCF Operations, or raise the level.
 
 ## Flow
@@ -119,7 +119,7 @@ Do this phase only when Am I alone? finds that the cause is in this VM. Do all t
    - Action, Windows: install or repair VMware Tools. Action, Linux: load `vmw_balloon` and remove it from any blacklist. A kernel without the module: use a distribution kernel that has it, or reserve the active working set of the VM. Deactivated: remove `sched.mem.maxmemctl` with the VM powered off.
    - The driver helps the next reclamation. Pages that are already swapped stay out.
 
-Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another flow opened this flow, return to that flow instead.
 
 ## Metadata
 ```yaml

@@ -110,6 +110,8 @@ An object has two performance flows (R-E2-086). The slow flow starts from a prob
 
 ## Steps to build the flow of an object
 
+Start from the template [object-slow.md](../templates/object-slow.md), which holds the seven sections of rule 3.
+
 1. Find the object's metrics: the KPI or model rows of [`catalog/thresholds-performance`](../../ai-knowledge/catalog/thresholds-performance.yaml) that quantify its slowness. Each becomes one problem step. An object with no counters of its own (a folder) reads its members.
 2. Write step 1, the active alerts of the object and of the objects it depends on. List the cause steps in this order: flows of other objects; what the affected children share; settings and properties of this object, one for each; tasks and events of known impact.
 3. Write the closing steps with the object's own log source and knowledge base terms. An object with no log of its own names the log that records its changes (the vCenter Server log for a cluster, a pool or a folder; the hosts' logs for a pool).

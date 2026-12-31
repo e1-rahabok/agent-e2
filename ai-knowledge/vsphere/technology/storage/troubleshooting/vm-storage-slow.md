@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md) (step 3.3), from step 3.2 of [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md) when one VM is much worse than the others, a health check performance step, or an alert.
+- Entered from [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md) (step 4.3), from step 3.2 of [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md) when one VM is much worse than the others, a health check performance step, or an alert.
 
 ## Flow
 ```mermaid
@@ -92,7 +92,7 @@ Do this phase only when Am I alone? finds that the cause is this VM's own, or wh
    - Divide the LUN IOPS by the datastore IOPS.
    - If the result is above 1, the array adds IO of its own: replication or snapshots. That IO can explain latency that the VM did not cause.
 
-Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Metadata
 ```yaml
