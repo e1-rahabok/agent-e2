@@ -78,12 +78,15 @@ How the levels connect (R-E2-061, R-E2-062):
    - Loop: when the parent's flow opened this flow, use its result and do not open it again.
    - Without the step: an object with no parent, a group such as a VM folder, a Level 2 flow whose technology flows ask, a health check and a decision tree.
 
-What VM slow adds (R-E2-066):
-- Phase 2 holds two more entry steps, read together: the Guest OS flows (2.1) and VM Performance (%) (2.2). They run in parallel because an AI runs the checks and both results are needed. The parallel checks are phase 3 and the closing steps are phase 4.
-- The Guest OS step opens the Windows and the Linux flow, and leads to no other step. The Guest OS is a separate realm. The flow of the VM holds the step only because one VM runs one Guest OS. Its result is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it. In the `steps` data its `then` is `{result: end}`, which ends this branch and not the flow. The verdict step of the Windows and the Linux flow says not to open VM slow again when VM slow opened it.
-- Its parallel checks also hold the other checks of the VM: VMware Tools, the virtual hardware version, Fault Tolerance (R-E2-071) and, for a Windows VM, virtualization-based security (R-E2-070). The EVC mode is a check of Cluster is slow (R-E2-071).
-- VM Performance (%) is read for the counters that are bad. They show which technology flow needs the most attention, and all four technology flows still run: these counters serve monitoring and are too shallow to troubleshoot with.
-- Its closing steps are the known bugs with their follow-up, the known logs, then the known events and tasks, then one step for the unknown (kind `unknown`).
+What VM slow adds (R-E2-066): its 15 steps stand in six sections, not four phases. Each of the other seven Level 2 flows keeps four.
+- Section 1, Alerts (1.1), as in every flow.
+- Section 2, Guest OS (2.1). It opens the Windows and the Linux flow, and leads to no other step. The Guest OS is a separate realm. The flow of the VM holds the step only because one VM runs one Guest OS. Its result is read beside the result of the VM checks at the end of the flow, and no check of the VM waits for it. In the `steps` data its `then` is `{result: end}`, which ends this branch and not the flow. The verdict step of the Windows and the Linux flow says not to open VM slow again when VM slow opened it.
+- Section 3, VM Performance (%) (3.1). It is read for the counters that are bad. They show which technology flow needs the most attention, and all four technology flows still run: these counters serve monitoring and are too shallow to troubleshoot with.
+- Section 4, Metrics by technology (4.1 to 4.4): CPU, memory, storage and network slow. The VM metrics sit in the first steps of the four Level 3 flows. Phase `problem`.
+- Section 5, Configuration (5.1 to 5.4): VMware Tools, the virtual hardware version, Fault Tolerance (R-E2-071) and, for a Windows VM, virtualization-based security (R-E2-070). Phase `cause`. The EVC mode is a check of Cluster is slow (R-E2-071).
+- Section 6, Events, logs and known bugs (6.1 to 6.3): the known events and tasks, the known bugs with their follow-up the known logs, then one step for the unknown (kind `unknown`). Known first, because each known step has a documented remediation. Phase `closing`.
+- The sections 1 to 3 run in the entry phase. A Level 3 flow of the VM returns to step 5.1.
+- Every other Level 2 flow uses the same section names (R-E2-105): 1 Alerts, 2 Guest OS (VM only), 3 Performance (%), 4 Metrics, 5 Scope (the am-I-alone step of rule 8 and what the children share; every object except VM), 6 Configuration, 7 Events, logs and known bugs. A flow omits a section that has no step and numbers on with no gap, so VM slow reads 1 to 6 and ESXi host reads 1 Alerts, 2 Performance (%), 3 Metrics, 4 Scope, 5 Configuration, 6 Events, logs and known bugs. The `phase` values of the `steps` data stay entry, problem, cause and closing.
 
 ## The performance health check of an object
 
