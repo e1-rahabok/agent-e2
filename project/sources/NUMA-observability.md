@@ -1,6 +1,6 @@
-# VMware vSphere NUMA & Observability Technical Manual (Level 400)
+# NUMA & Observability
 
-## 1. Architectural Foundations: Why Chiplet & SoC Designs Still Require NUMA
+## 1. Architectural Foundations
 
 Modern x86 server architectures—including multi-chiplet AMD EPYC sockets and Intel Xeon compute-tile packages—do not eliminate Non-Uniform Memory Access (NUMA). Even when every core has a physical interconnect path to every DIMM, fabric traversal distance, memory controller ownership, and cache-coherency domains produce non-uniform latency and bandwidth tiers.
 
@@ -16,7 +16,7 @@ Modern x86 server architectures—including multi-chiplet AMD EPYC sockets and I
 
 ---
 
-## 2. vNUMA Configuration & `numa.autosize.once` Reality Check
+## 2. vNUMA Configuration & `numa.autosize.once` 
 
 vNUMA behavior across Hardware Version 20+ and vSphere 9.x requires verifying both VMX parameters and documentation discrepancies:
 
@@ -26,9 +26,9 @@ vNUMA behavior across Hardware Version 20+ and vSphere 9.x requires verifying bo
 
 ---
 
-## 3. Migration Mechanics: Home-Node Rebalance, vNUMA Remap, and vMotion
+## 3. Migration Mechanics
 
-"NUMA migration" is overloaded in operational shorthand; three distinct mechanisms exist:
+"NUMA migration" is overloaded in operational shorthand. Three distinct mechanisms exist:
 
 | Mechanism | Control Plane | Memory & Fabric Impact | Guest Topology Impact |
 | :--- | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ vNUMA behavior across Hardware Version 20+ and vSphere 9.x requires verifying bo
 
 ---
 
-## 4. Observability Counters & Telemetry Reference
+## 4. Observability Counters
 
 ### 4.1 `esxtop` Memory & NUMA Counters
 * **`NHN`:** Current NUMA home node(s) for the VM.
@@ -63,7 +63,7 @@ Use `sched-stats` to separate client placement from migration churn:
 
 ---
 
-## 5. Troubleshooting Runbook: Isolating CPU vs. Memory vs. NUMA Faults
+## 5. Troubleshooting Runbook
 
 1. **Baseline locality and home nodes:** Capture `esxtop` memory view (`m` -> `f` -> NUMA stats) alongside `sched-stats -t numa-clients` to verify whether `N%L` / `currLocal%` matches expected IOD/socket affinity.
 2. **Detect migration oscillation:** Poll `sched-stats -t numa-migration` in timed intervals (e.g., 60-second deltas) while watching `NMIG` and `MIG/s`.
