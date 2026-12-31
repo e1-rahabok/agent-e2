@@ -26,7 +26,7 @@ rows:
   match: ['\btriage\b', '\b(vm|virtual machine|server|application|app)s? (is|are|was|were|feels?|got|running|seems?) (very |really |so )?(slow|sluggish|laggy|unresponsive)', '\bslow (vm|virtual machine|server|application)', 'performance (issue|problem|degradation|complaint)']
   means: VM slow troubleshooting flow contention Guest OS
   note: 'A slow VM starts with the troubleshooting flow: Guest OS or VM (virtual motherboard), then contention before utilization, then configuration.'
-  files: [vsphere/object-types/vm/troubleshooting/vm-slow]
+  files: [vsphere/object-types/vm/vm-slow]
 - id: cluster-slow
   match: ['\bcluster\b[^.?\n]{0,40}\b(is|are|was|feels?|got|running|seems?) (very |really |so )?(slow|sluggish)', '\bslow cluster\b', '\b(vms?|workloads?) (run|running|runs) slower\b']
   means: cluster slow troubleshooting flow contention speed CPU frequency power management host
@@ -71,7 +71,7 @@ rows:
   unless: '\bvbscript\b|\.vbs\b'
   means: Windows virtualization-based security VBS nested virtualization
   note: 'Windows VBS runs a small hypervisor inside the VM; ESXi stays the hypervisor of the VM. Read it on both sides, in Windows and in the VM setting in vSphere. It is a possible cause of slowness and no proof.'
-  files: [vsphere/object-types/vm/troubleshooting/vm-slow]
+  files: [vsphere/object-types/vm/vm-slow]
 - id: cpu-usage-high
   match: ['cpu (usage|utili[sz]ation|util|load|busy)\b[^.?\n]{0,30}\b(high|9\d ?%|100 ?%|maxed|pegged|spike)', '\bhigh cpu (usage|utili[sz]ation|load)']
   unless: '\b(esxi?|host)\b'

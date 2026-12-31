@@ -8,7 +8,7 @@ Fields, shared tables and vendor documents: [README.md](README.md). Only the CPU
 - The return points of the four CPU flows match the parent steps.
 
 ## VM is slow
-Flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md).
+Flow: [`vsphere/object-types/vm/vm-slow`](../../ai-knowledge/vsphere/object-types/vm/vm-slow.md).
 
 ### 3.1 CPU slow
 - Verdict: change.

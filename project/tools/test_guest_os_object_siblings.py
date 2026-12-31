@@ -18,7 +18,6 @@ FLOWS = {
     'guest-os/system/troubleshooting/linux-os-slow': ('1.1.1 Am I alone? (Guest OS).', ('vm-folder-slow',)),
     'vsphere/object-types/datastore/datastore-slow': ('3.1 Am I alone? (Datastore).', ('esxi-storage-slow', 'cluster-storage-slow')),
     'vsphere/object-types/distributed-port-group/port-group-slow': ('3.1 Am I alone? (DistributedVirtualPortgroup).', ('distributed-switch-slow',)),
-    'vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster': ('2.1 Am I alone? (VirtualMachine).', ('esxi-slow', 'resource-pool-slow')),
 }
 
 

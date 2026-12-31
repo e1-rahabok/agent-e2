@@ -22,7 +22,7 @@
   - Temp drive and data drives used the same way on every server. The number of data drives varies, so assign them from Z: backwards.
 - **Virtualization-based security (Windows)**
   - Read it on both sides: the state in Windows and the setting of the VM in vSphere. The two must agree.
-  - It can cost performance, more on an older host CPU. The checks and the order to turn it off: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md), step Virtualization-based security.
+  - It can cost performance, more on an older host CPU. The checks and the order to turn it off: [`vsphere/object-types/vm/vm-slow`](../../vsphere/object-types/vm/vm-slow.md), step Virtualization-based security.
   - VBS is a setting, and no counter of the VM or of Windows names VBS as the cause of slowness.
   - Broadcom states that the VBS options that stay in Windows can cause performance issues after VBS is turned off in vSphere.
   - Windows that shows Enabled but not running, with the VM setting on: VBS does not run, so its cost is not the cause, and Windows does not have the protection that its policy asks for.

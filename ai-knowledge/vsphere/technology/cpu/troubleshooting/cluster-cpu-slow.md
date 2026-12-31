@@ -89,7 +89,7 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
    - Read the Cluster DRS Score and the lowest VM DRS Scores. A score below 80% points to a possible loss of performance. The cluster score is a weighted average that also covers memory and network, so a high score does not clear one waiting VM.
    - Read the recommendations that wait for a person, which can also stop DRS from making new ones, and the VMs with an automation level of their own.
    - Read the migration threshold level and the automation level. Level 1 moves VMs only for rules and maintenance. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md).
-   - Look for the things that block migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device that is attached to a VM. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md).
+   - Look for the things that block migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device that is attached to a VM. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md), section DRS blockers.
    - If many VMs wait and a busy host is beside idle hosts, the cause is that DRS does not move VMs. Apply the waiting recommendations, which works at once, then remove the rule or override that is not needed. A migration threshold of 4 or 5 gives more vMotions, for bursty loads.
 
 2.4 Monster VMs (VirtualMachine, ClusterComputeResource).

@@ -5,7 +5,7 @@
 - A folder groups VMs and carries permissions, and nothing else. It has no resource control (no shares, reservation or limit), no counter and no performance score ([`sp5-framework/performance/performance-level-1`](../../../sp5-framework/performance/performance-level-1.md), section Boxes). It cannot slow a VM by itself.
 - A folder groups VMs by the way the organisation works: a business unit, a department, an application, a tier ([`vcf-operations/dashboards/business-applications`](../../../vcf-operations/dashboards/business-applications.md), section vSphere folder structure). So the VMs of one folder usually run the same application on the same Guest OS image. When all of them have a problem, the common factor is the application or the Guest OS before it is a vSphere object.
 - A folder spreads across hosts, clusters, datastores and port groups, so a shared host or datastore among its slow VMs is a second grouping that the folder does not explain.
-- One VM of the folder slow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
+- One VM of the folder slow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md).
 - Started also from step 1.1.1 of [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md), of [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md), or from step 2.1 of [`guest-os/cpu/guest-os-cpu-queue-high`](../../../guest-os/cpu/guest-os-cpu-queue-high.md) or of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), when other servers of the folder have the same Guest OS counter. Those flows read one server. This flow reads all of them.
 - The members are the input of the flow: the VMs in the folder and in its subfolders, and whether they are the VMs the application team means. A folder name and its VM list can differ: a VM moved by hand sits in another folder, and a new VM may not have been filed yet. Read the same list the application team reads.
 
@@ -55,14 +55,14 @@ Do this phase in every case.
    - Read Guest OS Performance (%) of each VM in the same period: the rows Guest CPU Run Queue per vCPU, Guest Disk Queue, Guest Free Memory and Guest Page-Out Rate. See [`guest-os/system/guest-os-performance`](../../../guest-os/system/guest-os-performance.md). The score sits on the VM, and the counters belong to the Guest OS.
    - Guest OS Performance (%) holds no page-in. Read the page-in of each guest apart, as in step 1.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), when a Guest OS memory flow sent you here.
    - Count the VMs of the folder that are not green in the same period, in either score. This count is the breadth of the folder, because a folder has no score.
-   - If only one VM is not green, the folder is not the cause. Open the flow of that VM: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
+   - If only one VM is not green, the folder is not the cause. Open the flow of that VM: [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md).
    - If several VMs are not green, → step 2.1.1.
    - If every score is green and the users still have slow VMs, the wait is inside the Guest OS. The probable cause is the application or the Guest OS that the VMs share. Ask the application team, and open the Guest OS flow of step 3.1.1.
 
 2.1.1 Sub-metric of each member that is not green (VirtualMachine).
    - Do this step only when VM Performance (%) of each member shows several VMs that are not green.
    - For each VM that is not green, find the sub-metric that makes its VM Performance (%) low.
-   - If a few VMs are not green and their low sub-metrics are different, the folder is not the cause. Open the flow [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md) for each slow VM.
+   - If a few VMs are not green and their low sub-metrics are different, the folder is not the cause. Open the flow [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md) for each slow VM.
    - If all or most of the VMs are not green because of the same sub-metric, look for a shared cause.
    - If the shared sub-metric is CPU Run, the VMs share a load, such as the same surge of users: look for the shared factor inside the VMs. If it is CPU Ready, Co-stop or Overlap, they share a host, a pool or a limit: look for the shared object.
    - If the shared sub-metric is a row of Guest OS Performance (%), or the page-in of the guests, the VMs share an application, a Guest OS image or a load. Look for the shared factor inside the VMs, in step 3.1.1.
@@ -197,7 +197,7 @@ internal_derive:
 - sp5-framework/performance/performance-level-1
 - vcf-operations/dashboards/business-applications
 - vsphere/object-types/vm/vm-performance
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/object-types/esxi/esxi-slow
 - vsphere/object-types/datastore/datastore-slow
 - vsphere/object-types/distributed-port-group/port-group-slow

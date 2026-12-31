@@ -4,7 +4,7 @@
 
 - VM CPU Contention (VCF Operations) or CPU Latency (vCenter, esxtop %LAT_C) is high, the CPU rows of VM Performance (%) are yellow or worse, or the VM CPU contention alert fired.
 - VM CPU Other Wait is high (phase 4). The metrics above can stay low then: VM CPU Contention counts Other Wait only below 1%, and CPU Latency never counts it.
-- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), a health check performance step, or an alert. That flow checks VMware Tools, the virtual hardware version, the events and tasks of known impact, the log and the known bugs, so this flow does not repeat them.
+- Entered from [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), a health check performance step, or an alert. That flow checks VMware Tools, the virtual hardware version, the events and tasks of known impact, the log and the known bugs, so this flow does not repeat them.
 - Past slow period: vCenter level 1 keeps only Ready; read VCF Operations.
 - The two metrics count different waits: [`vsphere/technology/cpu/metrics/virtual-motherboard/contention`](../metrics/virtual-motherboard/contention.md), [`vsphere/technology/cpu/metrics/virtual-motherboard/latency`](../metrics/virtual-motherboard/latency.md).
 
@@ -114,7 +114,7 @@ Do this phase only when Consumption (step 1.1) finds Usage below Run, or Content
 
 ### 3. Cause
 
-Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Overlap is this VM's own, or when step 3.1 of [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../../object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) opened this flow (it asked already), or when Contention shows all three green for a wide VM or a VM with remote memory. In the third case, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
+Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Overlap is this VM's own, or when Contention shows all three green for a wide VM or a VM with remote memory. In the third case, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
 
 3.1 Limit (VirtualMachine).
 
@@ -195,7 +195,7 @@ Do this phase only when Am I alone? (step 2.1) finds that the cause of Other Wai
   - Update ESXi (including the physical device drivers), the virtual hardware and VMware Tools (the virtual device drivers) to the latest build.
   - If Other Wait is still high, open a support request with Broadcom.
 
-Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Metadata
 
@@ -239,7 +239,7 @@ internal_derive:
 - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
 - vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
 - vsphere/technology/cpu/metrics/comparisons/run-vs-used
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/cpu/metrics/virtual-motherboard/run
 - vsphere/technology/cpu/metrics/virtual-motherboard/net-run
 - vsphere/technology/cpu/metrics/virtual-motherboard/usage-disparity

@@ -1,7 +1,7 @@
 # Cluster is slow
 
 ## Symptom
-- Cluster Performance (%) is yellow or worse, or several VMs of one cluster are slow in the same window, with or without contention ([`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md)).
+- Cluster Performance (%) is yellow or worse, or several VMs of one cluster are slow in the same window, with or without contention ([`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md)).
 - A cluster is a set of ESXi hosts and is not performing when one of its VMs faces contention, the same definition as a host ([`vsphere/architecture/provider-consumer`](../../architecture/provider-consumer.md), section ESXi and cluster performing). The score says what, and the steps below look for why.
 - The cluster KPI quantifies contention, the work that waits. It does not measure speed, the work that runs slower. A cluster can be slow with the KPI green: the VMs run with no Ready or Co-stop, at a lower CPU frequency.
 - This flow finds which VMs and which shared cause, of contention or of speed.
@@ -104,6 +104,7 @@ Do this phase in every case. Read the results of phase 2 first.
 3.4 DRS settings and rules (ClusterComputeResource).
    - Read the automation level and the migration threshold of DRS. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md).
    - Read the VM-host and VM-VM affinity rules.
+   - If one host is oversubscribed while the cluster has room, DRS does not move the VMs. See [`vsphere/object-types/cluster/concepts/drs-overview`](concepts/drs-overview.md), section DRS blockers.
    - Read the shares of the VMs that are siblings of a resource pool, and find out if the shares are unbalanced.
    - If many VMs are slow because VMs that are siblings of a resource pool make the VMs of the pool suffer, fix the hierarchy of the resource pools.
    - If many VMs are slow because some VMs have large shares, review the shares.
@@ -268,7 +269,7 @@ internal_derive:
 - vsphere/object-types/esxi/configuration/esxi-configuration-review
 - vsphere/object-types/cluster/concepts/cluster-utilization-vs-contention
 - vsphere/object-types/cluster/cluster-performance
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/cpu/metrics/cluster/inter-host-imbalance
 - vsphere/object-types/cluster/models/cluster-risk
 - vsphere/object-types/cluster/configuration/cluster-configuration-review

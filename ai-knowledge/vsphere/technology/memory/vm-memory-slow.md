@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM memory Latency (VCF Operations: Memory Contention) is high, or the memory row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md) (step 3.2), a health check performance step, an alert, or [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), step 3.1.
+- Entered from [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md) (step 3.2), a health check performance step, an alert, or [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md), step 3.1.
 - A past slow period: at the default statistics level, vCenter keeps the history of the swap-in rate and the balloon only. Latency, the decompression rate, Compressed, Swapped, the targets and ESXi Memory State are level 2: read them in VCF Operations, or raise the level.
 
 ## Flow
@@ -66,7 +66,7 @@ Do all the steps. VM Memory Latency shows neither the balloon nor the fetches fr
    - If Latency plus NVMe wait is not green and NVMe wait is part of it, → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md). NVMe wait alone does not open phase 2.
 
 ### 2. Am I alone?
-Do this phase only when Latency leaves the memory wait not green, when the Guest OS memory flow finds that the balloon makes the guest page, or when the VM swaps in and step 3.1 of [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../../object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) opened this flow. In the last case that step asked "Am I alone?" already: skip step 2.1 and use its result.
+Do this phase only when Latency leaves the memory wait not green, when the Guest OS memory flow finds that the balloon makes the guest page, or when the VM swaps in.
 
 2.1 Am I alone? (VirtualMachine).
    - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
@@ -119,7 +119,7 @@ Do this phase only when Am I alone? finds that the cause is in this VM. Do all t
    - Action, Windows: install or repair VMware Tools. Action, Linux: load `vmw_balloon` and remove it from any blacklist. A kernel without the module: use a distribution kernel that has it, or reserve the active working set of the VM. Deactivated: remove `sched.mem.maxmemctl` with the VM powered off.
    - The driver helps the next reclamation. Pages that are already swapped stay out.
 
-Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another flow opened this flow, return to that flow instead.
 
 ## Metadata
 ```yaml
@@ -141,7 +141,7 @@ internal_derive:
 - vsphere/technology/memory/metrics/virtual-motherboard/latency
 - vsphere/technology/memory/metrics/virtual-motherboard/swap-in-rate
 - vsphere/architecture/resource-controls
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/object-types/cluster/cluster-performance
 - vsphere/technology/memory/concepts/memory-limit
 - vsphere/technology/memory/concepts/host-memory-states

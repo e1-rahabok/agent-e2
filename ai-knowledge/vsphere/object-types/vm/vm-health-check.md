@@ -6,7 +6,7 @@
 
 ## Purpose
 - A scheduled or on-demand check of one VM across every pillar: the what. What a health check is: [`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md). A failed step opens a troubleshooting flow: the why.
-- A user complaint ("the VM is slow") is reactive: skip the health check and start at [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+- A user complaint ("the VM is slow") is reactive: skip the health check and start at [`vsphere/object-types/vm/vm-slow`](vm-slow.md).
 
 ## Flow
 ```mermaid
@@ -79,7 +79,7 @@ internal_derive:
 - vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io
 - vsphere/technology/network/metrics/virtual-motherboard/packets-dropped
 - vsphere/technology/cpu/metrics/comparisons/consumption-metrics
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/architecture/resource-controls
 - vsphere/object-types/vm/vmotion
 - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
@@ -92,7 +92,7 @@ related:
 - vsphere/object-types/vm/vm-availability
 - vsphere/object-types/vm/vm-capacity
 - sp5-framework/concepts/health-check
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/object-types/esxi/esxi-health-check
 - vsphere/object-types/cluster/cluster-health-check
 - vcf-operations/features/peak-20-second-metrics

@@ -34,7 +34,7 @@ class SiblingStepTest(unittest.TestCase):  # T-E2-103a
         self.assertEqual(self.check([('1.1', 'Ready.'), ('2.1', self.ASK)], [('1', 'Problem', ''), ('2', 'Am I alone?', '')]), [])
 
     def test_first_cause_step_of_level_2_passes(self):
-        level_2 = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+        level_2 = 'vsphere/object-types/vm/vm-slow'
         self.assertEqual(self.check([('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')], flow=level_2), [])
 
     def test_guest_os_flow_names_its_object_in_two_words_and_opens_the_folder_flow(self):
@@ -57,7 +57,7 @@ class SiblingStepTest(unittest.TestCase):  # T-E2-103a
         self.assertEqual(rules_check.sibling_step_problems(self.VM, steps, phases, self.FLOWS, False), [])
 
     def test_level_2_flow_needs_the_first_cause_step(self):
-        level_2 = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+        level_2 = 'vsphere/object-types/vm/vm-slow'
         first = [('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')]
         self.assertEqual(rules_check.sibling_step_problems(level_2, first, self.PHASES, self.FLOWS, False), [])
         follow_up = [('1.1', 'Ready.'), ('1.1.1', self.ASK)]
@@ -191,7 +191,7 @@ def links(path, text, waiting=()):
 
 
 class ReturnLineTest(unittest.TestCase):  # T-E2-068a
-    PARENT = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+    PARENT = 'vsphere/object-types/vm/vm-slow'
     CHILD = 'vsphere/technology/cpu/troubleshooting/vm-cpu-slow'
     FLOWS = {PARENT, CHILD}
     LINE = 'Return to the parent flow: [`' + PARENT + '`](x.md), the VM slow flow.'

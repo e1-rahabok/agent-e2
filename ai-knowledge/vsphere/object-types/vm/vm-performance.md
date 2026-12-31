@@ -77,7 +77,7 @@
 - Memory Wait not green → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md). The counters: [`vsphere/technology/memory/metrics/comparisons/vm-memory-metrics`](../../technology/memory/metrics/comparisons/vm-memory-metrics.md).
 - Disk Latency not green → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md). The counter: [`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../../technology/storage/metrics/virtual-motherboard/disk-latency.md).
 - Network Dropped Tx not green, or receive drops, which the KPI leaves out → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md). The counter: [`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](../../technology/network/metrics/virtual-motherboard/packets-dropped.md).
-- No sub-metric fails, or users complain while the score is green → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md), which reads the four flows above in every case.
+- No sub-metric fails, or users complain while the score is green → [`vsphere/object-types/vm/vm-slow`](vm-slow.md), which reads the four flows above in every case.
 - Consumption counters (CPU Run and Usage, memory Consumed, disk IOPS and throughput, network throughput): [`vsphere/technology/cpu/metrics/comparisons/consumption-metrics`](../../technology/cpu/metrics/comparisons/consumption-metrics.md). Very high consumption can cause contention; with no contention it explains the load.
 
 ## Misconceptions

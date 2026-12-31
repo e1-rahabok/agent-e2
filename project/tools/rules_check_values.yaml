@@ -122,7 +122,7 @@ sibling_reading_phrases:
 sibling_exempt:
   - vsphere/object-types/esxi/esxi-slow
   - vsphere/object-types/resource-pool/resource-pool-slow
-  - vsphere/object-types/vm/troubleshooting/vm-slow
+  - vsphere/object-types/vm/vm-slow
   - vsphere/object-types/cluster/cluster-slow
   - vsphere/object-types/distributed-switch/distributed-switch-slow
   - vsphere/object-types/vm-folder/vm-folder-slow

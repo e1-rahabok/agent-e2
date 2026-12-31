@@ -33,6 +33,18 @@
 - ESX 9.1 supports virtual hardware version 22 (Performance Best Practices 9.1, p. 26). VMs on version 22 run only on ESX 9.0 or later hosts. Pre-9.0 hosts in the cluster limit vMotion choices for DRS and DPM.
 - Connectivity: every host in a DRS cluster should reach the full set of datastores that the other hosts reach.
 
+## DRS blockers
+- A host is oversubscribed while the cluster has room: DRS leaves the load there for one of these reasons. Check them for the VM, then for the other VMs of the host.
+  - A VM/VM or VM/Host rule requires the current placement.
+  - DRS is deactivated (automation overridden) for the VM.
+  - A host device, such as a CD-ROM or a USB device, is mounted to the VM.
+  - The reservation of the VM is too large for any other host.
+  - The VM is not compatible with any other host (CPU, network, storage).
+  - vMotion is not configured on the hosts.
+  - The migration threshold is conservative, so only mandatory moves happen. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../configuration/drs-migration-levels.md).
+  - The load is unstable, or the vMotion cost exceeds the expected gain.
+- Action: remove the blocker, or move the migration threshold toward Aggressive and check again.
+
 ## VM size and memory
 - Smaller VMs (less memory and fewer vCPUs) give DRS more migration opportunities.
 - Larger VMs add constraints to migration.
@@ -99,7 +111,7 @@ related:
 - vsphere/architecture/resource-controls
 source:
   document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624)
-  path: VMware Distributed Resource Scheduler (DRS) > DRS in General (p. 76); DRS Cluster Configuration Settings (pp. 76-77); DRS Cluster Sizing and Resource Settings (p. 78); virtual hardware version 22 (p. 26)
+  path: VMware Distributed Resource Scheduler (DRS) > DRS in General (p. 76); DRS Cluster Configuration Settings (pp. 76-77); DRS Cluster Sizing and Resource Settings (p. 78); virtual hardware version 22 (p. 26). VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), vSphere Resource Management > DRS Troubleshooting Information > DRS Seldom or Never Performs vMotion Migrations, DRS Does Not Move Any Virtual Machines from a Host (pp. 1950-1955)
 corrections: []
 review_notes: []
 status: draft

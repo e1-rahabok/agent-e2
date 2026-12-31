@@ -14,7 +14,7 @@ Agree. Reasons:
 
 | Object | Entry flow today | Under the rule |
 |---|---|---|
-| VM | `vm/troubleshooting/vm-slow` | Stays. |
+| VM | `vm/vm-slow` | Stays. |
 | Guest OS | `ms-windows-slow`, `linux-os-slow` | Stay. The VM flow's step 2.1 picks one; no `guest-os-slow` file. |
 | Cluster | `cluster/cluster-vm-contention` | Rename to `cluster-slow`; add the speed path. |
 | ESXi host | none (`esxi-health-check`, `esxi-cpu-slow`, `esxi-memory-slow`, `esxi-storage-slow` are separate flows) | New `esxi-slow`. |

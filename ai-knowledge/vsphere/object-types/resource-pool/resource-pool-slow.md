@@ -43,7 +43,7 @@ flowchart TD
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
-  click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-slow.md" "Users say the VM is slow" _blank
   S21 -->|always| LS21(["Details: Resource pool CPU slow"])
   S22 -->|always| LS22(["Details: Resource pool Memory slow"])
   class LS21,LS22,TA,TB,TC,TD detail
@@ -75,7 +75,7 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the VMs of the pool have high Ready and the hosts are busy with a high overcommit, the allocation of all the pools can exceed the capacity. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), then plan the capacity.
    - If every host of the cluster is slow, open the flow → [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md).
    - If only one VM of the pool is slow and its memory wait is not green or its guest pages under a balloon, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
-   - If only one VM of the pool is slow and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
+   - If only one VM of the pool is slow and it has any other complaint, open the flow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md).
 
 3.2 CPU limit (ResourcePool).
    - Read the CPU Limit of the pool and of every parent pool up to the cluster.
@@ -173,7 +173,7 @@ steps:
   handoffs:
   - {flow: vsphere/object-types/esxi/esxi-slow, relationship: rp-esxi}
   - {flow: vsphere/object-types/cluster/cluster-slow, relationship: rp-cluster}
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow, relationship: rp-vm}
+  - {flow: vsphere/object-types/vm/vm-slow, relationship: rp-vm}
 - step: '3.2'
   phase: cause
   kind: setting
@@ -248,7 +248,7 @@ internal_derive:
 - vsphere/object-types/resource-pool/resource-pool-design
 - vsphere/object-types/esxi/esxi-slow
 - vsphere/object-types/cluster/cluster-slow
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow
 - vsphere/technology/memory/vm-memory-slow
 - vsphere/technology/memory/concepts/memory-limit
