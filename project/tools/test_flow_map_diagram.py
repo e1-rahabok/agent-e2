@@ -8,7 +8,7 @@ import flow_map_diagram  # noqa: E402
 import knowledge_loader  # noqa: E402
 
 DOCS, _ = knowledge_loader.load()
-VM_SLOW = 'vsphere/object-types/vm/troubleshooting/vm-slow'
+VM_SLOW = 'vsphere/object-types/vm/vm-slow'
 
 
 class FlowMapTest(unittest.TestCase):

@@ -14,7 +14,7 @@ import flow_numbers  # noqa: E402
 import knowledge_loader  # noqa: E402
 
 KNOWLEDGE = os.path.join(ROOT, 'ai-knowledge')
-VM_SLOW = os.path.join(KNOWLEDGE, 'vsphere', 'object-types', 'vm', 'troubleshooting', 'vm-slow.md')
+VM_SLOW = os.path.join(KNOWLEDGE, 'vsphere', 'object-types', 'vm', 'vm-slow.md')
 WINDOWS_SLOW = os.path.join(KNOWLEDGE, 'guest-os', 'system', 'troubleshooting', 'ms-windows-slow.md')
 VBS = 'Virtualization-based security'
 NEEDED = ('only when the Guest OS is Windows', 'msinfo32', 'VM Options > Virtualization Based Security', 'Skylake-EP', 'Zen 2',

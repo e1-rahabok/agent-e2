@@ -2,7 +2,7 @@
 
 ## Symptom
 - VM disk latency is high, or the disk row of VM Performance (%) is yellow or worse.
-- Entered from [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md) (step 3.3), from step 3.2 of [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md) when one VM is much worse than the others, a health check performance step, or an alert.
+- Entered from [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md) (step 3.3), from step 3.2 of [`vsphere/object-types/datastore/datastore-slow`](../../../object-types/datastore/datastore-slow.md) when one VM is much worse than the others, a health check performance step, or an alert.
 
 ## Flow
 ```mermaid
@@ -29,7 +29,7 @@ flowchart TD
   S21 -->|other VMs of the host affected| TE(["Next object: ESXi Storage slow"])
   S21 -->|only VMs of a datastore affected| TD(["Next object: Datastore is slow"])
   S21 -->|own cause| Cause
-  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click TV "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-slow.md" "Users say the VM is slow" _blank
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
   class TV,TE,TD detail
@@ -46,7 +46,7 @@ Do not reopen the flow that opened this one; return to it with the result.
    - Read VM Disk Latency of each virtual disk. Do not read only the total of the VM: it hides the one slow disk. The limit is the row `VirtualMachine/Disk Latency`. See [`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../metrics/virtual-motherboard/disk-latency.md).
    - Read the read latency and the write latency separately. Often only one of them is high. Then examine only that side.
    - Read the disk latency in the Guest OS. It includes the wait in the queue of the Guest OS, which VM Disk Latency does not include. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
-   - If the latency of every disk is below the first level of its row, and the disk latency in the Guest OS is low too, storage is not the cause. Return to the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md).
+   - If the latency of every disk is below the first level of its row, and the disk latency in the Guest OS is low too, storage is not the cause. Return to the flow → [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
    - If the latency of a disk is above that level, → phase 2.
    - If only the disk latency in the Guest OS is high, → phase 3, for the step Virtual adapter and its queue. No other VM or host flow reads that queue, so the check does not apply.
 
@@ -92,7 +92,7 @@ Do this phase only when Am I alone? finds that the cause is this VM's own, or wh
    - Divide the LUN IOPS by the datastore IOPS.
    - If the result is above 1, the array adds IO of its own: replication or snapshots. That IO can explain latency that the VM did not cause.
 
-Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Metadata
 ```yaml
@@ -117,7 +117,7 @@ internal_derive:
 - vsphere/technology/storage/concepts/snapshot-impact
 - vsphere/technology/storage/troubleshooting/esxi-storage-slow
 - vsphere/object-types/datastore/datastore-slow
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/storage/concepts/esxi-storage-io-path
 - vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices
 - guest-os/memory/guest-os-memory-pressure

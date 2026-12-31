@@ -6,7 +6,7 @@ Fields, shared tables and vendor documents: [README.md](README.md). Only the mem
 - Changed: the memory step of the four parents, resource pool steps 3.3 to 3.5, and ESXi steps 1.1, 3.2 and 4.2, which take over the DIMM checks. Kept: resource pool step 3.6, the order of the steps, and the return points of the four memory flows, which match the parent steps.
 
 ## VM is slow
-Flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md).
+Flow: [`vsphere/object-types/vm/vm-slow`](../../ai-knowledge/vsphere/object-types/vm/vm-slow.md).
 
 ### 3.2 Memory slow
 - Verdict: change.

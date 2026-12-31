@@ -57,7 +57,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1 opens the 
 
 1.1 Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VM, its host and its datastores.
-   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
    - An alert on the VM is a symptom. Its text can name the cause.
 
 ### 2. Guest OS and score
@@ -65,41 +65,41 @@ Do this phase in every case.
 
 2.1 Guest OS flows (VirtualMachine).
    - The Guest OS is a separate realm from the VM. This flow holds the step only because one VM runs one Guest OS, and the user does not tell the two apart. Each Guest OS has a flow of its own.
-   - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md).
-   - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
+   - If the Guest OS is Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md).
+   - If the Guest OS is Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md).
    - This step leads to no check of the VM. A result in one realm does not replace a check in the other.
    - The flow of the Guest OS can end with the instruction to open the VM flow. This flow is that VM flow and already runs, so do not start it again.
    - Keep the result of the Guest OS flow. Read it beside the results of the other steps when this flow ends, and report the two realms separately.
 
 2.2 VM Performance (%) (VirtualMachine).
-   - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](../vm-performance.md). The band shows how bad the VM is.
+   - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](vm-performance.md). The band shows how bad the VM is.
    - This is the overall monitoring, so it does not end the flow. Find which of its counters makes the score low, and note them. Give the flow of that technology the most attention in steps 3.1 to 3.4.
 
 ### 3. Checks of the VM
 Do this phase in every case. Read all the results before phase 4. If there is contention and a configuration finding, such as a limit or an old version, fix the configuration first.
 
 3.1 CPU slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads the waits of the vCPUs, their speed and remote memory, and finds the cause.
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads the waits of the vCPUs, their speed and remote memory, and finds the cause.
 
 3.2 Memory slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../../technology/memory/vm-memory-slow.md). It reads the memory wait of the VM, NVMe wait included, and the balloon. It also checks the other memory causes. The guest paging that a balloon causes is read in the Guest OS memory flow.
+   - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md). It reads the memory wait of the VM, NVMe wait included, and the balloon. It also checks the other memory causes. The guest paging that a balloon causes is read in the Guest OS memory flow.
 
 3.3 Storage slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../../technology/storage/troubleshooting/vm-storage-slow.md). It reads the disk latency, the outstanding IO, the IOPS and the throughput. It also checks the other storage causes.
+   - Open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md). It reads the disk latency, the outstanding IO, the IOPS and the throughput. It also checks the other storage causes.
 
 3.4 Network slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/network/vm-network-slow`](../../../technology/network/vm-network-slow.md). It reads the transmit drops, the receive drops and the throughput. It also checks the other network causes.
+   - Open the flow → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md). It reads the transmit drops, the receive drops and the throughput. It also checks the other network causes.
 
 3.5 VMware Tools (VirtualMachine).
    - Read the version and the running status of VMware Tools.
-   - Compare the version with the version that the ESXi build supports. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md).
+   - Compare the version with the version that the ESXi build supports. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md).
 
 3.6 Virtual hardware version (VirtualMachine).
-   - Read the virtual hardware version of the VM. Compare it with the ESXi version and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md).
+   - Read the virtual hardware version of the VM. Compare it with the ESXi version and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md).
 
 3.7 Fault Tolerance (VirtualMachine).
    - Read the Fault Tolerance state of the VM. If Fault Tolerance is off, it is not the cause.
-   - If Fault Tolerance is on, find the host and the datastore of the Secondary VM. Read them for the slow period: the CPU of the host, the Fault Tolerance logging network, and the latency of the datastore. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../configuration/vm-configuration-review.md), section Fault Tolerance.
+   - If Fault Tolerance is on, find the host and the datastore of the Secondary VM. Read them for the slow period: the CPU of the host, the Fault Tolerance logging network, and the latency of the datastore. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Fault Tolerance.
    - If the host, the logging network or the datastore of the Secondary VM is short of capacity, that shortage slows the Primary VM.
    - The sign of this cause is a slow Primary VM on a host with idle CPU time.
    - If the host, the logging network and the datastore of the Secondary VM all have spare capacity, the Secondary VM does not slow the Primary VM.
@@ -141,13 +141,13 @@ Do this phase in every case.
    - The chance of a hit is low, because slowness rarely leaves a log line.
 
 4.2 Known vCenter events and tasks (VirtualMachine).
-   - Search the vCenter events and tasks of the VM in the slow period for a snapshot that was taken or consolidated ([`vsphere/technology/storage/concepts/snapshot-impact`](../../../technology/storage/concepts/snapshot-impact.md)).
-   - Search for a vMotion and its stun time ([`vsphere/object-types/vm/vmotion`](../vmotion.md)), an HA restart, and an upgrade of VMware Tools or the virtual hardware.
+   - Search the vCenter events and tasks of the VM in the slow period for a snapshot that was taken or consolidated ([`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md)).
+   - Search for a vMotion and its stun time ([`vsphere/object-types/vm/vmotion`](vmotion.md)), an HA restart, and an upgrade of VMware Tools or the virtual hardware.
    - Search for a disk extension: a task that reconfigured the VM and raised the size of a virtual disk.
    - If a disk extension ran in the slow period, search vmware.log of the VM at the time of the task for `Checkpoint_Unstun: vm stopped for`. The number is the stun time in microseconds.
    - Compare the stun time with the row flow-vm-disk-extension-stun-time. If the stun time is above the row, the disk extension explains a freeze at that time. If the stun time is below the row, the disk extension is not the cause.
    - If vmware.log has no such line, read the duration of the task. The stun time is not longer than the task. If the duration is below the row, the disk extension is not the cause. If the duration is above the row, report the disk extension as a possible cause, because the stun time is unknown.
-   - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 4.3 Unknown: bugs, events, tasks, logs (VirtualMachine).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a reconfiguration, a power operation.
@@ -158,7 +158,7 @@ Do this phase in every case.
 
 ## Metadata
 ```yaml
-id: vsphere/object-types/vm/troubleshooting/vm-slow
+id: vsphere/object-types/vm/vm-slow
 retriever_guide: troubleshooting
 scope: vsphere
 technology:

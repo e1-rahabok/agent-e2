@@ -141,7 +141,7 @@ def problems(flow_id, meta, steps_text, chart_edges, chart_boxes, ctx):
 
 
 PHASES = ('entry', 'problem', 'cause', 'closing')
-VM_SLOW = 'vsphere/object-types/vm/troubleshooting/vm-slow'  # R-E2-066: two more entry steps, more kinds in its parallel group, four closing steps
+VM_SLOW = 'vsphere/object-types/vm/vm-slow'  # R-E2-066: two more entry steps, more kinds in its parallel group, four closing steps
 
 
 HEALTH_SUFFIX = '-performance-health-check'

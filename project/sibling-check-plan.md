@@ -141,16 +141,6 @@ The place rule changed after the six batches were built: the check is the only s
 - Guest OS memory pressure was in the older numbered form. The batch converted it to three phases: Problem, Below the guest, Inside the guest. The old step 1 is 1.1, the old step 2 is 2.1, and the old steps 3 and 4 are 3.1 and 3.2.
 - In the four flows the check reads the rows of Guest OS Performance (%) on the servers of the application, or of the VM folder. VM folder slow reads the same rows and the guest page-in, and does not open a Guest OS flow again when one opened it.
 
-### Batch 6: VM starved in a DRS cluster
-
-| Flow | Place | Siblings to read | Flow to open |
-|---|---|---|---|
-| [VM starved in a DRS cluster](../ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md) | First step after the cluster state | VMs of the host; VMs of the pool | [ESXi host slow](../ai-knowledge/vsphere/object-types/esxi/esxi-slow.md); [Resource pool slow](../ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md) |
-
-- The sentences on "this VM only" (step 2) and "one host only" (step 5) go to the new step.
-- Step 3 keeps "all the hosts". It compares the demand of the cluster with its capacity, and the chart draws no line from a VM to a cluster.
-- The batch converted this flow from the older numbered form first: phase 1 holds the cluster state, phase 2 the cause with the check as step 2.1, and phase 3 the VM itself.
-
 ## Counters that a parent's flow gains
 
 | Parent's flow | Counter it gains | Sent by | Batch |
@@ -159,18 +149,16 @@ The place rule changed after the six batches were built: the check is the only s
 | Cluster Storage slow | Kernel latency of each host | ESXi Storage slow | 3 |
 | ESXi Network slow | Transmit and receive drops of its VMs | VM Network slow | 4 |
 | VM folder slow | Guest OS Performance (%) and page-in of members | The Guest OS flows | 5 |
-| Resource pool Memory slow | Swap-in rate of its VMs | VM starved in a DRS cluster | 6 |
 
 - For Other Wait, ESXi CPU slow takes the facts of step 4.1.1 of VM CPU slow: the ESXi build and the driver versions, against the other hosts.
 - ESXi Network slow stops today when the physical adapters are clean. With drops on several VMs it goes on.
-- VM Memory slow enters its phase 2 on a swap-in from the DRS flow too, and skips its own check then.
 - Guest OS Performance (%) holds the run queue. It does not hold page-in, so the VM folder flow reads page-in apart.
 
 ## Flows that ask through the flows they open
 
 | Flow | Who asks |
 |---|---|
-| [VM slow](../ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md) | VM CPU, Memory, Storage and Network slow |
+| [VM slow](../ai-knowledge/vsphere/object-types/vm/vm-slow.md) | VM CPU, Memory, Storage and Network slow |
 | ESXi host slow | ESXi CPU, Memory, Storage and Network slow |
 | Resource pool slow | Resource pool CPU and Memory slow |
 

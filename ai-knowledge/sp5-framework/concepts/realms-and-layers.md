@@ -130,7 +130,7 @@ internal_derive:
 related:
 - sp5-framework/concepts/performance-vs-capacity
 - sp5-framework/performance/kpi-vs-sla
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 images:
   - path: images/three-realms-layers-sample-metrics-table.png
     product: [vsphere]

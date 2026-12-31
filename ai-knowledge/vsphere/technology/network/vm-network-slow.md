@@ -2,7 +2,7 @@
 
 ## Symptom
 - A VM loses packets, gets less bandwidth than it needs, or its network answers slowly; or the network row of VM Performance (%) is yellow or worse.
-- Started from the network step of [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), or from step 3.2 of [`vsphere/object-types/distributed-port-group/port-group-slow`](../../object-types/distributed-port-group/port-group-slow.md).
+- Started from the network step of [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), or from step 3.2 of [`vsphere/object-types/distributed-port-group/port-group-slow`](../../object-types/distributed-port-group/port-group-slow.md).
 - The VM KPI scores transmit drops; receive drops on a VMXNET3 ring are caused and fixed in the Guest OS driver, so they are the Guest OS owner's to fix ([`sp5-framework/concepts/realms-and-layers`](../../../sp5-framework/concepts/realms-and-layers.md), section Consumer and provider metric types).
 
 ## Flow
@@ -125,7 +125,7 @@ Do this phase only when Am I alone? finds the cause of the transmit drops in thi
    - Look for a second VM with the same MAC address on the same network. Two such VMs lose packets at random.
    - If the Guest OS has TCP retransmits and every vSphere counter is clean, a physical switch loses the packets. Open the flow [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
 
-Return to the parent flow: [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../object-types/vm/troubleshooting/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Metadata
 ```yaml
@@ -148,7 +148,7 @@ internal_derive:
 - vsphere/technology/cpu/metrics/virtual-motherboard/ready
 - vsphere/technology/cpu/metrics/virtual-motherboard/co-stop
 - vsphere/technology/network/configuration/rss-and-interrupt-coalescing
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/network/metrics/virtual-motherboard/throughput
 - vsphere/technology/network/concepts/netioc
 - vsphere/architecture/resource-controls

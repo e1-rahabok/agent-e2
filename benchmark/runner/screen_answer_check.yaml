@@ -1376,21 +1376,21 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['application', 'vCPU|memory']
-    reads: vsphere/object-types/vm/troubleshooting/vm-slow
+    reads: vsphere/object-types/vm/vm-slow
   - id: OBJ23
     page: sg-api-1617 Performance
     question: In general, a slow VM shows contention and it also has a CPU limit and an old VMware Tools version. What do I fix first?
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['limit', 'config|Tools|setting']
-    reads: vsphere/object-types/vm/troubleshooting/vm-slow
+    reads: vsphere/object-types/vm/vm-slow
   - id: OBJ24
     page: sg-api-1617 Performance
     question: Explain whether to turn VBS off when it runs in Windows, the VM setting is on and any Windows VM is slow.
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['test|prove|proof|measure|possible', 'security']
-    reads: vsphere/object-types/vm/troubleshooting/vm-slow
+    reads: vsphere/object-types/vm/vm-slow
   # vm-insufficient
   - id: OBJ25
     page: sg-api-1617 Performance
@@ -1398,21 +1398,21 @@ asks:
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['limit', 'raise|remove|increase|no\b|not']
-    reads: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+    reads: vsphere/object-types/cluster/concepts/drs-overview
   - id: OBJ26
     page: sg-api-1617 Performance
     question: In general, contention exists on one host of a DRS cluster only, and the other hosts are idle. Why does DRS not move the VMs?
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['rule|affinity', 'threshold|vMotion|automation|device']
-    reads: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+    reads: vsphere/object-types/cluster/concepts/drs-overview
   - id: OBJ27
     page: sg-api-1617 Performance
     question: In general, a VM in a DRS cluster is starved and the demand of the whole cluster is above its capacity. Does balancing help, and what do I do?
     page_values: false
     shape: [diagnose, advise, general, explain]
     must: ['capacity|host', 'share|reservation|add']
-    reads: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
+    reads: vsphere/object-types/cluster/concepts/drs-overview
   # Neighbours that must not change
   - id: OBJ28
     page: sg-api-1617 Performance

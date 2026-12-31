@@ -47,7 +47,7 @@ flowchart TD
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/vm-network-slow.md" "VM Network slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-switch/distributed-switch-slow.md" "Distributed switch is slow" _blank
-  click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-slow.md" "Users say the VM is slow" _blank
   class TA,TB,TC,TD detail
 ```
 
@@ -108,7 +108,7 @@ Do this phase in every case. Read the results of phase 2 first.
    - If one vNIC has receive drops and its ring is full, open the flow → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md).
    - If only one host is slow, the host or its uplinks are the cause. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - Before you open the flow of one VM, find what the slow VMs share.
-   - If one VM is much higher than the others in step 2.5, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md). Set shares or a limit for it by policy.
+   - If one VM is much higher than the others in step 2.5, open the flow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md). Set shares or a limit for it by policy.
 
 3.3 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group. A distributed switch has these settings for both directions.
@@ -228,7 +228,7 @@ steps:
   relationship: pg-vm
   handoffs:
   - {flow: vsphere/object-types/esxi/esxi-slow, relationship: pg-esxi}
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow, relationship: pg-vm}
+  - {flow: vsphere/object-types/vm/vm-slow, relationship: pg-vm}
 - step: '3.3'
   phase: cause
   kind: setting
@@ -290,7 +290,7 @@ internal_derive:
 - vsphere/architecture/resource-controls
 - vsphere/object-types/distributed-port-group/distributed-port-group-alerts
 - vsphere/object-types/esxi/esxi-slow
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/network/vm-network-slow
 - vsphere/technology/network/concepts/network-characteristics
 - vsphere/technology/network/concepts/netioc

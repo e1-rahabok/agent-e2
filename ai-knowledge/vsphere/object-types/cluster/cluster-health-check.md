@@ -16,11 +16,11 @@ flowchart TD
   S3 --> S4[4. Capacity Check]
   S4 --> S5[5. Configuration Check]
   S2 --> P2(["Details: Cluster performance health check"])
-  S2 --> T2b(["Details: VM starved of resources in a DRS cluster"])
+  S2 --> T2b(["Details: Cluster is slow"])
   S4 --> D5(["Details: Can this cluster take more VMs?"])
   S4 --> D6(["Details: Downsizing a large, idle VM"])
   click P2 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-performance-health-check.md" "Cluster: performance health check" _blank
-  click T2b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md" "VM starved of resources in a DRS cluster" _blank
+  click T2b "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/cluster-slow.md" "Cluster is slow" _blank
   click D5 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms.md" "Can this cluster take more VMs?" _blank
   click D6 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/decision-tree/oversized-vm-downsizing.md" "Downsizing a large, idle VM" _blank
   class P2,T2b,D5,D6 detail
@@ -35,7 +35,7 @@ flowchart TD
 ## Checks, in order
 Order: availability, performance, security and compliance, capacity, configuration; within each pillar the what before the why. Read the present health and the future health separately, never as one score ([`sp5-framework/concepts/health-check`](../../../sp5-framework/concepts/health-check.md)).
 1. Availability (ClusterComputeResource). Read it in [`vsphere/object-types/cluster/cluster-availability`](cluster-availability.md). → step 2.
-2. Performance (ClusterComputeResource). Run the performance health check → [`vsphere/object-types/cluster/cluster-performance-health-check`](cluster-performance-health-check.md). It first rules out a problem with Cluster Performance (%), the first phase of each technology flow and the alerts, and opens the cluster slow flow when one is not green. Then it reads the early signs, the settings, the vCenter tasks and events, the logs and the known bugs. Cluster Performance (%) has the depth from the worst VM and the breadth from the 90th percentile, aggregated directly from VMs ([`vsphere/object-types/cluster/cluster-performance`](cluster-performance.md)). Cluster Performance red with low Cluster Consumption: the contention comes from imbalance, limits, resource pools or storage, and not from load. Read step 5, then the cluster slow flow. VMs short of CPU or memory in a DRS cluster → [`vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster`](../vm/troubleshooting/vm-insufficient-resources-in-drs-cluster.md). → step 3.
+2. Performance (ClusterComputeResource). Run the performance health check → [`vsphere/object-types/cluster/cluster-performance-health-check`](cluster-performance-health-check.md). It first rules out a problem with Cluster Performance (%), the first phase of each technology flow and the alerts, and opens the cluster slow flow when one is not green. Then it reads the early signs, the settings, the vCenter tasks and events, the logs and the known bugs. Cluster Performance (%) has the depth from the worst VM and the breadth from the 90th percentile, aggregated directly from VMs ([`vsphere/object-types/cluster/cluster-performance`](cluster-performance.md)). Cluster Performance red with low Cluster Consumption: the contention comes from imbalance, limits, resource pools or storage, and not from load. Read step 5, then the cluster slow flow. VMs short of CPU or memory in a DRS cluster → [`vsphere/object-types/cluster/cluster-slow`](cluster-slow.md). → step 3.
 3. Security and compliance (ClusterComputeResource). Future, after 1.0. State what was not checked. → step 4.
 4. Capacity (ClusterComputeResource, VirtualMachine). It comes after performance. Read it in [`vsphere/object-types/cluster/cluster-capacity`](cluster-capacity.md), in three parts: Cluster Consumption (%) and Cluster Risk (%), where a red risk alone does not close the cluster, because it is a leading indicator; closed for new VMs, with the decision → [`vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms`](decision-tree/can-cluster-take-more-vms.md); inventory and waste, read last, when there is no problem and no risk, with oversized VMs → [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md). → step 5.
 5. Configuration (ClusterComputeResource). Resource pools and limits first: they cause contention that load does not explain. [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md). The minor items the first four checks do not cover. The settings that affect performance, such as the DRS settings and the EVC mode, are read in step 2. Also read it when an earlier step failed: a configuration issue can cause an availability or security problem, and known bugs are mostly configuration (older version, incompatible settings). Features that raise operational complexity (HA, DRS, vSAN, resource pools): [`vsphere/object-types/cluster/concepts/cluster-operations`](concepts/cluster-operations.md). VM operations counts (vMotion, power, reconfigure): [`vsphere/object-types/cluster/metrics/vm-operations`](metrics/vm-operations.md).
@@ -78,7 +78,6 @@ internal_derive:
 - vsphere/object-types/cluster/concepts/admission-control-and-cluster-state
 - vsphere/object-types/cluster/metrics/availability
 - sp5-framework/performance/performance-kpi-design
-- vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
 - vsphere/technology/cpu/metrics/cluster/inter-host-imbalance
 - vsphere/object-types/cluster/configuration/drs-migration-levels
 - vsphere/object-types/cluster/concepts/cluster-operations

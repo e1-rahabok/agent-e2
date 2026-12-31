@@ -3,7 +3,7 @@
 ## Purpose
 - Prevents slowness of one VM. No user complains and no problem is known. The check looks for what can make the VM slow later.
 - It is the performance check of [`vsphere/object-types/vm/vm-health-check`](vm-health-check.md), which covers the other pillars. It also runs on its own.
-- If users say that the VM is slow, do not start here. Open [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md), which looks for the cause of a problem that exists.
+- If users say that the VM is slow, do not start here. Open [`vsphere/object-types/vm/vm-slow`](vm-slow.md), which looks for the cause of a problem that exists.
 
 ## Flow
 ```mermaid
@@ -52,7 +52,7 @@ flowchart TD
   S14 -->|problem| T
   S15 -->|problem| T
   S16 -->|problem| T
-  click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click T "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-slow.md" "Users say the VM is slow" _blank
   class T detail
 ```
 
@@ -64,31 +64,31 @@ Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its re
 
 1.1 Active alerts (VirtualMachine).
    - Read the vCenter alarms and the VCF Operations alerts that are active on the VM, its host and its datastores.
-   - If an alert is about performance, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If an alert is about performance, open the flow → [`vsphere/object-types/vm/vm-slow`](vm-slow.md).
    - If an alert is about another pillar, report it. It does not belong to this flow.
 
 1.2 VM Performance (%) (VirtualMachine).
    - Read VM Performance (%) and its colour band. See [`vsphere/object-types/vm/vm-performance`](vm-performance.md).
-   - If it is not green, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If it is not green, open the flow → [`vsphere/object-types/vm/vm-slow`](vm-slow.md).
    - If it is green, still do steps 1.3 to 1.6.
 
 1.3 CPU problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md), the phase Problem. It names the readings and their limits.
-   - If a reading is above its limit, or VM CPU Usage is far below VM CPU Run, there is a problem. Open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If a reading is above its limit, or VM CPU Usage is far below VM CPU Run, there is a problem. Open the flow → [`vsphere/object-types/vm/vm-slow`](vm-slow.md).
 
 1.4 Memory problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md), the phase Problem. It names the readings and their limits.
-   - If a reading leads to the next phase of that flow, there is a problem. Open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If a reading leads to the next phase of that flow, there is a problem. Open the flow → [`vsphere/object-types/vm/vm-slow`](vm-slow.md).
    - If the paging of the Guest OS is not known, the balloon alone is no problem yet. Report that the paging is not known, and read the balloon in Ballooned memory.
 
 1.5 Storage problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md), the phase Problem. It names the readings and their limits.
-   - If a reading leads to the next phase of that flow, there is a problem. Open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If a reading leads to the next phase of that flow, there is a problem. Open the flow → [`vsphere/object-types/vm/vm-slow`](vm-slow.md).
    - If the disk latency in the Guest OS is not known, judge by the latency of the virtual disks, and report that the other one is not known.
 
 1.6 Network problem (VirtualMachine).
    - Read phase 1 of [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md), the phase Problem. It names the readings, and how to confirm a receive drop.
-   - If there are transmit drops or confirmed receive drops, there is a problem. Open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md).
+   - If there are transmit drops or confirmed receive drops, there is a problem. Open the flow → [`vsphere/object-types/vm/vm-slow`](vm-slow.md).
    - If there are no drops, there is no problem. The throughput alone is not one.
 
 ### 2. Early signs
@@ -173,7 +173,7 @@ Do this phase in every case. Each step asks if the setting can make the VM slow 
 
 3.13 Virtualization-based security (VirtualMachine).
    - Do this step only when the Guest OS is Windows.
-   - Read the state in Windows and the setting of the VM. How to read them, and what each pair means: [`vsphere/object-types/vm/troubleshooting/vm-slow`](troubleshooting/vm-slow.md), step 3.8.
+   - Read the state in Windows and the setting of the VM. How to read them, and what each pair means: [`vsphere/object-types/vm/vm-slow`](vm-slow.md), step 3.8.
    - If the two sides differ, or the VM opted in to memory tiering, it is a finding.
    - If both are on, it is a normal security setup. Report it as a known cost, and do not advise to turn it off.
 
@@ -235,7 +235,7 @@ steps:
   alarm: Active alerts and alarms of the VM, its host and its datastores
   object: VirtualMachine
   handoffs:
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow}
+  - {flow: vsphere/object-types/vm/vm-slow}
 - step: '1.2'
   phase: rule-out
   kind: metric
@@ -243,35 +243,35 @@ steps:
   metric: VM Performance (%)
   test: {compare: the colour bands of VM Performance (%)}
   handoffs:
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow}
+  - {flow: vsphere/object-types/vm/vm-slow}
 - step: '1.3'
   phase: rule-out
   kind: flow-phase
   flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
   flow_phase: 1. Problem
   handoffs:
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow}
+  - {flow: vsphere/object-types/vm/vm-slow}
 - step: '1.4'
   phase: rule-out
   kind: flow-phase
   flow: vsphere/technology/memory/vm-memory-slow
   flow_phase: 1. Problem
   handoffs:
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow}
+  - {flow: vsphere/object-types/vm/vm-slow}
 - step: '1.5'
   phase: rule-out
   kind: flow-phase
   flow: vsphere/technology/storage/troubleshooting/vm-storage-slow
   flow_phase: 1. Problem
   handoffs:
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow}
+  - {flow: vsphere/object-types/vm/vm-slow}
 - step: '1.6'
   phase: rule-out
   kind: flow-phase
   flow: vsphere/technology/network/vm-network-slow
   flow_phase: 1. Problem
   handoffs:
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow}
+  - {flow: vsphere/object-types/vm/vm-slow}
 - step: '2.1'
   phase: early-sign
   kind: metric
@@ -408,7 +408,7 @@ internal_derive:
 - vsphere/object-types/vm/vm-performance
 - vsphere/object-types/vm/configuration/vm-configuration-review
 - vsphere/object-types/vm/configuration/resource-settings-guidance
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/cpu/troubleshooting/vm-cpu-slow
 - vsphere/technology/memory/vm-memory-slow
 - vsphere/technology/storage/troubleshooting/vm-storage-slow
@@ -426,7 +426,7 @@ internal_derive:
 - vsphere/object-types/cluster/configuration/cluster-configuration-review
 - sp5-framework/capacity/vm-size
 related:
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/object-types/vm/vm-health-check
 - sp5-framework/concepts/health-check
 - vsphere/architecture/vm-vs-guest-os

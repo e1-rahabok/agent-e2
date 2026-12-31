@@ -26,7 +26,7 @@
 - It starts with the problem checks of troubleshooting, to rule out a problem. If one is not green, the slow flow of the object takes over the search for the cause. Then the preventive part runs: early signs, settings, then vCenter tasks, vCenter events, logs and known bugs.
 - Order of its phases: the problem comes first, because an object that is slow now needs its cause and a list of settings delays it. The early signs come before the settings, because they show movement on this object and a setting shows only what is possible. The later phases run also when there is a problem, because the next problem does not wait for this one.
 - One setting can stand in both flows with a different question. A CPU limit: did it cause this Ready (troubleshooting), or will it hurt when the load grows (health check)?
-- VM: [`vsphere/object-types/vm/vm-performance-health-check`](../../vsphere/object-types/vm/vm-performance-health-check.md) and [`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md).
+- VM: [`vsphere/object-types/vm/vm-performance-health-check`](../../vsphere/object-types/vm/vm-performance-health-check.md) and [`vsphere/object-types/vm/vm-slow`](../../vsphere/object-types/vm/vm-slow.md).
 - ESXi host: [`vsphere/object-types/esxi/esxi-performance-health-check`](../../vsphere/object-types/esxi/esxi-performance-health-check.md) and [`vsphere/object-types/esxi/esxi-slow`](../../vsphere/object-types/esxi/esxi-slow.md).
 - vSphere cluster: [`vsphere/object-types/cluster/cluster-performance-health-check`](../../vsphere/object-types/cluster/cluster-performance-health-check.md) and [`vsphere/object-types/cluster/cluster-slow`](../../vsphere/object-types/cluster/cluster-slow.md).
 - Resource pool: [`vsphere/object-types/resource-pool/resource-pool-performance-health-check`](../../vsphere/object-types/resource-pool/resource-pool-performance-health-check.md) and [`vsphere/object-types/resource-pool/resource-pool-slow`](../../vsphere/object-types/resource-pool/resource-pool-slow.md).
@@ -138,7 +138,7 @@ flowchart TD
 - "Run a CPU health check" → a health check is on an object type, not a technology. Check the VM, host or cluster; CPU is a step inside it.
 - "The application inside the VM is slow, so the ESXi host is unhealthy" → the Guest OS is a separate realm. Check host and VM contention; if both are green, the cause is inside the Guest OS.
 - "Health check and troubleshooting are the same thing" → troubleshooting starts from a known problem and asks why; the health check first finds out whether there is a problem.
-- "The VM is slow: run its health check" → a complaint is reactive. Start the troubleshooting flow ([`vsphere/object-types/vm/troubleshooting/vm-slow`](../../vsphere/object-types/vm/troubleshooting/vm-slow.md)).
+- "The VM is slow: run its health check" → a complaint is reactive. Start the troubleshooting flow ([`vsphere/object-types/vm/vm-slow`](../../vsphere/object-types/vm/vm-slow.md)).
 - "No alert fired, so the object is healthy" → alerts are guard rails for what humans miss; most risk and waste never raise one.
 - "Performance is green, so the object is healthy" → availability, security and capacity are checked separately; up and fast today is not safe, and says nothing about capacity in the future.
 - "One health score for the whole environment" → health needs an aspect and a scope; a broad score is low while everything runs well.
@@ -177,7 +177,7 @@ related:
 - vsphere/object-types/vm/vm-health-check
 - vsphere/object-types/vm/vm-performance-health-check
 - vsphere/object-types/esxi/esxi-health-check
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/architecture/vm-vs-guest-os
 - vsphere/object-types/cluster/decision-tree/can-cluster-take-more-vms
 - vsphere/object-types/esxi/esxi-performance-health-check

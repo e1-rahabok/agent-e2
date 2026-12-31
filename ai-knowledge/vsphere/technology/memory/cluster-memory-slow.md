@@ -77,6 +77,7 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
 2.3 VMs that DRS cannot move (VirtualMachine).
    - On the full host, find the VMs that have one of these: an override set to Manual or Disabled, a passthrough device, a reservation too large for any other host, or a size that fits on no other host.
    - For the size, read the row `ClusterComputeResource/Highest Memory Monster VM to Host Ratio` of `catalog/thresholds-risk`. See [`vsphere/object-types/cluster/models/cluster-risk`](../../object-types/cluster/models/cluster-risk.md), section Monster VM.
+   - The full list of blockers: [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md), section DRS blockers.
    - Action: remove the override, or move the other VMs away by hand.
 
 2.4 Reservations across the cluster (ClusterComputeResource).

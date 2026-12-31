@@ -44,7 +44,7 @@ flowchart TD
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
-  click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/troubleshooting/vm-slow.md" "Users say the VM is slow" _blank
+  click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-slow.md" "Users say the VM is slow" _blank
   S22 -->|always| LS22(["Details: ESXi CPU slow"])
   S23 -->|always| LS23(["Details: ESXi Memory slow"])
   S24 -->|always| LS24(["Details: ESXi Storage slow"])
@@ -91,7 +91,7 @@ Do this phase in every case. Read the results of phase 2 first.
    - If they share one datastore and run on several hosts, open the flow → [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md).
    - If they share one port group and run on several hosts, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
    - If only one VM is affected (depth) and its memory wait is not green or its guest pages under a balloon, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
-   - If only one VM is affected and it has any other complaint, open the flow → [`vsphere/object-types/vm/troubleshooting/vm-slow`](../vm/troubleshooting/vm-slow.md).
+   - If only one VM is affected and it has any other complaint, open the flow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md).
 
 3.2 The host against its peers in the cluster (HostSystem).
    - Compare the BIOS version, the drivers, the firmware, the DIMM population and the BIOS memory settings of the host with the other hosts of the cluster. Balance the DIMMs across the channels and the sockets ([`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
@@ -176,7 +176,7 @@ steps:
   - {flow: vsphere/object-types/resource-pool/resource-pool-slow, relationship: esxi-rp}
   - {flow: vsphere/object-types/datastore/datastore-slow, relationship: esxi-ds}
   - {flow: vsphere/object-types/distributed-port-group/port-group-slow, relationship: esxi-pg}
-  - {flow: vsphere/object-types/vm/troubleshooting/vm-slow, relationship: esxi-vm}
+  - {flow: vsphere/object-types/vm/vm-slow, relationship: esxi-vm}
 - step: '3.2'
   phase: cause
   kind: setting
@@ -215,7 +215,7 @@ internal_derive:
 - vsphere/object-types/resource-pool/resource-pool-slow
 - vsphere/object-types/datastore/datastore-slow
 - vsphere/object-types/distributed-port-group/port-group-slow
-- vsphere/object-types/vm/troubleshooting/vm-slow
+- vsphere/object-types/vm/vm-slow
 - vsphere/technology/cpu/metrics/comparisons/host-contention-metrics
 - vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
 - vsphere/technology/memory/vm-memory-slow

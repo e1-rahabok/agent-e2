@@ -29,7 +29,7 @@ answered_with_flow:
     question: A VM, or the application on it, is slow, and no metric is named yet.
     object: VirtualMachine
     kind: troubleshooting
-    flow: vsphere/object-types/vm/troubleshooting/vm-slow
+    flow: vsphere/object-types/vm/vm-slow
     hands_off_to: [windows-slow, linux-slow, cluster-slow, esxi-slow, resource-pool-slow, datastore-slow, port-group-slow, vm-cpu-contention, vm-memory-latency, vm-disk-latency, vm-rx-drops]
     entered_from: []
     examples:
@@ -76,6 +76,8 @@ answered_with_flow:
       - Cluster Performance dropped to orange. Which VMs suffer and why?
       - The cluster feels slow but Cluster Performance is green and nothing waits. What else slows it?
       - Our VMs run slower since the host power policy changed. Is the cluster slow?
+      - The cluster has free CPU, so why does this VM show Ready?
+      - One host is busy and the others are idle. Why does DRS not move the VMs?
 
   - id: esxi-slow
     question: The VMs of one ESXi host are slow, with or without contention, or ESXi Performance (%) is yellow or worse.
@@ -95,7 +97,7 @@ answered_with_flow:
     object: ResourcePool
     kind: troubleshooting
     flow: vsphere/object-types/resource-pool/resource-pool-slow
-    entered_from: [vm-slow, esxi-slow, vm-starved-in-drs-cluster, resource-pool-performance-health-check]
+    entered_from: [vm-slow, esxi-slow, resource-pool-performance-health-check]
     hands_off_to: [esxi-slow, resource-pool-cpu-contention, vm-memory-latency, resource-pool-memory-slow]
     examples:
       - Every VM in pool Gold is slow and the hosts are idle. Is the pool the cause?
@@ -157,23 +159,12 @@ answered_with_flow:
       - Is the VM folder making the VMs in it slow?
     not_this: "One VM of the folder only: see vm-slow. A resource pool divides CPU and memory; a folder only groups VMs: see resource-pool-slow."
 
-  - id: vm-starved-in-drs-cluster
-    question: A VM in a DRS cluster shows contention because its demand exceeds its entitlement.
-    object: VirtualMachine, ClusterComputeResource, ResourcePool
-    kind: troubleshooting
-    flow: vsphere/object-types/vm/troubleshooting/vm-insufficient-resources-in-drs-cluster
-    entered_from: []
-    hands_off_to: []
-    examples:
-      - The cluster has free CPU, so why does this VM show Ready?
-      - Is my resource pool starving this VM?
-
   - id: vm-cpu-contention
     question: VM CPU Contention or CPU Latency is high, the CPU rows of VM Performance (%) are yellow or worse, or VM CPU Other Wait is high.
     object: VirtualMachine
     kind: troubleshooting
     flow: vsphere/technology/cpu/troubleshooting/vm-cpu-slow
-    entered_from: [vm-slow, vm-health-check, vm-starved-in-drs-cluster, guest-os-cpu-queue-high, esxi-cpu-contention, resource-pool-cpu-contention]
+    entered_from: [vm-slow, vm-health-check, guest-os-cpu-queue-high, esxi-cpu-contention, resource-pool-cpu-contention]
     hands_off_to: [esxi-cpu-contention, resource-pool-cpu-contention]
     examples:
       - VM ACB001 has 12% CPU Ready. Why?
