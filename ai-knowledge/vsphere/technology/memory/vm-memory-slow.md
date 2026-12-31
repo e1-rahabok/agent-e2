@@ -47,7 +47,7 @@ flowchart TD
 Steps such as 3.1 and 3.2 are independent: do them together. Step 3.1.1 follows 3.1 only.
 
 ### 1. Problem
-Do all the steps. VM Memory Latency shows neither the balloon nor the fetches from NVMe. If all three are clear, memory below the Guest OS is not the cause: return to the parent flow.
+Do all the steps. VM Memory Latency shows neither the balloon nor the fetches from NVMe. If all three are clear, no memory was reclaimed or tiered to the harm of the VM: return to the parent flow. Remote memory of another NUMA node raises none of the three. It is read in step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md).
 
 1.1 Latency (VirtualMachine).
    - Read VM Memory Latency and, on a host with memory tiering, NVMe wait. Compare the sum of the two with the row `VirtualMachine/Memory Wait`. Without tiering, NVMe wait is 0. See [`vsphere/technology/memory/metrics/virtual-motherboard/latency`](metrics/virtual-motherboard/latency.md).

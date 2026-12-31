@@ -1,4 +1,5 @@
 """Unit tests for the `steps` block lint. Run: python3 -m unittest project/tools/test_flow_steps.py"""
+import re
 import copy
 import os
 import sys
@@ -390,6 +391,43 @@ def settings_missing(steps, vm):
     checks = {'no EVC': not any('EVC' in str(e.get('path')) for e in steps), 'Fault Tolerance': has('cause', 'setting', 'path', 'faultToleranceState'),
               'disk extension': has('cause', 'event', 'search', 'disk extension')}
     return [k for k, ok in checks.items() if not ok]
+
+
+def numa_problems(vm_steps, technology_texts):
+    """R-E2-066, T-E2-066e: NUMA is read once, in VM slow. vm_steps: {number: text}; technology_texts: {flow id: {number: text}}."""
+    names = {n: t.split('(')[0] for n, t in vm_steps.items()}
+    at = [n for n, name in names.items() if re.search(r'\bNUMA\b', name) and re.fullmatch(r'5\.\d+', n)]
+    if len(at) != 1:
+        return [f'VM slow needs one NUMA step in section 5: {at}']
+    out = [f'VM slow has no follow-up "{word}"' for word in ('NUMA migration', 'Virtual NUMA layout')
+           if not any(n.startswith(at[0] + '.') and word in name for n, name in names.items())]
+    for flow, steps in technology_texts.items():
+        if any(re.search(r'\bNUMA\b', t.split('(')[0]) for n, t in steps.items() if n != 'text'):
+            out.append(f'{flow} has a NUMA step')
+        if not re.search(rf'step {re.escape(at[0])} of [^.]*vm-slow', steps['text']):
+            out.append(f'{flow} does not name the NUMA step of VM slow')
+    return out
+
+
+class NumaStepTest(unittest.TestCase):  # T-E2-066e
+    @classmethod
+    def setUpClass(cls):
+        docs, _ = knowledge_loader.load()
+        cls.vm = dict(flow_executor.steps_of(docs['vsphere/object-types/vm/vm-slow']))
+        ids = ('vsphere/technology/cpu/troubleshooting/vm-cpu-slow', 'vsphere/technology/memory/vm-memory-slow')
+        cls.tech = {i: {**dict(flow_executor.steps_of(docs[i])), 'text': docs[i].body} for i in ids}
+
+    def test_the_real_flows_pass(self):
+        self.assertEqual(numa_problems(self.vm, self.tech), [])
+
+    def test_a_missing_step_or_follow_up_fails(self):
+        self.assertTrue(numa_problems({n: t for n, t in self.vm.items() if n != '5.3'}, self.tech))
+        self.assertTrue(numa_problems({n: t for n, t in self.vm.items() if n != '5.3.2'}, self.tech))
+
+    def test_a_numa_step_or_no_pointer_in_a_technology_flow_fails(self):
+        for i, steps in self.tech.items():
+            self.assertTrue(numa_problems(self.vm, {i: {**steps, '3.9': 'VM size and NUMA (VirtualMachine).'}}))
+            self.assertTrue(numa_problems(self.vm, {i: {**steps, 'text': steps['text'].replace('step 5.3 of', 'a step of')}}))
 
 
 class PerformanceHealthCheckTest(unittest.TestCase):  # T-E2-086a, T-E2-086b

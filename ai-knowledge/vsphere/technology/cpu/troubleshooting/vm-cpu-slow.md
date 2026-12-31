@@ -23,21 +23,21 @@ flowchart TD
   subgraph Cause["3. Cause"]
     S31["3.1 Limit"]
     S32["3.2 Host Thread Utilization"]
-    S33["3.3 VM size and NUMA"]
+    S33["3.3 VM size"]
     S34["3.4 CPU affinity"]
+    S35["3.5 World migration"]
   end
   subgraph Wait["4. Other Wait"]
     S41["4.1 Run, Idle and Other Wait"]
     S42["4.2 Snapshots"]
   end
-  S11 ~~~ S12 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S41 ~~~ S42
+  S11 ~~~ S12 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S41 ~~~ S42
   S11 -->|Usage below Run, more than Overlap and Hyper-Threading explain| TE(["Next object: ESXi CPU slow"])
   S11 -->|Usage below Run: the speed effect of the host| Alone
   S11 -->|Run above 95%| TN(["Details: Does this VM need more vCPUs?"])
   S12 -->|all green, Windows VM| TW(["Next object: Windows is slow"])
   S12 -->|all green, Linux VM| TL(["Next object: Linux is slow"])
   S12 -->|a counter is not green| Alone
-  S12 -->|all green, wide VM or remote memory| Cause
   S21 -->|other VMs of the host affected| TE
   S21 -->|only VMs of the pool affected: Ready or Co-stop| TP
   S21 -->|own cause: Ready, Co-stop or Overlap| Cause
@@ -77,17 +77,17 @@ Two types of problems. Do both.
 - If VM CPU Usage is below VM CPU Run by more than Overlap and Hyper-Threading explain, and the VM was busy, the vCPUs run slowly. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), step 1.2, and → phase 2. See [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md).
 - If VM CPU Run is above 95% (the row CPU Run of VM Performance (%)), the vCPUs are full. Finish step 1.2, then open → [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../decision-tree/vm-needs-more-vcpus.md).
 - Low Run but one full guest vCPU: read [`vsphere/technology/cpu/metrics/virtual-motherboard/usage-disparity`](../metrics/virtual-motherboard/usage-disparity.md); more vCPUs do not help.
-- Read N%L and NRMEM in esxtop while the VM is slow ([`vsphere/tools/esxtop/memory`](../../../tools/esxtop/memory.md), section NUMA). N%L below 100% or NRMEM above 0 shows remote memory: the vCPUs run slower with no wait.
+- Remote memory also makes the vCPUs run slower, with no wait. This flow does not read it, because NUMA covers CPU and memory: it is step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 
 1.2 Contention (VirtualMachine).
 
 - Read the 20-second peaks of VM CPU Ready, VM CPU Co-stop and VM CPU Overlap. Compare them with the rows CPU Ready, CPU Co-Stop and CPU Overlap of VM Performance (%) in `catalog/thresholds-performance` (group VM contention, kb [`vsphere/object-types/vm/vm-performance`](../../../object-types/vm/vm-performance.md)).
 - Read the 20-second peak of VM CPU Other Wait (VCF Operations: Peak Other Wait within collection cycle). Compare it with the row flow-vm-cpu-other-wait in `catalog/thresholds-performance`. VM Performance (%) has no row for it.
 - If the Guest OS CPU queue flow opened this flow, no step opens the Windows or the Linux flow: return to it.
-- If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when step 1.1 found no loss of speed and no remote memory. End this flow, except for a wide VM (see its bullet). For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
+- If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when step 1.1 found no loss of speed. End this flow. For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
 - If Ready, Co-stop or Overlap is not green, or Other Wait is above its row, → phase 2.
 - Ready, Co-stop and Overlap have causes of their own: read its row in the table.
-- A wide VM has more vCPUs or more memory than one NUMA node. With remote memory from step 1.1 or a wide VM, and Ready, Co-stop and Overlap green, → phase 3, step VM size and NUMA only: remote memory raises none of the three. If that step finds no cause and phase 4 does not apply, open the Windows or Linux flow.
+- Green Ready, Co-stop and Overlap do not clear NUMA: remote memory raises none of the three. For a VM with more vCPUs or more memory than one NUMA node, do step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), also when another flow or an alert opened this flow.
 - Other Wait is the time when a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. It shows no correlation with Ready or Co-stop: a VM can be blocked while the other three are green. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
 
 | Signal | Cause | Step |
@@ -97,11 +97,10 @@ Two types of problems. Do both.
 | Co-stop | sibling Ready, limit, size, snapshot | 3.1 to 3.3 |
 | Overlap | VMkernel IO work | 3.2 |
 | Only Latency high | clock, busy sibling thread | 1.1 |
-| Only remote memory | NUMA | 3.3 |
 
 ### 2. Am I alone?
 
-Do this phase only when Consumption (step 1.1) finds Usage below Run, or Contention (step 1.2) finds a counter that is not green. Run above 95%, a wide VM and remote memory do not lead here: a host or a pool never raises them.
+Do this phase only when Consumption (step 1.1) finds Usage below Run, or Contention (step 1.2) finds a counter that is not green. Run above 95% does not lead here: a host or a pool never raises it.
 
 2.1 Am I alone? (VirtualMachine).
 
@@ -114,7 +113,7 @@ Do this phase only when Consumption (step 1.1) finds Usage below Run, or Content
 
 ### 3. Cause
 
-Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Overlap is this VM's own, or when Contention shows all three green for a wide VM or a VM with remote memory. In the third case, do only VM size and NUMA. More than one cause can be true at the same time, so do all the steps.
+Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Overlap is this VM's own. More than one cause can be true at the same time, so do all the steps.
 
 3.1 Limit (VirtualMachine).
 
@@ -134,7 +133,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 | Any | 75% or more | Ready from host |
 
 - If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 2, and return with the result (Am I alone? may have opened it already). Then → step 3.2.1.
-- If not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). With free threads on all nodes, see Limit, VM size and NUMA, and CPU affinity.
+- If not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). With free threads on all nodes, see Limit, VM size and CPU affinity.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
 - If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 3.1.1, and move that VM or this one.
 
@@ -149,6 +148,10 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 
 3.3 VM size (VirtualMachine).
 
+- Compare the vCPU count with the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. See [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md), section Size per class.
+- If the VM is larger than one L3 domain and has Ready or Co-stop, its size is a possible cause, also on a host with free threads: its vCPUs need many threads at the same time.
+- To remove the cause, use fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Fewer vCPUs need a power-off.
+- The fit of the VM in one NUMA node is a separate check: step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 - If size does not explain Co-stop, do step 3.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
 
 3.4 CPU affinity (VirtualMachine).
@@ -159,9 +162,12 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - Remove the affinity. A longer list still keeps the VM out of NUMA management, and after a vMotion the list can point to other processors.
 - Affinity also blocks the reservation and the shares, and takes the VM out of NUMA management.
 
-3.5 World Migration (VirtualMachine).
+3.5 World migration (VirtualMachine).
 
-MIG/s: World migrations per second across pCPUs. Elevated values alongside CPU Ready or CPU Co-Stop point to ESXi Host scheduler churn rather than steady-state load balancing.
+- Read MIG/s of the VM in esxtop: how often per second ESXi moves its worlds to another processor. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md), section Event counts. No document gives a limit, so compare it with the same VM in a good hour.
+- If MIG/s is higher than in the good hour and Ready or Co-stop is not green, the scheduler keeps moving the vCPUs to find a free thread. This supports a finding of Host Thread Utilization or VM size. Fix that cause: MIG/s has no setting of its own.
+- If MIG/s is high and Ready and Co-stop are green, it is normal load balancing, and not the cause.
+- MIG/s also counts moves inside one NUMA node, so it does not prove a NUMA migration. NMIG does: step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 
 ### 4. Other Wait
 
@@ -228,10 +234,7 @@ internal_derive:
 - vsphere/architecture/resource-controls
 - sp5-framework/performance/noisy-neighbour
 - sp5-framework/capacity/vm-size
-- vsphere/technology/cpu/configuration/numa-settings
-- vsphere/technology/cpu/concepts/virtual-numa
-- vsphere/technology/cpu/concepts/numa
-- vsphere/tools/esxtop/memory
+- vsphere/tools/esxtop/cpu
 - vsphere/technology/cpu/configuration/cpu-affinity
 - vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
 - vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus
@@ -252,7 +255,7 @@ related:
 - vsphere/object-types/vm/vm-alerts
 source:
   document: Knowledge base
-  path: 'CPU > VM > Contention Metrics > Latency; CPU > VM > Wait Metrics > Other Wait; Broadcom KB 338438 (legacy 85393), Symptoms, Cause, Resolution; project/sources/technology-slow-flows.md > CPU: open points of the four existing flows'
+  path: 'CPU > VM > Contention Metrics > Latency; CPU > VM > Wait Metrics > Other Wait; Broadcom KB 338438 (legacy 85393), Symptoms, Cause, Resolution; project/sources/technology-slow-flows.md > CPU: open points of the four existing flows; project/sources/NUMA-observability.md > 4. Observability Counters'
 corrections: []
 review_notes:
 - 'To check: ESXi 9 in Broadcom KB 338438 (https://knowledge.broadcom.com/external/article/338438) and in KB 435899, a similar rise of %VMWAIT on ESXi 8.0 (https://knowledge.broadcom.com/external/article/435899). Both were read only as a search summary, which names no fixed build and no ESXi 9 build.'

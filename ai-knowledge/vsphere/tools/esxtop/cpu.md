@@ -45,7 +45,7 @@
 | Counter | Meaning |
 |---|---|
 | SWTCH/s | World switches per second. Lower is better. Likely correlates with overcommit, VM count and load. |
-| MIG/s | NUMA and core migrations per second. |
+| MIG/s | Migrations of worlds between physical CPUs per second: between cores of one NUMA node and between nodes. It is not NMIG per second. High with Ready or Co-stop: the scheduler keeps looking for a free thread. High without them: normal load balancing. |
 | WAKE/s | Wake-ups per second (Wait to Ready). High values can hurt performance. |
 
 - QEXP/s was removed in ESXi 6.5.

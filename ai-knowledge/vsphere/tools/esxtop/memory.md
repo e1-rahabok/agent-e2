@@ -39,9 +39,10 @@
 | Counter | Meaning |
 |---|---|
 | NHN | NUMA home node(s) of the vCPUs. One number (0, or 1) is one home node: the VM is one NUMA client, not split. A list of nodes (such as 0,1) means the vCPUs are split across nodes: a wide VM. With CPU Hot Add, NUMA is off: multiple home nodes, memory interleaved. The exception is `numa.allowHotadd` set to TRUE on virtual hardware 20 or later, which keeps the virtual NUMA layout. |
-| NMIG | NUMA migrations, cumulative until power cycle. Costly: pages are remapped and local memory restarts at 0%. |
+| NMIG | NUMA migrations of the VM: moves to another home node. Costly: pages are copied, and local memory can restart near 0%. Sources differ on the count: since power-on, or between two samples. Read several samples. A number that rises, or that is above 0 at each sample, shows moves now. The same number at each sample needs `sched-stats -t numa-migration` to decide ([`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section Migration counters). |
 | NRMEM (MB) | Remote memory. Ideally 0 or tiny. A VM whose memory is larger than one node's RAM always has remote memory, even with one home node. |
-| N%L | Local memory %. Below 100% is not ideal. Read two samples: the same NRMEM and N%L at both is steady placement (memory larger than the node), not a migration in progress; a migration shows N%L climbing. |
+| NLMEM (MB) | Local memory: on the home nodes of the VM. |
+| N%L | Local memory %: NLMEM / (NLMEM + NRMEM). It says where the memory is, not how often it is read. A wide VM counts all its home nodes as local. Below 100% is not ideal. Read two samples: the same NRMEM and N%L at both is steady placement (memory larger than the node), not a migration in progress; a migration shows N%L climbing. |
 | GST_NDx (MB) | Guest memory on node x. |
 | OVD_NDx (MB) | VMM overhead memory on node x. |
 
@@ -76,7 +77,7 @@
 
 ## Misconceptions
 - "ZIP/s means VMs wait" → UNZIP/s does.
-- "NMIG is current" → cumulative since power-on.
+- "NMIG above 0 means the VM is moving now" → one reading does not say so. Compare several samples.
 
 ## Metadata
 ```yaml
@@ -111,10 +112,11 @@ images:
     image_type: screenshot
 source:
   document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)
-  path: Provider Objects > esxtop > Memory; vSphere Monitoring and Performance > esxtop Memory Panel (pp. 2155-2157)
+  path: Provider Objects > esxtop > Memory; vSphere Monitoring and Performance > esxtop Memory Panel (pp. 2155-2157); project/sources/NUMA-observability.md > 4. Observability Counters
 corrections:
 - 'Section ''Summary lines (host)'': the vSphere 9.1 documentation, esxtop Memory Panel (p. 2156), lists four memory states (high, soft, hard, low). ESXi has a fifth, clear, between high and soft: vsphere/technology/memory/concepts/host-memory-states.'
 review_notes:
+- 'To check: Section ''NUMA'': NMIG, cumulative since power-on or between two samples. The batch column is named Numa Rebalance Count Delta (https://www.virten.net/vmware/esxtop), which points to between two samples; no vendor document read says it. A live reading of two samples on a 9.1 host.'
 - 'To check: Section ''NUMA'': how esxtop prints more than one home node in NHN; the vSphere 9.1 documentation (p. 2157) says only that a dash shows when the VM has no home node; a live esxtop reading of a wide VM.'
 status: draft
 ```
