@@ -10,50 +10,54 @@
 ```mermaid
 flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
-  subgraph Entry["1. Alerts"]
+  subgraph Alerts["1. Alerts"]
     S11["1.1 Active alerts"]
   end
-  subgraph Problem["2. Problem"]
+  subgraph Score["2. Performance (%)"]
     S21["2.1 ESXi Performance (%)"]
-    S22["2.2 Check CPU of the host"]
-    S23["2.3 Check memory of the host"]
-    S24["2.4 Check storage of the host"]
-    S25["2.5 Check network of the host"]
   end
-  subgraph Cause["3. Cause"]
-    S31["3.1 What the affected VMs share, and the children"]
-    S32["3.2 Host against its peers"]
-    S33["3.3 Events and tasks of known impact"]
+  subgraph Metrics["3. Metrics"]
+    S31["3.1 Check CPU of the host"]
+    S32["3.2 Check memory of the host"]
+    S33["3.3 Check storage of the host"]
+    S34["3.4 Check network of the host"]
   end
-  subgraph Closing["4. Closing"]
-    S41["4.1 Catch-all events and tasks"]
-    S42["4.2 Log"]
-    S43["4.3 Known bug"]
+  subgraph Scope["4. Scope"]
+    S41["4.1 What the affected VMs share, and the children"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|one VM, memory wait| TA(["Next object: VM Memory slow"])
-  S31 -->|one resource pool| TB(["Next object: Resource pool is slow"])
-  S31 -->|one datastore, several hosts| TC(["Next object: Datastore is slow"])
-  S31 -->|one port group, several hosts| TD(["Next object: Port group is slow"])
-  S31 -->|one VM, other complaint| TE(["Next object: Users say the VM is slow"])
-  click LS22 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
-  click LS23 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
-  click LS24 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
-  click LS25 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
+  subgraph Config["5. Configuration"]
+    S51["5.1 Host against its peers"]
+  end
+  subgraph Events["6. Events, logs and known bugs"]
+    S61["6.1 Events and tasks of known impact"]
+    S62["6.2 Catch-all events and tasks"]
+    S63["6.3 Log"]
+    S64["6.4 Known bug"]
+  end
+  S11 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S41 ~~~ S51 ~~~ S61 ~~~ S62 ~~~ S63 ~~~ S64
+  S41 -->|one VM, memory wait| TA(["Next object: VM Memory slow"])
+  S41 -->|one resource pool| TB(["Next object: Resource pool is slow"])
+  S41 -->|one datastore, several hosts| TC(["Next object: Datastore is slow"])
+  S41 -->|one port group, several hosts| TD(["Next object: Port group is slow"])
+  S41 -->|one VM, other complaint| TE(["Next object: Users say the VM is slow"])
+  click LS31 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/troubleshooting/esxi-cpu-slow.md" "ESXi CPU slow" _blank
+  click LS32 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/esxi-memory-slow.md" "ESXi Memory slow" _blank
+  click LS33 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/storage/troubleshooting/esxi-storage-slow.md" "ESXi Storage slow" _blank
+  click LS34 "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/network/esxi-network-slow.md" "ESXi Network slow" _blank
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/memory/vm-memory-slow.md" "VM Memory slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/resource-pool/resource-pool-slow.md" "Resource pool is slow" _blank
   click TC "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/datastore/datastore-slow.md" "Datastore is slow" _blank
   click TD "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
   click TE "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/vm/vm-slow.md" "Users say the VM is slow" _blank
-  S22 -->|always| LS22(["Details: ESXi CPU slow"])
-  S23 -->|always| LS23(["Details: ESXi Memory slow"])
-  S24 -->|always| LS24(["Details: ESXi Storage slow"])
-  S25 -->|always| LS25(["Details: ESXi Network slow"])
-  class LS22,LS23,LS24,LS25,TA,TB,TC,TD,TE detail
+  S31 -->|always| LS31(["Details: ESXi CPU slow"])
+  S32 -->|always| LS32(["Details: ESXi Memory slow"])
+  S33 -->|always| LS33(["Details: ESXi Storage slow"])
+  S34 -->|always| LS34(["Details: ESXi Network slow"])
+  class LS31,LS32,LS33,LS34,TA,TB,TC,TD,TE detail
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1 reads a metric. Steps 2.2 to 2.5 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`.
+Steps of one section, such as 3.1 and 3.2, are independent: do them together. Step 2.1 reads a metric. Steps 3.1 to 3.4 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`.
 
 ### 1. Alerts
 
@@ -62,30 +66,33 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1 reads a me
    - Read the hardware health of the memory. A storm of corrected errors in the slow period makes a DIMM the cause: replace it, with the host in maintenance mode and powered off. See [`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md).
    - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
-### 2. Problem
+### 2. Performance (%)
 Do this phase in every case.
 
 2.1 ESXi Performance (%) (HostSystem).
    - Read ESXi Performance (%), the score of the host, and its colour band. See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md).
    - If many VMs wait and only one sub-metric is red, contention of that resource is the probable cause. Give the flow of that technology the most attention.
 
-2.2 CPU slow (HostSystem).
+### 3. Metrics
+Do this phase in every case.
+
+3.1 CPU slow (HostSystem).
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed, the ESXi CPU Thread Utilization and Core Utilization, and the load of each NUMA node. It also checks the other CPU causes: the power policy, the BIOS power profile and Hyper-Threading.
    - If the VMs are slow, the score is green and the host frequency is far below the base, a Low Power or Custom policy or a BIOS profile is the probable cause. Set the policy back to Balanced and the BIOS to OS controlled. Then read %A/MPERF again.
 
-2.3 Memory slow (HostSystem).
+3.2 Memory slow (HostSystem).
    - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile memory wait of the VMs, NVMe wait included, the guests that page under a balloon, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
 
-2.4 Storage slow (HostSystem).
+3.3 Storage slow (HostSystem).
    - Open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md). It reads the worst and the 90th percentile VM Disk Latency, the kernel latency, the device latency and the throughput. It also checks the other storage causes.
 
-2.5 Network slow (HostSystem).
+3.4 Network slow (HostSystem).
    - Open the flow → [`vsphere/technology/network/esxi-network-slow`](../../technology/network/esxi-network-slow.md). It reads the dropped packets, the error packets and the throughput of each physical adapter. It also checks the network causes.
 
-### 3. Cause
-Do this phase in every case. Read the results of phase 2 first.
+### 4. Scope
+Do this phase in every case. Read the results of sections 2 and 3 first.
 
-3.1 What the affected VMs share, and the children (HostSystem).
+4.1 What the affected VMs share, and the children (HostSystem).
    - Before you open another flow, find what the affected VMs share: a resource pool, a datastore or a port group. Many affected VMs (breadth) point to an object that they share.
    - If the affected VMs share one resource pool, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
    - If they share one datastore and run on several hosts, open the flow → [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md).
@@ -93,34 +100,36 @@ Do this phase in every case. Read the results of phase 2 first.
    - If only one VM is affected (depth) and its memory wait is not green or its guest pages under a balloon, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
    - If only one VM is affected and it has any other complaint, open the flow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md).
 
-3.2 The host against its peers in the cluster (HostSystem).
+### 5. Configuration
+Do this phase in every case.
+
+5.1 The host against its peers in the cluster (HostSystem).
    - Compare the BIOS version, the drivers, the firmware, the DIMM population and the BIOS memory settings of the host with the other hosts of the cluster. Balance the DIMMs across the channels and the sockets ([`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
    - If the host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, make the host identical to its peers.
 
-3.3 Events and tasks of known impact (HostSystem).
+### 6. Events, logs and known bugs
+Do this phase in every case. The known come first, then the closing steps.
+
+6.1 Events and tasks of known impact (HostSystem).
    - Search the events and tasks of the host for a change into or out of maintenance mode, and for a lost path or a lost datastore connection.
    - Search for a hardware sensor event, and for a change of a driver or the firmware.
    - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
-### 4. Closing
-Do this phase in every case.
-
-4.1 Catch-all events and tasks (HostSystem).
+6.2 Catch-all events and tasks (HostSystem).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after an ESXi update, a host reconfiguration, a hardware replacement.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 
-4.2 Log (HostSystem).
+6.3 Log (HostSystem).
    - Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings in the slow period.
    - Search the vmkernel log for memory error lines and `ApeiPageRetire`, which points to a failing DIMM.
    - Search the vmkernel log for "TSC disabled as reference timer", from the last start of the host and not only in the slow period. The TSC is the time stamp counter of the CPU.
    - If the vmkernel log has this line, it is a possible cause and no proof. Reads of the TSC in the VMs of this host can be slower, and an application that reads the time very often can become slow. Compare the ESXi release and the hardware with Broadcom KB 321363.
    - The chance of a hit is low, because slowness rarely leaves a log line.
 
-4.3 Known bug (HostSystem).
+6.4 Known bug (HostSystem).
    - Search the Broadcom knowledge base for known bugs of the ESXi build, the drivers and the firmware. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the host.
-
 ## Metadata
 ```yaml
 id: vsphere/object-types/esxi/esxi-slow
@@ -151,23 +160,23 @@ steps:
   object: HostSystem
   metric: ESXi Performance (%)
   test: {compare: the colour bands of ESXi Performance (%)}
-- step: '2.2'
+- step: '3.1'
   phase: problem
   kind: handoff
   flow: vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
-- step: '2.3'
+- step: '3.2'
   phase: problem
   kind: handoff
   flow: vsphere/technology/memory/esxi-memory-slow
-- step: '2.4'
+- step: '3.3'
   phase: problem
   kind: handoff
   flow: vsphere/technology/storage/troubleshooting/esxi-storage-slow
-- step: '2.5'
+- step: '3.4'
   phase: problem
   kind: handoff
   flow: vsphere/technology/network/esxi-network-slow
-- step: '3.1'
+- step: '4.1'
   phase: cause
   kind: handoff
   flow: vsphere/technology/memory/vm-memory-slow
@@ -177,32 +186,32 @@ steps:
   - {flow: vsphere/object-types/datastore/datastore-slow, relationship: esxi-ds}
   - {flow: vsphere/object-types/distributed-port-group/port-group-slow, relationship: esxi-pg}
   - {flow: vsphere/object-types/vm/vm-slow, relationship: esxi-vm}
-- step: '3.2'
+- step: '5.1'
   phase: cause
   kind: setting
   object: HostSystem
   path: BIOS version, drivers, firmware, DIMM population and BIOS memory settings
   compare: the other hosts of the cluster and the compatibility guide
-- step: '3.3'
+- step: '6.1'
   phase: cause
   kind: event
   object: HostSystem
   window: the slow window
   search: maintenance mode, lost path, lost datastore connection, hardware sensor, driver or firmware change
-- step: '4.1'
+- step: '6.2'
   phase: closing
   kind: event
   object: HostSystem
   window: the slow window
   search: a change after an ESXi update, a host reconfiguration, a hardware replacement
-- step: '4.2'
+- step: '6.3'
   phase: closing
   kind: log
   file: vmkernel log, hostd log and vobd log of the host
   object: HostSystem
   keywords: errors and warnings, link, path and driver lines, in the window; memory error and ApeiPageRetire lines; "TSC disabled as reference timer" since the last start of the host
   unlikely: true
-- step: '4.3'
+- step: '6.4'
   phase: closing
   kind: known-bug
   terms: ESXi build, driver, firmware, symptom words
@@ -241,10 +250,10 @@ related:
 - vsphere/object-types/esxi/esxi-performance-health-check
 source:
   document: Knowledge base; Broadcom KB 321363
-  path: 'Step 4.2, TSC disabled as reference timer: https://knowledge.broadcom.com/external/article/321363'
+  path: 'Step 6.3, TSC disabled as reference timer: https://knowledge.broadcom.com/external/article/321363'
 corrections: []
 review_notes:
-- 'To check: Section ''Checks'', step 4.2 (ApeiPageRetire) comes from a search summary of Broadcom KB 434881, not read in full (https://knowledge.broadcom.com/external/article/434881).'
-- 'To check: Section ''Checks'', step 4.2 (TSC disabled as reference timer) comes from a search summary of Broadcom KB 321363, not read in full (https://knowledge.broadcom.com/external/article/321363). The summary names ESXi 5.5 to 6.7, says a read can be about 100 times slower, and says that most HPE Superdome machines are affected. To check for ESXi 9.1: that the line still exists, and when ESXi writes it.'
+- 'To check: Section ''Checks'', step 6.3 (ApeiPageRetire) comes from a search summary of Broadcom KB 434881, not read in full (https://knowledge.broadcom.com/external/article/434881).'
+- 'To check: Section ''Checks'', step 6.3 (TSC disabled as reference timer) comes from a search summary of Broadcom KB 321363, not read in full (https://knowledge.broadcom.com/external/article/321363). The summary names ESXi 5.5 to 6.7, says a read can be about 100 times slower, and says that most HPE Superdome machines are affected. To check for ESXi 9.1: that the line still exists, and when ESXi writes it.'
 status: draft
 ```

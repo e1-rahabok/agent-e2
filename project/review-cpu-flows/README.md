@@ -2,6 +2,8 @@
 
 One file for each flow, written with the [flow review method](../knowledge-rules/flow-review.md). The review changes no flow. The builder applies the proposed changes in a later pull request, and a separate reviewer checks each changed step. It has the same form as the [review of the memory flows](../review-memory-flows/README.md).
 
+The step numbers in these files are those of the flows when they were reviewed. The Level 2 flows have since moved to the sections of R-E2-105, so a step of a parent flow has a new number: read the step by its name.
+
 ## Review files
 - VM CPU slow: [vm-cpu-slow.md](vm-cpu-slow.md).
 - ESXi CPU slow: [esxi-cpu-slow.md](esxi-cpu-slow.md).

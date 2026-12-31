@@ -1,6 +1,6 @@
 # <Object type> is slow
 
-<!-- A Level 2 flow of an object type (R-E2-105; project/knowledge-rules/flow-standard.md, rule 3). Seven section names in one order: Alerts, Guest OS, Performance (%), Metrics, Scope, Configuration, Events, logs and known bugs. Leave out a section that has no step for the object, and number the rest with no gap. Guest OS is the VM's. Scope is every object's but a VM's and a distributed switch's. Configuration is every object's but a VM folder's. Metrics is every object's but a VM folder's. The rules check fails a name, an order or a gap that differs. Every section runs in every case, so no arrow joins two sections. -->
+<!-- A Level 2 flow of an object type (R-E2-105; project/knowledge-rules/flow-standard.md, rule 3). Seven section names in one order: Alerts, Guest OS, Performance (%), Metrics, Scope, Configuration, Events, logs and known bugs. Leave out a section that has no step for the object, and number the rest with no gap. Guest OS is the VM's. Scope is every object's but a VM's and a distributed switch's. Configuration is every object's but a VM folder's. Metrics is every object's but a VM folder's. Performance (%) is every object's but a resource pool's. The rules check fails a name, an order or a gap that differs. Every section runs in every case, so no arrow joins two sections. -->
 
 ## Symptom
 - What is observed, on which object, and what sends a reader to this flow instead of the flow of its parent or its children.
@@ -71,7 +71,7 @@ Do this phase in every case.
    - Read <setting>.
 
 ### 6. Events, logs and known bugs
-Do this phase in every case. The known come first, then the closing steps, which are the same for every object type.
+Do this phase in every case. The known come first, then the closing steps of R-E2-059: the catch-all events and tasks, the log and the known bugs. Every object but a VM follows this order. The log source, the search words and the bugs to look for are the object's own, and an object with no log of its own names the log that records its changes. VM slow closes in the order of R-E2-066.
 
 6.1 Events and tasks of known impact (<object>).
    - One step for each search whose impact is documented.
