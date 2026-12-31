@@ -1282,7 +1282,7 @@ Test scenarios:
 
 Milestone: M4.5.
 
-Why: a reader, a model and the rules check should find the same part under the same heading in every object. The four phases of R-E2-059 mixed the metrics of an object with its score, its settings with its known events, and, in VM slow, the Guest OS with the score. Sections with fixed names fix that. The run order does not change: every section runs in every case.
+Why: a reader, a model and the rules check should find the same part under the same heading in every object. The four phases of the earlier order mixed the metrics of an object with its score, its settings with its known events, and, in VM slow, the Guest OS with the score. Sections with fixed names fix that. The run order does not change: every section runs in every case.
 
 Source: DESIGN-2; the author, 2026-12-31: the six sections of VM slow, then "do for all objects".
 
