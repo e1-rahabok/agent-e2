@@ -13,22 +13,22 @@
 ```mermaid
 flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
-  subgraph Entry["1. Alerts"]
+  subgraph Alerts["1. Alerts"]
     S11["1.1 Active alerts"]
   end
-  subgraph Problem["2. Problem"]
+  subgraph Score["2. Performance (%)"]
     S21["2.1 VM Performance (%) of each member"]
   end
-  subgraph Cause["3. Cause"]
+  subgraph Scope["3. Scope"]
     S31["3.1 Shared object below the Guest OS"]
-    S32["3.2 Tasks and events of known impact"]
   end
-  subgraph Closing["4. Closing"]
-    S41["4.1 Catch-all events and tasks"]
-    S42["4.2 Log"]
-    S43["4.3 Known bug"]
+  subgraph Events["4. Events, logs and known bugs"]
+    S41["4.1 Tasks and events of known impact"]
+    S42["4.2 Catch-all events and tasks"]
+    S43["4.3 Log"]
+    S44["4.4 Known bug"]
   end
-  S11 ~~~ S21 ~~~ S31 ~~~ S32 ~~~ S41 ~~~ S42 ~~~ S43
+  S11 ~~~ S21 ~~~ S31 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
   S21 -->|several not green| S211["2.1.1 Sub-metric of each member that is not green"]
   S31 -->|no shared object| S311["3.1.1 Shared factor inside the VMs"]
   S311 -->|Windows VM| TA(["Next object: Windows is slow"])
@@ -39,7 +39,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
+Steps of one section, such as 4.1 and 4.2, are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
 
 ### 1. Alerts
 
@@ -47,7 +47,7 @@ Steps such as 3.1 and 3.2 are independent: do them together. The limits of the m
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the VMs of the folder. A folder has no alert of its own.
    - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
-### 2. Problem
+### 2. Performance (%)
 Do this phase in every case.
 
 2.1 VM Performance (%) of each member (VirtualMachine).
@@ -68,8 +68,8 @@ Do this phase in every case.
    - If the shared sub-metric is a row of Guest OS Performance (%), or the page-in of the guests, the VMs share an application, a Guest OS image or a load. Look for the shared factor inside the VMs, in step 3.1.1.
    - If the shared sub-metric is Memory Ballooned or Memory Zip Swap, it shows memory that was taken and is no wait by itself. Open the flow [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md) for one of the VMs, and apply the result to the others.
 
-### 3. Cause
-Do this phase in every case. Read the results of phase 2 first.
+### 3. Scope
+Do this phase in every case. Read the results of section 2 first.
 
 3.1 Shared object below the Guest OS (VirtualMachine, HostSystem, Datastore, DistributedVirtualPortgroup, ResourcePool).
    - Write down the host, the datastore, the port group and the resource pool of each slow VM, side by side.
@@ -94,25 +94,25 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the VMs are slow at the same hour every day, the probable cause is a shared schedule (batch, backup or scan) or a daily peak of users. Move the schedule, or size the group.
    - If all the VMs are not green, with different sub-metrics and no shared object, suspect several causes at once, or a parent that step 3.1 does not list. Do the VM flow for each VM.
 
-3.2 Tasks and events of known impact (Folder, VirtualMachine).
+### 4. Events, logs and known bugs
+Do this phase in every case. The known come first, then the closing steps.
+
+4.1 Tasks and events of known impact (Folder, VirtualMachine).
    - Search the tasks of the folder. A task exists when a folder is created, renamed or deleted, and when something moves into or out of the folder. A folder has no event type of its own, because the event model has no folder field. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
    - Search the events of the VMs of the folder: a VM that was reconfigured, upgraded (VMware Tools, hardware version), migrated or restored from a snapshot.
    - If a change was made to all the VMs at the same time, examine that change first.
 
-### 4. Closing
-Do this phase in every case.
-
-4.1 Catch-all events and tasks (Folder).
+4.2 Catch-all events and tasks (Folder).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a reorganization of the folders, a bulk operation on the VMs.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 
-4.2 Log (Folder).
+4.3 Log (Folder).
    - A folder has no log of its own, and its tasks are vCenter operations. Search the vCenter Server log for the tasks on the folder in the slow period.
    - Search the log of each slow VM (vmware.log) in the slow period.
    - The chance of a hit is low, because slowness rarely leaves a log line.
 
-4.3 Known bug (Folder).
+4.4 Known bug (Folder).
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds. Add the words of the complaint.
    - A known bug rarely depends on a folder, so a result is not likely.
    - If no step found a cause, say that the cause is outside vSphere: the application or a dependency.
@@ -168,26 +168,26 @@ steps:
   relationship: folder-gos
   handoffs:
   - {flow: guest-os/system/troubleshooting/linux-os-slow, relationship: folder-gos}
-- step: '3.2'
+- step: '4.1'
   phase: cause
   kind: event
   object: VirtualMachine
   window: the slow window
   search: tasks on the folder (move in or out, rename, delete); VM reconfigured, upgraded, migrated or restored from a snapshot
-- step: '4.1'
+- step: '4.2'
   phase: closing
   kind: event
   object: Folder
   window: the slow window
   search: a change after a vCenter or ESXi update, a folder reorganization, a bulk operation on the VMs
-- step: '4.2'
+- step: '4.3'
   phase: closing
   kind: log
   file: the vCenter Server log (vpxd) for the folder tasks and vmware.log of the slow VMs
   object: Folder
   keywords: folder name, tasks on the folder, in the window
   unlikely: true
-- step: '4.3'
+- step: '4.4'
   phase: closing
   kind: known-bug
   terms: vCenter and ESXi build, symptom words
