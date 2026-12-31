@@ -157,7 +157,7 @@ Source: DESIGN-2; the author, 2026-12-22: "It can be parallel as the metrics are
 
 - Given a Level 2 flow with several problem steps
 - When the chart, the numbered steps and the `steps` list are written
-- Then the chart draws an arrow from step 1, the active alerts, to each problem step, holds the problem steps in one Mermaid subgraph named Problem, and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
+- Then the chart draws an arrow from step 1, the active alerts, to each problem step, holds the problem steps in the Mermaid subgraphs of the Performance (%) and Metrics sections (R-E2-105), and one arrow leaves the group: every problem step is drawn with `&` to the first cause step
 - And a line before step 1 says that step 1 comes first, that steps 2 to N are independent and are read in any order, and that every result is read before step N+1
 - And each entry of `steps` has a `phase`: `entry`, `problem`, `cause` or `closing`
 - And the lint fails when step 1 is not an alarm in the entry phase, the entry phase of a flow other than VM slow holds another step, step 1 does not lead to every problem step, the phases are out of order, a problem step is neither a metric nor a hand-off to a technology flow (R-E2-061), the problem steps lead to different next steps, or the closing steps do not end with the log search and the known-bug search
@@ -306,7 +306,7 @@ Source: DESIGN-2; the author, 2026-12-31, on the order of VM slow (and, the same
 - And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
 - And the chart has no box for a Level 3 flow: the step itself opens the flow
-- And the steps data uses the phase `entry` for steps 1.1, 2.1 and 3.1, `problem` for 4.1 to 4.4, `cause` for 5.1 to 5.4 and `closing` for section 6, and the closing kinds run event, known-bug, log, unknown
+- And the steps data uses the phase `entry` for steps 1.1 and 2.1, `problem` for 3.1 and 4.1 to 4.4, `cause` for 5.1 to 5.4 and 6.1, and `closing` for 6.2 to 6.3, and the kinds of section 6 run event, known-bug, log, unknown
 - And the section names and the rule for omitted sections are those of R-E2-105
 
 Test scenarios:
@@ -1292,19 +1292,19 @@ Source: DESIGN-2; the author, 2026-12-31: the six sections of VM slow, then "do 
   1. Alerts: the active alerts (every object)
   2. Guest OS: the hand-off to the Windows and the Linux flow (VM only; R-E2-066)
   3. Performance (%): the score of the object, or, for a VM folder, the score of each member (VM, ESXi host, cluster, VM folder)
-  4. Metrics: one step for each metric, and one step for each technology flow (every object)
-  5. Scope: am I alone, and what the affected children share (R-E2-103). Every object except VM, whose technology flows ask it
+  4. Metrics: one step for each metric, and one step for each technology flow, also the technology flows of the datastore (step 3.2), the port group (step 3.2) and the distributed switch (step 3.1), which move here from the cause phase. Every object except VM folder, whose member sub-metrics are the follow-up 2.1.1 of its Performance (%) step and keep their number under it
+  5. Scope: am I alone, and what the affected children share (R-E2-103). Every object except VM, whose technology flows ask it, and the distributed switch, which is no child in the table of R-E2-103. The VM folder has it: its step for the shared object
   6. Configuration: settings and properties, one for each step (every object except VM folder, which has no setting)
   7. Events, logs and known bugs: the known events and tasks, then the closing steps of R-E2-059: the catch-all events and tasks, the log and the known bugs. VM slow keeps the order of R-E2-066 (known events, known bugs with the known logs, unknown)
 - And the numbers run on with no gap: a flow that omits a section gives its number to the next. VM slow is 1 Alerts, 2 Guest OS, 3 Performance (%), 4 Metrics, 5 Configuration, 6 Events, logs and known bugs. ESXi host and cluster are 1 Alerts, 2 Performance (%), 3 Metrics, 4 Scope, 5 Configuration, 6 Events, logs and known bugs
 - And each section is one box of the chart and one heading of the text, named as above, with the step line and arrow rules of [flow-standard.md](../knowledge-rules/flow-standard.md)
-- And the `phase` values of the `steps` data stay `entry`, `problem`, `cause` and `closing`: sections 1 to 3 are `entry`, section 4 is `problem`, sections 5 and 6 before the closing steps are `cause`, and the closing steps are `closing`. The order check of R-E2-059 applies unchanged
+- And the `phase` values of the `steps` data stay `entry`, `problem`, `cause` and `closing`: Alerts and Guest OS are `entry`, Performance (%) and Metrics are `problem`, Scope, Configuration and the known events and tasks of the last section are `cause`, and the catch-all events and tasks, the log and the known bugs are `closing`. The order check of R-E2-059 applies unchanged, and the entry phase holds the alerts and, in VM slow, the Guest OS step
 - And the technology flows return to the first step of the section after Metrics that holds a cause: Scope where the object has one, otherwise Configuration (R-E2-068). A Level 3 flow of a VM returns to step 5.1
 - And a step number cited in another file is corrected in the same change (the threshold catalog, the Level 3 flows, the benchmark questions, the Private Cloud Manager cases)
 - And the change is built in batches, each with its own pull request: the rules check, the templates and VM slow first; then ESXi host, cluster and resource pool; then datastore, port group, distributed switch and VM folder. Each batch runs the retrieval check before and after and does not lower it (255 of 291 questions complete, the count of needed files found not lower, no main file missing)
 
 Test scenarios:
-- T-E2-105a (anywhere, automated by the rules check, with a unit test in project/tools): a planted flow whose section names differ from the list, whose sections are out of order, or whose numbers have a gap fails; a flow that omits a section passes; a VM slow with a Scope section fails, and a flow other than VM and VM folder with no Scope or no Configuration section fails.
+- T-E2-105a (anywhere, automated by the rules check, with a unit test in project/tools): a planted flow whose section names differ from the list, whose sections are out of order, or whose numbers have a gap fails; a flow that omits a section passes; a VM slow with a Scope section fails, and a flow other than VM and the distributed switch with no Scope section fails, one other than VM folder with no Configuration section fails, and a VM or distributed switch flow with a Scope section fails.
 - T-E2-105b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after each batch, the numbers above.
 - T-E2-105c (anywhere, manual by QA, separate thread): QA reads each converted flow against this list, finds every step in its section, and finds no step lost or reworded beyond its number.
 - T-E2-105d (anywhere, manual by QA, real model): QA runs the screen answer check of the objects of the batch before and after, reads each answer that changed and quotes it in the pull request.
