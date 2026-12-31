@@ -91,15 +91,6 @@ flow_sections_pending: []
 # The rules check fails a listed file whose chart is clean, and an unlisted file whose chart breaks a rule.
 chart_rules_pending: []
 
-# Level 2 flows whose sections still follow the four phases of R-E2-059 and not the seven sections of R-E2-105. Batch 3 (datastore, port group,
-# distributed switch, VM folder) converts them and removes each id here. The rules check fails a listed flow whose sections are already right,
-# and an unlisted flow whose sections are wrong.
-section_order_pending:
-  - vsphere/object-types/datastore/datastore-slow
-  - vsphere/object-types/distributed-port-group/port-group-slow
-  - vsphere/object-types/distributed-switch/distributed-switch-slow
-  - vsphere/object-types/vm-folder/vm-folder-slow
-
 # Troubleshooting flows that still lack the step "Am I alone?" (R-E2-103). The batches of project/sibling-check-plan.md add it and
 # remove each id here. The rules check fails a listed flow that has the step.
 sibling_pending: []

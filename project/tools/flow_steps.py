@@ -418,7 +418,7 @@ SECTIONS = ('Alerts', 'Guest OS', 'Performance (%)', 'Metrics', 'Scope', 'Config
 LEVEL_2_OBJECTS = ('vm', 'esxi', 'cluster', 'rp', 'ds', 'pg', 'dvs', 'folder')
 NO_SCOPE = ('vm', 'dvs')   # the technology flows of a VM ask "Am I alone?"; a distributed switch is no child in the table of R-E2-103
 NO_CONFIGURATION = ('folder',)
-NO_PERFORMANCE = ('rp',)   # a resource pool has no performance score
+NO_PERFORMANCE = ('rp', 'ds', 'pg', 'dvs')   # a resource pool, a datastore, a port group and a distributed switch have no performance score
 NO_METRICS = ('folder',)   # its member sub-metrics are the follow-up of its Performance (%) step
 
 
@@ -430,7 +430,7 @@ def section_problems(flow_id, phases):
     """R-E2-105, T-E2-105a: the sections of a Level 2 flow. phases: [(number, name, text)] of its headings. The names are those of SECTIONS,
     in that order, with numbers that run on with no gap, and a section that has no step for the object is left out: Guest OS is the VM's,
     Scope is every object's but a VM's and a distributed switch's, Configuration every object's but a VM folder's, Metrics every
-    object's but a VM folder's, and Performance (%) every object's but a resource pool's. The Alerts and the Events, logs and known bugs sections are every object's."""
+    object's but a VM folder's, and Performance (%) every object's but a resource pool's, a datastore's, a port group's and a distributed switch's. The Alerts and the Events, logs and known bugs sections are every object's."""
     if not is_level_2(flow_id):
         return []
     obj = flow_numbers.object_of(flow_id)

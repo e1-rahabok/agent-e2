@@ -319,8 +319,7 @@ def main():
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad, flag,
                 (allowed.get('sibling_pending') or [], allowed.get('sibling_exempt') or [], allowed.get('sibling_follow_up') or [],
-                 allowed.get('sibling_text_pending') or [], allowed.get('sibling_reading_phrases') or []),
-                allowed.get('section_order_pending') or [])
+                 allowed.get('sibling_text_pending') or [], allowed.get('sibling_reading_phrases') or []))
     import health_chart
     for fm, body in docs.values():
         i = fm.get('id') or ''
@@ -1158,7 +1157,7 @@ SIBLING_READINGS = ('Alone', 'Weak group', 'Outlier in a group', 'Group with a s
 def sibling_step_problems(flow_id, steps_text, phases, flows, follow_up_ok=True, own_reading_ok=True, reading_phrases=()):
     """R-E2-103, T-E2-103a: what is wrong with the "Am I alone?" step of a troubleshooting flow about a child object. steps_text: [(key, text)];
     phases: [(number, name, text)]; flows: the ids of the flows. follow_up_ok: the flow may still hold the check as a follow-up (the list
-    sibling_follow_up of rules_check_values.yaml, Windows slow and Linux slow); a Level 2 flow holds it as the first step of its cause phase."""
+    sibling_follow_up of rules_check_values.yaml, Windows slow and Linux slow); a Level 2 flow holds it as the first step of its Scope section (R-E2-105)."""
     import flow_numbers
     found = [(k, t) for k, t in steps_text if flow_numbers.name_of(t).startswith(SIBLING_STEP.rstrip('?'))]
     if len(found) != 1:
@@ -1174,14 +1173,14 @@ def sibling_step_problems(flow_id, steps_text, phases, flows, follow_up_ok=True,
     first_of_phase = len(parts) == 2 and parts[1] == '1' and int(parts[0]) > 1
     own_phase = first_of_phase and name == SIBLING_STEP and [k for k in keys if k.split('.')[0] == parts[0]] == [key]
     level_2 = flow_id.startswith('vsphere/object-types/')
-    cause_of_level_2 = first_of_phase and name == 'Cause' and level_2
+    first_of_scope = first_of_phase and name == 'Scope' and level_2
     if level_2:
-        ok = cause_of_level_2 or (follow_up and follow_up_ok)
+        ok = first_of_scope or (follow_up and follow_up_ok)
     else:
         ok = own_phase or (follow_up and follow_up_ok)
     if not ok:
         out.append(f'step {key}: "{SIBLING_STEP}" is the only step of a phase named "{SIBLING_STEP}", between the problem and the cause, '
-                   'or the first step of the cause phase of a Level 2 flow (R-E2-103)')
+                   'or the first step of the Scope section of a Level 2 flow (R-E2-103)')
     mine = flow_numbers.object_of(flow_id)
     opened = {flow_numbers.object_of(x) for x in flow_steps_hand_offs(text) if x in flows}
     if not opened & set(PARENTS.get(mine, ())):
@@ -1243,7 +1242,7 @@ def check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up=(), tex
         bad(f'{KB}/{i}.md', msg)
 
 
-def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None, section_pending=()):
+def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None):
     """Flow files must parse into steps for the flow executor (harness/flow_executor.py); step references must exist."""
     import flow_executor
     import flow_numbers
@@ -1260,9 +1259,6 @@ def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None, sect
     ctx['phases'] = {i: [f'{n}. {name}' for n, name, _ in flow_executor.phases_of(flow_docs[i])] for i in flow_executor.flow_ids(flow_docs)}
     for i in flow_steps.without_health_check(ctx['flows']):
         bad(f'{KB}/{i}.md', 'the object has this slow flow and no performance health check (R-E2-088)')
-    for i in section_pending:
-        if i not in flow_docs or not flow_steps.is_level_2(i):
-            bad(f'{KB}/{i}.md', 'listed in section_order_pending but it is no Level 2 flow of an object: remove it from the list (R-E2-105)')
     for i in flow_executor.flow_ids(flow_docs):
         meta = docs[i][0]
         if meta.get('steps') is not None:
@@ -1288,13 +1284,8 @@ def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None, sect
                 bad(f'{KB}/{i}.md', msg)
         for msg in flow_numbers.flags(flow_executor.steps_of(flow_docs[i])):
             flag(f'{KB}/{i}.md', msg)
-        found = flow_steps.section_problems(i, flow_executor.phases_of(flow_docs[i]))
-        if i in section_pending:
-            if not found:
-                bad(f'{KB}/{i}.md', 'listed in section_order_pending but its sections follow R-E2-105: remove it from the list (R-E2-105)')
-        else:
-            for msg in found:
-                bad(f'{KB}/{i}.md', msg)
+        for msg in flow_steps.section_problems(i, flow_executor.phases_of(flow_docs[i])):
+            bad(f'{KB}/{i}.md', msg)
         for msg in flow_steps.guest_os_reopen_problems(i, flow_executor.steps_of(flow_docs[i])):
             bad(f'{KB}/{i}.md', msg)
         for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs)), next_step):

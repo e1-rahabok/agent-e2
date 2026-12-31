@@ -12,10 +12,10 @@
 ```mermaid
 flowchart TD
   classDef detail fill:#f4f4f4,stroke:#888,stroke-dasharray:4 3
-  subgraph Entry["1. Alerts"]
+  subgraph Alerts["1. Alerts"]
     S11["1.1 Active alerts"]
   end
-  subgraph Problem["2. Problem"]
+  subgraph Metrics["2. Metrics"]
     S21["2.1 Dropped packets of the switch"]
     S22["2.2 Drops per port"]
     S23["2.3 Drops per link aggregation group"]
@@ -24,23 +24,23 @@ flowchart TD
     S26["2.6 Packet rate per port group"]
     S27["2.7 vmnic dropped packets per host"]
     S28["2.8 vmnic throughput per host"]
+    S29["2.9 Technology flows and the neighbours"]
   end
-  subgraph Cause["3. Cause"]
-    S31["3.1 Technology flows and the neighbours"]
-    S32["3.2 Network I/O Control"]
-    S33["3.3 Traffic shaping on the port groups"]
-    S34["3.4 MTU and jumbo frames"]
-    S35["3.5 Link aggregation groups and LACP"]
-    S36["3.6 Events and tasks of known impact"]
+  subgraph Config["3. Configuration"]
+    S31["3.1 Network I/O Control"]
+    S32["3.2 Traffic shaping on the port groups"]
+    S33["3.3 MTU and jumbo frames"]
+    S34["3.4 Link aggregation groups and LACP"]
   end
-  subgraph Closing["4. Closing"]
-    S41["4.1 Catch-all events and tasks"]
-    S42["4.2 Log"]
-    S43["4.3 Known bug"]
+  subgraph Events["4. Events, logs and known bugs"]
+    S41["4.1 Events and tasks of known impact"]
+    S42["4.2 Catch-all events and tasks"]
+    S43["4.3 Log"]
+    S44["4.4 Known bug"]
   end
-  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S35 ~~~ S36 ~~~ S41 ~~~ S42 ~~~ S43
-  S31 -->|one port group| TA(["Next object: Port group is slow"])
-  S31 -->|one host| TB(["Next object: ESXi host is slow"])
+  S11 ~~~ S21 ~~~ S22 ~~~ S23 ~~~ S24 ~~~ S25 ~~~ S26 ~~~ S27 ~~~ S28 ~~~ S29 ~~~ S31 ~~~ S32 ~~~ S33 ~~~ S34 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44
+  S29 -->|one port group| TA(["Next object: Port group is slow"])
+  S29 -->|one host| TB(["Next object: ESXi host is slow"])
   click TA "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/distributed-port-group/port-group-slow.md" "Port group is slow" _blank
   click TB "https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/object-types/esxi/esxi-slow.md" "ESXi host is slow" _blank
   class TA,TB detail
@@ -55,7 +55,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. The limits of the m
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the switch, its port groups and its hosts.
    - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
-### 2. Problem
+### 2. Metrics
 Do this phase in every case.
 
 2.1 Dropped packets of the switch (VmwareDistributedVirtualSwitch).
@@ -89,17 +89,17 @@ Do this phase in every case.
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
    - If the switch has link aggregation groups, read the counters of each group. They show if the traffic spreads over the uplinks of the group. If it does not, suspect a hash or an LACP problem: check the group settings and the physical switch. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
 
-### 3. Cause
-Do this phase in every case. Read the results of phase 2 first.
-
-3.1 Technology flows (VmwareDistributedVirtualSwitch).
+2.9 Technology flows (VmwareDistributedVirtualSwitch).
    - If one port group is much worse than the others, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
    - If one port group carries most of the throughput and the others drop packets, open the same flow for it, and set shares or a limit for it by policy.
    - If only the VMs of one host are slow, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - If the vmnic of one host drops packets or is full and the vmnics of the other hosts are not, open the same ESXi flow.
    - If several port groups or all port groups are slow, look for the cause in the switch and its uplinks.
 
-3.2 Network I/O Control (VmwareDistributedVirtualSwitch).
+### 3. Configuration
+Do this phase in every case. Read the results of section 2 first.
+
+3.1 Network I/O Control (VmwareDistributedVirtualSwitch).
    - Make sure that Network I/O Control is on and at version 3.
    - If it is off or at an older version and other traffic uses the same uplinks as the VMs, mass vMotion or storage traffic can take the bandwidth. Turn on version 3, and set shares for each traffic type.
    - Read the shares, the reservation and the limit of each traffic type and each vNIC. Version 3 allocates the bandwidth for the whole switch and controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
@@ -107,35 +107,35 @@ Do this phase in every case. Read the results of phase 2 first.
    - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the limits. If a limit is equal to it, the limit is the probable cause. Raise it, or remove it.
    - If the shares of the other traffic types leave too little for the VM traffic, the shares are the probable cause.
 
-3.3 Traffic shaping (DistributedVirtualPortgroup).
+3.2 Traffic shaping (DistributedVirtualPortgroup).
    - Read the traffic shaping settings of the port groups. On a distributed switch, traffic shaping caps the bandwidth in both directions. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
    - If the throughput stays flat at a round number, the uplinks have spare capacity and the average bandwidth is that number, raise the average, or remove the shaping.
 
-3.4 MTU (VmwareDistributedVirtualSwitch).
+3.3 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
 
-3.5 Link aggregation groups (VmwareDistributedVirtualSwitch).
+3.4 Link aggregation groups (VmwareDistributedVirtualSwitch).
    - Read the link aggregation groups and the LACP timeout. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
    - If a setting is different between the hosts of the switch, report the difference as a finding.
 
-3.6 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
+### 4. Events, logs and known bugs
+Do this phase in every case. The known come first, then the closing steps.
+
+4.1 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
    - Search the events and tasks of the switch for a configuration push, a LACP flap and the loss of an uplink.
    - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
-### 4. Closing
-Do this phase in every case.
-
-4.1 Catch-all events and tasks (VmwareDistributedVirtualSwitch).
+4.2 Catch-all events and tasks (VmwareDistributedVirtualSwitch).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a switch upgrade, a distributed port group that was created or removed.
    - Ask an expert to read the impact of each change.
    - The chance of a hit is low, because slowness rarely leaves an event.
 
-4.2 Log (VmwareDistributedVirtualSwitch).
+4.3 Log (VmwareDistributedVirtualSwitch).
    - A switch has no log of its own. Search the vCenter Server log for the configuration pushes of the switch in the slow period.
    - Search the vmkernel log of the hosts of the switch for link, LACP and driver lines in the slow period.
    - The chance of a hit is low, because slowness rarely leaves a log line.
 
-4.3 Known bug (VmwareDistributedVirtualSwitch).
+4.4 Known bug (VmwareDistributedVirtualSwitch).
    - Search the Broadcom knowledge base for known bugs of the switch version, the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
    - If no step found a cause, say that the cause is outside the switch: the physical network. If no vSphere counter shows drops and the VMs are still slow, suspect a drop in the physical switch, or a path with a smaller MTU. Ask the network team.
 
@@ -207,57 +207,57 @@ steps:
   object: HostSystem
   metric: ESXi Network Throughput and Packets
   test: {compare: the link speed of the vmnic}
-- step: '3.1'
-  phase: cause
+- step: '2.9'
+  phase: problem
   kind: handoff
   flow: vsphere/object-types/distributed-port-group/port-group-slow
   relationship: dvs-pg
   handoffs:
   - {flow: vsphere/object-types/esxi/esxi-slow, relationship: dvs-esxi}
-- step: '3.2'
+- step: '3.1'
   phase: cause
   kind: setting
   object: VmwareDistributedVirtualSwitch
   path: Network I/O Control state, version, shares, reservations and limits
   expected: On, at version 3
-- step: '3.3'
+- step: '3.2'
   phase: cause
   kind: setting
   object: DistributedVirtualPortgroup
   path: Port group policies, Traffic shaping
   expected: Disabled
-- step: '3.4'
+- step: '3.3'
   phase: cause
   kind: setting
   object: VmwareDistributedVirtualSwitch
   path: MTU of the switch
   compare: the MTU end to end
-- step: '3.5'
+- step: '3.4'
   phase: cause
   kind: setting
   object: VmwareDistributedVirtualSwitch
   path: LAG configuration and LACP timeout
   compare: the other hosts of the switch
-- step: '3.6'
+- step: '4.1'
   phase: cause
   kind: event
   object: VmwareDistributedVirtualSwitch
   window: the slow window
   search: configuration push, LACP flap, uplink loss
-- step: '4.1'
+- step: '4.2'
   phase: closing
   kind: event
   object: VmwareDistributedVirtualSwitch
   window: the slow window
   search: a change after a vCenter or ESXi update, a switch upgrade, a distributed port group created or removed
-- step: '4.2'
+- step: '4.3'
   phase: closing
   kind: log
   file: the vCenter Server log (vpxd) for the switch and the vmkernel log of its hosts
   object: VmwareDistributedVirtualSwitch
   keywords: distributed switch name, link, LACP and driver lines, in the window
   unlikely: true
-- step: '4.3'
+- step: '4.4'
   phase: closing
   kind: known-bug
   terms: switch version, vmnic driver, firmware, ESXi build

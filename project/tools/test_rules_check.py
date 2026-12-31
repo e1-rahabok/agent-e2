@@ -33,9 +33,10 @@ class SiblingStepTest(unittest.TestCase):  # T-E2-103a
     def test_own_phase_passes(self):
         self.assertEqual(self.check([('1.1', 'Ready.'), ('2.1', self.ASK)], [('1', 'Problem', ''), ('2', 'Am I alone?', '')]), [])
 
-    def test_first_cause_step_of_level_2_passes(self):
+    def test_first_scope_step_of_level_2_passes(self):
         level_2 = 'vsphere/object-types/vm/vm-slow'
-        self.assertEqual(self.check([('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')], flow=level_2), [])
+        scope = [('1', 'Metrics', ''), ('2', 'Scope', '')]
+        self.assertEqual(self.check([('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')], scope, flow=level_2), [])
 
     def test_guest_os_flow_names_its_object_in_two_words_and_opens_the_folder_flow(self):
         folder = 'vsphere/object-types/vm-folder/vm-folder-slow'
@@ -56,12 +57,14 @@ class SiblingStepTest(unittest.TestCase):  # T-E2-103a
         phases = [('1', 'Problem', ''), ('2', 'Am I alone?', ''), ('3', 'Cause', '')]
         self.assertEqual(rules_check.sibling_step_problems(self.VM, steps, phases, self.FLOWS, False), [])
 
-    def test_level_2_flow_needs_the_first_cause_step(self):
+    def test_level_2_flow_needs_the_first_scope_step(self):
         level_2 = 'vsphere/object-types/vm/vm-slow'
         first = [('1.1', 'Alerts.'), ('2.1', self.ASK), ('2.2', 'Limit.')]
-        self.assertEqual(rules_check.sibling_step_problems(level_2, first, self.PHASES, self.FLOWS, False), [])
+        scope = [('1', 'Metrics', ''), ('2', 'Scope', '')]
+        self.assertEqual(rules_check.sibling_step_problems(level_2, first, scope, self.FLOWS, False), [])
+        self.assertTrue(rules_check.sibling_step_problems(level_2, first, self.PHASES, self.FLOWS, False))  # the section is named Cause
         follow_up = [('1.1', 'Ready.'), ('1.1.1', self.ASK)]
-        self.assertTrue(rules_check.sibling_step_problems(level_2, follow_up, self.PHASES, self.FLOWS, False))
+        self.assertTrue(rules_check.sibling_step_problems(level_2, follow_up, scope, self.FLOWS, False))
 
     def test_follow_up_list(self):
         got = rules_check.sibling_list_problems({'a', 'b'}, [], [], lambda i: True, ['a', 'gone', 'b'], lambda i: i == 'b')

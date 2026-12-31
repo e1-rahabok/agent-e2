@@ -56,7 +56,7 @@ How the levels connect (R-E2-061, R-E2-062):
 - Windows slow and Linux slow are Level 2 flows. A Level 2 flow can open them as a side step.
 - VM slow has the VM Performance (%) step and four technology steps (CPU, Memory, Storage, Network slow), and the VM metrics sit in the first steps of the four Level 3 flows.
 - The ESXi host, cluster and resource pool flows each open the slow flow of each of their technologies. The ESXi host and the cluster have four (CPU, Memory, Storage, Network); a resource pool has two (CPU, Memory), because it divides nothing else. The 14 technology flows are written from one source note, [technology-slow-flows.md](../sources/technology-slow-flows.md) (R-E2-063).
-- The datastore, port group, distributed switch and VM folder have no technology of their own, so their Level 2 flows keep their metrics.
+- The datastore, port group, distributed switch and VM folder have no technology of their own, so their Level 2 flows keep their metrics. The datastore, port group and distributed switch each end their Metrics section with one step that opens the flows of the other objects and technologies that the metrics point to.
 
 ## The rules
 
@@ -65,7 +65,7 @@ How the levels connect (R-E2-061, R-E2-062):
 3. Seven sections in one order (R-E2-105, R-E2-059). The names are the same in every flow. A flow omits a section that has no step for its object and numbers on with no gap. Every section runs in every case.
    - **Alerts.** One step, which reads the active alerts (a vCenter alarm or a VCF Operations alert). An alert is event based and the platform has already analyzed it, so it is an easy way to check the past. An alert does not end the flow and does not choose which metric to read, so no arrow leaves it. Phase `entry`.
    - **Guest OS.** VM only: the hand-off to the Windows and the Linux flow (R-E2-066). Phase `entry`.
-   - **Performance (%).** The score of the object (VM, ESXi host, cluster), or the score of each member (VM folder). A resource pool has no score, so its flow has no such section. Phase `problem`.
+   - **Performance (%).** The score of the object (VM, ESXi host, cluster), or the score of each member (VM folder). A resource pool, a datastore, a port group and a distributed switch have no score, so their flows have no such section. Phase `problem`.
    - **Metrics.** One step for each metric, never an event, and one step for each technology flow, including the technology flows of a datastore, a port group and a distributed switch. The steps are independent, and an AI runs them, so they run in parallel and may be many. The VM folder has no Metrics section: the sub-metric of a member is the follow-up of its Performance (%) step, and it keeps its number under that step. Phase `problem`.
    - **Scope.** The step "Am I alone?" and what the affected children share, rule 8. Every object except VM and the distributed switch. Phase `cause`.
    - **Configuration.** Settings and properties, one for each step. Every object except the VM folder. Phase `cause`.
@@ -89,7 +89,7 @@ What VM slow adds (R-E2-066): its 15 steps stand in six sections, the seven of r
 - Section 5, Configuration (5.1 to 5.4): VMware Tools, the virtual hardware version, Fault Tolerance (R-E2-071) and, for a Windows VM, virtualization-based security (R-E2-070). Phase `cause`. The EVC mode is a check of Cluster is slow (R-E2-071).
 - Section 6, Events, logs and known bugs (6.1 to 6.3): the known events and tasks (phase `cause`), the known bugs with their follow-up the known logs, then one step for the unknown (kind `unknown`). Known first, because each known step has a documented remediation. Phase `closing` from 6.2.
 - A Level 3 flow of the VM returns to step 5.1.
-- Every other Level 2 flow uses the same section names (rule 3, R-E2-105), so VM slow reads 1 to 6 and ESXi host reads 1 Alerts, 2 Performance (%), 3 Metrics, 4 Scope, 5 Configuration, 6 Events, logs and known bugs. Cluster slow reads the same as ESXi host, and Resource pool slow reads 1 Alerts, 2 Metrics, 3 Scope, 4 Configuration, 5 Events, logs and known bugs.
+- Every other Level 2 flow uses the same section names (rule 3, R-E2-105), so VM slow reads 1 to 6 and ESXi host reads 1 Alerts, 2 Performance (%), 3 Metrics, 4 Scope, 5 Configuration, 6 Events, logs and known bugs. Cluster slow reads the same as ESXi host, and Resource pool slow reads 1 Alerts, 2 Metrics, 3 Scope, 4 Configuration, 5 Events, logs and known bugs. Datastore slow and Port group slow read the same as Resource pool slow. Distributed switch slow reads 1 Alerts, 2 Metrics, 3 Configuration, 4 Events, logs and known bugs. VM folder slow reads 1 Alerts, 2 Performance (%), 3 Scope, 4 Events, logs and known bugs.
 
 ## The performance health check of an object
 
