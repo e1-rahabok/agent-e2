@@ -75,6 +75,8 @@ Features and content pushed out of release 1.0, for the author to work on (Q-E2-
 | The test website | Not started; its design is in git history ([design-kb-test-site.md at commit ebbc7dc](https://github.com/e1-rahabok/agent-e2/blob/ebbc7dc0be3268abc0f4939fe1ea40e400ac9bbb/project/archive/design-kb-test-site.md)) |
 
 ## Open work
+### Sections of the Level 2 flows
+- Specified in R-E2-105 (and R-E2-066 for VM slow): the eight flows get the same section names in one order. Waits for agent-e2 pull request 824, which moves vm-slow. Batches, each with its own pull request, separate QA and a before and after retrieval check: 1 the rules check, the templates and VM slow; 2 ESXi host, cluster, resource pool; 3 datastore, port group, distributed switch, VM folder. Open: the model answer check of each batch is a paid step, estimated under US$3 a batch and not measured; the author's go is needed only if a batch would pass US$10. Then follow-up pull requests in private-cloud-manager for the cited step numbers.
 ### Memory troubleshooting flows
 - Review of the memory flows of every object by [flow-review.md](knowledge-rules/flow-review.md): written, one file for each flow in [review-memory-flows](review-memory-flows/README.md). The proposed changes are applied to the flows, decision trees and knowledge files, checked and merged. Retrieval check: 255 of 291 questions complete before and after with options, since the reading plan gives only the named glossary entries, 96% reading set recall and no main file missing. Open: the field value for guest page-in is Q-E2-277.
 ### CPU troubleshooting flows
