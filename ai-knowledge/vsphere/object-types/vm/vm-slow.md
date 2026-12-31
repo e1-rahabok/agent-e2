@@ -117,13 +117,14 @@ Do this phase in every case.
    - esxtop keeps no history. For a past slow period, run `sched-stats -t numa-clients` on the host and compare currLocal% (now) with cummLocal% (since power-on).
    - If NHN shows one home node and N%L stays at 100%, NUMA is not the cause.
    - If N%L is below 100%, take two samples. If N%L, NRMEM and NHN are the same at both, the placement is steady: the memory of the VM is larger than the node, or a setting holds the VM there.
-   - If N%L or NHN changes between the samples, or NMIG shows a move, → step 5.3.1.
+   - If N%L or NHN changes between the samples, or NMIG is above 0, → step 5.3.1.
    - If NHN shows more than one home node, → step 5.3.2, also when N%L is at 100%.
+   - If N%L is 0% or very low since the power-on and NMIG stays at 0, look for preallocated memory: PCI passthrough, vGPU, Fault Tolerance or Latency Sensitivity High. ESXi can pin that memory on another node at power-on. Set `numa.nodeAffinity` to the node of the vCPUs, with the VM powered off. See [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section Scheduler mechanics.
    - Read the settings that change the placement: `numa.vcpu.maxPerMachineNode`, `numa.nodeAffinity` and Scheduling Affinity. See [`vsphere/technology/cpu/configuration/numa-settings`](../../technology/cpu/configuration/numa-settings.md) and [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
    - To end steady remote memory, size the vCPUs and the memory within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off.
 
 5.3.1 NUMA migration (VirtualMachine).
-   - Do this step only when NUMA shows that N%L or NHN changes, or that NMIG shows a move.
+   - Do this step only when NUMA shows that N%L or NHN changes, or that NMIG is above 0.
    - Run `sched-stats -t numa-migration` on the host twice, 60 seconds apart, and compare the counters of the VM. See [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section Migration counters.
    - A few moves after a power-on, a vMotion or a large change of load are normal. The placement settles within minutes. No document gives a limit.
    - If the moves continue through the slow period and N%L does not recover, NUMA migration is a possible cause. ESXi copies the memory page by page after each move, and the VM reads remote memory until the copy ends.
@@ -365,7 +366,7 @@ source:
 corrections:
 - 'Step 5.4, memory tiering: the vSphere 9.1 documentation (Memory Tiering over NVMe, Virtual Machine Profiles, p. 1846) says a VBS VM can opt in to memory tiering with sched.mem.enableNestedTiering = TRUE. Performance Best Practices for vSphere 9.1 (p. 56) says vSphere 9.1 does not support VBS with memory tiering. The knowledge base follows the stricter statement: unsupported.'
 review_notes:
-- "Steps 5.3 and 5.3.1: the columns of sched-stats -t numa-clients and numa-migration were read as search summaries of Broadcom KB 326198 and KB 439993; the review notes of vsphere/technology/cpu/concepts/numa hold the check."
+- "Steps 5.3 and 5.3.1: no document found defines all the columns of sched-stats -t numa-migration, and the release that fixes preallocated remote memory is not confirmed; the review notes of vsphere/technology/cpu/concepts/numa hold the check."
 - "Step 6.1: no source shows the line `Checkpoint_Unstun` for a disk extension; Broadcom KB 452032 and KB 432796 show it for snapshots and a hot add, read as search summaries. Check it on a disk extension in the lab, and open https://knowledge.broadcom.com/external/article/452032"
 - "Step 6.1: the stun limit of a disk extension is the limit of the vMotion stun time; no vendor document gives one (Q-E2-274)"
 status: draft

@@ -51,7 +51,7 @@ vNUMA behavior across Hardware Version 20+ and vSphere 9.x requires verifying bo
 
 ### 4.1 `esxtop` Memory & NUMA Counters
 * **`NHN`:** Current NUMA home node(s) for the VM [E7].
-* **`NMIG`:** NUMA node migrations for the VM/client (verify interval vs. cumulative semantics in your `esxtop` / batch export mode).
+* **`NMIG`:** NUMA node migrations for the VM/client between two samples [E10].
 * **`NLMEM` / `NRMEM`:** Local vs. remote NUMA node memory residency. It says where the memory is, not how often it is read.
 * **`N%L`:** Local memory ratio, calculated as $\text{NLMEM} / (\text{NLMEM} + \text{NRMEM})$.
 * **`OVHD`:** VMkernel overhead memory supporting the VM.
@@ -63,7 +63,7 @@ vNUMA behavior across Hardware Version 20+ and vSphere 9.x requires verifying bo
 ### 4.3 `sched-stats` NUMA Subsystems
 Use `sched-stats` to separate client placement from migration churn:
 * `sched-stats -t numa-clients`: Per-VM `groupID`, `clientID`, `homeNode`, `affinity`, `nWorlds`, `localMem`, `remoteMem`, `currLocal%`, and `cummLocal%` (locality since power-on) [E8].
-* `sched-stats -t numa-migration`: Migration breakdown counters (`balanceMig`, `loadMig`, `localityMig`, `pageMigRate` and others) sampled over intervals [E8]. `localityMig` that rises every few seconds points to action affinity, which is off by default from 9.1 [E9].
+* `sched-stats -t numa-migration`: Migration breakdown counters (`balanceMig`, `loadMig`, `localityMig`, `pageMigRate` and others) sampled over intervals. VMware describes balance and locality migration [E11]; no document found defines the other columns. `localityMig` that rises every few seconds points to action affinity, which is off by default from 9.1 [E9].
 * `sched-stats -t numa-pnode`, `numa-cnode`, `numa-global`: Host-wide node splits and cumulative locality/migration views.
 
 ---
@@ -86,5 +86,7 @@ Use `sched-stats` to separate client placement from migration churn:
 - E5: Read. vSphere 9.1 documentation, Dynamic Load Balancing and Page Migration, p. 1938. Same PDF as E1.
 - E6: Read. Performance Best Practices for VMware vSphere 9.1 (revision 20260624), Virtual NUMA, p. 57. Same PDF as E3.
 - E7: Read. vSphere 9.1 documentation, esxtop Memory Panel, p. 2157. Same PDF as E1.
-- E8: Search summary. Broadcom KB 326198, output of sched-stats -t numa-clients and numa-migration. https://knowledge.broadcom.com/external/article/326198
+- E8: Search summary. Broadcom KB 326198, Virtual Machines with preallocated memory might be placed NUMA remote at random power-ons. It names both sched-stats commands and the locality since power-on, and does not define the migration columns. https://knowledge.broadcom.com/external/article/326198
 - E9: Search summary. Broadcom KB 439993, excessive NUMA migrations on ESXi 8.0.3. https://knowledge.broadcom.com/external/article/439993
+- E10: Read. The esxtop man page, NMIG ("Number of NUMA migrations between two snapshots"), as quoted by Frank Denneman, Sizing VMs and NUMA nodes. https://frankdenneman.ai/2010-02-03-sizing-vms-and-numa-nodes/
+- E11: Search summary. VMware vSphere Blog, balance migration and locality migration. https://blogs.vmware.com/vsphere/?p=3261

@@ -31,7 +31,7 @@
 - Wide VMs are split into NUMA clients, each managed as a normal single-node client. ESXi measures inter-node latency at boot and places a wide VM's clients on nodes close to each other.
 - Every 2 seconds (default) the rebalancer checks node loads. It can move a VM to a less loaded node, preferring a VM that already has memory there, or swap VMs between nodes to improve locality.
 - After a move, ESXi migrates the VM's memory to the new home node page by page (4 KB), at a controlled rate. Memory is not moved if the VM stays only briefly.
-- Until migration completes, the VM runs with remote memory: esxtop N%L (current percentage of the VM's memory that is local) below 100%, NRMEM (current remote memory) above 0, NHN the current home node (vSphere 9.1 documentation, esxtop memory panel, p. 2157). NMIG shows the moves. See [`vsphere/tools/esxtop/memory`](../../../tools/esxtop/memory.md).
+- Until migration completes, the VM runs with remote memory: esxtop N%L (current percentage of the VM's memory that is local) below 100%, NRMEM (current remote memory) above 0, NHN the current home node (vSphere 9.1 documentation, esxtop memory panel, p. 2157). NMIG is the number of moves between two samples. See [`vsphere/tools/esxtop/memory`](../../../tools/esxtop/memory.md).
 - N%L measures where the memory is, not how often the vCPUs use it. 90% local can still hurt when the busy pages are in the other 10%. For a wide VM, memory on any of its home nodes counts as local, so N%L at 100% does not prove that each vCPU reads its own node.
 - A wide VM with no vNUMA layout: ESXi interleaves its memory over all its home nodes (`numa.mem.interleave`, default True), so each vCPU reads other nodes all the time.
 - After a large workload change (many VMs started) placement settles within seconds to minutes.
@@ -39,6 +39,7 @@
 - A VM with manual CPU affinity or memory affinity is no longer managed by the NUMA scheduler: no rebalancing, no memory migration. NUMA node affinity (numa.nodeAffinity) keeps NUMA management but limits the nodes.
 - Memory affinity without CPU affinity breaks automatic rebalancing.
 - Action affinity: the scheduler places NUMA clients that communicate often on one node. That usually helps, but can overload some nodes while others idle, so VMs on the busy nodes show higher Ready and some VMs move back and forth. Setting the host advanced option /Numa/LocalityWeightActionAffinity to 0 turns it off; vMotion or power-cycle the VMs so placement is redone (Broadcom KB 314059, ESXi 7.x and 8.x). From vSphere 9.1 it is off by default (Broadcom KB 439993).
+- Preallocated memory can stay remote with no move. ESXi can pin the memory of a VM at power-on before it chooses the home node. N%L is then 0% or very low from the power-on, and the migration counters stay at or near 0. It affects a VM with PCI passthrough (DirectPath I/O, SR-IOV), vGPU, Fault Tolerance or Latency Sensitivity High (Broadcom KB 326198). `numa.nodeAffinity` is the workaround. It needs a power-off.
 - Action affinity can also cause a move every few seconds: ESXi 8.0.3 keeps pulling the vCPUs of a VM towards the worlds that poll a physical NIC (Broadcom KB 439993). The sign is localityMig that rises in step, with low CPU use in the guest.
 
 ## Migration counters
@@ -52,9 +53,9 @@
 
 | Counter | Reason for the move |
 |---|---|
-| balanceMig, loadMig | the CPU load of the nodes: ESXi moves the VM to a node with less load |
-| localityMig | locality: ESXi moves the VM to the node of its memory, or of the world that it talks to |
-| pageMigRate | no move: the rate at which ESXi copies memory pages to the home node |
+| balanceMig, loadMig | the CPU load of the nodes |
+| localityMig | the memory of the VM, or a world that it talks to |
+| pageMigRate | no move: the copy of memory pages to the home node |
 
 - balanceMig and localityMig that rise at about the same pace: the load pushes the VM away and its memory pulls the VM back. The VM moves to and fro, and its memory is never all local.
 - `sched-stats -t numa-pnode` shows the load and the free memory of each node. `sched-stats -t numa-global` shows the totals of the host.
@@ -114,13 +115,13 @@ related:
 - vsphere/technology/cpu/concepts/idle-and-unused-vcpus
 - vsphere/technology/cpu/concepts/cpu-topology
 source:
-  document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); Broadcom KB 314059; Broadcom KB 439993
+  document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); Broadcom KB 314059; Broadcom KB 326198; Broadcom KB 439993; VMware vSphere Blog, balance and locality migration (https://blogs.vmware.com/vsphere/?p=3261)
   path: 'ESX CPU Considerations > Non-Uniform Memory Access (NUMA) (pp. 29-30); Hardware BIOS Settings > General BIOS Settings (p. 21). vSphere 9.1, vSphere Resource Management > Using NUMA Systems with ESX: How ESX NUMA Scheduling Works, Home Nodes and Initial Placement, Dynamic Load Balancing and Page Migration, Transparent Page Sharing Optimized for NUMA, Specifying NUMA Controls (pp. 1936-1942); Virtual Topology in ESX (pp. 1939-1940), hardware version 20 or later; by default a VM with CPU hotplug enforces a single NUMA node; vSphere Monitoring and Performance > resxtop and esxtop > Memory Panel, NHN, NRMEM, N%L (p. 2157). KB 314059 (NUMA nodes are heavily load imbalanced causing high contention for some virtual machines). Advanced Virtual NUMA Attributes (pp. 1945-1946): numa.vcpu.maxPerMachineNode, numa.mem.interleave. project/sources/NUMA-observability.md > 3. Migration Mechanics; project/sources/NUMA-observability.md > 4. Observability Counters'
 corrections: []
 review_notes:
-- 'To check: Section ''Scheduler mechanics'': action affinity off by default from vSphere 9.1, read only as a search summary of Broadcom KB 439993 (https://knowledge.broadcom.com/external/article/439993).'
-- 'To check: Section ''Migration counters'': the columns of sched-stats -t numa-clients and numa-migration, and the reason behind balanceMig, loadMig and localityMig; read only as search summaries of Broadcom KB 326198 (https://knowledge.broadcom.com/external/article/326198) and KB 439993. No document defines loadMig or the unit of pageMigRate. A live reading on a 9.1 host.'
-- 'To check: Section ''Scheduler mechanics'': the esxtop field NMIG (count of NUMA migrations); not in the vSphere 9.1 documentation esxtop memory panel (p. 2157).'
+- 'To check: Section ''Scheduler mechanics'': action affinity off by default from vSphere 9.1. Only the Japanese translation says it (https://knowledge.broadcom.com/external/article/456518, a translation of Broadcom KB 439993, https://knowledge.broadcom.com/external/article/439993), read as a search summary.'
+- 'To check: Section ''Migration counters'': the reason behind each counter of sched-stats -t numa-migration. Broadcom KB 326198 (https://knowledge.broadcom.com/external/article/326198) shows the command and does not define the columns. The VMware vSphere Blog (https://blogs.vmware.com/vsphere/?p=3261) describes balance migration and locality migration, and KB 439993 reads localityMig; all three read only as search summaries. No document found defines loadMig or pageMigRate: their reasons here follow from their names. A live reading on a 9.1 host.'
+- 'To check: Section ''Scheduler mechanics'', preallocated memory: which ESXi release fixes it. ESXi 6.5 Update 3 is named, but the page of Broadcom KB 326198 did not load and its search summary shows no fixed release. A power-on test of a passthrough VM on a 9.1 host.'
 - 'To check: Section ''VM categories'': a VM whose vCPUs fit one node but whose memory exceeds it stays one NUMA client with steady remote memory; vSphere 9.1 Home Nodes and Initial Placement (p. 1938) says only that new memory comes from the home node. Needs a lab test on a 9.1 host (esxtop N%L, NRMEM).'
 status: draft
 ```
