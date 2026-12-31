@@ -147,14 +147,9 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - An IO-heavy VM with low VM CPU Run can use up its shares and have VM CPU Ready. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 - If the VM is in a resource pool, compare the shares of the pool with its sibling pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its shares check.
 
-3.3 VM size and NUMA (VirtualMachine).
+3.3 VM size (VirtualMachine).
 
-- Two checks. Width (wait): a VM larger than one L3 domain with Ready, Co-stop or Overlap, also on a free host. Distance (speed): remote memory from step 1.1, any VM size. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section L3 domain, and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
-- Count threads: compare the vCPU count with the physical threads of one domain of the host, and with the physical threads of one NUMA node. Compare the memory of the VM with the memory of that node. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section VM categories, and [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md).
-- Above the vCPU threads of one node or its memory, the VM is wide or reads remote memory. Above one L3 domain and inside one node, it only shares less cache. Use fewer vCPUs, or a size within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md), or rebuild the layout for the host.
-- Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
 - If size does not explain Co-stop, do step 3.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
-- Fewer vCPUs need a power-off.
 
 3.4 CPU affinity (VirtualMachine).
 
