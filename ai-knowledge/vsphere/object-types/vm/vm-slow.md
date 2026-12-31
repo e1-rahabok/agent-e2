@@ -107,15 +107,17 @@ Do this phase in every case.
 5.2 Virtual hardware version (VirtualMachine).
    - Read the virtual hardware version of the VM. Compare it with the ESXi version and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md).
 
-5.3 Fault Tolerance (VirtualMachine).
-   - Read the Fault Tolerance state of the VM. If Fault Tolerance is off, it is not the cause.
-   - If Fault Tolerance is on, find the host and the datastore of the Secondary VM. Read them for the slow period: the CPU of the host, the Fault Tolerance logging network, and the latency of the datastore. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Fault Tolerance.
-   - If the host, the logging network or the datastore of the Secondary VM is short of capacity, that shortage slows the Primary VM.
-   - The sign of this cause is a slow Primary VM on a host with idle CPU time.
-   - If the host, the logging network and the datastore of the Secondary VM all have spare capacity, the Secondary VM does not slow the Primary VM.
-   - If the users complain about network response, compare the packet latency with the time before Fault Tolerance was on.
-   - Search the slow period for a start of Fault Tolerance, a power-on or a failover of the VM.
-   - If the Secondary VM is the cause, remove the shortage. For the CPU or the logging network, move the Secondary VM to a host with less load. For the CPU, a CPU reservation on the Primary VM also helps, because it applies to both VMs. For the datastore, turn Fault Tolerance off and on, and place the Secondary VM on another datastore.
+5.3 NUMA
+- See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section L3 domain, and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
+- Count threads: compare the vCPU count with the physical threads of one domain of the host, and with the physical threads of one NUMA node. Compare the memory of the VM with the memory of that node. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section VM categories, and [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md).
+- A VM is considered wide, and reads remote memory if its vCPU is higher than number of threads of ESXi CPU NUMA node.
+- Use fewer vCPUs, or a size within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md), or rebuild the layout for the host.
+- Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
+
+- For remote memory, read NMIG, the count of NUMA moves, beside N%L and NRMEM. Take two samples to tell a steady placement from a migration.
+- For a wide VM, read the layout that the guest sees, also when N%L is at 100%. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA, unless `numa.allowHotadd` is TRUE on virtual hardware 20 or later. A vMotion does not change the layout. A layout that was built for larger nodes stays until the next power cycle.
+- N%L (NLMEM vs. NRMEM): Ratio of local vs. remote NUMA memory. Sustained drops mean reads/writes cross IMC/fabric/IOD boundaries.
+- NMIG and sched-stats -t numa-migration (pageMigRate, balanceMig, loadMig): Frequent home-node flips or 4 KB page-copy churn causing bandwidth contention and TLB shootdowns.
 
 5.4 Virtualization-based security (VirtualMachine).
    - Do this step only when the Guest OS is Windows. Do it also when the other steps found a cause.
@@ -132,6 +134,16 @@ Do this phase in every case.
    - To prove the cause, measure the transaction that the users call slow on a test copy of the VM, with VBS on and then with VBS off. Broadcom gives no figure for the slowdown, so do not quote one.
    - Ask the security team before VBS is turned off.
    - To turn VBS off, do the Windows side first: turn off the VBS options in Windows, and restart Windows. Then power off the VM, and clear the Virtualization Based Security setting in vSphere.
+
+5.5 Fault Tolerance (VirtualMachine).
+   - Read the Fault Tolerance state of the VM. If Fault Tolerance is off, it is not the cause.
+   - If Fault Tolerance is on, find the host and the datastore of the Secondary VM. Read them for the slow period: the CPU of the host, the Fault Tolerance logging network, and the latency of the datastore. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Fault Tolerance.
+   - If the host, the logging network or the datastore of the Secondary VM is short of capacity, that shortage slows the Primary VM.
+   - The sign of this cause is a slow Primary VM on a host with idle CPU time.
+   - If the host, the logging network and the datastore of the Secondary VM all have spare capacity, the Secondary VM does not slow the Primary VM.
+   - If the users complain about network response, compare the packet latency with the time before Fault Tolerance was on.
+   - Search the slow period for a start of Fault Tolerance, a power-on or a failover of the VM.
+   - If the Secondary VM is the cause, remove the shortage. For the CPU or the logging network, move the Secondary VM to a host with less load. For the CPU, a CPU reservation on the Primary VM also helps, because it applies to both VMs. For the datastore, turn Fault Tolerance off and on, and place the Secondary VM on another datastore.
 
 ### 6. Events, logs and known bugs
 Do this phase in every case. The known come first, because each known step has a documented remediation. The unknown is last.
