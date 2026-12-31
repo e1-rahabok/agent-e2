@@ -13,7 +13,7 @@
 - vSphere 9.1, virtual hardware version 20 and later: set a manual layout in Edit Settings > Virtual Hardware > CPU, menu vNUMA Topology. The Advanced Parameters tab still accepts any attribute and does not validate it, so an accepted `numa.*` key is not proof that ESXi honors it. Use only the documented ones, such as `numa.allowHotadd` (see CPU Hot Add). A VM carries `numa.autosize.cookie` and `numa.autosize.vcpu.maxPerVirtualNode` by default; ESXi writes them.
 
 ## Topology initialization
-- The vNUMA topology is built at power-on from the NUMA topology of the host the VM starts on, and from the VM's vCPU count and memory.
+- The vNUMA topology is built at power-on from the NUMA topology of the host the VM starts on, and from the VM's vCPU count. The memory of the VM plays no part (vSphere 9.1 documentation, p. 1939): a VM with few vCPUs and more memory than one node gets one virtual node, and a part of its memory is remote.
 - vSphere 9.1, virtual hardware version 20 and later: ESXi rebuilds the topology at every power cycle, so it matches the host the VM powers on. A change of the vCPU count also rebuilds it.
 - Older behaviour: the topology was calculated at the first power-on and then kept (`numa.autosize.once` TRUE). That avoided a guest topology change at reboot, but a VM later moved to a host with a different NUMA layout kept a layout that no longer fit.
 - To keep the old behaviour in 9.1 (the same topology across reboots, so the guest OS sees no change): the vCenter cluster advanced setting `VPXD_PersistVnuma` = True (Cluster > Configure > Advanced Settings), not a per-VM VMX option.

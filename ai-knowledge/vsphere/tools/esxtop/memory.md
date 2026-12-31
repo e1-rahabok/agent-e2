@@ -39,11 +39,16 @@
 | Counter | Meaning |
 |---|---|
 | NHN | NUMA home node(s) of the vCPUs. One number (0, or 1) is one home node: the VM is one NUMA client, not split. A list of nodes (such as 0,1) means the vCPUs are split across nodes: a wide VM. With CPU Hot Add, NUMA is off: multiple home nodes, memory interleaved. The exception is `numa.allowHotadd` set to TRUE on virtual hardware 20 or later, which keeps the virtual NUMA layout. |
-| NMIG | NUMA migrations, cumulative until power cycle. Costly: pages are remapped and local memory restarts at 0%. |
+| NMIG | Moves to another home node between two samples. |
 | NRMEM (MB) | Remote memory. Ideally 0 or tiny. A VM whose memory is larger than one node's RAM always has remote memory, even with one home node. |
-| N%L | Local memory %. Below 100% is not ideal. Read two samples: the same NRMEM and N%L at both is steady placement (memory larger than the node), not a migration in progress; a migration shows N%L climbing. |
+| NLMEM (MB) | Local memory: on the home nodes of the VM. |
+| N%L | Local memory %: NLMEM / (NLMEM + NRMEM). |
 | GST_NDx (MB) | Guest memory on node x. |
 | OVD_NDx (MB) | VMM overhead memory on node x. |
+
+- NMIG above 0 shows a move in the last interval. It counts the moves for balance and for locality. A move is costly: ESXi copies pages, and local memory can restart near 0%. For the reason, see [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section Migration counters.
+- N%L says where the memory is, not how often it is read. Below 100% is not ideal. A wide VM counts all its home nodes as local.
+- Read N%L and NRMEM in two samples. The same values show steady placement, such as memory larger than the node. N%L that climbs shows a migration in progress.
 
 ## Consumption
 | Counter | Meaning |
@@ -76,7 +81,7 @@
 
 ## Misconceptions
 - "ZIP/s means VMs wait" → UNZIP/s does.
-- "NMIG is current" → cumulative since power-on.
+- "NMIG at 0 means the VM never moved" → NMIG covers one interval only. Read it while the VM is slow.
 
 ## Metadata
 ```yaml
@@ -110,8 +115,8 @@ images:
     topic: 'esxtop memory'
     image_type: screenshot
 source:
-  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number)
-  path: Provider Objects > esxtop > Memory; vSphere Monitoring and Performance > esxtop Memory Panel (pp. 2155-2157)
+  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); esxtop man page, NMIG, as quoted in https://frankdenneman.ai/2010-02-03-sizing-vms-and-numa-nodes/
+  path: Provider Objects > esxtop > Memory; vSphere Monitoring and Performance > esxtop Memory Panel (pp. 2155-2157); project/sources/NUMA-observability.md > 4. Observability Counters
 corrections:
 - 'Section ''Summary lines (host)'': the vSphere 9.1 documentation, esxtop Memory Panel (p. 2156), lists four memory states (high, soft, hard, low). ESXi has a fifth, clear, between high and soft: vsphere/technology/memory/concepts/host-memory-states.'
 review_notes:

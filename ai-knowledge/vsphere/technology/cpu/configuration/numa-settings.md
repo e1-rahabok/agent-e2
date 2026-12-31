@@ -3,12 +3,20 @@
 ## Controls
 | Control | Scope | Effect |
 |---|---|---|
-| `numa.vcpu.maxPerMachineNode` | VM | Limits vCPUs placed per NUMA node. Splits a VM that would fit in one node across nodes. |
-| `numa.vcpu.preferHT` | VM | On hyper-threaded systems, a VM with vCPUs > cores per node and < logical processors per node uses logical processors with local memory, instead of full cores with remote memory. |
-| `numa.nodeAffinity` | VM | Manual NUMA placement. Overrides the default behaviour. |
+| `numa.vcpu.maxPerMachineNode` | VM | Limits the vCPUs per NUMA node. |
+| `numa.vcpu.preferHT` | VM | Places vCPUs on threads of one node before a second node. |
+| `numa.nodeAffinity` | VM | Takes CPU and memory only from the listed nodes. |
+| `sched.nodeX.affinity` | VM | The same for one virtual node, with number X. |
+| `Numa.LocalityWeightActionAffinity` | Host | How strongly ESXi places communicating VMs on one node. |
 
+- `numa.vcpu.maxPerMachineNode` default: the cores per node of the host, not the threads. A lower value splits a VM that fits in one node.
+- `numa.vcpu.preferHT` acts on a VM with more vCPUs than the cores of a node and fewer than its logical processors. The VM uses logical processors with local memory, instead of full cores with remote memory.
+- `numa.nodeAffinity` overrides the default placement. The VM stays under NUMA management. It is also the workaround for preallocated memory that lands on another node at power-on (Broadcom KB 326198): see [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section Scheduler mechanics.
+- `Numa.LocalityWeightActionAffinity` at 0 turns action affinity off. On ESXi 7.x and 8.x, set it to 0 when some nodes are full while others idle, or when localityMig rises every few seconds. On ESXi 9.1 it is off by default.
 - `numa.vcpu.maxPerMachineNode` use case: some memory-bandwidth-bottlenecked workloads gain aggregate memory bandwidth when a VM is split across NUMA nodes.
 - `numa.vcpu.maxPerMachineNode` impacts vNUMA. Consider vNUMA when setting it. Performance Best Practices for vSphere 9.1 writes the short name maxPerMachineNode; the vSphere 9.1 documentation lists the full option name (Virtual NUMA Controls, p. 1945).
+- `Numa.LocalityWeightActionAffinity` needs no restart of the host. The placement changes after a vMotion or a power cycle of the VMs. The cost is less shared cache between VMs that communicate. For one VM, Broadcom KB 439993 names the VM option `numa.LocalityWeightActionAffinity = "0"`.
+- After a change of a NUMA setting, read N%L and `sched-stats -t numa-clients` again: currLocal% rises and stays when the change worked ([`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section Migration counters).
 
 ## Sizing guidance
 - Size a VM to stay within one physical NUMA node; a VM larger than one node splits evenly across as few nodes as possible. The rules, with memory per node and the vendor example: [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md), section Sizing.
@@ -82,10 +90,11 @@ related:
 - vsphere/technology/cpu/concepts/virtual-numa
 - vsphere/object-types/esxi/configuration/bios-settings
 source:
-  document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); Tuning Guide for AMD EPYC 9005 Processors on vSphere (AMD PID 58474, v1.0, October 2024); Broadcom KB 432801, Guidance for AMD EPYC BIOS and NUMA Configuration on VMware ESXi
-  path: 'vSphere 9.1, vSphere Resource Management > Using NUMA Systems with ESX > Specifying NUMA Controls, Virtual NUMA Controls (pp. 1940-1945). Performance Best Practices: ESX CPU Considerations > Non-Uniform Memory Access (NUMA) (pp. 29-31; AMD EPYC Processor NUMA Settings, pp. 30-31); Hardware BIOS Settings > General BIOS Settings (p. 21); Guest Operating System CPU Considerations > Virtual NUMA (vNUMA) (p. 57). AMD 58474: 3.3.2.3 NUMA Configuration (pp. 6-7); Chapter 4 (p. 9)'
+  document: Performance Best Practices for VMware vSphere 9.1 (revision 20260624); VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number); Tuning Guide for AMD EPYC 9005 Processors on vSphere (AMD PID 58474, v1.0, October 2024); Broadcom KB 432801, Guidance for AMD EPYC BIOS and NUMA Configuration on VMware ESXi; Broadcom KB 314059; Broadcom KB 326198; Broadcom KB 439993
+  path: 'vSphere 9.1, vSphere Resource Management > Using NUMA Systems with ESX > Specifying NUMA Controls, Virtual NUMA Controls, Associate Virtual Machines with Specified NUMA Nodes, Advanced Virtual NUMA Attributes (pp. 1940-1946). Performance Best Practices: ESX CPU Considerations > Non-Uniform Memory Access (NUMA) (pp. 29-31; AMD EPYC Processor NUMA Settings, pp. 30-31); Hardware BIOS Settings > General BIOS Settings (p. 21); Guest Operating System CPU Considerations > Virtual NUMA (vNUMA) (p. 57). AMD 58474: 3.3.2.3 NUMA Configuration (pp. 6-7); Chapter 4 (p. 9)'
 corrections: []
 review_notes:
+- 'To check: Section ''Controls'': Numa.LocalityWeightActionAffinity, its per-VM form and the 9.1 default. The 9.1 default is only in the Japanese translation (https://knowledge.broadcom.com/external/article/456518). Read only as search summaries of Broadcom KB 439993 (https://knowledge.broadcom.com/external/article/439993) and KB 314059 (https://knowledge.broadcom.com/external/article/314059).'
 - 'To check: Section ''AMD EPYC'': a newer revision of AMD PID 58474 and an AMD vSphere tuning guide for EPYC 9006 (NPS setting under ESX, the two-IOD layout of the EPYC 9996), on the AMD Documentation Hub (https://docs.amd.com). On 2026-11-15 the amd.com URL of 58474 returned 404; v1.0 was read from a server vendor copy (https://www.xfusion.com/wp-content/uploads/2025/11/AMD-EPYC-9005-tg-vmware-vsphere.pdf).'
 status: draft
 ```

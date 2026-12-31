@@ -29,15 +29,18 @@ flowchart TD
   subgraph Config["5. Configuration"]
     S51["5.1 VMware Tools"]
     S52["5.2 Virtual hardware version"]
-    S53["5.3 Fault Tolerance"]
+    S53["5.3 NUMA"]
     S54["5.4 Virtualization-based security (Windows VM)"]
+    S55["5.5 Fault Tolerance"]
   end
   subgraph Events["6. Events, logs and known bugs"]
     S61["6.1 Known vCenter events and tasks"]
     S62["6.2 Known bugs"]
     S63["6.3 Unknown: bugs, events, tasks, logs"]
   end
-  S11 ~~~ S21 ~~~ S31 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44 ~~~ S51 ~~~ S52 ~~~ S53 ~~~ S54 ~~~ S61 ~~~ S62 ~~~ S63
+  S11 ~~~ S21 ~~~ S31 ~~~ S41 ~~~ S42 ~~~ S43 ~~~ S44 ~~~ S51 ~~~ S52 ~~~ S53 ~~~ S54 ~~~ S55 ~~~ S61 ~~~ S62 ~~~ S63
+  S53 -->|the memory or the home node moves| S531["5.3.1 NUMA migration"]
+  S53 -->|more than one home node| S532["5.3.2 Virtual NUMA layout"]
   S62 -->|a known bug names a log entry| S621["6.2.1 Known logs"]
   S21 -->|Windows VM| TA(["Next object: Windows is slow"])
   S21 -->|Linux VM| TB(["Next object: Linux is slow"])
@@ -55,7 +58,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps of one section, such as 4.1 and 4.2, are independent: do them together. A longer number is a follow-up: 6.2.1 follows 6.2 only. Step 2.1 opens the flow of the Guest OS and leads to no other step of this flow. Do not wait for its result before you start section 3. Steps 4.1 to 4.4 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 5.1 to 5.4 are the settings of the VM, kept in this file.
+Steps of one section, such as 4.1 and 4.2, are independent: do them together. A longer number is a follow-up: 5.3.1 and 5.3.2 follow 5.3 only, and 6.2.1 follows 6.2 only. Step 2.1 opens the flow of the Guest OS and leads to no other step of this flow. Do not wait for its result before you start section 3. Steps 4.1 to 4.4 each open the flow of one technology, and that flow reads the metrics of the technology. Steps 5.1 to 5.5 are the settings of the VM, kept in this file.
 
 ### 1. Alerts
 
@@ -86,7 +89,7 @@ Do this phase in every case.
 Do this phase in every case. Read all the results before section 6.
 
 4.1 CPU slow (VirtualMachine).
-   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads the waits of the vCPUs, their speed and remote memory, and finds the cause.
+   - Open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../../technology/cpu/troubleshooting/vm-cpu-slow.md). It reads the waits of the vCPUs and their speed, and finds the cause. Remote memory is read in step 5.3.
 
 4.2 Memory slow (VirtualMachine).
    - Open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md). It reads the memory wait of the VM, NVMe wait included, and the balloon. It also checks the other memory causes. The guest paging that a balloon causes is read in the Guest OS memory flow.
@@ -107,17 +110,35 @@ Do this phase in every case.
 5.2 Virtual hardware version (VirtualMachine).
    - Read the virtual hardware version of the VM. Compare it with the ESXi version and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md).
 
-5.3 NUMA
-- See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section L3 domain, and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
-- Count threads: compare the vCPU count with the physical threads of one domain of the host, and with the physical threads of one NUMA node. Compare the memory of the VM with the memory of that node. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section VM categories, and [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md).
-- A VM is considered wide, and reads remote memory if its vCPU is higher than number of threads of ESXi CPU NUMA node.
-- Use fewer vCPUs, or a size within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md), or rebuild the layout for the host.
-- Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
+5.3 NUMA (VirtualMachine).
+   - NUMA is a check of the CPU and the memory together, so this flow reads it once for both. Remote memory makes each memory access slower while the vCPU is in Run. CPU Ready, CPU Co-stop and VM Memory Latency can all stay green.
+   - Compare the vCPU count with the physical threads of one NUMA node of the host, and the memory of the VM with the memory of that node. Above the threads, the VM is wide. Above the memory, a part of its memory is remote. See [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section VM categories, and [`sp5-framework/capacity/vm-size`](../../../sp5-framework/capacity/vm-size.md).
+   - Read NHN, N%L, NRMEM and NMIG in esxtop while the VM is slow. See [`vsphere/tools/esxtop/memory`](../../tools/esxtop/memory.md), section NUMA. NHN is the proof of the placement: by default, ESXi can split a VM that has more vCPUs than the node has cores, also when the VM fits the threads.
+   - esxtop keeps no history. For a past slow period, run `sched-stats -t numa-clients` on the host and compare currLocal% (now) with cummLocal% (since power-on).
+   - If NHN shows one home node and N%L stays at 100%, NUMA is not the cause.
+   - If N%L is below 100%, take two samples. If N%L, NRMEM and NHN are the same at both, the placement is steady: the memory of the VM is larger than the node, or a setting holds the VM there.
+   - If N%L or NHN changes between the samples, or NMIG is above 0, → step 5.3.1.
+   - If NHN shows more than one home node, → step 5.3.2, also when N%L is at 100%.
+   - If N%L is 0% or very low since the power-on and NMIG stays at 0, look for preallocated memory: PCI passthrough, vGPU, Fault Tolerance or Latency Sensitivity High. ESXi can pin that memory on another node at power-on. Set `numa.nodeAffinity` to the node of the vCPUs, with the VM powered off. See [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section Scheduler mechanics.
+   - Read the settings that change the placement: `numa.vcpu.maxPerMachineNode`, `numa.nodeAffinity` and Scheduling Affinity. See [`vsphere/technology/cpu/configuration/numa-settings`](../../technology/cpu/configuration/numa-settings.md) and [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
+   - To end steady remote memory, size the vCPUs and the memory within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off.
 
-- For remote memory, read NMIG, the count of NUMA moves, beside N%L and NRMEM. Take two samples to tell a steady placement from a migration.
-- For a wide VM, read the layout that the guest sees, also when N%L is at 100%. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA, unless `numa.allowHotadd` is TRUE on virtual hardware 20 or later. A vMotion does not change the layout. A layout that was built for larger nodes stays until the next power cycle.
-- N%L (NLMEM vs. NRMEM): Ratio of local vs. remote NUMA memory. Sustained drops mean reads/writes cross IMC/fabric/IOD boundaries.
-- NMIG and sched-stats -t numa-migration (pageMigRate, balanceMig, loadMig): Frequent home-node flips or 4 KB page-copy churn causing bandwidth contention and TLB shootdowns.
+5.3.1 NUMA migration (VirtualMachine).
+   - Do this step only when NUMA shows that N%L or NHN changes, or that NMIG is above 0.
+   - Run `sched-stats -t numa-migration` on the host twice, 60 seconds apart, and compare the counters of the VM. See [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section Migration counters.
+   - A few moves after a power-on, a vMotion or a large change of load are normal. The placement settles within minutes. No document gives a limit.
+   - If the moves continue through the slow period and N%L does not recover, NUMA migration is a possible cause. ESXi copies the memory page by page after each move, and the VM reads remote memory until the copy ends.
+   - If balanceMig or loadMig rises, the CPU load of the NUMA nodes is the reason. Read the load of each node: step 3.1.2 of [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). Remove the load, or move a VM to another host.
+   - If localityMig rises every few seconds on ESXi 7.x or 8.x, read the host setting `Numa.LocalityWeightActionAffinity`. Set it to 0 when it is not 0. See [`vsphere/technology/cpu/configuration/numa-settings`](../../technology/cpu/configuration/numa-settings.md).
+   - Do not stop the moves with CPU affinity: it takes the VM out of NUMA management.
+
+5.3.2 Virtual NUMA layout (VirtualMachine).
+   - Do this step only when NUMA shows more than one home node.
+   - Read how many NUMA nodes the Guest OS sees: `lscpu` in Linux, `coreinfo -n` in Windows. Compare the count with the home nodes in NHN. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md).
+   - If the Guest OS sees fewer nodes than NHN shows, the layout is a possible cause: the Guest OS cannot keep a thread near its memory. N%L does not show this loss, because N%L counts all home nodes of the VM as local.
+   - Find why. CPU Hot Add deactivates vNUMA, unless `numa.allowHotadd` is TRUE on virtual hardware 20 or later. A VM with 8 vCPUs or fewer gets no vNUMA by default. A vMotion to a host with smaller nodes keeps the old layout.
+   - If the counts are the same, the layout fits. The rest depends on how well the application uses NUMA.
+   - To rebuild the layout, remove the reason, then power the VM off and on, on the host type where it will run. A restart of the Guest OS is not enough.
 
 5.4 Virtualization-based security (VirtualMachine).
    - Do this step only when the Guest OS is Windows. Do it also when the other steps found a cause.
@@ -250,14 +271,33 @@ steps:
   phase: cause
   kind: setting
   object: VirtualMachine
-  path: runtime.faultToleranceState
-  compare: off, or on with the load of the host, the logging network and the datastore of the Secondary VM
+  path: config.hardware.numCPU, config.hardware.memoryMB and the numa.* options of the VM
+  compare: the threads and the memory of one NUMA node of the host, with NHN, N%L, NRMEM and NMIG in esxtop
+  then: {the memory or the home node moves: '5.3.1', more than one home node: '5.3.2'}
+- step: '5.3.1'
+  phase: cause
+  kind: setting
+  object: HostSystem
+  path: Numa.LocalityWeightActionAffinity
+  compare: 0, when localityMig in sched-stats rises between two samples
+- step: '5.3.2'
+  phase: cause
+  kind: setting
+  object: VirtualMachine
+  path: config.cpuHotAddEnabled and the vNUMA topology of the VM
+  compare: the NUMA nodes that the Guest OS sees, against the home nodes in NHN
 - step: '5.4'
   phase: cause
   kind: setting
   object: VirtualMachine
   path: config.flags.vbsEnabled (Edit Settings > VM Options > Virtualization Based Security)
   compare: the state of Virtualization-based security in System Information (msinfo32) of Windows
+- step: '5.5'
+  phase: cause
+  kind: setting
+  object: VirtualMachine
+  path: runtime.faultToleranceState
+  compare: off, or on with the load of the host, the logging network and the datastore of the Secondary VM
 - step: '6.1'
   phase: cause
   kind: event
@@ -307,17 +347,26 @@ internal_derive:
 - vsphere/technology/network/metrics/virtual-motherboard/packets-dropped
 - vsphere/technology/storage/metrics/virtual-motherboard/disk-latency
 - vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io
+- vsphere/technology/cpu/concepts/numa
+- vsphere/technology/cpu/concepts/virtual-numa
+- vsphere/technology/cpu/configuration/numa-settings
+- vsphere/technology/cpu/configuration/cpu-affinity
+- vsphere/technology/cpu/decision-tree/oversized-vm-downsizing
+- vsphere/technology/cpu/troubleshooting/esxi-cpu-slow
+- vsphere/tools/esxtop/memory
+- sp5-framework/capacity/vm-size
 related:
 - vsphere/architecture/log-files
 - vsphere/object-types/vm/vm-performance-health-check
 - vsphere/object-types/vm/vm-health-check
 - vsphere/architecture/vm-vs-guest-os
 source:
-  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 969, 1530, 1735-1739, 1846, 2008-2009; Performance Best Practices for VMware vSphere 9.1 (revision 20260624), pp. 56, 84-85; Microsoft Learn, Windows security and SQL Server documentation (fetched 2026-12-24)
-  path: 'project/sources/evc-fault-tolerance-disk-extension.md. Step 5.4: Performance Best Practices p. 56 (Microsoft Virtualization-Based Security); the flag vbsEnabled in the vSphere API reference (https://developer.broadcom.com/xapis/virtual-infrastructure-json-api/latest/data-structures/VirtualMachineFlagInfo/); vSphere Security pp. 1735-1739 (https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/virtualization-based-security-best-practices.html); Microsoft, states in msinfo32 (https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-enclaves-no-attestation-plan) and memory integrity (https://learn.microsoft.com/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity)'
+  document: Knowledge base; VMware vSphere 9.1 product documentation (PDF built 2026-11-02; the copyright page carries no revision number), pp. 969, 1530, 1735-1739, 1846, 1936-1946, 2008-2009; Performance Best Practices for VMware vSphere 9.1 (revision 20260624), pp. 56, 84-85; Microsoft Learn, Windows security and SQL Server documentation (fetched 2026-12-24)
+  path: 'project/sources/evc-fault-tolerance-disk-extension.md. Step 5.3: project/sources/NUMA-observability.md > 5. Troubleshooting Runbook; vSphere Resource Management, Using NUMA Systems with ESX (pp. 1936-1946). Step 5.4: Performance Best Practices p. 56 (Microsoft Virtualization-Based Security); the flag vbsEnabled in the vSphere API reference (https://developer.broadcom.com/xapis/virtual-infrastructure-json-api/latest/data-structures/VirtualMachineFlagInfo/); vSphere Security pp. 1735-1739 (https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/9-1/vsphere-security/securing-windows-guest-operating-systems-with-virtual-based-security/virtualization-based-security-best-practices.html); Microsoft, states in msinfo32 (https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-enclaves-no-attestation-plan) and memory integrity (https://learn.microsoft.com/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity)'
 corrections:
 - 'Step 5.4, memory tiering: the vSphere 9.1 documentation (Memory Tiering over NVMe, Virtual Machine Profiles, p. 1846) says a VBS VM can opt in to memory tiering with sched.mem.enableNestedTiering = TRUE. Performance Best Practices for vSphere 9.1 (p. 56) says vSphere 9.1 does not support VBS with memory tiering. The knowledge base follows the stricter statement: unsupported.'
 review_notes:
+- "Steps 5.3 and 5.3.1: no document found defines all the columns of sched-stats -t numa-migration, and the release that fixes preallocated remote memory is not confirmed; the review notes of vsphere/technology/cpu/concepts/numa hold the check."
 - "Step 6.1: no source shows the line `Checkpoint_Unstun` for a disk extension; Broadcom KB 452032 and KB 432796 show it for snapshots and a hot add, read as search summaries. Check it on a disk extension in the lab, and open https://knowledge.broadcom.com/external/article/452032"
 - "Step 6.1: the stun limit of a disk extension is the limit of the vMotion stun time; no vendor document gives one (Q-E2-274)"
 status: draft

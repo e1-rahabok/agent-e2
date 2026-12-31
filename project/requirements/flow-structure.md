@@ -294,7 +294,7 @@ Source: DESIGN-2; the author, 2026-12-31, on the order of VM slow (and, the same
 
 - Given the flow `vm-slow`
 - When a person or the model reads its steps
-- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 15 steps in all, in the dotted form (R-E2-081), in six sections: 1 Alerts (1.1), 2 Guest OS (2.1), 3 VM Performance (%) (3.1), 4 Metrics by technology (4.1 to 4.4: CPU, memory, storage, network slow), 5 Configuration (5.1 to 5.4: VMware Tools, virtual hardware version, Fault Tolerance, virtualization-based security) and 6 Events, logs and known bugs (6.1 known events and tasks, 6.2 known bugs with 6.2.1 known logs, 6.3 unknown)
+- Then its steps follow the VM slow order that [flow-standard.md](../knowledge-rules/flow-standard.md) states, 18 steps in all, in the dotted form (R-E2-081), in six sections: 1 Alerts (1.1), 2 Guest OS (2.1), 3 VM Performance (%) (3.1), 4 Metrics by technology (4.1 to 4.4: CPU, memory, storage, network slow), 5 Configuration (5.1 to 5.5: VMware Tools, virtual hardware version, NUMA with its follow-ups 5.3.1 NUMA migration and 5.3.2 virtual NUMA layout, virtualization-based security, Fault Tolerance) and 6 Events, logs and known bugs (6.1 known events and tasks, 6.2 known bugs with 6.2.1 known logs, 6.3 unknown)
 - And sections 1 to 3 are drawn as three boxes, with no arrow between them, and the section headings of the text are the same six
 - And section 6 holds no step for symptoms: the Symptom section and the complaint words of the bug search cover them
 - And step 2.1 opens only the Windows and the Linux flow, and leads to no other step: not in the chart, the numbered steps or the `steps` data
@@ -306,13 +306,16 @@ Source: DESIGN-2; the author, 2026-12-31, on the order of VM slow (and, the same
 - And each known closing step has a documented remediation, and the unknown step presents its results to the VMware admin to interpret
 - And the flow has no Guest OS version step and no Stop box
 - And the chart has no box for a Level 3 flow: the step itself opens the flow
-- And the steps data uses the phase `entry` for steps 1.1 and 2.1, `problem` for 3.1 and 4.1 to 4.4, `cause` for 5.1 to 5.4 and 6.1, and `closing` for 6.2 to 6.3, and the kinds of section 6 run event, known-bug, log, unknown
+- And the steps data uses the phase `entry` for steps 1.1 and 2.1, `problem` for 3.1 and 4.1 to 4.4, `cause` for 5.1 to 5.5 and 6.1, and `closing` for 6.2 to 6.3, and the kinds of section 6 run event, known-bug, log, unknown
 - And the section names and the rule for omitted sections are those of R-E2-105
+- And NUMA is read once, in step 5.3 of VM slow, because it spans the CPU and the memory: size against the node, placement (NHN, N%L, NRMEM), migration, and the layout that the Guest OS sees. VM CPU slow and VM Memory slow hold no NUMA step and name step 5.3
+- And VM CPU slow keeps the size check against the L3 domain (step 3.3) and reads the world migrations, MIG/s, in a step of its own (step 3.5)
 
 Test scenarios:
 - T-E2-066a (anywhere, automated by the rules check): the steps agree with the chart, and a setting or an event is allowed in the problem phase only in VM slow.
 - T-E2-066b (anywhere, manual by QA): QA reads the flow against the author's words.
 - T-E2-066c (anywhere, automated, written in project/tools/test_flow_steps.py): VM slow fails the check when its Guest OS step leads to any step, when it opens a flow other than the Windows and the Linux flow, when it opens only one of the two, when it is missing, when its box in the chart lacks the arrow to the Windows box or to the Linux box or has any other arrow, or, in the numbered form, when VM Performance (%) does not lead to every check of sections 4 and 5. The Windows and the Linux flow fail when a step opens VM slow without the line that says not to open it again.
+- T-E2-066e (anywhere, automated, written in project/tools/test_flow_steps.py): the check of the real files fails when VM slow has no NUMA step in section 5 or lacks one of its two follow-ups, when VM CPU slow or VM Memory slow has a step named for NUMA, or when one of the two does not name step 5.3 of VM slow.
 - T-E2-066d (anywhere, manual by QA): on GitHub, the Guest OS box of the chart has two arrows out, to Windows is slow and Linux is slow, and each of these boxes opens its flow.
 
 
@@ -717,7 +720,7 @@ Source: DESIGN-2; the author, 2026-12-24: "For example, Limit has nothing to do 
 - And each old arrow is read against the text of its step before it goes: an arrow whose condition only the text states becomes an arrow with that result, or its condition is corrected
 - And every file, catalog row and requirement that names a step of the flow names its new number
 - And after a change of a flow's name or step numbers has merged here, whoever made it corrects the steps that Private Cloud Manager names, as R-REPO-015 in its [clean-up.md](https://github.com/e1-rahabok/private-cloud-manager/blob/main/spec/requirements/clean-up.md) asks
-- And VM CPU slow is the first flow: phase 1 holds Consumption and Contention, phase 2 holds Limit, Host Thread Utilization, VM size and NUMA, and CPU affinity. Phase 2 runs only when Ready, Co-stop or Overlap is not green. Share is step 2.2.1, because shares act only on a busy host
+- And VM CPU slow is the first flow: phase 1 holds Consumption and Contention, phase 2 holds Limit, Host Thread Utilization, VM size, and CPU affinity. Phase 2 runs only when Ready, Co-stop or Overlap is not green. Share is step 2.2.1, because shares act only on a busy host
 - And in VM CPU slow, a VM that has its own limit and sits in a pool gets both limits read
 - And the Level 0 and the Level 1 charts are read against the meaning of an arrow (R-E2-081). They show questions and relationships, so their boxes get no step numbers
 - And isvara.io does not change
@@ -1175,7 +1178,7 @@ Terms: a parent is an object that the [Level 1 file](../../ai-knowledge/sp5-fram
   - the size or the placement of this object, such as remote memory
   - a reading that already opens the parent's flow, such as a VM CPU Usage below VM CPU Run. That reading is a speed effect of the host, so it leads to the check like a counter, and the host's flow stays open whatever the check finds
 - And the check is the only step of a phase of its own, "Am I alone?", between the problem and the cause, in every Level 3 flow and in the two Guest OS flows that start from a counter (Guest OS CPU queue high and Guest OS memory pressure). The cause phase follows it and runs by its result:
-  - every step of the problem phase that finds a contention or speed effect that a parent can cause leads to that phase with an arrow. A consumption, size or placement finding has no such arrow and keeps its own hand-off, such as the arrow of a wide VM to the cause step VM size and NUMA
+  - every step of the problem phase that finds a contention or speed effect that a parent can cause leads to that phase with an arrow. A consumption, size or placement finding has no such arrow and keeps its own hand-off, such as the arrow of a full vCPU to the tree on more vCPUs
   - the condition of the phase names each step that leads in, and the condition of each phase that the check opens names the check
   - a Level 2 flow keeps the check as the first step of its Scope section (R-E2-105). That section still runs in every case, and the check chooses only the hand-off
   - Windows slow and Linux slow start from a complaint, not from a counter: the check is a follow-up of the step that measures the complaint, and they stay on the list `sibling_follow_up` for good
