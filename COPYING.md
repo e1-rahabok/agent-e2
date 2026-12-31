@@ -71,26 +71,26 @@ else:
 - Keep [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Cutting Agent E2 into skills and answer quality
-- Measured at commit 99028de with `python3 project/tools/flow_closure.py --table --commit 99028de`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
+- Measured at commit 697a542 with `python3 project/tools/flow_closure.py --table --commit 697a542`; the same command on a later commit measures it again. The table below is that output, and the rules lint fails when it differs.
 - Cutting lowers answer quality. It changes no knowledge: it changes what the model reads.
 
 <!-- flow_closure:start -->
 | Measure | Count |
 |---|---|
-| knowledge files | 330 |
-| flow files | 48 |
-| files each flow reaches, all links, fewest | 320 |
-| files each flow reaches, all links, most | 321 |
-| files all flows reach together, all links | 321 |
+| knowledge files | 329 |
+| flow files | 47 |
+| files each flow reaches, all links, fewest | 319 |
+| files each flow reaches, all links, most | 320 |
+| files all flows reach together, all links | 320 |
 | flows in the largest group with the same mechanism-link block | 26 |
 | files in that block | 203 |
-| flows that reach at least one file of that block | 48 |
+| flows that reach at least one file of that block | 47 |
 | core files under 10 or more flows, mechanism links | 204 |
-| most flows that reach one file, mechanism links | 48 |
+| most flows that reach one file, mechanism links | 47 |
 | benchmark questions | 299 |
-| benchmark questions with a flow file as main file | 27 |
+| benchmark questions with a flow file as main file | 26 |
 | flow files that name a threshold id | 14 |
-| flow files that name a metric key | 37 |
+| flow files that name a metric key | 36 |
 <!-- flow_closure:end -->
 
 - What a cut into one skill for each flow meets, by the measure in the table:
