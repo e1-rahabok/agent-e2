@@ -157,7 +157,7 @@ Do this phase in every case. It needs the results of every step of phase 2. If s
    - For that cause, check the size of the Guest OS ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and its configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)).
    - Then make sure that the VM has no contention in the slow period.
    - If the VM slow flow opened this flow, do not open it again: it already runs and checks the VM. End this flow and give it the verdict, inside Linux or below Linux.
-   - If this flow started in another way and no step found a cause inside Linux, open the VM flow → [`vsphere/object-types/vm/vm-slow`](../../../vsphere/object-types/vm/vm-slow.md). Use the slow period from step 1.1.
+   - If this flow started in another way and no step found a cause inside Linux, open the VM troubleshooting flow → [`vsphere/object-types/vm/vm-slow`](../../../vsphere/object-types/vm/vm-slow.md). Use the slow period from step 1.1.
    - If this flow started in another way and the signs point below Linux, open the same VM flow. These signs are: every vCPU is busy, or the disk wait is high and the VM disk latency is also high.
 
 ## Metadata
