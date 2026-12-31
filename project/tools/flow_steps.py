@@ -418,6 +418,7 @@ SECTIONS = ('Alerts', 'Guest OS', 'Performance (%)', 'Metrics', 'Scope', 'Config
 LEVEL_2_OBJECTS = ('vm', 'esxi', 'cluster', 'rp', 'ds', 'pg', 'dvs', 'folder')
 NO_SCOPE = ('vm', 'dvs')   # the technology flows of a VM ask "Am I alone?"; a distributed switch is no child in the table of R-E2-103
 NO_CONFIGURATION = ('folder',)
+NO_PERFORMANCE = ('rp',)   # a resource pool has no performance score
 NO_METRICS = ('folder',)   # its member sub-metrics are the follow-up of its Performance (%) step
 
 
@@ -428,8 +429,8 @@ def is_level_2(flow_id):
 def section_problems(flow_id, phases):
     """R-E2-105, T-E2-105a: the sections of a Level 2 flow. phases: [(number, name, text)] of its headings. The names are those of SECTIONS,
     in that order, with numbers that run on with no gap, and a section that has no step for the object is left out: Guest OS is the VM's,
-    Scope is every object's but a VM's and a distributed switch's, Configuration every object's but a VM folder's, and Metrics every
-    object's but a VM folder's. The Alerts, the Performance (%) and the Events, logs and known bugs sections are every object's."""
+    Scope is every object's but a VM's and a distributed switch's, Configuration every object's but a VM folder's, Metrics every
+    object's but a VM folder's, and Performance (%) every object's but a resource pool's. The Alerts and the Events, logs and known bugs sections are every object's."""
     if not is_level_2(flow_id):
         return []
     obj = flow_numbers.object_of(flow_id)
@@ -440,7 +441,7 @@ def section_problems(flow_id, phases):
         out.append(f'the sections run in the order {", ".join(SECTIONS)}, each once (R-E2-105)')
     if [num for num, _, _ in phases] != [str(i) for i in range(1, len(phases) + 1)]:
         out.append(f'the section numbers {", ".join(num for num, _, _ in phases)} run 1 to {len(phases)} with no gap (R-E2-105)')
-    for name, wanted in (('Alerts', True), ('Performance (%)', True), ('Events, logs and known bugs', True), ('Guest OS', obj == 'vm'),
+    for name, wanted in (('Alerts', True), ('Performance (%)', obj not in NO_PERFORMANCE), ('Events, logs and known bugs', True), ('Guest OS', obj == 'vm'),
                          ('Scope', obj not in NO_SCOPE), ('Configuration', obj not in NO_CONFIGURATION), ('Metrics', obj not in NO_METRICS)):
         if wanted and name not in names:
             out.append(f'a flow of this object has a section "{name}" (R-E2-105)')

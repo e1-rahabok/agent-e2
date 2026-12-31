@@ -516,6 +516,7 @@ class EvcFaultToleranceDiskExtensionTest(unittest.TestCase):  # T-E2-071a
 class SectionOrderTest(unittest.TestCase):  # T-E2-105a
     VM = 'vsphere/object-types/vm/vm-slow'
     HOST = 'vsphere/object-types/esxi/esxi-slow'
+    POOL = 'vsphere/object-types/resource-pool/resource-pool-slow'
     SWITCH = 'vsphere/object-types/distributed-switch/distributed-switch-slow'
     FOLDER = 'vsphere/object-types/vm-folder/vm-folder-slow'
     VM_SECTIONS = ['Alerts', 'Guest OS', 'Performance (%)', 'Metrics', 'Configuration', 'Events, logs and known bugs']
@@ -533,6 +534,12 @@ class SectionOrderTest(unittest.TestCase):  # T-E2-105a
         self.assertEqual(self.check(self.HOST, self.HOST_SECTIONS), [])
         self.assertEqual(self.check(self.SWITCH, [n for n in self.HOST_SECTIONS if n != 'Scope']), [])
         self.assertEqual(self.check(self.FOLDER, ['Alerts', 'Performance (%)', 'Scope', 'Events, logs and known bugs']), [])
+
+    def test_a_resource_pool_has_no_performance_section(self):
+        names = [n for n in self.HOST_SECTIONS if n != 'Performance (%)']
+        self.assertEqual(self.check(self.POOL, names), [])
+        self.assertTrue(any('has a section "Performance (%)"' in m for m in self.check(self.HOST, names)))
+        self.assertTrue(any('no section "Performance (%)"' in m for m in self.check(self.POOL, self.HOST_SECTIONS)))
 
     def test_a_name_that_differs_fails(self):
         names = list(self.VM_SECTIONS)
@@ -580,17 +587,19 @@ class SectionOrderTest(unittest.TestCase):  # T-E2-105a
     def test_other_files_are_not_checked(self):
         self.assertEqual(flow_steps.section_problems('vsphere/technology/cpu/troubleshooting/vm-cpu-slow', self.phases(['Problem', 'Cause'])), [])
 
-    def test_the_real_vm_slow_passes_and_the_pending_flows_still_fail(self):
+    def test_the_converted_flows_pass_and_the_pending_flows_still_fail(self):
         import yaml
         docs, _ = knowledge_loader.load()
         with open(os.path.join(HERE, 'rules_check_values.yaml'), encoding='utf-8') as f:
             pending = yaml.safe_load(f)['section_order_pending']
-        self.assertEqual(flow_steps.section_problems(self.VM, flow_executor.phases_of(docs[self.VM])), [])
-        self.assertNotIn(self.VM, pending)
+        converted = [self.VM, self.HOST, self.POOL, 'vsphere/object-types/cluster/cluster-slow']
+        for i in converted:
+            self.assertEqual(flow_steps.section_problems(i, flow_executor.phases_of(docs[i])), [], i)
+            self.assertNotIn(i, pending)
         for i in pending:
             self.assertTrue(flow_steps.section_problems(i, flow_executor.phases_of(docs[i])), f'{i} is listed but its sections are right')
         every = [i for i in flow_executor.flow_ids(docs) if flow_steps.is_level_2(i)]
-        self.assertEqual(sorted(set(every) - {self.VM} - set(pending)), [])
+        self.assertEqual(sorted(set(every) - set(converted) - set(pending)), [])
 
 
 if __name__ == '__main__':
