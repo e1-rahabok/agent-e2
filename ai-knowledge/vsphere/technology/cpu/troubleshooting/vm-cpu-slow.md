@@ -195,7 +195,7 @@ Do this phase only when Am I alone? (step 2.1) finds that the cause of Other Wai
   - Update ESXi (including the physical device drivers), the virtual hardware and VMware Tools (the virtual device drivers) to the latest build.
   - If Other Wait is still high, open a support request with Broadcom.
 
-Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at Known bugs, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
+Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
 ## Metadata
 

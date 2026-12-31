@@ -209,17 +209,18 @@ class PhaseTest(unittest.TestCase):  # T-E2-059b, T-E2-060a
         text[2] = ('3', 'CPU slow. Open the flow → `esxi-flow`. → step 4.')
         self.assertEqual(run(s, text=text, chart=PHASED_CHART), [])
 
-    def test_setting_in_problem_phase_only_in_vm_slow(self):  # T-E2-066a
+    def test_setting_in_problem_phase_fails_in_every_flow(self):  # T-E2-066a, T-E2-105a
         s = copy.deepcopy(PHASED)
         s[2] = {'step': 3, 'phase': 'problem', 'kind': 'setting', 'object': 'VirtualMachine', 'path': 'p', 'compare': 'c', 'then': {'done': 4}}
         self.fails_with(s, 'problem phase')
-        self.assertFalse(any('problem phase' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
+        self.assertTrue(any('problem phase' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))  # the settings of VM slow are its cause phase (R-E2-105)
 
     def test_entry_phase_holds_only_the_alerts(self):
         s = copy.deepcopy(PHASED)
         s[1]['phase'] = 'entry'
         self.fails_with(s, 'entry phase')
-        self.assertFalse(any('entry phase' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
+        s[1]['kind'] = 'handoff'
+        self.assertFalse(any('entry phase' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))  # the Guest OS step of VM slow
 
     def test_entry_phase_of_vm_slow_takes_no_event(self):
         s = copy.deepcopy(PHASED)
@@ -228,8 +229,8 @@ class PhaseTest(unittest.TestCase):  # T-E2-059b, T-E2-060a
 
     def test_vm_slow_closes_with_the_known_then_the_unknown(self):  # R-E2-066
         s = copy.deepcopy(PHASED)
-        self.assertTrue(any('four closing steps' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
-        s[4:] = [{'step': n, 'phase': 'closing', 'kind': k} for n, k in enumerate(('known-bug', 'log', 'event', 'unknown'), 5)]
+        self.assertTrue(any('three closing steps' in m for m in flow_steps.phase_problems(flow_steps.VM_SLOW, s)))
+        s[4:] = [{'step': n, 'phase': 'closing', 'kind': k} for n, k in enumerate(('known-bug', 'log', 'unknown'), 5)]
         self.assertEqual(flow_steps.phase_problems(flow_steps.VM_SLOW, s), [])
         self.assertTrue(flow_steps.phase_problems('vm-flow', s))
 
@@ -257,9 +258,9 @@ class VmSlowEntryTest(unittest.TestCase):  # T-E2-066c
         self.steps = [
             {'step': 1, 'phase': 'entry', 'kind': 'alarm', 'then': {'guest-os': 2, 'vm': 3}},
             {'step': 2, 'phase': 'entry', 'kind': 'handoff', 'flow': self.WINDOWS, 'handoffs': [{'flow': self.LINUX}], 'then': {'result': 'end'}},
-            {'step': 3, 'phase': 'entry', 'kind': 'metric', 'then': {'cpu': 4, 'tools': 5}},
+            {'step': 3, 'phase': 'problem', 'kind': 'metric', 'then': {'cpu': 4, 'tools': 5}},
             {'step': 4, 'phase': 'problem', 'kind': 'handoff', 'flow': 'vm-cpu-slow', 'then': {'done': 6}},
-            {'step': 5, 'phase': 'problem', 'kind': 'setting', 'then': {'done': 6}},
+            {'step': 5, 'phase': 'cause', 'kind': 'setting', 'then': {'done': 6}},
             {'step': 6, 'phase': 'closing', 'kind': 'known-bug', 'then': {'otherwise': 'end'}},
         ]
 
@@ -287,13 +288,9 @@ class VmSlowEntryTest(unittest.TestCase):  # T-E2-066c
         del self.steps[1]
         self.fails_with('one Guest OS step')
 
-    def test_vm_performance_leads_to_every_parallel_step(self):
-        self.steps[2]['then'] = {'cpu': 4}
-        self.fails_with('every step of the parallel group')
-
     def test_vm_performance_is_present(self):
         del self.steps[2]
-        self.fails_with('VM Performance (%) in its entry phase')
+        self.fails_with('VM Performance (%) as a metric step of its problem phase')
 
     def test_other_flows_are_not_checked(self):
         self.steps[1]['then'] = {'cpu': 4}
@@ -390,8 +387,8 @@ def settings_missing(steps, vm):
         return any(e.get('phase') == phase and e.get('kind') == kind and word in str(e.get(field)) for e in steps)
     if not vm:
         return [] if has('cause', 'setting', 'path', 'EVCModeKey') else ['EVC']
-    checks = {'no EVC': not any('EVC' in str(e.get('path')) for e in steps), 'Fault Tolerance': has('problem', 'setting', 'path', 'faultToleranceState'),
-              'disk extension': has('closing', 'event', 'search', 'disk extension')}
+    checks = {'no EVC': not any('EVC' in str(e.get('path')) for e in steps), 'Fault Tolerance': has('cause', 'setting', 'path', 'faultToleranceState'),
+              'disk extension': has('cause', 'event', 'search', 'disk extension')}
     return [k for k, ok in checks.items() if not ok]
 
 
@@ -515,6 +512,85 @@ class EvcFaultToleranceDiskExtensionTest(unittest.TestCase):  # T-E2-071a
         self.assertEqual(settings_missing(event, True), ['disk extension'])
         cluster = [e for e in real_steps(self.CLUSTER_SLOW) if 'EVCModeKey' not in str(e.get('path'))]
         self.assertEqual(settings_missing(cluster, False), ['EVC'])
+
+class SectionOrderTest(unittest.TestCase):  # T-E2-105a
+    VM = 'vsphere/object-types/vm/vm-slow'
+    HOST = 'vsphere/object-types/esxi/esxi-slow'
+    SWITCH = 'vsphere/object-types/distributed-switch/distributed-switch-slow'
+    FOLDER = 'vsphere/object-types/vm-folder/vm-folder-slow'
+    VM_SECTIONS = ['Alerts', 'Guest OS', 'Performance (%)', 'Metrics', 'Configuration', 'Events, logs and known bugs']
+    HOST_SECTIONS = ['Alerts', 'Performance (%)', 'Metrics', 'Scope', 'Configuration', 'Events, logs and known bugs']
+
+    @staticmethod
+    def phases(names, numbers=None):
+        return [(str(n), name, '') for n, name in zip(numbers or range(1, len(names) + 1), names)]
+
+    def check(self, flow, names, numbers=None):
+        return flow_steps.section_problems(flow, self.phases(names, numbers))
+
+    def test_the_sections_of_each_object_pass(self):
+        self.assertEqual(self.check(self.VM, self.VM_SECTIONS), [])
+        self.assertEqual(self.check(self.HOST, self.HOST_SECTIONS), [])
+        self.assertEqual(self.check(self.SWITCH, [n for n in self.HOST_SECTIONS if n != 'Scope']), [])
+        self.assertEqual(self.check(self.FOLDER, ['Alerts', 'Performance (%)', 'Scope', 'Events, logs and known bugs']), [])
+
+    def test_a_name_that_differs_fails(self):
+        names = list(self.VM_SECTIONS)
+        names[2] = 'VM Performance (%)'
+        self.assertTrue(any('is named "VM Performance (%)"' in m for m in self.check(self.VM, names)))
+        names = list(self.HOST_SECTIONS)
+        names[0] = 'Problem'
+        self.assertTrue(self.check(self.HOST, names))
+
+    def test_sections_out_of_order_fail(self):
+        names = list(self.VM_SECTIONS)
+        names[1], names[2] = names[2], names[1]
+        self.assertTrue(any('order' in m for m in self.check(self.VM, names)))
+        names = list(self.HOST_SECTIONS)
+        names[3], names[4] = names[4], names[3]
+        self.assertTrue(any('order' in m for m in self.check(self.HOST, names)))
+
+    def test_a_gap_in_the_numbers_fails(self):
+        self.assertTrue(any('no gap' in m for m in self.check(self.VM, self.VM_SECTIONS, [1, 2, 3, 4, 6, 7])))
+        self.assertTrue(any('no gap' in m for m in self.check(self.HOST, self.HOST_SECTIONS, [2, 3, 4, 5, 6, 7])))
+
+    def test_vm_slow_with_a_scope_section_fails(self):
+        names = self.VM_SECTIONS[:4] + ['Scope'] + self.VM_SECTIONS[4:]
+        self.assertTrue(any('no section "Scope"' in m for m in self.check(self.VM, names)))
+
+    def test_a_distributed_switch_with_a_scope_section_fails(self):
+        self.assertTrue(any('no section "Scope"' in m for m in self.check(self.SWITCH, self.HOST_SECTIONS)))
+
+    def test_a_flow_with_no_scope_fails_but_a_vm_and_a_switch(self):
+        names = [n for n in self.HOST_SECTIONS if n != 'Scope']
+        self.assertTrue(any('has a section "Scope"' in m for m in self.check(self.HOST, names)))
+        self.assertTrue(any('has a section "Scope"' in m for m in self.check(self.FOLDER, ['Alerts', 'Performance (%)', 'Events, logs and known bugs'])))
+
+    def test_a_flow_with_no_configuration_fails_but_a_folder(self):
+        names = [n for n in self.HOST_SECTIONS if n != 'Configuration']
+        self.assertTrue(any('has a section "Configuration"' in m for m in self.check(self.HOST, names)))
+        self.assertEqual(self.check(self.FOLDER, ['Alerts', 'Performance (%)', 'Scope', 'Events, logs and known bugs']), [])
+
+    def test_only_a_vm_has_a_guest_os_section(self):
+        names = ['Alerts', 'Guest OS'] + self.HOST_SECTIONS[1:]
+        self.assertTrue(any('no section "Guest OS"' in m for m in self.check(self.HOST, names)))
+        names = [n for n in self.VM_SECTIONS if n != 'Guest OS']
+        self.assertTrue(any('has a section "Guest OS"' in m for m in self.check(self.VM, names)))
+
+    def test_other_files_are_not_checked(self):
+        self.assertEqual(flow_steps.section_problems('vsphere/technology/cpu/troubleshooting/vm-cpu-slow', self.phases(['Problem', 'Cause'])), [])
+
+    def test_the_real_vm_slow_passes_and_the_pending_flows_still_fail(self):
+        import yaml
+        docs, _ = knowledge_loader.load()
+        with open(os.path.join(HERE, 'rules_check_values.yaml'), encoding='utf-8') as f:
+            pending = yaml.safe_load(f)['section_order_pending']
+        self.assertEqual(flow_steps.section_problems(self.VM, flow_executor.phases_of(docs[self.VM])), [])
+        self.assertNotIn(self.VM, pending)
+        for i in pending:
+            self.assertTrue(flow_steps.section_problems(i, flow_executor.phases_of(docs[i])), f'{i} is listed but its sections are right')
+        every = [i for i in flow_executor.flow_ids(docs) if flow_steps.is_level_2(i)]
+        self.assertEqual(sorted(set(every) - {self.VM} - set(pending)), [])
 
 
 if __name__ == '__main__':

@@ -42,7 +42,7 @@ def problems(vm, windows):
     if at[VBS] not in chart.steps():
         out.append('the VBS step is not in the chart')
     data = re.search(rf"^- step: '{re.escape(at[VBS])}'\n(.*?)(?=^- step|^\w)", vm, re.M | re.S)
-    if not data or 'phase: problem' not in data.group(1) or 'kind: setting' not in data.group(1) or 'vbsEnabled' not in data.group(1):
+    if not data or 'phase: cause' not in data.group(1) or 'kind: setting' not in data.group(1) or 'vbsEnabled' not in data.group(1):
         out.append('the steps data has no VBS setting in the parallel group')
     text = steps[at[VBS]]
     out += [f'the VBS step does not name "{x}"' for x in NEEDED if x not in text]

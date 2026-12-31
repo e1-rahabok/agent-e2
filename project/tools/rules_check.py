@@ -319,7 +319,8 @@ def main():
     check_metric_names(allowed, bad)
     check_flows({fm.get('id'): (fm, body) for fm, body in docs.values()}, bad, flag,
                 (allowed.get('sibling_pending') or [], allowed.get('sibling_exempt') or [], allowed.get('sibling_follow_up') or [],
-                 allowed.get('sibling_text_pending') or [], allowed.get('sibling_reading_phrases') or []))
+                 allowed.get('sibling_text_pending') or [], allowed.get('sibling_reading_phrases') or []),
+                allowed.get('section_order_pending') or [])
     import health_chart
     for fm, body in docs.values():
         i = fm.get('id') or ''
@@ -1242,7 +1243,7 @@ def check_sibling_steps(docs, flow_docs, pending, exempt, bad, follow_up=(), tex
         bad(f'{KB}/{i}.md', msg)
 
 
-def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None):
+def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None, section_pending=()):
     """Flow files must parse into steps for the flow executor (harness/flow_executor.py); step references must exist."""
     import flow_executor
     import flow_numbers
@@ -1259,6 +1260,9 @@ def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None):
     ctx['phases'] = {i: [f'{n}. {name}' for n, name, _ in flow_executor.phases_of(flow_docs[i])] for i in flow_executor.flow_ids(flow_docs)}
     for i in flow_steps.without_health_check(ctx['flows']):
         bad(f'{KB}/{i}.md', 'the object has this slow flow and no performance health check (R-E2-088)')
+    for i in section_pending:
+        if i not in flow_docs or not flow_steps.is_level_2(i):
+            bad(f'{KB}/{i}.md', 'listed in section_order_pending but it is no Level 2 flow of an object: remove it from the list (R-E2-105)')
     for i in flow_executor.flow_ids(flow_docs):
         meta = docs[i][0]
         if meta.get('steps') is not None:
@@ -1284,6 +1288,13 @@ def check_flows(docs, bad, flag=lambda path, msg: None, sibling_lists=None):
                 bad(f'{KB}/{i}.md', msg)
         for msg in flow_numbers.flags(flow_executor.steps_of(flow_docs[i])):
             flag(f'{KB}/{i}.md', msg)
+        found = flow_steps.section_problems(i, flow_executor.phases_of(flow_docs[i]))
+        if i in section_pending:
+            if not found:
+                bad(f'{KB}/{i}.md', 'listed in section_order_pending but its sections follow R-E2-105: remove it from the list (R-E2-105)')
+        else:
+            for msg in found:
+                bad(f'{KB}/{i}.md', msg)
         for msg in flow_steps.guest_os_reopen_problems(i, flow_executor.steps_of(flow_docs[i])):
             bad(f'{KB}/{i}.md', msg)
         for msg in return_line_problems(i, docs[i][1], set(flow_executor.flow_ids(flow_docs)), next_step):

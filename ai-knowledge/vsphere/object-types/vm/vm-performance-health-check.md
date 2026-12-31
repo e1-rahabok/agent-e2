@@ -173,7 +173,7 @@ Do this phase in every case. Each step asks if the setting can make the VM slow 
 
 3.13 Virtualization-based security (VirtualMachine).
    - Do this step only when the Guest OS is Windows.
-   - Read the state in Windows and the setting of the VM. How to read them, and what each pair means: [`vsphere/object-types/vm/vm-slow`](vm-slow.md), step 3.8.
+   - Read the state in Windows and the setting of the VM. How to read them, and what each pair means: [`vsphere/object-types/vm/vm-slow`](vm-slow.md), step 5.4.
    - If the two sides differ, or the VM opted in to memory tiering, it is a finding.
    - If both are on, it is a normal security setup. Report it as a known cost, and do not advise to turn it off.
 
