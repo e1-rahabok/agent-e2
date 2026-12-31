@@ -152,8 +152,6 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - Two checks. Width (wait): a VM larger than one L3 domain with Ready, Co-stop or Overlap, also on a free host. Distance (speed): remote memory from step 1.1, any VM size. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section L3 domain, and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
 - Count threads: compare the vCPU count with the physical threads of one domain of the host, and with the physical threads of one NUMA node. Compare the memory of the VM with the memory of that node. See [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section VM categories, and [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md).
 - Above the vCPU threads of one node or its memory, the VM is wide or reads remote memory. Above one L3 domain and inside one node, it only shares less cache. Use fewer vCPUs, or a size within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md), or rebuild the layout for the host.
-- For remote memory, read NMIG, the count of NUMA moves, beside N%L and NRMEM. Take two samples to tell a steady placement from a migration.
-- For a wide VM, read the layout that the guest sees, also when N%L is at 100%. See [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md). CPU Hot Add deactivates vNUMA, unless `numa.allowHotadd` is TRUE on virtual hardware 20 or later. A vMotion does not change the layout. A layout that was built for larger nodes stays until the next power cycle.
 - Read the settings that change the placement: `numa.vcpu.maxPerMachineNode` and `numa.nodeAffinity`. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md).
 - If size does not explain Co-stop, do step 3.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
 - Fewer vCPUs need a power-off.
@@ -165,6 +163,10 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - If it has a list, the affinity is the cause only when the listed processors, or the node of `numa.nodeAffinity`, are busy while others have idle time. A list needs at least one processor more than the VM has vCPUs.
 - Remove the affinity. A longer list still keeps the VM out of NUMA management, and after a vMotion the list can point to other processors.
 - Affinity also blocks the reservation and the shares, and takes the VM out of NUMA management.
+
+3.5 World Migration (VirtualMachine).
+
+MIG/s: World migrations per second across pCPUs. Elevated values alongside CPU Ready or CPU Co-Stop point to ESXi Host scheduler churn rather than steady-state load balancing.
 
 ### 4. Other Wait
 
