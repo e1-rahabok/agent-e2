@@ -47,32 +47,39 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
+Steps such as 2.1 and 2.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Alerts
 
 1.1 Active alerts (VmwareDistributedVirtualSwitch).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the switch, its port groups and its hosts.
-   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If there is an alert, report its text and its time as a symptom. Its text can name the cause.
+   - If there is no alert, continue. No alert does not clear the switch.
 
 ### 2. Metrics
 Do this phase in every case.
 
 2.1 Dropped packets of the switch (VmwareDistributedVirtualSwitch).
    - Read the dropped packets of the whole switch in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the switch. See [`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md).
-   - The total of the switch can hide one port that drops many packets.
+   - These counters are at statistics level 3 and are read through the API. If there is no history for the slow period, this is no finding. Advise the VMware admin to raise the level and to read them in the next slow period.
+   - If the share is above 0, the switch drops packets. Do step 2.2 also when the share is 0, because the total can hide one port that drops many packets.
 
 2.2 Drops per port (VmwareDistributedVirtualSwitch).
    - Read the transmit and receive drops of each distributed port in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope.
    - Add the drops of the ports of each port group, to see which port groups drop.
-   - If only the VMs of one host have drops, the problem is in that host.
+   - If only the VMs of one host have drops, that host is the probable cause. Use step 2.9.
+   - If one port group has most of the drops, use step 2.9 for that port group. If several port groups have drops, the switch or its uplinks are a possible cause.
+   - If no port has drops, drops on the switch are not the cause.
 
 2.3 Drops per link aggregation group (VmwareDistributedVirtualSwitch).
    - Read the drops of each link aggregation group in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope.
+   - If a group has drops, its uplinks are a possible cause. Use the result of steps 2.8 and 3.4. If the switch has no link aggregation group, this step does not apply.
 
 2.4 Multicast and broadcast share (VmwareDistributedVirtualSwitch).
    - Read the packets in Distributed Switch Packets (switch, port and LAG). Calculate the share of the multicast and broadcast packets. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
    - If the share is high, it explains receive drops and wasted CPU on every VM of the broadcast domain. Read the transmitted multicast and broadcast packets of the VMs. The VM with the most is a possible sender. The sender can also be a physical device, or a VM on another switch, so the reading is no proof. Report the VM, and advise the network team to find the sender in the VLAN and to review the VLAN design.
+   - If the share is low, multicast and broadcast are not the cause. No source gives a limit for the share. Most traffic is unicast, so compare it with the same hours of the days before.
 
 2.5 Throughput per port group (VmwareDistributedVirtualSwitch).
    - Read VM Network Throughput. Add the throughput of the distributed ports of the VMs, for each port group, in the slow period.
@@ -81,13 +88,16 @@ Do this phase in every case.
 
 2.6 Packet rate per port group (VmwareDistributedVirtualSwitch).
    - Read the packet rate of each port group in Distributed Switch Packets (switch, port and LAG), in the slow period.
+   - Compare it with the same hours of the days before. If one port group is clearly higher, its load is a possible cause. Use step 2.9 for it.
 
 2.7 vmnic dropped packets per host (HostSystem).
    - Read ESXi Network Packets Dropped for each vmnic, on each host of the switch. See [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md). The limit is the row `HostSystem/ESXi Bad Network Packets`.
+   - If one host is above the limit, use step 2.9. If all the hosts are, the physical network is a possible cause. Ask the network team for the drop counters of the top-of-rack switch.
 
 2.8 vmnic throughput per host (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
-   - If the switch has link aggregation groups, read the counters of each group. They show if the traffic spreads over the uplinks of the group. If it does not, a hash or an LACP problem is a possible cause: compare the settings of the group with the settings of the physical switch. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
+   - If the throughput of a vmnic is near the link speed, the uplink is full and is a possible cause. Advise the VMware admin to add uplinks or to move traffic.
+   - If the switch has link aggregation groups, read the counters of each group. If the traffic does not spread over the uplinks of the group, a hash or an LACP problem is a possible cause: compare the settings of the group with the settings of the physical switch. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
 
 2.9 Technology flows (VmwareDistributedVirtualSwitch).
    - If one port group is much worse than the others, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
@@ -101,22 +111,25 @@ Do this phase in every case. Read the results of section 2 first.
 
 3.1 Network I/O Control (VmwareDistributedVirtualSwitch).
    - Read the state and the version of Network I/O Control. The expected state is on, at version 3.
-   - If it is off or at an older version and other traffic uses the same uplinks as the VMs, mass vMotion or storage traffic can take the bandwidth. Advise the VMware admin to turn on version 3, and to set shares for each traffic type.
+   - If it is off or at an older version, other traffic uses the same uplinks as the VMs, and an uplink is full, mass vMotion or storage traffic is a possible cause. Advise the VMware admin to turn on version 3, and to set shares for each traffic type.
    - Read the shares, the reservation and the limit of each traffic type and each vNIC. Version 3 allocates the bandwidth for the whole switch and controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
-   - The total of the reservations can be at most 75% of the capacity of the physical adapter.
    - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the limits. If a limit is equal to it, the limit is the probable cause. Advise the VMware admin to raise it, or to remove it.
-   - If the shares of the other traffic types leave too little for the VM traffic, the shares are the probable cause.
+   - If an uplink is full and the shares of the other traffic types leave too little for the VM traffic, the shares are the probable cause. Advise the VMware admin to raise the shares of the VM traffic.
 
 3.2 Traffic shaping (DistributedVirtualPortgroup).
    - Read the traffic shaping settings of the port groups. On a distributed switch, traffic shaping caps the bandwidth in both directions. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
    - If the throughput stays flat at a round number, the uplinks have spare capacity and the average bandwidth is that number, advise the VMware admin to raise the average, or to remove the shaping.
+   - If traffic shaping is off on all the port groups, it is not the cause.
 
 3.3 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - If all the hops have the same MTU, the MTU is not the cause.
+   - If one hop has a smaller MTU, it is a possible cause: that hop drops the large packets. Ask the VMware admin for the vmkping test of [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md), section MTU test with vmkping. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
 
 3.4 Link aggregation groups (VmwareDistributedVirtualSwitch).
    - Read the link aggregation groups and the LACP timeout. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If a setting is different between the hosts of the switch, report the difference as a finding.
+   - If a setting is different between the hosts of the switch, or from the physical switch, it is a possible cause. Advise the VMware admin and the network team to make the settings the same.
+   - If all the settings are the same, the link aggregation group is not the cause.
 
 ### 4. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -124,16 +137,17 @@ Do this phase in every case. The known come first, then the closing steps.
 4.1 Events and tasks of known impact (VmwareDistributedVirtualSwitch).
    - Search the events and tasks of the switch for a configuration push, a LACP flap and the loss of an uplink.
    - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If one is at the start of the slow period, it is a possible cause. Report it with its time and its documented remediation.
 
 4.2 Catch-all events and tasks (VmwareDistributedVirtualSwitch).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a switch upgrade, a distributed port group that was created or removed.
-   - Ask an expert to read the impact of each change.
-   - The chance of a hit is low, because slowness rarely leaves an event.
+   - If there is a change, report it and its time, for the VMware admin to interpret. Do not recommend a remediation for it.
+   - If there is none, report that no change was found.
 
 4.3 Log (VmwareDistributedVirtualSwitch).
    - A switch has no log of its own. Search the vCenter Server log for the configuration pushes of the switch in the slow period.
    - Search the vmkernel log of the hosts of the switch for link, LACP and driver lines in the slow period.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - If there is an entry, report it and its time. If there is none, the log does not rule out a cause.
 
 4.4 Known bug (VmwareDistributedVirtualSwitch).
    - Search the Broadcom knowledge base for known bugs of the switch version, the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
