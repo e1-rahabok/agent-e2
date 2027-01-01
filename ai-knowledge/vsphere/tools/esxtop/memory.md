@@ -38,7 +38,7 @@
 ## NUMA
 | Counter | Meaning |
 |---|---|
-| NHN | NUMA home node(s) of the vCPUs. One number (0, or 1) is one home node: the VM is one NUMA client, not split. A list of nodes (such as 0,1) means the vCPUs are split across nodes: a wide VM. With CPU Hot Add, NUMA is off: multiple home nodes, memory interleaved. The exception is `numa.allowHotadd` set to TRUE on virtual hardware 20 or later, which keeps the virtual NUMA layout. |
+| NHN | NUMA home node(s) of the vCPUs. One number (0, or 1) is one home node: the VM is one NUMA client, not split. A list of nodes (such as 0,1) means the vCPUs are split across nodes: a wide VM. With CPU Hot Add, NUMA is off: multiple home nodes, memory interleaved. The exception is virtual hardware 20 or later with `numa.allowHotadd` set to TRUE and the NUMA Nodes set by hand, which gives the VM a virtual NUMA layout. |
 | NMIG | Moves to another home node between two samples. |
 | NRMEM (MB) | Remote memory. Ideally 0 or tiny. A VM whose memory is larger than one node's RAM always has remote memory, even with one home node. |
 | NLMEM (MB) | Local memory: on the home nodes of the VM. |

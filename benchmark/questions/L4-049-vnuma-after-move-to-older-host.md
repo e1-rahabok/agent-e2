@@ -26,7 +26,7 @@ Which statements are correct?
 A, B, D, J, K
 
 ## Explanation
-- A true: the layout comes from the NUMA topology of the host at power-on, the VM's vCPU count; a VM that fits one node is presented as one node.
+- A true: the layout comes from the NUMA topology of the host at power-on and the VM's vCPU count; a VM that fits one node is presented as one node.
 - B true: the layout stays through the move.
 - C false: vMotion does not rebuild the layout.
 - D true: from virtual hardware version 20, vSphere 9.1 lets you set a manual vNUMA layout in Edit Settings > VM Options > CPU Topology; two virtual nodes of 10 vCPUs and 80 GB fit the 12-core, 192 GB nodes of the old hosts.
