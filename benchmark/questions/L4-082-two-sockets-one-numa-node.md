@@ -22,7 +22,7 @@ B, C, D, E
 
 ## Explanation
 - A false: from vSphere 6.5 cores per socket does not set the virtual NUMA topology; it only sets how the vCPUs are presented to the guest as sockets.
-- B true: the vNUMA topology is built at power-on from the NUMA topology of the host and the VM's vCPU count and memory.
+- B true: the vNUMA topology is built at power-on from the NUMA topology of the host and the VM's vCPU count; the memory of the VM plays no part.
 - C true: a VM that fits one physical node is presented to the guest as one node; 12 vCPUs and 64 GB fit a node of 24 cores and 384 GB.
 - D true: the guest's NUMA node count (Windows, or Coreinfo) shows the virtual NUMA layout; the socket count shows only the presentation.
 - E true: 12 vCPUs at 6 cores per socket are presented as 2 sockets, which can matter for software licensing.
@@ -36,7 +36,7 @@ B, C, D, E
 ## Notes
 - Sources: the knowledge base (virtual NUMA, section corespersocket: from vSphere 6.5 corespersocket no longer changes the vNUMA topology); Performance Best Practices for VMware vSphere 9.1, virtual NUMA; vSphere 9.1 Resource Management, Virtual NUMA ("not influenced by the number of virtual sockets and number of cores per socket").
 - No option touches `numa.*` options in Advanced Parameters or when ESXi rebuilds the vNUMA layout: both are open (Q-E2-216).
-- Changed in the 2026-11-15 audit: C and H reworded without "because" and "only"; E lengthened (it was the shortest option); key point B names the memory too.
+- Changed in the 2026-11-15 audit: C and H reworded without "because" and "only"; E lengthened (it was the shortest option).
 - Converted from judged to multiple choice (Q-E2-199 F, 2026-11-14).
 - Rewritten 2026-11-15 as the theory half of 0436 (design.md 3.9; review of the practical halves): the old text was the same case as 0436 (the DBA quote and the esxtop NHN and N%L values). Now a different VM (12 vCPUs, 6 cores per socket, 24-core nodes), no screen values, and options on the mechanism: virtual sockets, virtual NUMA nodes, physical nodes. Key changed from B, D, E to B, C, D, E.
 

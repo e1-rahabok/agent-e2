@@ -366,11 +366,12 @@ Each entry:
 ### Q-E2-216 · CPU > NUMA > Virtual NUMA · Topology rebuild and `numa.autosize.once` (lab checks)
 
 - Files: [Virtual NUMA](https://github.com/e1-rahabok/agent-e2/blob/main/ai-knowledge/vsphere/technology/cpu/concepts/virtual-numa.md) (Topology initialization, Misconceptions); [NUMA sizing guide](https://github.com/e1-rahabok/agent-e2/blob/main/human-knowledge/notes/vmware_vsphere_numa_architecture_and_sizing_guide.md) (section 4).
-- Now: the guide says ESXi rebuilds the vNUMA topology at every power cycle. vSphere 9.1 says it stays until the vCPU count changes, and lists `numa.autosize.once` (default TRUE). Both stay unverified in the file.
+- Now: the guide says ESXi rebuilds the vNUMA topology at every power cycle, with `numa.autosize.once` FALSE by default. Two vSphere 9.1 documents say it stays until the vCPU count changes. The documentation gives the default of `numa.autosize.once` as FALSE in one column (p. 1940) and as TRUE in the text beside it and on p. 1945. The knowledge file states no default and no rebuild, and tells the reader to count the NUMA nodes in the guest.
 - Lab checks, text output only:
   - (a) `numa.allowHotadd`: hardware 20 or later, 12+ vCPUs, CPU Hot Add on. Power on without the option, then with it. Each time paste `lscpu | grep -i numa` (Linux) or `coreinfo -n` (Windows), and `grep -i numa <vm>.vmx` on the host.
   - (b) Persistence: a VM wider than one NUMA node (24 vCPU). Paste the guest NUMA output and the vmx lines. Power off, vMotion to a host with another node size, power on, paste again.
   - (c) `numa.autosize.once`: is it in the vmx after the first power-on? Add it as FALSE, repeat (b).
+  - (d) Small VM, large memory: 8 vCPUs and more memory than one NUMA node. Paste NHN, N%L and NRMEM from esxtop, then again with `numa.vcpu.min` = 8 and `numa.vcpu.maxPerVirtualNode` = 4.
 - Answer:
 
 ### Q-E2-124 · Storage > Unmap · Unmap counters per datastore

@@ -39,7 +39,7 @@
 - Performance Best Practices for vSphere 9.1 recommends testing with the specific workload in the specific environment.
 
 ## CPU Hot Add
-- Enabling CPU Hot Add deactivates vNUMA for that VM, even if no vCPU is ever added; the guest sees a single vNUMA node. Virtual hardware 20 and later: `numa.allowHotadd = TRUE` keeps vNUMA (see [`vsphere/technology/cpu/concepts/virtual-numa`](virtual-numa.md)).
+- Enabling CPU Hot Add deactivates vNUMA for that VM, even if no vCPU is ever added; the guest sees a single vNUMA node. Virtual hardware 20 and later: to have vNUMA with CPU Hot Add, set `numa.allowHotadd = TRUE` and then set the NUMA Nodes by hand in Edit Settings > VM Options > CPU Topology. Some Linux kernels panic when a vCPU is hot added to a new node (see [`vsphere/technology/cpu/concepts/virtual-numa`](virtual-numa.md), section CPU Hot Add).
 - Without vNUMA, the guest OS has no knowledge of the host CPU and memory topology.
 - Result: sub-optimal guest scheduling decisions, and reduced performance for applications in large VMs.
 - Activate CPU Hot Add only if the VM is expected to use it.

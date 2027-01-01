@@ -1,7 +1,7 @@
 # NUMA & Observability
 
 - Release: vSphere 9.1 (VCF 9.1.1). A claim about another release names it.
-- Date: 2026-12-31
+- Date: 2027-01-01
 
 A claim with no tag is expert judgement, or waits for a source. "Search summary" in the Evidence section means that the page did not load and only the summary of a search engine was read.
 
@@ -16,18 +16,40 @@ Modern x86 server architectures—including multi-chiplet AMD EPYC sockets and I
 
 ### 1.2 VM vs. Host NUMA Semantics
 * **Physical NUMA node (`pNUMA`):** Hardware compute/memory domain exposed via firmware/ACPI SRAT tables.
-* **Virtual NUMA node (`vNUMA`):** Guest-visible ACPI/SRAT topology synthesized by ESXi (`numa.vcpu.maxPerVirtualNode`, `numa.vcpu.min`, and related controls) [E1]. It follows the vCPU count, not the configured memory [E2].
+* **Virtual NUMA node (`vNUMA`):** Guest-visible ACPI/SRAT topology synthesized by ESXi (`numa.vcpu.maxPerVirtualNode`, `numa.vcpu.min`, and related controls) [E1]. It follows the vCPU count, and the configured memory plays no part [E2].
 * **NUMA client / home node (`NHN`):** Scheduler placement binding linking a VM's worlds to its `pNUMA` node(s). A VM with more vCPUs than the cores of a node is split into several clients, each with a home node [E4].
 
 ---
 
-## 2. vNUMA Configuration & `numa.autosize.once` 
+## 2. Virtual NUMA Configuration
 
-vNUMA behavior across Hardware Version 20+ and vSphere 9.x requires verifying both VMX parameters and documentation discrepancies:
+### 2.1 Options and Defaults
+* `numa.vcpu.min`, default 9: the fewest vCPUs that get a vNUMA layout. A smaller VM is always UMA [E1].
+* `numa.vcpu.maxPerVirtualNode`, default 8: the vCPU count divided by this value gives the number of virtual nodes [E1]. The default does not predict the layout of an untouched VM: the vendor's example of a 16-vCPU VM on 16-core nodes gets one node [E6].
+* `numa.vcpu.coresPerNode`, default 0 (ESX chooses): written by the vSphere Client for a manual layout, on virtual hardware 20. In conflict with `numa.vcpu.maxPerVirtualNode`, the VM does not power on [E1].
+* `numa.vcpu.followcorespersocket`, default 0. With 0, cores per socket does not change the vNUMA layout [E1] [E6].
+* `numa.allowHotadd`, default FALSE. TRUE allows a vNUMA layout with CPU Hot Add; then a person adds the NUMA configuration [E1]. No document found gives a minimum vCPU count for it.
+* `cpuid.coresPerSocket.cookie`: ESX stores its own choice of cores per socket here, so that a vMotion keeps it. Nobody changes it by hand [E1].
+* **Two names:** the documented option is `numa.vcpu.maxPerVirtualNode` [E1]. `numa.autosize.vcpu.maxPerVirtualNode` is a key that ESXi writes into the VM, and the vSphere 9.1 documentation does not list it. Whether ESXi accepts it from a person is open.
 
-* **Documentation discrepancy:** Broadcom's *Virtual NUMA Controls* table lists `numa.autosize.once` default as `FALSE` while its prose description, and the *Advanced Virtual NUMA Attributes* table, say `TRUE` [E1]—confirm exact build behavior during release qualification rather than relying on a single column.
-* **Re-evaluation triggers:** Modifying vCPU counts re-evaluates vNUMA topology [E2], and VMware's vSphere 9.x overhaul shifted emphasis away from ad-hoc legacy overrides toward explicit hardware-version-aware controls.
-* **Sizing rule for wide VMs:** Align vCPU and memory allocations to avoid asymmetric vNUMA nodes and minimize cross-IOD/cross-socket traffic. For example, on a 256-core EPYC 9996 socket in NPS2, a 32-vCPU VM fits inside one 32-core CCD/L3 domain, whereas a 64-vCPU VM spans two CCDs and should remain confined to a single NPS2 node's memory boundary whenever possible.
+### 2.2 VMs with 8 or Fewer vCPUs
+* vNUMA is active by default only above 8 vCPUs [E2] [E12].
+* One home node with all memory local: a missing layout costs nothing. This is an inference from the sizing rule that all vCPUs and memory in one node give the best performance [E13].
+* More vCPUs than the cores of a node, on a host with small nodes: `numa.vcpu.min` set to the vCPU count activates vNUMA, and ESX still manages the layout [E12].
+* More memory than one node: the layout does not consider the memory [E2]. The documentation offers the virtual NUMA controls for VMs with disproportionately large memory [E1]. That two virtual nodes lower the remote memory of such a VM is an inference. No document found gives the gain.
+
+### 2.3 CPU Hot Add
+* CPU Hot Add deactivates vNUMA, and the guest sees one node [E1] [E12]. Application latency can rise [E13].
+* A VM below `numa.vcpu.min` has no layout with CPU Hot Add on or off, which follows from the two rules above.
+
+### 2.4 Rebuild of the Layout
+* The layout is built at the first power-on. It stays until the vCPU count changes [E2] [E6].
+* `numa.autosize.once` = FALSE rebuilds the layout at every power-on [E1].
+* **Documentation discrepancy:** the *Virtual NUMA Controls* table gives the default of `numa.autosize.once` as `FALSE`, while its description and the *Advanced Virtual NUMA Attributes* table say `TRUE` [E1]. The default is open until a lab test shows it, and so is the effect of a plain power cycle.
+* A restart of the Guest OS changes nothing, because the VM stays powered on. This is an inference from the rule on the power-on.
+
+### 2.5 Sizing of Wide VMs
+* Align vCPU and memory allocations to avoid asymmetric vNUMA nodes and minimize cross-IOD/cross-socket traffic. For example, on a 256-core EPYC 9996 socket in NPS2, a 32-vCPU VM fits inside one 32-core CCD/L3 domain, whereas a 64-vCPU VM spans two CCDs and should remain confined to a single NPS2 node's memory boundary whenever possible.
 
 ---
 
@@ -90,3 +112,5 @@ Use `sched-stats` to separate client placement from migration churn:
 - E9: Search summary. Broadcom KB 439993, excessive NUMA migrations on ESXi 8.0.3. https://knowledge.broadcom.com/external/article/439993
 - E10: Read. The esxtop man page, NMIG ("Number of NUMA migrations between two snapshots"), as quoted by Frank Denneman, Sizing VMs and NUMA nodes. https://frankdenneman.ai/2010-02-03-sizing-vms-and-numa-nodes/
 - E11: Search summary. VMware vSphere Blog, balance migration and locality migration. https://blogs.vmware.com/vsphere/?p=3261
+- E12: Read. Performance Best Practices for VMware vSphere 9.1 (revision 20260624), Virtual NUMA, p. 58. Same PDF as E3.
+- E13: Read. Performance Tuning for Latency-Sensitive Workloads: VMware vSphere 8 (January 2025), p. 7-8. https://www.vmware.com/docs/perf-latency-tuning-vsphere8

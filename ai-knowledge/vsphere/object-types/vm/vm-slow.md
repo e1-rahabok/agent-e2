@@ -122,10 +122,10 @@ Do this phase in every case.
    - If the slow period is over, ask the VMware admin for the output of `sched-stats -t numa-clients` on the host. esxtop keeps no history. Read currLocal% (now) and cummLocal% (since the power-on).
    - If cummLocal% is 100%, the VM had no remote memory since the power-on, so remote memory is not the cause. If it is below 100%, a part of the memory was remote at some time. The value does not say when, so remote memory in the slow period is possible and not proven, also when currLocal% is 100% now. Ask for the esxtop samples in the next slow period.
    - If the output shows two or more lines for the VM, ESXi split the VM: it has more than one home node.
-   - If NHN shows one home node and N%L stays at 100% in the slow period, NUMA is not the cause.
+   - If NHN shows one home node and N%L stays at 100% in the slow period, NUMA is not the cause. Do not report a missing virtual NUMA layout of this VM as a problem, and do not recommend `numa.vcpu.min` for it.
    - If NHN shows more than one home node, → step 5.3.2, also when N%L is at 100%.
    - If N%L or NHN changes between the samples, or NMIG is above 0, → step 5.3.1.
-   - If N%L is below 100%, and N%L, NRMEM and NHN are the same at both samples, the remote memory is steady and is a possible cause. Advise the VMware admin to size the vCPUs and the memory within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off.
+   - If N%L is below 100%, and N%L, NRMEM and NHN are the same at both samples, the remote memory is steady and is a possible cause. Advise the VMware admin to size the vCPUs and the memory within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off. If the usage check shows that the VM needs more memory than one node has, advise the VMware admin to test two virtual NUMA nodes on a copy of the VM, and say that no document gives the gain. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section VMs with 8 or fewer vCPUs.
    - If the VM has more than one home node, or N%L is below 100%, read the three settings below. See [`vsphere/technology/cpu/configuration/numa-settings`](../../technology/cpu/configuration/numa-settings.md) and [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
    - `numa.vcpu.maxPerMachineNode`: if the value is below the cores of one node and the VM fits in one node, this setting splits the VM. It is the reason for the second home node, also when N%L is at 100%. Advise the VMware admin to remove the setting, unless the application was split on purpose for more memory bandwidth.
    - `numa.nodeAffinity`: if it has a list, the VM takes CPU and memory only from the listed nodes, which is a possible cause when those nodes are full. Advise the VMware admin to remove the list, unless it is there to keep preallocated memory on the node of the vCPUs.
@@ -143,15 +143,21 @@ Do this phase in every case.
 
 5.3.2 Virtual NUMA layout (VirtualMachine).
    - Do this step only when NUMA shows more than one home node.
-   - Ask the admin of the Guest OS how many NUMA nodes it sees: `lscpu` in Linux, `coreinfo -n` in Windows. Compare the count with the home nodes in NHN. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md).
+   - Ask the admin of the Guest OS how many NUMA nodes it sees: `lscpu` in Linux, `coreinfo -n` in Windows.
+   - Ask the VMware admin for the vCPU count, CPU Hot Add, the virtual hardware version, the NUMA Nodes in Edit Settings > VM Options > CPU Topology, and the `numa.*` lines of the Advanced Parameters.
+   - Compare the count of the Guest OS with the home nodes in NHN. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md).
    - If the counts are the same, the virtual NUMA layout is not the cause.
-   - If the Guest OS sees fewer nodes than NHN shows, the layout is a possible cause, also when N%L is at 100%. Read the three reasons below, and report each one that matches with its advice.
-   - CPU Hot Add: read CPU Hot Add, `numa.allowHotadd` and the virtual hardware version. If CPU Hot Add is on, and `numa.allowHotadd` is not TRUE or the virtual hardware is below version 20, CPU Hot Add deactivated the layout. Advise the VMware admin to turn CPU Hot Add off, or to set `numa.allowHotadd` to TRUE on virtual hardware 20 or later. Give the warning with this advice: Broadcom validated the setting on Windows Server, and some Linux kernels panic when a vCPU is hot added to a new node.
-   - vCPU count: if it is 8 or fewer, the VM gets no layout by default. Advise the VMware admin to size the VM within one NUMA node.
-   - vMotion: search the vCenter events of the VM for a vMotion since the last power-on. If the VM moved to a host with smaller NUMA nodes, it kept the old layout. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section Topology initialization.
+   - If the Guest OS sees fewer nodes than NHN shows, the layout is a possible cause, also when N%L is at 100%. Read the five reasons below, and report each one that matches with its advice.
+   - vCPU count: compare it with `numa.vcpu.min`, which is 9 when it is not set. If the vCPU count is lower, the VM gets no layout, with CPU Hot Add on or off. Advise the VMware admin to size the VM within one NUMA node. If the VM cannot be smaller, advise the VMware admin to set `numa.vcpu.min` to the vCPU count of the VM, with CPU Hot Add off.
+   - CPU Hot Add: read it when the vCPU count is at or above `numa.vcpu.min`. If CPU Hot Add is on, and `numa.allowHotadd` is not TRUE or the virtual hardware is below version 20, CPU Hot Add deactivated the layout. Advise the VMware admin to turn CPU Hot Add off. If the VM must keep it, advise the VMware admin to set `numa.allowHotadd` to TRUE on virtual hardware 20 or later, and to set the NUMA Nodes by hand in CPU Topology. Give the warning with this advice: Broadcom validated the setting on Windows Server, and some Linux kernels panic when a vCPU is hot added to a new node.
+   - CPU Hot Add with `numa.allowHotadd` at TRUE on virtual hardware 20 or later: read the NUMA Nodes. If they are not set by hand, the missing manual setting is a possible reason. The documents of Broadcom do not agree that the option alone is enough. Advise the VMware admin to set the NUMA Nodes by hand in CPU Topology, and give the same warning.
+   - Layout set by hand: read the NUMA Nodes and the values of `numa.vcpu.maxPerVirtualNode`, `numa.vcpu.coresPerNode` and `numa.vcpu.followcorespersocket`. If the NUMA Nodes are Manual, `numa.vcpu.maxPerVirtualNode` is in the Advanced Parameters, `numa.vcpu.coresPerNode` is not 0, or `numa.vcpu.followcorespersocket` is 1, a person chose the layout, and it can give fewer nodes than NHN shows. Advise the VMware admin to remove it, or to set as many NUMA nodes as NHN shows. Do not report `numa.autosize.vcpu.maxPerVirtualNode` or `numa.autosize.cookie`, because ESXi writes them. The value 0 of `numa.vcpu.coresPerNode` and `numa.vcpu.followcorespersocket` is the default, and not a finding.
+   - vMotion: ask the VMware admin to search the vCenter events of the VM for a vMotion since the last power-on, and for the NUMA node size of both hosts. If the VM moved to a host with smaller NUMA nodes, it kept the old layout. Advise the VMware admin to power the VM off and on at the host type where it will run, and to count the NUMA nodes of the Guest OS again. If the count is the old one, advise the VMware admin to set the NUMA Nodes by hand in CPU Topology. Give both parts of this advice together, because the power-off alone may not rebuild the layout. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section Topology initialization.
    - If a value is not given, name the value and where a person reads it. Do not report that reason as found or as ruled out.
    - If no reason matches, report the layout as a possible cause with an unknown reason.
-   - For each reason, the layout changes only when the VM is powered off and on, on the host type where it will run. A restart of the Guest OS is not enough.
+   - For each of the other reasons, advise the VMware admin to make the change with the VM powered off, to power it on on the host type where it will run, and to ask for the NUMA nodes of the Guest OS again. A restart of the Guest OS is not enough.
+   - If the Guest OS still sees the old count after the power-on, advise the VMware admin to set the NUMA Nodes by hand in CPU Topology, on virtual hardware 20 or later.
+   - Do not promise that a power-off and power-on alone rebuilds the layout, and do not state a default for `numa.autosize.once`. The documents of Broadcom disagree on both.
 
 5.4 Virtualization-based security (VirtualMachine).
    - Do this step only when the Guest OS is Windows. Do it also when the other steps found a cause.
@@ -297,7 +303,7 @@ steps:
   phase: cause
   kind: setting
   object: VirtualMachine
-  path: config.cpuHotAddEnabled and the vNUMA topology of the VM
+  path: config.hardware.numCPU, config.cpuHotAddEnabled, config.version, the numa.* options and the vNUMA topology of the VM
   compare: the NUMA nodes that the Guest OS sees, against the home nodes in NHN
 - step: '5.4'
   phase: cause

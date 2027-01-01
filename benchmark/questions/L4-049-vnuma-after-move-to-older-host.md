@@ -26,10 +26,10 @@ Which statements are correct?
 A, B, D, J, K
 
 ## Explanation
-- A true: the layout comes from the NUMA topology of the host at power-on, the VM's vCPU count and its memory; a VM that fits one node is presented as one node.
+- A true: the layout comes from the NUMA topology of the host at power-on and the VM's vCPU count; a VM that fits one node is presented as one node.
 - B true: the layout stays through the move.
 - C false: vMotion does not rebuild the layout.
-- D true: from virtual hardware version 20, vSphere 9.1 lets you set a manual vNUMA layout in Edit Settings > CPU, vNUMA Topology; two virtual nodes of 10 vCPUs and 80 GB fit the 12-core, 192 GB nodes of the old hosts.
+- D true: from virtual hardware version 20, vSphere 9.1 lets you set a manual vNUMA layout in Edit Settings > VM Options > CPU Topology; two virtual nodes of 10 vCPUs and 80 GB fit the 12-core, 192 GB nodes of the old hosts.
 - E false: a VM with more vCPUs than cores per node runs on two or more nodes; using hyper-threads to stay in one node is a per-VM setting, not the default, and esxtop shows remote memory.
 - F false: 20 vCPUs are more than the 12 cores of an old node, so on an old host the VM is wide and its two NUMA clients give steady remote memory while the guest places work for one node. That is placement, not repeated moves between nodes.
 - G false: the move to a host with a different NUMA layout explains remote memory and uneven query times.
