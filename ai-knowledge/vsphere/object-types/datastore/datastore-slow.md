@@ -89,7 +89,7 @@ Do this phase in every case.
 
 2.5 Normalized Latency (Datastore).
    - Read the normalized latency in Datastore Storage I/O Control metrics. It needs Storage I/O Control on and statistics level 3. See [`vsphere/technology/storage/metrics/datastore/storage-io-control`](../../technology/storage/metrics/datastore/storage-io-control.md).
-   - If the counters show 0, Storage I/O Control is off. This is no finding.
+   - If the counters show 0, this proves nothing about the latency. Read whether Storage I/O Control is on, and the statistics level. If the control is off or the level is below 3, the counters have no data. Use the latency of step 2.3.
    - Compare the normalized latency with the latency that the VMs observe. If the VMs observe a much higher latency, the time is spent above the device, in the hosts. If both are high, the time is spent in the device.
 
 2.6 IOPS of the top VMs (VirtualMachine).
@@ -149,9 +149,14 @@ Do this phase in every case.
 
 4.2 Queue depth (Datastore, HostSystem).
    - Read the queue depth of the datastore on each host. See [`vsphere/technology/storage/metrics/host/datastore`](../../technology/storage/metrics/host/datastore.md).
-   - Compare the queue depth with the expected value and between the hosts. If it is equal on every host and as expected, it is not the cause.
+   - Compare the queue depth with the expected value and between the hosts. If it is equal on every host, only a difference between the hosts is ruled out. An equal queue depth can still be too small for the load.
    - If it is different on one host, it is a possible cause for the VMs of that host. Advise the VMware admin to set the host like its peers.
    - If Storage I/O Control is on before VCF 9.0, a queue depth that drops over time is throttling. Do not report it as a changed setting.
+   - If the kernel latency of step 2.1 is above its row, read the active commands, the queued commands and the queue depth of the device in esxtop, in the slow period. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../../technology/storage/concepts/esxi-storage-io-path.md), section esxtop figures for a device.
+   - If commands are queued at the device and the active commands stay below the queue depth, another limit holds them: an IOPS limit on a virtual disk (step 4.1), or the limit for a device that several virtual disks share (DSNRO).
+   - If commands are queued and the active commands reach the queue depth, the queue of the device is full. The queue depth is too small for the load, and is a possible cause. Advise the VMware admin to move load to another datastore. Advise a larger queue depth only when the storage vendor supports it, with the same value on every host.
+   - Then add the active commands of all the devices behind one adapter, and compare the sum with the queue depth of the adapter. If the sum reaches it, the adapter is saturated and is a possible cause. Advise the VMware admin to spread the load over more adapters.
+   - If the kernel latency is above its row and these values are not given, neither the queue depth nor the adapter is ruled out. Name both as open, and ask for the esxtop values.
 
 4.3 Storage I/O Control (Datastore).
    - Read the Storage I/O Control setting. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).

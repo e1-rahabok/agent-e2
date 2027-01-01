@@ -94,7 +94,7 @@ Do this phase in every case.
 
 2.6 vmnic dropped packets (HostSystem).
    - Read ESXi Network Packets Dropped for each vmnic, on each host that runs the VMs. See [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md). The limit is the row `HostSystem/ESXi Bad Network Packets`.
-   - If the vmnics of one host are above the limit, that host or its uplinks are a possible cause: use step 2.8. If the vmnics of all the hosts are, the physical network is a possible cause: use step 4.5.
+   - If the vmnics of one host are above the limit, that host or its uplinks are a possible cause: use step 2.8. If the vmnics of all the hosts are, the physical network is a possible cause. Ask the network team for the drop counters of the top-of-rack switch.
 
 2.7 vmnic throughput (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
@@ -127,24 +127,27 @@ Do this phase in every case.
    - If traffic shaping is off, it is not the cause.
 
 4.2 Network I/O Control version 3 (VirtualMachine).
-   - Read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
+   - Read the Network Offloads compatibility setting first. If it is on, Network I/O Control is off. Its shares, reservations and limits are not the cause, and nothing protects the port group from its neighbours.
+   - If the setting is on and an uplink is full (step 2.7), the setting is a possible cause. Advise the VMware admin to review the setting.
+   - If the setting is off, read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - Compare the limit of the vNIC with the average bandwidth of the traffic shaping. The lower one applies.
    - If the throughput stays flat at a round number, the uplinks are idle and the limit of the vNIC is that number, advise the VMware admin to raise the limit.
-   - Read the Network Offloads compatibility setting first. If it is on, Network I/O Control is off, and its shares, reservations and limits are not the cause.
 
 4.3 Teaming policy (DistributedVirtualPortgroup).
    - Read the teaming policy of the port group. Compare the throughput of the uplinks of each host. If one uplink is full and the others are idle, the teaming policy is a possible cause. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
    - For this case, advise the VMware admin to use Route based on physical NIC load, which moves a port when an uplink is busy. It does not give one vNIC more than one uplink.
 
 4.4 MTU (DistributedVirtualPortgroup, HostSystem).
-   - Read the MTU and the jumbo frame settings from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If all the hops have the same MTU, the MTU is not the cause.
-   - If one hop has a smaller MTU, it is a possible cause: that hop drops the large packets. Ask the VMware admin for the vmkping test of [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md), section MTU test with vmkping. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
+   - Read the MTU and the jumbo frame settings from end to end. For the traffic of a VM, the path starts at the MTU inside the Guest OS: read that too. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - If no hop has an MTU smaller than the MTU of the sender, the MTU is not the cause. The sender is the Guest OS or a VMkernel port.
+   - If one hop has a smaller MTU than the sender, it is a possible cause: that hop drops the large packets. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
+   - To prove the path of a VM, ask the admin of the Guest OS to send a full-size ping that must not be fragmented, from the VM to the server it talks to. The payload is the MTU of the Guest OS minus 28 bytes. If a small ping passes and the full-size ping fails, a hop on the path of the VM has a smaller MTU.
+   - To prove the path of a VMkernel port, ask the VMware admin for the test in [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md), section MTU test with vmkping. It tests only the VMkernel port. It proves nothing about the traffic of a VM, which can use another VLAN and another uplink.
 
 4.5 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and firmware of the vmnics on the hosts. Compare them with the compatibility guide.
    - If a version is not in the guide, report it as a gap to close, and advise the VMware admin to install the version that the guide lists. If the slow hosts have a version that the other hosts do not have, the version is a possible cause.
-   - If no vSphere counter shows drops and the VMs are still slow, a drop in the physical switch, or a path with a smaller MTU, is a possible cause. Ask the network team for the drop counters and the MTU of the path.
+   - Ask the network team for the drop counters of the top-of-rack switch and the MTU of the path, also when no vSphere counter shows drops. If the switch shows drops, the physical network is a possible cause. If it shows none in the slow period, drops in that switch are not the cause.
 
 ### 5. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -268,7 +271,7 @@ steps:
   phase: cause
   kind: setting
   object: DistributedVirtualPortgroup
-  path: MTU of the switch, the VMkernel adapters and the physical network
+  path: MTU of the Guest OS, the switch, the VMkernel adapters and the physical network
   compare: the MTU end to end
 - step: '4.5'
   phase: cause

@@ -150,14 +150,14 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If the clock source is `hpet` or `acpi_pm`, each read of the time takes longer. It is a possible cause only for an application that reads the time very often.
    - Search `/proc/cmdline` for `clocksource=`, `tsc=` and `notsc`.
    - Search the kernel log for lines with `clocksource` and `unstable`. They say why Linux left the TSC.
-   - Report the clock source, and the reason if the kernel log gives one. If a start parameter forces the clock source, advise the Linux admin to remove the parameter.
+   - Report the clock source, and the reason if the kernel log gives one. If a start parameter forces a clock source other than `tsc`, or stops the use of the TSC, such as `notsc`, advise the Linux admin to remove the parameter. Do not advise removing `clocksource=tsc`.
 
 ### 3. Verdict
 Do this phase in every case. It needs the results of every step of phase 2. If step 1.1.1 opened the VM folder flow, add its result to the verdict.
 
 3.1 Verdict.
    - If nothing is high in Linux and the users still report slowness, the cause is in the VM, or in a dependency outside the VM, such as another server that the application calls. Report both as possible.
-   - If a step found a cause inside Linux, the cause is in the Guest OS or the application. Such a cause is a run queue, a memory stall, a disk wait with low VM disk latency, a full ring, a vCPU full of network interrupt work, audit rules, or a clock source other than `tsc`.
+   - If a step found a cause inside Linux, the cause is in the Guest OS or the application. Such a cause is a run queue, a memory stall, a disk wait with low VM disk latency, a full ring, a vCPU full of network interrupt work, audit rules, or a clock source other than `tsc` for an application that reads the time very often.
    - For that cause, read the size of the Guest OS ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and its configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)).
    - Then read the contention of the VM in the slow period, in the result of the VM flow. If that result is not given, say that contention of the VM is not ruled out.
    - If the VM slow flow opened this flow, do not open it again: it already runs and checks the VM. End this flow and give it the verdict, inside Linux or below Linux.

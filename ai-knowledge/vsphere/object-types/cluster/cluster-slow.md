@@ -121,7 +121,7 @@ Do this phase in every case.
 
 5.3 DRS settings and rules (ClusterComputeResource).
    - Read the automation level and the migration threshold of DRS. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md).
-   - If DRS is off or in manual mode, no VM moves without a person. If one host is busy while the cluster has room, this is a possible cause. Advise the VMware admin to review the automation level.
+   - If DRS is off, in manual mode or partially automated, no running VM moves without a person. Partially automated DRS only places a VM at power-on. If one host is busy while the cluster has room, this is a possible cause. Advise the VMware admin to review the automation level.
    - If the migration threshold is conservative, only mandatory moves happen. If one host is busy while the cluster has room, this is a possible cause. Advise the VMware admin to move the threshold toward Aggressive.
    - Read the VM-host and VM-VM affinity rules. If a rule ties many VMs to few hosts and these VMs are the slow VMs, the rule is a possible cause. Advise the VMware admin to review the rule.
    - If one host is oversubscribed while the cluster has room, something keeps the VMs there. Read each blocker in [`vsphere/object-types/cluster/concepts/drs-overview`](concepts/drs-overview.md), section DRS blockers, for the VMs of that host. Each one that applies is a possible cause.
@@ -148,7 +148,7 @@ Do this phase in every case.
 5.5 Host configuration differences (HostSystem).
    - Compare the datastores and the networks of the hosts. If one is missing on a host, DRS cannot move a VM that uses it to that host. If another host is busy, this is a possible cause. Advise the VMware admin to connect every host to the same datastores and networks. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md).
    - Compare the BIOS, the power policy, the drivers and the firmware of the hosts.
-   - If one host is slower than its peers and its power policy, BIOS profile or firmware is different, advise the VMware admin to make the host identical to its peers.
+   - If one host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, advise the VMware admin to make the host identical to its peers.
    - If the hosts are the same in all of these, a difference between the hosts is not the cause.
 
 ### 6. Events, logs and known bugs

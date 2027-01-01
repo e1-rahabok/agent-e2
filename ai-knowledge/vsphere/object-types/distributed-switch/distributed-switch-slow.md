@@ -122,9 +122,11 @@ Do this phase in every case. Read the results of section 2 first.
    - If traffic shaping is off on all the port groups, it is not the cause.
 
 3.3 MTU (VmwareDistributedVirtualSwitch).
-   - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If all the hops have the same MTU, the MTU is not the cause.
-   - If one hop has a smaller MTU, it is a possible cause: that hop drops the large packets. Ask the VMware admin for the vmkping test of [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md), section MTU test with vmkping. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
+   - Read the MTU and the jumbo frame settings on the switch and from end to end. For the traffic of a VM, the path starts at the MTU inside the Guest OS: read that too. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - If no hop has an MTU smaller than the MTU of the sender, the MTU is not the cause. The sender is the Guest OS or a VMkernel port.
+   - If one hop has a smaller MTU than the sender, it is a possible cause: that hop drops the large packets. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
+   - To prove the path of a VM, ask the admin of the Guest OS to send a full-size ping that must not be fragmented, from the VM to the server it talks to. The payload is the MTU of the Guest OS minus 28 bytes. If a small ping passes and the full-size ping fails, a hop on the path of the VM has a smaller MTU.
+   - To prove the path of a VMkernel port, ask the VMware admin for the test in [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md), section MTU test with vmkping. It tests only the VMkernel port. It proves nothing about the traffic of a VM, which can use another VLAN and another uplink.
 
 3.4 Link aggregation groups (VmwareDistributedVirtualSwitch).
    - Read the link aggregation groups and the LACP timeout. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
