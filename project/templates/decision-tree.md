@@ -14,12 +14,13 @@ flowchart TD
 ```
 
 ## Checks, in order
+If a value is not given, name it, where a person reads it, and what it decides. Do not give a verdict that depends on it.
 1. <Metric, KPI or model> (<object>). <Threshold, with source> → step 2. Otherwise → no: <reason>.
    - See `<file that explains what this step rules out>`.
 2. <Next check> (<object>). <Band> → <answer>.
 
 ## Verdicts
-- <Where the tree stopped> → <the choice to act on and what limits it>. A line here holds the choice the tree ends in, and does not repeat a step.
+- <Where the tree stopped> → <the choice to act on and what limits it>. A line here holds the choice the tree ends in, and does not repeat a step. A change is advice: "Advise the VMware admin to ...".
 
 ## Misconceptions
 - Wrong choice of step or reading of the tree → correct choice. A line about one metric goes in that metric's file.

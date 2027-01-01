@@ -49,7 +49,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. See [`sp5-framework/concepts/health-check`](../../sp5-framework/concepts/health-check.md), section Performance: two flows for one object. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that Linux is healthy for performance, and that the VM below it and the other pillars were not checked. A finding in the Guest OS belongs to the team that owns the Guest OS. Tell the VMware admin which team that is, when it is known.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. See [`sp5-framework/concepts/health-check`](../../sp5-framework/concepts/health-check.md), section Performance: two flows for one object. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that Linux is healthy for performance, and that the VM below it and the other pillars were not checked. A finding in the Guest OS belongs to the team that owns the Guest OS. Tell the VMware admin which team that is, when it is known.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the Linux slow flow once. Then do phases 2 to 4 of this flow. The limits are the rows of the Guest OS in `catalog/thresholds-performance`. VMware Tools delivers these readings. Without VMware Tools, say that they are not known.
@@ -98,32 +98,33 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 3.1 Version and type (Guest OS).
    - Read the version and the patch level of Linux. Compare them with the standard of the organisation.
    - Compare the Guest OS type that is configured in vCenter with the one that VMware Tools reports.
-   - If the version is outdated, or the two types differ, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
+   - If the version is outdated, it is a finding. Advise the Linux admin to plan the update.
+   - If the two types differ, it is a finding. Advise the VMware admin to correct the type in vCenter. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
 
 3.2 Drivers (Guest OS).
-   - Read the drivers of the storage controller and the network adapter.
-   - If PVSCSI or VMXNET3 is not used where it fits, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), and [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
+   - Read the type of the storage controller and the network adapter, and their drivers.
+   - If PVSCSI or VMXNET3 is not used where it fits, it is a finding. Advise the VMware admin to change the adapter after its driver is in the Guest OS. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), and [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
 
 3.3 Clock source (Guest OS).
-   - Read the current clock source.
-   - If it is `hpet` or `acpi_pm`, it is a finding. See [`guest-os/system/linux-kernel-work-and-clock`](linux-kernel-work-and-clock.md), section Clock source. The step Clock source of the Linux slow flow says how to find the reason.
+   - Ask the Linux admin for the value of `/sys/devices/system/clocksource/clocksource0/current_clocksource`.
+   - If it is `hpet` or `acpi_pm`, it is a finding. See [`guest-os/system/linux-kernel-work-and-clock`](linux-kernel-work-and-clock.md), section Clock source. The reason is in the kernel log or in a start parameter of Linux. The step Clock source of the Linux slow flow names the entries to read and the advice for each.
 
 3.4 Huge page setting (Guest OS).
-   - Read the active values, the ones in brackets, of `enabled` and `defrag`.
-   - If `enabled` is not `never` and `defrag` is `always`, compare it with the advice of the application vendor. If the vendor advises another value, it is a finding. See [`guest-os/system/linux-kernel-work-and-clock`](linux-kernel-work-and-clock.md), section Huge page compaction.
+   - Ask the Linux admin for the active values, the ones in brackets, of `enabled` and `defrag` in `/sys/kernel/mm/transparent_hugepage/`.
+   - If `enabled` is not `never` and `defrag` is `always`, compare it with the advice of the application vendor. If the vendor advises another value, it is a finding. Advise the Linux admin to set that value. If the vendor gives no advice, report the setting and do not recommend a change. See [`guest-os/system/linux-kernel-work-and-clock`](linux-kernel-work-and-clock.md), section Huge page compaction.
 
 3.5 Audit rules (Guest OS).
-   - List the audit rules with `auditctl -l`. Read `backlog` and `backlog_limit` in `auditctl -s`.
-   - If there are many system call rules that one rule could replace, it is a finding. See [`guest-os/system/linux-kernel-work-and-clock`](linux-kernel-work-and-clock.md), section Audit rules. The security team decides if a rule changes.
-   - If `backlog` is near `backlog_limit`, it is a finding.
+   - Ask the Linux admin to run `auditctl -l`, which lists the audit rules, and `auditctl -s`, which shows `backlog` and `backlog_limit`.
+   - If several system call rules can be one rule, it is a finding. Advise the Linux admin to propose the shorter list to the security team. See [`guest-os/system/linux-kernel-work-and-clock`](linux-kernel-work-and-clock.md), section Audit rules. The security team decides if a rule changes.
+   - If `backlog` is near `backlog_limit`, it is a finding. No source gives a limit for near, so report both numbers. Above the limit, programs wait.
 
 3.6 Agents (Guest OS).
-   - List the agents and their total footprint.
-   - If two agents do the same work, or an agent is not meant to be on this VM, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), section Checks.
+   - Ask the Linux admin for the list of the agents and their total footprint.
+   - If two agents do the same work, or an agent is not meant to be on this VM, it is a finding. Advise the Linux admin to remove it, after its owner agrees. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), section Checks.
 
 3.7 Memory limit of the application (Guest OS).
-   - Read the memory limit of the application, such as the JVM heap or the database memory. Compare it with the memory of the Guest OS.
-   - If the limit is larger than what the Guest OS can give, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
+   - Ask the application owner for the memory limit of the application, such as the JVM heap or the database memory. Compare it with the memory of the Guest OS.
+   - If the limit is larger than what the Guest OS can give, it is a finding. Advise the application owner to lower the limit, or the VMware admin to add memory to the VM. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. vCenter records the tasks and events of the VM. What happens inside Linux is in the logs of Linux. See [`vsphere/architecture/tasks-and-events`](../../vsphere/architecture/tasks-and-events.md).
@@ -141,11 +142,12 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
    - Search the system journal and the kernel log of Linux for errors and warnings, for example about drivers, disks and services that started or stopped.
    - Search the kernel log for lines with `clocksource` and `unstable`. If there is one, it is a finding.
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
-   - If the meaning of a line is not known, give it to the administrator of Linux, and do not guess a meaning.
+   - If the meaning of a line is not known, give it to the Linux admin, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
 4.4 Known bugs (Guest OS).
    - Search the knowledge base of the Linux vendor for known performance problems of the kernel version. Search the Broadcom knowledge base for those of the drivers and the VMware Tools version.
+   - If no search result is given, name the search terms, so that the Linux admin and the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
 ## Misconceptions

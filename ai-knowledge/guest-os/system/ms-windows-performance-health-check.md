@@ -50,7 +50,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. See [`sp5-framework/concepts/health-check`](../../sp5-framework/concepts/health-check.md), section Performance: two flows for one object. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that Windows is healthy for performance, and that the VM below it and the other pillars were not checked. A finding in the Guest OS belongs to the team that owns the Guest OS. Tell the VMware admin which team that is, when it is known.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. See [`sp5-framework/concepts/health-check`](../../sp5-framework/concepts/health-check.md), section Performance: two flows for one object. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that Windows is healthy for performance, and that the VM below it and the other pillars were not checked. A finding in the Guest OS belongs to the team that owns the Guest OS. Tell the VMware admin which team that is, when it is known.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the Windows slow flow once. Then do phases 2 to 4 of this flow. The limits are the rows of the Guest OS in `catalog/thresholds-performance`. VMware Tools delivers these readings. Without VMware Tools, say that they are not known.
@@ -94,7 +94,7 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
    - If it keeps falling toward its row, it is an early sign. Low free memory alone is no problem yet.
 
 2.3 Committed memory (Guest OS).
-   - Read % Committed in PerfMon, now and over a longer period. The guidance is in [`guest-os/memory/windows-memory`](../memory/windows-memory.md), section Other counters.
+   - Ask the Windows admin for % Committed in PerfMon, now and over a longer period. The guidance is in [`guest-os/memory/windows-memory`](../memory/windows-memory.md), section Other counters.
    - If it keeps rising toward the guidance, or the commit limit grows, it is an early sign.
 
 ### 3. Settings
@@ -103,31 +103,35 @@ Do this phase in every case. Each step asks if the setting can cause slowness wh
 3.1 Version and type (Guest OS).
    - Read the version and the patch level of Windows. Compare them with the standard of the organisation.
    - Compare the Guest OS type that is configured in vCenter with the one that VMware Tools reports.
-   - If the version is outdated, or the two types differ, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
+   - If the version is outdated, it is a finding. Advise the Windows admin to plan the update.
+   - If the two types differ, it is a finding. Advise the VMware admin to correct the type in vCenter. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
 
 3.2 Drivers (Guest OS).
-   - Read the drivers of the storage controller and the network adapter.
-   - If PVSCSI or VMXNET3 is not used where it fits, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), and [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
+   - Read the type of the storage controller and the network adapter, and their drivers.
+   - If PVSCSI or VMXNET3 is not used where it fits, it is a finding. Advise the VMware admin to change the adapter after its driver is in the Guest OS. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), and [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
 
 3.3 Page file (Guest OS).
-   - Read if Windows manages the size of the page file.
-   - If the page file is disabled or has a fixed size with no recorded reason, it is a finding. See [`guest-os/memory/windows-memory`](../memory/windows-memory.md), sections Page file and Other counters.
+   - Ask the Windows admin if Windows manages the size of the page file.
+   - If the page file is disabled or has a fixed size with no recorded reason, it is a finding. Advise the Windows admin to let Windows manage its size. See [`guest-os/memory/windows-memory`](../memory/windows-memory.md), sections Page file and Other counters.
 
 3.4 File filter drivers (Guest OS).
-   - List the file filter drivers and their volumes with `fltmc instances`. Antivirus, backup and encryption products install one.
-   - If the data files of a database or another application are not excluded from the scan as its vendor recommends, it is a finding. See [`guest-os/storage/windows-storage-io-path`](../storage/windows-storage-io-path.md).
+   - Ask the Windows admin to run `fltmc instances`. It lists the file filter drivers and their volumes. Antivirus, backup and encryption products install one.
+   - If the data files of a database or another application are not excluded from the scan as its vendor recommends, it is a finding. Advise the owner of the product to exclude them. Do not recommend that the product is turned off. See [`guest-os/storage/windows-storage-io-path`](../storage/windows-storage-io-path.md).
 
 3.5 Agents (Guest OS).
-   - List the agents and their total footprint.
-   - If two agents do the same work, or an agent is not meant to be on this VM, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), section Checks.
+   - Ask the Windows admin for the list of the agents and their total footprint.
+   - If two agents do the same work, or an agent is not meant to be on this VM, it is a finding. Advise the Windows admin to remove it, after its owner agrees. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md), section Checks.
 
 3.6 Virtualization-based security (Guest OS).
-   - Read the state in Windows. Compare it with the setting of the VM in vSphere.
-   - If the two sides differ, it is a finding. If both are on, report it as a known cost, and do not advise to turn it off. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
+   - Ask the Windows admin for the value of `Virtualization-based security` in System Information (`msinfo32.exe`). Compare it with the setting of the VM in vSphere.
+   - If Windows shows Running or Enabled but not running, and the VM setting is off, it is a finding. Advise the Windows admin to turn it off in Windows too, or the VMware admin to turn the VM setting on again.
+   - If Windows shows Not enabled, and the VM setting is on, it is a finding. Ask the Windows admin if the protection is meant to be on. If it is not, advise the VMware admin to clear the VM setting at the next power-off.
+   - If Windows shows Enabled but not running, and the VM setting is on, it is a finding: Windows does not have the protection that its policy asks for. Report it to the Windows admin.
+   - If Windows shows Running and the VM setting is on, report it as a known cost, and do not advise to turn it off. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
 
 3.7 Memory limit of the application (Guest OS).
-   - Read the memory limit of the application, such as the JVM heap or the database memory. Compare it with the memory of the Guest OS.
-   - If the limit is larger than what the Guest OS can give, it is a finding. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
+   - Ask the application owner for the memory limit of the application, such as the JVM heap or the database memory. Compare it with the memory of the Guest OS.
+   - If the limit is larger than what the Guest OS can give, it is a finding. Advise the application owner to lower the limit, or the VMware admin to add memory to the VM. See [`guest-os/system/guest-os-configuration-review`](guest-os-configuration-review.md).
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. vCenter records the tasks and events of the VM. What happens inside Windows is in the logs of Windows. See [`vsphere/architecture/tasks-and-events`](../../vsphere/architecture/tasks-and-events.md).
@@ -144,11 +148,12 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.3 Logs (Guest OS).
    - Search the System event log and the Application event log of Windows for errors and warnings, for example about drivers, disks and services that started or stopped.
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
-   - If the meaning of a line is not known, give it to the administrator of Windows, and do not guess a meaning.
+   - If the meaning of a line is not known, give it to the Windows admin, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
 4.4 Known bugs (Guest OS).
    - Search Microsoft Learn for known performance problems of the Windows version and patch level. Search the Broadcom knowledge base for those of the drivers and the VMware Tools version.
+   - If no search result is given, name the search terms, so that the Windows admin and the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
 ## Misconceptions

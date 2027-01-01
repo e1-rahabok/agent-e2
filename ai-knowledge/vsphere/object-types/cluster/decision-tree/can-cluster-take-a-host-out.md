@@ -24,29 +24,29 @@ flowchart TD
 ```
 
 ## Checks, in order
-1. Cluster state and HA (ClusterComputeResource). Yellow or red, or HA errors → no: fix the state first ([`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../concepts/admission-control-and-cluster-state.md)). Green → step 2.
-2. DRS automation level (ClusterComputeResource). Fully automated: DRS runs the evacuation itself. Partially automated or manual: DRS only shows recommendations, so the moves are applied by hand → step 3 either way.
+If a value is not given, name it, where a person reads it, and what it decides. Do not give a verdict that depends on it.
+1. Cluster state and HA (ClusterComputeResource). Yellow or red, or HA errors → no. Advise the VMware admin to correct the state first ([`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../concepts/admission-control-and-cluster-state.md)). Green → step 2.
+2. DRS automation level (ClusterComputeResource). Fully automated: DRS runs the evacuation itself. Partially automated or manual: DRS only shows recommendations, so the VMware admin applies the moves by hand → step 3 either way.
 3. VMs that cannot move (VirtualMachine). Any of:
    - a required VM-Host rule ("must run on"): DRS never violates a required rule, so it does not evacuate those VMs, and the host does not enter maintenance mode;
    - a VM on a local datastore: DRS does not move a VM whose storage the other hosts do not reach;
    - a VM with a host device mounted, such as a Fixed DirectPath (PCI passthrough) device, which blocks vMotion (vSphere 9.1 documentation, pp. 993, 1955); an Enhanced DirectPath device can support vMotion when its vendor implements it, and USB passthrough configured for vMotion moves with the VM (pp. 993, 1008-1009);
    - a VM whose CPU or memory reservation is too large to run on any remaining host (p. 1955): the cluster has room in total, but in no single host.
-   Found → no, or power those VMs off for the window, or change the rule to a preferential "should run on" rule. None → step 4.
-4. Remaining capacity (ClusterComputeResource). Spread the load of the cluster over the hosts that remain:
-   - CPU: threads in use on all hosts ÷ threads of the remaining hosts. Keep it below the orange limit, where red starts, of the catalog line Cluster-wide ESXi CPU thread utilization (%) (`catalog/thresholds-capacity`, section `model`).
-   - Memory: consumed memory of all hosts ÷ DRAM of the remaining hosts. Ballooning starts only near 99% of a host, so a high value is a risk, not slowness; keep the hosts out of the low memory state ([`vsphere/technology/memory/concepts/host-memory-states`](../../../technology/memory/concepts/host-memory-states.md)).
+   Found → no. Advise the VMware admin to power those VMs off for the window, after their owners agree, or to change the rule to a preferential "should run on" rule. None → step 4.
+4. Remaining capacity (ClusterComputeResource). Calculate the load of each host that remains, when they carry the load of the whole cluster:
+   - CPU: threads in use on all hosts ÷ threads of the remaining hosts. It fits below the orange limit, where red starts, of the catalog line Cluster-wide ESXi CPU thread utilization (%) (`catalog/thresholds-capacity`, section `model`).
+   - Memory: consumed memory of all hosts ÷ DRAM of the remaining hosts. Ballooning starts only near 99% of a host, so a high value is a risk, not slowness. It fits when the hosts stay out of the low memory state ([`vsphere/technology/memory/concepts/host-memory-states`](../../../technology/memory/concepts/host-memory-states.md)).
    - Cluster Performance (%) already orange or red → no: one host fewer adds contention ([`vsphere/object-types/cluster/cluster-performance`](../cluster-performance.md)).
-   - Fits → step 5. Does not fit → no; move or power off workload first, or wait for a quieter window.
+   - Fits → step 5. Does not fit → no. Advise the VMware admin to move or power off workload first, or to wait for a quieter window.
 5. HA admission control (ClusterComputeResource). vSphere HA counts only hosts that are connected, not in maintenance mode, and without HA errors. Admission control refuses actions that break its failover constraint, migrations included, so the evacuation can stall. With the cluster resources percentage policy, at least two HA hosts must remain besides the one entering maintenance mode.
    - Still met with one host fewer (a cluster sized N+2, or one with spare capacity) → step 6.
-   - Not met → yes with reduced failover for the window: a host failure during it may leave VMs unable to restart. The docs give one way through: deactivate admission control temporarily so vMotion can proceed, and turn it back on after. Or no, if the workload cannot accept that risk.
-6. vSAN (ClusterComputeResource, Datastore). Only for a vSAN cluster; otherwise → yes.
+   - Not met → yes with reduced failover for the window: a host failure during it may leave VMs unable to restart. The docs give one way through: advise the VMware admin to deactivate admission control for the window, so that vMotion can proceed, and to turn it back on after. If the owner of the workload does not accept that risk → no.
+6. vSAN (ClusterComputeResource, Datastore). Only for a vSAN cluster; otherwise → yes. Ask the VMware admin which of the three modes is planned, and what the Confirm Maintenance Mode dialog shows: whether capacity is enough, how much data moves, and how many objects become non-compliant or inaccessible.
    - Ensure accessibility (the default): moves only what keeps every object accessible. The data is not reprotected during the window: objects run below their failures to tolerate. The only option on a three-host or three-fault-domain cluster.
    - Full data migration: moves every component off the host and keeps the policy compliant. The remaining hosts need free capacity for that data and enough hosts for the policy; not possible on a three-host cluster.
    - No data migration: moves nothing; objects with data only on that host become inaccessible if it is powered off.
    - A VM object with data on the host that is not accessible and not fully evacuated blocks maintenance mode.
-   - Keep vSAN storage consumption below 80%: above it vSAN rebalances, and it needs room to rebuild components after a host failure or maintenance. The operations reserve and host rebuild reserve manage that room.
-   - The Confirm Maintenance Mode dialog shows whether capacity is enough, how much data moves, and how many objects become non-compliant or inaccessible.
+   - Read the vSAN storage consumption. Above 80% is a risk: vSAN rebalances, and it needs room to rebuild components after a host failure or maintenance. The operations reserve and host rebuild reserve manage that room.
    - Enough capacity for the chosen mode → yes. Not enough → no, or another mode with its stated risk.
 
 ## Order rationale
@@ -62,7 +62,7 @@ flowchart TD
 - No at step 4 → name the resource (CPU threads, memory) and how far over it would go.
 - Yes with reduced failover at step 5 → state the window and the risk; the decision is the owner's.
 - Yes → the binding resource, the window, and for vSAN the mode and its risk.
-- A cluster that can never take a host out without reduced failover is sized without a maintenance host: plan N+1 for maintenance on top of HA ([`sp5-framework/capacity/supply`](../../../../sp5-framework/capacity/supply.md), section Usable capacity).
+- A cluster that can never take a host out without reduced failover is sized without a maintenance host. Advise the VMware admin to plan N+1 for maintenance on top of HA ([`sp5-framework/capacity/supply`](../../../../sp5-framework/capacity/supply.md), section Usable capacity).
 
 ## Misconceptions
 - "The cluster is at 50%, so any host can go into maintenance" → the remaining hosts carry the whole load: a 4-host cluster at 50% runs its 3 remaining hosts at 67%; and HA, rules and pinned VMs decide too.

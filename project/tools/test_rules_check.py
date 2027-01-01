@@ -533,8 +533,21 @@ class VagueInstructionTest(unittest.TestCase):  # T-E2-101d
             with self.subTest(line=line):
                 self.assertTrue(self.problems(self.CLEAN + f'   - {line}\n'), line)
 
-    def test_a_health_check_is_not_read(self):
-        self.assertEqual(self.problems(self.CLEAN + '   - Find why.\n', 'health-check'), [])
+    def test_a_health_check_and_a_decision_tree_are_read(self):
+        for kind in ('health-check', 'decision-tree'):
+            with self.subTest(kind=kind):
+                self.assertEqual(self.problems(self.CLEAN, kind), [])
+                for line in ('Find why.', 'Look for a pool with a limit.', 'If it is on, turn it off.', 'Read the load. Spread the load.'):
+                    self.assertTrue(self.problems(self.CLEAN + f'   - {line}\n', kind), line)
+                self.assertTrue(self.problems(self.CLEAN + '\n## Verdicts\n- Raise the limit.\n', kind))
+
+    def test_another_kind_is_not_read(self):
+        self.assertEqual(self.problems(self.CLEAN + '   - Find why.\n', 'concept'), [])
+
+    def test_the_name_of_a_step_is_no_order(self):
+        step = '8. Balance (ClusterComputeResource). '
+        self.assertEqual(self.problems(self.CLEAN + step + 'Read the imbalance.\n', 'decision-tree'), [])
+        self.assertTrue(self.problems(self.CLEAN + step + 'Balance the hosts.\n', 'decision-tree'))
 
     def test_another_section_is_not_read(self):
         self.assertEqual(self.problems('# F\n\n## Symptom\n- The steps look for why.\n\n' + self.CLEAN[8:]), [])

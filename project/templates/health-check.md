@@ -18,7 +18,7 @@ flowchart TD
 A link box opens another flow. It is dashed (`classDef detail`), starts with "Details:" (a hand-over to another object starts with "Next object:"), sits off the steps, and has no arrow out. No arrow has a label: the box says it (R-E2-100).
 
 ## Checks, in order
-Order: availability first, because a system that is down has no performance problem; then performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)). Cost, value and sustainability are not part of a health check.
+Order: availability first, because a system that is down has no performance problem; then performance, security and compliance, capacity, configuration; within each pillar the what before the why ([`sp5-framework/concepts/health-check`](../../ai-knowledge/sp5-framework/concepts/health-check.md)). Cost, value and sustainability are not part of a health check. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it.
 1. Availability. <What is checked; read it in the object's availability file.> → step 2.
 2. Performance: <KPI> (<object>). Green → step 3. Otherwise → `<troubleshooting id>`.
 3. Security and compliance. <What is checked, or: future, after 1.0.> → step 4.
