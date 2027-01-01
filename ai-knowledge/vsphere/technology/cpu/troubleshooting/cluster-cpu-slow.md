@@ -37,7 +37,7 @@ flowchart TD
 
 ## Checks
 
-Do not reopen the flow that opened this one; return to it with the result.
+Do not reopen the flow that opened this one; return to it with the result. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 Steps such as 2.1 and 2.2 are independent: do them together.
 
@@ -54,50 +54,53 @@ Steps such as 2.1 and 2.2 are independent: do them together.
 
 1.2 Host speed (HostSystem).
    - Read the host speed of each host in the slow period: %A/MPERF of its busy processors in esxtop. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md) and [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md).
-   - If the speed is 100 or more on every host, the step is clear.
+   - If the speed is 100 or more on every host, the host speed is not the cause.
    - If one host is clearly below 100, every VM on it runs slower with no contention, and the KPI of the cluster stays green. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at its power policy and BIOS steps, for that host.
-   - If all hosts are slow, compare the BIOS profile and the power cap of the hosts, which often come from one server profile.
+   - If all hosts are slow, read the BIOS profile and the power cap of each host. If one server profile lowers the clock on all of them, it is a possible cause. Advise the VMware admin to correct that profile.
 
 1.3 vSAN CPU Ready (HostSystem).
    - If the cluster has vSAN, read the vSAN CPU Ready: the CPU Ready of the vSAN system worlds on each host. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
    - A VM sees this wait as storage latency, not as VM CPU Ready. No source gives a limit: compare with the other hosts and with a normal period.
-   - If it is clearly above its usual level, open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../storage/troubleshooting/cluster-storage-slow.md) with this result, and relieve the busy host by phase 2.
+   - If it is clearly above its usual level, the vSAN worlds wait for CPU. Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../storage/troubleshooting/cluster-storage-slow.md) with this result, and read step 2.1 for the busy host.
+   - If it is at its usual level and not above the other hosts, the vSAN worlds do not explain a slowness that is new.
 
 ### 2. Cause
 Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all the steps, also when one of them finds a cause. If no host is high and the total of the cluster is low, the cause can be monster VMs, a limit, affinity, Latency Sensitivity, a full NUMA node or the Side-Channel-Aware Scheduler. If you do one step at a time, do DRS before Monster VMs. Recommend another size for a VM only when DRS cannot fix the placement.
 
 2.1 Hot hosts (ClusterComputeResource, HostSystem).
    - Read Cluster Inter-Host Imbalance: the count of high hosts divided by the count of low hosts. The metric file defines high and low. See [`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md).
-   - If it is red, there is a high host and no low host to move VMs to. It is possible that VMs must leave the cluster.
-   - If there are more high hosts than low hosts, it is possible that the cluster does not have enough capacity to balance.
-   - If there are fewer high hosts than low hosts, DRS can still balance the cluster.
+   - If it is red, there is a high host and no low host to move VMs to. Read step 2.2. If the cluster is full, the advice to the VMware admin is to move VMs out of the cluster.
+   - If there are more high hosts than low hosts, the cluster may not have the capacity to balance. Read step 2.2.
+   - If there are fewer high hosts than low hosts, DRS can still balance the cluster. Read step 2.3.
    - A high host needs Thread Utilization above 80%, so also read the Thread Utilization of the hosts of the waiting VMs. Busy is the row flow-host-cpu-busy.
-   - If a host of the waiting VMs is busy and others are cool, read DRS: it finds why VMs do not move. A vMotion by hand helps at once, but does not last when DRS has a reason to move the VM back.
-   - If all hosts are busy, read the cluster-wide utilization.
+   - If a host of the waiting VMs is busy and others are cool, read step 2.3 for what keeps the VMs there. Advise the VMware admin to move a VM by hand, which helps at once. It does not last when DRS has a reason to move the VM back.
+   - If all hosts are busy, the capacity is a possible cause. Read step 2.2.
    - If no host of the waiting VMs is busy, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), for their settings and their VMs.
    - Read the rows Highest ESXi CPU Thread Utilization and Worst ESXi CPU Imbalance in `catalog/thresholds-risk` for the same hosts. See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md).
+   - If these rows are not green, report a risk. They do not prove that a VM waits.
 
 2.2 Cluster-wide Thread Utilization against usable capacity (ClusterComputeResource).
    - Read the row Cluster-wide ESXi CPU Thread Utilization in `catalog/thresholds-capacity` (kb [`vsphere/object-types/cluster/models/cluster-consumption`](../../../object-types/cluster/models/cluster-consumption.md)).
    - The usable capacity is the total capacity minus the capacity that HA and the buffer keep for a host failure. A cluster can thus be full below its total.
    - Read it two ways. Against the threads of the running hosts: full means that the cluster is short now.
    - Against the usable capacity: full is a capacity risk, such as a host failure. The VMs of today still use every running host, so report the risk and go on with the search for the cause.
-   - If threads are free in total, the cause is a hot host, DRS or a VM that does not fit.
-   - Adding a host takes days. Until then, advise the VMware admin to reduce oversized VMs, to move VMs to another cluster, or to raise the shares of the important VMs.
+   - If threads are free in total, the capacity is not the cause. The cause is a hot host, DRS or a VM that does not fit: use the results of steps 2.1, 2.3 and 2.4.
+   - If the cluster is short now, advise the VMware admin to add a host, which takes days. Until then, the advice is to reduce oversized VMs, to move VMs to another cluster, or to raise the shares of the important VMs.
 
 2.3 DRS (ClusterComputeResource).
    - Read the Cluster DRS Score and the lowest VM DRS Scores. A score below 80% points to a possible loss of performance. The cluster score is a weighted average that also covers memory and network, so a high score does not clear one waiting VM.
    - Read the recommendations that wait for a person, which can also stop DRS from making new ones, and the VMs with an automation level of their own.
-   - Read the migration threshold level and the automation level. Level 1 moves VMs only for rules and maintenance. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md).
+   - Read the migration threshold level and the automation level. Level 1 moves VMs only for rules and maintenance, so it is a possible cause when a busy host is beside idle hosts. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md).
    - Read the things that block migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device that is attached to a VM. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md), section DRS blockers.
-   - If many VMs wait and a busy host is beside idle hosts, the cause is that DRS does not move VMs. Advise the VMware admin to apply the waiting recommendations, which works at once, and then to remove the rule or override that is not needed. A migration threshold of 4 or 5 gives more vMotions, for bursty loads.
+   - If many VMs wait and a busy host is beside idle hosts, the cause is that DRS does not move VMs. Advise the VMware admin to apply the waiting recommendations, which works at once, and then to remove the rule or override that is not needed. Recommend a migration threshold of 4 or 5 only for bursty loads, because it gives more vMotions.
+   - If no busy host is beside idle hosts, DRS is not the cause.
 
 2.4 Monster VMs (VirtualMachine, ClusterComputeResource).
    - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the threads of its host divided by the threads per core (2 with Hyper-Threading). See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.
-   - Count the monster VMs.
+   - Count the monster VMs and name them. If there is none, no VM is too large for its host. This does not clear a large VM that uses few of its vCPUs: read its waits too.
    - Read the CPU Co-stop and Ready of each large VM. If they are green, the ratio is only a risk.
-   - If a large VM waits, open the flow [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 3.3. If it is large and little used, open the tree [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off and the consent of its owner.
-   - A monster VM causes contention even when the utilization is low. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
+   - If a large VM waits, open the flow [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 3.3. If it is large and little used, open the tree [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Advise the VMware admin to ask its owner first: a smaller VM needs a power-off.
+   - Do not clear a monster VM because the utilization is low: it causes contention then too. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

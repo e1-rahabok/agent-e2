@@ -33,7 +33,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together.
+Steps such as 2.1 and 2.2 are independent: do them together. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Problem
 
@@ -41,7 +41,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - Read the row `ClusterComputeResource/Highest ESXi Bad Network Packets`: the error packets and the dropped packets of the worst host. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md) and [`vsphere/technology/network/metrics/host/packets-dropped`](metrics/host/packets-dropped.md).
    - Read ESXi Network Throughput and Packets of each host. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](metrics/host/throughput.md).
    - Read VM Network Packets Dropped for the transmit drops of the VMs (row `VirtualMachine/Network Dropped Tx`) and for their receive drops (droppedRx above 0, the test of [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md)).
-   - Do What the affected hosts share even when all these metrics are clean.
+   - Do step 1.2 also when all these metrics are clean: a physical switch counts its own drops, and no vSphere counter shows them.
 
 1.2 What the affected hosts share (ClusterComputeResource).
    - If only one VM is affected, open the flow [`vsphere/technology/network/vm-network-slow`](vm-network-slow.md).
@@ -55,27 +55,31 @@ Steps such as 2.1 and 2.2 are independent: do them together.
 Do this phase only when What the affected hosts share shows no pattern. Do all the steps, also when one of them finds a cause.
 
 2.1 Traffic piled on few hosts (ClusterComputeResource).
-   - Find the hosts that run the VMs with the most traffic.
-   - If these VMs are on one or two hosts, the adapters of those hosts fill while the adapters of the other hosts are idle.
+   - Read which hosts run the VMs with the most traffic.
+   - If these VMs are on one or two hosts, the adapters of those hosts fill while the adapters of the other hosts are idle. This is a possible cause. If the traffic is spread, it is not.
    - Read the DRS option Network Congestion. It sets how strongly DRS balances the network. DRS counts the network bandwidth since vSphere 7.0. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md).
-   - DRS also balances CPU and memory, so the traffic can stay on few hosts. A rule that keeps the VMs with the most traffic apart corrects this.
+   - Do not clear this step because DRS is on: it also balances CPU and memory, so the traffic can stay on few hosts. Advise the VMware admin to add a rule that keeps the VMs with the most traffic apart.
 
 2.2 vMotion, vSAN and backup bursts (ClusterComputeResource).
    - Compare the start of the slow period with the migrations, the vSAN resync and the backup schedule.
    - If the network is slow for minutes and then well again, such a burst is a possible cause.
-   - If the traffic types share adapters, read the Network I/O Control shares. The shares prevent one traffic type from starving the others. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
+   - If no burst falls in the slow period, this step is not the cause.
+   - If the traffic types share adapters, read the Network I/O Control shares. If Network I/O Control is off, or an important traffic type has few shares, one type can starve the others. Advise the VMware admin to correct the shares. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
 
 2.3 MTU end to end (HostSystem).
-   - Compare the MTU of the VMkernel port, the virtual switch and every physical switch port on the path. They must be the same.
-   - Test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping.
+   - Compare the MTU of the VMkernel port, the virtual switch and every physical switch port on the path. They must be the same. For the traffic of a VM, read the MTU inside the Guest OS too.
+   - If one hop has a smaller MTU than the sender, it drops the large packets and is a possible cause. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
+   - Ask the VMware admin to test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping. It tests only the VMkernel ports. For a VM, ask the admin of the Guest OS to send such a ping from the VM. If no hop has a smaller MTU and the ping of the slow traffic passes, the MTU is not the cause.
 
 2.4 VLAN on every trunk port (VmwareDistributedVirtualSwitch).
    - Ask for the result of the health check of the distributed switch. It finds VLAN, MTU and teaming mismatches on the access switch port. Advise the VMware admin to run it, and to turn it off after use.
+   - If the check finds a VLAN that is missing on one trunk port, only the traffic on that uplink is lost, so the loss looks random. This is a possible cause. Ask the network team to add the VLAN to the port. If the check finds no mismatch, this step is not the cause.
    - See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section Distributed switch and port groups.
 
 2.5 Teaming against the physical switch (VmwareDistributedVirtualSwitch).
    - Compare the teaming policy of the port groups with the port configuration of the physical switch, host by host. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
-   - If the policy is IP hash and the physical switch has no matching EtherChannel, this is a cause. The team loses packets and one port is overloaded.
+   - If the policy is IP hash and the physical switch has no matching EtherChannel, this is a cause. The team loses packets and one port is overloaded. Advise the network team to add the EtherChannel, or the VMware admin to change the policy.
+   - If the policy and the physical switch match on every host, this step is not the cause.
 
 ### 3. Physical network
 Do this phase only when What the affected hosts share shows the hosts of one rack, or no pattern.
@@ -84,8 +88,9 @@ Do this phase only when What the affected hosts share shows the hosts of one rac
    - Read the TCP retransmits of the hosts and of the Guest OS. Ask the network team for the discard counters of the switch.
    - If the counters of the hosts are clean, the VMs have no transmit drops and no receive drops, and there are TCP retransmits, a physical switch loses the packets.
    - See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
-   - When the hosts send more traffic than the uplinks of the switch carry, packets are first delayed and then dropped. The sender then recovers slowly.
-   - If the hosts of the cluster are in different racks, their traffic goes through more switches.
+   - If the hosts send more traffic than the uplinks of the switch carry, the switch first delays and then drops packets, and the sender recovers slowly. Advise the network team to add uplink bandwidth.
+   - If the hosts of the cluster are in different racks, ask for the counters of every switch on the path: their traffic goes through more switches.
+   - If the switches show no discards in the slow period, they did not drop the packets. This does not clear a delay: uplinks that are nearly full delay packets before they drop them.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

@@ -36,7 +36,7 @@ flowchart TD
 
 ## Checks
 
-Do not reopen the flow that opened this one; return to it with the result.
+Do not reopen the flow that opened this one; return to it with the result. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 Steps such as 4.1 and 4.2 are independent: do them together.
 
@@ -78,15 +78,16 @@ Do this phase only when Paging and Linux memory pressure is clearly above the us
 Do this phase only when Memory taken by the VM does not explain the paging. Steps 4.1 and 4.2 are independent: do them together.
 
 4.1 Commit, page file and available memory (Guest OS).
-   - Windows: % Committed. Performance drops near 90%. A growing Commit Limit means Windows grows the page file under pressure. Low Free with high Standby is normal.
-   - Linux: pressure stall information, `/proc/pressure/memory`, gives the share of time tasks stalled on memory: direct reclaim, compaction, swap-in and refault of pages that were in use, a refault being page cache that Linux dropped and reads back. Linux measures this wait; VMware Tools does not collect it, so VCF Operations does not show it. Read MemAvailable, not MemFree: low free memory alone is normal, because Linux uses it as page cache. MemAvailable estimates the memory available for new applications without swapping, counting the page cache that can be reclaimed.
-   - With ballooning, the guest swap must be at least the configured memory minus the memory reservation, or the guest can fail (vSphere 9.1 documentation, p. 1874).
+   - Windows: read % Committed. Near 90% and above, performance drops and the commit is a possible cause. If the Commit Limit grows, Windows grows the page file under pressure. Do not report low Free with high Standby as a shortage: it is normal.
+   - Linux: read MemAvailable, not MemFree. Low free memory alone is normal, because Linux uses it as page cache. MemAvailable estimates the memory for new applications without swapping. If it is low while the memory pressure is above its usual level, the size of the memory is a possible cause. No source gives a limit for low.
+   - Linux: read the memory pressure in `/proc/pressure/memory`. It counts direct reclaim, compaction, swap-in and the refault of pages that were in use, a refault being page cache that Linux dropped and reads back. VMware Tools does not collect it, so VCF Operations does not show it: ask the Linux admin for it.
+   - If the VM is ballooned, compare the guest swap with the configured memory minus the memory reservation. If the swap is smaller, the guest can fail (vSphere 9.1 documentation, p. 1874). Advise the admin of the Guest OS to enlarge it.
    - Linux with `avg10` of the memory pressure above 0, no swap and enough MemAvailable: the shortage is not the size of the memory. Huge page compaction is one cause: [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md) checks it in the step after its memory step. If Linux slow opened this flow, continue there and do not start it again.
 
 4.2 Application (Guest OS).
-   - Read the memory of each process over time. A leak is one process that grows steadily, also at constant load, while the balloon does not grow: the pages of the balloon driver count as In Use too. Advise the application owner to restart the process, which helps until it grows again, and to fix the leak.
-   - An application that reserves a contiguous block up front (a Java heap, a database) counts all of it as used ([`vsphere/technology/memory/concepts/guest-os-vs-vm-memory`](../../vsphere/technology/memory/concepts/guest-os-vs-vm-memory.md), the example VM more accurate; database: [`guest-os/memory/sql-server-memory`](sql-server-memory.md)).
-   - Without a finding, advise the VMware admin to size the guest ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)). While memory hot-add is enabled on a VM, its virtual NUMA layout is off. On a host under pressure, the host reclaims more from a larger VM.
+   - Read the memory of each process over time. If one process grows steadily, also at constant load, while the balloon does not grow, it is a leak: the pages of the balloon driver count as In Use too. Advise the application owner to restart the process, which helps until it grows again, and to fix the leak.
+   - Do not report a Java heap or a database as a leak because its memory is large: it reserves a contiguous block up front, and all of it counts as used ([`vsphere/technology/memory/concepts/guest-os-vs-vm-memory`](../../vsphere/technology/memory/concepts/guest-os-vs-vm-memory.md), the example VM more accurate; database: [`guest-os/memory/sql-server-memory`](sql-server-memory.md)).
+   - If nothing is found, advise the VMware admin to size the guest ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)). Name two costs: while memory hot-add is enabled on a VM, its virtual NUMA layout is off, and on a host under pressure the host reclaims more from a larger VM.
 
 ## Metadata
 ```yaml

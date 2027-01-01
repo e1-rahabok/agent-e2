@@ -31,7 +31,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 1.1 only.
+Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 1.1 only. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Problem
 
@@ -39,7 +39,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
    - Read VM Disk Latency of all the virtual disks of the cluster.
    - For the depth, compare the worst VM with the row `ClusterComputeResource/Worst VM Disk Latency`.
    - For the breadth, compare the 90th percentile with the row `ClusterComputeResource/90th Percentile VM Disk Latency`. This limit is lower than the depth limit.
-   - If both rows are green, stop: the cluster is not the cause.
+   - If both rows are green, the storage of the cluster is not the cause. Return to the flow that opened this one.
    - If one or both rows are not green, write down the worst VMs. → step 1.1.1.
 
 1.1.1 What the slow VMs share (ClusterComputeResource).
@@ -57,32 +57,37 @@ Do this phase only when What the slow VMs share shows several datastores and sev
    - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, the array or the fabric is a possible cause. If it is high on one host only, that host, its adapter or its path is a possible cause. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
    - Read the kernel latency (KAVG) of every host too, the row flow-esxi-disk-kernel-latency. If KAVG is high on several hosts and DAVG is not, the IO queues inside ESXi on each of them: compare what they share in steps 2.2 and 2.3.
    - Add the IOPS and the throughput of all the hosts and datastores on that array. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
-   - Ask the storage team to confirm this with the counters of the array.
+   - If the sum rose when the latency rose, the load of all the hosts together is a possible cause, also when no single host is busy. Ask the storage team to confirm it with the counters of the array.
 
 2.2 Queue settings equal on every host (HostSystem).
    - Compare these settings on all the hosts: the queue depth of the adapter, the queue depth of the device, and the throttling that cuts the queue when the array is full. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
    - If one host has no throttling, it takes the array slots that the other hosts give up.
+   - If these settings are different between the hosts, advise the VMware admin to set the same values on every host, with the values of the storage vendor.
    - Compare DSNRO between the hosts. It must have the same value on every host.
    - If a VM is slow on one host and well on another, a difference in these settings or in the paths of step 2.3 is a possible cause.
+   - If the settings are equal, a difference between the hosts is not the cause. An equal queue depth can still be too small for the load: use KAVG of step 2.1.
 
 2.3 Paths and zoning equal on every host (HostSystem).
    - Compare the number of paths to each LUN between the hosts. It must be the same on every host. With an active-passive array, every host must reach every LUN through every storage processor. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
    - Compare the path policy of the hosts. See [`vsphere/technology/storage/storage-configuration-review`](../storage-configuration-review.md), section Datastore.
+   - If a host lacks paths, a VM can become slow after it moves there, and with an active-passive array the LUN can move between the storage processors. This is a possible cause. Advise the VMware admin and the storage team to give every host the same paths and the same policy.
+   - If paths and policy are equal on every host, a difference between the hosts is not the cause. An equal policy can still be wrong for the array: compare it with the advice of the array vendor.
 
 2.4 VMFS locking (Datastore).
-   - Run `esxcli storage vmfs lockmode list`. It shows the lock mode of each datastore.
-   - If a datastore cannot use hardware-assisted locking (ATS), it uses SCSI reservations. See [`vsphere/technology/storage/storage-configuration-review`](../storage-configuration-review.md), section Datastore.
+   - Ask the VMware admin to run `esxcli storage vmfs lockmode list`. It shows the lock mode of each datastore.
+   - If a datastore uses SCSI reservations, each change of metadata locks the whole device and every other host waits: a snapshot, a power-on or a file that grows. This is a possible cause when such changes fall in the slow period. Ask the storage team for hardware-assisted locking (ATS). See [`vsphere/technology/storage/storage-configuration-review`](../storage-configuration-review.md), section Datastore.
+   - If every datastore uses ATS, locking is not the cause.
 
 2.5 Work at fixed hours (Datastore).
-   - Plot the latency over several days.
-   - If the latency rises at the same time each day, a backup, a replication or a background task of the array is a possible cause. Compare the hour with their schedules.
+   - Read the latency over several days.
+   - If the latency rises at the same time each day, a backup, a replication or a background task of the array is a possible cause. Compare the hour with their schedules. If one matches, advise its owner to move it to a quiet hour. If the latency has no fixed hour, a daily schedule is not the cause. A background task of the array can still run at any hour.
    - Compare the LUN IOPS with the datastore IOPS. If the LUN IOPS is higher, the datastore gets IO that the VMs did not issue. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
 
 2.6 Storage network (ClusterComputeResource).
    - If the storage is vSAN, NFS or iSCSI, read the error packets and the dropped packets on the storage uplinks, and compare the MTU from end to end.
    - If there are errors or drops, or if the MTU does not match, open the flow → [`vsphere/technology/network/cluster-network-slow`](../../network/cluster-network-slow.md).
    - See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
-   - If the storage is Fibre Channel, or if there are no errors, no drops and no MTU mismatch, the storage network is not the cause.
+   - If there are no errors, no drops and no MTU mismatch, the storage network shows no fault. For Fibre Channel, this step does not apply, and it does not clear the fabric.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

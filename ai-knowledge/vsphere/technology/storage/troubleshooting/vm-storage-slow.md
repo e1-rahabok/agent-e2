@@ -36,7 +36,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together.
+Steps such as 3.1 and 3.2 are independent: do them together. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 Do not reopen the flow that opened this one; return to it with the result.
 
@@ -64,33 +64,39 @@ Do this phase only when Latency (step 1.1) finds a virtual disk above the first 
 Do this phase only when Am I alone? finds that the cause is this VM's own, or when the latency is high in the Guest OS only. Do all the steps, also when one of them finds a cause. If the latency is high in the Guest OS only, do only Virtual adapter and its queue.
 
 3.1 Errors (VirtualMachine, Datastore).
-   - Read the errors of the storage type: the packet loss for IP storage, the dropped frames for FC, and the aborted SCSI commands for block storage. They are signs of contention on a shared datastore, and they explain latency at any load.
-   - The expected value of bus resets and aborted commands is 0 all the time. Track them at higher-level objects with a super metric (max or sum), and expect a flat line.
+   - Read the errors of the storage type: the packet loss for IP storage, the dropped frames for FC, and the aborted SCSI commands for block storage. If one of them is above 0 in the slow period, contention or a fault on the shared storage is a possible cause, at any load. If all are 0, errors are not the cause.
+   - The expected value of bus resets and aborted commands is 0 all the time. Advise the VMware admin to track them at higher-level objects with a super metric (max or sum), and to expect a flat line.
 
 3.2 IOPS and outstanding IO (VirtualMachine).
    - Read the IOPS of each virtual disk, which is its IO rate. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md).
    - Read the throughput in VM Disk (device level), which is the data rate of the VM at the device.
+   - If the IOPS or the throughput of the VM rose when the latency rose, its own load is a possible cause. Ask the application team about it.
    - Read the outstanding IO and compare it with the latency of step 1.1. See [`vsphere/technology/storage/metrics/virtual-motherboard/outstanding-io`](../metrics/virtual-motherboard/outstanding-io.md).
-   - If the outstanding IO is high and the latency is high, the disk cannot process the IO fast enough.
+   - If the outstanding IO is high and the latency is high, the disk cannot process the IO fast enough. If the latency is low, the queue is not the cause.
    - If the latency is high and the IOPS is low, the IO queues in one of the layers. See [`vsphere/technology/storage/concepts/storage-layers`](../concepts/storage-layers.md).
 
 3.3 IOPS limit (VirtualMachine).
    - Read the IOPS limit of each virtual disk. A person or a storage policy can set this limit. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
-   - If there is a limit and the IOPS stays flat at the limit, the limit is the cause.
+   - If there is a limit and the IOPS stays flat at the limit, the limit is the cause. Advise the VMware admin to raise it or to remove it, in the disk settings or in the storage policy.
    - If the IOPS stays flat at a round number, a limit is a possible cause. Read the IOPS limit of the disk and of its storage policy.
+   - If there is no limit, this step is not the cause. If the IOPS stays below the limit, read the block size before you clear it: ESXi counts an IO above 32 KB as several, so large blocks reach the limit at a lower IOPS.
 
 3.4 Snapshots (VirtualMachine).
    - Read the snapshots of the VM. See [`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md).
    - If only this VM has high latency and it has a snapshot, the snapshot is the first possible cause.
+   - If the snapshot is a possible cause, advise the VMware admin to remove it in a quiet hour, when no backup uses it. The VM pauses for short periods during the removal.
+   - If the VM has no snapshot, this step is not the cause.
 
 3.5 Virtual adapter and its queue (VirtualMachine).
    - Read the type of the virtual SCSI adapter, and count the busy disks behind each adapter.
    - If the disk latency in the Guest OS is high and the latency of the virtual disk is low, the queue of the adapter is the cause. Advise the VMware admin to use Paravirtual SCSI, and to spread the busy disks over several adapters. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
+   - If the two latencies are close to each other, the queue of the adapter is not the cause.
    - See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
 
 3.6 Backing device ratio (Datastore).
    - Divide the LUN IOPS by the datastore IOPS.
-   - If the result is above 1, the array adds IO of its own: replication or snapshots. That IO can explain latency that the VM did not cause.
+   - If the result is above 1, the array adds IO of its own: replication or snapshots. That IO is a possible cause that the VM did not bring. Ask the storage team about it.
+   - If the result is about 1, the array adds no IO.
 
 Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 
