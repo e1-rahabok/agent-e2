@@ -78,7 +78,7 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 3.1 Reclamation rates on the host (HostSystem, VirtualMachine).
    - Read the swap-out and compression rates: reclamation now. Read the swap-in and decompression rates: the wait. The amounts show only what is held. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
    - A VM that swaps in touches pages that ESXi took: it has a limit, low shares or a working set that grew. For the VMs that swap in, open the flow [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md), unless that flow opened this one.
-   - If the swap-out and compression rates are 0, the host takes no memory now. The pages that VMs read back were taken in the past.
+   - If the swap-out and compression rates are 0, the host does not swap out or compress now. The swapped pages that VMs read back were taken in the past. This does not clear the balloon: in the state Soft, the host takes memory through the balloon only.
 
 3.2 ESXi Memory Consumed (HostSystem).
    - Read ESXi Memory Consumed by consumer, and compare each with the time before the slow period. See [`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md). It contains the pages of the VMs, the kernel, vSAN, NSX and the VM overhead, so it is above the sum of the VMs. See [`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md).

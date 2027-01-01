@@ -105,7 +105,7 @@ Do this phase only when Am I alone? finds that the cause of a wait is on this ho
    - Read the Usage of the resource groups system, vim and iofilters. Compare it with the group user. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
    - Read the packets and the IOPS of the VMs: both raise the CPU use of the kernel. If the host uses NSX Enhanced Data Path, it polls the NIC and takes whole cores.
    - If the share of the hypervisor is high, advise the VMware admin to move the VMs with the most packets or IOPS now, and to size the host with the static values for its stack later.
-   - If the share is not high, the hypervisor is not the cause. No source gives a limit for the share, so compare it with the other hosts of the cluster.
+   - No source gives a limit for the share, so compare it with the other hosts of the cluster. If it is not higher and no core is full (Peak Core Usage), the hypervisor is not the cause. The share of the whole host hides one full core.
 
 3.1.2 Imbalance and hot core (HostSystem).
    - Do this step only when Thread and Core Utilization is not high.

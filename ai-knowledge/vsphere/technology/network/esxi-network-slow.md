@@ -100,7 +100,7 @@ Do this phase only when Am I alone? finds the cause in this host, or when Drops,
    - Read ESXi CPU Core Utilization. See [`vsphere/technology/cpu/metrics/host/core-utilization`](../cpu/metrics/host/core-utilization.md).
    - If there are drops, the link has room and the host CPU is busy, the host CPU is the cause. Advise the VMware admin to move VMs to a host with free CPU.
    - If several VMs receive much broadcast or multicast traffic, it adds to the CPU work. Read the SplitRx mode, which spreads that work. If it is off, advise the VMware admin to turn it on. See [`vsphere/technology/network/configuration/splitrx-mode`](configuration/splitrx-mode.md).
-   - If the host CPU is not busy, it is not the cause.
+   - If the host CPU is not busy, read Peak Core Usage before you clear it: one full core can drop packets while the average of the host is low. If no core is full, the host CPU is not the cause. See [`vsphere/technology/cpu/metrics/host/peak-core-usage`](../cpu/metrics/host/peak-core-usage.md).
 
 4.4 Driver, firmware and slot (HostSystem).
    - Read the driver and the firmware of the adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../object-types/esxi/configuration/esxi-configuration-review.md).

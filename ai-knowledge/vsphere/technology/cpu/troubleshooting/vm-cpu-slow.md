@@ -133,7 +133,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 | Any | 75% or more | Ready from host |
 
 - If the host is busy, it is the root cause: other VMs compete for CPU. The ESXi flow reads what makes it busy: open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 2, and return with the result (Am I alone? may have opened it already). Then → step 3.2.1.
-- If the host is not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). If all nodes have free threads, the host is not the cause of Ready: use the results of Limit, VM size and CPU affinity.
+- If the host is not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). If all nodes have free threads, the load of the host is not the cause of Ready: use the results of Limit, VM size and CPU affinity. This does not clear the settings of the host and of its other VMs: read phases 4 and 5 of ESXi CPU slow.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
 - If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 3.1.1, and advise the VMware admin to move that VM or this one.
 
@@ -142,7 +142,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - Do this step only when Host Thread Utilization is busy, which is contention on the host: shares act only then. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
 - Read the CPU shares of the VM per vCPU, and compare them only with its siblings under the same parent. For VMs in different pools, compare the pools. Read the reservations of the other VMs: shares divide only what the used reservations leave.
 - If each vCPU of the VM has much smaller shares than its busy siblings, the shares are the cause. Advise the VMware admin to raise them, or to set a reservation for an important VM. Both work at once and take CPU from the others.
-- If each vCPU has about the same shares as its busy siblings, the shares are not the cause.
+- If each vCPU has about the same shares as its busy siblings, the shares of the VM are not the cause. The shares of its pool can be.
 - Read if the shares are the default or a number that a person set. Default shares give every vCPU the same runtime. A number that a person set does not change with a resize, so each vCPU of a larger VM gets less.
 - Do not rule out the shares of an IO-heavy VM because its VM CPU Run is low: its IO work can use up the shares, and it then has VM CPU Ready. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 - If the VM is in a resource pool, compare the shares of the pool with its sibling pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its shares check.
@@ -151,7 +151,8 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 
 - Compare the vCPU count with the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. See [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md), section Size per class.
 - If the VM is larger than one L3 domain and has Ready or Co-stop, its size is a possible cause, also on a host with free threads: its vCPUs need many threads at the same time.
-- If the VM fits in one L3 domain, its size is not the cause.
+- If the VM uses far fewer vCPUs than it has and has a high Ready or Co-stop, its size is a possible cause, also when it fits in one L3 domain: a smaller VM is easier to serve.
+- If the VM fits in one L3 domain and uses most of its vCPUs, its size is not the cause.
 - If the size is a possible cause, advise the VMware admin to give the VM fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Fewer vCPUs need a power-off.
 - The fit of the VM in one NUMA node is a separate check: step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 - If size does not explain Co-stop, do step 3.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
@@ -161,7 +162,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - Read Scheduling Affinity in the CPU settings of the VM. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../configuration/cpu-affinity.md).
 - If it is empty, this setting is not the cause.
 - If it has a list, the affinity is the cause only when the listed processors, or the node of `numa.nodeAffinity`, are busy while others have idle time. A list needs at least one processor more than the VM has vCPUs.
-- If the listed processors are not busier than the others, the affinity is not the cause of the wait.
+- If the listed processors are not busier than the others, the list does not cause the wait. On a busy host, do not clear the affinity: it can stop the VM from getting its shares and its reservation.
 - If this step finds the cause, advise the VMware admin to remove the affinity. A longer list still keeps the VM out of NUMA management, and after a vMotion the list can point to other processors.
 - Do not recommend CPU affinity as a fix. It blocks the reservation and the shares, and takes the VM out of NUMA management.
 

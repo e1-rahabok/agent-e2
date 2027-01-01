@@ -81,14 +81,14 @@ Do this phase only when Am I alone? finds that the cause of the wait is in this 
    - Compare the shares of the pool with its sibling pools, divided by the vCPUs of their running VMs. If one pool must get twice the CPU of another, it needs twice the shares.
    - Read the Scalable Shares setting. If it is off, the pool has one fixed value that all its VMs divide. Each VM gets less when the pool has more VMs, while a sibling VM keeps all its shares. If it is on, the shares of the pool follow its VMs.
    - If threads are short and each vCPU of this pool gets less than a vCPU of the sibling pool, the shares are the cause. Advise the VMware admin to turn on Scalable Shares or to raise the shares of the pool; both act at once and take CPU from the siblings. When all hosts are short, shares only choose who waits.
-   - If each vCPU of this pool gets as much as a vCPU of the sibling pools, the shares are not the cause.
+   - If each vCPU of this pool gets as much as a vCPU of the sibling pools and of the VMs at the same level, the shares are not the cause.
    - Read which pools and VMs stand at the level of this pool. Each level must hold only pools or only VMs. If the level holds both and a host is busy, a High pool with many VMs can give each VM less than a sibling VM gets: this dilution of shares explains the Ready. Advise the VMware admin to put the sibling VMs in a pool of their own.
    - If the hosts are busy, open the cluster flow to read the capacity and the balance → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
 
 3.3 Reservations of siblings and parents (ResourcePool).
    - Read the CPU reservation of each sibling pool and parent pool beside its CPU Usage. A sibling uses only what it needs: reserved CPU that stays idle goes to others. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Reservation: CPU vs memory.
-   - If the hosts are not busy, the reservations are not the cause.
-   - If the hosts are busy and a sibling uses a large reservation, less CPU is left for this pool, and that reservation is a possible cause. If it is larger than the need of its pool, advise the VMware admin to lower it, which works at once and removes that guarantee.
+   - If the hosts are not busy and no parent pool is at its limit, the reservations are not the cause.
+   - If the hosts are busy or a parent pool is at its limit, and a sibling uses a large reservation, less CPU is left for this pool, and that reservation is a possible cause. If it is larger than the need of its pool, advise the VMware admin to lower it, which works at once and removes that guarantee.
 
 Return to the parent flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../../object-types/resource-pool/resource-pool-slow.md), the Resource pool slow flow. Continue there at What the slow VMs share, and the neighbours, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

@@ -71,7 +71,7 @@ Do this phase only when What the slow VMs share shows several datastores and sev
    - Compare the number of paths to each LUN between the hosts. It must be the same on every host. With an active-passive array, every host must reach every LUN through every storage processor. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
    - Compare the path policy of the hosts. See [`vsphere/technology/storage/storage-configuration-review`](../storage-configuration-review.md), section Datastore.
    - If a host lacks paths, a VM can become slow after it moves there, and with an active-passive array the LUN can move between the storage processors. This is a possible cause. Advise the VMware admin and the storage team to give every host the same paths and the same policy.
-   - If paths and policy are equal on every host, this step is not the cause.
+   - If paths and policy are equal on every host, a difference between the hosts is not the cause. An equal policy can still be wrong for the array: compare it with the advice of the array vendor.
 
 2.4 VMFS locking (Datastore).
    - Ask the VMware admin to run `esxcli storage vmfs lockmode list`. It shows the lock mode of each datastore.
@@ -80,14 +80,14 @@ Do this phase only when What the slow VMs share shows several datastores and sev
 
 2.5 Work at fixed hours (Datastore).
    - Read the latency over several days.
-   - If the latency rises at the same time each day, a backup, a replication or a background task of the array is a possible cause. Compare the hour with their schedules. If one matches, advise its owner to move it to a quiet hour. If the latency has no fixed hour, this step is not the cause.
+   - If the latency rises at the same time each day, a backup, a replication or a background task of the array is a possible cause. Compare the hour with their schedules. If one matches, advise its owner to move it to a quiet hour. If the latency has no fixed hour, a daily schedule is not the cause. A background task of the array can still run at any hour.
    - Compare the LUN IOPS with the datastore IOPS. If the LUN IOPS is higher, the datastore gets IO that the VMs did not issue. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
 
 2.6 Storage network (ClusterComputeResource).
    - If the storage is vSAN, NFS or iSCSI, read the error packets and the dropped packets on the storage uplinks, and compare the MTU from end to end.
    - If there are errors or drops, or if the MTU does not match, open the flow → [`vsphere/technology/network/cluster-network-slow`](../../network/cluster-network-slow.md).
    - See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
-   - If the storage is Fibre Channel, or if there are no errors, no drops and no MTU mismatch, the storage network is not the cause.
+   - If there are no errors, no drops and no MTU mismatch, the storage network shows no fault. For Fibre Channel, this step does not apply, and it does not clear the fabric.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

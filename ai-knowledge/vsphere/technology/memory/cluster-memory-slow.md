@@ -50,7 +50,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
 1.1.1 What the slow VMs share, and the worst host (ClusterComputeResource, HostSystem).
    - Do this step only when Worst and 90th percentile VM memory latency is not green, or a guest pages in because of a balloon.
    - Read the rows `ClusterComputeResource/Worst ESXi Memory Ballooned` and `ClusterComputeResource/Worst ESXi Memory Zip Swap` of `catalog/thresholds-risk`.
-   - If one of them is not green, at least one host takes memory from its VMs. Name that host.
+   - If one of them is not green, at least one host holds memory that it took from its VMs. Name that host. These are amounts, which can be from the past: the ESXi Memory State shows if the host takes memory now.
    - Read ESXi Memory State of each host in the slow period. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md).
    - If the slow VMs are on one host, → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). If that host reclaims and others have free memory, also do phase 2: it finds why DRS leaves the host full.
    - If the slow VMs are in one resource pool, on several hosts that have free memory, → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
@@ -87,7 +87,7 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
    - Reserved memory that a VM touched cannot be reclaimed, so the other VMs give all the pages. Reservations that fully commit a host or the cluster can stop DRS from moving VMs.
    - Compare the reservation of each VM that should move with the unreserved memory of the peers. If no peer has enough, the reservations block the move.
    - If this step finds the cause, advise the VMware admin to lower the reservations that exceed the active working set of their VM.
-   - If a peer has enough unreserved memory for each VM, the reservations are not the cause.
+   - If a peer has enough unreserved memory for each VM, the reservations do not block the move. They can still make the other VMs of the full host give all the pages.
 
 2.5 Memory size of the hosts (HostSystem).
    - Compare the memory size of each host with its peers, beside its state. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md), section Host homogeneity.

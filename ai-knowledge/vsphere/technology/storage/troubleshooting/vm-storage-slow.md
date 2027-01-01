@@ -79,7 +79,7 @@ Do this phase only when Am I alone? finds that the cause is this VM's own, or wh
    - Read the IOPS limit of each virtual disk. A person or a storage policy can set this limit. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
    - If there is a limit and the IOPS stays flat at the limit, the limit is the cause. Advise the VMware admin to raise it or to remove it, in the disk settings or in the storage policy.
    - If the IOPS stays flat at a round number, a limit is a possible cause. Read the IOPS limit of the disk and of its storage policy.
-   - If there is no limit, or the IOPS stays below it, the limit is not the cause.
+   - If there is no limit, this step is not the cause. If the IOPS stays below the limit, read the block size before you clear it: ESXi counts an IO above 32 KB as several, so large blocks reach the limit at a lower IOPS.
 
 3.4 Snapshots (VirtualMachine).
    - Read the snapshots of the VM. See [`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md).

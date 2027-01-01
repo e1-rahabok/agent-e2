@@ -113,7 +113,7 @@ Do this phase only when Am I alone? finds the cause of the transmit drops in thi
    - Read the traffic shaping of the port group. It caps the port group at its average and peak bandwidth. It applies to both directions on a distributed switch, and only to outbound traffic on a standard switch.
    - Read the Network I/O Control limit of the vNIC. It applies even when the adapter has spare capacity, for transmit only. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
    - If both limits exist, the lower one applies. If the throughput is flat at it, that limit is the cause. Advise the VMware admin to raise it. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - If there is no limit, or the throughput stays below it, a limit is not the cause.
+   - If there is no limit, this step is not the cause. If the average throughput stays below the limit, a short burst can still reach it: say that it is open, and ask the VMware admin for a live reading in esxtop.
 
 4.2 Physical adapter of the host (HostSystem).
    - Read in esxtop which vmnic carries the VM. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md).

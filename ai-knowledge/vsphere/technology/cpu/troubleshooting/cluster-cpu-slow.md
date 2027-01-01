@@ -62,7 +62,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - If the cluster has vSAN, read the vSAN CPU Ready: the CPU Ready of the vSAN system worlds on each host. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
    - A VM sees this wait as storage latency, not as VM CPU Ready. No source gives a limit: compare with the other hosts and with a normal period.
    - If it is clearly above its usual level, the vSAN worlds wait for CPU. Open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../storage/troubleshooting/cluster-storage-slow.md) with this result, and read step 2.1 for the busy host.
-   - If it is at its usual level, the vSAN worlds are not the cause.
+   - If it is at its usual level and not above the other hosts, the vSAN worlds do not explain a slowness that is new.
 
 ### 2. Cause
 Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all the steps, also when one of them finds a cause. If no host is high and the total of the cluster is low, the cause can be monster VMs, a limit, affinity, Latency Sensitivity, a full NUMA node or the Side-Channel-Aware Scheduler. If you do one step at a time, do DRS before Monster VMs. Recommend another size for a VM only when DRS cannot fix the placement.
@@ -97,7 +97,7 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
 
 2.4 Monster VMs (VirtualMachine, ClusterComputeResource).
    - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the threads of its host divided by the threads per core (2 with Hyper-Threading). See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.
-   - Count the monster VMs and name them. If there is none, VM size is not the cause.
+   - Count the monster VMs and name them. If there is none, no VM is too large for its host. This does not clear a large VM that uses few of its vCPUs: read its waits too.
    - Read the CPU Co-stop and Ready of each large VM. If they are green, the ratio is only a risk.
    - If a large VM waits, open the flow [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md), step 3.3. If it is large and little used, open the tree [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Advise the VMware admin to ask its owner first: a smaller VM needs a power-off.
    - Do not clear a monster VM because the utilization is low: it causes contention then too. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.

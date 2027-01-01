@@ -68,8 +68,8 @@ Do this phase only when What the affected hosts share shows no pattern. Do all t
 
 2.3 MTU end to end (HostSystem).
    - Compare the MTU of the VMkernel port, the virtual switch and every physical switch port on the path. They must be the same. For the traffic of a VM, read the MTU inside the Guest OS too.
-   - If one hop has a smaller MTU than the sender, it drops the large packets and is a possible cause. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch. If no hop has a smaller MTU, the MTU is not the cause.
-   - Ask the VMware admin to test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping. It tests only the VMkernel ports. For a VM, ask the admin of the Guest OS to send such a ping from the VM.
+   - If one hop has a smaller MTU than the sender, it drops the large packets and is a possible cause. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
+   - Ask the VMware admin to test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping. It tests only the VMkernel ports. For a VM, ask the admin of the Guest OS to send such a ping from the VM. If no hop has a smaller MTU and the ping of the slow traffic passes, the MTU is not the cause.
 
 2.4 VLAN on every trunk port (VmwareDistributedVirtualSwitch).
    - Ask for the result of the health check of the distributed switch. It finds VLAN, MTU and teaming mismatches on the access switch port. Advise the VMware admin to run it, and to turn it off after use.
@@ -90,7 +90,7 @@ Do this phase only when What the affected hosts share shows the hosts of one rac
    - See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Transmit drop: congested top-of-rack switch.
    - If the hosts send more traffic than the uplinks of the switch carry, the switch first delays and then drops packets, and the sender recovers slowly. Advise the network team to add uplink bandwidth.
    - If the hosts of the cluster are in different racks, ask for the counters of every switch on the path: their traffic goes through more switches.
-   - If the switches show no discards in the slow period, they are not the cause.
+   - If the switches show no discards in the slow period, they did not drop the packets. This does not clear a delay: uplinks that are nearly full delay packets before they drop them.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

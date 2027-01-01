@@ -81,7 +81,7 @@ Do this phase only when Am I alone? finds that the cause of a high KAVG or a hig
 3.1 Per adapter and path (HostSystem).
    - Read the latency of each adapter and each path. Read the read latency and the write latency separately. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
    - Use the 95th or 99th percentile. Do not use the maximum.
-   - If one adapter or path is slower than the others, it is a possible cause: read steps 3.4 to 3.6 for it. If all are equally slow, none of them is the cause.
+   - If one adapter or path is slower than the others, it is a possible cause: read steps 3.4 to 3.6 for it. If all are equally slow, no single adapter or path is at fault. This does not clear the adapters: if the kernel latency is high, all of them can be saturated. Say that it is open, and read the queues of step 1.1.1.
 
 3.2 Read vs write (HostSystem).
    - Compare the read latency with the write latency. If only the write latency is high, this is as expected when the reads hit the cache: do not report it as a fault of the host.
@@ -101,7 +101,7 @@ Do this phase only when Am I alone? finds that the cause of a high KAVG or a hig
 3.5 Fabric errors and lost packets (HostSystem).
    - For Fibre Channel, read the invalid words and the CRC errors of each adapter. If they increase on an adapter, a cable, a transceiver or a port is a possible cause. Ask the storage team to test each one.
    - For IP storage (NFS, iSCSI, vSAN), read the drops and errors on the storage uplinks. If there are any, open the flow → [`vsphere/technology/network/esxi-network-slow`](../../network/esxi-network-slow.md).
-   - If no counter increases, the fabric and the storage network of this host are not the cause.
+   - If no counter increases, no cable, transceiver or port shows a fault. This does not clear the fabric: if step 1.1.2 found a low latency on the array, the fabric or the HBA configuration is still the cause.
    - See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
 
 3.6 Driver, firmware and slot (HostSystem).

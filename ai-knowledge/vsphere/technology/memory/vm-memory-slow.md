@@ -119,7 +119,7 @@ Do this phase only when Am I alone? finds that the cause is in this VM. Do all t
    - Linux: the driver is the kernel module `vmw_balloon`, outside VMware Tools. Read `lsmod | grep vmw_balloon`. If it shows nothing, search for `vmw_balloon` in `/lib/modules/$(uname -r)/modules.builtin`. A driver that is too slow keeps `current` below `target` in `/sys/kernel/debug/vmmemctl` (root access).
    - Windows: advise the Windows admin to install or repair VMware Tools. Linux: advise the Linux admin to load `vmw_balloon` and to remove it from any blacklist. A kernel without the module: the advice is to use a distribution kernel that has it, or to reserve the active working set of the VM. Deactivated: advise the VMware admin to remove `sched.mem.maxmemctl` with the VM powered off.
    - Do not say that the driver brings back pages that are already swapped. It helps the next reclamation.
-   - If the driver runs and its balloon is below its maximum, the driver is not the cause.
+   - If the driver runs, compare VM Memory Ballooned with the Balloon Target. If Ballooned stays below the target, the driver is too slow or at its maximum: a possible cause. If Ballooned reaches the target, the driver is not the cause.
 
 Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another flow opened this flow, return to that flow instead.
 
