@@ -36,6 +36,7 @@ What an instruction says (R-E2-101):
 - Collect: a person runs or looks up something first. Name the person and the command: "Ask the VMware admin for two samples of N%L in esxtop."
 - A reading names the value, what it is compared with, and what each result means: a possible cause, ruled out, or the next step. Write "Read", "Compare" or "Search". List every cause. Where no source gives a limit, say so.
 - A change is advice to a person: "Advise the VMware admin to raise the limit." Write "Do not recommend" for advice that the model must not give.
+- Before a line rules out a cause, search the other lines of the flow and the linked files for one that still holds the cause open, such as an average that hides one full core. Put that exception in the same line.
 - A value that is not given is no finding. The answer names the value and where a person reads it.
 - `rules_check.py` fails a vague instruction, such as "find why", and an order to change something.
 
