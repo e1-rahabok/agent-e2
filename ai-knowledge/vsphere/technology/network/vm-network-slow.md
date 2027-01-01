@@ -42,7 +42,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 1.1 only, and step 4.2.1 follows 4.2 only.
+Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 1.1 only, and step 4.2.1 follows 4.2 only. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Problem
 
@@ -51,7 +51,7 @@ Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 
    - Read the transmit drops in VM Network Packets Dropped. The limit is the row `VirtualMachine/Network Dropped Tx`, which the KPI also uses.
    - Read the receive drops in VM Network Packets Dropped. They have no row.
    - Read the data rate in VM Network Throughput. See [`vsphere/technology/network/metrics/virtual-motherboard/throughput`](metrics/virtual-motherboard/throughput.md).
-   - If there are receive drops, read the port statistics of the vNIC port. See [`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](metrics/virtual-motherboard/packets-dropped.md).
+   - If there are receive drops, ask the VMware admin for the port statistics of the vNIC port. See [`vsphere/technology/network/metrics/virtual-motherboard/packets-dropped`](metrics/virtual-motherboard/packets-dropped.md).
    ```text
    vsish -e get /net/portsets/DvsPortset-0/ports/<port>/clientStats
    ```
@@ -61,9 +61,9 @@ Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 
 
 1.1.1 Cause of the transmit drop (HostSystem).
    - Do this step only when Drops and throughput of each vNIC shows transmit drops.
-   - Run `pktcap-uw --capture Drop` on the host. It shows where the packet was dropped and the reason: a firewall rule, a VLAN mismatch, a checksum fault or the physical adapter. vCenter counts the drop and does not give the reason.
+   - Ask the VMware admin to run `pktcap-uw --capture Drop` on the host. It shows where the packet was dropped and the reason: a firewall rule, a VLAN mismatch, a checksum fault or the physical adapter. That reason is the cause. vCenter counts the drop and does not give the reason.
    - If a Distributed Firewall rule rejected the traffic, the drops of the VM increase and the network has no fault. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Drop by an NSX Distributed Firewall rule. If the rule works as intended, no action is necessary.
-   - Too little CPU in the VM or in the host also drops packets on the way out.
+   - Read VM CPU Ready, VM CPU Co-stop and the CPU utilization of the host. If one of them is not green in the slow period, too little CPU is a possible cause: it also drops packets on the way out.
 
 ### 2. Am I alone?
 Do this phase only when Drops and throughput of each vNIC (step 1.1) finds transmit drops, or receive drops that droppedRx confirms.
@@ -80,27 +80,29 @@ Do this phase only when Drops and throughput of each vNIC (step 1.1) finds trans
 Do this phase only when Am I alone? finds the cause of the receive drops in this VM. Do all the steps, also when one of them finds a cause.
 
 3.1 Cause, from the vmxnet3 receive queue summary (VirtualMachine).
-   - Read the receive queue summary of the vNIC port.
+   - Ask the VMware admin for the receive queue summary of the vNIC port.
    ```text
    vsish -e get /net/portsets/DvsPortset-0/ports/<port>/vmxnet3/rxSummary
    ```
    - Compare "running out of buffers" with the drop count of step 1.1. If they match (example: 2,620), running out of buffers is the reason for the drops.
-   - Read "# of times the 1st ring is full" (example: 354).
+   - Read "# of times the 1st ring is full" (example: 354). If it increases, the ring fills: read steps 3.3 and 3.4 for the reason.
    - Read "1st ring size" and "2nd ring size" (example: 512 each).
-   - Read the other reasons: fail to map, rx queue stopped, copy failures, large headers, MTU exceeded. If they are 0, they are not the reason.
-   - Do this step before you change anything.
+   - Read the other reasons: fail to map, rx queue stopped, copy failures, large headers, MTU exceeded. If one is above 0, it is a reason for the drops. If they are 0, they are not the reason.
+   - Advise that nobody changes a setting before this reading, because a change alters the counters.
 
 3.2 Consumption (VirtualMachine).
-   - Read the packet rate of the VM. Ask the owner if the VM is a network VM (firewall, router), or a VM that expects high packet rates. See [`vsphere/technology/network/metrics/virtual-motherboard/packets`](metrics/virtual-motherboard/packets.md).
+   - Read the packet rate of the VM, and compare it with the same hours before. No source gives a limit. See [`vsphere/technology/network/metrics/virtual-motherboard/packets`](metrics/virtual-motherboard/packets.md).
+   - If it rose when the drops started, the load is a possible cause. Ask the owner if the VM is a network VM (firewall, router), or a VM that expects high packet rates. For such a VM, read `ethernetX.pNicFeatures` in step 3.4.
 
 3.3 CPU (VirtualMachine).
-   - Find the vCPU that drains the receive ring. Read the Guest OS CPU use of that vCPU, VM CPU Ready ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../cpu/metrics/virtual-motherboard/ready.md)) and VM CPU Co-stop ([`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../cpu/metrics/virtual-motherboard/co-stop.md)).
+   - Read which vCPU drains the receive ring. Read the Guest OS CPU use of that vCPU, VM CPU Ready ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../cpu/metrics/virtual-motherboard/ready.md)) and VM CPU Co-stop ([`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../cpu/metrics/virtual-motherboard/co-stop.md)).
    - If that vCPU is busy, or if VM CPU Ready or VM CPU Co-stop holds it back, the ring stays full. The cause is the CPU, and a larger ring only delays the drops. See [`vsphere/technology/network/concepts/packet-drop-accounting`](concepts/packet-drop-accounting.md), section Receive drop, and Broadcom KB 312565.
-   - If one vCPU is busy and the others are idle, the VM uses one receive queue. Advise the admin of the Guest OS to turn on Receive Side Scaling (RSS). A larger ring or another host does not help. See the section Single receive queue of the same file.
+   - If one vCPU is busy and the others are idle, the VM uses one receive queue. Advise the admin of the Guest OS to turn on Receive Side Scaling (RSS). Do not recommend a larger ring or another host for this. See the section Single receive queue of the same file.
+   - If that vCPU is neither busy nor held back, the CPU is not the cause.
 
 3.4 Configuration (VirtualMachine).
    - Read the size of the receive ring in the Guest OS driver.
-   - If the ring gets full and the vCPU that drains it is neither busy nor held back, the ring is too small for the bursts. A ring of 2K in place of 512 is a field suggestion.
+   - If the ring gets full and the vCPU that drains it is neither busy nor held back, the ring is too small for the bursts. Advise the admin of the Guest OS to enlarge it. A ring of 2K in place of 512 is a field suggestion.
    - For a network VM or a VM with high packet rates, read `ethernetX.pNicFeatures` in the VMX file. If it is not "4", the VM does not request NetQ RSS, so its packets are not spread over several CPUs. This is a possible cause only when the VM drops packets at a high packet rate. Advise the VMware admin to confirm that RSS is active on the physical adapter, and then to add the setting. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
 
 ### 4. Bandwidth and path
@@ -110,20 +112,21 @@ Do this phase only when Am I alone? finds the cause of the transmit drops in thi
    - If the throughput stays flat at a round number and the physical adapter has room, a limit is a possible cause. Read the two limits below.
    - Read the traffic shaping of the port group. It caps the port group at its average and peak bandwidth. It applies to both directions on a distributed switch, and only to outbound traffic on a standard switch.
    - Read the Network I/O Control limit of the vNIC. It applies even when the adapter has spare capacity, for transmit only. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
-   - If both limits exist, the lower one applies. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
+   - If both limits exist, the lower one applies. If the throughput is flat at it, that limit is the cause. Advise the VMware admin to raise it. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
+   - If there is no limit, or the throughput stays below it, a limit is not the cause.
 
 4.2 Physical adapter of the host (HostSystem).
-   - In esxtop, find the vmnic that carries the VM. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md).
+   - Read in esxtop which vmnic carries the VM. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md).
    - If the vmnic is near its link speed, drops packets or counts errors, open the flow → [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md).
    - If the vmnic is clean and has room, → step 4.2.1.
 
 4.2.1 Latency without drops (VirtualMachine).
    - Do this step only when Physical adapter of the host is clean and has room.
-   - Read the type of the virtual adapter. VMXNET3 is the recommended type.
-   - Read the interrupt coalescing setting. Interrupt coalescing saves CPU and adds latency, from hundreds of microseconds to a few milliseconds. Only a latency-sensitive workload notices this. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
-   - Read VM CPU Ready and VM CPU Co-stop. Each of them delays packets too.
-   - Compare the MAC address of the VM with the MAC addresses of the other VMs on the same network. Two VMs with the same address lose packets at random.
-   - If the Guest OS has TCP retransmits and every vSphere counter is clean, a physical switch loses the packets. Open the flow [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
+   - Read the type of the virtual adapter. If it is not VMXNET3, advise the VMware admin to use VMXNET3, the recommended type.
+   - Read the interrupt coalescing setting. Interrupt coalescing saves CPU and adds latency, from hundreds of microseconds to a few milliseconds. It is a possible cause only for a latency-sensitive workload. For such a VM, advise the VMware admin to test with coalescing off, which raises the CPU use. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
+   - Read VM CPU Ready and VM CPU Co-stop. If one of them is not green, it delays packets too, and the CPU is a possible cause.
+   - Compare the MAC address of the VM with the MAC addresses of the other VMs on the same network. If two VMs have the same address, they lose packets at random. Advise the VMware admin to give one of them another address.
+   - If the Guest OS has TCP retransmits and every vSphere counter is clean, a physical switch loses the packets. Ask the network team for its discard counters, and open the flow [`vsphere/technology/network/cluster-network-slow`](cluster-network-slow.md).
 
 Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

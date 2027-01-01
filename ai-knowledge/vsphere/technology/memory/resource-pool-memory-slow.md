@@ -37,7 +37,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together.
+Steps such as 3.1 and 3.2 are independent: do them together. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Problem
 
@@ -47,11 +47,12 @@ Steps such as 3.1 and 3.2 are independent: do them together.
      - VM Memory Ballooned (row `VirtualMachine/Memory Ballooned`).
      - VM Memory Compressed and Swapped (row `VirtualMachine/Memory Zip Swap`).
      - The swap-in rate of the VM: it is the wait for pages that ESXi took.
-   - For the ballooned VMs, read the guest page-in, as in step 3.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). A balloon with no page-in costs nothing now.
+   - For the ballooned VMs, read the guest page-in, as in step 3.1 of [`guest-os/memory/guest-os-memory-pressure`](../../../guest-os/memory/guest-os-memory-pressure.md). If a ballooned VM has no page-in, its balloon costs nothing now.
    - Read ESXi Memory State of those hosts in the slow period. See [`vsphere/technology/memory/metrics/host/state`](metrics/host/state.md) and [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section Reading the state of a slow period.
    - If only one VM of the pool waits, open the flow → [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md).
    - If VMs have swapped memory and do not wait, the pressure is in the past. The guest did not ask for those pages since.
    - If the VMs of the pool wait or page under a balloon, → phase 2.
+   - If no VM of the pool waits or pages under a balloon, the memory of the pool is not the cause. Return to the parent flow.
 
 ### 2. Am I alone?
 Do this phase only when Where the wait sits (step 1.1) shows VMs that wait or page under a balloon.
@@ -68,30 +69,33 @@ Do this phase only when Am I alone? finds that the cause is in this pool. Do all
 
 3.1 Memory limit on the pool or a parent (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool up to the cluster, and the total Consumed of the pool.
-   - The limit is the cause when the pool total is flat at or near it, the VMs have reclaimed memory and the hosts are High or Clear. A limit far above the Consumed of the pool does nothing. The limit is for the whole cluster and divided between the hosts, so VMs on one host can be held while the total is a little under it. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
+   - The limit is the cause when the pool total is flat at or near it, the VMs have reclaimed memory and the hosts are High or Clear. If the limit is far above the Consumed of the pool, it is not the cause. The limit is for the whole cluster and divided between the hosts, so VMs on one host can be held while the total is a little under it. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
    - Read the free memory of the hosts: with a higher limit, the pool takes more. Advise the VMware admin to raise the limit, which works on a running pool. The wait ends as the guests touch their pages. When a contract sets the limit, the advice is to reduce the VM sizes, which needs a power-off.
 
 3.2 Shares against sibling pools (ResourcePool).
-   - Shares act only when memory is short. With free memory in the hosts and no limit on a parent, they have no effect. A parent pool at its limit divides by shares while the hosts have free memory. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
+   - Read if memory is short: the hosts are Soft or worse, or a parent pool is at its limit. If neither is true, the shares are not the cause. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
    - Compare the memory shares of the pool with its sibling pools, beside the reclaimed memory of their VMs.
-   - Read the active memory of the VMs: ESXi charges idle memory more than active memory, so a pool of idle VMs loses pages first.
+   - If the pool has fewer shares than a sibling pool with the same demand, and its VMs lose more memory, the shares are a possible cause.
+   - Read the active memory of the VMs. If it is low, the pool loses pages first, because ESXi charges idle memory more than active memory.
    - If this step finds the cause, advise the VMware admin to change the shares, which works at once and takes memory from the siblings.
 
 3.3 Pools and VMs at one level (ResourcePool).
    - Do this step only when shares act. A VM beside a pool competes with the whole pool as one child.
    - Read which VMs stand at the same level as the pool. Each level must hold only pools or only VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Siblings and Scalable Shares.
+   - If a VM stands beside the pool, this level is a possible cause: that VM alone can get as much as the whole pool. If the level holds only pools, it is not the cause.
    - If this step finds the cause, advise the VMware admin to move the VM into a pool of its own level, which works on a running VM.
 
 3.4 Crowded pool (ResourcePool).
    - Do this step only when shares act. If Scalable Shares is on, this step is not the cause.
    - Divide the pool shares by the configured memory of its powered-on VMs, and compare with the sibling pools.
+   - If this pool has fewer shares for each GB than its siblings, crowding is a possible cause. If not, it is not the cause.
    - If this step finds the cause, advise the VMware admin to turn on Scalable Shares, or to raise the shares of the pool.
 
 3.5 Reservations of siblings and parents (ResourcePool).
    - Do this step only when the hosts are Soft or worse.
    - Read the memory reservations of the sibling pools, the parent pools and the VMs.
-   - A VM reservation holds memory harder than a pool reservation. A VM keeps the memory that it touched once, even when the VM is idle. A pool reservation goes to the VMs of the pool that use their memory. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
-   - Large reservations of siblings move the shortage to this pool. Advise the VMware admin to lower a sibling reservation that exceeds the active memory of its VMs, or to give this pool a reservation.
+   - Read the VM reservations apart from the pool reservations. A VM keeps the reserved memory that it touched once, even when it is idle. A pool reservation goes to the VMs of the pool that use their memory. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
+   - If the siblings have large reservations, these move the shortage to this pool and are a possible cause. Advise the VMware admin to lower a sibling reservation that exceeds the active memory of its VMs, or to give this pool a reservation.
    - Open the cluster flow to read the capacity and the balance → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
 
 Return to the parent flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../object-types/resource-pool/resource-pool-slow.md), the Resource pool slow flow. Continue there at What the slow VMs share, and the neighbours, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.

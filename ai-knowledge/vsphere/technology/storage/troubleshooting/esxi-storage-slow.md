@@ -36,7 +36,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together. Steps 1.1.1 and 1.1.2 follow 1.1 only.
+Steps such as 3.1 and 3.2 are independent: do them together. Steps 1.1.1 and 1.1.2 follow 1.1 only. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 Do not reopen the flow that opened this one; return to it with the result.
 
@@ -46,20 +46,23 @@ Do not reopen the flow that opened this one; return to it with the result.
    - Read the rows Worst VM Disk Latency and 90th Percentile VM Disk Latency of HostSystem in `catalog/thresholds-performance`.
    - For the depth, use the worst peak among the VMs. Never use the average of the host, because it hides the VM that is slow.
    - For the breadth, use the 90th percentile of the peaks. This limit is lower than the depth limit.
-   - Read the throughput of each datastore and each path of the host. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
+   - Read the throughput of each datastore and each path of the host, and keep it for step 3.1. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
    - Split the total latency (GAVG) into the kernel latency (KAVG) and the device latency (DAVG). See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
    - If KAVG is above the catalog row flow-esxi-disk-kernel-latency, → step 1.1.1 and → phase 2.
    - If DAVG is above the catalog row flow-esxi-disk-device-latency, → step 1.1.2 and → phase 2.
+   - If both VM Disk Latency rows are green, and KAVG and DAVG are not above their rows, the storage of this host is not the cause. Return to the flow that opened this one.
 
 1.1.1 Kernel queue (HostSystem).
    - Do this step only when Worst VM disk latency shows a high KAVG.
    - Read the queue latency (QAVG) and the queue depth at each level of the stack. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
-   - If KAVG is high and DAVG is low, the IO queues inside ESXi: a queue depth or a saturated adapter is a possible cause.
+   - If KAVG is high and DAVG is low, the IO queues inside ESXi: a queue depth or a saturated adapter is a possible cause. The expected value of a queue depth can still be too small for the load.
+   - Read the active commands of the device and of the adapter in esxtop. If they reach the queue depth, that queue is full. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section esxtop figures for a device.
+   - For a full queue, advise the VMware admin to move load away. Recommend a larger queue depth only with the support of the storage vendor, and equal on every host.
    - If QAVG is high and DAVG is normal on the disks of one VM, an IOPS limit on its virtual disks is a possible cause. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
 
 1.1.2 Device (HostSystem).
    - Do this step only when Worst VM disk latency shows a high DAVG.
-   - Read the latency on the array.
+   - Ask the storage team for the latency on the array in the slow period.
    - If the latency on the array is low, the cause is the fabric or the HBA configuration. If it is high, the cause is the array.
 
 ### 2. Am I alone?
@@ -78,9 +81,10 @@ Do this phase only when Am I alone? finds that the cause of a high KAVG or a hig
 3.1 Per adapter and path (HostSystem).
    - Read the latency of each adapter and each path. Read the read latency and the write latency separately. See [`vsphere/technology/storage/metrics/host/adapter-and-path`](../metrics/host/adapter-and-path.md).
    - Use the 95th or 99th percentile. Do not use the maximum.
+   - If one adapter or path is slower than the others, it is a possible cause: read steps 3.4 to 3.6 for it. If all are equally slow, none of them is the cause.
 
 3.2 Read vs write (HostSystem).
-   - If only the write latency is high, this is as expected when the reads hit the cache.
+   - Compare the read latency with the write latency. If only the write latency is high, this is as expected when the reads hit the cache: do not report it as a fault of the host.
 
 3.3 NVMe memory-tier device (HostSystem).
    - If the latency is high and the IO is near zero, the device wakes up from a power-saving state. This wake-up is the cause.
@@ -88,20 +92,23 @@ Do this phase only when Am I alone? finds that the cause of a high KAVG or a hig
 
 3.4 Path policy and lost paths (HostSystem).
    - Read the path policy of each LUN. Compare it with the advice of the array vendor.
-   - If the policy is Fixed on an active-passive array, the hosts can pull the LUN from one controller to the other. Every change of path costs time.
-   - Find the lost paths. A lost path leaves its load on the other paths.
+   - If the policy is Fixed on an active-passive array, the hosts can pull the LUN from one controller to the other, and every change of path costs time. This is a possible cause. Advise the VMware admin to set the policy that the array vendor recommends.
+   - Read which paths are lost. A lost path leaves its load on the other paths, so it is a possible cause. Ask the storage team to restore it.
    - If every path to a device is down, ESXi retries for 140 seconds by default. The host can answer slowly during that time.
-   - Find the dead devices that are still mounted. Such a device can slow the other datastores of the host.
+   - Read which dead devices are still mounted. Such a device can slow the other datastores of the host. Advise the VMware admin to remove it from the host when the storage team confirms that it will not return.
+   - If none of these is found, this step is not the cause.
 
 3.5 Fabric errors and lost packets (HostSystem).
    - For Fibre Channel, read the invalid words and the CRC errors of each adapter. If they increase on an adapter, a cable, a transceiver or a port is a possible cause. Ask the storage team to test each one.
    - For IP storage (NFS, iSCSI, vSAN), read the drops and errors on the storage uplinks. If there are any, open the flow → [`vsphere/technology/network/esxi-network-slow`](../../network/esxi-network-slow.md).
+   - If no counter increases, the fabric and the storage network of this host are not the cause.
    - See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
 
 3.6 Driver, firmware and slot (HostSystem).
    - Read the driver and the firmware of the storage adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
-   - Read the bandwidth of the slot and the link speeds along the fabric. A slot with too little bandwidth, or mixed link speeds, lowers the maximum throughput.
-   - Read the power settings in the BIOS. Deep C-states and low power modes add latency to small IO. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md).
+   - If the pair is not in the guide, report it as a gap to close, and advise the VMware admin to install the pair that the guide lists. If this host has a pair that its faster peers do not have, the pair is a possible cause.
+   - Read the bandwidth of the slot and the link speeds along the fabric. Too little bandwidth, or mixed link speeds, is a possible cause when the throughput is near that maximum.
+   - Read the power settings in the BIOS. If deep C-states or a low power mode is on, each small IO takes longer. Advise the VMware admin to change the power profile. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md).
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

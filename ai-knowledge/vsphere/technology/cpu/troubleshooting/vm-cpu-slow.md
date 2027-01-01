@@ -60,7 +60,7 @@ flowchart TD
 
 ## Checks
 
-Steps such as 3.1 and 3.2 are independent: do them together.
+Steps such as 3.1 and 3.2 are independent: do them together. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 Step 3.2.1 follows 3.2 only.
 
@@ -76,8 +76,8 @@ Two types of problems. Do both.
 - If Latency Sensitivity is High or High with Hyperthreading, do not compare Usage with Run.
 - If VM CPU Usage is below VM CPU Run by more than Overlap and Hyper-Threading explain, and the VM was busy, the vCPUs run slowly. Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), step 1.2, and → phase 2. See [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md).
 - If VM CPU Run is above 95% (the row CPU Run of VM Performance (%)), the vCPUs are full. Finish step 1.2, then open → [`vsphere/technology/cpu/decision-tree/vm-needs-more-vcpus`](../decision-tree/vm-needs-more-vcpus.md).
-- Low Run but one full guest vCPU: read [`vsphere/technology/cpu/metrics/virtual-motherboard/usage-disparity`](../metrics/virtual-motherboard/usage-disparity.md); more vCPUs do not help.
-- Remote memory also makes the vCPUs run slower, with no wait. This flow does not read it, because NUMA covers CPU and memory: it is step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
+- If VM CPU Run is low and one Guest OS vCPU is full, the work is not parallel. Do not recommend more vCPUs. See [`vsphere/technology/cpu/metrics/virtual-motherboard/usage-disparity`](../metrics/virtual-motherboard/usage-disparity.md).
+- If VM CPU Usage is not below VM CPU Run by more than that, ESXi does not slow the vCPUs. This does not clear remote memory, which slows them with no wait: read it in step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 
 1.2 Contention (VirtualMachine).
 
@@ -86,9 +86,9 @@ Two types of problems. Do both.
 - If the Guest OS CPU queue flow opened this flow, no step opens the Windows or the Linux flow: return to it.
 - If Ready, Co-stop and Overlap are green and Other Wait is not above its row, there is no issue at the VM level when step 1.1 found no loss of speed. End this flow. For a Windows VM, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../../guest-os/system/troubleshooting/ms-windows-slow.md). For a Linux VM, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../../guest-os/system/troubleshooting/linux-os-slow.md).
 - If Ready, Co-stop or Overlap is not green, or Other Wait is above its row, → phase 2.
-- Ready, Co-stop and Overlap have causes of their own: read its row in the table.
+- For each of Ready, Co-stop and Overlap that is not green, read its row in the table. It names the cause and the step.
 - Green Ready, Co-stop and Overlap do not clear NUMA: remote memory raises none of the three. For a VM with more vCPUs or more memory than one NUMA node, do step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), also when another flow or an alert opened this flow.
-- Other Wait is the time when a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. It shows no correlation with Ready or Co-stop: a VM can be blocked while the other three are green. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
+- If Other Wait is above its row, a vCPU is blocked by something other than memory: disk IO, network IO, a vMotion or a snapshot. Read it also when the other three are green: it shows no correlation with Ready or Co-stop. See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md).
 
 | Signal | Cause | Step |
 |---|---|---|
@@ -119,7 +119,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 
 - Read Max Limited (%MLMTD in esxtop), the part of Ready that a limit holds back. Above 0, a limit of the VM or of a parent pool is the cause; at 0, no limit is. A limit can also raise Co-stop.
 - If Max Limited was not kept, a VM CPU Usage (MHz) flat at or near the CPU Limit shows the limit ([`vsphere/technology/cpu/metrics/virtual-motherboard/usage`](../metrics/virtual-motherboard/usage.md)).
-- Raising a limit works at once. A limit that fitted fewer vCPUs is too low after a resize.
+- If a limit is the cause, advise the VMware admin to raise it or to remove it, which works at once. Ask if the VM was resized: a limit that fitted fewer vCPUs is then too low.
 - If the VM is in a resource pool, read the limits of its parent pools too, also when the VM has a limit of its own. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its limit check.
 
 3.2 Host Thread Utilization (HostSystem).
@@ -133,7 +133,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 | Any | 75% or more | Ready from host |
 
 - If the host is busy, it is the root cause: other VMs compete for CPU. The ESXi flow reads what makes it busy: open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 2, and return with the result (Am I alone? may have opened it already). Then → step 3.2.1.
-- If not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). With free threads on all nodes, see Limit, VM size and CPU affinity.
+- If the host is not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). If all nodes have free threads, the host is not the cause of Ready: use the results of Limit, VM size and CPU affinity.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
 - If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 3.1.1, and advise the VMware admin to move that VM or this one.
 
@@ -142,15 +142,17 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - Do this step only when Host Thread Utilization is busy, which is contention on the host: shares act only then. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
 - Read the CPU shares of the VM per vCPU, and compare them only with its siblings under the same parent. For VMs in different pools, compare the pools. Read the reservations of the other VMs: shares divide only what the used reservations leave.
 - If each vCPU of the VM has much smaller shares than its busy siblings, the shares are the cause. Advise the VMware admin to raise them, or to set a reservation for an important VM. Both work at once and take CPU from the others.
-- The vCPUs of a VM divide the shares of the VM. Default shares increase with the vCPU count, so every vCPU gets the same runtime. Shares that a person set keep their number after a resize.
-- An IO-heavy VM with low VM CPU Run can use up its shares and have VM CPU Ready. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
+- If each vCPU has about the same shares as its busy siblings, the shares are not the cause.
+- Read if the shares are the default or a number that a person set. Default shares give every vCPU the same runtime. A number that a person set does not change with a resize, so each vCPU of a larger VM gets less.
+- Do not rule out the shares of an IO-heavy VM because its VM CPU Run is low: its IO work can use up the shares, and it then has VM CPU Ready. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 - If the VM is in a resource pool, compare the shares of the pool with its sibling pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its shares check.
 
 3.3 VM size (VirtualMachine).
 
 - Compare the vCPU count with the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. See [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md), section Size per class.
 - If the VM is larger than one L3 domain and has Ready or Co-stop, its size is a possible cause, also on a host with free threads: its vCPUs need many threads at the same time.
-- To remove the cause, advise the VMware admin to give the VM fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Fewer vCPUs need a power-off.
+- If the VM fits in one L3 domain, its size is not the cause.
+- If the size is a possible cause, advise the VMware admin to give the VM fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Fewer vCPUs need a power-off.
 - The fit of the VM in one NUMA node is a separate check: step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 - If size does not explain Co-stop, do step 3.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
 
@@ -159,8 +161,9 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - Read Scheduling Affinity in the CPU settings of the VM. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../configuration/cpu-affinity.md).
 - If it is empty, this setting is not the cause.
 - If it has a list, the affinity is the cause only when the listed processors, or the node of `numa.nodeAffinity`, are busy while others have idle time. A list needs at least one processor more than the VM has vCPUs.
+- If the listed processors are not busier than the others, the affinity is not the cause of the wait.
 - If this step finds the cause, advise the VMware admin to remove the affinity. A longer list still keeps the VM out of NUMA management, and after a vMotion the list can point to other processors.
-- Affinity also blocks the reservation and the shares, and takes the VM out of NUMA management.
+- Do not recommend CPU affinity as a fix. It blocks the reservation and the shares, and takes the VM out of NUMA management.
 
 3.5 World migration (VirtualMachine).
 
@@ -176,9 +179,9 @@ Do this phase only when Am I alone? (step 2.1) finds that the cause of Other Wai
 4.1 Run, Idle and Other Wait (VirtualMachine).
 
 - Read VM CPU Run, VM CPU Idle and VM CPU Other Wait of the slow period as 5-minute averages. See [`vsphere/technology/cpu/metrics/virtual-motherboard/idle`](../metrics/virtual-motherboard/idle.md).
-- See [`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md), section Limitations.
+- Do not compare these averages with a 20-second peak: the two can come from different times. See [`vcf-operations/features/peak-20-second-metrics`](../../../../vcf-operations/features/peak-20-second-metrics.md), section Limitations.
 - No source gives a number for a low Run. The states of a vCPU add up to 100%: Idle and Other Wait together are 100% minus Run, Ready, Co-stop and Swap Wait.
-- At any Run, → step 4.1.1. A real wait: step 4.2.
+- At any Run, → step 4.1.1. If that step finds that the wait is real, use step 4.2.
 
 4.1.1 ESXi build (VirtualMachine, HostSystem).
 

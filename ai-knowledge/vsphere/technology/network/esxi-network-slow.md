@@ -38,7 +38,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together.
+Steps such as 3.1 and 3.2 are independent: do them together. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Problem
 
@@ -64,44 +64,48 @@ Do this phase only when Drops, errors and throughput of each vmnic (step 1.1) fi
 Do this phase only when Am I alone? finds the cause of the errors or drops in this host. Do all the steps, also when one of them finds a cause.
 
 3.1 Which counter (HostSystem).
-   - Run `esxcli network nic stats get -n <vmnic>` two times and compare the results. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), section Detail with esxcli.
-   - Read the counter before you change anything.
+   - Ask the VMware admin to run `esxcli network nic stats get -n <vmnic>` two times, and compare the results. The counters are totals: only an increase between the two is a fault of now. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), section Detail with esxcli.
+   - Advise that nobody restarts the host before this reading: a restart resets the counters.
    - If the CRC errors increase, the cause is the cable, the transceiver or the port. Advise the hardware team or the network team to test each one.
-   - If the missed, FIFO or over errors increase, the adapter cannot hand over the packets fast enough.
-   - If there are drops and no errors, run `pktcap-uw --capture Drop`. It shows where in the host the packet was dropped and the reason. Examples: a firewall rule, a VLAN mismatch, a checksum fault.
+   - If the missed, FIFO or over errors increase, the adapter cannot hand over the packets fast enough. Read step 3.3.
+   - If there are drops and no errors, ask the VMware admin to run `pktcap-uw --capture Drop`. It shows where in the host the packet was dropped and the reason, such as a firewall rule, a VLAN mismatch or a checksum fault. That reason is the cause.
 
 3.2 Link speed and duplex (HostSystem).
-   - Run `esxcli network nic list`. It shows the speed that each link negotiated.
+   - Ask the VMware admin to run `esxcli network nic list`. It shows the speed that each link negotiated.
    - If the speed of an adapter is below the speed of its port, this is a cause.
    - If the speed or the duplex of an adapter is different from its team or from the switch port, this is a cause.
+   - For both, advise the network team to correct the port, the cable or the speed setting. If speed and duplex match everywhere, this step is not the cause.
 
 3.3 Receive ring and queues (HostSystem).
    - If the missed or FIFO errors increase, compare the current receive ring with the maximum of the adapter.
-   - A larger ring absorbs a burst. It does not add capacity. Advise the VMware admin to confirm the size with the hardware vendor.
-   - If one receive queue has discards and the other queues are quiet, there are two possible causes: bursts of one flow, or receive side scaling that is off. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
+   - If the current ring is below the maximum, advise the VMware admin to confirm a larger size with the hardware vendor. A larger ring absorbs a burst. It does not add capacity.
+   - If one receive queue has discards and the other queues are quiet, there are two possible causes: bursts of one flow, or receive side scaling that is off. Ask the VMware admin for the driver parameters of the adapter: they show if it is off. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
 
 ### 4. Load and hardware
 Do this phase only when Am I alone? finds the cause in this host, or when Drops, errors and throughput of each vmnic shows a vmnic near its link speed and no errors, no drops and no VMs that drop. Do all the steps, also when one of them finds a cause.
 
 4.1 Who fills the vmnic (HostSystem, VirtualMachine).
-   - In esxtop, find the ports that use the vmnic. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md). VMs, vMotion, vSAN, NFS, iSCSI and backup share the adapter.
-   - If one VM or one traffic type uses most of the adapter, read the Network I/O Control shares. The shares decide how the traffic divides a full adapter, for transmit only. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
-   - The part that one VM can get changes with the traffic of the others. See [`vsphere/technology/network/concepts/network-characteristics`](concepts/network-characteristics.md), section No fixed upper limit.
+   - Read in esxtop which ports use the vmnic. See [`vsphere/tools/esxtop/network`](../../tools/esxtop/network.md). VMs, vMotion, vSAN, NFS, iSCSI and backup share the adapter.
+   - If one VM or one traffic type uses most of a full adapter, it is a possible cause: name it. Read the Network I/O Control shares, and advise the VMware admin to correct them when an important traffic type has too few. The shares decide how the traffic divides a full adapter, for transmit only. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
+   - Do not report a fixed maximum for one VM: the part that it can get changes with the traffic of the others. See [`vsphere/technology/network/concepts/network-characteristics`](concepts/network-characteristics.md), section No fixed upper limit.
 
 4.2 Balance of the team (HostSystem).
    - Read the load of each uplink and the teaming policy. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
-   - If one uplink is full and the others are idle, the teaming policy is a possible cause. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink. One large flow also fills one uplink.
+   - If one uplink is full and the others are idle, the teaming policy is a possible cause. Advise the VMware admin to use Route based on physical NIC load on a distributed switch, unless one large flow fills the uplink. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink. One large flow also fills one uplink.
    - If the policy is IP hash, ask the network team if the physical switch has a matching EtherChannel. Without it, packets are lost.
-   - If all the uplinks are full, the host needs less traffic or more bandwidth.
+   - If all the uplinks are full, the load is the cause. Advise the VMware admin to move VMs with much traffic to another host, or to add uplinks.
+   - If no uplink is full, the balance of the team is not the cause.
 
 4.3 Host CPU for network work (HostSystem).
    - Read ESXi CPU Core Utilization. See [`vsphere/technology/cpu/metrics/host/core-utilization`](../cpu/metrics/host/core-utilization.md).
-   - If there are drops, the link has room and the host CPU is busy, the host CPU is the cause.
-   - If much broadcast or multicast traffic goes to several VMs, it adds to the CPU work. SplitRx mode spreads that work. See [`vsphere/technology/network/configuration/splitrx-mode`](configuration/splitrx-mode.md).
+   - If there are drops, the link has room and the host CPU is busy, the host CPU is the cause. Advise the VMware admin to move VMs to a host with free CPU.
+   - If several VMs receive much broadcast or multicast traffic, it adds to the CPU work. Read the SplitRx mode, which spreads that work. If it is off, advise the VMware admin to turn it on. See [`vsphere/technology/network/configuration/splitrx-mode`](configuration/splitrx-mode.md).
+   - If the host CPU is not busy, it is not the cause.
 
 4.4 Driver, firmware and slot (HostSystem).
    - Read the driver and the firmware of the adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../object-types/esxi/configuration/esxi-configuration-review.md).
-   - Read the bandwidth and the NUMA node of the slot of the adapter. A slot with too little bandwidth, or on another NUMA node than the busy VMs, lowers the maximum throughput.
+   - If the pair is not in the guide, report it as a gap to close, and advise the VMware admin to install the pair that the guide lists. If this host has a pair that its peers without drops do not have, the pair is a possible cause.
+   - Read the bandwidth and the NUMA node of the slot of the adapter. If the slot has too little bandwidth, or is on another NUMA node than the busy VMs, the maximum throughput is lower: a possible cause when the traffic is near it.
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

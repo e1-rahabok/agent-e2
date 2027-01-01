@@ -43,7 +43,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 1.1 only. A failing DIMM and the DIMM population raise no memory wait: the ESXi host is slow flow checks them.
+Steps such as 3.1 and 3.2 are independent: do them together. Step 1.1.1 follows 1.1 only. A failing DIMM and the DIMM population raise no memory wait: the ESXi host is slow flow checks them. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Problem
 
@@ -78,12 +78,13 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 3.1 Reclamation rates on the host (HostSystem, VirtualMachine).
    - Read the swap-out and compression rates: reclamation now. Read the swap-in and decompression rates: the wait. The amounts show only what is held. See [`vsphere/technology/memory/concepts/swap-and-compression`](concepts/swap-and-compression.md).
    - A VM that swaps in touches pages that ESXi took: it has a limit, low shares or a working set that grew. For the VMs that swap in, open the flow [`vsphere/technology/memory/vm-memory-slow`](vm-memory-slow.md), unless that flow opened this one.
+   - If the swap-out and compression rates are 0, the host takes no memory now. The pages that VMs read back were taken in the past.
 
 3.2 ESXi Memory Consumed (HostSystem).
    - Read ESXi Memory Consumed by consumer, and compare each with the time before the slow period. See [`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md). It contains the pages of the VMs, the kernel, vSAN, NSX and the VM overhead, so it is above the sum of the VMs. See [`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md).
    - High ESXi Memory Consumed alone is no problem. If the VMs grew, name the VMs whose VM Memory Consumed rose the most. If the kernel, vSAN or NSX grew, name it.
-   - Read the reserved memory. See [`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md). Much reserved and idle memory leaves the other VMs to give all the pages.
-   - If active memory is close to the capacity, the host needs fewer VMs or more memory.
+   - Read the reserved memory. See [`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md). If much of it is reserved and idle, the other VMs give all the pages, and the reservations are a possible cause. Advise the VMware admin to lower each reservation that exceeds the active working set of its VM.
+   - If active memory is close to the capacity, the load is a possible cause. Advise the VMware admin to run fewer VMs on the host, or to add memory.
 
 3.3 Memory tiering (HostSystem).
    - Do this step when NVMe wait is part of the memory wait, in every state of the host.
@@ -91,12 +92,13 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 
 3.4 Swap file placement (HostSystem, Datastore).
    - Do this step only when the host has swap-in. The datastore of the swap file sets the length of each swap-in.
-   - Find the datastore of the swap files and its read latency. The order of preference is: local SSD, then remote SSD, then the fastest storage. A new location applies at the next power-on, or at a vMotion to a host with another location. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
-   - If the datastore of the swap files is slow, → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../storage/troubleshooting/esxi-storage-slow.md).
+   - Read which datastore holds the swap files, and its read latency. No source gives a limit for it, so compare it with the other datastores of the host.
+   - If it is slow, it lengthens each swap-in and is not the reason for the swapping. → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../storage/troubleshooting/esxi-storage-slow.md).
+   - For a slow datastore, advise the VMware admin to put the swap files on faster storage. The order of preference is: local SSD, then remote SSD, then the fastest storage. The new location applies at the next power-on, or at a vMotion to a host with another location. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
 
 3.5 Cluster headroom and balance (ClusterComputeResource).
    - Read ESXi Memory State and ESXi Memory Consumed (%) of the peers. A host that is sized for HA stays below the ballooning point in normal operation. See [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom.
-   - One full host among hosts with free memory is a placement problem.
+   - If this host is Soft or worse and its peers have free memory, the placement is the cause. If the peers are Soft or worse too, the cluster is short of memory.
    - If this step finds the cause, advise the VMware admin to move VMs with vMotion to a host with free memory, which works at once, to reduce oversized VMs, which needs a power-off, or to add memory or hosts, which takes longest.
    - If the host is hotter than its peers, → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md), unless that flow opened this one.
 

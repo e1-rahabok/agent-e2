@@ -35,12 +35,12 @@ flowchart TD
 
 ## Checks
 
-Do not reopen the flow that opened this one; return to it with the result.
+Do not reopen the flow that opened this one; return to it with the result. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Problem
 
 1.1 Queue per vCPU (Guest OS).
-   - Start here. Read the row Guest CPU Run Queue per vCPU in `catalog/thresholds-performance`, group Guest OS contention, kb [`guest-os/system/guest-os-performance`](../system/guest-os-performance.md). VCF Operations already divides by the vCPU count; a PerfMon or `vmstat` total is divided first ([`guest-os/cpu/metrics/run-queue`](metrics/run-queue.md)).
+   - Read the row Guest CPU Run Queue per vCPU in `catalog/thresholds-performance`, group Guest OS contention, kb [`guest-os/system/guest-os-performance`](../system/guest-os-performance.md). VCF Operations already divides by the vCPU count; a PerfMon or `vmstat` total is divided first ([`guest-os/cpu/metrics/run-queue`](metrics/run-queue.md)).
    - Windows excludes running threads, so a sustained queue means threads wait for a vCPU. Linux includes running threads, so compare `r` with the vCPU count; a high Linux load average with idle vCPUs points to disk IO, because the load average counts tasks in uninterruptible sleep.
    - If the queue is above the green limit and the flow started on its own, → phase 2, after step 1.2.
    - At or below the green limit of the row, the queue is not the cause. If one thread or one vCPU is full, go on with Per vCPU time: a slow clock or a shared core is slow with a queue of 0. Otherwise return to the flow that opened this one.
@@ -66,10 +66,11 @@ Do this phase only when Per vCPU time shows that one, some or every vCPU is busy
 
 3.1 In-guest cause (Guest OS).
    - Do this step only when some vCPUs are busy and others idle.
-   - Read each of these, because each one gives a queue on some vCPUs: a process with processor affinity, interrupts that all go to one vCPU, a driver, or a spin lock. A thread that waits for a blocking lock leaves the queue: it gives slow work with a low queue.
+   - Read each of these on the full vCPU: a process with processor affinity, interrupts that all go to one vCPU, a driver, or a spin lock. Each one that is there is a possible cause. A thread that waits for a blocking lock leaves the queue: it gives slow work with a low queue.
    - Read the context switch rate against the bands of [`guest-os/cpu/metrics/context-switch`](metrics/context-switch.md). Privileged, DPC and Interrupt Time on Windows, or system time and interrupts on Linux, show kernel or driver work ([`guest-os/cpu/windows-cpu-scheduling`](windows-cpu-scheduling.md)). On Windows, a deferred procedure call (DPC) of a driver blocks every thread of its processor while it runs. Compare % DPC Time and % Interrupt Time of each vCPU with the Microsoft limits in [`guest-os/cpu/metrics/processor-time`](metrics/processor-time.md), section Driver work. Low kernel and interrupt time on the full vCPU puts the cause in the application.
    - For Linux interrupts, do step 2.6 of [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md).
-   - Spreading interrupts or removing an affinity works at once. A manual setting is lost at a restart.
+   - If interrupts or an affinity are the cause, advise the admin of the Guest OS to spread the interrupts or to remove the affinity, which works at once. A manual setting is lost at a restart.
+   - If the application is the cause, report the process that fills the vCPU to the application owner. Do not recommend more vCPUs.
 
 3.2 Wait below the guest (Guest OS, VirtualMachine).
    - Linux with the VM's steal clock shows the frozen time as Steal Time (`st` in `mpstat` and `top`): above 0 means that the wait is the VM's. Steal Time leaves out Overlap, so 0 does not clear the VM. Windows and Linux without the steal clock show nothing.

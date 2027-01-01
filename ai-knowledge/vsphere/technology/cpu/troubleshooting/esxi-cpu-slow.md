@@ -55,7 +55,7 @@ flowchart TD
 
 ## Checks
 
-Do not reopen the flow that opened this one; return to it with the result.
+Do not reopen the flow that opened this one; return to it with the result. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 Steps such as 4.1 and 4.2 are independent: do them together. Steps 3.1.1 and 3.1.2 follow 3.1 only.
 
@@ -76,6 +76,7 @@ First ask whether this host is alone: phase 2. High utilization is load: phase 3
    - Read the host speed in the slow period: %A/MPERF in esxtop, the current clock as a percent of the base clock, on the processors that are busy. An idle processor clocks down by design. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md) and [`vsphere/technology/cpu/metrics/comparisons/run-vs-used`](../metrics/comparisons/run-vs-used.md), which also shows it as the gap between VM CPU Used and VM CPU Run.
    - If esxtop did not run, ESXi CPU Usage (%) below ESXi CPU Core Utilization (%) shows a clock that dropped. Power saving at low load does this too. See [`vsphere/technology/cpu/metrics/host/usage`](../metrics/host/usage.md).
    - If the host speed is clearly below 100 while the processor is busy, every VM on the host runs slower with no contention. The score of the host does not measure this. → phase 2.
+   - If the host speed is 100 or more on the busy processors, the clock is not the cause.
 
 ### 2. Am I alone?
 Do this phase only when VM CPU waits shows that many VMs wait, or Host speed finds a low speed, or when step 3.2 of VM CPU slow opened this flow for a busy host (then read the waits of that VM on the other hosts).
@@ -97,21 +98,23 @@ Do this phase only when Am I alone? finds that the cause of a wait is on this ho
    - If the host is busy, utilization is high: few threads are free. → step 3.1.1. Advise the VMware admin to move VMs to a host with free threads; a vMotion lasts only if DRS agrees. When every host is busy, the advice is to add capacity or to reduce oversized VMs. Read Hyper-Threading too, step 4.3.
    - If the host is busier than its peers (placement), or if every host is busy (capacity), open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md) for DRS, balance and capacity. Compare the host with the other hosts of its cluster in Cluster Inter-Host Imbalance. See [`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md).
    - If the host is not busy and the VMs still wait, the host has free threads, and the cause is configuration. → step 3.1.2, → phase 4 and → phase 5.
-   - If Core Utilization is above 80% and the host is not busy, every core runs a thread, so a second vCPU shares a core and runs slower. Thread Utilization below half does not mean that half of the speed is free.
+   - If Core Utilization is above 80% and the host is not busy, every core runs a thread, so a second vCPU shares a core and runs slower. Do not read Thread Utilization below half as half of the speed being free.
 
 3.1.1 Hypervisor CPU (HostSystem).
    - Do this step only when Thread and Core Utilization is high, or when a VM of the host has VM CPU Overlap that is not green: a burst of packets on a moderate host also raises it.
    - Read the Usage of the resource groups system, vim and iofilters. Compare it with the group user. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
-   - Network packets and storage IOPS raise the CPU use of the kernel. NSX Enhanced Data Path polls the NIC and takes whole cores.
+   - Read the packets and the IOPS of the VMs: both raise the CPU use of the kernel. If the host uses NSX Enhanced Data Path, it polls the NIC and takes whole cores.
    - If the share of the hypervisor is high, advise the VMware admin to move the VMs with the most packets or IOPS now, and to size the host with the static values for its stack later.
+   - If the share is not high, the hypervisor is not the cause. No source gives a limit for the share, so compare it with the other hosts of the cluster.
 
 3.1.2 Imbalance and hot core (HostSystem).
    - Do this step only when Thread and Core Utilization is not high.
    - Read ESXi CPU Core Utilization of the processors of each NUMA node in the slow period. A 5-minute average hides cores that take turns: use esxtop.
    - Read ESXi CPU Imbalance, the count of running threads divided by the count of running cores. See [`vsphere/technology/cpu/metrics/host/imbalance`](../metrics/host/imbalance.md). The row Worst ESXi CPU Imbalance in `catalog/thresholds-risk` uses the same ratio for the hosts of a cluster. The adapter publishes it as `vCommunity|Cluster Risk|Worst ESXi CPU Imbalance`.
-   - Read Peak Core Usage, the busiest core. See [`vsphere/technology/cpu/metrics/host/peak-core-usage`](../metrics/host/peak-core-usage.md).
+   - Read Peak Core Usage, the busiest core. If it stays high while the host average is low, one or more cores are hot, and the average hides them. See [`vsphere/technology/cpu/metrics/host/peak-core-usage`](../metrics/host/peak-core-usage.md).
    - If ESXi CPU Core Utilization is below two times ESXi CPU Thread Utilization and Core Utilization is below 100%, some cores run two threads while other cores are idle. The cause can be the workload, NUMA placement or a setting ([`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md), section Imbalance signal).
-   - If one NUMA node is full and another has idle cores, find the VMs of the full node (NHN in esxtop) and read VM Latency Sensitivity, VM NUMA settings and Large VMs for them. The scheduler can place VMs that talk to each other on one node. On ESXi 7.x and 8.x, also read `Numa.LocalityWeightActionAffinity` ([`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md)). Setting it to 0 takes effect after a vMotion or a power cycle of the VMs, and costs cache locality.
+   - If one NUMA node is full and another has idle cores, find the VMs of the full node (NHN in esxtop) and read VM Latency Sensitivity, VM NUMA settings and Large VMs for them. The scheduler can place VMs that talk to each other on one node. On ESXi 7.x and 8.x, also read `Numa.LocalityWeightActionAffinity` ([`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md)). If it holds such VMs on a full node, advise the VMware admin to set it to 0. This takes effect after a vMotion or a power cycle of the VMs, and costs cache locality.
+   - If every node has idle cores, a full node is not the cause.
 
 ### 4. Self configuration
 Do this phase only when Am I alone? finds that the cause of a low speed is on this host, or Thread and Core Utilization is not high. Hyper-Threading is the exception: read it in every case, on a busy host too. With it off, Thread Utilization equals Core Utilization, so the host reads busy. Do ESXi power policy and BIOS power profile only for a low speed: a low clock raises no Ready by itself. Do Side-Channel-Aware Scheduler only when Thread and Core Utilization is not high.
@@ -121,13 +124,14 @@ Do this phase only when Am I alone? finds that the cause of a low speed is on th
    - If Host speed is 100 or more on the busy processors, the policy is not the cause, whatever it says.
    - If the speed is low and the policy is Low Power, or a Custom policy that lowers the frequency, advise the VMware admin to set Balanced, and OS Controlled Mode in the BIOS. The policy changes with no restart, and it uses more power.
    - Recommend High Performance only for a latency-sensitive workload.
-   - CPU Latency counts the effect of the frequency. CPU Contention leaves it out.
+   - Do not use CPU Contention to clear the clock: it leaves out the effect of the frequency. CPU Latency counts it.
 
 4.2 BIOS power profile and C-state settings (HostSystem).
    - First read the Technology line in Power Management of the host. With neither ACPI P-states nor ACPI CPPC on it, the BIOS controls the clock.
    - Then read the event log and the power cap of the server's management controller: after a lost power supply it can force the lowest clock. No setting in ESXi shows it.
    - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../../../object-types/esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../concepts/power-states.md).
-   - If the profile lowers the frequency or puts cores to sleep, it is a cause, whatever the ESXi power policy says. A change needs maintenance mode and a restart. A failed power supply is a hardware repair.
+   - If the profile lowers the frequency or puts cores to sleep, it is a cause, whatever the ESXi power policy says. Advise the VMware admin to change the profile, which needs maintenance mode and a restart. For a failed power supply, the advice is a hardware repair.
+   - If ESXi controls the clock, no power cap is active and the profile lowers nothing, the BIOS is not the cause.
 
 4.3 Hyper-Threading (HostSystem).
    - If Hyper-Threading is off and the processor supports it, the host has half the threads: it is a cause of Ready. Advise the VMware admin to turn it on in the BIOS and in `VMkernel.Boot.hyperthreading`, and then to restart the host. The admin asks the security team first if it was turned off for a side-channel risk.
@@ -135,25 +139,29 @@ Do this phase only when Am I alone? finds that the cause of a low speed is on th
 
 4.4 Side-Channel-Aware Scheduler (HostSystem).
    - Read whether the Side-Channel-Aware Scheduler is on. It limits which threads can share a core. See [`vsphere/technology/cpu/configuration/side-channel-scheduling`](../configuration/side-channel-scheduling.md).
-   - If it is on, VMs wait, cores are nearly all in use and Thread Utilization stays near half, the scheduler is a cause. Version 2 costs less than version 1 in nearly all cases. A change needs a restart and is a decision of the security team.
+   - If it is on, VMs wait, cores are nearly all in use and Thread Utilization stays near half, the scheduler is a cause. Advise the VMware admin to ask the security team for version 2, which costs less than version 1 in nearly all cases. A change needs a restart. Do not recommend a change without that team.
+   - If it is off, it is not the cause.
 
 ### 5. Children configuration
 Do this phase only when Thread and Core Utilization is not high. Do VM Latency Sensitivity also when it is high.
 
 5.1 VM Latency Sensitivity (VirtualMachine).
    - Find the VMs of the host with Latency Sensitivity High. The adapter publishes the setting as `vCommunity|Configuration|Latency Sensitivity Level`. See [`vsphere/technology/cpu/configuration/latency-sensitivity`](../configuration/latency-sensitivity.md).
-   - If a VM has High, it owns one core for each vCPU (High with Hyperthreading takes one thread for each vCPU). Subtract those cores from the host and read the load of the other VMs against the cores that are left: they wait with Ready. Setting the VM to Normal needs its owner's agreement and a power cycle.
+   - If a VM has High, it owns one core for each vCPU (High with Hyperthreading takes one thread for each vCPU). Subtract those cores from the host and read the load of the other VMs against the cores that are left: they wait with Ready. If they wait for that reason, advise the VMware admin to set the VM to Normal when its owner agrees. This needs a power cycle.
    - If the VM that waits has High, and its VM CPU Contention is above its row, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md).
+   - If no VM of the host has High, this setting is not the cause.
 
 5.2 VM NUMA settings (VirtualMachine).
    - For a full node, read `numa.nodeAffinity` and Scheduling Affinity of its VMs. See [`vsphere/technology/cpu/configuration/numa-settings`](../configuration/numa-settings.md) and [`vsphere/technology/cpu/configuration/cpu-affinity`](../configuration/cpu-affinity.md). Such a VM can only run in its node or on its list, and waits beside idle cores. This is a cause of imbalance.
    - `numa.vcpu.maxPerMachineNode` caps the vCPUs on a node, so it spreads the VM. It is a cause of remote memory, a loss of speed.
-   - Removing a setting applies at the next power cycle.
+   - If a setting is the cause, advise the VMware admin to remove it. This applies at the next power cycle.
+   - If no VM of the full node has one of these settings, they are not the cause.
 
 5.3 Large VMs (VirtualMachine).
    - Find the VMs of the host whose vCPU count is above the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. A VM is counted in vCPUs, and the host in physical threads.
    - If the host has one, check its VM CPU Co-Stop against the rows in `catalog/thresholds-performance`. See [`vsphere/technology/cpu/metrics/virtual-motherboard/co-stop`](../metrics/virtual-motherboard/co-stop.md) and [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md).
    - If a large VM has Ready or Co-stop that is not green, open the flow → [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md) and do its size check.
+   - If Ready and Co-stop of the large VMs are green, their size is only a risk.
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

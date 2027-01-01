@@ -1130,7 +1130,7 @@ Source: DESIGN-2; the author, 2026-12-27: "Why do we need an explanation in a fl
   - advise: a person makes the change. The line starts with "Advise the VMware admin to", or names the other person who acts.
   - limit: what the answer must not say, such as "Do not recommend"
 - And background, which tells the model nothing to do, stands in the knowledge file the step links
-- And the slow flow of every object type, Windows and Linux included, follows the five kinds in full, with `vm-slow` as the model. The technology flows follow the wording of the readings and the advice now, and the full form after QA has passed the object types
+- And every troubleshooting flow follows the five kinds in full, with `vm-slow` as the model: the slow flow of every object type, Windows and Linux included, the 14 technology flows, `guest-os-cpu-queue-high` and `guest-os-memory-pressure`
 - And a value that the question and the caller do not give is no finding: the answer names the value and where a person reads it
 - And a step that searches the Broadcom or the Microsoft knowledge base says what to do with no search result: name the search terms for a person, and name no bug from memory
 - And `rules_check.py` fails a troubleshooting flow whose steps hold a vague instruction (`vague_instructions` in [rules_check_values.yaml](../tools/rules_check_values.yaml), such as "find why", "look for", "suspect") or an order to change something (`change_verbs` in the same file)
