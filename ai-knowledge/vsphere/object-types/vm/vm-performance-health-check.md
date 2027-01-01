@@ -57,7 +57,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the VM is healthy for performance, and that the other pillars were not checked. This flow has no Guest OS step.
+Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Say that the VM is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked. This flow has no Guest OS step.
 
 ### 1. Rule out a problem
 Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its readings. Do not open the flows that it names, and do not go to its next phase. If a step finds a problem, open the VM slow flow once, whatever the number of steps that find one. Then do phases 2 to 4 of this flow.
@@ -113,69 +113,73 @@ Do this phase in every case. An early sign is a reading that is still good and m
 
 2.5 Snapshots (VirtualMachine).
    - Read the age and the size of each snapshot of the VM.
-   - If a snapshot is older than one day after its change request, it is a finding. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
+   - If a snapshot is older than one day after its change request, it is a finding. Advise the VMware admin to remove it in a quiet hour, when no backup uses it. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can make the VM slow when the load grows or the VM moves. The VM slow flow asks if the same setting explains the slowness. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
+Do this phase in every case. Each step asks if the setting can make the VM slow when the load grows or the VM moves. The VM slow flow asks if the same setting explains the slowness. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, give the advice as a normal planned change, and do not call the setting a cause.
 
 3.1 Limits (VirtualMachine).
    - Read the CPU limit and the memory limit of the VM and of every resource pool above it, the IOPS limit of each virtual disk, and the bandwidth limit of each network adapter.
-   - If the VM has a limit, it is a finding, also when it does not bind today. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Limit.
-   - If a resource pool above the VM has a limit, check that it is the size that the tenant bought. A limit with no such reason is a finding.
-   - If an early sign of phase 2 is on the same resource as a setting of this phase, such as rising CPU Ready and a CPU limit, correct the setting first.
+   - If the VM has a limit, it is a finding, also when it does not bind today. Advise the VMware admin to remove it, and to rightsize the VM instead. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Limit.
+   - If a resource pool above the VM has a limit, ask the VMware admin if it is the size that the tenant bought. A limit with no such reason is a finding. Advise the VMware admin to raise it, or to remove it.
+   - If an early sign of phase 2 is on the same resource as a setting of this phase, such as rising CPU Ready and a CPU limit, give the advice for the setting first.
 
 3.2 Shares (VirtualMachine).
    - Read the CPU shares for each vCPU and the memory shares for each GB. Compare them with the normal values or the values of the class of service.
-   - If they differ, it is a finding. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Share audit.
+   - If they differ, it is a finding. Advise the VMware admin to give the VM the values of its class. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Share audit.
 
 3.3 Reservations (VirtualMachine).
    - Read the CPU reservation and the memory reservation of the VM.
-   - If the VM has a reservation and is not an important VM, it is a finding. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Reservation.
+   - If the VM has a reservation and is not an important VM, it is a finding. Advise the VMware admin to remove it, and to protect the class of the VM with shares. See [`vsphere/object-types/vm/configuration/resource-settings-guidance`](configuration/resource-settings-guidance.md), section Reservation.
 
 3.4 VM size (VirtualMachine).
-   - Read the number of vCPUs and the memory of the VM. Compare them with the ESXi hosts of the cluster, their NUMA node and their L3 domain.
+   - Read the number of vCPUs and the memory of the VM. Compare them with the smallest ESXi host of the cluster, its NUMA node and its L3 domain.
    - If the VM is larger than its host, its NUMA node or its L3 domain, it is a finding. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Compute, and [`sp5-framework/capacity/vm-size`](../../../sp5-framework/capacity/vm-size.md).
-   - Compare with the smallest host of the cluster.
+   - Advise the VMware admin to do the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md) first. If the VM needs its size, report the cost of the size and do not recommend a smaller VM.
 
 3.5 CPU Hot Add (VirtualMachine).
    - Read the setting CPU Hot Add.
-   - If it is on and nobody plans to add a vCPU to the running VM, it is a finding. Virtual hardware version 20 and later can keep the layout with an advanced setting. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section CPU Hot Add.
+   - If it is on and nobody plans to add a vCPU to the running VM, it is a finding. Advise the VMware admin to turn it off at the next power-off of the VM. Virtual hardware version 20 and later can keep the layout with an advanced setting. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section CPU Hot Add.
 
 3.6 CPU affinity (VirtualMachine).
    - Read Scheduling Affinity in the CPU settings of the VM.
-   - If it is set, it is a finding. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
+   - If it is set, it is a finding. Advise the VMware admin to clear the list. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
 
 3.7 Latency Sensitivity (VirtualMachine).
    - Read the setting Latency Sensitivity.
-   - If it is not Normal and the workload does not need it, it is a finding.
-   - If it is not Normal, check that the VM meets the requirements of the setting. See [`vsphere/technology/cpu/configuration/latency-sensitivity`](../../technology/cpu/configuration/latency-sensitivity.md).
+   - If it is not Normal, ask the application owner if the workload needs it. If it does not, it is a finding. Advise the VMware admin to set it to Normal.
+   - If the workload needs it, read the CPU reservation and the memory reservation. If one is below 100%, it is a finding. Advise the VMware admin to reserve both in full. See [`vsphere/technology/cpu/configuration/latency-sensitivity`](../../technology/cpu/configuration/latency-sensitivity.md).
 
 3.8 Virtual adapters (VirtualMachine).
    - Read the type of each network adapter and of each storage controller.
-   - If an adapter is an emulated one and the Guest OS supports the paravirtual one, it is a finding. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](configuration/vmware-tools-and-paravirtual-devices.md).
+   - If an adapter is an emulated one and the Guest OS supports the paravirtual one, it is a finding. Advise the VMware admin to change the adapter after its driver is in the Guest OS. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](configuration/vmware-tools-and-paravirtual-devices.md).
 
 3.9 VMware Tools (VirtualMachine).
    - Read the version and the running status of VMware Tools.
-   - If VMware Tools is missing, stopped or older than the version that the ESXi build supports, it is a finding. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section VMware Tools.
+   - If VMware Tools is missing or stopped, it is a finding. Advise the admin of the Guest OS to install or start it.
+   - If it is older than the version that the ESXi build supports, it is a finding. Advise the VMware admin to update it. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section VMware Tools.
 
 3.10 Virtual hardware version (VirtualMachine).
    - Read the virtual hardware version. Compare it with the ESXi version and with the other VMs of the cluster.
-   - If it is behind, it is a finding. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section VM hardware and settings.
+   - If it is behind, it is a finding. Advise the VMware admin to plan the upgrade, to a version that every host of the cluster supports. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section VM hardware and settings.
 
 3.11 EVC mode of the VM (VirtualMachine).
    - Read the EVC mode that the VM runs with. Compare it with the mode of the cluster.
-   - If it is older, it is a finding. The VM has a mode of its own, or was not powered off and on since the cluster got its mode. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](../cluster/configuration/cluster-configuration-review.md), section EVC mode.
+   - If it is older, it is a finding. If the VM has a mode of its own, advise the VMware admin to raise it, but not above the mode of the cluster. If it has none, the VM was not powered off and on since the cluster got its mode: advise the VMware admin to do that in a planned window. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](../cluster/configuration/cluster-configuration-review.md), section EVC mode.
 
 3.12 Fault Tolerance (VirtualMachine).
    - Read the Fault Tolerance state of the VM.
-   - If it is on and the VM is not meant to have it, it is a finding.
-   - If it is on and the VM is meant to have it, compare the hosts of the Primary VM and the Secondary VM, and read the bandwidth of the logging network. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Fault Tolerance.
+   - If it is on, ask the VMware admin if the VM is meant to have it. If it is not, it is a finding. Advise the VMware admin to turn it off.
+   - If it is meant to have it, compare the CPU speed, the load and the power policy of the hosts of the Primary VM and the Secondary VM. Read the link speed of the logging network. If the hosts differ, or the link is below 10 Gbps, it is a finding. Advise the VMware admin to place the two VMs on similar hosts, with a logging network of at least 10 Gbps. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Fault Tolerance.
 
 3.13 Virtualization-based security (VirtualMachine).
    - Do this step only when the Guest OS is Windows.
-   - Read the state in Windows and the setting of the VM. How to read them, and what each pair means: [`vsphere/object-types/vm/vm-slow`](vm-slow.md), step 5.4.
-   - If the two sides differ, or the VM opted in to memory tiering, it is a finding.
-   - If both are on, it is a normal security setup. Report it as a known cost, and do not advise to turn it off.
+   - Read the state in Windows and the setting of the VM. How to read them: [`vsphere/object-types/vm/vm-slow`](vm-slow.md), step 5.4.
+   - If Windows shows Running or Enabled but not running, and the VM setting is off, it is a finding. Advise the Windows admin to turn it off in Windows too, or the VMware admin to turn the VM setting on again.
+   - If Windows shows Not enabled, and the VM setting is on, it is a finding. Ask the Windows admin if the protection is meant to be on. If it is not, advise the VMware admin to clear the VM setting at the next power-off.
+   - If Windows shows Enabled but not running, and the VM setting is on, it is a finding: Windows does not have the protection that its policy asks for. Report it to the Windows admin.
+   - If Windows shows Running and the VM setting is on, it is a normal security setup. Report it as a known cost, and do not advise to turn it off.
+   - If the VM opted in to memory tiering (`sched.mem.enableNestedTiering` is TRUE), it is a finding. vSphere 9.1 does not support the two together. Advise the VMware admin to remove the opt-in.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check of a VM, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. A task records an operation, and an event records something that happened. Not every operation leaves an event, so read both. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -195,12 +199,13 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.3 Logs (VirtualMachine).
    - Search vmware.log of the VM, in its folder on the datastore, and the vmkernel log of its host, for errors and warnings that contain the name of the VM. If the VM moved, search the vmkernel log of each host that ran it. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report. A line that was always there is not.
-   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
+   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, or no search result is given, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - Do not read the log of the Guest OS here. The Guest OS has a check of its own.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof that the VM is healthy.
 
 4.4 Known bugs (VirtualMachine).
    - Search the Broadcom knowledge base for performance bugs of the VMware Tools version, the virtual hardware version and the ESXi build that the VM uses.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings of the VM, it is a finding, also when the VM shows no sign of it. Give the documented remediation.
 
 ## Misconceptions

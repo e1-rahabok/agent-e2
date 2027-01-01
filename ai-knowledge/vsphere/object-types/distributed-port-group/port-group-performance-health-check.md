@@ -45,7 +45,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Say that the object is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the port group slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -82,36 +82,38 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
 2.2 Trend of the uplink load (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic, on each host that runs VMs of the port group, now and over a longer period. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
    - If the throughput keeps rising toward the link speed, it is an early sign.
-   - If the uplinks get busier and the port group does not, the load comes from another port group of the switch. Read the performance health check of the switch.
+   - If the uplinks get busier and the port group does not, the load comes from another port group of the switch. Name the performance health check of the switch as the next check.
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link. Compare each direction.
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, give the advice as a normal planned change, and do not call the setting a cause.
 
 3.1 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group, for both directions.
-   - If traffic shaping is on with no recorded reason, it is a finding, also when the traffic is below the average bandwidth today.
+   - If traffic shaping is on with no recorded reason, it is a finding, also when the traffic is below the average bandwidth today. Advise the VMware admin to remove the shaping, or to raise the values.
 
 3.2 Limits of Network I/O Control (VirtualMachine).
    - Read the limit, the shares and the reservation of each network adapter on the port group. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
-   - If an adapter has a limit with no recorded reason, it is a finding.
-   - If the Network Offloads compatibility setting is on, it is a finding.
+   - If an adapter has a limit with no recorded reason, it is a finding. Advise the VMware admin to remove it, and to use shares.
+   - If the Network Offloads compatibility setting is on, it is a finding. It turns Network I/O Control off, so nothing protects the port group from its neighbours. Advise the VMware admin to keep it only where the offload is needed.
 
 3.3 Teaming policy (DistributedVirtualPortgroup).
    - Read the teaming policy of the port group. Compare it with the policy of the switch. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
-   - If it differs with no recorded reason, or one uplink carries most of the traffic, it is a finding.
+   - If it differs with no recorded reason, it is a finding. Advise the VMware admin to use the policy of the switch.
+   - If one uplink carries most of the traffic, it is a finding. Advise the VMware admin to use Route based on physical NIC load. It does not help when one large flow fills the uplink, because one adapter never gets more than one uplink.
+   - If the policy is Route based on IP hash, or the port group uses a link aggregation group, do not advise a change of the policy alone. The ports of the physical switch form an EtherChannel, and a mix of the two disrupts the network. Advise the VMware admin and the network team to change both sides in the same planned window.
 
 3.4 MTU (DistributedVirtualPortgroup).
    - Read the MTU of the switch, the VMkernel adapters and the physical network, from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one hop has a smaller MTU, it is a finding.
+   - If one hop has a smaller MTU, it is a finding. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
 
 3.5 Security policy (DistributedVirtualPortgroup).
    - Read Promiscuous Mode, MAC Address Changes and Forged Transmits. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one of them is not Reject and has no recorded reason, it is a finding. No knowledge file names it as a cause of slowness, so the slow flow does not read it.
+   - If one of them is not Reject and has no recorded reason, it is a finding. Advise the VMware admin to set it to Reject. No knowledge file names it as a cause of slowness, so the slow flow does not read it.
 
 3.6 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and the firmware of the vmnics on the hosts.
-   - If a version is not in the compatibility guide, or differs between the hosts, it is a finding.
+   - If a version is not in the compatibility guide, or differs between the hosts, it is a finding. Advise the VMware admin to install the version that the guide lists, the same on every host.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. A port group has no log of its own. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -128,11 +130,12 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.3 Logs (HostSystem).
    - Search the vmkernel log of the hosts that run VMs of the port group for link, driver and uplink lines. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
-   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
+   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, or no search result is given, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
 4.4 Known bugs (DistributedVirtualPortgroup).
    - Search the Broadcom knowledge base for performance bugs of the vmnic driver, the firmware and the ESXi build of the hosts.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
 ## Misconceptions

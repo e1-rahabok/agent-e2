@@ -45,7 +45,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked. If the findings are all on one port group, do the performance health check of that port group. If they are all on one host, do the one of that host.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Say that the object is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked. If the findings are all on one port group, do the performance health check of that port group. If they are all on one host, do the one of that host.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the distributed switch slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -86,36 +86,36 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link. Compare each direction.
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, give the advice as a normal planned change, and do not call the setting a cause.
 
 3.1 Network I/O Control (VmwareDistributedVirtualSwitch).
    - Read the state and the version of Network I/O Control, and the shares, the reservation and the limit of each traffic type. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
-   - If it is off or below version 3, it is a finding. A switch that was upgraded from an older version can still be below version 3.
-   - If a traffic type has a limit with no recorded reason, it is a finding.
+   - If it is off or below version 3, it is a finding. A switch that was upgraded from an older version can still be below version 3. Advise the VMware admin to turn on version 3, and to set shares for each traffic type.
+   - If a traffic type has a limit with no recorded reason, it is a finding. Advise the VMware admin to remove it, and to use shares.
 
 3.2 Traffic shaping (DistributedVirtualPortgroup).
    - Read the traffic shaping settings of the port groups. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - If it is on with no recorded reason, it is a finding.
+   - If it is on with no recorded reason, it is a finding. Advise the VMware admin to remove the shaping, or to raise the values.
 
 3.3 Version of the switch (VmwareDistributedVirtualSwitch).
    - Read the version of the switch. Compare it with the versions of the hosts and of the vCenter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If it is behind, it is a finding. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
+   - If it is behind, it is a finding. Advise the VMware admin to plan the upgrade. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
 
 3.4 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one hop has a smaller MTU, it is a finding.
+   - If one hop has a smaller MTU, it is a finding. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
 
 3.5 Link aggregation groups (VmwareDistributedVirtualSwitch).
    - Read the link aggregation groups and the LACP timeout. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
-   - If a setting differs between the hosts of the switch, it is a finding.
+   - If a setting differs between the hosts of the switch, it is a finding. Advise the VMware admin and the network team to make the settings the same.
 
 3.6 Security policy (DistributedVirtualPortgroup).
    - Read Forged Transmits, Promiscuous Mode and MAC Address Changes of each port group. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If one of them is not Reject and has no recorded reason, it is a finding. No knowledge file names it as a cause of slowness, so the slow flow does not read it.
+   - If one of them is not Reject and has no recorded reason, it is a finding. Advise the VMware admin to set it to Reject. No knowledge file names it as a cause of slowness, so the slow flow does not read it.
 
 3.7 Unused port groups (DistributedVirtualPortgroup).
-   - Find the port groups that have no VM and no adapter. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
-   - If there is one, it is a finding. It slows nothing today, so the switch slow flow does not read it.
+   - Read the number of VMs and adapters on each port group. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - If a port group has none, it is a finding. It slows nothing today, so the switch slow flow does not read it. Advise the VMware admin to ask its owner, and then to remove it.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. A switch has no log of its own. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -132,11 +132,12 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.3 Logs (VmwareDistributedVirtualSwitch).
    - Search the vCenter Server log for the configuration pushes of the switch. Search the vmkernel log of its hosts for link, LACP and driver lines. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
-   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
+   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, or no search result is given, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
 4.4 Known bugs (VmwareDistributedVirtualSwitch).
    - Search the Broadcom knowledge base for performance bugs of the switch version, the vmnic driver, the firmware and the ESXi build.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
 ## Misconceptions

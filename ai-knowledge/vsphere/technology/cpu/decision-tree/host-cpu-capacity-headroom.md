@@ -19,10 +19,11 @@ flowchart TD
 ```
 
 ## Checks, in order
+If a value is not given, name it, where a person reads it, and what it decides. Do not give a verdict that depends on it.
 1. Contention first: worst and 90th percentile VM CPU Ready and Co-stop of the host's VMs, per vCPU.
    - 90th percentile not green → no headroom until [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../troubleshooting/esxi-cpu-slow.md) has found the cause.
-   - Only one VM not green → open its flow, and go on. → step 2.
-2. Core Utilization (%), a primary counter ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)). Read it in the busy hours. An average below 100% is true for nearly every host, so it is no test by itself. → step 3.
+   - Only one VM not green → name VM CPU slow as the flow for that VM, and do the next steps too. → step 2.
+2. Core Utilization (%), a primary counter ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)). Read it in the busy hours. An average below 100% is true for nearly every host, so it is no test by itself. Keep the number of free cores for the verdict. → step 3.
 3. Thread Utilization (%), the other primary counter. Two worked hosts, one busy and one lightly loaded: [`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md). For the state now, use the table of step 3.2 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](../troubleshooting/vm-cpu-slow.md). → step 4.
 4. Usage (MHz), only for a VM that comes from a host with another clock: it gives the size of its demand in MHz. → step 5.
 5. Free threads of each NUMA node. Compare the largest free node with the vCPUs of the new VM. One full node beside free nodes means that the new VM fits only on a free node ([`vsphere/technology/cpu/metrics/host/imbalance`](../metrics/host/imbalance.md)).
@@ -31,7 +32,7 @@ flowchart TD
 - Yes: the 90th percentile of Ready and Co-stop is green, one node has free threads for the size of the VM, and there is unreserved CPU for its reservation: a VM powers on only if its reservation fits.
 - Yes, at lower speed: free threads and no free cores. A new vCPU shares a core.
 - No: the 90th percentile is not green, or no node has enough free threads.
-- Thread Utilization: Keep it around 80%-90% per host. Check contention.
+- Thread Utilization: the level to plan is around 80%-90% per host. Above it, the contention of step 1 decides if the host is full now.
 - The level to keep for a cluster is lower than the level per host, because of the HA host. In a cluster with DRS, the question belongs to the cluster, because DRS places the VM.
 
 ## Misconceptions

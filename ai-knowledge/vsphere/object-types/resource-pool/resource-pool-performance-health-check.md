@@ -44,7 +44,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Say that the object is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked.
 
 ### 1. Rule out a problem
 Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. If a step finds a problem, open the resource pool slow flow once. Then do phases 2 to 4 of this flow. A pool divides only CPU and memory, so it has no storage step and no network step. It has no performance score.
@@ -80,35 +80,36 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
    - If one is above the first level of its row or keeps rising while the hosts have free memory, it is an early sign. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause. Read the limits first. If one pool has many findings, and no contract and no class of service is behind it, ask if the pool is needed.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, give the advice as a normal planned change, and do not call the setting a cause. Read the limits first. If one pool has many findings, and no contract and no class of service is behind it, ask the VMware admin if the pool is needed.
 
 3.1 CPU limit of the pool and its parents (ResourcePool).
    - Read the CPU limit of the pool and of every parent pool up to the cluster.
-   - If there is a limit, it is a finding, unless a contract sets it. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
+   - If there is a limit, it is a finding, unless a contract sets it. Advise the VMware admin to raise it, or to remove it. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
 
 3.2 Memory limit of the pool and its parents (ResourcePool).
    - Read the memory limit of the pool and of every parent pool.
-   - If there is a limit, it is a finding, unless a contract sets it. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
+   - If there is a limit, it is a finding, unless a contract sets it. Advise the VMware admin to raise it, or to remove it. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
 
 3.3 Shares against the sibling pools (ResourcePool).
    - Compare the shares of the pool with the shares of its sibling pools and with the class of service that it is meant to give.
-   - If the shares do not follow the class, it is a finding. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Siblings and Scalable Shares.
+   - If the shares do not follow the class, it is a finding. Advise the VMware admin to correct the shares. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Siblings and Scalable Shares.
 
 3.4 Reservations of the siblings and parents (ResourcePool).
    - Read the reservations of the sibling pools and the parent pools.
-   - If they leave little for this pool, it is a finding. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
+   - Subtract the reservations of the siblings from the capacity of the parent. No source gives a limit for the rest. If the rest is below what the VMs of this pool use at their peak, it is a finding. Advise the VMware admin to lower a sibling reservation that exceeds the use of its VMs, or to give this pool a reservation. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
 
 3.5 Expandable reservation (ResourcePool).
    - Read the reservation type of the pool and of its siblings: Expandable or Fixed.
-   - If a sibling is expandable and this pool must be protected, it is a finding. One expandable child can take all the spare reservation of its parent. With none left, a VM cannot power on. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Cluster-wide pool settings.
+   - If a sibling is expandable and this pool must be protected, it is a finding. One expandable child can take all the spare reservation of its parent. With none left, a VM cannot power on. Advise the VMware admin to set that sibling to Fixed, or to lower its reservations. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Cluster-wide pool settings.
 
 3.6 Pool structure (ResourcePool).
-   - Look for VMs at the same level as a pool, for nested pools, and for a pool that is used as a folder.
-   - If there is one, it is a finding. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), sections Siblings and Scalable Shares and Nested pools.
+   - Read what each level of the tree holds: pools, VMs or both. If a level holds both, it is a finding. Advise the VMware admin to move the VMs, so that each level holds only pools or only VMs.
+   - If a pool is inside another pool, it is a finding: each level makes performance harder to manage. Advise the VMware admin to move its VMs up, unless the level has a purpose.
+   - If a pool has no reservation, no limit and only default shares, ask the VMware admin if it only groups VMs. If it does, it is a finding. Advise the VMware admin to use a VM folder for the group. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), sections Siblings and Scalable Shares and Nested pools.
 
 3.7 Scalable Shares (ResourcePool).
    - Read the Scalable Shares setting.
-   - If it is off, it is a finding. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Siblings and Scalable Shares.
+   - If it is off, it is a finding. Advise the VMware admin to turn it on. It acts at once, and a pool with many VMs then takes CPU from its siblings when a host is busy. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Siblings and Scalable Shares.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. A resource pool has no log of its own. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -127,11 +128,12 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.3 Logs (ResourcePool).
    - Search the vCenter Server log for errors and warnings that name the pool, and the vmkernel log of the hosts that run its VMs. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
-   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
+   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, or no search result is given, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
 4.4 Known bugs (ResourcePool).
    - Search the Broadcom knowledge base for performance bugs of the vCenter and ESXi builds, resource pools and Scalable Shares.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
 ## Misconceptions

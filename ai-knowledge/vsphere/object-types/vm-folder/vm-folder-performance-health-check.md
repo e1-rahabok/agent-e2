@@ -36,7 +36,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, what the VMs share, the VMs that differ from their peers, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the VMs of the folder are healthy for performance, as far as their scores show, and that the other pillars were not checked. If a finding is on one VM, do the performance health check of that VM.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, what the VMs share, the VMs that differ from their peers, then the tasks, events, logs and known bugs. Say that the VMs of the folder are healthy for performance, as far as their scores show, only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked. If a finding is on one VM, do the performance health check of that VM.
 
 ### 1. Rule out a problem
 If a step finds a problem, open the folder slow flow once. Then do phases 2 to 4 of this flow.
@@ -68,12 +68,12 @@ Do this phase in every case. A folder has no performance setting, so the steps c
 
 3.2 VM settings that differ (VirtualMachine).
    - Compare the limits, the shares, the reservations, the virtual hardware version and the VMware Tools version of the VMs with the same role.
-   - If a VM differs from the others, it is a finding. What each setting does is in [`vsphere/object-types/vm/vm-performance-health-check`](../vm/vm-performance-health-check.md), phase 3.
+   - If a VM differs from the others, it is a finding. Advise the VMware admin to give it the values of its peers, or to record the reason. What each setting does is in [`vsphere/object-types/vm/vm-performance-health-check`](../vm/vm-performance-health-check.md), phase 3.
 
 3.3 Guest OS versions, agents and schedules (VirtualMachine).
-   - Compare the operating system, the patch level, the agents and the schedules of backup, scan and batch.
-   - If all the VMs start a backup, a scan or a batch at the same time, it is a finding.
-   - If one VM has another version or another agent than its peers, it is a finding. See [`guest-os/system/guest-os-configuration-review`](../../../guest-os/system/guest-os-configuration-review.md).
+   - Ask the admin of the Guest OS for the values that vCenter does not show. Compare the operating system, the patch level, the agents and the schedules of backup, scan and batch.
+   - If all the VMs start a backup, a scan or a batch at the same time, it is a finding. Advise the owner of the schedule to spread the start times.
+   - If one VM has another version or another agent than its peers, it is a finding. Advise the admin of the Guest OS to make it like its peers. See [`guest-os/system/guest-os-configuration-review`](../../../guest-os/system/guest-os-configuration-review.md).
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. A folder has no log and no event type of its own. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -85,16 +85,17 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.2 vCenter events (VirtualMachine).
    - Search the vCenter events of the VMs of the folder for an HA restart, a migration, and a power operation that nobody asked for.
-   - If the same event happened to several VMs in the same period, it is a finding. Look for the object that they share.
+   - If the same event happened to several VMs in the same period, it is a finding. Compare these VMs with the table of step 3.1, and report each object that all of them use.
 
 4.3 Logs (Folder).
    - Search the vCenter Server log for errors of the tasks on the folder. Search vmware.log of its VMs for errors and warnings that several VMs have. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
-   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
+   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, or no search result is given, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
 4.4 Known bugs (VirtualMachine).
    - Search the Broadcom knowledge base for performance bugs of the VMware Tools versions, the virtual hardware versions and the builds that the VMs of the folder use.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
 ## Misconceptions

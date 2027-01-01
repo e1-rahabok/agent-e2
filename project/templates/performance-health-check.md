@@ -33,7 +33,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Say that the object is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked.
 
 ### 1. Rule out a problem
 Read only the first phase of each technology flow, and do not open the flows that it names. If a step finds a problem, open the slow flow once. Then do phases 2 to 4 of this flow.
@@ -59,7 +59,7 @@ Do this phase in every case.
 
 3.1 <Setting> (<object>).
    - Read <setting>.
-   - If <condition>, it is a finding. See `<file that explains it>`.
+   - If <condition>, it is a finding. Advise the VMware admin to <change>. See `<file that explains it>`.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check, and the last month on a first check.
@@ -75,6 +75,7 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 
 4.4 Known bugs (<object>).
    - Search the Broadcom knowledge base for performance bugs of <versions>.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
 
 ## Misconceptions
 - Wrong choice of step or reading of the check → correct choice. Only a line that fixes a wrong step choice in this check.

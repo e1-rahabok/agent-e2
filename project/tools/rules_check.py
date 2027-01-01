@@ -1378,12 +1378,18 @@ def reason_line_problems(doc_id, meta, body, pending=()):
                   for line in dict.fromkeys(found)]
 
 
+INSTRUCTION_KINDS = ('troubleshooting', 'health-check', 'decision-tree')
+STEP_NAME = re.compile(r'(?m)^([ \t]*\d[\w.]* )[^.(\n]*(\([A-Z]\w+(?:, [A-Z]\w+)*\))')  # the name of a step, before its object types
+
+
 def vague_instruction_problems(meta, body, vague, verbs):
-    """R-E2-101: each instruction in the steps of a troubleshooting flow can be carried out by a model that only reads and writes. A vague
-    verb fails, and so does an order to change something: a change is advice to a named person ("Advise the VMware admin to ...")."""
-    if meta.get('retriever_guide') != 'troubleshooting':
+    """R-E2-101: each instruction in the steps and verdicts of a flow (troubleshooting, health check, decision tree) can be carried out by a
+    model that only reads and writes. A vague verb fails, and so does an order to change something: a change is advice to a named person
+    ("Advise the VMware admin to ..."). The name of a step, "8. Balance (ClusterComputeResource).", is no order."""
+    if meta.get('retriever_guide') not in INSTRUCTION_KINDS:
         return []
-    steps = ''.join(p for p in re.split(r'(?m)^(?=## )', MERMAID_FENCE.sub('', body)) if FLOW_STEP_HEADING.match(p))
+    steps = ''.join(p for p in re.split(r'(?m)^(?=## )', MERMAID_FENCE.sub('', body)) if FLOW_STEP_HEADING.match(p) or p.startswith('## Interpretation'))
+    steps = STEP_NAME.sub(r'\1\2', steps)
     out = [f'a vague instruction: {m.group(0)!r}. Instead, {use} (R-E2-101)'
            for pat, use in (vague or {}).items() for m in re.finditer(pat, steps, re.I)]
     if verbs:

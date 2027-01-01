@@ -38,7 +38,10 @@ What an instruction says (R-E2-101):
 - A change is advice to a person: "Advise the VMware admin to raise the limit." Write "Do not recommend" for advice that the model must not give.
 - Before a line rules out a cause, search the other lines of the flow and the linked files for one that still holds the cause open, such as an average that hides one full core. Put that exception in the same line.
 - A value that is not given is no finding. The answer names the value and where a person reads it.
-- `rules_check.py` fails a vague instruction, such as "find why", and an order to change something.
+- A health check and a decision tree follow the same rules. A settings step of a health check says when the setting is a finding, and then gives the advice. A verdict of a decision tree that needs a change is advice to a named person.
+- An object is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. The Checks section says this.
+- A missing value never makes an object healthy and never decides a tree. Where one value decides a step, that step says that there is no verdict without it. The answer also says what the value would decide.
+- `rules_check.py` fails a vague instruction, such as "find why", and an order to change something, in the steps and the verdicts of all three kinds of flow.
 
 When a name or a number changes:
 - Correct each file here that names the step. `rules_check.py` lists a step number that no longer exists, and it reads the knowledge files only. Search the other files, such as the requirements, the plan and [`benchmark/questions/`](../../benchmark/questions), for the id and the title of the flow.
@@ -109,7 +112,7 @@ An object has two performance flows (R-E2-086). The slow flow starts from a prob
 - Four phases in one order. Each entry of `steps` carries `phase`:
   1. Rule out a problem (`rule-out`). The active alerts, the score of the object when it has one, and the first phase of each technology flow that the slow flow opens. Every step opens the slow flow when its reading is not green, and opens no other flow. The step of a technology has the kind `flow-phase`: it names the flow and the phase (`flow_phase: 1. Problem`) and does not repeat the metrics or the limits.
   2. Early signs (`early-sign`). A reading that is still good and moves the wrong way, against a longer period of the same object. A limit comes from the threshold catalog. Where the catalog has none, the step reports the trend and gives no number.
-  3. Settings (`setting`). One setting for each step. The step says what makes the setting a finding when nothing is slow, and links the file that explains it.
+  3. Settings (`setting`). One setting for each step. The step says what makes the setting a finding when nothing is slow, links the file that explains it, and advises a named person what to change.
   4. Tasks, events, logs and known bugs (`change`). One step each, in this order: the vCenter tasks (what was changed, what ended in error; its `search` starts with "vCenter tasks"), the vCenter events (what happened, what repeats; its `search` starts with "vCenter events"), the logs (kind `log`), then the known bugs of the versions in use. The first three read the time since the last check. A finding is what failed, repeats, is new or was not planned. An object with no log of its own names the log of the components that act for it ([log-files](../../ai-knowledge/vsphere/architecture/log-files.md)).
 - Phases 2 to 4 run in every case, also when phase 1 found a problem. They open no flow.
 - Name a technology flow in phase 1 without "→": the step reads one phase of it and does not go there.

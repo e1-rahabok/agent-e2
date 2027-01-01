@@ -250,7 +250,7 @@ rules:
   meaning: Level to keep per host. Cluster level is lower.
   source: knowledge-base
   kb: vsphere/technology/cpu/decision-tree/host-cpu-capacity-headroom
-  quote: Keep it around 80%-90% per host
+  quote: the level to plan is around 80%-90% per host
 - id: planning-gold-cpu-overcommit
   metric: CPU overcommit ratio
   object: VirtualMachine

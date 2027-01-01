@@ -43,7 +43,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the object is healthy for performance, and that the other pillars were not checked.
+Steps such as 1.1 and 1.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Say that the object is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked.
 
 ### 1. Rule out a problem
 Read only the first phase of each technology flow, and do not open the flows that it names. This phase asks only if something is slow now. Open the slow flow also when the technology flow says that this object is not the cause. If a step finds a problem, open the datastore slow flow once. Then do phases 2 to 4 of this flow. This object has no performance score, so the readings below stand in its place.
@@ -71,7 +71,7 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
 
 2.1 Trend of the device latency (HostSystem).
    - Read the device latency in ESXi Disk (device) metrics, for each host that mounts the datastore, now and over a longer period. The limit is the row `flow-esxi-disk-device-latency`.
-   - If it keeps rising below its limit, it is an early sign. If it rises on every host, look at the array or the fabric. If it rises on one host, look at that host, its adapter or its path.
+   - If it keeps rising below its limit, it is an early sign. If it rises on every host, the array or the fabric is the possible source. Ask the storage team for their counters. If it rises on one host, that host, its adapter or its path is the possible source. Name the host.
 
 2.2 Trend of the disk latency of the VMs (VirtualMachine).
    - Read VM Disk Latency of the VMs on the datastore, now and over a longer period. The limit is the row `VirtualMachine/Disk Latency`.
@@ -79,30 +79,31 @@ Do this phase in every case. A reading here is still good and moves the wrong wa
 
 2.3 Trend of the free space (Datastore).
    - Read the free space in Datastore Virtual Disk over a longer period, and the space that the thin disks and the snapshots can still take. See [`vsphere/technology/storage/datastore-space-headroom`](../../technology/storage/datastore-space-headroom.md), steps 4 to 7.
-   - If the space that can still be taken is larger than the free space, it is an early sign, whatever the used percentage is. Space does not make a datastore on SSD slower.
+   - If the space that can still be taken is larger than the free space, it is an early sign, whatever the used percentage is. Advise the VMware admin to free space or to expand the datastore. Space does not make a datastore on SSD slower.
 
 2.4 Snapshots (VirtualMachine).
-   - Find the VMs on the datastore that have a snapshot. Read the age and the size of each snapshot.
-   - If a snapshot is older than one day after its change request, it is an early sign. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../vm/configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
+   - Read the age and the size of each snapshot of the VMs on the datastore.
+   - If a snapshot is older than one day after its change request, it is an early sign. Advise the VMware admin to remove it in a quiet hour, when no backup uses it. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](../vm/configuration/vm-configuration-review.md), section Storage, and [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
 
 ### 3. Settings
-Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, plan the correction as a normal change, and do not call the setting a cause.
+Do this phase in every case. Each step asks if the setting can cause slowness when the load grows. A setting that somebody chose for a known reason is not a finding. Report the setting and ask for the reason when none is recorded. If there is no problem now, give the advice as a normal planned change, and do not call the setting a cause.
 
 3.1 IOPS limit (VirtualMachine).
    - Read the IOPS limit of each virtual disk on the datastore. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../../technology/storage/metrics/virtual-motherboard/iops.md), section IOPS limit.
-   - If a disk has a limit with no recorded reason, it is a finding, also when it does not bind today.
+   - If a disk has a limit with no recorded reason, it is a finding, also when it does not bind today. Advise the VMware admin to raise it or to remove it, in the disk settings or in the storage policy.
 
 3.2 Queue depth (HostSystem).
    - Read the queue depth of the datastore on each host that mounts it. See [`vsphere/technology/storage/metrics/host/datastore`](../../technology/storage/metrics/host/datastore.md).
-   - If it is not equal on every host, or not as expected, it is a finding.
+   - If it is not equal on every host, or not the value of the design, it is a finding. Advise the VMware admin to set the same value on every host, one that the storage vendor supports.
+   - With Storage I/O Control on, the value falls by itself when the array is congested. A lower value is then no finding about the setting. Report the congestion to the storage team.
 
 3.3 Storage I/O Control (Datastore).
    - Read the Storage I/O Control setting and the version of the platform. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - If the platform is VCF 9.0 or later and the design relies on Storage I/O Control for shares, it is a finding.
+   - If the platform is VCF 9.0 or later and the design relies on Storage I/O Control for shares, it is a finding: from that version it ignores shares and reservations, and applies only IOPS limits. Advise the VMware admin to change the design, so that no VM depends on these shares.
 
 3.4 Storage drivers and firmware (HostSystem).
    - Read the versions of the storage drivers and firmware on the hosts that mount the datastore.
-   - If a version is not in the compatibility guide, or differs between the hosts, it is a finding.
+   - If a version is not in the compatibility guide, or differs between the hosts, it is a finding. Advise the VMware admin to install the version that the guide lists, the same on every host.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. A datastore has no log of its own. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
@@ -119,11 +120,12 @@ Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check
 4.3 Logs (HostSystem).
    - Search the vmkernel log of the hosts that mount the datastore for storage path, latency and SCSI lines. See [`vsphere/architecture/log-files`](../../architecture/log-files.md).
    - Compare with the time before. A line that is new, or that comes more often than before, is worth a report.
-   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, give the line to the VMware admin, who interprets it, and do not guess a meaning.
+   - Search the Broadcom knowledge base for the text of each such line. If an article names it, report the line with the documented remediation. If none does, or no search result is given, give the line to the VMware admin, who interprets it, and do not guess a meaning.
    - A hit is unlikely, because slowness rarely leaves a log line. An empty search is no proof of health.
 
 4.4 Known bugs (Datastore).
    - Search the Broadcom knowledge base for performance bugs of the storage driver, the firmware and the ESXi build of the hosts.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If a known bug fits the versions and the settings, it is a finding, also when there is no sign of it. Give the documented remediation.
 
 ## Misconceptions
