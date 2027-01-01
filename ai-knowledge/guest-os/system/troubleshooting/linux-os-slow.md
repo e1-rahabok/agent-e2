@@ -71,7 +71,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Read the run queue: `r` in vmstat. See [`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md).
    - Compare the run queue with the vCPU count.
    - Read the load average (`uptime`, `/proc/loadavg`) and compare it with the vCPU count. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Load average.
-   - If the load average is high and the vCPUs are idle, tasks wait for IO. Read the disk in step 2.4. Do not add vCPUs.
+   - If the load average is high and the vCPUs are idle, tasks wait for IO. Read the disk in step 2.4. Do not recommend more vCPUs.
    - Read the pressure stall information in `/proc/pressure/cpu`. It gives the share of time when at least one task waited for a CPU. Compare `avg10` of the `some` line with a normal period.
    - If `avg10` is clearly higher than in the normal period, → step 2.1.1, also when the run queue is not above the vCPU count.
    - If the run queue is above the vCPU count, → step 2.1.1.
@@ -91,13 +91,13 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - Read `compact_stall` in `/proc/vmstat` two times in the slow period.
    - If `compact_stall` does not increase, compaction is not the cause.
    - If `compact_stall` increases, read the memory pressure while the problem occurs: `avg10` in the `some` line of `/proc/pressure/memory`.
-   - Read the active value, the one in brackets, of `/sys/kernel/mm/transparent_hugepage/enabled`. If the active value is `never`, the applications get no huge pages, so look for another program or driver that asks for large contiguous memory.
+   - Read the active value, the one in brackets, of `/sys/kernel/mm/transparent_hugepage/enabled`. If the active value is `never`, the applications get no huge pages. Another program or driver that asks for large contiguous memory is then a possible cause. Ask the Linux admin which one does.
    - If the active value of `enabled` is not `never`, read the active value of `/sys/kernel/mm/transparent_hugepage/defrag`. The value decides which applications wait for compaction.
    - If the active value of `defrag` is `always`, each application that gets huge pages can wait. If the active value is `madvise`, the kernel default, or `defer+madvise`, only an application that asks for huge pages can wait.
-   - If the active value is `defer`, the kernel compacts in the background and the application does not wait. If the active value is `defer` or `never`, look for another program or driver that asks for large contiguous memory.
+   - If the active value is `defer`, the kernel compacts in the background and the application does not wait. If the active value is `defer` or `never`, another program or driver that asks for large contiguous memory is a possible cause. Ask the Linux admin which one does.
    - If `compact_stall` increases and `avg10` is above 0, or Linux has no `/proc/pressure/memory`, compaction is a possible cause inside Linux.
    - An increase of `compact_stall` is no proof.
-   - To prove the cause, set `defer` on a test VM with the same load, and compare the response time of the slow transaction. Read the advice of the application vendor before you change the production VM.
+   - To prove the cause, advise the Linux admin to set `defer` on a test VM with the same load, to compare the response time of the slow transaction, and to read the advice of the application vendor before a change of the production VM.
 
 2.4 Disk (Guest OS).
    - If step 2.2 found paging, the disk queue can be the result of the memory shortage. Solve the memory first.
@@ -110,7 +110,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If there are ring-full drops, the receive ring of the guest is full. The cause and the fix are inside Linux. See [`vsphere/technology/network/vm-network-slow`](../../../vsphere/technology/network/vm-network-slow.md).
 
 2.6 Network interrupt work (Guest OS).
-   - Look for one full vCPU while the other vCPUs are idle. Do this step also when the run queue is not above the vCPU count. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Network interrupt work.
+   - The sign is one full vCPU while the other vCPUs are idle. Do this step also when the run queue is not above the vCPU count. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Network interrupt work.
    - Read `%soft` of each vCPU in `mpstat -P ALL` in the slow period. `%soft` is the share of time that a vCPU spends on software interrupts.
    - Do not read the average of all vCPUs.
    - Compare `%soft` of each vCPU with the other vCPUs, and with the normal period in the sar history (`sar -u ALL -P ALL`). No source gives a limit for `%soft`, so a clear difference is the sign.
@@ -122,7 +122,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If the third column increases, received packets keep that vCPU busy. Network interrupt work is a cause inside Linux. A busy `ksoftirqd/N` confirms that the vCPU does not finish this work in time.
    - If the third column does not increase and `NET_RX` increases the most on that vCPU, report network interrupt work as a possible cause.
    - If neither is true, the software interrupts have another source. Report `%soft` of that vCPU.
-   - Read `/proc/interrupts` for the receive queues of the vmxnet3 interface. If one vCPU takes the interrupts of most queues, spread the queues over more vCPUs. Do not add vCPUs for it. A manual setting can be replaced by the `irqbalance` service.
+   - Read `/proc/interrupts` for the receive queues of the vmxnet3 interface. If one vCPU takes the interrupts of most queues, advise the Linux admin to spread the queues over more vCPUs. Do not recommend more vCPUs for it. A manual setting can be replaced by the `irqbalance` service.
 
 2.7 Audit rules (Guest OS).
    - Do this step and step 2.9 also when no wait is high. See [`guest-os/system/linux-kernel-work-and-clock`](../linux-kernel-work-and-clock.md), section Audit rules.
@@ -135,7 +135,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - The security team decides if a rule changes. The number of rules can go down with no loss: one rule can name several system calls when the other fields are the same.
 
 2.8 Logs and known issues (Guest OS).
-   - Read the system journal and the kernel log in the slow period. Look for entries about CPU, drivers and services that started or stopped. A hit is unlikely.
+   - Read the system journal and the kernel log in the slow period. Search for entries about CPU, drivers and services that started or stopped. A hit is unlikely.
    - Search the knowledge base of the distribution for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base.
 
 2.9 Clock source (Guest OS).

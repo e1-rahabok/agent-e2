@@ -337,6 +337,8 @@ def main():
             bad(f'{KB}/{fm.get("id")}.md', msg)
         for msg in reason_line_problems(fm.get('id'), fm, body, allowed.get('reason_lines_pending') or []):
             bad(f'{KB}/{fm.get("id")}.md', msg)
+        for msg in vague_instruction_problems(fm, body, allowed.get('vague_instructions'), allowed.get('change_verbs')):
+            bad(f'{KB}/{fm.get("id")}.md', msg)
     for i in unmatched_pending(allowed.get('reason_lines_pending') or [], pdocs):
         bad(f'{KB}/{i}.md', 'listed in reason_lines_pending but it is no performance flow file: remove it from the list (R-E2-101)')
     check_flow_map(bad, pdocs)
@@ -1374,6 +1376,22 @@ def reason_line_problems(doc_id, meta, body, pending=()):
         return out + ([] if found else ['listed in reason_lines_pending but it has no theory line: remove it from the list (R-E2-101)'])
     return out + [f'a flow holds a theory line: {line[:60]!r}. A flow says what to do, and the theory is in the file the step links (R-E2-101)'
                   for line in dict.fromkeys(found)]
+
+
+def vague_instruction_problems(meta, body, vague, verbs):
+    """R-E2-101: each instruction in the steps of a troubleshooting flow can be carried out by a model that only reads and writes. A vague
+    verb fails, and so does an order to change something: a change is advice to a named person ("Advise the VMware admin to ...")."""
+    if meta.get('retriever_guide') != 'troubleshooting':
+        return []
+    steps = ''.join(p for p in re.split(r'(?m)^(?=## )', MERMAID_FENCE.sub('', body)) if FLOW_STEP_HEADING.match(p))
+    out = [f'a vague instruction: {m.group(0)!r}. Instead, {use} (R-E2-101)'
+           for pat, use in (vague or {}).items() for m in re.finditer(pat, steps, re.I)]
+    if verbs:
+        order = re.compile(r'(?:^\s*(?:- |\d+\. )|[.:] )(?:Action\b|(?:Then |then )?(?:' + '|'.join(verbs) + r')\b(?!-| (?:by|to|in|saving)\b))[^.]{0,40}|'
+                           r'\bIf [^.:→]*, (?:' + '|'.join(verbs) + r') (?:the|it|them|an?|each|every|that|this|more|fewer)\b[^.]{0,30}', re.I | re.M)
+        out += [f'an order to change something: {m.group(0).strip()[-70:]!r}. The model only reads and writes: write "Advise the VMware admin to", '
+                'or name the other person who acts (R-E2-101)' for m in order.finditer(steps)]
+    return list(dict.fromkeys(out))
 
 
 RETURN_LINE = re.compile(r'^Return to the parent flow: \[`([^`]+)`\]', re.M)

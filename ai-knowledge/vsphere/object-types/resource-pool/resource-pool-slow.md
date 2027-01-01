@@ -73,8 +73,8 @@ Do this phase in every case.
 Do this phase in every case. Read the results of section 2 first.
 
 3.1 What the slow VMs share, and the neighbours (ResourcePool).
-   - Before you open another flow, find what the slow VMs share.
-   - If the VMs of the pool have high Ready and the hosts are busy with a high overcommit, the allocation of all the pools can exceed the capacity. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), then plan the capacity.
+   - Before you open another flow, read the host of each slow VM, and if the other VMs of that host are slow too.
+   - If the VMs of the pool have high Ready and the hosts are busy with a high overcommit, the allocation of all the pools can exceed the capacity. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), and advise the VMware admin to plan the capacity.
    - If every host of the cluster is slow, open the flow → [`vsphere/object-types/cluster/cluster-slow`](../cluster/cluster-slow.md).
    - If only one VM of the pool is slow and its memory wait is not green or its guest pages under a balloon, open the flow → [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md).
    - If only one VM of the pool is slow and it has any other complaint, open the flow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md).
@@ -85,13 +85,13 @@ Do this phase in every case.
 4.1 CPU limit (ResourcePool).
    - Read the CPU Limit of the pool and of every parent pool up to the cluster.
    - If Max Limited of the waiting VMs is above 0, a limit of the VM, the pool or a parent holds them: step 3.1 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md) finds whose.
-   - If VM CPU Ready is high while the host has spare CPU, suspect a CPU limit.
-   - If VM CPU Ready is high in this pool only, the host has spare CPU, and the CPU Usage of the pool stays flat at a round number, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
+   - If VM CPU Ready is high while the host has spare CPU, a CPU limit is a possible cause.
+   - If VM CPU Ready is high in this pool only, the host has spare CPU, and the CPU Usage of the pool stays flat at a round number, the limit of the pool or of a parent is the probable cause. Advise the VMware admin to raise the limit, or to remove it.
    - If a sibling pool waits and this pool does not, read the limit of the sibling pool.
 
 4.2 Memory limit (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool. See [`vsphere/technology/memory/concepts/memory-limit`](../../technology/memory/concepts/memory-limit.md).
-   - If the VMs of this pool only balloon, compress or swap, and the host has free memory, the limit of the pool or of a parent is the probable cause. Raise the limit, or remove it.
+   - If the VMs of this pool only balloon, compress or swap, and the host has free memory, the limit of the pool or of a parent is the probable cause. Advise the VMware admin to raise the limit, or to remove it.
    - The reading of the limit: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 3.1.
 
 4.3 Shares (ResourcePool).
@@ -102,7 +102,7 @@ Do this phase in every case.
 4.4 Reservations (ResourcePool, HostSystem, ClusterComputeResource).
    - Read the reservations of the sibling pools and the parent pools.
    - Read the derived reservation of each host and of the cluster. It is the sum of the reservations of all the pools and VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
-   - If the derived reservation of the host is large and the shares divide little, the reservations of other pools and VMs leave little. Lower the reservations, or add capacity.
+   - If the derived reservation of the host is large and the shares divide little, the reservations of other pools and VMs leave little. Advise the VMware admin to lower the reservations, or to add capacity.
    - A CPU reservation that is not used is lent to others. For CPU, see step 3.3 of the flow [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](../../technology/cpu/troubleshooting/resource-pool-cpu-slow.md).
    - For memory: [`vsphere/technology/memory/resource-pool-memory-slow`](../../technology/memory/resource-pool-memory-slow.md), step 3.5.
 
@@ -113,11 +113,11 @@ Do this phase in every case.
    - A Fixed pool is isolated. It holds back only its own reservation.
 
 4.6 Pool structure (ResourcePool).
-   - Look for pools and VMs at the same level, and for nested pools. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
+   - Read which pools and VMs stand at each level of the pool tree. A level that holds both is a design error, because each level must hold only pools or only VMs. A pool inside another pool adds a level of sharing: report it. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
 
 4.7 Scalable Shares (ResourcePool).
    - Read the Scalable Shares setting of the pool. See [`vsphere/object-types/resource-pool/resource-pool-design`](resource-pool-design.md).
-   - If Scalable Shares is off and the pool has many VMs, the shares of each VM are diluted. On a busy host, this explains high Ready in a High pool with many VMs. Turn Scalable Shares on, or give the pool shares that follow its VMs.
+   - If Scalable Shares is off and the pool has many VMs, the shares of each VM are diluted. On a busy host, this explains high Ready in a High pool with many VMs. Advise the VMware admin to turn Scalable Shares on, or to give the pool shares that follow its VMs.
 
 ### 5. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -139,6 +139,7 @@ Do this phase in every case. The known come first, then the closing steps.
 
 5.4 Known bug (ResourcePool).
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, resource pools and Scalable Shares. Add the words of the complaint.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If no step found a cause, say that the cause is outside the pool.
 ## Metadata
 ```yaml

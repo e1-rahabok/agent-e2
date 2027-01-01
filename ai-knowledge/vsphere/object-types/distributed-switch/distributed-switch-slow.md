@@ -72,7 +72,7 @@ Do this phase in every case.
 
 2.4 Multicast and broadcast share (VmwareDistributedVirtualSwitch).
    - Read the packets in Distributed Switch Packets (switch, port and LAG). Calculate the share of the multicast and broadcast packets. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
-   - If the share is high, it explains receive drops and wasted CPU on every VM of the broadcast domain. Find the sender, and review the VLAN design with the network team.
+   - If the share is high, it explains receive drops and wasted CPU on every VM of the broadcast domain. Read the transmitted multicast and broadcast packets of the VMs. The VM with the most is the sender. Report it, and ask the network team to review the VLAN design.
 
 2.5 Throughput per port group (VmwareDistributedVirtualSwitch).
    - Read VM Network Throughput. Add the throughput of the distributed ports of the VMs, for each port group, in the slow period.
@@ -87,29 +87,29 @@ Do this phase in every case.
 
 2.8 vmnic throughput per host (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
-   - If the switch has link aggregation groups, read the counters of each group. They show if the traffic spreads over the uplinks of the group. If it does not, suspect a hash or an LACP problem: check the group settings and the physical switch. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
+   - If the switch has link aggregation groups, read the counters of each group. They show if the traffic spreads over the uplinks of the group. If it does not, a hash or an LACP problem is a possible cause: compare the settings of the group with the settings of the physical switch. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
 
 2.9 Technology flows (VmwareDistributedVirtualSwitch).
    - If one port group is much worse than the others, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
-   - If one port group carries most of the throughput and the others drop packets, open the same flow for it, and set shares or a limit for it by policy.
+   - If one port group carries most of the throughput and the others drop packets, open the same flow for it, and advise the VMware admin to set shares or a limit for it by policy.
    - If only the VMs of one host are slow, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - If the vmnic of one host drops packets or is full and the vmnics of the other hosts are not, open the same ESXi flow.
-   - If several port groups or all port groups are slow, look for the cause in the switch and its uplinks.
+   - If several port groups or all port groups are slow, the cause is in the switch or its uplinks. The Configuration steps read their settings.
 
 ### 3. Configuration
 Do this phase in every case. Read the results of section 2 first.
 
 3.1 Network I/O Control (VmwareDistributedVirtualSwitch).
-   - Make sure that Network I/O Control is on and at version 3.
-   - If it is off or at an older version and other traffic uses the same uplinks as the VMs, mass vMotion or storage traffic can take the bandwidth. Turn on version 3, and set shares for each traffic type.
+   - Read the state and the version of Network I/O Control. The expected state is on, at version 3.
+   - If it is off or at an older version and other traffic uses the same uplinks as the VMs, mass vMotion or storage traffic can take the bandwidth. Advise the VMware admin to turn on version 3, and to set shares for each traffic type.
    - Read the shares, the reservation and the limit of each traffic type and each vNIC. Version 3 allocates the bandwidth for the whole switch and controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - The total of the reservations can be at most 75% of the capacity of the physical adapter.
-   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the limits. If a limit is equal to it, the limit is the probable cause. Raise it, or remove it.
+   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the limits. If a limit is equal to it, the limit is the probable cause. Advise the VMware admin to raise it, or to remove it.
    - If the shares of the other traffic types leave too little for the VM traffic, the shares are the probable cause.
 
 3.2 Traffic shaping (DistributedVirtualPortgroup).
    - Read the traffic shaping settings of the port groups. On a distributed switch, traffic shaping caps the bandwidth in both directions. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - If the throughput stays flat at a round number, the uplinks have spare capacity and the average bandwidth is that number, raise the average, or remove the shaping.
+   - If the throughput stays flat at a round number, the uplinks have spare capacity and the average bandwidth is that number, advise the VMware admin to raise the average, or to remove the shaping.
 
 3.3 MTU (VmwareDistributedVirtualSwitch).
    - Read the MTU and the jumbo frame settings on the switch and from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
@@ -137,7 +137,8 @@ Do this phase in every case. The known come first, then the closing steps.
 
 4.4 Known bug (VmwareDistributedVirtualSwitch).
    - Search the Broadcom knowledge base for known bugs of the switch version, the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
-   - If no step found a cause, say that the cause is outside the switch: the physical network. If no vSphere counter shows drops and the VMs are still slow, suspect a drop in the physical switch, or a path with a smaller MTU. Ask the network team.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
+   - If no step found a cause, say that the cause is outside the switch: the physical network. If no vSphere counter shows drops and the VMs are still slow, a drop in the physical switch, or a path with a smaller MTU, is a possible cause. Ask the network team for the drop counters and the MTU of the path.
 
 ## Metadata
 ```yaml

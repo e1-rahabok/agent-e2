@@ -2,7 +2,7 @@
 
 <!-- Troubleshooting always has object(s) as context. Two types only: the object(s) is down (availability troubleshooting, which focuses on logs), or the object(s) is slow (performance troubleshooting, which focuses on metrics). -->
 
-<!-- Sections: Symptom, Flow, Checks, then Metadata (R-E2-093). No Misconceptions: a wrong belief is a line of the knowledge file that owns the fact, with its `up_front` marker (R-E2-102). A step has no `Reason:` or `Example:` line; the theory is in the file it links (R-E2-101). No Order rationale and no Interpretation: the model reads the whole file, and a second statement of a step can go stale. -->
+<!-- Sections: Symptom, Flow, Checks, then Metadata (R-E2-093). No Misconceptions: a wrong belief is a line of the knowledge file that owns the fact, with its `up_front` marker (R-E2-102). A step has no `Reason:` or `Example:` line; the theory is in the file it links. It tells the model what to read and what each result means, and it words a change as advice: "Advise the VMware admin to ..." (R-E2-101). No Order rationale and no Interpretation: the model reads the whole file, and a second statement of a step can go stale. -->
 
 <!-- A Level 2 flow of an object follows the standard of project/knowledge-rules/flow-standard.md, which owns the order of its steps. The same page states what an arrow and a step number mean, for Level 2 and Level 3. -->
 

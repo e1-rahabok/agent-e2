@@ -1108,7 +1108,7 @@ Test scenarios:
 
 Milestone: M4.
 
-Why: the flow is read by Agent E2 to run the steps. A Reason line or an example inside a step is theory, and theory belongs in the knowledge file the step links: a second statement can go stale, and the flow grows.
+Why: the flow is read by Agent E2 to run the steps. A Reason line or an example inside a step is theory, and theory belongs in the knowledge file the step links: a second statement can go stale, and the flow grows. An instruction such as "Find why", or an order to change a host setting, has no meaning for a model that only reads and writes: it guesses, or it writes as if it had acted.
 
 Source: DESIGN-2; the author, 2026-12-27: "Why do we need an explanation in a flow? Shouldn't the flow document be about "do this", and not explaining the theory or knowledge? The document is for Agent E2, not human. Explanation also belongs in the knowledge, not tasks." and "No need. Build it. This is a simple fix."
 
@@ -1123,11 +1123,24 @@ Source: DESIGN-2; the author, 2026-12-27: "Why do we need an explanation in a fl
 - And an id of the pending list that matches no flow file fails the check, so a typo is reported
 - And the changes are made in the batches of R-E2-094 (CPU, memory, storage, network, objects), each with the retrieval check before and after on the same method, at least the numbers of the before run, and the file-reading check that R-E2-094 already asks for; the author waived any further test of the rule (2026-12-27: "No need. Build it.")
 - And `rules_check.py` fails a performance flow with a `Reason:` or `Example:` line in Checks, except the flows of a pending list that each batch shortens
+- And each instruction of a troubleshooting flow is one that the model can carry out. The model reads the text it is given and writes an answer. It opens no vCenter, runs no command, changes nothing, and has no web search in the service. So a line of a step is one of five kinds, in this order within the step:
+  - collect: a person must run or look up something first. The line names the person and the command or the screen
+  - read: it names the value to read and what the value is compared with, and each result says what it means (a possible cause, ruled out, or the next step). Every cause is listed in the step or in the file it links. Where no source gives a limit, the line says so
+  - route: it opens another flow or step
+  - advise: a person makes the change. The line starts with "Advise the VMware admin to", or names the other person who acts.
+  - limit: what the answer must not say, such as "Do not recommend"
+- And background, which tells the model nothing to do, stands in the knowledge file the step links
+- And `vm-slow` follows the five kinds in full, as the model for the others. The other troubleshooting flows follow the wording of the readings and the advice now, and the full form after QA has passed `vm-slow`
+- And a value that the question and the caller do not give is no finding: the answer names the value and where a person reads it
+- And a step that searches the Broadcom or the Microsoft knowledge base says what to do with no search result: name the search terms for a person, and name no bug from memory
+- And `rules_check.py` fails a troubleshooting flow whose steps hold a vague instruction (`vague_instructions` in [rules_check_values.yaml](../tools/rules_check_values.yaml), such as "find why", "look for", "suspect") or an order to change something (`change_verbs` in the same file)
 
 Test scenarios:
 - T-E2-101a (anywhere, automated by the rules check, with a unit test in project/tools): a planted flow with a `Reason:` line fails, and so does one with `Reason to start here:`, `Examples:`, `For example:`, `Why:`, `Because`, an `## Example:` heading, or a line in a `## Step a` section; a flow with none passes; a flow with no Checks, Step or Verdicts heading fails; a pending id with no file fails. Flows not yet converted are named in a pending list, as `flow_sections_pending` does, and the list loses the flows of each batch; a flow outside the list with such a line fails.
 - T-E2-101b (anywhere, automated by `retrieval_check.py`, BM25 only): before and after each batch, at least 255 of 291 questions complete, a count of needed files found not lower than before, and no question with its main file missing.
 - T-E2-101c (anywhere, manual by QA): QA reads each changed flow, finds each removed line in the pull request's list with its place or reason, and finds no step that lost a condition or an action.
+- T-E2-101d (anywhere, automated by the rules check, with a unit test in project/tools): a planted troubleshooting flow with "Find why.", "look for a limit", "suspect a limit", "Check these causes:", "Action: raise the limit", "Remove the load." or "If it is not 0, set it to 0." fails; one that reads a value, compares it and advises a named person passes; a health check passes.
+- T-E2-101e (anywhere, manual by QA): QA reads each changed step. For each instruction it names who acts, what is read and what each result means, and finds no fact that the linked knowledge file does not hold.
 
 ### R-E2-102 A troubleshooting flow has no Misconceptions section
 

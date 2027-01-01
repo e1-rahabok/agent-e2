@@ -54,7 +54,7 @@ Steps such as 2.1 and 2.2 are independent: do them together. Step 1.1.1 follows 
 Do this phase only when What the slow VMs share shows several datastores and several hosts, or when the flow of a host or of a datastore found the same latency on several hosts. Do all the steps, also when one of them finds a cause.
 
 2.1 Load of all hosts on the array (HostSystem, Datastore).
-   - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, suspect the array or the fabric. If it is high on one host only, suspect that host, its adapter or its path. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
+   - Read the device latency (DAVG) of every host. If DAVG is high on all the hosts at the same time, the array or the fabric is a possible cause. If it is high on one host only, that host, its adapter or its path is a possible cause. See [`vsphere/technology/storage/concepts/esxi-storage-latency-stack`](../concepts/esxi-storage-latency-stack.md).
    - Read the kernel latency (KAVG) of every host too, the row flow-esxi-disk-kernel-latency. If KAVG is high on several hosts and DAVG is not, the IO queues inside ESXi on each of them: compare what they share in steps 2.2 and 2.3.
    - Add the IOPS and the throughput of all the hosts and datastores on that array. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
    - Ask the storage team to confirm this with the counters of the array.
@@ -62,11 +62,11 @@ Do this phase only when What the slow VMs share shows several datastores and sev
 2.2 Queue settings equal on every host (HostSystem).
    - Compare these settings on all the hosts: the queue depth of the adapter, the queue depth of the device, and the throttling that cuts the queue when the array is full. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
    - If one host has no throttling, it takes the array slots that the other hosts give up.
-   - Make sure that DSNRO has the same value on every host.
-   - If a VM is slow on one host and well on another, suspect a difference in these settings or in the paths of step 2.3.
+   - Compare DSNRO between the hosts. It must have the same value on every host.
+   - If a VM is slow on one host and well on another, a difference in these settings or in the paths of step 2.3 is a possible cause.
 
 2.3 Paths and zoning equal on every host (HostSystem).
-   - Make sure that every host reaches every LUN through the same number of paths. With an active-passive array, make sure that every host reaches every LUN through every storage processor. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
+   - Compare the number of paths to each LUN between the hosts. It must be the same on every host. With an active-passive array, every host must reach every LUN through every storage processor. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../../object-types/esxi/configuration/esxi-configuration-review.md).
    - Compare the path policy of the hosts. See [`vsphere/technology/storage/storage-configuration-review`](../storage-configuration-review.md), section Datastore.
 
 2.4 VMFS locking (Datastore).
@@ -75,7 +75,7 @@ Do this phase only when What the slow VMs share shows several datastores and sev
 
 2.5 Work at fixed hours (Datastore).
    - Plot the latency over several days.
-   - If the latency rises at the same time each day, suspect a backup, a replication or a background task of the array.
+   - If the latency rises at the same time each day, a backup, a replication or a background task of the array is a possible cause. Compare the hour with their schedules.
    - Compare the LUN IOPS with the datastore IOPS. If the LUN IOPS is higher, the datastore gets IO that the VMs did not issue. See [`vsphere/technology/storage/metrics/host/datastore`](../metrics/host/datastore.md).
 
 2.6 Storage network (ClusterComputeResource).

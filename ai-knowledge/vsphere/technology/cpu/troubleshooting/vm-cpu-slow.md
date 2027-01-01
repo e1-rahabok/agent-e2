@@ -132,16 +132,16 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 | Above 80% | Below 75% | slower, not Ready |
 | Any | 75% or more | Ready from host |
 
-- If the host is busy, it is the root cause: other VMs compete for CPU. To find why, open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 2, and return with the result (Am I alone? may have opened it already). Then → step 3.2.1.
+- If the host is busy, it is the root cause: other VMs compete for CPU. The ESXi flow reads what makes it busy: open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](esxi-cpu-slow.md), at phase 2, and return with the result (Am I alone? may have opened it already). Then → step 3.2.1.
 - If not busy, still read each NUMA node (ESXi CPU slow, step 3.1.2). With free threads on all nodes, see Limit, VM size and CPU affinity.
 - If the host is not busy and the VM is in a resource pool, open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md). Leave out Share: shares act only on a busy host.
-- If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 3.1.1, and move that VM or this one.
+- If Overlap is not green, find the VM with the most IO (packets, IOPS, VM CPU System), open ESXi CPU slow, step 3.1.1, and advise the VMware admin to move that VM or this one.
 
 3.2.1 Share (VirtualMachine).
 
 - Do this step only when Host Thread Utilization is busy, which is contention on the host: shares act only then. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
 - Read the CPU shares of the VM per vCPU, and compare them only with its siblings under the same parent. For VMs in different pools, compare the pools. Read the reservations of the other VMs: shares divide only what the used reservations leave.
-- If each vCPU of the VM has much smaller shares than its busy siblings, the shares are the cause. Raise them, or set a reservation for an important VM. Both work at once and take CPU from the others.
+- If each vCPU of the VM has much smaller shares than its busy siblings, the shares are the cause. Advise the VMware admin to raise them, or to set a reservation for an important VM. Both work at once and take CPU from the others.
 - The vCPUs of a VM divide the shares of the VM. Default shares increase with the vCPU count, so every vCPU gets the same runtime. Shares that a person set keep their number after a resize.
 - An IO-heavy VM with low VM CPU Run can use up its shares and have VM CPU Ready. See [`sp5-framework/performance/noisy-neighbour`](../../../../sp5-framework/performance/noisy-neighbour.md), section CPU.
 - If the VM is in a resource pool, compare the shares of the pool with its sibling pools. Open the flow → [`vsphere/technology/cpu/troubleshooting/resource-pool-cpu-slow`](resource-pool-cpu-slow.md) and do its shares check.
@@ -150,7 +150,7 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 
 - Compare the vCPU count with the physical threads of one L3 domain of the host: an AMD EPYC CCD (or CCX) or an Intel Xeon compute tile. See [`sp5-framework/capacity/vm-size`](../../../../sp5-framework/capacity/vm-size.md), section Size per class.
 - If the VM is larger than one L3 domain and has Ready or Co-stop, its size is a possible cause, also on a host with free threads: its vCPUs need many threads at the same time.
-- To remove the cause, use fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Fewer vCPUs need a power-off.
+- To remove the cause, advise the VMware admin to give the VM fewer vCPUs, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../decision-tree/oversized-vm-downsizing.md). Fewer vCPUs need a power-off.
 - The fit of the VM in one NUMA node is a separate check: step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 - If size does not explain Co-stop, do step 3.4 of the flow [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md).
 
@@ -159,13 +159,13 @@ Do this phase only when Am I alone? finds that the cause of Ready, Co-stop or Ov
 - Read Scheduling Affinity in the CPU settings of the VM. See [`vsphere/technology/cpu/configuration/cpu-affinity`](../configuration/cpu-affinity.md).
 - If it is empty, this setting is not the cause.
 - If it has a list, the affinity is the cause only when the listed processors, or the node of `numa.nodeAffinity`, are busy while others have idle time. A list needs at least one processor more than the VM has vCPUs.
-- Remove the affinity. A longer list still keeps the VM out of NUMA management, and after a vMotion the list can point to other processors.
+- If this step finds the cause, advise the VMware admin to remove the affinity. A longer list still keeps the VM out of NUMA management, and after a vMotion the list can point to other processors.
 - Affinity also blocks the reservation and the shares, and takes the VM out of NUMA management.
 
 3.5 World migration (VirtualMachine).
 
 - Read MIG/s of the VM in esxtop: how often per second ESXi moves its worlds to another processor. See [`vsphere/tools/esxtop/cpu`](../../../tools/esxtop/cpu.md), section Event counts. No document gives a limit, so compare it with the same VM in a good hour.
-- If MIG/s is higher than in the good hour and Ready or Co-stop is not green, the scheduler keeps moving the vCPUs to find a free thread. This supports a finding of Host Thread Utilization or VM size. Fix that cause: MIG/s has no setting of its own.
+- If MIG/s is higher than in the good hour and Ready or Co-stop is not green, the scheduler keeps moving the vCPUs to find a free thread. This supports a finding of Host Thread Utilization or VM size. Give the advice of that step: MIG/s has no setting of its own.
 - If MIG/s is high and Ready and Co-stop are green, it is normal load balancing, and not the cause.
 - MIG/s also counts moves inside one NUMA node, so it does not prove a NUMA migration. NMIG does: step 5.3 of [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
 
@@ -186,17 +186,15 @@ Do this phase only when Am I alone? (step 2.1) finds that the cause of Other Wai
 - Read the ESXi build of the host that ran the VM. Compare it with the affected builds: ESXi 7.0 Update 2 and later, before ESXi 8.0 Update 3j (Broadcom KB 338438, legacy 85393). See [`vsphere/technology/cpu/metrics/virtual-motherboard/other-wait`](../metrics/virtual-motherboard/other-wait.md), section Known issue.
 - If the build is not affected, the wait is real, whatever Run shows.
 - If the build is affected and Run is low, ESXi counts idle time as Other Wait: no evidence of a wait. Read Other Wait as clear in step 1.2: if Ready, Co-stop and Overlap are green too, continue with the Guest OS flow that step 1.2 names; if not, continue with phase 3.
-- If the build is affected and Run is not low, the value mixes a real wait with idle time, so the size of the real wait is unknown. Look for a snapshot or a vMotion in the period. Do not say the VM is blocked. This is a judgement.
+- If the build is affected and Run is not low, the value mixes a real wait with idle time, so the size of the real wait is unknown. Search the events of the VM for a snapshot or a vMotion in the period. Do not say the VM is blocked. This is a judgement.
 - If the host runs ESXi 9, no affected build is documented here. Do not clear the VM on this step.
 
 4.2 Snapshots (VirtualMachine).
 
-- Look for snapshots on the VM, and for a snapshot that a backup left behind. Do step 3.4 of the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md): a snapshot is read in the storage flow.
-- If the VM has a snapshot, it is the likely cause of Other Wait. Remove it, then read Other Wait again. Removal can take hours: check that no backup uses it, and do it in a quiet hour. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../storage/concepts/snapshot-impact.md).
-- If the wait is real, and Other Wait stays high or the VM has no snapshot, do these actions:
-  - vMotion the VM.
-  - Update ESXi (including the physical device drivers), the virtual hardware and VMware Tools (the virtual device drivers) to the latest build.
-  - If Other Wait is still high, open a support request with Broadcom.
+- Read the snapshots of the VM, also one that a backup left behind. Do step 3.4 of the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../storage/troubleshooting/vm-storage-slow.md): a snapshot is read in the storage flow.
+- If the VM has a snapshot, it is the likely cause of Other Wait. Advise the VMware admin to remove it, and then to read Other Wait again. Removal can take hours: the admin makes sure that no backup uses it, and does it in a quiet hour. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../storage/concepts/snapshot-impact.md).
+- If the wait is real, and Other Wait stays high or the VM has no snapshot, advise the VMware admin to migrate the VM with vMotion, and to update ESXi (including the physical device drivers), the virtual hardware and VMware Tools (the virtual device drivers) to the latest build.
+- If Other Wait is still high after that, advise the VMware admin to open a support request with Broadcom.
 
 Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

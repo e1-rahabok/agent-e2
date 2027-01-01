@@ -64,7 +64,7 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
    - Read the rows `ClusterComputeResource/Cluster-wide ESXi Memory Consumed`, `ClusterComputeResource/Cluster-wide ESXi Memory Ballooned` and `ClusterComputeResource/Cluster-wide ESXi Memory Zip Swap` of `catalog/thresholds-capacity`. See [`vsphere/object-types/cluster/models/cluster-consumption`](../../object-types/cluster/models/cluster-consumption.md).
    - The usable capacity is the total capacity minus the capacity that HA and the buffer keep for a host failure.
    - Consumed near the capacity is no shortage by itself: idle pages stay in Consumed. The cluster has no room only when several hosts are Soft or worse. Ballooned and swapped memory at 0 on every host means that the cluster is not short.
-   - No room: add memory or hosts, or reduce VMs. A host that failed also takes its memory away, and its return ends the shortage. Reducing a VM size needs a power-off. A new host helps after DRS has moved VMs to it.
+   - No room: advise the VMware admin to add memory or hosts, or to reduce VMs. A host that failed also takes its memory away, and its return ends the shortage. Reducing a VM size needs a power-off. A new host helps after DRS has moved VMs to it.
    - Room and VMs wait: either a hot host that DRS leaves hot, or a limit. See the step on what the slow VMs share.
 
 2.2 DRS settings and rules (ClusterComputeResource).
@@ -72,26 +72,26 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
    - Read the automation level and the migration threshold. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../object-types/cluster/configuration/drs-migration-levels.md). Read the VM and host rules that hold VMs in place.
    - If one host reclaims memory, other hosts have free memory, and DRS does not move VMs, the cause is in this step or in the step VMs that DRS cannot move.
    - If the cluster is uneven and no VM waits, no action is necessary. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md).
-   - Action: apply the recommendations, set the automation level to fully automated, or relax the rule. It works at the next DRS run, once a minute. Each vMotion costs CPU and network for a short time.
+   - If this step finds the cause, advise the VMware admin to apply the recommendations, to set the automation level to fully automated, or to relax the rule. It works at the next DRS run, once a minute. Each vMotion costs CPU and network for a short time.
 
 2.3 VMs that DRS cannot move (VirtualMachine).
    - On the full host, find the VMs that have one of these: an override set to Manual or Disabled, a passthrough device, a reservation too large for any other host, or a size that fits on no other host.
    - For the size, read the row `ClusterComputeResource/Highest Memory Monster VM to Host Ratio` of `catalog/thresholds-risk`. See [`vsphere/object-types/cluster/models/cluster-risk`](../../object-types/cluster/models/cluster-risk.md), section Monster VM.
    - The full list of blockers: [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md), section DRS blockers.
-   - Action: remove the override, or move the other VMs away by hand.
+   - If this step finds the cause, advise the VMware admin to remove the override, or to move the other VMs away by hand.
 
 2.4 Reservations across the cluster (ClusterComputeResource).
    - Read the row `ClusterComputeResource/Highest ESXi Memory Reservation` of `catalog/thresholds-risk`. See [`vsphere/object-types/cluster/concepts/admission-control-and-cluster-state`](../../object-types/cluster/concepts/admission-control-and-cluster-state.md).
    - Reserved memory that a VM touched cannot be reclaimed, so the other VMs give all the pages. Reservations that fully commit a host or the cluster can stop DRS from moving VMs.
    - Compare the reservation of each VM that should move with the unreserved memory of the peers. If no peer has enough, the reservations block the move.
-   - Action: lower the reservations that exceed the active working set of their VM.
+   - If this step finds the cause, advise the VMware admin to lower the reservations that exceed the active working set of their VM.
 
 2.5 Memory size of the hosts (HostSystem).
    - Compare the memory size of each host with its peers, beside its state. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../object-types/cluster/concepts/drs-overview.md), section Host homogeneity.
-   - If the host that reclaims has less memory than its peers, the size is part of the cause. Action: move large VMs to larger hosts now, and make the hosts equal at the next hardware change.
+   - If the host that reclaims has less memory than its peers, the size is part of the cause. Advise the VMware admin to move large VMs to larger hosts now, and to make the hosts equal at the next hardware change.
 
 2.6 Memory tiering on some hosts only (HostSystem).
-   - Find out which hosts have memory tiering. See [`vsphere/technology/memory/concepts/memory-tiering`](concepts/memory-tiering.md).
+   - Read on each host if memory tiering is on. See [`vsphere/technology/memory/concepts/memory-tiering`](concepts/memory-tiering.md).
    - Compare the NVMe wait of the VMs between the hosts. VM Memory Latency leaves out NVMe fetches, so the same VM can wait on a tiered host and look well by Latency.
    - A host without tiering above 75% CPU lowers the efficiency of tiering in a mixed cluster.
    - For each tiered host whose VMs wait, → [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
@@ -99,7 +99,7 @@ Do this phase only when What the slow VMs share, and the worst host shows that s
 2.7 Swap file location of the hosts (HostSystem, Datastore).
    - Do this step only when a host has swap-in.
    - Compare the datastore where each host keeps the swap files of its VMs, and its latency. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
-   - A slower datastore makes each swap-in on that host longer. Action: use the same class of datastore on every host. The change applies at the next power-on, or at a vMotion to a host with another location.
+   - A slower datastore makes each swap-in on that host longer. Advise the VMware admin to use the same class of datastore on every host. The change applies at the next power-on, or at a vMotion to a host with another location.
 
 Return to the parent flow: [`vsphere/object-types/cluster/cluster-slow`](../../object-types/cluster/cluster-slow.md), the Cluster slow flow. Continue there at What the affected VMs share, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

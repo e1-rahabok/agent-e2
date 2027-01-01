@@ -82,27 +82,27 @@ Do this phase only when Am I alone? finds that the cause is in this VM. Do all t
    - If there is swap-in, → step 3.1.1.
    - Only decompression: each wait is short and costs CPU time. The cause is in the limit, the shares or the host memory pressure.
    - If both are 0 while Latency is high, the reading or its period is wrong: read the 20-second peak of the same window.
-   - Action: first remove the cause that the other steps find. The pages then come back one by one, each with one wait. If swap-in still hurts after that, power off the VM and power it on in a maintenance window. Power-off deletes the swap file (`sched.swap.persist`, default False, vSphere 9.1 documentation, p. 1944). The cost is an outage of the VM.
+   - Give the advice of the step that finds the cause first. The pages then come back one by one, each with one wait. If swap-in still hurts after that, advise the VMware admin to power off the VM and to power it on in a maintenance window. Power-off deletes the swap file (`sched.swap.persist`, default False, vSphere 9.1 documentation, p. 1944). The cost is an outage of the VM.
    - Unswapping the pages of a running VM has no supported way. A manual command on the host is unsupported and can pause the VM; it is no routine action.
 
 3.1.1 Storage of the swap file (Datastore).
    - Do this step only when Swap-in rate and decompression rate shows swap-in.
    - Read the read latency of the datastore that holds the swap file. Each swap-in is one read from it, so its latency is the length of the wait. Faster storage shortens the wait and leaves its cause.
-   - Action: put the swap file (vswp) on faster storage. The order of preference is: local SSD, then remote SSD, then the fastest storage that is left. Do not use a thin-provisioned LUN. A local swap file can slow vMotion. The new location applies at the next power-on, or when a vMotion copies the file to a host with another location. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
+   - If this step finds the cause, advise the VMware admin to put the swap file (vswp) on faster storage. The order of preference is: local SSD, then remote SSD, then the fastest storage that is left. Do not recommend a thin-provisioned LUN. A local swap file can slow vMotion. The new location applies at the next power-on, or when a vMotion copies the file to a host with another location. See [`vsphere/technology/memory/configuration/host-level-swapping`](configuration/host-level-swapping.md).
    - If the datastore is slow for other reads too, → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../storage/troubleshooting/vm-storage-slow.md).
 
 3.2 Memory limit on the VM or its pool (VirtualMachine).
    - Read the memory Limit of the VM and its configured memory. A limit at or above the configured memory is not the cause.
    - Read VM Memory Consumed. If it is flat at a limit below the configured memory, and the VM has ballooned, compressed or swapped memory, the limit is the cause, even when the host has free memory. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md) and [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - If the VM has no limit, Consumed is flat below the configured memory, the VM has reclaimed memory and ESXi Memory State is High or Clear, look for a limit on the pool or a parent pool → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
-   - Action: remove or raise the limit. This works on a running VM. Read the free memory of the host first: the VM then takes more. The pages come back when the guest touches them, so the wait ends slowly. If it does not end, reload the VM configuration.
+   - If the VM has no limit, Consumed is flat below the configured memory, the VM has reclaimed memory and ESXi Memory State is High or Clear, read the memory Limit of the pool and of each parent pool → [`vsphere/technology/memory/resource-pool-memory-slow`](resource-pool-memory-slow.md).
+   - Read the free memory of the host: without the limit, the VM takes more. Advise the VMware admin to remove or raise the limit. This works on a running VM. The pages come back when the guest touches them, so the wait ends slowly. If it does not end, the advice is to reload the VM configuration.
 
 3.3 Shares and reservation (VirtualMachine).
    - Shares act when the memory asked for is above the supply: on a host short of memory, or in a pool at its limit. With nothing reclaimed, shares and reservation have no effect.
    - Shares: compare the reclaimed memory and the memory shares of this VM with its siblings, the VMs and pools under the same parent.
    - Reservation: compare it with the active working set. At least the active working set reduces swapping, and the full memory ends it. The effect on a running VM is gradual, and fewer VMs then fit on the host.
    - Idle memory: ESXi takes more from a VM that holds much idle memory, so a VM with low active memory loses its pages first.
-   - Action: raise the shares or the reservation, or reduce the configured memory of an idle VM (right-size), which needs the VM powered off. If the VM is in a resource pool, make sure that the pool has enough for all its VMs.
+   - If this step finds the cause, advise the VMware admin to raise the shares or the reservation, or to reduce the configured memory of an idle VM (right-size), which needs the VM powered off. If the VM is in a resource pool, compare the pool with the demand of all its VMs.
 
 3.4 Host memory pressure (HostSystem).
    - Read ESXi Memory State and the free memory of the host in the slow period, which can differ from now. See [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section Reading the state of a slow period.
@@ -116,7 +116,7 @@ Do this phase only when Am I alone? finds that the cause is in this VM. Do all t
    - The states: never installed, not built into the Linux kernel, deactivated (`sched.mem.maxmemctl` is 0), not running (the guest boots), too slow for the demand, or at its maximum of 65% of configured memory.
    - Windows: the driver ships with VMware Tools. Read the status of VMware Tools ([`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md)).
    - Linux: the driver is the kernel module `vmw_balloon`, outside VMware Tools. Read `lsmod | grep vmw_balloon`. If it shows nothing, search for `vmw_balloon` in `/lib/modules/$(uname -r)/modules.builtin`. A driver that is too slow keeps `current` below `target` in `/sys/kernel/debug/vmmemctl` (root access).
-   - Action, Windows: install or repair VMware Tools. Action, Linux: load `vmw_balloon` and remove it from any blacklist. A kernel without the module: use a distribution kernel that has it, or reserve the active working set of the VM. Deactivated: remove `sched.mem.maxmemctl` with the VM powered off.
+   - Windows: advise the Windows admin to install or repair VMware Tools. Linux: advise the Linux admin to load `vmw_balloon` and to remove it from any blacklist. A kernel without the module: the advice is to use a distribution kernel that has it, or to reserve the active working set of the VM. Deactivated: advise the VMware admin to remove `sched.mem.maxmemctl` with the VM powered off.
    - The driver helps the next reclamation. Pages that are already swapped stay out.
 
 Return to the parent flow: [`vsphere/object-types/vm/vm-slow`](../../object-types/vm/vm-slow.md), the VM slow flow. Continue there at VMware Tools, the step after its parallel checks. If another flow opened this flow, return to that flow instead.

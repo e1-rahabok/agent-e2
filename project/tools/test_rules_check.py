@@ -3,6 +3,8 @@ import os
 import sys
 import unittest
 
+import yaml
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rules_check  # noqa: E402
 
@@ -510,6 +512,32 @@ class FlowSectionTest(unittest.TestCase):  # T-E2-093b
     def test_a_pending_file_passes_until_it_is_converted(self):
         self.assertEqual(self.problems(self.META, self.CLEAN + '\n## Order rationale\n- z\n', ['x/y']), [])
         self.assertTrue(self.problems(self.META, self.CLEAN, ['x/y']))
+
+
+class VagueInstructionTest(unittest.TestCase):  # T-E2-101d
+    CLEAN = ('# Flow\n\n## Checks\n\n1.1 Limit.\n   - Read the limit of the VM. If it is above 0, the limit is a possible cause. '
+             'Advise the VMware admin to raise it, or to remove it.\n   - Do not recommend CPU affinity.\n   - Power-off deletes the file.\n')
+
+    def problems(self, body, kind='troubleshooting'):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules_check_values.yaml'), encoding='utf-8') as f:
+            values = yaml.safe_load(f)
+        return rules_check.vague_instruction_problems({'retriever_guide': kind}, body, values['vague_instructions'], values['change_verbs'])
+
+    def test_a_reading_with_advice_passes(self):
+        self.assertEqual(self.problems(self.CLEAN), [])
+
+    def test_each_vague_instruction_or_order_fails(self):
+        for line in ('Find why. CPU Hot Add is on.', 'Find out if it is on.', 'If it is flat, look for a limit.', 'If it is flat, suspect a limit.',
+                     'Check these causes:', 'Action: raise the limit.', 'Read the load. Remove the load.', 'If it is not 0, set it to 0.',
+                     'Turn CPU Hot Add off.'):
+            with self.subTest(line=line):
+                self.assertTrue(self.problems(self.CLEAN + f'   - {line}\n'), line)
+
+    def test_a_health_check_is_not_read(self):
+        self.assertEqual(self.problems(self.CLEAN + '   - Find why.\n', 'health-check'), [])
+
+    def test_another_section_is_not_read(self):
+        self.assertEqual(self.problems('# F\n\n## Symptom\n- The steps look for why.\n\n' + self.CLEAN[8:]), [])
 
 
 class ReasonLineTest(unittest.TestCase):  # T-E2-101a

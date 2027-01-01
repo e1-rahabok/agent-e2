@@ -90,9 +90,9 @@ Do this phase in every case.
 Do this phase in every case. Read the results of sections 2 and 3 first.
 
 4.1 What the affected VMs share (ClusterComputeResource).
-   - Find out if a few VMs are slow (depth) or many VMs are slow (breadth). Depth and breadth are the two ends of one scale, so a case can be between them.
+   - Read the depth rows and the breadth rows of Cluster Performance (%). Depth means that a few VMs are slow. Breadth means that many VMs are slow. Depth and breadth are the two ends of one scale, so a case can be between them.
    - If the depth rows are not green and the breadth rows are green, less than 10% of the VMs are slow, and these worst VMs are the cause. Open the flow of their host → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md), or of their resource pool → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
-   - If the breadth rows are not green, find what the slow VMs share before you open another flow: one host, one datastore, one resource pool, one port group or one setting.
+   - If the breadth rows are not green, read the host, the datastore, the resource pool, the port group and the settings of each slow VM before you open another flow. What most of the slow VMs have in common is what they share.
    - If the slow VMs share a host, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - If the slow VMs share a resource pool, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
    - If all the rows are green and the VMs are still slow, contention is not the reason. Read the host speed in the CPU flow of step 3.1.
@@ -102,10 +102,10 @@ Do this phase in every case.
 
 5.1 ESXi power policy (HostSystem).
    - Read the power policy of each host. See [`vsphere/technology/cpu/configuration/host-power-management`](../../technology/cpu/configuration/host-power-management.md).
-   - If the policy is Low Power, or a Custom policy that lowers the frequency, look at the host speed in the Cluster CPU slow flow. A host speed below the base frequency shows that the policy held the host back.
+   - If the policy is Low Power, or a Custom policy that lowers the frequency, read the host speed in the Cluster CPU slow flow. A host speed below the base frequency shows that the policy held the host back.
    - If the policy is Balanced, it is a cause only for a latency-sensitive workload that needs High Performance.
    - Compare the policies of the hosts in the cluster. Hosts with different policies show as one host that is slower than its peers.
-   - If the VMs are slow with no Ready or Co-stop and the host frequency is far below the base, set the policy back to Balanced, the default, and the BIOS to OS controlled. Use High Performance only for a workload that needs it. Then read %A/MPERF again.
+   - If the VMs are slow with no Ready or Co-stop and the host frequency is far below the base, advise the VMware admin to set the policy back to Balanced, the default, and the BIOS to OS controlled, and then to read %A/MPERF again. Recommend High Performance only for a workload that needs it.
 
 5.2 BIOS power profile and C-state settings (HostSystem).
    - Read the power profile and the C-state settings in the BIOS. See [`vsphere/object-types/esxi/configuration/bios-settings`](../esxi/configuration/bios-settings.md) and [`vsphere/technology/cpu/concepts/power-states`](../../technology/cpu/concepts/power-states.md).
@@ -115,30 +115,30 @@ Do this phase in every case.
    - Read the automation level and the migration threshold of DRS. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md).
    - Read the VM-host and VM-VM affinity rules.
    - If one host is oversubscribed while the cluster has room, DRS does not move the VMs. See [`vsphere/object-types/cluster/concepts/drs-overview`](concepts/drs-overview.md), section DRS blockers.
-   - Read the shares of the VMs that are siblings of a resource pool, and find out if the shares are unbalanced.
-   - If many VMs are slow because VMs that are siblings of a resource pool make the VMs of the pool suffer, fix the hierarchy of the resource pools.
-   - If many VMs are slow because some VMs have large shares, review the shares.
-   - If the utilization of some hosts is high and many VMs are slow, find the cause of the imbalance: the DRS settings, an affinity rule, a resource pool, or storage or a network that is not on all the hosts (step 5.5).
+   - Read the shares of the VMs that are siblings of a resource pool. Compare the shares per vCPU of each of these VMs with the shares per vCPU of the running VMs in the pool.
+   - If many VMs are slow because VMs that are siblings of a resource pool make the VMs of the pool suffer, advise the VMware admin to fix the hierarchy of the resource pools.
+   - If many VMs are slow because some VMs have large shares, advise the VMware admin to review the shares.
+   - If the utilization of some hosts is high and many VMs are slow, read what can keep the VMs there: the DRS settings, an affinity rule, a resource pool, or storage or a network that is not on all the hosts (step 5.5). Each one that applies to the VMs of the busy hosts is a possible cause.
 
 5.4 EVC mode (ClusterComputeResource).
    - Read the EVC mode of the cluster (Enhanced vMotion Compatibility): Configure, VMware EVC. See [`vsphere/object-types/cluster/configuration/cluster-configuration-review`](configuration/cluster-configuration-review.md), section EVC mode.
    - Read the newest EVC mode that the CPU of each host supports: the property `vCommunity|Configuration|Max EVC` of the host, which the VCF vCommunity Adapter publishes, or `summary.maxEVCModeKey` of the host in the vSphere API. The oldest of these modes is the newest mode that the cluster can have.
    - Compare the EVC mode of the cluster with that mode. The EVC mode of the cluster must not be behind the actual CPU.
-   - If the EVC mode of the cluster is behind that mode, raise it. Then power each VM off and on.
+   - If the EVC mode of the cluster is behind that mode, advise the VMware admin to raise it, and then to power each VM off and on.
    - If the EVC mode of the cluster equals that mode and some hosts have a newer CPU, the oldest hosts hold the mode down. The VMs on the newer hosts do not see the newer features until the oldest hosts leave the cluster.
    - Find the VMs whose mode is behind the mode of the cluster. In the VMs tab of the cluster, read the column EVC CPU Mode for each slow VM, and compare it with the EVC mode of the cluster.
    - If the column is empty, the VM is powered off and has no EVC mode of its own. It takes the mode of the cluster at power-on.
    - If a powered-on VM is behind, it has an EVC mode of its own, or it keeps the mode that it had at power-on. The column does not tell the two apart while the VM runs.
-   - Correct both in one power-off. Agree the time with the owner of the VM, and power the VM off. A restart of the Guest OS is not enough. Then open the VM, Configure, VMware EVC. For a powered-off VM, this pane shows only the EVC mode that is set on the VM itself.
-   - If the pane shows an EVC mode, the VM has a mode of its own. Raise it, but not above the mode of the cluster, because the VM then fails to power on. Then power the VM on.
-   - If the pane shows that EVC is deactivated, the VM has no mode of its own. Power the VM on. It takes the mode of the cluster.
+   - One power-off corrects both. Advise the VMware admin to agree the time with the owner of the VM, to power the VM off, and to read the VM, Configure, VMware EVC. A restart of the Guest OS is not enough. For a powered-off VM, this pane shows only the EVC mode that is set on the VM itself.
+   - If the pane shows an EVC mode, the VM has a mode of its own. Advise the VMware admin to raise it, but not above the mode of the cluster, because the VM then fails to power on. The admin then powers the VM on.
+   - If the pane shows that EVC is deactivated, the VM has no mode of its own. Advise the VMware admin to power the VM on. It takes the mode of the cluster.
    - If EVC is off, or the mode equals the CPU of all the hosts, the EVC mode of the cluster is not the cause. A VM that is behind can still be slow.
    - An old EVC mode slows only software that uses a CPU feature that the mode hides, such as encryption that needs AES-NI. If the slow VMs do not run such software, the EVC mode is not the cause.
 
 5.5 Host configuration differences (HostSystem).
-   - Find storage or networks that are not present on all the hosts. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md).
+   - Compare the datastores and the networks of the hosts. If one is missing on a host, DRS cannot move a VM that uses it to that host. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../esxi/configuration/esxi-configuration-review.md).
    - Compare the BIOS, the power policy, the drivers and the firmware of the hosts.
-   - If one host is slower than its peers and its power policy, BIOS profile or firmware is different, make the host identical to its peers.
+   - If one host is slower than its peers and its power policy, BIOS profile or firmware is different, advise the VMware admin to make the host identical to its peers.
 
 ### 6. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -160,6 +160,7 @@ Do this phase in every case. The known come first, then the closing steps.
 
 6.4 Known bug (ClusterComputeResource).
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds, DRS and HA, and of the driver and firmware versions of the hosts. Add the words of the complaint.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If no step found a cause, say that the cause is outside the cluster.
 ## Metadata
 ```yaml

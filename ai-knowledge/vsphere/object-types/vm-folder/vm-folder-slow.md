@@ -61,11 +61,11 @@ Do this phase in every case.
 
 2.1.1 Sub-metric of each member that is not green (VirtualMachine).
    - Do this step only when VM Performance (%) of each member shows several VMs that are not green.
-   - For each VM that is not green, find the sub-metric that makes its VM Performance (%) low.
+   - For each VM that is not green, read the band of each sub-metric of VM Performance (%). Each sub-metric that is not green makes the score low.
    - If a few VMs are not green and their low sub-metrics are different, the folder is not the cause. Open the flow [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md) for each slow VM.
-   - If all or most of the VMs are not green because of the same sub-metric, look for a shared cause.
-   - If the shared sub-metric is CPU Run, the VMs share a load, such as the same surge of users: look for the shared factor inside the VMs. If it is CPU Ready, Co-stop or Overlap, they share a host, a pool or a limit: look for the shared object.
-   - If the shared sub-metric is a row of Guest OS Performance (%), or the page-in of the guests, the VMs share an application, a Guest OS image or a load. Look for the shared factor inside the VMs, in step 3.1.1.
+   - If all or most of the VMs are not green because of the same sub-metric, the VMs share a cause. The sub-metric shows where it is.
+   - If the shared sub-metric is CPU Run, the VMs share a load, such as the same surge of users: read the list of shared factors in step 3.1.1. If it is CPU Ready, Co-stop or Overlap, they share a host, a pool or a limit: compare these objects in step 3.1.
+   - If the shared sub-metric is a row of Guest OS Performance (%), or the page-in of the guests, the VMs share an application, a Guest OS image or a load. Read the list of shared factors in step 3.1.1.
    - If the shared sub-metric is Memory Ballooned or Memory Zip Swap, it shows memory that was taken and is no wait by itself. Open the flow [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md) for one of the VMs, and apply the result to the others.
 
 ### 3. Scope
@@ -78,7 +78,7 @@ Do this phase in every case. Read the results of section 2 first.
 
 3.1.1 Shared factor inside the VMs (Guest OS).
    - Do this step only when Shared object below the Guest OS finds no shared object that explains the slow VMs.
-   - Find what the slow VMs have in common that the other VMs of the vCenter do not have. Examine each of these:
+   - Compare the slow VMs with the other VMs of the vCenter on each line below. What the slow VMs have in common, and the other VMs do not have, is a possible cause:
      - The same VM settings from one template, such as a memory limit, a CPU limit, Scheduling Affinity, which ties every copy to the same processors, or Latency Sensitivity.
      - The same operating system and patch level.
      - The same application and release.
@@ -89,10 +89,10 @@ Do this phase in every case. Read the results of section 2 first.
    - The folder is where you find the factor that the slow VMs share. Ask the application team what changed or had a peak in the slow period.
    - If a Guest OS flow opened this flow, do not open it again for the same counter: it has read one server, and this flow has now read all of them. Use its result for the other servers.
    - Otherwise open the Guest OS flow for one slow VM and use the slow period. For Windows, open the flow → [`guest-os/system/troubleshooting/ms-windows-slow`](../../../guest-os/system/troubleshooting/ms-windows-slow.md). For Linux, open the flow → [`guest-os/system/troubleshooting/linux-os-slow`](../../../guest-os/system/troubleshooting/linux-os-slow.md).
-   - If that flow finds a fix, apply the fix to every VM of the folder.
-   - If the VMs became slow after a patch, a release or an agent change, roll the change back or fix it once. Then apply that to every VM of the folder.
-   - If the VMs are slow at the same hour every day, the probable cause is a shared schedule (batch, backup or scan) or a daily peak of users. Move the schedule, or size the group.
-   - If all the VMs are not green, with different sub-metrics and no shared object, suspect several causes at once, or a parent that step 3.1 does not list. Do the VM flow for each VM.
+   - If that flow finds a fix, advise the owner of the VMs to apply the fix to every VM of the folder.
+   - If the VMs became slow after a patch, a release or an agent change, advise the application team to roll the change back or to fix it once, and then to apply that to every VM of the folder.
+   - If the VMs are slow at the same hour every day, the probable cause is a shared schedule (batch, backup or scan) or a daily peak of users. Advise the application team to move the schedule, or the VMware admin to size the group.
+   - If all the VMs are not green, with different sub-metrics and no shared object, several causes at once are possible, or a parent that step 3.1 does not list. Do the VM flow for each VM.
 
 ### 4. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -100,7 +100,7 @@ Do this phase in every case. The known come first, then the closing steps.
 4.1 Tasks and events of known impact (Folder, VirtualMachine).
    - Search the tasks of the folder. A task exists when a folder is created, renamed or deleted, and when something moves into or out of the folder. A folder has no event type of its own, because the event model has no folder field. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).
    - Search the events of the VMs of the folder: a VM that was reconfigured, upgraded (VMware Tools, hardware version), migrated or restored from a snapshot.
-   - If a change was made to all the VMs at the same time, examine that change first.
+   - If a change was made to all the VMs at the same time, compare the time of that change with the start of the slow period. If the slow period started after the change, the change is a possible cause.
 
 4.2 Catch-all events and tasks (Folder).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a reorganization of the folders, a bulk operation on the VMs.
@@ -114,6 +114,7 @@ Do this phase in every case. The known come first, then the closing steps.
 
 4.4 Known bug (Folder).
    - Search the Broadcom knowledge base for known bugs of the vCenter and ESXi builds. Add the words of the complaint.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - A known bug rarely depends on a folder, so a result is not likely.
    - If no step found a cause, say that the cause is outside vSphere: the application or a dependency.
 

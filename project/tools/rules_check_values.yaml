@@ -130,3 +130,15 @@ sibling_exempt:
   - vsphere/technology/memory/cluster-memory-slow
   - vsphere/technology/network/cluster-network-slow
   - vsphere/technology/storage/troubleshooting/cluster-storage-slow
+
+# Instructions that no model can carry out, in the steps of a troubleshooting flow (R-E2-101): pattern, then what to write instead.
+# Each step names what is read, what it is compared with and what each result means. A change is advice to a named person.
+vague_instructions:
+  '\bfind (?:out|why|what)\b': 'name the value to read, and what each result means'
+  '\bfind the (?:cause|reason)\b': 'list each cause, with the value to read for it'
+  '\b(?:investigate|examine|figure out|look into|determine)\b': 'name the value to read, and what each result means'
+  '\blook (?:for|at)\b': 'name the value to read, or the entry to search for'
+  '\bcheck (?:these|the following) causes\b': 'for each cause, name the value to read and what each result means'
+  '\bsuspect\b': 'write that it is a possible cause, and name the value to read'
+# The model changes nothing. A sentence, or the part after a condition, that starts with one of these verbs orders a change.
+change_verbs: [apply, balance, clear, deactivate, decrease, delete, disable, enable, fix, increase, install, lower, migrate, move, power, raise, reduce, remove, replace, restart, roll, set, size, spread, turn, update, upgrade]
