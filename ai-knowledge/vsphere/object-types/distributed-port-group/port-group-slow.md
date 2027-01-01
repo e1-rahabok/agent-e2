@@ -136,6 +136,7 @@ Do this phase in every case.
 4.3 Teaming policy (DistributedVirtualPortgroup).
    - Read the teaming policy of the port group. Compare the throughput of the uplinks of each host. If one uplink is full and the others are idle, the teaming policy is a possible cause. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
    - For this case, advise the VMware admin to use Route based on physical NIC load, which moves a port when an uplink is busy. It does not give one vNIC more than one uplink.
+   - If the policy is Route based on IP hash, or the port group uses a link aggregation group, do not advise a change of the policy alone. The ports of the physical switch form an EtherChannel, and a mix of the two disrupts the network. Advise the VMware admin and the network team to change both sides in the same planned window.
 
 4.4 MTU (DistributedVirtualPortgroup, HostSystem).
    - Read the MTU and the jumbo frame settings from end to end. For the traffic of a VM, the path starts at the MTU inside the Guest OS: read that too. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).

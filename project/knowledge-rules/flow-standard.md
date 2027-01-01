@@ -39,7 +39,8 @@ What an instruction says (R-E2-101):
 - Before a line rules out a cause, search the other lines of the flow and the linked files for one that still holds the cause open, such as an average that hides one full core. Put that exception in the same line.
 - A value that is not given is no finding. The answer names the value and where a person reads it.
 - A health check and a decision tree follow the same rules. A settings step of a health check says when the setting is a finding, and then gives the advice. A verdict of a decision tree that needs a change is advice to a named person.
-- A missing value never makes an object healthy and never decides a tree. The answer also says what the value would decide.
+- An object is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. The Checks section says this.
+- A missing value never makes an object healthy and never decides a tree. Where one value decides a step, that step says that there is no verdict without it. The answer also says what the value would decide.
 - `rules_check.py` fails a vague instruction, such as "find why", and an order to change something, in the steps and the verdicts of all three kinds of flow.
 
 When a name or a number changes:

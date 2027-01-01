@@ -57,7 +57,7 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. If there is no problem and no finding, say that the VM is healthy for performance, and that the other pillars were not checked. This flow has no Guest OS step.
+Steps such as 2.1 and 2.2 are independent: do them together. Phase 1 asks if there is a problem now. The other phases ask what can become one, and they run whatever phase 1 finds. A reading that meets no condition of its step is no finding. A value that is not given is no finding either: name it and where a person reads it, and do not call the object healthy for it. Report in this order: the problem and what the slow flow found, the early signs, the settings, then the tasks, events, logs and known bugs. Say that the VM is healthy for performance only when every value of phase 1 is given, and there is no problem and no finding. In every other case, do not write healthy: start with the problem or the finding, or with the values that are not known. Say also that the other pillars were not checked. This flow has no Guest OS step.
 
 ### 1. Rule out a problem
 Steps 1.3 to 1.6 each read the first phase of a technology flow, and only its readings. Do not open the flows that it names, and do not go to its next phase. If a step finds a problem, open the VM slow flow once, whatever the number of steps that find one. Then do phases 2 to 4 of this flow.
@@ -174,11 +174,12 @@ Do this phase in every case. Each step asks if the setting can make the VM slow 
 
 3.13 Virtualization-based security (VirtualMachine).
    - Do this step only when the Guest OS is Windows.
-   - Read the state in Windows and the setting of the VM. How to read them, and what each pair means: [`vsphere/object-types/vm/vm-slow`](vm-slow.md), step 5.4.
-   - If VBS is on in Windows and the VM setting is off, it is a finding. Give the advice of that step.
+   - Read the state in Windows and the setting of the VM. How to read them: [`vsphere/object-types/vm/vm-slow`](vm-slow.md), step 5.4.
+   - If Windows shows Running or Enabled but not running, and the VM setting is off, it is a finding. Advise the Windows admin to turn it off in Windows too, or the VMware admin to turn the VM setting on again.
    - If Windows shows Not enabled, and the VM setting is on, it is a finding. Ask the Windows admin if the protection is meant to be on. If it is not, advise the VMware admin to clear the VM setting at the next power-off.
+   - If Windows shows Enabled but not running, and the VM setting is on, it is a finding: Windows does not have the protection that its policy asks for. Report it to the Windows admin.
+   - If Windows shows Running and the VM setting is on, it is a normal security setup. Report it as a known cost, and do not advise to turn it off.
    - If the VM opted in to memory tiering (`sched.mem.enableNestedTiering` is TRUE), it is a finding. vSphere 9.1 does not support the two together. Advise the VMware admin to remove the opt-in.
-   - If both are on, it is a normal security setup. Report it as a known cost, and do not advise to turn it off.
 
 ### 4. Tasks, events, logs and known bugs
 Do this phase in every case. Steps 4.1 to 4.3 read the time since the last check. On the first check of a VM, or when the date of the last check is not known, read the last month. If vCenter or the log no longer holds the whole time, say which part was read. A task records an operation, and an event records something that happened. Not every operation leaves an event, so read both. The tasks, events and log lines named below are not a complete list. Report another one that failed or repeats, and do not guess its effect on performance. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md).

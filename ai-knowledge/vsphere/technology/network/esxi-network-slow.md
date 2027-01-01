@@ -92,6 +92,7 @@ Do this phase only when Am I alone? finds the cause in this host, or when Drops,
 4.2 Balance of the team (HostSystem).
    - Read the load of each uplink and the teaming policy. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
    - If one uplink is full and the others are idle, the teaming policy is a possible cause. Advise the VMware admin to use Route based on physical NIC load on a distributed switch, unless one large flow fills the uplink. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink. One large flow also fills one uplink.
+   - If the policy is Route based on IP hash, or the port group uses a link aggregation group, do not advise a change of the policy alone. The ports of the physical switch form an EtherChannel, and a mix of the two disrupts the network. Advise the VMware admin and the network team to change both sides in the same planned window.
    - If the policy is IP hash, ask the network team if the physical switch has a matching EtherChannel. Without it, packets are lost.
    - If all the uplinks are full, the load is the cause. Advise the VMware admin to move VMs with much traffic to another host, or to add uplinks.
    - If no uplink is full, the balance of the team is not the cause.

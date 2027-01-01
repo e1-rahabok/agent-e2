@@ -40,8 +40,10 @@ If a value is not given, name it, where a person reads it, and what it decides. 
    - Cluster Consumption (%) ([`vsphere/object-types/cluster/models/cluster-consumption`](../models/cluster-consumption.md)): red above 80%, orange above 60%.
    - Cluster Performance (%) ([`vsphere/object-types/cluster/cluster-performance`](../cluster-performance.md)): red below 20%, orange below 40%. This is the cluster KPI, the same for every class of service.
    - Close for Business automates this step and step 6: [`vsphere/object-types/cluster/models/close-for-business`](../models/close-for-business.md).
+   - If one of the two is not given and the other is not red, there is no verdict.
    - Neither red → step 6.
 6. Risk (ClusterComputeResource). Only when consumption and performance are both orange. Cluster Risk (%), 95th percentile of the last 24 hours ([`vsphere/object-types/cluster/models/cluster-risk`](../models/cluster-risk.md)):
+   - If Cluster Risk (%) is not given, there is no verdict. Do not answer yes, no, open or closed. Name Cluster Risk (%) as the value that decides, and where a person reads it.
    - production: above 60% (orange) → no: closed;
    - non-production: above 80% (red) → no: closed.
    - Production focuses on performance, non-production on cost: keep the two settings apart. A critical cluster has a lower risk threshold.

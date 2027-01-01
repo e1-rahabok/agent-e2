@@ -1134,6 +1134,7 @@ Source: DESIGN-2; the author, 2026-12-27: "Why do we need an explanation in a fl
 - And a value that the question and the caller do not give is no finding: the answer names the value and where a person reads it
 - And a step that searches the Broadcom or the Microsoft knowledge base says what to do with no search result: name the search terms for a person, and name no bug from memory
 - And the same holds for every health check and decision tree, with two differences. A health check ends in healthy or in its findings. Each of its settings steps says when the setting is a finding, and advises a named person what to change. A reading that meets no condition of its step is no finding, and the first lines of the Checks section say this once. A decision tree ends in a decision, and a verdict that needs a change is advice to a named person
+- And an answer calls an object healthy for performance only when every value of phase 1 is given, and there is no problem and no finding
 - And a value that is not given never makes an object healthy, and never decides a tree: the answer names the value, where a person reads it, and what it would decide
 - And `rules_check.py` fails a troubleshooting flow, a health check or a decision tree whose steps or verdicts hold a vague instruction (`vague_instructions` in [rules_check_values.yaml](../tools/rules_check_values.yaml), such as "find why", "look for", "suspect") or an order to change something (`change_verbs` in the same file). The name of a step, such as "8. Balance (ClusterComputeResource).", is no order
 
