@@ -105,7 +105,8 @@ Do this phase in every case.
 
 5.1 VMware Tools (VirtualMachine).
    - Read the version and the running status of VMware Tools. Compare the version with the version that the ESXi build supports. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section VMware Tools.
-   - If VMware Tools is missing, stopped or older than that version, report it as a gap to close, and not as the cause of the slowness. No source names it as a cause. An old version does not report some Guest OS counters, so a missing counter proves nothing about the Guest OS. Advise the VMware admin to install, start or update VMware Tools.
+   - If VMware Tools is missing or stopped on Windows, ESXi cannot balloon the VM, and it compresses and swaps the memory of the VM sooner. Read the state of the balloon driver: step 3.5 of [`vsphere/technology/memory/vm-memory-slow`](../../technology/memory/vm-memory-slow.md). The result of that step says if this is a possible cause. On Linux, the balloon driver is outside VMware Tools, so the status of VMware Tools says nothing about it. Advise the admin of the Guest OS to install or start VMware Tools in every case.
+   - If VMware Tools runs and is older than that version, report it as a gap to close, and not as the cause of the slowness. No source names an old version as a cause. It does not report some Guest OS counters, so a missing counter proves nothing about the Guest OS. Advise the VMware admin to update VMware Tools.
    - If VMware Tools runs at that version, there is nothing to report.
 
 5.2 Virtual hardware version (VirtualMachine).
