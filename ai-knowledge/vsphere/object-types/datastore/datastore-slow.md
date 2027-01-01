@@ -149,7 +149,7 @@ Do this phase in every case.
 
 4.2 Queue depth (Datastore, HostSystem).
    - Read the queue depth of the datastore on each host. See [`vsphere/technology/storage/metrics/host/datastore`](../../technology/storage/metrics/host/datastore.md).
-   - Compare the queue depth with the expected value and between the hosts. If it is equal on every host, only a difference between the hosts is ruled out. An equal queue depth can still be too small for the load.
+   - Compare the queue depth with the expected value and between the hosts. If it is equal on every host, only a difference between the hosts is ruled out. An equal queue depth, also one with the expected value, can still be too small for the load. If the kernel latency is above its row and the active and queued commands are not given, do not say that the queue depth is not the cause. Say that it is open, and ask for the esxtop values.
    - If it is different on one host, it is a possible cause for the VMs of that host. Advise the VMware admin to set the host like its peers.
    - If Storage I/O Control is on before VCF 9.0, a queue depth that drops over time is throttling. Do not report it as a changed setting.
    - If the kernel latency of step 2.1 is above its row, read the active commands, the queued commands and the queue depth of the device in esxtop, in the slow period. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../../technology/storage/concepts/esxi-storage-io-path.md), section esxtop figures for a device.
