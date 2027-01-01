@@ -433,11 +433,13 @@ LINK_RULE = ('- The question holds a link. Agent E2 cannot open pages. Say first
 NOT_SUPPLIED = ('- The page did not supply: {missing}. Say in one sentence what the page did not supply, and give no value for it.')
 PARTS_AT_WORST = 'asked_about_kpi.parts_at_worst'
 # R-E2-018: SCREEN_RULES orders the model to open with the part that pulled the score down. Without the parts it made a cause up.
+PARTS_NOT_SHOWN = 'The page does not show which part pulled the score down.'
 PARTS_RULE = ('- The page does not show which part pulled the score down. When the question asks why the score moved, this rule replaces the '
-              'rule to open with the cause: the first sentence says that the page does not show which part pulled the score down. Never write '
-              'that the move was caused by contention or by any part, host, VM or event, and never offer one as the likely cause. A '
-              'performance score shows that VMs waited for a resource; it does not show which one. Then name the sub-metrics of the score to '
-              'check. For a performance score, name both VM CPU Ready and VM CPU Co-stop, by these names, whatever else you name.')
+              'rule to open with the cause: begin your text with this sentence, word for word: "' + PARTS_NOT_SHOWN + '" Then name the sub-metrics of the score to check. For a performance score, name both VM CPU '
+              'Ready and VM CPU Co-stop, by these names, whatever else you name. The cause of the drop is not known, so never write that '
+              'contention or any part, host, VM or event caused it or is the likely cause. When you say whether it is still a problem, speak '
+              'of the score only: write that the score recovered or did not, its level and how long it was low. Do not write there that '
+              'contention ended or that VMs no longer wait.')
 LINK = re.compile(r'https?://', re.I)
 # The facts a feature needs (the table in the docstring). Only a row marked "yes" there is listed in `missing_facts`.
 NO_DATA = 'No data'
@@ -471,9 +473,10 @@ def missing_facts(facts):
     return out
 
 
-def question_text(body, lead='', attachments=(), missing=()):
+def question_text(body, lead='', attachments=(), missing=(), score_fell=False):
     """The question as Agent E2's pipeline reads it: the caller's question, who asks, how to speak to them, the opening
-    the person reads first (lead_text), then the facts."""
+    the person reads first (lead_text), then the facts. score_fell: the score asked about got
+    worse by its change level or more; only then is there a part that pulled it down."""
     q = (body.get('question') or '').strip()
     if not q:
         raise ValueError('question is required')
@@ -491,7 +494,7 @@ def question_text(body, lead='', attachments=(), missing=()):
             q += '\n\n' + OPENING.format(lead=lead)
         if missing:
             q += '\n\n' + NOT_SUPPLIED.format(missing=', '.join(missing))
-            if PARTS_AT_WORST in missing:
+            if PARTS_AT_WORST in missing and score_fell:
                 q += '\n' + PARTS_RULE
         q += '\n\n' + FACTS_HEADING + '\n' + json.dumps(facts, indent=1, ensure_ascii=False, default=str)
     return q
@@ -569,6 +572,11 @@ class Service:
         if not fig:
             return trend
         return f'{fig}\n{trend}' if trend.startswith('- ') else f'{fig} {trend}'.strip()  # several KPIs: their bullets below
+
+    def score_fell(self, facts):
+        """Whether the calculator finds that the score asked about got worse in the window by its change level or more (R-E2-018)."""
+        rows = kpi_calculator.kpi_trend_rows({'asked_about_kpi': facts.get('asked_about_kpi')}, self.cat)
+        return bool(rows) and rows[0]['level'] is not None and rows[0]['trend']['verdict'] == 'worsened'
 
     def suggest(self, body):
         if body.get('card'):  # one card's showcase question (user_suggestions.card)
@@ -691,7 +699,8 @@ class Service:
             else:
                 lead = self.lead(body.get('facts'), body.get('question'))
             missing = missing_facts(body.get('facts')) if asks['page_values'] else []
-        extra = {k: v for k, v in (('attachments', attachments), ('missing', missing)) if v}   # the call's own shape when empty
+        fell = PARTS_AT_WORST in missing and self.score_fell(body['facts'])
+        extra = {k: v for k, v in (('attachments', attachments), ('missing', missing), ('score_fell', fell)) if v}   # the call's own shape when empty
         turns = body.get('turns')
         if turns:
             turns = [question_text({**body, 'question': turns[0]}, lead, **extra)] + list(turns[1:])
@@ -704,7 +713,7 @@ class Service:
         asks = asks or asked.result()
         computed = [line for s in out['trace'] if s.get('action') == 'compute' for line in (s.get('output') or [])]
         cited = cited_files(out['result'].get('content'), self.docs)
-        content = no_file_refs(out['result'].get('content'), self.docs)
+        content = written = no_file_refs(out['result'].get('content'), self.docs) or ''
         if out['type'] == 'answer':
             content = self.no_colour_reason(content)
         if body.get('facts') and out['type'] == 'answer':
@@ -712,6 +721,9 @@ class Service:
             # The figures the person reads in the opening, and the same figures, exact, in the trend line.
             content = self.no_repeat(content, [lead] + [_shown(c) for c in computed if TREND_LINE.search(c)])
             content = no_file_refs(content, self.docs)  # a rewrite may bring a path back
+            # A rewrite that removes the opening's figures took this sentence out too, in 4 of 12 answers.
+            if PARTS_NOT_SHOWN in written and PARTS_NOT_SHOWN not in content:
+                content = f'{PARTS_NOT_SHOWN} {content}'
         return {'type': out['type'], 'content': content, 'questions': out.get('questions', []),
                 'files_read': out['used'], 'cited': cited, 'lead': lead if out['type'] == 'answer' else '',
                 'computed': [_shown(c) for c in computed], 'topic': topic, 'shape': out['result'].get('shape'),

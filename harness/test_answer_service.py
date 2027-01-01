@@ -1158,16 +1158,40 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.assertTrue(any('did not supply: parts_hourly' in t for t in model.user_texts()))
 
     def test_a_missing_part_at_the_worst_point_is_said(self):  # T-E2-018b
-        kpi = {'label': 'Cluster Performance (%)', 'better': 'higher', 'points': [['t1', 80], ['t2', 42]]}
-        parts = {'time': 't2', 'parts': [{'label': 'Worst peak vCPU Ready among all VMs (%)', 'value': 12}]}
+        kpi = {'label': 'Cluster Performance (%)', 'better': 'higher', 'points': [[f't{i}', 42 if i == 20 else 80] for i in range(40)]}
+        parts = {'time': 't20', 'parts': [{'label': 'Worst peak vCPU Ready among all VMs (%)', 'value': 12}]}
         for asked, held in ((kpi, True), ({**kpi, 'parts_at_worst': parts}, False)):
             model = ServiceWithModel()
             out = self.service(model).answer({'question': 'Why did the score fall?', 'facts': {'screen': {'name': 'Cluster Performance'},
                                                                                             'asked_about_kpi': asked}})
             self.assertEqual('asked_about_kpi.parts_at_worst' in out['missing_facts'], held)
             self.assertEqual(any(answer_service.PARTS_RULE in t for t in model.user_texts()), held)
-        for words in ('first sentence says that the page does not show which part', 'contention', 'VM CPU Ready', 'VM CPU Co-stop'):
+        for words in ('When the question asks why the score moved', 'does not show which part', 'contention', 'VM CPU Ready', 'VM CPU Co-stop'):
             self.assertIn(words, answer_service.PARTS_RULE)
+
+    def test_a_score_that_did_not_fall_has_no_rule_on_the_missing_part(self):  # T-E2-018b
+        for odd, held in ((85, False), (99, False), (42, True)):      # a steady score, an improved one, a real drop
+            points = [[f't{i}', odd if i == 20 else 87 + i % 2] for i in range(40)]
+            model = ServiceWithModel()
+            out = self.service(model).answer({'question': 'Is anything wrong with this cluster?', 'facts': {
+                'screen': {'name': 'Cluster Performance'}, 'asked_about_kpi': {'label': 'Cluster Performance', 'unit': '%', 'better': 'higher', 'points': points}}})
+            self.assertIn('asked_about_kpi.parts_at_worst', out['missing_facts'])
+            self.assertEqual(any(answer_service.PARTS_RULE in t for t in model.user_texts()), held, odd)
+
+    def test_a_rewrite_keeps_the_sentence_on_the_missing_part(self):  # T-E2-018b
+        said = answer_service.PARTS_NOT_SHOWN
+
+        class Rewrites(ServiceWithModel):
+            def chat(self, model, messages, **kw):
+                out = super().chat(model, messages, **kw)
+                if str(messages[0]['content']).startswith('Rewrite this answer.'):
+                    out['content'] = 'Check VM CPU Ready and VM CPU Co-stop.'
+                return out
+        points = [[f't{i}', 42 if i == 20 else 87 + i % 2] for i in range(40)]
+        facts = {'screen': {'name': 'Cluster Performance'}, 'asked_about_kpi': {'label': 'Cluster Performance', 'unit': '%', 'better': 'higher', 'points': points}}
+        for start, expected in ((f'{said} ', f'{said} Check VM CPU Ready and VM CPU Co-stop.'), ('', 'Check VM CPU Ready and VM CPU Co-stop.')):
+            model = Rewrites(answer=f'{start}It fell to 42%. Check VM CPU Ready and VM CPU Co-stop.')
+            self.assertEqual(self.service(model).answer({'question': 'Why did the score fall?', 'facts': facts})['content'], expected)
 
     # R-E2-021
     def test_an_open_answer_holds_the_rule_on_day_0_and_day_1(self):  # T-E2-021c
