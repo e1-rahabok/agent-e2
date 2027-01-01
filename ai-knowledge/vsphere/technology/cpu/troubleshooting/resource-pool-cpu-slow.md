@@ -70,7 +70,7 @@ Do this phase only when Am I alone? finds that the cause of the wait is in this 
    - If Max Limited was not kept: only this pool waits, its hosts have free threads and its total CPU Usage stays flat shows a limit of the pool or of a parent.
    - A limit above the use of the pool does nothing.
    - A limit caps only its own pool and the pools and VMs below it. It cannot cause contention in a sibling pool, and it frees CPU for the siblings.
-   - If a sibling pool has VM CPU Ready while the hosts have spare CPU, look for a limit on that sibling pool.
+   - If a sibling pool has VM CPU Ready while the hosts have spare CPU, read the CPU Limit of that sibling pool.
    - The limit applies across the cluster. The load of the pool on other hosts can thus cap a VM on this host.
    - Raising or removing a limit works at once. The pool then takes more CPU from the cluster, so read the free threads of the hosts first.
 
@@ -79,8 +79,8 @@ Do this phase only when Am I alone? finds that the cause of the wait is in this 
    - If the hosts are not busy and no parent pool is at its limit, the shares are not the cause: a parent pool at its limit divides by shares with free threads. See [`vsphere/architecture/resource-controls`](../../../architecture/resource-controls.md), section Shares.
    - Compare the shares of the pool with its sibling pools, divided by the vCPUs of their running VMs. If one pool must get twice the CPU of another, it needs twice the shares.
    - Read the Scalable Shares setting. If it is off, the pool has one fixed value that all its VMs divide. Each VM gets less when the pool has more VMs, while a sibling VM keeps all its shares. If it is on, the shares of the pool follow its VMs.
-   - If threads are short and each vCPU of this pool gets less than a vCPU of the sibling pool, the shares are the cause. Turn on Scalable Shares or raise the shares of the pool; both act at once and take CPU from the siblings. When all hosts are short, shares only choose who waits.
-   - Look for pools and VMs at the same level. A level with both is a mistake. Each level must hold only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM gets: on a busy host, this dilution of shares explains the Ready.
+   - If threads are short and each vCPU of this pool gets less than a vCPU of the sibling pool, the shares are the cause. Advise the VMware admin to turn on Scalable Shares or to raise the shares of the pool; both act at once and take CPU from the siblings. When all hosts are short, shares only choose who waits.
+   - Read which pools and VMs stand at the level of this pool. A level with both is a mistake. Each level must hold only pools or only VMs. A High pool with many VMs can give each VM less than a sibling VM gets: on a busy host, this dilution of shares explains the Ready.
    - If the hosts are busy, open the cluster flow to read the capacity and the balance → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md).
 
 3.3 Reservations of siblings and parents (ResourcePool).

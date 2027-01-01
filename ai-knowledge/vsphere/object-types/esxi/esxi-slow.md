@@ -63,7 +63,7 @@ Steps of one section, such as 3.1 and 3.2, are independent: do them together. St
 
 1.1 Active alerts (HostSystem).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the host, its datastores and its network. Include the hardware alarms.
-   - Read the hardware health of the memory. A storm of corrected errors in the slow period makes a DIMM the cause: replace it, with the host in maintenance mode and powered off. See [`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md).
+   - Read the hardware health of the memory. A storm of corrected errors in the slow period makes a DIMM the cause: advise the VMware admin to replace it, with the host in maintenance mode and powered off. See [`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md).
    - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
 
 ### 2. Performance (%)
@@ -78,7 +78,7 @@ Do this phase in every case.
 
 3.1 CPU slow (HostSystem).
    - Open the flow → [`vsphere/technology/cpu/troubleshooting/esxi-cpu-slow`](../../technology/cpu/troubleshooting/esxi-cpu-slow.md). It reads the worst and the 90th percentile VM CPU Ready and VM CPU Co-stop, the host speed, the ESXi CPU Thread Utilization and Core Utilization, and the load of each NUMA node. It also checks the other CPU causes: the power policy, the BIOS power profile and Hyper-Threading.
-   - If the VMs are slow, the score is green and the host frequency is far below the base, a Low Power or Custom policy or a BIOS profile is the probable cause. Set the policy back to Balanced and the BIOS to OS controlled. Then read %A/MPERF again.
+   - If the VMs are slow, the score is green and the host frequency is far below the base, a Low Power or Custom policy or a BIOS profile is the probable cause. Advise the VMware admin to set the policy back to Balanced and the BIOS to OS controlled, and then to read %A/MPERF again.
 
 3.2 Memory slow (HostSystem).
    - Open the flow → [`vsphere/technology/memory/esxi-memory-slow`](../../technology/memory/esxi-memory-slow.md). It reads the worst and the 90th percentile memory wait of the VMs, NVMe wait included, the guests that page under a balloon, the ESXi Memory State and the reclaimed memory. It also checks the other memory causes.
@@ -93,7 +93,7 @@ Do this phase in every case.
 Do this phase in every case. Read the results of sections 2 and 3 first.
 
 4.1 What the affected VMs share, and the children (HostSystem).
-   - Before you open another flow, find what the affected VMs share: a resource pool, a datastore or a port group. Many affected VMs (breadth) point to an object that they share.
+   - Before you open another flow, read the resource pool, the datastore and the port group of each affected VM. What most of them have in common is what they share. Many affected VMs (breadth) point to an object that they share.
    - If the affected VMs share one resource pool, open the flow → [`vsphere/object-types/resource-pool/resource-pool-slow`](../resource-pool/resource-pool-slow.md).
    - If they share one datastore and run on several hosts, open the flow → [`vsphere/object-types/datastore/datastore-slow`](../datastore/datastore-slow.md).
    - If they share one port group and run on several hosts, open the flow → [`vsphere/object-types/distributed-port-group/port-group-slow`](../distributed-port-group/port-group-slow.md).
@@ -104,8 +104,8 @@ Do this phase in every case. Read the results of sections 2 and 3 first.
 Do this phase in every case.
 
 5.1 The host against its peers in the cluster (HostSystem).
-   - Compare the BIOS version, the drivers, the firmware, the DIMM population and the BIOS memory settings of the host with the other hosts of the cluster. Balance the DIMMs across the channels and the sockets ([`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
-   - If the host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, make the host identical to its peers.
+   - Compare the BIOS version, the drivers, the firmware, the DIMM population and the BIOS memory settings of the host with the other hosts of the cluster. If the DIMMs are not balanced across the channels and the sockets, advise the VMware admin to balance them ([`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
+   - If the host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, advise the VMware admin to make the host identical to its peers.
 
 ### 6. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -129,6 +129,7 @@ Do this phase in every case. The known come first, then the closing steps.
 
 6.4 Known bug (HostSystem).
    - Search the Broadcom knowledge base for known bugs of the ESXi build, the drivers and the firmware. Add the words of the complaint.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If no step found a cause, say that the cause is outside the host.
 ## Metadata
 ```yaml

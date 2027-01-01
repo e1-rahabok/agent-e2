@@ -81,7 +81,7 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 
 3.2 ESXi Memory Consumed (HostSystem).
    - Read ESXi Memory Consumed by consumer, and compare each with the time before the slow period. See [`vsphere/technology/memory/metrics/host/consumed`](metrics/host/consumed.md). It contains the pages of the VMs, the kernel, vSAN, NSX and the VM overhead, so it is above the sum of the VMs. See [`vsphere/technology/memory/concepts/memory-overhead`](concepts/memory-overhead.md).
-   - High ESXi Memory Consumed alone is no problem. If the VMs grew, find them. If the kernel, vSAN or NSX grew, name it.
+   - High ESXi Memory Consumed alone is no problem. If the VMs grew, name the VMs whose VM Memory Consumed rose the most. If the kernel, vSAN or NSX grew, name it.
    - Read the reserved memory. See [`vsphere/technology/memory/metrics/host/reservation`](metrics/host/reservation.md). Much reserved and idle memory leaves the other VMs to give all the pages.
    - If active memory is close to the capacity, the host needs fewer VMs or more memory.
 
@@ -97,7 +97,7 @@ Do this phase only when ESXi Memory State and memory reclaimed shows Soft or wor
 3.5 Cluster headroom and balance (ClusterComputeResource).
    - Read ESXi Memory State and ESXi Memory Consumed (%) of the peers. A host that is sized for HA stays below the ballooning point in normal operation. See [`vsphere/technology/memory/concepts/host-memory-states`](concepts/host-memory-states.md), section HA headroom.
    - One full host among hosts with free memory is a placement problem.
-   - Action: move VMs with vMotion to a host with free memory, which works at once. Reduce oversized VMs, which needs a power-off. Add memory or hosts, which takes longest.
+   - If this step finds the cause, advise the VMware admin to move VMs with vMotion to a host with free memory, which works at once, to reduce oversized VMs, which needs a power-off, or to add memory or hosts, which takes longest.
    - If the host is hotter than its peers, → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md), unless that flow opened this one.
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another flow opened this flow, return to that flow instead.

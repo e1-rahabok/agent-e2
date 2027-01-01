@@ -48,7 +48,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - If only one host is affected, open the flow → [`vsphere/technology/network/esxi-network-slow`](esxi-network-slow.md).
    - If one port group is affected on several hosts, open the flow [`vsphere/object-types/distributed-port-group/port-group-slow`](../../object-types/distributed-port-group/port-group-slow.md).
    - If all the port groups of one switch are affected, open the flow [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../../object-types/distributed-switch/distributed-switch-slow.md).
-   - If several hosts of one rack are affected, suspect the physical switch. → phase 3.
+   - If several hosts of one rack are affected, the physical switch of that rack is a possible cause. → phase 3.
    - If there is no pattern, → phase 2 and → phase 3.
 
 ### 2. Traffic and settings
@@ -62,7 +62,7 @@ Do this phase only when What the affected hosts share shows no pattern. Do all t
 
 2.2 vMotion, vSAN and backup bursts (ClusterComputeResource).
    - Compare the start of the slow period with the migrations, the vSAN resync and the backup schedule.
-   - If the network is slow for minutes and then well again, suspect such a burst.
+   - If the network is slow for minutes and then well again, such a burst is a possible cause.
    - If the traffic types share adapters, read the Network I/O Control shares. The shares prevent one traffic type from starving the others. See [`vsphere/technology/network/concepts/netioc`](concepts/netioc.md).
 
 2.3 MTU end to end (HostSystem).
@@ -70,7 +70,7 @@ Do this phase only when What the affected hosts share shows no pattern. Do all t
    - Test each pair of hosts with a full-size ping that must not be fragmented. See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section MTU test with vmkping.
 
 2.4 VLAN on every trunk port (VmwareDistributedVirtualSwitch).
-   - Run the health check of the distributed switch. It finds VLAN, MTU and teaming mismatches on the access switch port. Turn the health check off after use.
+   - Ask for the result of the health check of the distributed switch. It finds VLAN, MTU and teaming mismatches on the access switch port. Advise the VMware admin to run it, and to turn it off after use.
    - See [`vsphere/technology/network/configuration/network-configuration-review`](configuration/network-configuration-review.md), section Distributed switch and port groups.
 
 2.5 Teaming against the physical switch (VmwareDistributedVirtualSwitch).

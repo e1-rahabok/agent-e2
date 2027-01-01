@@ -54,7 +54,7 @@ Do not reopen the flow that opened this one; return to it with the result.
 1.1.1 Kernel queue (HostSystem).
    - Do this step only when Worst VM disk latency shows a high KAVG.
    - Read the queue latency (QAVG) and the queue depth at each level of the stack. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
-   - If KAVG is high and DAVG is low, the IO queues inside ESXi: suspect a queue depth or a saturated adapter.
+   - If KAVG is high and DAVG is low, the IO queues inside ESXi: a queue depth or a saturated adapter is a possible cause.
    - If QAVG is high and DAVG is normal on the disks of one VM, an IOPS limit on its virtual disks is a possible cause. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
 
 1.1.2 Device (HostSystem).
@@ -94,7 +94,7 @@ Do this phase only when Am I alone? finds that the cause of a high KAVG or a hig
    - Find the dead devices that are still mounted. Such a device can slow the other datastores of the host.
 
 3.5 Fabric errors and lost packets (HostSystem).
-   - For Fibre Channel, read the invalid words and the CRC errors of each adapter. If they increase on an adapter, suspect a cable, a transceiver or a port.
+   - For Fibre Channel, read the invalid words and the CRC errors of each adapter. If they increase on an adapter, a cable, a transceiver or a port is a possible cause. Ask the storage team to test each one.
    - For IP storage (NFS, iSCSI, vSAN), read the drops and errors on the storage uplinks. If there are any, open the flow → [`vsphere/technology/network/esxi-network-slow`](../../network/esxi-network-slow.md).
    - See [`vsphere/technology/storage/concepts/ip-storage-network-accounting`](../concepts/ip-storage-network-accounting.md).
 

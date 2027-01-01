@@ -66,7 +66,7 @@ Do this phase only when Am I alone? finds the cause of the errors or drops in th
 3.1 Which counter (HostSystem).
    - Run `esxcli network nic stats get -n <vmnic>` two times and compare the results. See [`vsphere/technology/network/metrics/host/errors`](metrics/host/errors.md), section Detail with esxcli.
    - Read the counter before you change anything.
-   - If the CRC errors increase, the cause is the cable, the transceiver or the port. Tell the hardware team or the network team.
+   - If the CRC errors increase, the cause is the cable, the transceiver or the port. Advise the hardware team or the network team to test each one.
    - If the missed, FIFO or over errors increase, the adapter cannot hand over the packets fast enough.
    - If there are drops and no errors, run `pktcap-uw --capture Drop`. It shows where in the host the packet was dropped and the reason. Examples: a firewall rule, a VLAN mismatch, a checksum fault.
 
@@ -77,7 +77,7 @@ Do this phase only when Am I alone? finds the cause of the errors or drops in th
 
 3.3 Receive ring and queues (HostSystem).
    - If the missed or FIFO errors increase, compare the current receive ring with the maximum of the adapter.
-   - A larger ring absorbs a burst. It does not add capacity. Confirm the size with the hardware vendor.
+   - A larger ring absorbs a burst. It does not add capacity. Advise the VMware admin to confirm the size with the hardware vendor.
    - If one receive queue has discards and the other queues are quiet, there are two possible causes: bursts of one flow, or receive side scaling that is off. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
 
 ### 4. Load and hardware
@@ -90,8 +90,8 @@ Do this phase only when Am I alone? finds the cause in this host, or when Drops,
 
 4.2 Balance of the team (HostSystem).
    - Read the load of each uplink and the teaming policy. See [`vsphere/technology/network/concepts/nic-teaming`](concepts/nic-teaming.md).
-   - If one uplink is full and the others are idle, examine the teaming policy. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink. One large flow also fills one uplink.
-   - If the policy is IP hash, make sure that the physical switch has a matching EtherChannel. Without it, packets are lost.
+   - If one uplink is full and the others are idle, the teaming policy is a possible cause. Only Route based on physical NIC load looks at the load. With this policy, the distributed switch tests the uplinks every 30 seconds. It moves the busiest port off an uplink whose load is above 75 percent. With the other policies, a port stays on its uplink. One large flow also fills one uplink.
+   - If the policy is IP hash, ask the network team if the physical switch has a matching EtherChannel. Without it, packets are lost.
    - If all the uplinks are full, the host needs less traffic or more bandwidth.
 
 4.3 Host CPU for network work (HostSystem).
@@ -101,7 +101,7 @@ Do this phase only when Am I alone? finds the cause in this host, or when Drops,
 
 4.4 Driver, firmware and slot (HostSystem).
    - Read the driver and the firmware of the adapter as a pair. Compare the pair with the compatibility guide and with the peers in the cluster. See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](../../object-types/esxi/configuration/esxi-configuration-review.md).
-   - Find the slot of the adapter. A slot with too little bandwidth, or on another NUMA node than the busy VMs, lowers the maximum throughput.
+   - Read the bandwidth and the NUMA node of the slot of the adapter. A slot with too little bandwidth, or on another NUMA node than the busy VMs, lowers the maximum throughput.
 
 Return to the parent flow: [`vsphere/object-types/esxi/esxi-slow`](../../object-types/esxi/esxi-slow.md), the ESXi host is slow flow. Continue there at What the affected VMs share, and the children, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.
 

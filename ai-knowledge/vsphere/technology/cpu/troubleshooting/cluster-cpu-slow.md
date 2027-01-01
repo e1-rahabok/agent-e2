@@ -64,7 +64,7 @@ Steps such as 2.1 and 2.2 are independent: do them together.
    - If it is clearly above its usual level, open the flow → [`vsphere/technology/storage/troubleshooting/cluster-storage-slow`](../../storage/troubleshooting/cluster-storage-slow.md) with this result, and relieve the busy host by phase 2.
 
 ### 2. Cause
-Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all the steps, also when one of them finds a cause. If no host is high and the total of the cluster is low, the cause can be monster VMs, a limit, affinity, Latency Sensitivity, a full NUMA node or the Side-Channel-Aware Scheduler. If you do one step at a time, do DRS before Monster VMs. Change the size of a VM only when DRS cannot fix the placement.
+Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all the steps, also when one of them finds a cause. If no host is high and the total of the cluster is low, the cause can be monster VMs, a limit, affinity, Latency Sensitivity, a full NUMA node or the Side-Channel-Aware Scheduler. If you do one step at a time, do DRS before Monster VMs. Recommend another size for a VM only when DRS cannot fix the placement.
 
 2.1 Hot hosts (ClusterComputeResource, HostSystem).
    - Read Cluster Inter-Host Imbalance: the count of high hosts divided by the count of low hosts. The metric file defines high and low. See [`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md).
@@ -83,14 +83,14 @@ Do this phase only when VM Ready and Co-stop shows that many VMs wait. Do all th
    - Read it two ways. Against the threads of the running hosts: full means that the cluster is short now.
    - Against the usable capacity: full is a capacity risk, such as a host failure. The VMs of today still use every running host, so report the risk and go on with the search for the cause.
    - If threads are free in total, the cause is a hot host, DRS or a VM that does not fit.
-   - Adding a host takes days. Until then, reduce oversized VMs, move VMs to another cluster, or raise the shares of the important VMs.
+   - Adding a host takes days. Until then, advise the VMware admin to reduce oversized VMs, to move VMs to another cluster, or to raise the shares of the important VMs.
 
 2.3 DRS (ClusterComputeResource).
    - Read the Cluster DRS Score and the lowest VM DRS Scores. A score below 80% points to a possible loss of performance. The cluster score is a weighted average that also covers memory and network, so a high score does not clear one waiting VM.
    - Read the recommendations that wait for a person, which can also stop DRS from making new ones, and the VMs with an automation level of their own.
    - Read the migration threshold level and the automation level. Level 1 moves VMs only for rules and maintenance. See [`vsphere/object-types/cluster/configuration/drs-migration-levels`](../../../object-types/cluster/configuration/drs-migration-levels.md).
-   - Look for the things that block migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device that is attached to a VM. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md), section DRS blockers.
-   - If many VMs wait and a busy host is beside idle hosts, the cause is that DRS does not move VMs. Apply the waiting recommendations, which works at once, then remove the rule or override that is not needed. A migration threshold of 4 or 5 gives more vMotions, for bursty loads.
+   - Read the things that block migrations: affinity and anti-affinity rules, VM-host rules, CPU compatibility between hosts, a host device that is attached to a VM. See [`vsphere/object-types/cluster/concepts/drs-overview`](../../../object-types/cluster/concepts/drs-overview.md), section DRS blockers.
+   - If many VMs wait and a busy host is beside idle hosts, the cause is that DRS does not move VMs. Advise the VMware admin to apply the waiting recommendations, which works at once, and then to remove the rule or override that is not needed. A migration threshold of 4 or 5 gives more vMotions, for bursty loads.
 
 2.4 Monster VMs (VirtualMachine, ClusterComputeResource).
    - Read the row Highest CPU Monster VM to Host Ratio in `catalog/thresholds-risk`. A monster VM is a VM above half the threads of its host divided by the threads per core (2 with Hyper-Threading). See [`vsphere/object-types/cluster/models/cluster-risk`](../../../object-types/cluster/models/cluster-risk.md), section Monster VM.

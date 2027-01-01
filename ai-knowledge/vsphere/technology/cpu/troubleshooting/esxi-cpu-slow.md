@@ -94,7 +94,7 @@ Do this phase only when Am I alone? finds that the cause of a wait is on this ho
 3.1 Thread and Core Utilization (HostSystem).
    - Read ESXi CPU Thread Utilization ([`vsphere/technology/cpu/metrics/host/utilization`](../metrics/host/utilization.md)) and ESXi CPU Core Utilization ([`vsphere/technology/cpu/metrics/host/core-utilization`](../metrics/host/core-utilization.md)), for the host and for each NUMA node. Use the table of step 3.2 of [`vsphere/technology/cpu/troubleshooting/vm-cpu-slow`](vm-cpu-slow.md). Busy is the row flow-host-cpu-busy.
    - Do not read the Usage in %: above 100% on a busy host with no waiting VM it is Turbo, not overload. See [`vsphere/technology/cpu/metrics/host/usage`](../metrics/host/usage.md).
-   - If the host is busy, utilization is high: few threads are free. → step 3.1.1. Move VMs to a host with free threads; a vMotion lasts only if DRS agrees. When every host is busy, add capacity or reduce oversized VMs. Read Hyper-Threading too, step 4.3.
+   - If the host is busy, utilization is high: few threads are free. → step 3.1.1. Advise the VMware admin to move VMs to a host with free threads; a vMotion lasts only if DRS agrees. When every host is busy, the advice is to add capacity or to reduce oversized VMs. Read Hyper-Threading too, step 4.3.
    - If the host is busier than its peers (placement), or if every host is busy (capacity), open the flow → [`vsphere/technology/cpu/troubleshooting/cluster-cpu-slow`](cluster-cpu-slow.md) for DRS, balance and capacity. Compare the host with the other hosts of its cluster in Cluster Inter-Host Imbalance. See [`vsphere/technology/cpu/metrics/cluster/inter-host-imbalance`](../metrics/cluster/inter-host-imbalance.md).
    - If the host is not busy and the VMs still wait, the host has free threads, and the cause is configuration. → step 3.1.2, → phase 4 and → phase 5.
    - If Core Utilization is above 80% and the host is not busy, every core runs a thread, so a second vCPU shares a core and runs slower. Thread Utilization below half does not mean that half of the speed is free.
@@ -103,7 +103,7 @@ Do this phase only when Am I alone? finds that the cause of a wait is on this ho
    - Do this step only when Thread and Core Utilization is high, or when a VM of the host has VM CPU Overlap that is not green: a burst of packets on a moderate host also raises it.
    - Read the Usage of the resource groups system, vim and iofilters. Compare it with the group user. See [`vsphere/architecture/overhead`](../../../architecture/overhead.md), section CPU metrics.
    - Network packets and storage IOPS raise the CPU use of the kernel. NSX Enhanced Data Path polls the NIC and takes whole cores.
-   - If the share of the hypervisor is high, move the VMs with the most packets or IOPS now, and size the host with the static values for its stack later.
+   - If the share of the hypervisor is high, advise the VMware admin to move the VMs with the most packets or IOPS now, and to size the host with the static values for its stack later.
 
 3.1.2 Imbalance and hot core (HostSystem).
    - Do this step only when Thread and Core Utilization is not high.
@@ -119,8 +119,8 @@ Do this phase only when Am I alone? finds that the cause of a low speed is on th
 4.1 ESXi power policy (HostSystem).
    - Read the power policy of the host. See [`vsphere/technology/cpu/configuration/host-power-management`](../configuration/host-power-management.md). The policy asks for a lower frequency, and the power controller of the processor sets it.
    - If Host speed is 100 or more on the busy processors, the policy is not the cause, whatever it says.
-   - If the speed is low and the policy is Low Power, or a Custom policy that lowers the frequency, set Balanced, and OS Controlled Mode in the BIOS. The policy changes with no restart, and it uses more power.
-   - Set High Performance only for a latency-sensitive workload.
+   - If the speed is low and the policy is Low Power, or a Custom policy that lowers the frequency, advise the VMware admin to set Balanced, and OS Controlled Mode in the BIOS. The policy changes with no restart, and it uses more power.
+   - Recommend High Performance only for a latency-sensitive workload.
    - CPU Latency counts the effect of the frequency. CPU Contention leaves it out.
 
 4.2 BIOS power profile and C-state settings (HostSystem).
@@ -130,7 +130,7 @@ Do this phase only when Am I alone? finds that the cause of a low speed is on th
    - If the profile lowers the frequency or puts cores to sleep, it is a cause, whatever the ESXi power policy says. A change needs maintenance mode and a restart. A failed power supply is a hardware repair.
 
 4.3 Hyper-Threading (HostSystem).
-   - If Hyper-Threading is off and the processor supports it, the host has half the threads: it is a cause of Ready. Turn it on in the BIOS and in `VMkernel.Boot.hyperthreading`, then restart the host. Ask the security team first if it was turned off for a side-channel risk.
+   - If Hyper-Threading is off and the processor supports it, the host has half the threads: it is a cause of Ready. Advise the VMware admin to turn it on in the BIOS and in `VMkernel.Boot.hyperthreading`, and then to restart the host. The admin asks the security team first if it was turned off for a side-channel risk.
    - If it is on, two busy threads of one core each run slower than one thread alone. ESXi counts a gain of 1.25 for the core. It does not count 2. See [`vsphere/technology/cpu/concepts/hyper-threading`](../concepts/hyper-threading.md). This explains CPU Latency and no Ready.
 
 4.4 Side-Channel-Aware Scheduler (HostSystem).

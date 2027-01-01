@@ -70,7 +70,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
 
 2.1.1 Cause of the queue (Guest OS).
    - Do this step only when CPU queue is high.
-   - If the queue is high and the vCPUs are idle, do not add vCPUs.
+   - If the queue is high and the vCPUs are idle, do not recommend more vCPUs.
    - Open the Guest OS CPU flow → [`guest-os/cpu/guest-os-cpu-queue-high`](../../cpu/guest-os-cpu-queue-high.md). It reads the time of each vCPU, the kernel and driver work, and the context switch rate.
    - If every vCPU is busy, that flow also opens the VM flow.
 
@@ -80,7 +80,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If the balloon takes guest memory, that flow also opens the VM flow.
 
 2.3 Disk (Guest OS).
-   - If step 2.2 found paging, the disk queue can be the result of the memory shortage. Solve the memory first.
+   - If step 2.2 found paging, the disk queue can be the result of the memory shortage. Report the memory shortage as the cause, and the disk queue as its possible result.
    - Read the current and the average disk queue length, and Avg. Disk sec/Transfer. See [`guest-os/storage/disk-queue`](../../storage/disk-queue.md).
    - If Avg. Disk sec/Transfer is high and the virtual disk latency of the VM is low, the IO waits inside Windows, between the partition manager and the virtual disk. An example is an IO that waits for a free slot of the PVSCSI adapter. This wait is before the IO reaches the virtual disk of the VM.
    - A normal Avg. Disk sec/Transfer does not prove that the application gets fast IO. Step 2.5 checks the layers above the counter.
@@ -97,14 +97,14 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - A file filter driver sees each file request before the file system does. Antivirus, backup and encryption products install one. The delay of a file filter driver is above the point where Windows collects the disk counters, so the counters of step 2.3 do not show it. See [`guest-os/storage/windows-storage-io-path`](../../storage/windows-storage-io-path.md).
    - Read the IO time that the application reports in the slow period.
    - For SQL Server, read `sys.dm_io_virtual_file_stats` two times: at the start and at the end of the slow period.
-   - For each file, subtract the first reading from the second. Divide the difference of `io_stall` by the difference of `num_of_reads` plus `num_of_writes`. The result is the average time of one IO, in milliseconds. If the slow period is over and there are no two readings, take them in the next slow period.
+   - For each file, subtract the first reading from the second. Divide the difference of `io_stall` by the difference of `num_of_reads` plus `num_of_writes`. The result is the average time of one IO, in milliseconds. If the slow period is over and there are no two readings, advise the Windows admin to take them in the next slow period.
    - Compare the IO time of the application with Avg. Disk sec/Transfer, for the same volume and between the same two times. The counter is in seconds.
    - If the application reports slow IO and Avg. Disk sec/Transfer is normal, a file filter driver is the likely cause.
    - If the application reports slow IO and Avg. Disk sec/Transfer is high too, use the result of step 2.3.
    - If the application does not report its IO time, this comparison is not possible. List the file filter drivers, and test them as below.
    - To list the file filter drivers and their volumes, run `fltmc instances` in a command prompt with administrator rights. Search the altitude of each driver in the Microsoft list of allocated filter altitudes. It names the vendor and the type of product.
    - Ask the owner of the product if the data files of the application are excluded from the scan, as the vendor of the application recommends.
-   - To prove the cause, measure the slow transaction of step 1.1 on a test copy of the VM, with and without the driver. Do not turn the antivirus off in production.
+   - To prove the cause, advise the Windows admin to measure the slow transaction of step 1.1 on a test copy of the VM, with and without the driver. Do not recommend that the antivirus is turned off in production.
 
 2.6 Large cache flush (Guest OS).
    - Do this step only for a file server that receives writes from remote clients.
@@ -112,13 +112,13 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If they do, a flush of the file cache is a possible cause. It is not proof.
    - Read the version of Windows. The limit and its setting differ before and after Windows Server 2016. See [`guest-os/memory/windows-memory`](../../memory/windows-memory.md), section Large cache flush on a file server.
    - Microsoft names no disk counter and no counter value as the sign of this flush.
-   - To test the cause on Windows Server 2016 or later, raise the limit in steps, as Microsoft advises, and measure the same remote write after each step. Each step needs a restart of Windows, so agree the time with the owner of the file server. If the slowdowns stop, the flush was the cause.
+   - To test the cause on Windows Server 2016 or later, advise the Windows admin to raise the limit in steps, as Microsoft advises, and to measure the same remote write after each step. Each step needs a restart of Windows, so the admin must agree the time with the owner of the file server. If the slowdowns stop, the flush was the cause.
    - Before Windows Server 2016, this limit for remote writes does not exist, so this test is not possible.
    - If the VM disk latency is high in the slow period, also check the storage below Windows.
 
 2.7 Logs and known issues (Guest OS).
-   - Read the System and Application event logs in the slow period. Look for entries about CPU, drivers and services that started or stopped. A hit is unlikely.
-   - Search the Microsoft knowledge base for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base.
+   - Read the System and Application event logs in the slow period. Search for entries about CPU, drivers and services that started or stopped. A hit is unlikely.
+   - Search the Microsoft knowledge base for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base. If no search result is given, name the search terms, so that the Windows admin can search. Do not name an issue from memory.
 
 ### 3. Verdict
 Do this phase in every case. It needs the results of every step of phase 2. If step 1.1.1 opened the VM folder flow, add its result to the verdict.

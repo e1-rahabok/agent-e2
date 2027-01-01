@@ -70,7 +70,7 @@ Do this phase only when Paging and Linux memory pressure is clearly above the us
    - Read VM Memory Swapped and its swap-in rate, and VM Memory Ballooned, in the slow period. The balloon driver takes Free pages first, then Cache, then Modified, then In Use ([`vsphere/technology/memory/concepts/ballooning`](../../vsphere/technology/memory/concepts/ballooning.md), section Mechanism). VM Memory Latency excludes the balloon, so a low Latency does not clear the VM.
    - If pages are swapped in, the host took them below the guest and the VM waits → [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md).
    - If the VM is ballooned, compare Page Reads/sec (Windows), the memory pressure (Linux) and the page-in of step 1.1 with the time before the balloon grew. If one of them rose when or after the balloon grew, the balloon hurts the guest → [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md), phase 2, which asks "Am I alone?"; phase 3 finds why ESXi ballooned the VM.
-   - If none of them rose, the balloon costs nothing now. Do not act on it. A higher Windows read wait alone, or a higher Linux pressure with flat `pswpin`, `pgmajfault` and refault counters while the guest disk got slower, points to storage, not to the balloon.
+   - If none of them rose, the balloon costs nothing now. Do not recommend an action for it. A higher Windows read wait alone, or a higher Linux pressure with flat `pswpin`, `pgmajfault` and refault counters while the guest disk got slower, points to storage, not to the balloon.
    - If [`vsphere/technology/memory/vm-memory-slow`](../../vsphere/technology/memory/vm-memory-slow.md), step 1.2, opened this flow and the balloon hurts the guest, continue at phase 2 of that flow and do not repeat its phase 1. In every other case that it opened this flow, return to that step with the result that the balloon is clear, and do not open this flow again.
    - If the balloon does not explain the paging → phase 4.
 
@@ -84,9 +84,9 @@ Do this phase only when Memory taken by the VM does not explain the paging. Step
    - Linux with `avg10` of the memory pressure above 0, no swap and enough MemAvailable: the shortage is not the size of the memory. Huge page compaction is one cause: [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md) checks it in the step after its memory step. If Linux slow opened this flow, continue there and do not start it again.
 
 4.2 Application (Guest OS).
-   - Read the memory of each process over time. A leak is one process that grows steadily, also at constant load, while the balloon does not grow: the pages of the balloon driver count as In Use too. Action: restart the process, which helps until it grows again, and ask the application owner for the fix.
+   - Read the memory of each process over time. A leak is one process that grows steadily, also at constant load, while the balloon does not grow: the pages of the balloon driver count as In Use too. Advise the application owner to restart the process, which helps until it grows again, and to fix the leak.
    - An application that reserves a contiguous block up front (a Java heap, a database) counts all of it as used ([`vsphere/technology/memory/concepts/guest-os-vs-vm-memory`](../../vsphere/technology/memory/concepts/guest-os-vs-vm-memory.md), the example VM more accurate; database: [`guest-os/memory/sql-server-memory`](sql-server-memory.md)).
-   - Without a finding, size the guest ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)). While memory hot-add is enabled on a VM, its virtual NUMA layout is off. On a host under pressure, the host reclaims more from a larger VM.
+   - Without a finding, advise the VMware admin to size the guest ([`guest-os/system/guest-os-sizing`](../system/guest-os-sizing.md)). While memory hot-add is enabled on a VM, its virtual NUMA layout is off. On a host under pressure, the host reclaims more from a larger VM.
 
 ## Metadata
 ```yaml

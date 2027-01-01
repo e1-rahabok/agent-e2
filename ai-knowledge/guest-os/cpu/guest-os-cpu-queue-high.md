@@ -50,7 +50,7 @@ Do not reopen the flow that opened this one; return to it with the result.
    - A vCPU that ESXi has stopped looks busy to the guest ([`vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu`](../../vsphere/technology/cpu/concepts/guest-os-vs-vm-cpu.md), section Frozen time).
    - If every vCPU is busy, → phase 3, Wait below the guest (after phase 2 when it ran).
    - If only some vCPUs are busy, → phase 3, both steps (after phase 2 when it ran): the second reads the wait of those vCPUs. More vCPUs do not help: the work is not parallel.
-   - If no vCPU is busy and the queue is high, threads arrive in bursts. Report the thread design of the application. Do not add vCPUs.
+   - If no vCPU is busy and the queue is high, threads arrive in bursts. Report the thread design of the application. Do not recommend more vCPUs.
 
 ### 2. Am I alone?
 Do this phase only when Queue per vCPU is above the green limit and this flow started on its own. Windows slow and Linux slow have asked: use their result.
@@ -66,7 +66,7 @@ Do this phase only when Per vCPU time shows that one, some or every vCPU is busy
 
 3.1 In-guest cause (Guest OS).
    - Do this step only when some vCPUs are busy and others idle.
-   - Look for what fits a queue on some vCPUs: a process with processor affinity, interrupts that all go to one vCPU, a driver, or a spin lock. A thread that waits for a blocking lock leaves the queue: it gives slow work with a low queue.
+   - Read each of these, because each one gives a queue on some vCPUs: a process with processor affinity, interrupts that all go to one vCPU, a driver, or a spin lock. A thread that waits for a blocking lock leaves the queue: it gives slow work with a low queue.
    - Read the context switch rate against the bands of [`guest-os/cpu/metrics/context-switch`](metrics/context-switch.md). Privileged, DPC and Interrupt Time on Windows, or system time and interrupts on Linux, show kernel or driver work ([`guest-os/cpu/windows-cpu-scheduling`](windows-cpu-scheduling.md)). On Windows, a deferred procedure call (DPC) of a driver blocks every thread of its processor while it runs. Compare % DPC Time and % Interrupt Time of each vCPU with the Microsoft limits in [`guest-os/cpu/metrics/processor-time`](metrics/processor-time.md), section Driver work. Low kernel and interrupt time on the full vCPU puts the cause in the application.
    - For Linux interrupts, do step 2.6 of [`guest-os/system/troubleshooting/linux-os-slow`](../system/troubleshooting/linux-os-slow.md).
    - Spreading interrupts or removing an affinity works at once. A manual setting is lost at a restart.

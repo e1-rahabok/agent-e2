@@ -60,7 +60,7 @@ Do this phase only when Where the wait sits (step 1.1) shows VMs that wait or pa
    - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
    - Read VM Memory Latency plus NVMe wait, ballooned memory with the guest page-in, and compressed and swapped memory on the VMs of the other pools, same period: pools on the same hosts, then on other hosts of the cluster.
    - A group, most pools, or an outlier: only on the same hosts, ESXi Memory State Soft or worse: → [`vsphere/technology/memory/esxi-memory-slow`](esxi-memory-slow.md). On other hosts too: → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
-   - Other pools wait and the state is High or Clear: look for a limit on a parent that the pools share, then NVMe wait: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
+   - Other pools wait and the state is High or Clear: read the memory Limit of each parent that the pools share, then NVMe wait: [`vsphere/technology/memory/decision-tree/is-memory-tiering-slowing-host`](decision-tree/is-memory-tiering-slowing-host.md).
    - Own cause: → phase 3, in any host state.
 
 ### 3. Cause
@@ -69,29 +69,29 @@ Do this phase only when Am I alone? finds that the cause is in this pool. Do all
 3.1 Memory limit on the pool or a parent (ResourcePool).
    - Read the memory Limit of the pool and of every parent pool up to the cluster, and the total Consumed of the pool.
    - The limit is the cause when the pool total is flat at or near it, the VMs have reclaimed memory and the hosts are High or Clear. A limit far above the Consumed of the pool does nothing. The limit is for the whole cluster and divided between the hosts, so VMs on one host can be held while the total is a little under it. See [`vsphere/technology/memory/concepts/memory-limit`](concepts/memory-limit.md).
-   - Action: raise the limit, which works on a running pool. Read the free memory of the hosts first: the pool then takes more. The wait ends as the guests touch their pages. When a contract sets the limit, reduce the VM sizes, which needs a power-off.
+   - Read the free memory of the hosts: with a higher limit, the pool takes more. Advise the VMware admin to raise the limit, which works on a running pool. The wait ends as the guests touch their pages. When a contract sets the limit, the advice is to reduce the VM sizes, which needs a power-off.
 
 3.2 Shares against sibling pools (ResourcePool).
    - Shares act only when memory is short. With free memory in the hosts and no limit on a parent, they have no effect. A parent pool at its limit divides by shares while the hosts have free memory. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md), section Shares.
    - Compare the memory shares of the pool with its sibling pools, beside the reclaimed memory of their VMs.
    - Read the active memory of the VMs: ESXi charges idle memory more than active memory, so a pool of idle VMs loses pages first.
-   - Action: change the shares, which works at once and takes memory from the siblings.
+   - If this step finds the cause, advise the VMware admin to change the shares, which works at once and takes memory from the siblings.
 
 3.3 Pools and VMs at one level (ResourcePool).
    - Do this step only when shares act. A VM beside a pool competes with the whole pool as one child.
-   - Look for VMs at the same level as the pool. Each level must hold only pools or only VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Siblings and Scalable Shares.
-   - Action: move the VM into a pool of its own level, which works on a running VM.
+   - Read which VMs stand at the same level as the pool. Each level must hold only pools or only VMs. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Siblings and Scalable Shares.
+   - If this step finds the cause, advise the VMware admin to move the VM into a pool of its own level, which works on a running VM.
 
 3.4 Crowded pool (ResourcePool).
    - Do this step only when shares act. If Scalable Shares is on, this step is not the cause.
    - Divide the pool shares by the configured memory of its powered-on VMs, and compare with the sibling pools.
-   - Action: turn on Scalable Shares, or raise the shares of the pool.
+   - If this step finds the cause, advise the VMware admin to turn on Scalable Shares, or to raise the shares of the pool.
 
 3.5 Reservations of siblings and parents (ResourcePool).
    - Do this step only when the hosts are Soft or worse.
    - Read the memory reservations of the sibling pools, the parent pools and the VMs.
    - A VM reservation holds memory harder than a pool reservation. A VM keeps the memory that it touched once, even when the VM is idle. A pool reservation goes to the VMs of the pool that use their memory. See [`vsphere/object-types/resource-pool/resource-pool-design`](../../object-types/resource-pool/resource-pool-design.md), section Reservation and overcommit on the host and the cluster.
-   - Large reservations of siblings move the shortage to this pool. Action: lower a sibling reservation that exceeds the active memory of its VMs, or give this pool a reservation.
+   - Large reservations of siblings move the shortage to this pool. Advise the VMware admin to lower a sibling reservation that exceeds the active memory of its VMs, or to give this pool a reservation.
    - Open the cluster flow to read the capacity and the balance → [`vsphere/technology/memory/cluster-memory-slow`](cluster-memory-slow.md).
 
 Return to the parent flow: [`vsphere/object-types/resource-pool/resource-pool-slow`](../../object-types/resource-pool/resource-pool-slow.md), the Resource pool slow flow. Continue there at What the slow VMs share, and the neighbours, the step after its parallel checks. If another Level 3 flow opened this flow, return to that flow instead.

@@ -44,7 +44,7 @@ Do not reopen the flow that opened this one; return to it with the result.
 
 1.1 Latency (VirtualMachine).
    - Read VM Disk Latency of each virtual disk. Do not read only the total of the VM: it hides the one slow disk. The limit is the row `VirtualMachine/Disk Latency`. See [`vsphere/technology/storage/metrics/virtual-motherboard/disk-latency`](../metrics/virtual-motherboard/disk-latency.md).
-   - Read the read latency and the write latency separately. Often only one of them is high. Then examine only that side.
+   - Read the read latency and the write latency separately. Often only one of them is high. Then read only that side in the next steps.
    - Read the disk latency in the Guest OS. It includes the wait in the queue of the Guest OS, which VM Disk Latency does not include. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
    - If the latency of every disk is below the first level of its row, and the disk latency in the Guest OS is low too, storage is not the cause. Return to the flow → [`vsphere/object-types/vm/vm-slow`](../../../object-types/vm/vm-slow.md).
    - If the latency of a disk is above that level, → phase 2.
@@ -77,15 +77,15 @@ Do this phase only when Am I alone? finds that the cause is this VM's own, or wh
 3.3 IOPS limit (VirtualMachine).
    - Read the IOPS limit of each virtual disk. A person or a storage policy can set this limit. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../metrics/virtual-motherboard/iops.md), section IOPS limit.
    - If there is a limit and the IOPS stays flat at the limit, the limit is the cause.
-   - If the IOPS stays flat at a round number, look for a limit.
+   - If the IOPS stays flat at a round number, a limit is a possible cause. Read the IOPS limit of the disk and of its storage policy.
 
 3.4 Snapshots (VirtualMachine).
-   - Find out if the VM has a snapshot. See [`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md).
-   - If only this VM has high latency and it has a snapshot, suspect the snapshot first.
+   - Read the snapshots of the VM. See [`vsphere/technology/storage/concepts/snapshot-impact`](../concepts/snapshot-impact.md).
+   - If only this VM has high latency and it has a snapshot, the snapshot is the first possible cause.
 
 3.5 Virtual adapter and its queue (VirtualMachine).
    - Read the type of the virtual SCSI adapter, and count the busy disks behind each adapter.
-   - If the disk latency in the Guest OS is high and the latency of the virtual disk is low, the queue of the adapter is the cause. Use Paravirtual SCSI, and spread the busy disks over several adapters. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
+   - If the disk latency in the Guest OS is high and the latency of the virtual disk is low, the queue of the adapter is the cause. Advise the VMware admin to use Paravirtual SCSI, and to spread the busy disks over several adapters. See [`vsphere/object-types/vm/configuration/vmware-tools-and-paravirtual-devices`](../../../object-types/vm/configuration/vmware-tools-and-paravirtual-devices.md).
    - See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../concepts/esxi-storage-io-path.md), section Queues on the path.
 
 3.6 Backing device ratio (Datastore).

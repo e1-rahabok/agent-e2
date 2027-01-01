@@ -93,14 +93,14 @@ Do this phase in every case.
 2.7 vmnic throughput (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
    - Usage is receive plus transmit, so it can be above the link speed on a full duplex link.
-   - If a vmnic has transmit drops and its throughput is near the link speed, the uplink is full. Add uplinks or move traffic, and check the teaming policy (step 4.3).
+   - If a vmnic has transmit drops and its throughput is near the link speed, the uplink is full. Advise the VMware admin to add uplinks or move traffic. Read the teaming policy too (step 4.3).
    - With every teaming algorithm except IP hash, a vNIC never gets more than the speed of one uplink. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
 
 2.8 Technology flows (DistributedVirtualPortgroup).
    - If one vNIC has receive drops and its ring is full, open the flow → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md).
    - If only one host is slow, the host or its uplinks are the cause. Open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
-   - Before you open the flow of one VM, find what the slow VMs share.
-   - If one VM is much higher than the others in step 2.5, open the flow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md). Set shares or a limit for it by policy.
+   - Before you open the flow of one VM, read the host and the resource pool of each slow VM. If most of them have the same one, open the flow of that object first.
+   - If one VM is much higher than the others in step 2.5, open the flow → [`vsphere/object-types/vm/vm-slow`](../vm/vm-slow.md). Advise the VMware admin to set shares or a limit for it by policy.
 
 ### 3. Scope
 Do this phase in every case. Read the results of section 2 first.
@@ -110,23 +110,23 @@ Do this phase in every case. Read the results of section 2 first.
    - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
    - Read the same drops on the other port groups of the same distributed switch, over the same period, in Distributed Switch Packets Dropped (switch, port and LAG).
    - A group, most port groups, or an outlier: → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md), the Distributed switch is slow flow.
-   - Own cause: look for it in this port group. The steps below still run in every case: this step chooses only the hand-off.
+   - Own cause: the Configuration steps read the settings of this port group. The steps below still run in every case: this step chooses only the hand-off.
 
 ### 4. Configuration
 Do this phase in every case.
 
 4.1 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group. A distributed switch has these settings for both directions.
-   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the average bandwidth. If they are equal, traffic shaping is the probable cause. Raise the value, or remove the shaping.
+   - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the average bandwidth. If they are equal, traffic shaping is the probable cause. Advise the VMware admin to raise the value, or to remove the shaping.
 
 4.2 Network I/O Control version 3 (VirtualMachine).
    - Read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - Compare the limit of the vNIC with the average bandwidth of the traffic shaping. The lower one applies.
-   - If the throughput stays flat at a round number, the uplinks are idle and the limit of the vNIC is that number, raise the limit.
+   - If the throughput stays flat at a round number, the uplinks are idle and the limit of the vNIC is that number, advise the VMware admin to raise the limit.
    - Read the Network Offloads compatibility setting. If it is on, Network I/O Control is off.
 
 4.3 Teaming policy (DistributedVirtualPortgroup).
-   - Read the teaming policy of the port group. Find out if the uplinks are balanced. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - Read the teaming policy of the port group. Compare the throughput of the uplinks of each host. If one uplink is full and the others are idle, the teaming policy is a possible cause. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
 
 4.4 MTU (DistributedVirtualPortgroup, HostSystem).
    - Read the MTU and the jumbo frame settings from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
@@ -134,7 +134,7 @@ Do this phase in every case.
 4.5 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and firmware of the vmnics on the hosts. Compare them with the compatibility guide.
    - Ask the network team for the drop counters of the top-of-rack switch.
-   - If no vSphere counter shows drops and the VMs are still slow, suspect a drop in the physical switch, or a path with a smaller MTU. Ask the network team.
+   - If no vSphere counter shows drops and the VMs are still slow, a drop in the physical switch, or a path with a smaller MTU, is a possible cause. Ask the network team for the drop counters and the MTU of the path.
 
 ### 5. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -154,6 +154,7 @@ Do this phase in every case. The known come first, then the closing steps.
 
 5.4 Known bug (DistributedVirtualPortgroup).
    - Search the Broadcom knowledge base for known bugs of the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
+   - If no search result is given, name the search terms, so that the VMware admin can search. Do not name a bug from memory.
    - If no step found a cause, say that the cause is outside the port group: the physical network.
 
 ## Metadata
