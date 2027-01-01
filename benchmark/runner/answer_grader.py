@@ -6,7 +6,8 @@
 
 The set is one YAML file per question in benchmark/answer-set/ (fields: id, kind, question, key_points, likely_wrong, knowledge,
 and as needed facts, role, page, history, attachments, min_score, clarify_reply). Each question is answered by the service
-(harness/answer_service.py, its shipped service_config.yaml). Claude Haiku 5.5 at low effort grades each answer 0 to 3 by the rubric in
+(harness/answer_service.py, its shipped service_config.yaml). What is graded and reported is what the person reads: the opening
+that code writes (`lead`), then the text (R-E2-106). Claude Haiku 5.5 at low effort grades each answer 0 to 3 by the rubric in
 benchmark/free-text-rubric.md. A grade is reused when the answer, the question with its key points, the rubric and the grader
 model are the same; an answer is reused when the question, the run number, every file of ai-knowledge/ and harness/ and the answer settings are the
 same. The report is benchmark/results/answer-set-<date>/report.md, or answer-set-<date>-<label>/ with --label; the exit code is 1 when a limit is missed.
@@ -256,8 +257,8 @@ def grade(client, q, answer, rubric_text, cache=None, model=GRADER_MODEL, exchan
 
 def answer_question(service, q, run, cache=None, service_hash=''):
     """One answer of the service. A clarifying question is answered by the scripted reply (the question's `clarify_reply`, else
-    CLARIFY_REPLY), and the final answer counts. Returns {'content', 'exchange', 'model', 'commit', 'elapsed_s', 'tokens', 'reused'}."""
-    key = answer_reuse.digest('answer-1', fingerprint(q), run, service_hash)
+    CLARIFY_REPLY), and the final answer counts. Returns {'content', 'lead', 'exchange', 'model', 'commit', 'elapsed_s', 'tokens', 'reused'}."""
+    key = answer_reuse.digest('answer-2', fingerprint(q), run, service_hash)
     if cache is not None and key in cache:
         return {**cache[key], 'reused': True}
     body = request_body(q)
@@ -270,11 +271,17 @@ def answer_question(service, q, run, cache=None, service_hash=''):
         exchange = list(out.get('questions') or []) + [reply]
         out = service.answer({**body, 'turns': [q['question'], '\n'.join(out.get('questions') or []), reply]})
         tokens, elapsed = tokens + usage(out), elapsed + out.get('elapsed_s', 0)
-    res = {'content': out.get('content', ''), 'exchange': exchange, 'model': out.get('model', ''),
+    res = {'content': out.get('content', ''), 'lead': out.get('lead') or '', 'exchange': exchange, 'model': out.get('model', ''),
            'commit': out.get('knowledge_commit') or '', 'elapsed_s': elapsed, 'tokens': tokens}
     if cache is not None:
         cache[key] = res
     return {**res, 'reused': False}
+
+
+def as_read(a):
+    """The answer as the person reads it: the opening written by code, then the text below it (R-E2-106). The model is told not
+    to repeat the opening, so the text alone lacks its figures. With no opening: the text, unchanged."""
+    return f'{a["lead"]}\n\n{a["content"]}' if a['lead'] else a['content']
 
 
 # ---------------------------------------------------------------- limits and report
@@ -348,11 +355,12 @@ def run(service, client, questions, rubric_text, out_dir, runs=RUNS, cache_dir=N
                 raise RuntimeError('the spending limit is reached: stop and tell the author')
             a = answer_question(service, q, n, caches['answers'], service_hash)
             json.dump(caches['answers'], open(os.path.join(cache_dir, 'answers.json'), 'w'))   # before grading: a failed grading keeps the paid answer
-            g = grade(client, q, a['content'], rubric_text, caches['grades'], exchange=a['exchange'])
+            read = as_read(a)
+            g = grade(client, q, read, rubric_text, caches['grades'], exchange=a['exchange'])
             reused_a += a['reused']
             reused_g += g['reused']
             tokens += a['tokens'] if not a['reused'] else 0
-            rows.append({'id': q['id'], 'run': n, 'answer': a['content'], 'model': a['model'], 'commit': a['commit'],
+            rows.append({'id': q['id'], 'run': n, 'answer': read, 'model': a['model'], 'commit': a['commit'],
                          'elapsed_s': a['elapsed_s'], 'tokens': a['tokens'], **{k: g[k] for k in
                          ('score', 'misconception', 'unsure', 'missed', 'reason')}})
             for name in caches:     # saved at every answer: a stopped run resumes where it ended

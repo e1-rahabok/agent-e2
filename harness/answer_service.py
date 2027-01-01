@@ -427,8 +427,17 @@ def cited_files(text, docs):
 
 
 ABOUT_QUESTION = 'About this question:'
-LINK_RULE = ('- The question holds a link. Agent E2 cannot open pages: say so in one sentence, then answer from the knowledge base.')
+LINK_RULE = ('- The question holds a link. Agent E2 cannot open pages. Say first, in one sentence, that you could not open the page, so you '
+             'have not read it and cannot say what it says. Then answer the question from Agent E2\'s own knowledge base, which does not '
+             'hold that page.')
 NOT_SUPPLIED = ('- The page did not supply: {missing}. Say in one sentence what the page did not supply, and give no value for it.')
+PARTS_AT_WORST = 'asked_about_kpi.parts_at_worst'
+# R-E2-018: SCREEN_RULES orders the model to open with the part that pulled the score down. Without the parts it made a cause up.
+PARTS_RULE = ('- The page does not show which part pulled the score down. When the question asks why the score moved, this rule replaces the '
+              'rule to open with the cause: the first sentence says that the page does not show which part pulled the score down. Never write '
+              'that the move was caused by contention or by any part, host, VM or event, and never offer one as the likely cause. A '
+              'performance score shows that VMs waited for a resource; it does not show which one. Then name the sub-metrics of the score to '
+              'check. For a performance score, name both VM CPU Ready and VM CPU Co-stop, by these names, whatever else you name.')
 LINK = re.compile(r'https?://', re.I)
 # The facts a feature needs (the table in the docstring). Only a row marked "yes" there is listed in `missing_facts`.
 NO_DATA = 'No data'
@@ -445,7 +454,7 @@ def missing_facts(facts):
         out.append('parts_hourly')
     asked = facts.get('asked_about_kpi')
     if isinstance(asked, dict) and 'parts_at_worst' not in asked:
-        out.append('asked_about_kpi.parts_at_worst')
+        out.append(PARTS_AT_WORST)
     if str(facts.get('pillar') or '').lower() == 'capacity' and not facts.get('check') and not kpis:
         out.append('check')
 
@@ -482,6 +491,8 @@ def question_text(body, lead='', attachments=(), missing=()):
             q += '\n\n' + OPENING.format(lead=lead)
         if missing:
             q += '\n\n' + NOT_SUPPLIED.format(missing=', '.join(missing))
+            if PARTS_AT_WORST in missing:
+                q += '\n' + PARTS_RULE
         q += '\n\n' + FACTS_HEADING + '\n' + json.dumps(facts, indent=1, ensure_ascii=False, default=str)
     return q
 
