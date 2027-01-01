@@ -57,21 +57,24 @@ flowchart TD
 ```
 
 ## Checks
-Steps of one section, such as 3.1 and 3.2, are independent: do them together. Step 2.1 reads a metric. Steps 3.1 to 3.4 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`.
+Steps of one section, such as 3.1 and 3.2, are independent: do them together. Step 2.1 reads a metric. Steps 3.1 to 3.4 each open the flow of one technology. That flow compares the metrics of the technology with the `kpi` rows of `catalog/thresholds-performance`. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Alerts
 
 1.1 Active alerts (HostSystem).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the host, its datastores and its network. Include the hardware alarms.
-   - Read the hardware health of the memory. A storm of corrected errors in the slow period makes a DIMM the cause: advise the VMware admin to replace it, with the host in maintenance mode and powered off. See [`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md).
-   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - Read the hardware health of the memory. If it shows a storm of corrected errors in the slow period, a DIMM is the cause. Advise the VMware admin to replace it, with the host in maintenance mode and powered off. See [`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md).
+   - See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If there is an alert, report its text and its time as a symptom. Its text can name the cause.
+   - If there is no alert, continue. No alert does not clear the host.
 
 ### 2. Performance (%)
 Do this phase in every case.
 
 2.1 ESXi Performance (%) (HostSystem).
    - Read ESXi Performance (%), the score of the host, and its colour band. See [`vsphere/object-types/esxi/esxi-performance`](esxi-performance.md).
-   - If many VMs wait and only one sub-metric is red, contention of that resource is the probable cause. Give the flow of that technology the most attention.
+   - If many VMs wait and only one sub-metric is red, contention of that resource is the probable cause.
+   - Read the band of each of its counters, and note each counter that is not green. Report the result of that technology first. Do steps 3.1 to 3.4 in every case, also when all the bands are green.
 
 ### 3. Metrics
 Do this phase in every case.
@@ -106,6 +109,7 @@ Do this phase in every case.
 5.1 The host against its peers in the cluster (HostSystem).
    - Compare the BIOS version, the drivers, the firmware, the DIMM population and the BIOS memory settings of the host with the other hosts of the cluster. If the DIMMs are not balanced across the channels and the sockets, advise the VMware admin to balance them ([`vsphere/technology/memory/configuration/memory-hardware`](../../technology/memory/configuration/memory-hardware.md), [`vsphere/object-types/esxi/configuration/bios-settings`](configuration/bios-settings.md)). See [`vsphere/object-types/esxi/configuration/esxi-configuration-review`](configuration/esxi-configuration-review.md).
    - If the host is slower than its peers and its power policy, BIOS profile, drivers or firmware are different, advise the VMware admin to make the host identical to its peers.
+   - If the host is the same as its peers in all of these, a difference between the hosts is not the cause.
 
 ### 6. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -114,18 +118,19 @@ Do this phase in every case. The known come first, then the closing steps.
    - Search the events and tasks of the host for a change into or out of maintenance mode, and for a lost path or a lost datastore connection.
    - Search for a hardware sensor event, and for a change of a driver or the firmware.
    - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If one is at the start of the slow period, it is a possible cause. Report it with its time and its documented remediation.
 
 6.2 Catch-all events and tasks (HostSystem).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after an ESXi update, a host reconfiguration, a hardware replacement.
-   - Ask an expert to read the impact of each change.
-   - The chance of a hit is low, because slowness rarely leaves an event.
+   - If there is a change, report it and its time, for the VMware admin to interpret. Do not recommend a remediation for it.
+   - If there is none, report that no change was found.
 
 6.3 Log (HostSystem).
    - Search the vmkernel log, the hostd log and the vobd log of the host for errors and warnings in the slow period.
-   - Search the vmkernel log for memory error lines and `ApeiPageRetire`, which points to a failing DIMM.
+   - Search the vmkernel log for memory error lines and `ApeiPageRetire`. If there is one, a failing DIMM is a possible cause. Read the hardware health of step 1.1, and advise the VMware admin to test the DIMM.
    - Search the vmkernel log for "TSC disabled as reference timer", from the last start of the host and not only in the slow period. The TSC is the time stamp counter of the CPU.
    - If the vmkernel log has this line, it is a possible cause and no proof. Reads of the TSC in the VMs of this host can be slower, and an application that reads the time very often can become slow. Compare the ESXi release and the hardware with Broadcom KB 321363.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - If there is an entry, report it and its time. If there is none, the log does not rule out a cause.
 
 6.4 Known bug (HostSystem).
    - Search the Broadcom knowledge base for known bugs of the ESXi build, the drivers and the firmware. Add the words of the complaint.

@@ -54,47 +54,53 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
+Steps such as 2.1 and 2.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Alerts
 
 1.1 Active alerts (DistributedVirtualPortgroup).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the port group, its switch, its hosts and its VMs.
-   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If there is an alert, report its text and its time as a symptom. Its text can name the cause.
+   - If there is no alert, continue. No alert does not clear the port group.
 
 ### 2. Metrics
 Do this phase in every case.
 
 2.1 Transmit drops per port (DistributedVirtualPortgroup).
    - Read the transmit drops of each distributed port in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope. See [`vsphere/technology/network/metrics/distributed-switch/packets-dropped`](../../technology/network/metrics/distributed-switch/packets-dropped.md).
-   - These counters are at statistics level 3 and are read through the API. At the default level there is no history.
-   - Read the drops for each port and for each vNIC.
-   - Each component counts its own drops. See [`vsphere/technology/network/concepts/packet-drop-accounting`](../../technology/network/concepts/packet-drop-accounting.md).
+   - These counters are at statistics level 3 and are read through the API. If there is no history for the slow period, this is no finding. Advise the VMware admin to raise the level and to read them in the next slow period.
+   - If a port has drops, it is a possible cause: do step 3.1. If no port has drops, transmit drops are not the cause.
+   - Read the drops of each vNIC too, because each component counts its own drops. See [`vsphere/technology/network/concepts/packet-drop-accounting`](../../technology/network/concepts/packet-drop-accounting.md).
 
 2.2 Receive drops per port (DistributedVirtualPortgroup).
    - Read the receive drops of each distributed port in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope.
-   - If one vNIC has receive drops and its ring is full, the cause and the fix are in the Guest OS. Step 2.8 opens the flow for this case.
+   - If one vNIC has receive drops and its ring is full, the cause and the fix are in the Guest OS. Use step 2.8.
+   - If many ports have receive drops, they share a cause: do step 3.1.
 
 2.3 Drops per link aggregation group (DistributedVirtualPortgroup).
    - Read the transmit and receive drops of each link aggregation group in Distributed Switch Packets Dropped (switch, port and LAG). Calculate them as a share of the packets of the same scope.
+   - If a group has drops, its uplinks are a possible cause. Use the result of steps 2.6 and 2.7. If the port group uses no link aggregation group, this step does not apply.
 
 2.4 Packet rate (DistributedVirtualPortgroup).
    - Read the packet rate of the port group in Distributed Switch Packets (switch, port and LAG). See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
    - Compare the packet rate in the slow period with the same hours of the days before.
+   - If the rate is clearly higher, the load is a possible cause: read the top VMs in step 2.5. If it is the same, a higher load is not the cause. No source gives a limit for the packet rate.
 
 2.5 Throughput of the top VMs (VirtualMachine).
-   - Read VM Network Throughput. Find the VMs with the highest throughput on the port group in the slow period. See [`vsphere/technology/network/metrics/virtual-motherboard/throughput`](../../technology/network/metrics/virtual-motherboard/throughput.md).
+   - Read VM Network Throughput. List the VMs with the highest throughput on the port group in the slow period. See [`vsphere/technology/network/metrics/virtual-motherboard/throughput`](../../technology/network/metrics/virtual-motherboard/throughput.md).
    - See [`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Network.
-   - The network has no fixed upper limit for each workload. See [`vsphere/technology/network/concepts/network-characteristics`](../../technology/network/concepts/network-characteristics.md), section No fixed upper limit.
+   - If one VM is far above the others, it is a possible villain. Use step 2.8. Do not name a throughput limit for one workload, because the network has none. See [`vsphere/technology/network/concepts/network-characteristics`](../../technology/network/concepts/network-characteristics.md), section No fixed upper limit.
 
 2.6 vmnic dropped packets (HostSystem).
    - Read ESXi Network Packets Dropped for each vmnic, on each host that runs the VMs. See [`vsphere/technology/network/metrics/host/packets-dropped`](../../technology/network/metrics/host/packets-dropped.md). The limit is the row `HostSystem/ESXi Bad Network Packets`.
+   - If the vmnics of one host are above the limit, that host or its uplinks are a possible cause: use step 2.8. If the vmnics of all the hosts are, the physical network is a possible cause. Ask the network team for the drop counters of the top-of-rack switch.
 
 2.7 vmnic throughput (HostSystem).
    - Read ESXi Network Throughput and Packets for each vmnic. Compare the throughput with the link speed. See [`vsphere/technology/network/metrics/host/throughput`](../../technology/network/metrics/host/throughput.md).
-   - Usage is receive plus transmit, so it can be above the link speed on a full duplex link.
+   - Compare each direction alone with the link speed. Usage is receive plus transmit, so it can be above the link speed.
    - If a vmnic has transmit drops and its throughput is near the link speed, the uplink is full. Advise the VMware admin to add uplinks or move traffic. Read the teaming policy too (step 4.3).
-   - With every teaming algorithm except IP hash, a vNIC never gets more than the speed of one uplink. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
+   - If one vNIC stays at the speed of one uplink, the teaming is the limit: with every algorithm except IP hash, a vNIC uses one uplink. See [`vsphere/technology/network/concepts/nic-teaming`](../../technology/network/concepts/nic-teaming.md).
 
 2.8 Technology flows (DistributedVirtualPortgroup).
    - If one vNIC has receive drops and its ring is full, open the flow → [`vsphere/technology/network/vm-network-slow`](../../technology/network/vm-network-slow.md).
@@ -106,7 +112,7 @@ Do this phase in every case.
 Do this phase in every case. Read the results of section 2 first.
 
 3.1 Am I alone? (DistributedVirtualPortgroup).
-   - Do this step only when step 2.1, 2.2 or 2.3 shows drops above the limit.
+   - Do this step only when step 2.1, 2.2 or 2.3 shows drops.
    - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
    - Read the same drops on the other port groups of the same distributed switch, over the same period, in Distributed Switch Packets Dropped (switch, port and LAG).
    - A group, most port groups, or an outlier: → [`vsphere/object-types/distributed-switch/distributed-switch-slow`](../distributed-switch/distributed-switch-slow.md), the Distributed switch is slow flow.
@@ -118,23 +124,30 @@ Do this phase in every case.
 4.1 Traffic shaping (DistributedVirtualPortgroup).
    - Read the average bandwidth, the peak bandwidth and the burst size of the port group. A distributed switch has these settings for both directions.
    - If the throughput stays flat at a round number and the uplinks have spare capacity, compare that number with the average bandwidth. If they are equal, traffic shaping is the probable cause. Advise the VMware admin to raise the value, or to remove the shaping.
+   - If traffic shaping is off, it is not the cause.
 
 4.2 Network I/O Control version 3 (VirtualMachine).
-   - Read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
+   - Read the Network Offloads compatibility setting first. If it is on, Network I/O Control is off. Its shares, reservations and limits are not the cause, and nothing protects the port group from its neighbours.
+   - If the setting is on and an uplink is full (step 2.7), the setting is a possible cause. Advise the VMware admin to review the setting.
+   - If the setting is off, read the shares, the reservation and the limit of each vNIC. Network I/O Control controls only transmit traffic. See [`vsphere/technology/network/concepts/netioc`](../../technology/network/concepts/netioc.md).
    - Compare the limit of the vNIC with the average bandwidth of the traffic shaping. The lower one applies.
    - If the throughput stays flat at a round number, the uplinks are idle and the limit of the vNIC is that number, advise the VMware admin to raise the limit.
-   - Read the Network Offloads compatibility setting. If it is on, Network I/O Control is off.
 
 4.3 Teaming policy (DistributedVirtualPortgroup).
    - Read the teaming policy of the port group. Compare the throughput of the uplinks of each host. If one uplink is full and the others are idle, the teaming policy is a possible cause. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - For this case, advise the VMware admin to use Route based on physical NIC load, which moves a port when an uplink is busy. It does not give one vNIC more than one uplink.
 
 4.4 MTU (DistributedVirtualPortgroup, HostSystem).
-   - Read the MTU and the jumbo frame settings from end to end. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - Read the MTU and the jumbo frame settings from end to end. For the traffic of a VM, the path starts at the MTU inside the Guest OS: read that too. See [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md).
+   - If no hop has an MTU smaller than the MTU of the sender, the MTU is not the cause. The sender is the Guest OS or a VMkernel port.
+   - If one hop has a smaller MTU than the sender, it is a possible cause: that hop drops the large packets. Advise the network team to raise the physical path first, and then the VMware admin to raise the virtual switch.
+   - To prove the path of a VM, ask the admin of the Guest OS to send a full-size ping that must not be fragmented, from the VM to the server it talks to. The payload is the MTU of the Guest OS minus 28 bytes. If a small ping passes and the full-size ping fails, a hop on the path of the VM has a smaller MTU.
+   - To prove the path of a VMkernel port, ask the VMware admin for the test in [`vsphere/technology/network/configuration/network-configuration-review`](../../technology/network/configuration/network-configuration-review.md), section MTU test with vmkping. It tests only the VMkernel port. It proves nothing about the traffic of a VM, which can use another VLAN and another uplink.
 
 4.5 vmnic drivers and firmware (HostSystem).
    - Read the versions of the drivers and firmware of the vmnics on the hosts. Compare them with the compatibility guide.
-   - Ask the network team for the drop counters of the top-of-rack switch.
-   - If no vSphere counter shows drops and the VMs are still slow, a drop in the physical switch, or a path with a smaller MTU, is a possible cause. Ask the network team for the drop counters and the MTU of the path.
+   - If a version is not in the guide, report it as a gap to close, and advise the VMware admin to install the version that the guide lists. If the slow hosts have a version that the other hosts do not have, the version is a possible cause.
+   - Ask the network team for the drop counters of the top-of-rack switch and the MTU of the path, also when no vSphere counter shows drops. If the switch shows drops, the physical network is a possible cause. If it shows none in the slow period, drops in that switch are not the cause.
 
 ### 5. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -142,15 +155,16 @@ Do this phase in every case. The known come first, then the closing steps.
 5.1 Events and tasks of known impact (DistributedVirtualPortgroup).
    - Search the events and tasks for a link that went down, an uplink failover, and a change of the port group or its policies.
    - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If one is at the start of the slow period, it is a possible cause. Report it with its time and its documented remediation.
 
 5.2 Catch-all events and tasks (DistributedVirtualPortgroup).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a switch upgrade, a reconfiguration of the port group.
-   - Ask an expert to read the impact of each change.
-   - The chance of a hit is low, because slowness rarely leaves an event.
+   - If there is a change, report it and its time, for the VMware admin to interpret. Do not recommend a remediation for it.
+   - If there is none, report that no change was found.
 
 5.3 Log (DistributedVirtualPortgroup).
    - A port group has no log of its own. Search the vmkernel log of the hosts that run the VMs for link, driver and uplink lines in the slow period.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - If there is an entry, report it and its time. If there is none, the log does not rule out a cause.
 
 5.4 Known bug (DistributedVirtualPortgroup).
    - Search the Broadcom knowledge base for known bugs of the vmnic driver, the firmware and the ESXi build. Add the words of the complaint.
@@ -257,7 +271,7 @@ steps:
   phase: cause
   kind: setting
   object: DistributedVirtualPortgroup
-  path: MTU of the switch, the VMkernel adapters and the physical network
+  path: MTU of the Guest OS, the switch, the VMkernel adapters and the physical network
   compare: the MTU end to end
 - step: '4.5'
   phase: cause

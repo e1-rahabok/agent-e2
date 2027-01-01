@@ -55,63 +55,75 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`.
+Steps such as 2.1 and 2.2 are independent: do them together. The limits of the metrics are the `kpi` rows of `catalog/thresholds-performance`. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Alerts
 
 1.1 Active alerts (Datastore).
    - Read the vCenter alarms and the VCF Operations alerts of the slow period on the datastore, its hosts and its VMs. See [`vsphere/object-types/datastore/datastore-alerts`](datastore-alerts.md).
-   - Read the alerts first. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If there is an alert, report its text and its time as a symptom. Its text can name the cause.
+   - If there is no alert, continue. No alert does not clear the datastore.
 
 ### 2. Metrics
 Do this phase in every case.
 
 2.1 Kernel latency (KAVG) (HostSystem).
    - Read the kernel latency in ESXi Disk (device) metrics, for each host that mounts the datastore. See [`vsphere/technology/storage/metrics/host/datastore`](../../technology/storage/metrics/host/datastore.md).
-   - If the kernel latency is high, the IO queues inside ESXi.
-   - If the kernel latency is high and the device latency is low on many disks, the queue depth or a saturated adapter is the probable cause.
+   - If it is above the row flow-esxi-disk-kernel-latency, the IO waits in a queue inside ESXi. If it is not, a queue inside ESXi is not the cause.
+   - If it is above the row on many disks and the device latency is not above its row, the queue depth or a saturated adapter is the probable cause. Read step 4.2, and do the ESXi storage flow of step 2.12.
 
 2.2 Queue latency (QAVG) (HostSystem).
-   - Read the queue latency in ESXi Datastore metrics (host view), for each host. The queue latency is part of the kernel latency and of the total latency.
-   - If the queue latency is high and the device latency is normal on the disks of one VM, an IOPS limit is a possible cause (Broadcom KB 426790). Read the IOPS limit of these disks.
+   - Read the queue latency in ESXi Datastore metrics (host view), for each host. It is a part of the kernel latency of step 2.1. No source gives a limit for it, so compare it with the kernel latency.
+   - If the queue latency is most of a high kernel latency, and the device latency is not above its row on the disks of one VM, an IOPS limit is a possible cause (Broadcom KB 426790). Read the IOPS limit of these disks.
 
 2.3 Device latency (DAVG) (HostSystem).
    - Read the device latency in ESXi Disk (device) metrics, for each host.
-   - If the device latency is high, the cause is the array or the fabric.
-   - If the device latency is high on every host, ask the array owner, and do the ESXi storage flow of step 2.12.
+   - If it is above the row flow-esxi-disk-device-latency on every host, the array or the fabric is the probable cause. Advise the storage team to read the array and the fabric for the slow period. Do the ESXi storage flow of step 2.12.
+   - If it is above the row on one host only, that host, its adapter or its path is the probable cause. Use step 2.12.
+   - If it is not above the row on any host, the array and the fabric are not the cause.
 
 2.4 Total latency (GAVG) (HostSystem).
    - Read the total latency in ESXi Datastore metrics (host view), for each host. The total latency is the latency that a guest sees: the kernel latency plus the device latency.
+   - Compare its two parts. If the kernel latency is the larger part, use the result of step 2.1. If the device latency is the larger part, use the result of step 2.3.
 
 2.5 Normalized Latency (Datastore).
    - Read the normalized latency in Datastore Storage I/O Control metrics. It needs Storage I/O Control on and statistics level 3. See [`vsphere/technology/storage/metrics/datastore/storage-io-control`](../../technology/storage/metrics/datastore/storage-io-control.md).
-   - Compare the normalized latency with the latency that the VMs observe.
+   - If the counters show 0, this proves nothing about the latency. Read whether Storage I/O Control is on, and the statistics level. If the control is off or the level is below 3, the counters have no data. Use the latency of step 2.3.
+   - Compare the normalized latency with the latency that the VMs observe. If the VMs observe a much higher latency, the time is spent above the device, in the hosts. If both are high, the time is spent in the device.
 
 2.6 IOPS of the top VMs (VirtualMachine).
-   - Read VM Disk IOPS. Find the VMs with the highest IOPS on the datastore in the slow period.
+   - Read VM Disk IOPS. List the VMs with the highest IOPS on the datastore in the slow period.
+   - If one VM is far above the others, it is a possible villain. Use step 2.12. If no VM is, a single VM is not the cause.
    - See [`sp5-framework/performance/noisy-neighbour`](../../../sp5-framework/performance/noisy-neighbour.md), section Disk.
 
 2.7 Throughput of the top VMs (VirtualMachine).
-   - Read VM Disk (device level). Find the VMs with the highest throughput on the datastore in the slow period.
+   - Read VM Disk (device level). List the VMs with the highest throughput on the datastore in the slow period.
+   - If one VM is far above the others, it is a possible villain, also when its IOPS is low. Use step 2.12.
 
 2.8 Disk latency of the VMs (VirtualMachine).
    - Read VM Disk Latency of the VMs on the datastore. The limit is the row `VirtualMachine/Disk Latency`.
-   - Find the VMs whose disk row of VM Performance (%) is yellow or worse. See [`vsphere/object-types/vm/vm-performance`](../vm/vm-performance.md).
+   - List the VMs whose disk row of VM Performance (%) is yellow or worse. See [`vsphere/object-types/vm/vm-performance`](../vm/vm-performance.md).
+   - If most VMs of the datastore are on the list, the datastore is what they share. If one VM is on the list, use step 2.12.
 
 2.9 LUN IOPS against datastore IOPS (Datastore).
    - Read the LUN IOPS and the datastore IOPS in ESXi Datastore metrics (host view). Divide the LUN IOPS by the datastore IOPS.
-   - If the result is above 1, the LUN gets IO from outside the datastore, such as replication, array snapshots or other hosts. Ask the storage team.
+   - If the result is above 1, the LUN gets IO from outside the datastore, such as replication, array snapshots or other hosts. Advise the storage team to name the source of this IO and its schedule.
+   - If the result is 1, no IO comes from outside the datastore.
 
 2.10 Snapshot read IOPS (Datastore).
    - Read the datastore read IOPS and the virtual disk read IOPS in Datastore Virtual Disk. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
-   - If the datastore read IOPS is above the virtual disk read IOPS, the VMs have snapshots.
+   - If the datastore read IOPS is above the virtual disk read IOPS, the VMs have snapshots, and the extra reads are a possible cause. Use step 4.5.
+   - If the two are equal, snapshot reads are not the cause.
+   - Do not use this comparison for vSAN ESA. Its snapshots do not add these reads.
 
 2.11 Free space (Datastore).
    - Read the free space in Datastore Virtual Disk. See [`vsphere/technology/storage/datastore-space-headroom`](../../technology/storage/datastore-space-headroom.md).
-   - If the free space is near 0, treat it as an outage in progress.
+   - If the free space is near 0, report it first: a VM whose thin disk or snapshot must grow cannot write. Advise the VMware admin to free space or to expand the datastore.
+   - If there is free space, do not report a high used space as the cause of slowness. On SSD storage, a full datastore is not slower.
 
 2.12 Technology flows (Datastore).
-   - If the kernel latency is high, or both the kernel latency and the device latency are high, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md).
+   - If the kernel latency or the device latency is above its row, open the flow → [`vsphere/technology/storage/troubleshooting/esxi-storage-slow`](../../technology/storage/troubleshooting/esxi-storage-slow.md).
    - If only one host is slow, open the flow → [`vsphere/object-types/esxi/esxi-slow`](../esxi/esxi-slow.md).
    - Before you open the flow of one VM, read the host and the resource pool of each slow VM. If most of them have the same one, open the flow of that object first.
    - If one VM is much higher than the others in steps 2.6 to 2.8, open the flow → [`vsphere/technology/storage/troubleshooting/vm-storage-slow`](../../technology/storage/troubleshooting/vm-storage-slow.md). If its IOPS is far above the others, advise the VMware admin to set an IOPS limit on it by policy.
@@ -130,28 +142,35 @@ Do this phase in every case. Read the results of section 2 first. Am I alone? ch
 Do this phase in every case.
 
 4.1 IOPS limit (VirtualMachine, Datastore).
-   - Read the IOPS limit of each virtual disk of the slow VMs. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../../technology/storage/metrics/virtual-motherboard/iops.md), section IOPS limit. The limit is a setting of the virtual disk. A VM has no such setting, and snapshots and swap files cannot have a limit.
-   - If the limit is too low, it raises the VM latency.
-   - If the limit is the cause, advise the VMware admin to raise it, or to move the VM to a class that carries more IOPS.
-   - Read the limit before the other settings.
-   - In esxtop, this wait shows as high QAVG, inside KAVG and GAVG, with normal DAVG (Broadcom KB 426790).
-   - mClock, the IO scheduler of ESXi, counts an IO above 32 KB as several IOs.
+   - Read the IOPS limit of each virtual disk of the slow VMs. See [`vsphere/technology/storage/metrics/virtual-motherboard/iops`](../../technology/storage/metrics/virtual-motherboard/iops.md), section IOPS limit. The limit is a setting of the virtual disk, and the VM has none.
+   - If no disk has a limit, an IOPS limit is not the cause.
+   - If a disk has a limit, compare it with the IOPS of the disk in the slow period. Count an IO above 32 KB as several IOs, because ESXi does.
+   - If the IOPS stays flat at the limit, the limit is the probable cause. Advise the VMware admin to raise it, or to move the VM to a class that carries more IOPS. In esxtop, this wait shows as high QAVG with normal DAVG (Broadcom KB 426790).
 
 4.2 Queue depth (Datastore, HostSystem).
    - Read the queue depth of the datastore on each host. See [`vsphere/technology/storage/metrics/host/datastore`](../../technology/storage/metrics/host/datastore.md).
-   - Compare the queue depth with the expected value and between the hosts. It must be equal on every host.
+   - Compare the queue depth with the expected value and between the hosts. If it is equal on every host, only a difference between the hosts is ruled out. An equal queue depth, also one with the expected value, can still be too small for the load. If the kernel latency is above its row and the active and queued commands are not given, do not say that the queue depth is not the cause. Say that it is open, and ask for the esxtop values.
+   - If it is different on one host, it is a possible cause for the VMs of that host. Advise the VMware admin to set the host like its peers.
+   - If Storage I/O Control is on before VCF 9.0, a queue depth that drops over time is throttling. Do not report it as a changed setting.
+   - If the kernel latency of step 2.1 is above its row, read the active commands, the queued commands and the queue depth of the device in esxtop, in the slow period. See [`vsphere/technology/storage/concepts/esxi-storage-io-path`](../../technology/storage/concepts/esxi-storage-io-path.md), section esxtop figures for a device.
+   - If commands are queued at the device and the active commands stay below the queue depth, another limit holds them: an IOPS limit on a virtual disk (step 4.1), or the limit for a device that several virtual disks share (DSNRO).
+   - If commands are queued and the active commands reach the queue depth, the queue of the device is full. The queue depth is too small for the load, and is a possible cause. Advise the VMware admin to move load to another datastore. Advise a larger queue depth only when the storage vendor supports it, with the same value on every host.
+   - Then add the active commands of all the devices behind one adapter, and compare the sum with the queue depth of the adapter. If the sum reaches it, the adapter is saturated and is a possible cause. Advise the VMware admin to spread the load over more adapters.
+   - If the kernel latency is above its row and these values are not given, neither the queue depth nor the adapter is ruled out. Name both as open, and ask for the esxtop values.
 
 4.3 Storage I/O Control (Datastore).
    - Read the Storage I/O Control setting. See [`vsphere/architecture/resource-controls`](../../architecture/resource-controls.md).
-   - From VCF 9.0, Storage I/O Control is deprecated and obeys only IOPS limits.
-   - Before VCF 9.0, Storage I/O Control throttled the IO when the datastore latency was above a threshold. Its Maximum Queue Depth then changed over time.
+   - From VCF 9.0, Storage I/O Control obeys only IOPS limits. Use the result of step 4.1.
+   - Before VCF 9.0, read Storage I/O Control Activity ([`vsphere/technology/storage/metrics/datastore/storage-io-control`](../../technology/storage/metrics/datastore/storage-io-control.md)). If it is above 0 in the slow period, Storage I/O Control throttled the IO because the datastore latency was high. Report the latency as the cause, and the throttling as its result.
 
 4.4 Storage drivers and firmware (HostSystem).
    - Read the versions of the ESXi storage drivers and firmware on the hosts that mount the datastore. Compare them with the compatibility guide.
+   - If a version is not in the guide, report it as a gap to close, and advise the VMware admin to install the version that the guide lists. If the slow hosts have a version that the other hosts do not have, the version is a possible cause.
 
 4.5 Snapshots (VirtualMachine).
-   - Find the snapshots of the VMs on the datastore. The read IOPS of step 2.10 shows if there are snapshots. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
+   - List the snapshots of the VMs on the datastore, with their age. See [`vsphere/technology/storage/concepts/snapshot-impact`](../../technology/storage/concepts/snapshot-impact.md).
    - If the datastore read IOPS is above the virtual disk read IOPS in step 2.10, advise the VMware admin to remove the snapshots of the VMs.
+   - If there is no snapshot, snapshots are not the cause.
 
 ### 5. Events, logs and known bugs
 Do this phase in every case. The known come first, then the closing steps.
@@ -159,15 +178,16 @@ Do this phase in every case. The known come first, then the closing steps.
 5.1 Events and tasks of known impact (Datastore).
    - Search the events and tasks of the datastore for path changes, lost connectivity, snapshot tasks and replication tasks.
    - Compare the time of each event or task with the slow period. See [`vsphere/architecture/tasks-and-events`](../../architecture/tasks-and-events.md), section Reading them in a troubleshooting flow.
+   - If one is at the start of the slow period, it is a possible cause. Report it with its time and its documented remediation.
 
 5.2 Catch-all events and tasks (Datastore).
    - Search the vCenter events and tasks of the slow period for a change that no other step covers, such as a change after a vCenter or ESXi update, a change of the datastore or the storage policy, a LUN that was added or removed.
-   - Ask an expert to read the impact of each change.
-   - The chance of a hit is low, because slowness rarely leaves an event.
+   - If there is a change, report it and its time, for the VMware admin to interpret. Do not recommend a remediation for it.
+   - If there is none, report that no change was found.
 
 5.3 Log (Datastore).
    - A datastore has no log of its own. Search the vmkernel log of the hosts that mount the datastore for storage path, latency and SCSI lines in the slow period.
-   - The chance of a hit is low, because slowness rarely leaves a log line.
+   - If there is an entry, report it and its time. If there is none, the log does not rule out a cause.
 
 5.4 Known bug (Datastore).
    - Search the Broadcom knowledge base for known bugs of the storage driver, the firmware and the ESXi build. Add the words of the complaint.

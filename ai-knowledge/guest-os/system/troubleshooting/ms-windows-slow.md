@@ -40,21 +40,22 @@ flowchart TD
 ```
 
 ## Checks
-Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1.1 follows 2.1 only.
+Steps such as 2.1 and 2.2 are independent: do them together. Step 2.1.1 follows 2.1 only. If a value is not given, name it and where a person reads it, and do not rule out the cause that it tests.
 
 ### 1. Symptom
 
 1.1 Quantify (Guest OS).
-   - Ask which transaction is slow.
-   - Ask how slow it is: the response time now, and the normal response time.
-   - Ask when it is slow: at one time, on a schedule, or all the time. This is the slow period. Use it in every later step, in Windows and in vSphere.
+   - Ask the user which transaction is slow.
+   - Ask the user how slow it is: the response time now, and the normal response time.
+   - Ask the user when it is slow: at one time, on a schedule, or all the time. This is the slow period. Use it in every later step, in Windows and in vSphere.
    - Read the PerfMon counters of the slow period at their highest resolution. Do not use a daily average.
    - If the slow period is known, → step 1.1.1.
+   - If the slow period is not known, name it as the first value that is missing, and do phase 2 with the values that are given.
 
 1.1.1 Am I alone? (Guest OS).
    - Do this step only when Quantify gave the slow period.
    - Reading: [`sp5-framework/performance/am-i-alone`](../../../sp5-framework/performance/am-i-alone.md).
-   - Find the other servers of the same application, and if it has no application object, the other VMs of the same VM folder: [`vcf-operations/dashboards/business-applications`](../../../vcf-operations/dashboards/business-applications.md), section Finding sibling Guest OS. Ask the application team if the same transaction is slow on them in the slow period.
+   - List the other servers of the same application, and if it has no application object, the other VMs of the same VM folder: [`vcf-operations/dashboards/business-applications`](../../../vcf-operations/dashboards/business-applications.md), section Finding sibling Guest OS. Ask the application team if the same transaction is slow on them in the slow period.
    - Read Guest OS Performance (%) of each such server in the slow period: the rows Guest CPU Run Queue per vCPU, Guest Disk Queue, Guest Free Memory and Guest Page-Out Rate ([`guest-os/system/guest-os-performance`](../guest-os-performance.md)).
    - Guest OS Performance (%) holds no page-in. Read the page-in apart on each server: Pages Input/sec and Page Reads/sec. The memory flow of step 2.2 uses this reading and does not ask again.
    - Not alone: several servers show the same row not green, or the same slow transaction → [`vsphere/object-types/vm-folder/vm-folder-slow`](../../../vsphere/object-types/vm-folder/vm-folder-slow.md).
@@ -67,6 +68,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
 2.1 CPU queue (Guest OS).
    - Read Processor Queue Length and divide it by the vCPU count: Windows shows one total. See [`guest-os/cpu/metrics/run-queue`](../../cpu/metrics/run-queue.md), which also has the bands.
    - If the queue is high, → step 2.1.1.
+   - If the queue is not high, the CPU queue is not the cause.
 
 2.1.1 Cause of the queue (Guest OS).
    - Do this step only when CPU queue is high.
@@ -86,11 +88,13 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - A normal Avg. Disk sec/Transfer does not prove that the application gets fast IO. Step 2.5 checks the layers above the counter.
    - If there is a queue and the IOPS is low, each IO takes a long time.
    - If the queue is high and the VM disk latency is high, the wait is below Windows: in the VM and its storage.
+   - If the queue and Avg. Disk sec/Transfer are as in a normal period, no wait shows at this layer.
 
 2.4 Network (Guest OS).
    - Read the receive drops of the VM on the VMXNET3 vNIC: VM Network Packets Dropped, receive. On the host, read the count of running out of buffers in vsish `rxSummary`.
    - If there are receive drops, the receive ring of the guest is full. The cause and the fix are inside Windows: the ring size, or the CPU that drains the ring.
    - No Windows counter is confirmed to have the ring-full count. See [`vsphere/technology/network/concepts/packet-drop-accounting`](../../../vsphere/technology/network/concepts/packet-drop-accounting.md) and the flow [`vsphere/technology/network/vm-network-slow`](../../../vsphere/technology/network/vm-network-slow.md).
+   - If there are no receive drops, a full receive ring is not the cause. If there are, advise the Windows admin with the result of the VM network flow: a larger ring, more receive queues, or more CPU for the Guest OS.
 
 2.5 File filter drivers (Guest OS).
    - Do this step also when the counters of steps 2.1 to 2.4 look normal.
@@ -117,17 +121,17 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If the VM disk latency is high in the slow period, also check the storage below Windows.
 
 2.7 Logs and known issues (Guest OS).
-   - Read the System and Application event logs in the slow period. Search for entries about CPU, drivers and services that started or stopped. A hit is unlikely.
+   - Read the System and Application event logs in the slow period. Search for entries about CPU, drivers and services that started or stopped. If one is at the start of the slow period, it is a possible cause: report it and its time. If there is none, the logs do not rule out a cause.
    - Search the Microsoft knowledge base for known issues of the Guest OS build, its drivers and VMware Tools. The list changes, so it is not in the knowledge base. If no search result is given, name the search terms, so that the Windows admin can search. Do not name an issue from memory.
 
 ### 3. Verdict
 Do this phase in every case. It needs the results of every step of phase 2. If step 1.1.1 opened the VM folder flow, add its result to the verdict.
 
 3.1 Verdict.
-   - If nothing is high in Windows and the users still report slowness, the cause is in the VM, or in a dependency outside the VM, such as another server that the application calls. Check both.
+   - If nothing is high in Windows and the users still report slowness, the cause is in the VM, or in a dependency outside the VM, such as another server that the application calls. Report both as possible.
    - If a step found a wait inside Windows, the cause is in the Guest OS or the application. Such a wait is a processor queue, paging, a disk wait with low VM disk latency, a delay in a file filter driver, a large cache flush, or a full ring.
-   - For that cause, check the size of the Guest OS ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and its configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)).
-   - Then make sure that the VM has no contention in the slow period.
+   - For that cause, read the size of the Guest OS ([`guest-os/system/guest-os-sizing`](../guest-os-sizing.md)) and its configuration ([`guest-os/system/guest-os-configuration-review`](../guest-os-configuration-review.md)).
+   - Then read the contention of the VM in the slow period, in the result of the VM flow. If that result is not given, say that contention of the VM is not ruled out.
    - If the VM slow flow opened this flow, do not open it again: it already runs and checks the VM. End this flow and give it the verdict, inside Windows or below Windows.
    - If this flow started in another way and no step found a wait inside Windows, open the VM flow → [`vsphere/object-types/vm/vm-slow`](../../../vsphere/object-types/vm/vm-slow.md). Use the slow period from step 1.1.
    - If this flow started in another way and the signs point below Windows, open the same VM flow. These signs are: every vCPU is busy, or the disk queue is high and the VM disk latency is also high.
