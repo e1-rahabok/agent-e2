@@ -1379,7 +1379,7 @@ def reason_line_problems(doc_id, meta, body, pending=()):
 
 
 INSTRUCTION_KINDS = ('troubleshooting', 'health-check', 'decision-tree')
-STEP_NAME = re.compile(r'(?m)^(\s*[\d.]+\w* )[^.(\n]*(\((?:[A-Z]\w+(?:, )?)+\))')  # the name of a step, before its object types
+STEP_NAME = re.compile(r'(?m)^([ \t]*\d[\w.]* )[^.(\n]*(\([A-Z]\w+(?:, [A-Z]\w+)*\))')  # the name of a step, before its object types
 
 
 def vague_instruction_problems(meta, body, vague, verbs):
