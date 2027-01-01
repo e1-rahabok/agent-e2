@@ -100,7 +100,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - To prove the cause, advise the Linux admin to set `defer` on a test VM with the same load, to compare the response time of the slow transaction, and to read the advice of the application vendor before a change of the production VM.
 
 2.4 Disk (Guest OS).
-   - If step 2.2 found paging, the disk queue can be the result of the memory shortage. Solve the memory first.
+   - If step 2.2 found paging, the disk queue can be the result of the memory shortage. Report the memory shortage as the cause, and the disk queue as its possible result.
    - Read the queue size (`aqu-sz`) and the wait of each request (`r_await`, `w_await`) in iostat. Read `/proc/pressure/io`. See [`guest-os/storage/disk-queue`](../../storage/disk-queue.md).
    - If the wait is high in Linux and the VM disk latency is low, the IO waits inside Linux: in the queue, the IO scheduler or the filesystem. This wait is before the IO reaches the VM.
    - If the wait is high in Linux and the VM disk latency is high, the wait is below Linux: in the VM and its storage.
@@ -131,7 +131,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If `%sys` is not higher than in the normal period, the system call rules show no sign of a delay. Read `backlog` in every case.
    - If `%sys` is higher, list the audit rules with `auditctl -l`. If the list is empty, report the high system time with the verdict.
    - Read `backlog` and `backlog_limit` in `auditctl -s`. If `backlog` is above `backlog_limit`, a program that causes an audit event waits until the audit service has read older events.
-   - Audit rules are a possible cause and no proof. To prove the cause, run the same load on a test VM with and without the rules, and compare the response time.
+   - Audit rules are a possible cause and no proof. To prove the cause, advise the Linux admin to run the same load on a test VM with and without the rules, and to compare the response time.
    - The security team decides if a rule changes. The number of rules can go down with no loss: one rule can name several system calls when the other fields are the same.
 
 2.8 Logs and known issues (Guest OS).

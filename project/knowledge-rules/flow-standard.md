@@ -32,7 +32,7 @@ What the text says:
 
 What an instruction says (R-E2-101):
 - The model reads the text it is given and writes an answer. It opens no vCenter, runs no command and changes nothing.
-- A step holds five kinds of line, in this order: collect, read, route, advise, limit. Background stands in the knowledge file that the step links.
+- A step holds five kinds of line: collect, read, route, advise, limit. They follow this order within one reading. A step with several readings finishes one before it starts the next. Background stands in the knowledge file that the step links.
 - Collect: a person runs or looks up something first. Name the person and the command: "Ask the VMware admin for two samples of N%L in esxtop."
 - A reading names the value, what it is compared with, and what each result means: a possible cause, ruled out, or the next step. Write "Read", "Compare" or "Search". List every cause. Where no source gives a limit, say so.
 - A change is advice to a person: "Advise the VMware admin to raise the limit." Write "Do not recommend" for advice that the model must not give.

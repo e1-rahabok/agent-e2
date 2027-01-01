@@ -72,7 +72,7 @@ Do this phase in every case.
 
 2.4 Multicast and broadcast share (VmwareDistributedVirtualSwitch).
    - Read the packets in Distributed Switch Packets (switch, port and LAG). Calculate the share of the multicast and broadcast packets. See [`vsphere/technology/network/metrics/distributed-switch/packets`](../../technology/network/metrics/distributed-switch/packets.md).
-   - If the share is high, it explains receive drops and wasted CPU on every VM of the broadcast domain. Read the transmitted multicast and broadcast packets of the VMs. The VM with the most is the sender. Report it, and ask the network team to review the VLAN design.
+   - If the share is high, it explains receive drops and wasted CPU on every VM of the broadcast domain. Read the transmitted multicast and broadcast packets of the VMs. The VM with the most is a possible sender. The sender can also be a physical device, or a VM on another switch, so the reading is no proof. Report the VM, and advise the network team to find the sender in the VLAN and to review the VLAN design.
 
 2.5 Throughput per port group (VmwareDistributedVirtualSwitch).
    - Read VM Network Throughput. Add the throughput of the distributed ports of the VMs, for each port group, in the slow period.

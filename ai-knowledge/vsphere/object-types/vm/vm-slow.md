@@ -105,27 +105,30 @@ Do this phase in every case.
 
 5.1 VMware Tools (VirtualMachine).
    - Read the version and the running status of VMware Tools. Compare the version with the version that the ESXi build supports. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section VMware Tools.
-   - If VMware Tools is missing, stopped or older than that version, it is a possible cause. Advise the VMware admin to install, start or update VMware Tools.
-   - If VMware Tools runs at that version, it is not the cause.
+   - If VMware Tools is missing, stopped or older than that version, report it as a gap to close, and not as the cause of the slowness. No source names it as a cause. An old version does not report some Guest OS counters, so a missing counter proves nothing about the Guest OS. Advise the VMware admin to install, start or update VMware Tools.
+   - If VMware Tools runs at that version, there is nothing to report.
 
 5.2 Virtual hardware version (VirtualMachine).
    - Read the virtual hardware version of the VM. Compare it with the newest version that the ESXi build supports, and with the other VMs of the cluster. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md).
-   - If the version is older, the VM lacks the newer virtual devices, which is a possible cause. Advise the VMware admin to plan the upgrade.
-   - If the version is the same, it is not the cause.
+   - If the version is older, report it as a gap to close, and not as the cause of the slowness. The VM lacks the newer virtual devices, and no source names that as a cause. Advise the VMware admin to plan the upgrade.
+   - If other VMs of the cluster have the same version and are not slow, the version does not explain why this VM is slow.
+   - If the version is the newest that the ESXi build supports, there is nothing to report.
 
 5.3 NUMA (VirtualMachine).
    - Do this step also when CPU Ready, CPU Co-stop and VM Memory Latency are green. They do not show remote memory.
    - Compare the vCPU count with the physical threads of one NUMA node of the host, and the memory of the VM with the memory of that node. Above the threads, the VM is wide. Above the memory, a part of its memory is remote. See [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section VM categories, and [`sp5-framework/capacity/vm-size`](../../../sp5-framework/capacity/vm-size.md).
    - If the VM is slow now, ask the VMware admin for two samples of NHN, N%L, NRMEM and NMIG in esxtop. See [`vsphere/tools/esxtop/memory`](../../tools/esxtop/memory.md), section NUMA.
-   - If the slow period is over, ask the VMware admin for the output of `sched-stats -t numa-clients` on the host. Compare currLocal% (now) with cummLocal% (since the power-on). esxtop keeps no history.
-   - If NHN shows one home node and N%L stays at 100%, NUMA is not the cause.
+   - If the slow period is over, ask the VMware admin for the output of `sched-stats -t numa-clients` on the host. esxtop keeps no history. Read currLocal% (now) and cummLocal% (since the power-on).
+   - If cummLocal% is 100%, the VM had no remote memory since the power-on, so remote memory is not the cause. If it is below 100%, a part of the memory was remote at some time. The value does not say when, so remote memory in the slow period is possible and not proven, also when currLocal% is 100% now. Ask for the esxtop samples in the next slow period.
+   - If the output shows two or more lines for the VM, ESXi split the VM: it has more than one home node.
+   - If NHN shows one home node and N%L stays at 100% in the slow period, NUMA is not the cause.
    - If NHN shows more than one home node, → step 5.3.2, also when N%L is at 100%.
    - If N%L or NHN changes between the samples, or NMIG is above 0, → step 5.3.1.
    - If N%L is below 100%, and N%L, NRMEM and NHN are the same at both samples, the remote memory is steady and is a possible cause. Advise the VMware admin to size the vCPUs and the memory within one NUMA node, after the usage check of [`vsphere/technology/cpu/decision-tree/oversized-vm-downsizing`](../../technology/cpu/decision-tree/oversized-vm-downsizing.md). A smaller VM needs a power-off.
-   - For steady remote memory, read three settings too. See [`vsphere/technology/cpu/configuration/numa-settings`](../../technology/cpu/configuration/numa-settings.md) and [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
-   - `numa.vcpu.maxPerMachineNode`: a value below the cores of one node splits a VM that fits in the node.
-   - `numa.nodeAffinity`: a list keeps the CPU and the memory of the VM on the listed nodes only.
-   - Scheduling Affinity: a list takes the VM out of NUMA management.
+   - If the VM has more than one home node, or N%L is below 100%, read the three settings below. See [`vsphere/technology/cpu/configuration/numa-settings`](../../technology/cpu/configuration/numa-settings.md) and [`vsphere/technology/cpu/configuration/cpu-affinity`](../../technology/cpu/configuration/cpu-affinity.md).
+   - `numa.vcpu.maxPerMachineNode`: if the value is below the cores of one node and the VM fits in one node, this setting splits the VM. It is the reason for the second home node, also when N%L is at 100%. Advise the VMware admin to remove the setting, unless the application was split on purpose for more memory bandwidth.
+   - `numa.nodeAffinity`: if it has a list, the VM takes CPU and memory only from the listed nodes, which is a possible cause when those nodes are full. Advise the VMware admin to remove the list, unless it is there to keep preallocated memory on the node of the vCPUs.
+   - Scheduling Affinity: if it has a list, ESXi does not rebalance the VM and does not move its memory, so remote memory stays. It is a possible cause when N%L is below 100%. Advise the VMware admin to clear the list.
    - If N%L is 0% or very low since the power-on and NMIG stays at 0, read if the VM has PCI passthrough, vGPU, Fault Tolerance or Latency Sensitivity High. If it has one, its preallocated memory on another node is a possible cause. Advise the VMware admin to set `numa.nodeAffinity` to the node of the vCPUs, with the VM powered off. See [`vsphere/technology/cpu/concepts/numa`](../../technology/cpu/concepts/numa.md), section Scheduler mechanics.
 
 5.3.1 NUMA migration (VirtualMachine).
@@ -142,7 +145,7 @@ Do this phase in every case.
    - Ask the admin of the Guest OS how many NUMA nodes it sees: `lscpu` in Linux, `coreinfo -n` in Windows. Compare the count with the home nodes in NHN. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md).
    - If the counts are the same, the virtual NUMA layout is not the cause.
    - If the Guest OS sees fewer nodes than NHN shows, the layout is a possible cause, also when N%L is at 100%. Read the three reasons below, and report each one that matches with its advice.
-   - CPU Hot Add: read CPU Hot Add, `numa.allowHotadd` and the virtual hardware version. If CPU Hot Add is on, and `numa.allowHotadd` is not TRUE or the virtual hardware is below version 20, CPU Hot Add deactivated the layout. Advise the VMware admin to turn CPU Hot Add off, or to set `numa.allowHotadd` to TRUE on virtual hardware 20 or later.
+   - CPU Hot Add: read CPU Hot Add, `numa.allowHotadd` and the virtual hardware version. If CPU Hot Add is on, and `numa.allowHotadd` is not TRUE or the virtual hardware is below version 20, CPU Hot Add deactivated the layout. Advise the VMware admin to turn CPU Hot Add off, or to set `numa.allowHotadd` to TRUE on virtual hardware 20 or later. Give the warning with this advice: Broadcom validated the setting on Windows Server, and some Linux kernels panic when a vCPU is hot added to a new node.
    - vCPU count: if it is 8 or fewer, the VM gets no layout by default. Advise the VMware admin to size the VM within one NUMA node.
    - vMotion: search the vCenter events of the VM for a vMotion since the last power-on. If the VM moved to a host with smaller NUMA nodes, it kept the old layout. See [`vsphere/technology/cpu/concepts/virtual-numa`](../../technology/cpu/concepts/virtual-numa.md), section Topology initialization.
    - If a value is not given, name the value and where a person reads it. Do not report that reason as found or as ruled out.
@@ -168,9 +171,10 @@ Do this phase in every case.
    - Read the Fault Tolerance state of the VM. If Fault Tolerance is off, it is not the cause. See [`vsphere/object-types/vm/configuration/vm-configuration-review`](configuration/vm-configuration-review.md), section Fault Tolerance.
    - If Fault Tolerance is on, read the host and the datastore of the Secondary VM, and do the readings below for the slow period.
    - ESXi CPU Thread Utilization of that host, against the row flow-host-cpu-busy. If it is busy, it is a possible cause: ESXi slows the Primary VM so that the Secondary VM can keep up. Advise the VMware admin to move the Secondary VM to a host with less load, or to set a CPU reservation on the Primary VM, which applies to both VMs.
-   - Device latency of that datastore, against the row flow-esxi-disk-device-latency. If it is above the row, it is a possible cause. Advise the VMware admin to turn Fault Tolerance off and on, and to place the Secondary VM on another datastore.
+   - Device latency of that datastore, against the row flow-ft-secondary-device-latency. If it is above the row, it is a possible cause. Advise the VMware admin to turn Fault Tolerance off and on, and to place the Secondary VM on another datastore.
    - Link speed and throughput of the Fault Tolerance logging network. If the link is below 10 Gbps, or the throughput is near the link speed, the logging network is a possible cause. Advise the VMware admin to move the Secondary VM to a host with a free logging network.
-   - If none of the three matches, the Secondary VM is not the cause.
+   - If all three values are given and none matches, the Secondary VM is not the cause.
+   - If one of the three values is not given, name it and where a person reads it. Do not rule out the Secondary VM, also when the other two are good.
    - If the users complain about network response, compare the packet latency with the time before Fault Tolerance was on. An increase of a few milliseconds is the cost of Fault Tolerance.
    - Search the vCenter events of the slow period for a start of Fault Tolerance, a power-on or a failover of the VM. If there is one, the full synchronization that follows it is a possible cause.
 

@@ -101,7 +101,7 @@ Do this phase only when Am I alone? finds the cause of the receive drops in this
 3.4 Configuration (VirtualMachine).
    - Read the size of the receive ring in the Guest OS driver.
    - If the ring gets full and the vCPU that drains it is neither busy nor held back, the ring is too small for the bursts. A ring of 2K in place of 512 is a field suggestion.
-   - For a network VM or a VM with high packet rates, read `ethernetX.pNicFeatures` in the VMX file. If it is not "4", the VM does not request NetQ RSS. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
+   - For a network VM or a VM with high packet rates, read `ethernetX.pNicFeatures` in the VMX file. If it is not "4", the VM does not request NetQ RSS, so its packets are not spread over several CPUs. This is a possible cause only when the VM drops packets at a high packet rate. Advise the VMware admin to confirm that RSS is active on the physical adapter, and then to add the setting. See [`vsphere/technology/network/configuration/rss-and-interrupt-coalescing`](configuration/rss-and-interrupt-coalescing.md).
 
 ### 4. Bandwidth and path
 Do this phase only when Am I alone? finds the cause of the transmit drops in this VM, or when Drops and throughput of each vNIC shows no drops at all on a VM that is still slow. Do all the steps, also when one of them finds a cause.

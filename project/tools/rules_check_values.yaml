@@ -141,4 +141,4 @@ vague_instructions:
   '\bcheck (?:these|the following) causes\b': 'for each cause, name the value to read and what each result means'
   '\bsuspect\b': 'write that it is a possible cause, and name the value to read'
 # The model changes nothing. A sentence, or the part after a condition, that starts with one of these verbs orders a change.
-change_verbs: [apply, balance, clear, deactivate, decrease, delete, disable, enable, fix, increase, install, lower, migrate, move, power, raise, reduce, remove, replace, restart, roll, set, size, spread, turn, update, upgrade]
+change_verbs: [apply, balance, clear, deactivate, decrease, delete, disable, enable, fix, increase, install, lower, migrate, move, power, raise, reduce, remove, replace, restart, roll, set, size, solve, spread, turn, update, upgrade]

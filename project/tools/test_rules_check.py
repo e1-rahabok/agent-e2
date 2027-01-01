@@ -529,7 +529,7 @@ class VagueInstructionTest(unittest.TestCase):  # T-E2-101d
     def test_each_vague_instruction_or_order_fails(self):
         for line in ('Find why. CPU Hot Add is on.', 'Find out if it is on.', 'If it is flat, look for a limit.', 'If it is flat, suspect a limit.',
                      'Check these causes:', 'Action: raise the limit.', 'Read the load. Remove the load.', 'If it is not 0, set it to 0.',
-                     'Turn CPU Hot Add off.'):
+                     'Turn CPU Hot Add off.', 'Solve the memory first.'):
             with self.subTest(line=line):
                 self.assertTrue(self.problems(self.CLEAN + f'   - {line}\n'), line)
 

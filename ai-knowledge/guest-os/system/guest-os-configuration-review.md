@@ -29,6 +29,7 @@
   - Windows that shows Running, with the VM setting on, is a normal, supported security setup with a possible cost. Prove the cost before anyone gives up the protection.
   - Credential Guard and memory integrity need VBS.
   - Windows runs a small hypervisor inside the VM and isolates a part of the memory. ESXi stays the hypervisor of the VM. Broadcom calls this nested virtualization and states that it can impact performance.
+  - To read the VM setting for many VMs, show the VBS column in the list of virtual machines in the vSphere Client.
   - Host CPU for VBS: on Intel, Broadcom recommends Skylake-EP or later for the best performance, and Sandy Bridge can be slow. On AMD, Broadcom asks for Zen 2 (Rome) or later, and an older CPU can be slow.
 - **Applications**
   - Know what runs inside. A VM or host name saying webserver does not prove a web server runs.

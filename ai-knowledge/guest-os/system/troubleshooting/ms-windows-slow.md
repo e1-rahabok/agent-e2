@@ -80,7 +80,7 @@ Do this phase in every case. Do all the steps, also when one of them finds a cau
    - If the balloon takes guest memory, that flow also opens the VM flow.
 
 2.3 Disk (Guest OS).
-   - If step 2.2 found paging, the disk queue can be the result of the memory shortage. Solve the memory first.
+   - If step 2.2 found paging, the disk queue can be the result of the memory shortage. Report the memory shortage as the cause, and the disk queue as its possible result.
    - Read the current and the average disk queue length, and Avg. Disk sec/Transfer. See [`guest-os/storage/disk-queue`](../../storage/disk-queue.md).
    - If Avg. Disk sec/Transfer is high and the virtual disk latency of the VM is low, the IO waits inside Windows, between the partition manager and the virtual disk. An example is an IO that waits for a free slot of the PVSCSI adapter. This wait is before the IO reaches the virtual disk of the VM.
    - A normal Avg. Disk sec/Transfer does not prove that the application gets fast IO. Step 2.5 checks the layers above the counter.
