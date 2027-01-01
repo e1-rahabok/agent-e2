@@ -837,6 +837,14 @@ class AnswerServiceCallsTest(unittest.TestCase):
         self.service(model).answer({'question': 'Is https://knowledge.broadcom.com/external/article/1 about CPU Ready right?'})
         self.assertTrue(any('cannot open pages' in t for t in model.user_texts()))
 
+    def test_a_question_with_a_link_orders_to_say_the_page_was_not_read(self):  # T-E2-003c
+        order = 'you could not open the page, so you have not read it and cannot say what it says'
+        for question, held in (('Is https://knowledge.broadcom.com/external/article/1 about CPU Ready right?', True),
+                               ('Is the article about CPU Ready right?', False)):
+            model = ServiceWithModel()
+            self.service(model).answer({'question': question})
+            self.assertEqual(any(order in t for t in model.user_texts()), held, question)
+
     # R-E2-007
     def test_a_job_shows_its_stage_while_a_long_call_runs(self):  # T-E2-007a
         svc = self.service(ServiceWithModel(pause=35))
@@ -1148,6 +1156,55 @@ class AnswerServiceCallsTest(unittest.TestCase):
         out = self.service(model).answer({'question': 'Why did it fall?', 'facts': facts})
         self.assertEqual(out['missing_facts'], ['parts_hourly', 'parts[0].value (No data)'])
         self.assertTrue(any('did not supply: parts_hourly' in t for t in model.user_texts()))
+
+    def test_a_missing_part_at_the_worst_point_is_said(self):  # T-E2-018b
+        kpi = {'label': 'Cluster Performance (%)', 'better': 'higher', 'points': [[f't{i}', 42 if i == 20 else 80] for i in range(40)]}
+        parts = {'time': 't20', 'parts': [{'label': 'Worst peak vCPU Ready among all VMs (%)', 'value': 12}]}
+        for asked, held in ((kpi, True), ({**kpi, 'parts_at_worst': parts}, False)):
+            model = ServiceWithModel()
+            out = self.service(model).answer({'question': 'Why did the score fall?', 'facts': {'screen': {'name': 'Cluster Performance'},
+                                                                                            'asked_about_kpi': asked}})
+            self.assertEqual('asked_about_kpi.parts_at_worst' in out['missing_facts'], held)
+            self.assertEqual(any(answer_service.PARTS_RULE in t for t in model.user_texts()), held)
+        for words in ('When the question asks why the score moved', 'does not show which part', 'contention', 'VM CPU Ready', 'VM CPU Co-stop'):
+            self.assertIn(words, answer_service.PARTS_RULE)
+
+    def test_a_score_that_did_not_fall_has_no_rule_on_the_missing_part(self):  # T-E2-018b
+        for odd, held in ((85, False), (99, False), (42, True)):      # a steady score, an improved one, a real drop
+            points = [[f't{i}', odd if i == 20 else 87 + i % 2] for i in range(40)]
+            model = ServiceWithModel()
+            out = self.service(model).answer({'question': 'Is anything wrong with this cluster?', 'facts': {
+                'screen': {'name': 'Cluster Performance'}, 'asked_about_kpi': {'label': 'Cluster Performance', 'unit': '%', 'better': 'higher', 'points': points}}})
+            self.assertIn('asked_about_kpi.parts_at_worst', out['missing_facts'])
+            self.assertEqual(any(answer_service.PARTS_RULE in t for t in model.user_texts()), held, odd)
+
+    def test_a_rewrite_keeps_the_sentence_on_the_missing_part(self):  # T-E2-018b
+        said = answer_service.PARTS_NOT_SHOWN
+
+        class Rewrites(ServiceWithModel):
+            def chat(self, model, messages, **kw):
+                out = super().chat(model, messages, **kw)
+                if str(messages[0]['content']).startswith('Rewrite this answer.'):
+                    out['content'] = 'Check VM CPU Ready and VM CPU Co-stop.'
+                return out
+        points = [[f't{i}', 42 if i == 20 else 87 + i % 2] for i in range(40)]
+        facts = {'screen': {'name': 'Cluster Performance'}, 'asked_about_kpi': {'label': 'Cluster Performance', 'unit': '%', 'better': 'higher', 'points': points}}
+        for start, expected in ((f'{said} ', f'{said} Check VM CPU Ready and VM CPU Co-stop.'), ('', 'Check VM CPU Ready and VM CPU Co-stop.')):
+            model = Rewrites(answer=f'{start}It fell to 42%. Check VM CPU Ready and VM CPU Co-stop.')
+            self.assertEqual(self.service(model).answer({'question': 'Why did the score fall?', 'facts': facts})['content'], expected)
+
+    # R-E2-021
+    def test_an_open_answer_holds_the_rule_on_day_0_and_day_1(self):  # T-E2-021c
+        model = ServiceWithModel()
+        self.service(model).answer({'question': 'How do I install VCF Operations?'})
+        written = [c['messages'][0]['content'] for c in model.log if not c['deterministic']]
+        self.assertTrue(any(answer_prompts.DAY_2_RULE in s for s in written))
+        self.assertIn('techdocs.broadcom.com', answer_prompts.DAY_2_RULE)
+        for kind, held in (('open', True), ('chat', True), ('chat_final', True), ('choice', False)):
+            model = ServiceWithModel(answer='ANSWER: A\nREASON: x')
+            answer_modes.answer('agent-e2', model, 'mock', 'Why is Ready high?', [], self.service(model).cfg, Retriever(DOCS, CHUNKS), kind)
+            systems = [m['content'] for c in model.log for m in c['messages'] if m['role'] == 'system']
+            self.assertEqual(any(answer_prompts.DAY_2_RULE in s for s in systems), held, kind)
 
     # R-E2-022
     def test_the_open_article_is_read_first(self):  # T-E2-022a, T-E2-022b

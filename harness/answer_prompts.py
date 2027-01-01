@@ -3,7 +3,7 @@
 Inputs: none (text only). Outputs: PROMPTS[kind] with `base` (the model alone, a benchmark reference), `kb` (the model with the
 knowledge base: the shipped system prompt) and `format` (the reply shape), for the kinds choice (letters, verified), open (free
 text), chat and chat_final (the conversation of the shipped assistant, user_clarification.py); ANSWER_RULES and OPEN_SHAPE
-(added to the system prompt of stage 5); FLOW_STEPS (in the system prompt and after the question, when a troubleshooting flow is read); GAP (the follow-up turn of stage 6); CONTINUES (the note on a question that continues
+(added to the system prompt of stage 5; OPEN_SHAPE holds DAY_2_RULE, the pointer for a design, installation or upgrade question); FLOW_STEPS (in the system prompt and after the question, when a troubleshooting flow is read); GAP (the follow-up turn of stage 6); CONTINUES (the note on a question that continues
 a topic).
 """
 import answer_shape
@@ -57,7 +57,15 @@ ANSWER_RULES = (
     '- The case is how the question was read; check it against the question.\n'
     '- Computed facts are exact: use them, do not compute again.\n'
     '- Base each claim on a knowledge base file and name its id. The knowledge base wins over what you believe.\n')
-OPEN_SHAPE = ('- If a claim rests on no file, put it under a last line "Not settled by the knowledge base:" '
+# R-E2-021: with no such rule the model says only that the question is outside the knowledge base, with no pointer. Sizing and settings
+# that change performance, capacity or availability are in scope, so the rule names them.
+DAY_2_RULE = ('- Agent E2 covers running, monitoring, troubleshooting and planning a private cloud. When the question asks only how to design, '
+              'install, build, deploy, configure or upgrade a product, reply with at most three sentences: say what Agent E2 covers, and that '
+              'the steps are in Broadcom\'s documentation at techdocs.broadcom.com. Give no steps. A question on which setting, size, number or '
+              'limit to use for performance, capacity or availability is not such a question, and neither is a problem that began after an '
+              'upgrade: answer it as usual.\n')
+OPEN_SHAPE = (DAY_2_RULE +
+              '- If a claim rests on no file, put it under a last line "Not settled by the knowledge base:" '
               'instead of stating it as fact.\n')
 # R-E2-085: added to the system prompt and again after the question, when the plan chose a troubleshooting flow. The model writes the
 # work before the answer, and code removes it (answer_writing.without_steps). It stands in both places: with it in the system prompt

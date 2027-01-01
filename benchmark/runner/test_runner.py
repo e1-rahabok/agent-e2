@@ -1401,6 +1401,29 @@ class AnswerGraderTest(unittest.TestCase):
         self.g.grade(client, q, 'one', self.rubric + ' changed', cache)                      # a changed rubric
         self.assertEqual(len(client.calls), 4)
 
+    def test_the_opening_is_graded_and_reported_with_the_text(self):  # T-E2-106a
+        import tempfile
+
+        def run(lead, tmp, client):
+            class Service:
+                cfg = {'model': 'm', 'lead': lead}       # a changed service gives a new answer, as a changed file does
+
+                def answer(self, body):
+                    return {'type': 'answer', 'content': 'the text', 'model': 'm', 'knowledge_commit': 'c', 'elapsed_s': 1, **lead}
+            path = self.g.run(Service(), client, [q], self.rubric, os.path.join(tmp, 'out'), runs=1, cache_dir=os.path.join(tmp, 'cache'),
+                              set_dir=tmp)[2]
+            return open(path, encoding='utf-8').read()
+        q, tmp, client = self.q('reader'), tempfile.mkdtemp(), self.Scripted(*[self.GOOD] * 3)
+        report = run({'lead': 'The score fell to 42%.'}, tmp, client)
+        self.assertEqual(client.calls[0]['messages'], self.g.grader_messages(q, 'The score fell to 42%.\n\nthe text', self.rubric))
+        self.assertIn('The score fell to 42%.\n\nthe text', report)
+        for none in ({}, {'lead': ''}):                  # no opening: the request is the text alone, and its grade is reused
+            self.assertNotIn('42%', run(none, tmp, client))
+            self.assertEqual(client.calls[-1]['messages'], self.g.grader_messages(q, 'the text', self.rubric))
+        self.assertEqual(len(client.calls), 2)
+        run({'lead': 'The score fell to 50%.'}, tmp, client)
+        self.assertEqual(len(client.calls), 3)           # a changed opening is graded again
+
     def test_a_clarifying_question_is_answered_by_the_scripted_reply(self):
         class Service:
             cfg = {}
