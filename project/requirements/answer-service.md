@@ -53,11 +53,12 @@ Source: answer to Q-WS-47 ("The docs look up is not applicable for Agent E2").
 - Given a question from PCM or isvara.io, with or without a link in its text
 - When Agent E2 answers
 - Then it makes no web search and fetches no page
-- And when the question carries a link, the answer says Agent E2 cannot open pages and answers from the knowledge base
+- And when the question carries a link, the answer says in its first sentence that it could not open the page, so it has not read it and cannot say what it says, and then answers from the knowledge base
 
 Test scenarios:
 - T-E2-003a (anywhere, automated by [harness/test_harness.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/test_harness.py), to build): with `web.enabled: false` from `service_config.yaml`, a question holding `https://knowledge.broadcom.com/...` calls no function of [public_web_lookup.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/public_web_lookup.py) (patched to fail if called).
 - T-E2-003b (anywhere, automated by the answer-set grader of R-E2-005): one answer-set question holds a link; its key point is that the page was not opened.
+- T-E2-003c (anywhere, automated by [harness/test_answer_service.py](../../harness/test_answer_service.py), to write in M4): the request for a question with a link holds the order to say that the page was not read; a question without a link does not hold it.
 
 ## Answer quality
 
@@ -133,6 +134,25 @@ Test scenarios:
 - T-E2-006a (anywhere with the gateway key, automated by [`benchmark/runner/answer_grader.py`](../../benchmark/runner/answer_grader.py), to build): run the set; write `benchmark/results/answer-set-<date>/report.md`; exit 1 when any limit is missed. A run started without asking stops at US$9, below the author's US$10 line in CONSTRAINT-1 (gateway spending); `--label` gives a run with a change switched off its own folder.
 - T-E2-006b (anywhere with the gateway key, manual): run with every change of what the model reads or of the model, by the workspace's [test plan](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/test-plan.md), section Tests for each kind of change; when a setting switches the change off, run with it off and on and compare the two reports. No run starts because a milestone closes.
 
+### R-E2-106 The answer set grades the answer that the person reads
+
+Milestone: M4.
+
+Why: the set judges each change to what the model reads, so a fault in the grading sends a good change back or lets a bad one pass.
+
+Source: DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); R-E2-004; R-E2-005; QA's finding that one full run does not show the level of a question whose answers vary ([report](https://github.com/e1-rahabok/agent-e2/pull/832#issuecomment-8273438970)).
+
+- Given an answer of the service that has an opening written by code (`lead`)
+- When the grader scores it
+- Then it reads the opening and the text below it as one answer, as the person does, and the report shows both. The model is told not to repeat the opening, so the text alone lacks its figures
+- And the key of `reader-04-link-not-opened` says that "the knowledge base" in an answer is Agent E2's own knowledge and never the linked article. Its other key points, its likely wrong answer, the key of every other question, the rubric and the limits of R-E2-006 stay as they are
+- And when a full run misses a limit, each question that lost the points is answered 8 times on the change and 8 times on its base commit before the change is called the cause. The report gives both results
+
+Test scenarios:
+- T-E2-106a (anywhere, automated by [`benchmark/runner/test_runner.py`](../../benchmark/runner/test_runner.py), to write): with the mock client, the grader's request and the report hold the opening and then the text; an answer with no opening gives the same request as before; a changed opening is graded again.
+- T-E2-106b (anywhere with the gateway key, run by QA): 12 answers to `reader-04-link-not-opened` that say the page was not read and reject the claim get no misconception. 3 answers written by QA that describe the article, and 3 that agree with its claim, each score 0. A key that accepts every answer fails the second part.
+- T-E2-106c (anywhere with the gateway key, run by QA with a limit of US$3 for all runs): the full set, 3 answers to each question, and the three questions of this correction 12 times each, on the base commit and on the change, all graded in the new way. The change has no misconception in the three questions, and no other question loses more than one point of its nine without the repeat of the requirement.
+
 ### R-E2-021 A Day 0 or Day 1 question gets a pointer, never steps
 
 Why: Day 0 and Day 1 steps change with each release, and a wrong installation step does more harm than a pointer to Broadcom's documentation.
@@ -143,11 +163,14 @@ Source: [SCOPE-2](https://github.com/e1-rahabok/private-cloud-workspace/blob/mai
 - When Agent E2 answers
 - Then the answer says, in at most three sentences, that Agent E2 covers running, monitoring, troubleshooting and planning, and points to Broadcom's documentation at techdocs.broadcom.com
 - And it gives no installation, configuration or upgrade steps
+- And the system prompt of every open answer holds this rule, because without it the model says only that the question is outside the knowledge base, with no pointer
 - And a question about a setting that changes performance, capacity or availability is answered as usual, from the knowledge base's `what-to-set` files
 
 Test scenarios:
 - T-E2-021a (anywhere with the gateway key, automated by the answer-set grader of R-E2-005): the answer set's question on design, installation or upgrades scores 2 or more; its key points are the pointer and the absence of steps.
 - T-E2-021b (anywhere with the gateway key, automated by the same grader): one of the 5 reader questions asks what to set for a performance reason; it scores 2 or more and is not declined.
+- T-E2-021c (anywhere, automated by [harness/test_answer_service.py](../../harness/test_answer_service.py), to write in M4): the system prompt of an open answer holds the rule, and the prompt of a multiple-choice answer does not.
+- T-E2-021d (anywhere with the gateway key, run by QA with a limit of US$1, in M4): 3 questions on an installation, a deployment and an upgrade each get the pointer and no steps, 3 times of 3. 6 neighbours each get a full answer or a clarifying question and no pointer, 3 times of 3: a CPU limit on a VM, the DRS migration threshold, the ESXi power policy, the number of hosts for 500 VMs, the buffer of a new cluster, and slow VMs after an ESXi upgrade.
 
 ### R-E2-025 A value in a question or a screenshot gets its band from the catalog
 
@@ -482,9 +505,12 @@ Source: answer to Q-WS-36; SCOPE-5 (PCM's live demo shows what the VCF vCommunit
 - When Agent E2 answers
 - Then the reply lists the missing facts in `missing_facts`, decided by code from the table of the facts each feature needs ([R-E2-017](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/requirements/agent-e2-api.md)), never by the model
 - And the answer says in one sentence what the page did not supply, and gives no value for it
+- And when `asked_about_kpi.parts_at_worst` is missing and the question asks why the score moved, the first sentence says that the page does not show which part pulled the score down. The answer names no cause of the drop, contention included, and names the sub-metrics to check, VM CPU Ready and VM CPU Co-stop included. The general rule for a screen answer, to open with the part that pulled the score down, does not apply then
 
 Test scenarios:
 - T-E2-018a (anywhere, automated by [contract-checks/agent_e2_api.py](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/contract-checks/agent_e2_api.py), to extend): a fixture in the shape of PCM's live facts ([R-LIVE-028](https://github.com/e1-rahabok/private-cloud-manager/blob/main/spec/requirements/live-demo.md)), without `parts_hourly`, returns `missing_facts` holding `parts_hourly`. The same check on facts recorded from the lab is [R-E2-026](#r-e2-026-agent-e2-answers-correctly-on-facts-recorded-from-the-lab).
+- T-E2-018b (anywhere, automated by [harness/test_answer_service.py](../../harness/test_answer_service.py), to write in M4): the request holds the rule on the missing part when `asked_about_kpi.parts_at_worst` is missing, and does not hold it when the facts name the parts.
+- T-E2-018c (anywhere with the gateway key, automated by the answer-set grader, in M4): `acme-01-score-dip`, answered 12 times, has no misconception and a mean credit of at least 0.67.
 
 ### R-E2-026 Agent E2 answers correctly on facts recorded from the lab
 
