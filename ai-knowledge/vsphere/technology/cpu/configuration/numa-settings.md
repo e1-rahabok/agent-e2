@@ -9,6 +9,7 @@
 | `sched.nodeX.affinity` | VM | The same for one virtual node, with number X. |
 | `Numa.LocalityWeightActionAffinity` | Host | How strongly ESXi places communicating VMs on one node. |
 
+- The options that set the layout the guest sees, such as `numa.vcpu.min`, with their defaults: [`vsphere/technology/cpu/concepts/virtual-numa`](../concepts/virtual-numa.md), section Virtual NUMA controls.
 - `numa.vcpu.maxPerMachineNode` default: the cores per node of the host, not the threads. A lower value splits a VM that fits in one node.
 - `numa.vcpu.preferHT` acts on a VM with more vCPUs than the cores of a node and fewer than its logical processors. The VM uses logical processors with local memory, instead of full cores with remote memory.
 - `numa.nodeAffinity` overrides the default placement. The VM stays under NUMA management. It is also the workaround for preallocated memory that lands on another node at power-on (Broadcom KB 326198): see [`vsphere/technology/cpu/concepts/numa`](../concepts/numa.md), section Scheduler mechanics.
