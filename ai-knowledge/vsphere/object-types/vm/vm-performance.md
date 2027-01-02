@@ -25,7 +25,7 @@
 - Excluded while green, so they do not add a free 100: CPU Overlap below 0.5% (some overlap is normal), Network Dropped Tx at exactly 0 (drops are rare; any drop is yellow), CPU Run below 95% (a VM that is not busy says nothing about its performance; above 95% the VM itself is too small).
 
 ## Reasons
-- CPU uses 4 metrics (Co-stop, Ready, Overlap, Net Run). They do not peak in the same 20-second period, so they cannot be combined. Known limitation: CPU weight is larger.
+- CPU uses 4 metrics (Co-stop, Ready, Overlap, Net Run). Their peaks can come from different 20-second periods in the 5 minutes, so the peaks cannot be added. The 5-minute averages of Ready and Co-stop can ([`vsphere/architecture/vm-vs-guest-os`](../../architecture/vm-vs-guest-os.md), section CPU performance of each layer). Known limitation: CPU weight is larger.
 - Ready, Co-stop and Overlap have different thresholds: different sensitivity. Ready tends to be 2x Co-stop.
 - High CPU utilization threshold: high utilization means work is done; only above 95% does the VM's own size limit it.
 - Memory Wait: see section Memory Wait. NVMe wait reads Latest values. Limits of NVMe wait (vMotion precopy, time base, release, collection): [`vsphere/object-types/cluster/cluster-performance`](../cluster/cluster-performance.md), section Limitations. VM and Guest OS can have memory problems independently.

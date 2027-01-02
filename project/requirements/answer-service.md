@@ -168,7 +168,7 @@ Source: DESIGN-19 in the workspace's [system design](https://github.com/e1-rahab
 - And each answer is graded three times: the middle score counts, and a mark counts when at least two gradings give it. One grading of a borderline answer varies even at temperature 0
 - And the report shows the three gradings of each answer, and the reason comes from a grading that agrees with the result
 - And the key of `shot-01-guest-metrics` says what to check next for a CPU performance problem: the CPU run queue for the Guest OS, and CPU Ready with CPU Co-stop for the VM. An answer with the right split and other advice scores 2
-- And the knowledge file [`vm-vs-guest-os`](../../ai-knowledge/vsphere/architecture/vm-vs-guest-os.md) states the same rule, and says that Ready relative to Run tells only how bad a Ready value is. Ready and Co-stop are each read against their own limit and are not added, because their peaks are not at the same time
+- And the knowledge file [`vm-vs-guest-os`](../../ai-knowledge/vsphere/architecture/vm-vs-guest-os.md) states the same rule, and says that Ready relative to Run tells only how bad a Ready value is. The 5-minute averages of Ready and Co-stop are added. Their 20-second peaks are not, because the two peaks can come from different 20-second periods in the 5 minutes
 - And the key of `acme-01-score-dip` draws the line of T-E2-018c: an answer that names contention, or any other cause, as the cause of the drop states the likely wrong answer; an answer that only says there was contention does not. Without the line in the key, the grader guesses, and three gradings do not settle it
 - And the rubric and the limits of R-E2-006 stay as they are
 
@@ -176,6 +176,7 @@ Test scenarios:
 - T-E2-107a (anywhere, automated by [`benchmark/runner/test_runner.py`](../../benchmark/runner/test_runner.py)): of three gradings, one misconception mark does not count and two marks count; the scores 1, 3 and 2 give 2; the reason comes from a grading that agrees with the result.
 - T-E2-107b (anywhere, automated by the same file): the grader's instruction asks for the comparison before the marks, and for the score last.
 - T-E2-107c (anywhere with the gateway key, run by QA): the answer that the author reviewed, graded 10 times, gets score 2 and no misconception. 2 answers written by QA that give all four charts to the VMware team, one of them with the right source of each counter, score 0 with the mark each time. Two earlier answers to `acme-01-score-dip` that say the cause of the drop is contention score 0 with the mark each time, and one that says the drop was a period of contention gets no mark.
+- T-E2-107f (anywhere with the gateway key, run by QA): the real model, asked if Ready and Co-stop are added, says yes for 5-minute averages and no for 20-second peaks; asked with no kind of value, it gives both cases.
 - T-E2-107d (anywhere with the gateway key, run by QA): for every question, one answer written by QA that states its likely wrong answer gets score 0 with the mark. A grader that accepts every answer fails here.
 - T-E2-107e (anywhere with the gateway key, run by QA): the full set, 3 answers to each question. The report gives the result against the limits of R-E2-006.
 

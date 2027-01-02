@@ -86,7 +86,14 @@ flowchart TB
 
 ## CPU performance of each layer
 - Guest OS CPU performance is measured with the CPU run queue of the Guest OS ([`guest-os/cpu/metrics/run-queue`](../../guest-os/cpu/metrics/run-queue.md)).
-- VM CPU performance is measured with two counters, CPU Ready and CPU Co-stop. Read each against its own limit and do not add them: their peaks are not at the same time ([`vsphere/object-types/vm/vm-performance`](../object-types/vm/vm-performance.md), section Reasons). What the two states are: [`vsphere/technology/cpu/concepts/vcpu-states`](../technology/cpu/concepts/vcpu-states.md).
+- VM CPU performance is measured with two counters, CPU Ready and CPU Co-stop ([`vsphere/technology/cpu/concepts/vcpu-states`](../technology/cpu/concepts/vcpu-states.md)). The kind of value decides if they are added:
+
+| Value of Ready and Co-stop | Add them? | Reason |
+|---|---|---|
+| 5-minute average (%) | Yes | Both cover the same 5 minutes. In most cases Ready is the larger part of the sum. |
+| 20-second peak (%) | No: read each against its own limit | The two peaks can come from different 20-second periods in the 5 minutes ([`vsphere/object-types/vm/vm-performance`](../object-types/vm/vm-performance.md), section Reasons). |
+
+- When the question does not say which kind of value it gives, state both cases.
 - To find if there is a CPU performance problem, read all three: a low value in one layer does not clear the other layer.
 - CPU Run shows the work done and shows no wait. Ready relative to Run says only how bad a Ready value is ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../technology/cpu/metrics/virtual-motherboard/ready.md), section Read against Run).
 

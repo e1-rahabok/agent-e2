@@ -25,7 +25,7 @@
 - Ready 5% with Run 95%: low.
 - Ready 2% with Run 10%: very high. Ready is 20% of Run.
 - Reason: Ready is runtime demanded and not given; compare it with the runtime given.
-- This comparison says how bad a Ready value is. The CPU performance of the VM is read from two counters, Ready and Co-stop, each against its own limit and not added ([`vsphere/architecture/vm-vs-guest-os`](../../../../architecture/vm-vs-guest-os.md), section CPU performance of each layer).
+- This comparison says how bad a Ready value is. The CPU performance of the VM is read from Ready and Co-stop: 5-minute averages are added, 20-second peaks are not ([`vsphere/architecture/vm-vs-guest-os`](../../../../architecture/vm-vs-guest-os.md), section CPU performance of each layer).
 
 ## Units
 - vCenter and VCF Operations Ready (ms) is not normalized by vCPU count. A 4-vCPU VM totals 80,000 ms of Run + Ready + Co-stop + Wait per 20-second sample.
