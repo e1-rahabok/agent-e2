@@ -21,6 +21,8 @@ Rules:
 
 ## System prompt and reply format
 
+This was the format of the old judge. The grader of the answer set asks for the comparison with the key points first and the score last, and grades three times ([R-E2-107](../project/requirements/answer-service.md)).
+
 The judge's system prompt was the first line below, then the rubric above, then the reply format:
 
 ```text

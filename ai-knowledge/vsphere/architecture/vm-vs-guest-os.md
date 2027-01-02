@@ -84,6 +84,19 @@ flowchart TB
   - Tools does not modify existing Windows/Linux metrics. Those remain unaware of virtualization.
 - D: The guest experiences frozen time or slowness, but cannot identify or account for it.
 
+## CPU performance of each layer
+- Guest OS CPU performance is measured with the CPU run queue of the Guest OS ([`guest-os/cpu/metrics/run-queue`](../../guest-os/cpu/metrics/run-queue.md)).
+- VM CPU performance is measured with two counters, CPU Ready and CPU Co-stop ([`vsphere/technology/cpu/concepts/vcpu-states`](../technology/cpu/concepts/vcpu-states.md)). The kind of value decides if they are added:
+
+| Value of Ready and Co-stop | Add them? | Reason |
+|---|---|---|
+| 5-minute average (%) | Yes | Both cover the same 5 minutes. In most cases Ready is the larger part of the sum. |
+| 20-second peak (%) | No: read each against its own limit | The two peaks can come from different 20-second periods in the 5 minutes ([`vsphere/object-types/vm/vm-performance`](../object-types/vm/vm-performance.md), section Reasons). |
+
+- When the question does not say which kind of value it gives, state both cases.
+- To find if there is a CPU performance problem, read all three: a low value in one layer does not clear the other layer.
+- CPU Run shows the work done and shows no wait. Ready relative to Run says only how bad a Ready value is ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../technology/cpu/metrics/virtual-motherboard/ready.md), section Read against Run).
+
 ## Visibility layers: Consequences for metrics
 - You size the Guest OS, but you reclaim the VM.
   - Sizing uses what happens inside the VM.
@@ -137,6 +150,10 @@ related:
 - vsphere/architecture/overhead
 - sp5-framework/observability/thresholds
 - guest-os/system/guest-os-availability
+- guest-os/cpu/metrics/run-queue
+- vsphere/technology/cpu/concepts/vcpu-states
+- vsphere/technology/cpu/metrics/virtual-motherboard/ready
+- vsphere/object-types/vm/vm-performance
 source:
   document: Knowledge base
   path: The World of Metrics > Metrics Nuances > Virtualization Impact > What, exactly, is a VM?; The World of Metrics > Metrics Nuances > Virtualization Impact > Visibility (from former vsphere/architecture/vm-vs-guest-os)

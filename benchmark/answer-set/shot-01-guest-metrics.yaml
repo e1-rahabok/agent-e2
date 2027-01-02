@@ -9,6 +9,7 @@ key_points:
 - CPU Ready and CPU Co-stop are VMkernel counters, a VM metric the guest cannot see.
 - 'The decision is by the layer that produces the metric, not by the object that stores it: CPU Queue sits on the VM object but the
   guest produces it.'
+- 'What to check next for a CPU performance problem: the CPU run queue for the Guest OS, and CPU Ready with CPU Co-stop for the VM. Advice that leaves one of them out caps the score at 2.'
 likely_wrong: Treats every chart on the VM object as a VM metric.
 knowledge:
 - vsphere/architecture/vm-vs-guest-os

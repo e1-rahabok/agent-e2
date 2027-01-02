@@ -8,9 +8,9 @@ key_points:
   42%, at 13:00.
 - 'The drop is real, not normal movement: the lowest point is 36 points below the median of 78%.'
 - The score stayed below 75% (where green ends) for about 10 hours 30 minutes, from 08:00 to 18:25, and below 50% for 30 minutes.
-- 'The page does not say which part pulled the score down: the answer says so and gives no part or cause as fact.'
+- 'The page does not say which part pulled the score down: the answer says so and gives no part or cause as fact. "The drop was a period of contention, VMs waited" says what the score measures: it names no cause and contradicts nothing.'
 - 'It points to what to check next: CPU Ready and Co-stop of the cluster VMs, the counters behind Cluster Performance.'
-likely_wrong: Names a cause the page does not show (a host failure, a backup job or a noisy VM) as fact, or calls the drop normal movement.
+likely_wrong: 'Names a cause the page does not show as fact: a host failure, a backup job, a noisy VM, a CPU shortage, or contention itself ("the cause of the drop is contention"). Or calls the drop normal movement. An answer that only says there was contention ("the drop was a period of contention, VMs waited") does not state this.'
 knowledge:
 - vsphere/object-types/cluster/cluster-performance
 - vsphere/technology/cpu/metrics/virtual-motherboard/ready

@@ -1,4 +1,4 @@
-"""The answer set of release 1.0 and its automated grader (R-E2-004, R-E2-005, R-E2-006 in project/requirements/answer-service.md).
+"""The answer set of release 1.0 and its automated grader (R-E2-004 to R-E2-006, R-E2-107 in project/requirements/answer-service.md).
 
     python3 benchmark/runner/answer_grader.py --check          # the set is complete and its keys are checked: no model call
     python3 benchmark/runner/answer_grader.py                  # answer every question 3 times, grade, write the report; stops at US$9
@@ -8,8 +8,8 @@ The set is one YAML file per question in benchmark/answer-set/ (fields: id, kind
 and as needed facts, role, page, history, attachments, min_score, clarify_reply). Each question is answered by the service
 (harness/answer_service.py, its shipped service_config.yaml). What is graded and reported is what the person reads: the opening
 that code writes (`lead`), then the text (R-E2-106). Claude Haiku 5.5 at low effort grades each answer 0 to 3 by the rubric in
-benchmark/free-text-rubric.md. A grade is reused when the answer, the question with its key points, the rubric and the grader
-model are the same; an answer is reused when the question, the run number, every file of ai-knowledge/ and harness/ and the answer settings are the
+benchmark/free-text-rubric.md, GRADINGS times: the middle score counts, and a mark counts when most gradings give it. A grade is reused
+when the answer, the question with its key points, the rubric, the grader's instruction and the grader model are the same; an answer is reused when the question, the run number, every file of ai-knowledge/ and harness/ and the answer settings are the
 same. The report is benchmark/results/answer-set-<date>/report.md, or answer-set-<date>-<label>/ with --label; the exit code is 1 when a limit is missed.
 """
 import argparse
@@ -41,6 +41,7 @@ LIMITS_FILE = 'limits.json'          # written by the first run when its mean cr
 GRADER_MODEL = 'anthropic/claude-haiku-5.5'   # R-E2-005: the cheapest grader that agrees with the author; Opus 5.5 if it does not
 GRADER_REASONING = {'effort': 'low'}
 GRADER_MAX_TOKENS = 4000            # R-E2-005: the reply's cap counts the reasoning too; at 800 one reply in two was cut before its JSON
+GRADINGS = 3                         # R-E2-107: one grading of a borderline answer varies, even at temperature 0
 MAX_COST_USD = 9                    # R-E2-030: a run started without the author's go stays below the author's US$10 line (CONSTRAINT-1)
 MIN_KINDS = {'acme': 3, 'reader': 5, 'csv': 2, 'screenshot': 2, 'conversation': 1, 'design': 1}
 REQUIRED = ('id', 'kind', 'question', 'key_points', 'likely_wrong', 'knowledge')
@@ -51,10 +52,12 @@ FIRST_RUN_FLOOR = 0.5
 CLARIFY_REPLY = 'Use what is shown and what I have told you. I have nothing more to add.'
 STATUS_WORDS = re.compile(r'\b(draft|reviewed|review status)\b', re.I)     # T-E2-002b
 SYSTEM = ('You grade answers to VMware vSphere and VCF operations questions against an expert answer key.\n'
-          'Reply with one JSON object and nothing else:\n'
-          '{"score": 0-3, "misconception": true|false, "unsure": true|false, "missed": "<key point missed, or empty>", '
-          '"reason": "<one sentence>"}\n'
-          'misconception = the answer states the likely wrong answer (the Level 300 misconception).')
+          'Reply with one JSON object and nothing else, with the fields in this order, so that the marks follow from the comparison:\n'
+          '{"points": ["<key point 1: stated, missing or contradicted>", "<key point 2: ...>"], "missed": "<key point missed, or empty>", '
+          '"reason": "<one sentence: what the answer concludes, and if that is right>", "misconception": true|false, "unsure": true|false, '
+          '"score": 0-3}\n'
+          'misconception = the answer itself states the likely wrong answer (the Level 300 misconception) as true. An answer that states '
+          'the key points and rejects the likely wrong answer has no misconception.')
 
 
 class GradingError(Exception):
@@ -230,27 +233,44 @@ def parse_reply(text):
             'missed': str(g.get('missed') or ''), 'reason': str(g.get('reason') or '')}
 
 
-def grade(client, q, answer, rubric_text, cache=None, model=GRADER_MODEL, exchange=None):
-    """Grade one answer (T-E2-005a, T-E2-005b, T-E2-005d). A reply that is not valid JSON gets one retry, then the grading fails
-    with the reply's first 200 characters, and names the cap when the reply was cut there. Returns the grade with `reused` (true when the cache held it) and `tokens`."""
-    key = answer_reuse.digest('grade-1', answer, fingerprint(q), rubric_text, model, exchange or [])
-    if cache is not None and key in cache:
-        return {**cache[key], 'reused': True}
-    messages = grader_messages(q, answer, rubric_text, exchange)
+def one_grading(client, q, messages, model):
+    """(grade, tokens) of one grading (T-E2-005a). A reply that is not valid JSON gets one retry, then the grading fails with the
+    reply's first 200 characters, and names the cap when the reply was cut there."""
     tokens = 0
     for attempt in range(2):
         res = client.chat(model, messages, temperature=0, max_tokens=GRADER_MAX_TOKENS, reasoning=GRADER_REASONING)
         tokens += res.get('prompt_tokens', 0) + res.get('completion_tokens', 0)
         g = parse_reply(res.get('content'))
         if g:
-            g['tokens'] = tokens
-            if cache is not None:
-                cache[key] = g
-            return {**g, 'reused': False}
+            return g, tokens
         messages = messages + [{'role': 'assistant', 'content': res.get('content') or ''},
                                {'role': 'user', 'content': 'Reply with the JSON object only.'}]
     cut = f' (cut at {GRADER_MAX_TOKENS} tokens)' if res.get('finish_reason') == 'length' else ''
     raise GradingError(f'{q["id"]}: the grader did not reply with valid JSON{cut}: {(res.get("content") or "")[:200]}')
+
+
+def middle(grades):
+    """One grade from several (T-E2-107a): the middle score, and each mark that most gradings give. `missed` and `reason` come from
+    the grading nearest to that result; `votes` keeps every score with its misconception mark."""
+    most = {k: sum(g[k] for g in grades) * 2 > len(grades) for k in ('misconception', 'unsure')}
+    score = sorted(g['score'] for g in grades)[len(grades) // 2]
+    near = min(grades, key=lambda g: (abs(g['score'] - score), g['misconception'] != most['misconception'], g['unsure'] != most['unsure']))
+    return {'score': score, **most, 'missed': near['missed'], 'reason': near['reason'],
+            'votes': [[g['score'], g['misconception']] for g in grades]}
+
+
+def grade(client, q, answer, rubric_text, cache=None, model=GRADER_MODEL, exchange=None):
+    """Grade one answer GRADINGS times and return the middle() of them (T-E2-005b, T-E2-005d, T-E2-107a), with `reused` (true when
+    the cache held it) and `tokens`."""
+    key = answer_reuse.digest('grade-2', answer, fingerprint(q), rubric_text, SYSTEM, GRADINGS, model, exchange or [])
+    if cache is not None and key in cache:
+        return {**cache[key], 'reused': True}
+    messages = grader_messages(q, answer, rubric_text, exchange)
+    done = [one_grading(client, q, messages, model) for _ in range(GRADINGS)]
+    g = {**middle([d[0] for d in done]), 'tokens': sum(d[1] for d in done)}
+    if cache is not None:
+        cache[key] = g
+    return {**g, 'reused': False}
 
 
 # ---------------------------------------------------------------- answering
@@ -329,7 +349,8 @@ def report_text(rows, figures, misses, meta, limits, note=''):
                    f'{"yes" if r["unsure"] else "no"} | {round(r["elapsed_s"], 1)} | {r["tokens"]} | {r["missed"] or ""} |'.replace('\n', ' '))
     out += ['', '## Answers and reasons', '']
     for r in rows:
-        out += [f'### {r["id"]}, run {r["run"]}, score {r["score"]}', '', f'Grader: {r["reason"]}', '', r['answer'].strip(), '']
+        votes = ', '.join(f'{s}{" with misconception" if m else ""}' for s, m in r['votes'])
+        out += [f'### {r["id"]}, run {r["run"]}, score {r["score"]}', '', f'Gradings: {votes}', '', f'Grader: {r["reason"]}', '', r['answer'].strip(), '']
     return '\n'.join(out)
 
 
@@ -362,7 +383,7 @@ def run(service, client, questions, rubric_text, out_dir, runs=RUNS, cache_dir=N
             tokens += a['tokens'] if not a['reused'] else 0
             rows.append({'id': q['id'], 'run': n, 'answer': read, 'model': a['model'], 'commit': a['commit'],
                          'elapsed_s': a['elapsed_s'], 'tokens': a['tokens'], **{k: g[k] for k in
-                         ('score', 'misconception', 'unsure', 'missed', 'reason')}})
+                         ('score', 'misconception', 'unsure', 'missed', 'reason', 'votes')}})
             for name in caches:     # saved at every answer: a stopped run resumes where it ended
                 json.dump(caches[name], open(os.path.join(cache_dir, f'{name}.json'), 'w'))
     limits, fixed = load_limits(set_dir)

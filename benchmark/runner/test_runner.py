@@ -1353,9 +1353,9 @@ class AnswerGraderTest(unittest.TestCase):
 
     def test_a_reply_that_is_not_json_is_retried_once_then_fails(self):  # T-E2-005a
         q = self.q('reader')
-        client = self.Scripted('not json', self.GOOD)
+        client = self.Scripted('not json', *[self.GOOD] * 3)
         self.assertEqual(self.g.grade(client, q, 'an answer', self.rubric)['score'], 2)
-        self.assertEqual(len(client.calls), 2)
+        self.assertEqual(len(client.calls), 4)
         self.assertEqual(client.calls[0]['temperature'], 0)
         self.assertEqual(client.calls[0]['model'], 'anthropic/claude-haiku-5.5')
         self.assertEqual(client.calls[0]['reasoning'], {'effort': 'low'})
@@ -1367,7 +1367,7 @@ class AnswerGraderTest(unittest.TestCase):
 
     def test_the_reply_has_room_for_the_reasoning_and_a_cut_reply_says_so(self):  # T-E2-005a
         q = self.q('reader')
-        client = self.Scripted(self.GOOD)
+        client = self.Scripted(*[self.GOOD] * 3)
         self.g.grade(client, q, 'an answer', self.rubric)
         self.assertEqual(client.calls[0]['max_tokens'], 4000)
 
@@ -1379,7 +1379,7 @@ class AnswerGraderTest(unittest.TestCase):
         self.assertIn('cut at 4000 tokens', str(e.exception))
 
     def test_a_valid_reply_gives_every_field(self):  # T-E2-005a
-        g = self.g.grade(self.Scripted(self.GOOD), self.q('reader'), 'a', self.rubric)
+        g = self.g.grade(self.Scripted(*[self.GOOD] * 3), self.q('reader'), 'a', self.rubric)
         self.assertEqual({k: g[k] for k in ('score', 'misconception', 'unsure', 'missed', 'reason')},
                          {'score': 2, 'misconception': False, 'unsure': False, 'missed': '', 'reason': 'right'})
 
@@ -1392,14 +1392,33 @@ class AnswerGraderTest(unittest.TestCase):
         self.assertIn('Cluster Performance', facts)
 
     def test_a_grade_is_reused_until_something_changes(self):  # T-E2-005d
-        q, cache, client = self.q('reader'), {}, self.Scripted(self.GOOD, self.GOOD, self.GOOD, self.GOOD)
+        q, cache, client = self.q('reader'), {}, self.Scripted(*[self.GOOD] * 12)
         self.g.grade(client, q, 'one', self.rubric, cache)
         self.assertTrue(self.g.grade(client, q, 'one', self.rubric, cache)['reused'])
-        self.assertEqual(len(client.calls), 1)
+        self.assertEqual(len(client.calls), 3)           # one grade: three gradings
         self.g.grade(client, q, 'two', self.rubric, cache)                                   # a changed answer
         self.g.grade(client, dict(q, key_points=q['key_points'] + ['more']), 'one', self.rubric, cache)   # a changed key point
         self.g.grade(client, q, 'one', self.rubric + ' changed', cache)                      # a changed rubric
-        self.assertEqual(len(client.calls), 4)
+        self.assertEqual(len(client.calls), 12)
+
+    def test_the_middle_of_three_gradings_counts(self):  # T-E2-107a
+        import json
+
+        def reply(score, misc=False, reason=''):
+            return json.dumps({'points': ['stated'], 'missed': '', 'reason': reason or str(score), 'misconception': misc, 'unsure': False, 'score': score})
+        for replies, score, misc, reason in (
+                ([reply(0, True), reply(3), reply(3)], 3, False, '3'),            # one wrong mark does not count
+                ([reply(3), reply(0, True), reply(0, True)], 0, True, '0'),       # a mark that most gradings give counts
+                ([reply(1), reply(3), reply(2)], 2, False, '2'),
+                ([reply(1), reply(1, True, 'marked'), reply(1, True, 'marked')], 1, True, 'marked')):   # the reason belongs to the result
+            g = self.g.grade(self.Scripted(*replies), self.q('reader'), 'a', self.rubric)
+            self.assertEqual((g['score'], g['misconception'], g['reason']), (score, misc, reason))
+            self.assertEqual(len(g['votes']), 3)
+
+    def test_the_grader_compares_before_it_marks(self):  # T-E2-107b
+        system = self.g.grader_messages(self.q('reader'), 'a', self.rubric)[0]['content']
+        order = [system.index(f'"{field}"') for field in ('points', 'missed', 'reason', 'misconception', 'unsure', 'score')]
+        self.assertEqual(order, sorted(order))
 
     def test_the_opening_is_graded_and_reported_with_the_text(self):  # T-E2-106a
         import tempfile
@@ -1413,16 +1432,17 @@ class AnswerGraderTest(unittest.TestCase):
             path = self.g.run(Service(), client, [q], self.rubric, os.path.join(tmp, 'out'), runs=1, cache_dir=os.path.join(tmp, 'cache'),
                               set_dir=tmp)[2]
             return open(path, encoding='utf-8').read()
-        q, tmp, client = self.q('reader'), tempfile.mkdtemp(), self.Scripted(*[self.GOOD] * 3)
+        q, tmp, client = self.q('reader'), tempfile.mkdtemp(), self.Scripted(*[self.GOOD] * 9)
         report = run({'lead': 'The score fell to 42%.'}, tmp, client)
         self.assertEqual(client.calls[0]['messages'], self.g.grader_messages(q, 'The score fell to 42%.\n\nthe text', self.rubric))
         self.assertIn('The score fell to 42%.\n\nthe text', report)
+        self.assertIn('Gradings: 2, 2, 2', report)
         for none in ({}, {'lead': ''}):                  # no opening: the request is the text alone, and its grade is reused
             self.assertNotIn('42%', run(none, tmp, client))
             self.assertEqual(client.calls[-1]['messages'], self.g.grader_messages(q, 'the text', self.rubric))
-        self.assertEqual(len(client.calls), 2)
+        self.assertEqual(len(client.calls), 6)
         run({'lead': 'The score fell to 50%.'}, tmp, client)
-        self.assertEqual(len(client.calls), 3)           # a changed opening is graded again
+        self.assertEqual(len(client.calls), 9)           # a changed opening is graded again
 
     def test_a_clarifying_question_is_answered_by_the_scripted_reply(self):
         class Service:
@@ -1476,10 +1496,10 @@ class AnswerGraderTest(unittest.TestCase):
         # only the whole set with three answers to each question sets the limits
         for name, questions, runs, whole in (('part', two[:1], 3, False), ('one-answer', two, 1, True), ('no-answer', two, 0, True)):
             out = os.path.join(tmp, name)
-            self.g.run(Service(), self.Scripted(*[low] * (len(questions) * runs)), questions, self.rubric, out, runs=runs,
+            self.g.run(Service(), self.Scripted(*[low] * (len(questions) * runs * 3)), questions, self.rubric, out, runs=runs,
                        cache_dir=out + '-cache', set_dir=tmp, date='2026-11-29', **({'whole': True} if whole else {}))
             self.assertFalse(os.path.exists(os.path.join(tmp, 'limits.json')), name)
-        client = self.Scripted(*[low] * 6)
+        client = self.Scripted(*[low] * 18)
         figures, misses, path = self.g.run(Service(), client, two, self.rubric, os.path.join(tmp, 'out'), runs=3,
                                            cache_dir=os.path.join(tmp, 'cache'), set_dir=tmp, date='2026-11-29', whole=True)
         self.assertEqual(figures['mean_credit'], 0.333)

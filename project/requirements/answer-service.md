@@ -100,16 +100,17 @@ Source: answer to Q-WS-5 ("It was graded by Opus 5.5", the grader before the aut
 - Then Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`, temperature 0, low reasoning effort) scores it 0 to 3 by the rubric in [benchmark/free-text-rubric.md](https://github.com/e1-rahabok/agent-e2/blob/main/benchmark/free-text-rubric.md): 0 wrong, or the likely wrong answer, or a contradicted key point; 1 the conclusion avoids the trap but the reason is missing or wrong; 2 right conclusion with the right reason; 3 as 2, and every key point or what to check next
 - And the grader is a cheaper model than Opus 5.5 because a run grades every answer and the gateway bills by use; the author's check (T-E2-005c) guards its quality, and when it fails the grader moves to `anthropic/claude-opus-5.5` before the rubric is changed
 - And it also marks whether the answer states the likely wrong answer (misconception) and whether it says the question is not settled (unsure)
+- And it grades as R-E2-107 says: the comparison before the marks, and three gradings per answer
 - And it sees what Agent E2 saw: the question, the facts, the conversation, the CSV text and the screenshots
 - And an answer that asked a clarifying question is scored on its final answer after the scripted reply
 - And the grader's reply may use 4000 tokens, its reasoning included, because at 800 the reasoning cut one reply in two before its JSON; a grading that fails on a reply cut at that cap says so
-- And a grade is reused, with no call to the grader, when the answer, the question with its facts and key points, the rubric and the grader model equal those of an earlier grade
+- And a grade is reused, with no call to the grader, when the answer, the question with its facts and key points, the rubric, the grader's instruction, the number of gradings and the grader model equal those of an earlier grade
 
 Test scenarios:
 - T-E2-005a (anywhere, automated by [`benchmark/runner/answer_grader.py`](../../benchmark/runner/answer_grader.py), to build, with the mock client of [harness/model_client.py](https://github.com/e1-rahabok/agent-e2/blob/main/harness/model_client.py)): a reply that is not valid JSON gets one retry, then fails the grading with the reply's first 200 characters, and names the cap of 4000 tokens when the reply was cut there; a valid reply gives score, misconception, unsure, missed and reason.
 - T-E2-005b (anywhere, automated, to build): for a question with a screenshot, the grader's request holds the image; for a question with a CSV, the CSV text.
 - T-E2-005c (anywhere, manual once): the author grades 20 answers picked at random; the grader agrees with the author on right (2 or 3) against not right (0 or 1) for at least 17 of them. Below that, the rubric is fixed and the 20 are graded again.
-- T-E2-005d (anywhere, automated by [`benchmark/runner/answer_grader.py`](../../benchmark/runner/answer_grader.py), to build, with the mock client): grading the same answers twice calls the grader once per answer; a changed answer, key point or rubric is graded again.
+- T-E2-005d (anywhere, automated by [`benchmark/runner/answer_grader.py`](../../benchmark/runner/answer_grader.py), to build, with the mock client): grading the same answers twice calls the grader only the first time, three times per answer; a changed answer, key point or rubric is graded again.
 
 ### R-E2-006 The answer set passes on the shipped configuration
 
@@ -145,13 +146,39 @@ Source: DESIGN-19 in the workspace's [system design](https://github.com/e1-rahab
 - Given an answer of the service that has an opening written by code (`lead`)
 - When the grader scores it
 - Then it reads the opening and the text below it as one answer, as the person does, and the report shows both. The model is told not to repeat the opening, so the text alone lacks its figures
-- And the key of `reader-04-link-not-opened` says that "the knowledge base" in an answer is Agent E2's own knowledge and never the linked article. Its other key points, its likely wrong answer, the key of every other question, the rubric and the limits of R-E2-006 stay as they are
+- And the key of `reader-04-link-not-opened` says that "the knowledge base" in an answer is Agent E2's own knowledge and never the linked article. Its other key points, its likely wrong answer, the key of every other question, the rubric and the limits of R-E2-006 stay as they are. R-E2-107 later changes the keys of `shot-01-guest-metrics` and `acme-01-score-dip`
 - And when a full run misses a limit, each question that lost the points is answered 8 times on the change and 8 times on its base commit before the change is called the cause. The report gives both results
 
 Test scenarios:
 - T-E2-106a (anywhere, automated by [`benchmark/runner/test_runner.py`](../../benchmark/runner/test_runner.py), to write): with the mock client, the grader's request and the report hold the opening and then the text; an answer with no opening gives the same request as before; a changed opening is graded again.
 - T-E2-106b (anywhere with the gateway key, run by QA): 12 answers to `reader-04-link-not-opened` that say the page was not read and reject the claim get no misconception. 3 answers written by QA that describe the article, and 3 that agree with its claim, each score 0. A key that accepts every answer fails the second part.
 - T-E2-106c (anywhere with the gateway key, run by QA with a limit of US$3 for all runs): the full set, 3 answers to each question, and the three questions of this correction 12 times each, on the base commit and on the change, all graded in the new way. The change has no misconception in the three questions, and no other question loses more than one point of its nine without the repeat of the requirement.
+
+### R-E2-107 The grader gives one answer the same mark each time
+
+Milestone: M4.
+
+Why: one false misconception mark fails a whole run of the set (R-E2-006), so an unstable grader sends a good change back.
+
+Source: DESIGN-19 in the workspace's [system design](https://github.com/e1-rahabok/private-cloud-workspace/blob/main/spec/design/system.md); R-E2-005; QA's finding that a right answer to `shot-01-guest-metrics` got the misconception mark in 5 of 10 more gradings ([report](https://github.com/e1-rahabok/agent-e2/pull/842#issuecomment-8277240001)); the author's review of that answer: the split of the four charts is right, and its advice on what to check next is not.
+
+- Given an answer to grade
+- When the grader replies
+- Then the reply compares the answer with each key point first, then gives the reason, then the marks, and the score last. A model writes its reply in order, so a score written first is a guess that the reason after it can contradict
+- And each answer is graded three times: the middle score counts, and a mark counts when at least two gradings give it. One grading of a borderline answer varies even at temperature 0
+- And the report shows the three gradings of each answer, and the reason comes from a grading that agrees with the result
+- And the key of `shot-01-guest-metrics` says what to check next for a CPU performance problem: the CPU run queue for the Guest OS, and CPU Ready with CPU Co-stop for the VM. An answer with the right split and other advice scores 2
+- And the knowledge file [`vm-vs-guest-os`](../../ai-knowledge/vsphere/architecture/vm-vs-guest-os.md) states the same rule, and says that Ready relative to Run tells only how bad a Ready value is. The 5-minute averages of Ready and Co-stop are added. Their 20-second peaks are not, because the two peaks can come from different 20-second periods in the 5 minutes
+- And the key of `acme-01-score-dip` draws the line of T-E2-018c: an answer that names contention, or any other cause, as the cause of the drop states the likely wrong answer; an answer that only says there was contention does not. Without the line in the key, the grader guesses, and three gradings do not settle it
+- And the rubric and the limits of R-E2-006 stay as they are
+
+Test scenarios:
+- T-E2-107a (anywhere, automated by [`benchmark/runner/test_runner.py`](../../benchmark/runner/test_runner.py)): of three gradings, one misconception mark does not count and two marks count; the scores 1, 3 and 2 give 2; the reason comes from a grading that agrees with the result.
+- T-E2-107b (anywhere, automated by the same file): the grader's instruction asks for the comparison before the marks, and for the score last.
+- T-E2-107c (anywhere with the gateway key, run by QA): the answer that the author reviewed, graded 10 times, gets score 2 and no misconception. 2 answers written by QA that give all four charts to the VMware team, one of them with the right source of each counter, score 0 with the mark each time. Two earlier answers to `acme-01-score-dip` that say the cause of the drop is contention score 0 with the mark each time, and one that says the drop was a period of contention gets no mark.
+- T-E2-107f (anywhere with the gateway key, run by QA): the real model, asked if Ready and Co-stop are added, says yes for 5-minute averages and no for 20-second peaks; asked with no kind of value, it gives both cases.
+- T-E2-107d (anywhere with the gateway key, run by QA): for every question, one answer written by QA that states its likely wrong answer gets score 0 with the mark. A grader that accepts every answer fails here.
+- T-E2-107e (anywhere with the gateway key, run by QA): the full set, 3 answers to each question. The report gives the result against the limits of R-E2-006.
 
 ### R-E2-021 A Day 0 or Day 1 question gets a pointer, never steps
 
