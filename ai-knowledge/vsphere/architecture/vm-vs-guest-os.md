@@ -84,6 +84,12 @@ flowchart TB
   - Tools does not modify existing Windows/Linux metrics. Those remain unaware of virtualization.
 - D: The guest experiences frozen time or slowness, but cannot identify or account for it.
 
+## CPU performance of each layer
+- Guest OS CPU performance is measured with the CPU run queue of the Guest OS ([`guest-os/cpu/metrics/run-queue`](../../guest-os/cpu/metrics/run-queue.md)).
+- VM CPU performance is measured with CPU Ready and CPU Co-stop together ([`vsphere/technology/cpu/concepts/vcpu-states`](../technology/cpu/concepts/vcpu-states.md)).
+- To find if there is a CPU performance problem, read all three: a low value in one layer does not clear the other layer.
+- CPU Run shows the work done and shows no wait. Ready relative to Run says only how bad a Ready value is ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../technology/cpu/metrics/virtual-motherboard/ready.md), section Read against Run).
+
 ## Visibility layers: Consequences for metrics
 - You size the Guest OS, but you reclaim the VM.
   - Sizing uses what happens inside the VM.
@@ -137,6 +143,9 @@ related:
 - vsphere/architecture/overhead
 - sp5-framework/observability/thresholds
 - guest-os/system/guest-os-availability
+- guest-os/cpu/metrics/run-queue
+- vsphere/technology/cpu/concepts/vcpu-states
+- vsphere/technology/cpu/metrics/virtual-motherboard/ready
 source:
   document: Knowledge base
   path: The World of Metrics > Metrics Nuances > Virtualization Impact > What, exactly, is a VM?; The World of Metrics > Metrics Nuances > Virtualization Impact > Visibility (from former vsphere/architecture/vm-vs-guest-os)
