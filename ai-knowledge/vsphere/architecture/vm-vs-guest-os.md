@@ -86,7 +86,7 @@ flowchart TB
 
 ## CPU performance of each layer
 - Guest OS CPU performance is measured with the CPU run queue of the Guest OS ([`guest-os/cpu/metrics/run-queue`](../../guest-os/cpu/metrics/run-queue.md)).
-- VM CPU performance is measured with CPU Ready and CPU Co-stop together ([`vsphere/technology/cpu/concepts/vcpu-states`](../technology/cpu/concepts/vcpu-states.md)).
+- VM CPU performance is measured with two counters, CPU Ready and CPU Co-stop. Read each against its own limit and do not add them: their peaks are not at the same time ([`vsphere/object-types/vm/vm-performance`](../object-types/vm/vm-performance.md), section Reasons). What the two states are: [`vsphere/technology/cpu/concepts/vcpu-states`](../technology/cpu/concepts/vcpu-states.md).
 - To find if there is a CPU performance problem, read all three: a low value in one layer does not clear the other layer.
 - CPU Run shows the work done and shows no wait. Ready relative to Run says only how bad a Ready value is ([`vsphere/technology/cpu/metrics/virtual-motherboard/ready`](../technology/cpu/metrics/virtual-motherboard/ready.md), section Read against Run).
 
@@ -146,6 +146,7 @@ related:
 - guest-os/cpu/metrics/run-queue
 - vsphere/technology/cpu/concepts/vcpu-states
 - vsphere/technology/cpu/metrics/virtual-motherboard/ready
+- vsphere/object-types/vm/vm-performance
 source:
   document: Knowledge base
   path: The World of Metrics > Metrics Nuances > Virtualization Impact > What, exactly, is a VM?; The World of Metrics > Metrics Nuances > Virtualization Impact > Visibility (from former vsphere/architecture/vm-vs-guest-os)
